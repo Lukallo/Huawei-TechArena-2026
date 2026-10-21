@@ -1,0 +1,522 @@
+#!/usr/bin/env python3
+"""Feature pipeline + LightGBM for TechArena click prediction.
+
+Every feature for a target event is computed "as of" a cutoff c, using only
+  * labelled train rows with event time < c, and
+  * the global click log (rebuilt from all history columns + train clicks) with time < c,
+  * plus the event's own history (which only contains clicks strictly before the event).
+
+Training mimics the official setup: for several cutoffs c, the targets are each
+user's FIRST event at or after c.
+
+  python pipeline.py val     # train on cutoffs day1..day5, validate on first events of day 6
+  python pipeline.py final   # train on cutoffs day1..day6, predict evaluation.csv
+"""
+import os
+import sys
+import time
+
+import lightgbm as lgb
+import numpy as np
+import scipy.sparse as sp
+from scipy.sparse.linalg import svds
+from sklearn.metrics import roc_auc_score
+
+from mf import score_mf, train_mf
+from softmax_ft import finetune
+
+DAY = 86400
+T0 = 1737331200          # 2025-01-20 00:00 UTC
+CUT = T0 + 7 * DAY       # 2025-01-27 00:00 UTC
+HL = 20
+K_SVD = int(__import__("os").environ.get("K_SVD", 12))
+SVD_ROW = float(__import__("os").environ.get("SVD_ROW", 0.4))   # user-row normalization exponent
+SVD_COL = float(__import__("os").environ.get("SVD_COL", 0.35))
+DECAY = float(__import__("os").environ.get("DECAY", 1.0))      # per-position history weight (1 = uniform)  # item-popularity damping exponent
+F32 = np.float32
+
+t_start = time.time()
+
+
+def log(*a):
+    print(f"[{time.time()-t_start:6.0f}s]", *a, file=sys.stderr, flush=True)
+
+
+meta = np.load("data/meta.npz")
+NU, NI = int(meta["n_users"]), int(meta["n_items"])
+T = dict(np.load("data/train.npz"))
+E = dict(np.load("data/eval.npz"))
+for D in (T, E):
+    D["r_ts"] = D["e_ts"][D["r_ev"]]
+    D["h_ev"] = np.repeat(np.arange(len(D["e_ts"]), dtype=np.int32), np.diff(D["h_off"]))
+
+
+# ---------------------------------------------------------------- click log
+def build_click_log():
+    us, its, tss = [], [], []
+    for D in (T, E):
+        us.append(D["e_user"][D["h_ev"]]); its.append(D["h_item"]); tss.append(D["h_ts"])
+    m = T["r_click"] == 1
+    us.append(T["r_user"][m]); its.append(T["r_item"][m]); tss.append(T["r_ts"][m])
+    u = np.concatenate(us).astype(np.int64); i = np.concatenate(its).astype(np.int64)
+    ts = np.concatenate(tss)
+    tmin = ts.min()
+    key = ((u * NI + i) << 17) | ((ts - tmin) // 60)
+    key = np.unique(key)
+    ts = (key & ((1 << 17) - 1)) * 60 + tmin
+    ui = key >> 17
+    o = np.argsort(ts, kind="stable")
+    return (ui[o] // NI).astype(np.int32), (ui[o] % NI).astype(np.int32), ts[o]
+
+
+L_u, L_i, L_ts = build_click_log()
+log(f"click log: {len(L_ts):,} clicks")
+
+
+def lookup(keys_sorted, vals, q):
+    """vals[k] where keys_sorted[k]==q, else 0."""
+    if len(keys_sorted) == 0:
+        return np.zeros(len(q), F32)
+    p = np.searchsorted(keys_sorted, q)
+    p = np.minimum(p, len(keys_sorted) - 1)
+    ok = keys_sorted[p] == q
+    return np.where(ok, vals[p], 0).astype(F32)
+
+
+def count_keys(k, w=None):
+    uk, inv = np.unique(k, return_inverse=True)
+    c = np.bincount(inv, minlength=len(uk)).astype(F32)
+    s = np.bincount(inv, weights=w, minlength=len(uk)).astype(F32) if w is not None else None
+    return uk, c, s
+
+
+def padded_hist(D, evs):
+    """Right-aligned (newest last) history matrices for events evs; -1 / 0 padding."""
+    off = D["h_off"]
+    n = len(evs)
+    H = np.full((n, HL), -1, np.int32)
+    HT = np.zeros((n, HL), np.int64)
+    ln = (off[evs + 1] - off[evs]).astype(np.int64)
+    for j in range(HL):  # j-th from the end
+        has = ln > j
+        src = off[evs[has] + 1] - 1 - j
+        H[has, HL - 1 - j] = D["h_item"][src]
+        HT[has, HL - 1 - j] = D["h_ts"][src]
+    return H, HT, ln
+
+
+# ---------------------------------------------------------------- features
+def build(c, D, evs, with_label):
+    """Features for all 10 rows of each event in evs (event indices into D), as of cutoff c."""
+    tt = time.time()
+    evs = np.sort(evs)
+    # rows of these events, grouped by event (10 consecutive rows each)
+    sel = np.zeros(len(D["e_ts"]), bool); sel[evs] = True
+    rows = np.where(sel[D["r_ev"]])[0]
+    rows = rows[np.argsort(D["r_ev"][rows], kind="stable")]
+    nR = len(rows)
+    ev_of_row = D["r_ev"][rows]
+    ev_local = np.searchsorted(evs, ev_of_row)
+    u = D["r_user"][rows].astype(np.int64)
+    it = D["r_item"][rows].astype(np.int64)
+    t = D["r_ts"][rows]
+    F = {}
+
+    # --- context
+    F["tb"] = D["e_tb"][ev_of_row].astype(F32)
+    F["dt"] = D["e_dt"][ev_of_row].astype(F32)
+    F["hour"] = ((t % DAY) // 3600).astype(F32)
+    F["dow"] = (((t // DAY) + 3) % 7).astype(F32)
+    F["hrs_since_cut"] = ((t - c) / 3600).astype(F32)
+
+    # --- labelled train rows before c
+    m = T["r_ts"] < c
+    Tu, Ti, Ty, Ttb = T["r_user"][m], T["r_item"][m], T["r_click"][m].astype(F32), T["e_tb"][T["r_ev"][m]]
+    gctr = Ty.mean()
+    i_imp = np.bincount(Ti, minlength=NI).astype(F32); i_clk = np.bincount(Ti, Ty, NI).astype(F32)
+    u_imp = np.bincount(Tu, minlength=NU).astype(F32); u_clk = np.bincount(Tu, Ty, NU).astype(F32)
+    F["i_imp"] = i_imp[it]; F["i_clk"] = i_clk[it]
+    F["i_ctr"] = (i_clk[it] + 20 * gctr) / (i_imp[it] + 20)
+    F["u_imp"] = u_imp[u]; F["u_clk"] = u_clk[u]
+    F["u_ctr"] = (u_clk[u] + 5 * gctr) / (u_imp[u] + 50)
+    # properly smoothed (prior of 50 impressions at the global CTR); the old u_ctr shrinks toward gctr/10
+    F["u_ctr2"] = (u_clk[u] + 50 * gctr) / (u_imp[u] + 50)
+    uk, uc, us = count_keys(Tu.astype(np.int64) * NI + Ti, Ty)
+    q = u * NI + it
+    F["ui_imp"] = lookup(uk, uc, q); F["ui_clk"] = lookup(uk, us, q)
+    tk, tc, ts_ = count_keys(Ti.astype(np.int64) * 4 + Ttb, Ty)
+    qt = it * 4 + D["e_tb"][ev_of_row]
+    imp_t, clk_t = lookup(tk, tc, qt), lookup(tk, ts_, qt)
+    F["itb_ctr"] = (clk_t + 20 * F["i_ctr"]) / (imp_t + 20)
+    # recent item CTR (last 2 days before c)
+    m2 = (T["r_ts"][m] >= c - 2 * DAY)
+    ri_imp = np.bincount(Ti[m2], minlength=NI).astype(F32); ri_clk = np.bincount(Ti[m2], Ty[m2], NI).astype(F32)
+    F["i_ctr_2d"] = (ri_clk[it] + 20 * F["i_ctr"]) / (ri_imp[it] + 20)
+    # user's last impression time before c
+    last_ev = np.full(NU, -1, np.int64)
+    np.maximum.at(last_ev, T["r_user"][m], T["r_ts"][m])
+    lu = last_ev[u]
+    F["u_since_last_imp_h"] = np.where(lu >= 0, (t - lu) / 3600, 1e4).astype(F32)
+    del Tu, Ti, Ty, Ttb
+
+    # --- click log before c
+    k = np.searchsorted(L_ts, c)
+    lu_, li_, lt_ = L_u[:k], L_i[:k], L_ts[:k]
+    for name, w in (("all", None), ("7d", 7), ("1d", 1), ("6h", 0.25)):
+        mm = slice(None) if w is None else slice(np.searchsorted(lt_, c - w * DAY), None)
+        F[f"i_lc_{name}"] = np.bincount(li_[mm], minlength=NI).astype(F32)[it]
+    F["i_lc_trend"] = (F["i_lc_1d"] + 1) / (F["i_lc_7d"] / 7 + 1)
+    u_lc = np.bincount(lu_, minlength=NU).astype(F32)
+    F["u_lc_all"] = u_lc[u]
+    lk, lc, _ = count_keys(lu_.astype(np.int64) * NI + li_)
+    F["ui_lc"] = lookup(lk, lc, q)
+    i_nusers = np.bincount((lk % NI).astype(np.int64), minlength=NI).astype(F32)
+    F["i_nusers"] = i_nusers[it]
+
+    # --- own history
+    H, HT, hlen = padded_hist(D, evs)
+    Hr, HTr = H[ev_local], HT[ev_local]
+    te = D["e_ts"][evs]
+    F["h_len"] = hlen[ev_local].astype(F32)
+    last_t = HT[:, -1]
+    F["h_since_last_h"] = np.where(hlen > 0, (te - last_t) / 3600, 1e4)[ev_local].astype(F32)
+    F["h_n_1d"] = ((HT > te[:, None] - DAY) & (H >= 0)).sum(1)[ev_local].astype(F32)
+    oldest_t = HT[np.arange(len(evs)), HL - np.maximum(hlen, 1)]
+    F["h_span_h"] = np.where(hlen > 1, (te - oldest_t) / 3600, 0)[ev_local].astype(F32)
+    nuniq = np.array([len(set(r[r >= 0].tolist())) for r in H], F32)
+    F["h_uniq_ratio"] = (nuniq / np.maximum(hlen, 1))[ev_local]
+    match = Hr == it[:, None]
+    F["in_hist_cnt"] = match.sum(1).astype(F32)
+    pos = np.where(match.any(1), HL - 1 - np.argmax(match[:, ::-1], 1), -1)  # newest match index
+    F["in_hist_rank"] = np.where(pos >= 0, HL - 1 - pos, 99).astype(F32)  # 0 = most recent click
+    F["in_hist_age_h"] = np.where(pos >= 0, (t - HTr[np.arange(nR), np.maximum(pos, 0)]) / 3600, 1e4).astype(F32)
+    F["is_last_clicked"] = (Hr[:, -1] == it).astype(F32)
+    # popularity of the user's history items (taste for popular vs niche)
+    i_lc_all_full = np.bincount(li_, minlength=NI).astype(F32)
+    hp = np.where(H >= 0, np.log1p(i_lc_all_full[np.maximum(H, 0)]), np.nan)
+    with np.errstate(all="ignore"):
+        F["h_pop_mean"] = np.nan_to_num(np.nanmean(hp, 1), nan=-1)[ev_local].astype(F32)
+    F["pop_vs_hist"] = np.log1p(F["i_lc_all"]) - F["h_pop_mean"]
+
+    # --- item transitions (consecutive clicks of the same user)
+    o = np.lexsort((lt_, lu_))
+    a, b, same = li_[o][:-1], li_[o][1:], lu_[o][:-1] == lu_[o][1:]
+    trk, trc, _ = count_keys(a[same].astype(np.int64) * NI + b[same])
+    out = np.bincount(a[same], minlength=NI).astype(F32)
+    tr_sum = np.zeros(nR, F32)
+    for j in range(1, 6):
+        h = Hr[:, -j].astype(np.int64)
+        v = np.where(h >= 0, lookup(trk, trc, h * NI + it) / (out[np.maximum(h, 0)] + 10), 0)
+        if j == 1:
+            F["tr_last"] = v.astype(F32)
+        tr_sum += v * (0.8 ** (j - 1))
+    F["tr_sum5"] = tr_sum
+    # reverse direction (candidate -> history item), co-occurrence in sessions
+    tr_rev = np.zeros(nR, F32)
+    for j in range(1, 6):
+        h = Hr[:, -j].astype(np.int64)
+        tr_rev += np.where(h >= 0, lookup(trk, trc, it * NI + h), 0)
+    F["tr_rev5"] = tr_rev / (out[it] + 10)
+
+    # --- SVD on user x item click matrix (clicks before c)
+    X = sp.csr_matrix((np.ones(len(lk), F32) + np.log(lc), ((lk // NI), (lk % NI))), shape=(NU, NI))
+    rn = np.asarray(X.sum(1)).ravel(); X = sp.diags(1 / np.power(np.maximum(rn, 1), SVD_ROW)) @ X
+    cn = np.asarray(X.sum(0)).ravel(); X = X @ sp.diags(1 / np.power(np.maximum(cn, 1), SVD_COL))
+    U_, s_, Vt_ = svds(X.astype(np.float64), k=K_SVD, random_state=0)
+    Ue = (U_ * np.sqrt(s_)).astype(F32); Ve = (Vt_.T * np.sqrt(s_)).astype(F32)
+    Vn = Ve / (np.linalg.norm(Ve, axis=1, keepdims=True) + 1e-9)
+    F["svd_uv"] = np.einsum("ij,ij->i", Ue[u], Ve[it])
+    wdec = DECAY ** np.arange(HL)[::-1]  # newest weight 1
+    qv = np.zeros((len(evs), K_SVD), F32)
+    for j in range(HL):
+        h = H[:, j]; ok = h >= 0
+        qv[ok] += wdec[j] * Vn[h[ok]]
+    qn = qv / (np.linalg.norm(qv, axis=1, keepdims=True) + 1e-9)
+    F["svd_hq_cos"] = np.einsum("ij,ij->i", qn[ev_local], Vn[it])
+    F["svd_hq_dot"] = np.einsum("ij,ij->i", qv[ev_local], Ve[it])
+    F["i_svd_norm"] = np.linalg.norm(Ve, axis=1)[it]
+    mx = np.full(nR, -2, F32); mean = np.zeros(nR, F32)
+    CH = 50000
+    for s0 in range(0, nR, CH):
+        sl = slice(s0, s0 + CH)
+        hh = Hr[sl]; ok = hh >= 0
+        sims = np.einsum("rkd,rd->rk", Vn[np.maximum(hh, 0)], Vn[it[sl]])
+        sims = np.where(ok, sims, np.nan)
+        with np.errstate(all="ignore"):
+            mx[sl] = np.nan_to_num(np.nanmax(sims, 1), nan=-2)
+            mean[sl] = np.nan_to_num(np.nanmean(sims, 1), nan=0)
+    F["svd_max_cos"] = mx; F["svd_mean_cos"] = mean
+    F["svd_last_cos"] = np.where(Hr[:, -1] >= 0, np.einsum("ij,ij->i", Vn[np.maximum(Hr[:, -1], 0)], Vn[it]), -2).astype(F32)
+    # taste from the user's FULL click log before c (no drift was found, so more clicks = better estimate)
+    ucnt = np.bincount(lu_, minlength=NU).astype(F32)[:, None]
+    Qf = np.zeros((NU, K_SVD), F32); np.add.at(Qf, lu_, Vn[li_])
+    Qfn = Qf / (np.linalg.norm(Qf, axis=1, keepdims=True) + 1e-9)
+    F["svd_full_cos"] = np.einsum("ij,ij->i", Qfn[u], Vn[it])
+    if USE_FT:
+        Vf, bf = get_ft(c, Vn)
+        Qt = np.zeros((NU, K_SVD), F32); np.add.at(Qt, lu_, Vf[li_]); Qt /= np.maximum(ucnt, 1)
+        F["ft_full"] = np.einsum("ij,ij->i", Qt[u], Vf[it]) + bf[it, 0]
+        okh = Hr >= 0
+        qh = (Vf[np.maximum(Hr, 0)] * okh[:, :, None]).sum(1) / np.maximum(okh.sum(1, keepdims=True), 1)
+        F["ft_hist"] = np.einsum("ij,ij->i", qh, Vf[it]) + bf[it, 0]
+        F["ft_b"] = bf[it, 0]
+        # Rocchio-style taste: clicks minus a share of shown-but-skipped items (train rows before c)
+        msk = m & (T["r_click"] == 0)
+        su_, si_ = T["r_user"][msk], T["r_item"][msk]
+        scnt = np.bincount(su_, minlength=NU).astype(F32)[:, None]
+        Qs = np.zeros_like(Qt); np.add.at(Qs, su_, Vf[si_]); Qs /= np.maximum(scnt, 1)
+        qr = Qt - 0.8 * (scnt / (scnt + 50)) * Qs
+        F["ft_roc"] = np.einsum("ij,ij->i", qr[u], Vf[it]) + bf[it, 0]
+        F["ft_skip"] = np.einsum("ij,ij->i", Qs[u], Vf[it])
+        Qsn = np.zeros((NU, K_SVD), F32); np.add.at(Qsn, su_, Vn[si_])
+        Qsn /= np.maximum(scnt, 1)
+        qrs = Qfn - 0.8 * (scnt / (scnt + 50)) * Qsn / (np.linalg.norm(Qf, axis=1, keepdims=True) / np.maximum(ucnt, 1) + 1e-9)
+        F["svd_roc"] = np.einsum("ij,ij->i", qrs[u], Vn[it])
+        if USE_SPH:
+            # structure found in the data: item taste = unit vector in 8 dims (centred, top-8 PCs, equal length)
+            Vc_ = Vf - Vf.mean(0)
+            Wfull = np.linalg.svd(Vc_, full_matrices=False)[2]
+            Wp = Wfull[:SPH_D]
+            Vs = Vc_ @ Wp.T
+            Vs = (Vs / (np.linalg.norm(Vs, axis=1, keepdims=True) + 1e-9) * 3.0).astype(F32)
+            if USE_SPH2:
+                # soft projection: sphere-8 plus the next 3 components at half weight (validated +0.0017 within-event)
+                Vs2 = np.concatenate([Vs, (0.5 * (Vc_ @ Wfull[SPH_D:SPH_D + 3].T)).astype(F32)], 1)
+                Q2a = np.zeros((NU, Vs2.shape[1]), F32); np.add.at(Q2a, lu_, Vs2[li_]); Q2a /= np.maximum(ucnt, 1)
+                Q2b = np.zeros_like(Q2a); np.add.at(Q2b, su_, Vs2[si_]); Q2b /= np.maximum(scnt, 1)
+                F["sph2_roc"] = np.einsum("ij,ij->i", (Q2a - 0.8 * (scnt / (scnt + 50)) * Q2b)[u], Vs2[it])
+                F["sph2_full"] = np.einsum("ij,ij->i", Q2a[u], Vs2[it])
+                del Q2a, Q2b
+            Qa = np.zeros((NU, SPH_D), F32); np.add.at(Qa, lu_, Vs[li_]); Qa /= np.maximum(ucnt, 1)
+            Qb = np.zeros((NU, SPH_D), F32); np.add.at(Qb, su_, Vs[si_]); Qb /= np.maximum(scnt, 1)
+            qsr = Qa - 0.8 * (scnt / (scnt + 50)) * Qb
+            F["sph_roc"] = np.einsum("ij,ij->i", qsr[u], Vs[it])
+            F["sph_full"] = np.einsum("ij,ij->i", Qa[u], Vs[it])
+            qsh = (Vs[np.maximum(Hr, 0)] * okh[:, :, None]).sum(1) / np.maximum(okh.sum(1, keepdims=True), 1)
+            F["sph_hist"] = np.einsum("ij,ij->i", qsh, Vs[it])
+            F["sph_qnorm"] = np.linalg.norm(qsr, axis=1)[u]
+            if USE_KAPPA:
+                # von Mises-Fisher concentration of each user's clicks (sharp vs diffuse taste)
+                Vu = Vs / 3.0
+                Qu = np.zeros((NU, SPH_D), F32); np.add.at(Qu, lu_, Vu[li_])
+                n_ = np.maximum(ucnt, 1); Rbar = (np.linalg.norm(Qu, axis=1, keepdims=True) / n_).clip(0, 0.999)
+                Rbar = (Rbar * ucnt / (ucnt + 3)).astype(F32)  # shrink for users with few clicks
+                kap = Rbar * (SPH_D - Rbar ** 2) / (1 - Rbar ** 2)
+                qdir = qsr / (np.linalg.norm(qsr, axis=1, keepdims=True) + 1e-9)
+                cosu = np.einsum("ij,ij->i", qdir[u], Vu[it])
+                F["sph_kappa"] = kap[u, 0]
+                F["sph_kcos"] = (kap[u, 0] * cosu).astype(F32)
+                kc = F["sph_kcos"].reshape(-1, 10).astype(np.float64); mx_ = kc.max(1, keepdims=True)
+                F["sph_kcos_evlse"] = np.repeat((mx_ + np.log(np.exp(kc - mx_).sum(1, keepdims=True)))[:, 0], 10).astype(F32)
+                F["sph_kcos_evmax"] = np.repeat(mx_[:, 0], 10).astype(F32)
+            del Qa, Qb, qsr, qsh
+        del Qt, qh, Qs, Qsn
+    # time-of-day affinity: user's history clicks per time bucket vs current bucket
+    htb = ((HT % DAY) // (6 * 3600))
+    cur_tb = D["e_tb"][evs][:, None]
+    F["h_same_tb_frac"] = (((htb == cur_tb) & (H >= 0)).sum(1) / np.maximum(hlen, 1))[ev_local].astype(F32)
+
+    # --- logistic MF with history tower, trained on impressions before c (mf.py)
+    if USE_MF:
+        M = get_mf(c)
+        sc, dot = score_mf(M, u, it, Hr, use_hist=True)
+        F["mf_score"] = sc.astype(F32); F["mf_dot"] = dot.astype(F32); F["mf_bi"] = M["bi"][it, 0]
+
+    # --- within-event relative features
+    names = ["mf_dot", "mf_score"] if USE_MF else []
+    names += ["svd_full_cos"] + (["ft_full", "ft_hist", "ft_roc", "svd_roc"] if USE_FT else [])
+    names += ["sph_roc", "sph_full", "sph_hist"] if (USE_FT and USE_SPH) else []
+    names += ["sph2_roc", "sph2_full"] if (USE_FT and USE_SPH and USE_SPH2) else []
+    names += ["i_ctr", "i_ctr_2d", "i_lc_1d", "i_lc_7d", "svd_uv", "svd_hq_cos", "svd_max_cos",
+             "tr_sum5", "in_hist_cnt", "itb_ctr", "ui_imp"]
+    for nm in names:
+        v = F[nm].reshape(-1, 10)
+        F[nm + "_dmax"] = (v - v.max(1, keepdims=True)).ravel()
+        F[nm + "_rk"] = v.argsort(1).argsort(1).ravel().astype(F32)
+    # event-level slate quality: does this slate contain something the user likes? (drives click vs no-click)
+    if EV_FEATS:
+        for nm in ["svd_full_cos", "svd_hq_cos"] + (["ft_full", "ft_hist", "ft_roc"] if USE_FT else []) + (["sph_roc"] if (USE_FT and USE_SPH) else []):
+            v = F[nm].reshape(-1, 10).astype(np.float64)
+            mx_ = v.max(1, keepdims=True)
+            F[nm + "_evmax"] = np.repeat(mx_[:, 0], 10).astype(F32)
+            F[nm + "_evlse"] = np.repeat((mx_ + np.log(np.exp(v - mx_).sum(1, keepdims=True)))[:, 0], 10).astype(F32)
+            F[nm + "_evmean"] = np.repeat(v.mean(1), 10).astype(F32)
+    cols = list(F.keys())
+    Xf = np.empty((nR, len(cols)), F32)
+    for j, nm in enumerate(cols):
+        Xf[:, j] = F[nm]
+    del F
+    y = D["r_click"][rows].astype(F32) if with_label else None
+    log(f"  built c=day{(c-T0)/DAY:.2f}: {len(evs):,} events, {nR:,} rows, {len(cols)} feats ({time.time()-tt:.0f}s)")
+    return Xf, y, rows, cols
+
+
+USE_MF = os.environ.get("MF", "0") == "1"
+USE_FT = os.environ.get("FT", "0") == "1"
+EV_FEATS = os.environ.get("EV", "0") == "1"
+USE_SPH = os.environ.get("SPH", "0") == "1"
+SPH_D = int(os.environ.get("SPH_D", 8))
+USE_KAPPA = os.environ.get("KAPPA", "0") == "1"
+USE_SPH2 = os.environ.get("SPH2", "0") == "1"
+STEP = int(float(os.environ.get("STEP_H", 24)) * 3600)  # spacing of training cutoffs
+FT_EPOCHS = int(os.environ.get("FT_EPOCHS", 8))
+
+
+def get_ft(c, Vn):
+    """Softmax fine-tuned item vectors (softmax_ft.py) from clicked train events before c, cached."""
+    global _ALLH
+    path = f"data/ft_c{int(c)}_k{K_SVD}_r{SVD_ROW}_c{SVD_COL}_e{FT_EPOCHS}.npz"
+    if os.path.exists(path):
+        z = np.load(path); return z["V"], z["b"]
+    if _ALLH is None:
+        _ALLH, _, _ = padded_hist(T, np.arange(len(T["e_ts"])))
+    o = np.argsort(T["r_ev"], kind="stable")
+    items_by_ev = T["r_item"][o].reshape(-1, 10); y_by_ev = T["r_click"][o].reshape(-1, 10)
+    tr = np.where((T["e_ts"] < c) & (y_by_ev.max(1) == 1))[0]
+    V, b = finetune(Vn, items_by_ev[tr], y_by_ev[tr].argmax(1), _ALLH[tr], epochs=FT_EPOCHS, log=log)
+    np.savez(path, V=V, b=b)
+    return V, b
+_ALLH = None
+
+
+def get_mf(c):
+    global _ALLH
+    c = T0 + ((c - T0) // DAY) * DAY  # half-day cutoffs reuse the previous midnight's MF (no leakage)
+    path = f"data/mf_c{int(c)}.npz"
+    if os.path.exists(path):
+        return dict(np.load(path))
+    if _ALLH is None:
+        _ALLH, _, _ = padded_hist(T, np.arange(len(T["e_ts"])))
+    m = T["r_ts"] < c
+    M = train_mf(T["r_user"][m], T["r_item"][m], T["r_click"][m].astype(F32), T["r_ev"][m], _ALLH, NU, NI,
+                 dim=12, epochs=6, lr=0.03, reg=0.002, use_hist=True, use_user=False, log=log)
+    np.savez(path, **M)
+    return M
+
+
+def first_events(c, end):
+    """Index of each user's first train event in [c, end)."""
+    m = np.where((T["e_ts"] >= c) & (T["e_ts"] < end))[0]  # events are time-sorted
+    _, first = np.unique(T["e_user"][m], return_index=True)
+    return m[first]
+
+
+# ---------------------------------------------------------------- starter baseline (vectorized)
+def starter_scores(c, D, rows):
+    """Re-implementation of starter_solution.py with data before c (item/user CTR + co-click cosine)."""
+    m = T["r_ts"] < c
+    Ti, Tu, Ty = T["r_item"][m], T["r_user"][m], T["r_click"][m].astype(float)
+    g = Ty.mean(); K = 50
+    ictr = (np.bincount(Ti, Ty, NI) + K * g) / (np.bincount(Ti, minlength=NI) + K)
+    uctr = (np.bincount(Tu, Ty, NU) + K * g) / (np.bincount(Tu, minlength=NU) + K)
+    lg = lambda p: np.log(p / (1 - p))
+    k = np.searchsorted(L_ts, c)
+    X = sp.csr_matrix((np.ones(k), (L_u[:k], L_i[:k])), shape=(NU, NI)); X.data[:] = 1
+    X.sum_duplicates(); X.data[:] = 1
+    pop = np.sqrt(np.asarray(X.sum(0)).ravel())
+    evs = np.unique(D["r_ev"][rows])
+    H, _, _ = padded_hist(D, evs)
+    out = np.zeros(len(rows))
+    XT = X.T.tocsr()
+    ev_local = np.searchsorted(evs, D["r_ev"][rows])
+    for s0 in range(0, len(evs), 2000):
+        e = np.arange(s0, min(s0 + 2000, len(evs)))
+        hh = H[e]; ok = hh >= 0
+        hm = sp.csr_matrix((1 / np.maximum(pop[hh[ok]], 1e-9), (np.repeat(np.arange(len(e)), ok.sum(1)), hh[ok])), shape=(len(e), NI))
+        G = (hm @ X.T).tocsr()  # events x users
+        rsel = np.where((ev_local >= s0) & (ev_local < s0 + len(e)))[0]
+        Gi = G[ev_local[rsel] - s0]
+        Xi = XT[D["r_item"][rows][rsel]]
+        out[rsel] = np.asarray(Gi.multiply(Xi).sum(1)).ravel() / np.maximum(pop[D["r_item"][rows][rsel]], 1e-9)
+    ri, ru = D["r_item"][rows], D["r_user"][rows]
+    return lg(ictr[ri]) + lg(uctr[ru]) - lg(g) + 25 * out
+
+
+PARAMS = dict(objective="binary", learning_rate=0.03, num_leaves=127, min_data_in_leaf=200,
+              feature_fraction=0.7, bagging_fraction=0.8, bagging_freq=1, lambda_l2=10,
+              metric="auc", verbose=-1, num_threads=12)
+
+
+def main(mode):
+    if mode == "val":
+        vd = int(os.environ.get("VAL_DAY", 6))  # validation cutoff day; targets = first events in [vd, 7)
+        end = T0 + vd * DAY
+        tr_cuts = [T0 + d * STEP for d in range(int(DAY / STEP), int(vd * DAY / STEP))]
+        va_evs = first_events(end, T0 + 7 * DAY)
+    else:
+        end = CUT
+        tr_cuts = [T0 + d * STEP for d in range(int(DAY / STEP), int(7 * DAY / STEP))]
+    Xs, ys, Rs = [], [], []
+    for c in tr_cuts:
+        X, y, r_, cols = build(c, T, first_events(c, end), True)
+        Xs.append(X); ys.append(y); Rs.append(r_)
+    Xtr = np.concatenate(Xs); ytr = np.concatenate(ys); Rtr = np.concatenate(Rs); del Xs, ys, Rs
+    log(f"train matrix {Xtr.shape}, ctr {ytr.mean():.4f}")
+    if os.environ.get("CACHE_X"):
+        pre = os.environ.get("CACHE_PRE", "") if mode == "val" else "final_"
+        np.save(f"data/{pre}Xtr.npy", Xtr); np.save(f"data/{pre}ytr.npy", ytr); np.save(f"data/{pre}Rtr.npy", Rtr)
+        with open("data/cols.txt", "w") as f:
+            f.write("\n".join(cols))
+    dtr = lgb.Dataset(Xtr, ytr, feature_name=cols, free_raw_data=False, params={"feature_pre_filter": False})
+
+    if mode == "val":
+        Xva, yva, rows, _ = build(end, T, va_evs, True)
+        if os.environ.get("CACHE_X"):
+            pre = os.environ.get("CACHE_PRE", "")
+            np.save(f"data/{pre}Xva.npy", Xva); np.save(f"data/{pre}yva.npy", yva); np.save(f"data/{pre}Rva.npy", rows)
+            np.save(f"data/{pre}pva_lgb.npy", None if False else np.zeros(1))
+        base = starter_scores(end, T, rows)
+        log(f"VAL starter-solution AUC: {roc_auc_score(yva, base):.5f}")
+        for nm in ("i_ctr", "i_lc_1d", "svd_hq_cos", "svd_uv", "in_hist_cnt", "tr_sum5"):
+            log(f"  single-feature AUC {nm}: {roc_auc_score(yva, Xva[:, cols.index(nm)]):.4f}")
+        dva = lgb.Dataset(Xva, yva, reference=dtr)
+        bst = lgb.train(PARAMS, dtr, 3000, valid_sets=[dva],
+                        callbacks=[lgb.early_stopping(150), lgb.log_evaluation(100)])
+        p = bst.predict(Xva, num_iteration=bst.best_iteration)
+        if os.environ.get("CACHE_X"):
+            np.save(f"data/{os.environ.get('CACHE_PRE', '')}pva_lgb.npy", p)
+        log(f"VAL LightGBM AUC: {roc_auc_score(yva, p):.5f} at {bst.best_iteration} iters")
+        np.savez(f"valpred_k{K_SVD}_r{SVD_ROW}_c{SVD_COL}{'_mf' if USE_MF else ''}{'_ft' if USE_FT else ''}{'_ev' if EV_FEATS else ''}{'_sph' if USE_SPH else ''}.npz", p=p, y=yva, rows=rows)
+        imp = bst.feature_importance("gain"); o = np.argsort(-imp)
+        for j in o[:30]:
+            log(f"   {cols[j]:22s} {imp[j]/imp.sum():.3f}")
+        with open("best_iter.txt", "w") as f:
+            f.write(str(bst.best_iteration))
+    else:
+        n_it = int(open(__import__("os").environ.get("BEST_ITER", "best_iter.txt")).read()) if __import__("os").path.exists("best_iter.txt") else 1000
+        n_it = int(n_it * 1.1)
+        Xev, _, rows, _ = build(CUT, E, np.arange(len(E["e_ts"])), False)
+        if os.environ.get("CACHE_X"):
+            np.save("data/final_Xev.npy", Xev); np.save("data/final_Rev.npy", rows)
+            if os.environ.get("CACHE_ONLY"):
+                return
+        if os.environ.get("BAG"):
+            # rank-average of 2 tuned configs x 2 seeds (validated: 0.8232 vs 0.8226 single model)
+            from scipy.stats import rankdata
+            cfgs = [dict(num_leaves=31, min_data_in_leaf=1000, feature_fraction=0.4, learning_rate=0.03, n=1500),
+                    dict(num_leaves=63, min_data_in_leaf=500, feature_fraction=0.5, learning_rate=0.02, n=1200)]
+            rk = np.zeros(len(Xev))
+            for cf in cfgs:
+                cf = dict(cf); n = int(cf.pop("n") * 1.1)
+                for seed in (1, 2):
+                    prm = dict(objective="binary", bagging_fraction=0.8, bagging_freq=1, lambda_l2=10, verbose=-1,
+                               num_threads=12, seed=seed, **cf)
+                    rk += rankdata(lgb.train(prm, dtr, n).predict(Xev))
+                    log(f"  bag model done: {cf} seed {seed}")
+            p = rk / rk.max()
+        else:
+            bst = lgb.train(PARAMS, dtr, n_it)
+            bst.save_model("model.txt")
+            p = bst.predict(Xev)
+        rowid = E["r_rowid"][rows]
+        assert len(rowid) == len(E["r_rowid"]) and len(np.unique(rowid)) == len(rowid)
+        assert np.isfinite(p).all() and (p >= 0).all() and (p <= 1).all()
+        with open("submission.csv", "w", encoding="utf-8", newline="") as f:
+            f.write("rowid,predicted_probability\n")
+            for r, v in zip(rowid, p):
+                f.write(f"{r},{v:.6g}\n")
+        log(f"wrote submission.csv ({len(rowid):,} rows), mean pred {p.mean():.4f}")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1] if len(sys.argv) > 1 else "val")

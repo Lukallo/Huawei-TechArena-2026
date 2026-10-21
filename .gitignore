@@ -1,0 +1,11 @@
+# raw competition data and derived caches (large, not ours to redistribute)
+*.csv
+*.zip
+data/
+# run artefacts
+*_log.txt
+best_iter*.txt
+model.txt
+__pycache__/
+*.npz
+*.npy
