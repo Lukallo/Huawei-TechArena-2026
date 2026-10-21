@@ -356,6 +356,16 @@ def build(c, D, evs, with_label):
             F[nm + "_evmax"] = np.repeat(mx_[:, 0], 10).astype(F32)
             F[nm + "_evlse"] = np.repeat((mx_ + np.log(np.exp(v - mx_).sum(1, keepdims=True)))[:, 0], 10).astype(F32)
             F[nm + "_evmean"] = np.repeat(v.mean(1), 10).astype(F32)
+    if USE_RATES:
+        # cumulative counts grow with the cutoff (eval uses 7 days, training cutoffs fewer): express them per day
+        d_tr = max((c - T0) / DAY, 0.5); d_log = max((c - L_ts[0]) / DAY, 0.5)
+        for nm in ("i_imp", "i_clk", "u_imp", "u_clk", "ui_imp", "ui_clk"):
+            if nm in F: F[nm] = (F[nm] / d_tr).astype(F32)
+        for nm in ("i_lc_all", "u_lc_all", "i_nusers", "ui_lc", "u_exp_clicks"):
+            if nm in F: F[nm] = (F[nm] / d_log).astype(F32)
+    if NO_CAL:
+        for nm in ("dow", "dt", "hour", "tb"):
+            F.pop(nm, None)
     cols = list(F.keys())
     Xf = np.empty((nR, len(cols)), F32)
     for j, nm in enumerate(cols):
@@ -374,6 +384,8 @@ SPH_D = int(os.environ.get("SPH_D", 8))
 USE_KAPPA = os.environ.get("KAPPA", "0") == "1"
 USE_SPH2 = os.environ.get("SPH2", "0") == "1"
 USE_OE = os.environ.get("OE", "0") == "1"
+USE_RATES = os.environ.get("RATES", "0") == "1"
+NO_CAL = os.environ.get("NOCAL", "0") == "1"
 STEP = int(float(os.environ.get("STEP_H", 24)) * 3600)  # spacing of training cutoffs
 FT_EPOCHS = int(os.environ.get("FT_EPOCHS", 8))
 
