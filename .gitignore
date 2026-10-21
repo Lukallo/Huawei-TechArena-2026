@@ -9,3 +9,4 @@ model.txt
 __pycache__/
 *.npz
 *.npy
+data_twin*/

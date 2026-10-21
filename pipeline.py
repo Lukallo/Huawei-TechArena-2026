@@ -42,10 +42,11 @@ def log(*a):
     print(f"[{time.time()-t_start:6.0f}s]", *a, file=sys.stderr, flush=True)
 
 
-meta = np.load("data/meta.npz")
+DATA = os.environ.get("DATA_DIR", "data")  # alternative dataset folder (e.g. the synthetic twin)
+meta = np.load(f"{DATA}/meta.npz")
 NU, NI = int(meta["n_users"]), int(meta["n_items"])
-T = dict(np.load("data/train.npz"))
-E = dict(np.load("data/eval.npz"))
+T = dict(np.load(f"{DATA}/train.npz"))
+E = dict(np.load(f"{DATA}/eval.npz"))
 for D in (T, E):
     D["r_ts"] = D["e_ts"][D["r_ev"]]
     D["h_ev"] = np.repeat(np.arange(len(D["e_ts"]), dtype=np.int32), np.diff(D["h_off"]))
@@ -295,6 +296,20 @@ def build(c, D, evs, with_label):
             qsh = (Vs[np.maximum(Hr, 0)] * okh[:, :, None]).sum(1) / np.maximum(okh.sum(1, keepdims=True), 1)
             F["sph_hist"] = np.einsum("ij,ij->i", qsh, Vs[it])
             F["sph_qnorm"] = np.linalg.norm(qsr, axis=1)[u]
+            if USE_OE:
+                # user propensity relative to slate quality: observed clicked events / expected under a global choice model
+                mt = T["r_ts"] < c
+                sc_ = np.einsum("ij,ij->i", qsr[T["r_user"][mt]], Vs[T["r_item"][mt]]) * (10.85 / 9.0)
+                evm = T["r_ev"][mt]
+                lse_ev = np.log(np.bincount(evm, weights=np.exp(sc_), minlength=len(T["e_ts"])) + 1e-12)
+                ev_ids = np.unique(evm)
+                p_any = 1 / (1 + np.exp(3.71 - lse_ev[ev_ids]))
+                ev_u = T["e_user"][ev_ids]
+                ev_clk = np.bincount(evm, weights=T["r_click"][mt], minlength=len(T["e_ts"]))[ev_ids] > 0
+                Eu = np.bincount(ev_u, weights=p_any, minlength=NU); Ou = np.bincount(ev_u, weights=ev_clk, minlength=NU)
+                for k_ in (2.0, 5.0):
+                    F[f"u_oe_k{int(k_)}"] = np.log((Ou[u] + k_) / (Eu[u] + k_)).astype(F32)
+                F["u_exp_clicks"] = Eu[u].astype(F32)
             if USE_KAPPA:
                 # von Mises-Fisher concentration of each user's clicks (sharp vs diffuse taste)
                 Vu = Vs / 3.0
@@ -358,6 +373,7 @@ USE_SPH = os.environ.get("SPH", "0") == "1"
 SPH_D = int(os.environ.get("SPH_D", 8))
 USE_KAPPA = os.environ.get("KAPPA", "0") == "1"
 USE_SPH2 = os.environ.get("SPH2", "0") == "1"
+USE_OE = os.environ.get("OE", "0") == "1"
 STEP = int(float(os.environ.get("STEP_H", 24)) * 3600)  # spacing of training cutoffs
 FT_EPOCHS = int(os.environ.get("FT_EPOCHS", 8))
 
@@ -365,7 +381,7 @@ FT_EPOCHS = int(os.environ.get("FT_EPOCHS", 8))
 def get_ft(c, Vn):
     """Softmax fine-tuned item vectors (softmax_ft.py) from clicked train events before c, cached."""
     global _ALLH
-    path = f"data/ft_c{int(c)}_k{K_SVD}_r{SVD_ROW}_c{SVD_COL}_e{FT_EPOCHS}.npz"
+    path = f"{DATA}/ft_c{int(c)}_k{K_SVD}_r{SVD_ROW}_c{SVD_COL}_e{FT_EPOCHS}.npz"
     if os.path.exists(path):
         z = np.load(path); return z["V"], z["b"]
     if _ALLH is None:
@@ -382,7 +398,7 @@ _ALLH = None
 def get_mf(c):
     global _ALLH
     c = T0 + ((c - T0) // DAY) * DAY  # half-day cutoffs reuse the previous midnight's MF (no leakage)
-    path = f"data/mf_c{int(c)}.npz"
+    path = f"{DATA}/mf_c{int(c)}.npz"
     if os.path.exists(path):
         return dict(np.load(path))
     if _ALLH is None:
@@ -454,8 +470,8 @@ def main(mode):
     log(f"train matrix {Xtr.shape}, ctr {ytr.mean():.4f}")
     if os.environ.get("CACHE_X"):
         pre = os.environ.get("CACHE_PRE", "") if mode == "val" else "final_"
-        np.save(f"data/{pre}Xtr.npy", Xtr); np.save(f"data/{pre}ytr.npy", ytr); np.save(f"data/{pre}Rtr.npy", Rtr)
-        with open("data/cols.txt", "w") as f:
+        np.save(f"{DATA}/{pre}Xtr.npy", Xtr); np.save(f"{DATA}/{pre}ytr.npy", ytr); np.save(f"{DATA}/{pre}Rtr.npy", Rtr)
+        with open(f"{DATA}/cols.txt", "w") as f:
             f.write("\n".join(cols))
     dtr = lgb.Dataset(Xtr, ytr, feature_name=cols, free_raw_data=False, params={"feature_pre_filter": False})
 
@@ -463,8 +479,8 @@ def main(mode):
         Xva, yva, rows, _ = build(end, T, va_evs, True)
         if os.environ.get("CACHE_X"):
             pre = os.environ.get("CACHE_PRE", "")
-            np.save(f"data/{pre}Xva.npy", Xva); np.save(f"data/{pre}yva.npy", yva); np.save(f"data/{pre}Rva.npy", rows)
-            np.save(f"data/{pre}pva_lgb.npy", None if False else np.zeros(1))
+            np.save(f"{DATA}/{pre}Xva.npy", Xva); np.save(f"{DATA}/{pre}yva.npy", yva); np.save(f"{DATA}/{pre}Rva.npy", rows)
+            np.save(f"{DATA}/{pre}pva_lgb.npy", None if False else np.zeros(1))
         base = starter_scores(end, T, rows)
         log(f"VAL starter-solution AUC: {roc_auc_score(yva, base):.5f}")
         for nm in ("i_ctr", "i_lc_1d", "svd_hq_cos", "svd_uv", "in_hist_cnt", "tr_sum5"):
@@ -474,7 +490,7 @@ def main(mode):
                         callbacks=[lgb.early_stopping(150), lgb.log_evaluation(100)])
         p = bst.predict(Xva, num_iteration=bst.best_iteration)
         if os.environ.get("CACHE_X"):
-            np.save(f"data/{os.environ.get('CACHE_PRE', '')}pva_lgb.npy", p)
+            np.save(f"{DATA}/{os.environ.get('CACHE_PRE', '')}pva_lgb.npy", p)
         log(f"VAL LightGBM AUC: {roc_auc_score(yva, p):.5f} at {bst.best_iteration} iters")
         np.savez(f"valpred_k{K_SVD}_r{SVD_ROW}_c{SVD_COL}{'_mf' if USE_MF else ''}{'_ft' if USE_FT else ''}{'_ev' if EV_FEATS else ''}{'_sph' if USE_SPH else ''}.npz", p=p, y=yva, rows=rows)
         imp = bst.feature_importance("gain"); o = np.argsort(-imp)
@@ -487,7 +503,7 @@ def main(mode):
         n_it = int(n_it * 1.1)
         Xev, _, rows, _ = build(CUT, E, np.arange(len(E["e_ts"])), False)
         if os.environ.get("CACHE_X"):
-            np.save("data/final_Xev.npy", Xev); np.save("data/final_Rev.npy", rows)
+            np.save(f"{DATA}/final_Xev.npy", Xev); np.save(f"{DATA}/final_Rev.npy", rows)
             if os.environ.get("CACHE_ONLY"):
                 return
         if os.environ.get("BAG"):
