@@ -328,6 +328,16 @@ def build(c, D, evs, with_label):
                     Aif = (ive(SPH_D / 2, np.maximum(scl * icl_, 1e-6)) / ive(SPH_D / 2 - 1, np.maximum(scl * icl_, 1e-6))).astype(F32)
                     Vif = Vu_ * Aif[:, None]
                     Mk = bt * (Qs_sum - wsk * Qk_sum); kap_ = np.linalg.norm(Mk, axis=1)
+                    if PSKIP:
+                        # exact likelihood gradient: each skipped logged item pushes the user away by its predicted click prob
+                        mtr = T["r_ts"] < c; ru_, ri_, rv_, ry_ = T["r_user"][mtr], T["r_item"][mtr], T["r_ev"][mtr], T["r_click"][mtr]
+                        a0 = np.einsum("ij,ij->i", Mk[ru_], Vif[ri_]); nb0 = np.linalg.norm(Vif[ri_], axis=1)
+                        z0 = log_cd(kap_[ru_]) - log_cd(np.sqrt(np.maximum(kap_[ru_] ** 2 + (bt * nb0) ** 2 + 2 * bt * a0, 1e-12)))
+                        ez0 = np.exp(np.minimum(z0, 50)); den0 = np.bincount(rv_, weights=ez0, minlength=len(T["e_ts"])) + np.exp(c0f)
+                        pk0 = (ez0 / den0[rv_]).astype(F32); sk = ry_ == 0
+                        Qp_ = np.zeros_like(Qs_sum); np.add.at(Qp_, ru_[sk], Vu_[ri_[sk]] * pk0[sk, None])
+                        Mk = bt * (Qs_sum - Qp_); kap_ = np.linalg.norm(Mk, axis=1)
+                        del a0, nb0, z0, ez0, pk0
                     a_ = np.einsum("ij,ij->i", Mk[u], Vif[it]); nb_ = np.linalg.norm(Vif[it], axis=1)
                     k2_ = np.sqrt(np.maximum(kap_[u] ** 2 + (bt * nb_) ** 2 + 2 * bt * a_, 1e-12))
                     repf = (Hr == it[:, None]).any(1).astype(np.float64)
@@ -429,6 +439,8 @@ NO_CAL = os.environ.get("NOCAL", "0") == "1"
 USE_POST = os.environ.get("POST", "0") == "1"
 POST_ITEM = os.environ.get("POST_ITEM", "0") == "1"
 POST_FIT = os.environ.get("POST_FIT", "0") == "1"
+BACKBONE = os.environ.get("BACKBONE", "0") == "1"
+PSKIP = os.environ.get("PSKIP", "0") == "1"
 STEP = int(float(os.environ.get("STEP_H", 24)) * 3600)  # spacing of training cutoffs
 FT_EPOCHS = int(os.environ.get("FT_EPOCHS", 8))
 
@@ -567,12 +579,19 @@ def main(mode):
             cfgs = [dict(num_leaves=31, min_data_in_leaf=1000, feature_fraction=0.4, learning_rate=0.03, n=1500),
                     dict(num_leaves=63, min_data_in_leaf=500, feature_fraction=0.5, learning_rate=0.02, n=1200)]
             rk = np.zeros(len(Xev))
+            init_ev = None
+            if BACKBONE:
+                # structural Bayesian choice model as the backbone: trees learn residuals on top of its logit
+                jb = cols.index("postF_pclick"); lgt = lambda p: np.log(np.clip(p, 1e-7, 1 - 1e-7) / (1 - np.clip(p, 1e-7, 1 - 1e-7)))
+                dtr.set_init_score(lgt(Xtr[:, jb]).astype(np.float64)); init_ev = lgt(Xev[:, jb])
+                log("  backbone: init_score = logit(postF_pclick)")
             for cf in cfgs:
                 cf = dict(cf); n = int(cf.pop("n") * 1.1)
                 for seed in (1, 2):
                     prm = dict(objective="binary", bagging_fraction=0.8, bagging_freq=1, lambda_l2=10, verbose=-1,
                                num_threads=12, seed=seed, **cf)
-                    rk += rankdata(lgb.train(prm, dtr, n).predict(Xev))
+                    mdl = lgb.train(prm, dtr, n)
+                    rk += rankdata(mdl.predict(Xev, raw_score=True) + (0 if init_ev is None else init_ev))
                     log(f"  bag model done: {cf} seed {seed}")
             p = rk / rk.max()
         else:
