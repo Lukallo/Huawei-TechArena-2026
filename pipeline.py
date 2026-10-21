@@ -296,6 +296,46 @@ def build(c, D, evs, with_label):
             qsh = (Vs[np.maximum(Hr, 0)] * okh[:, :, None]).sum(1) / np.maximum(okh.sum(1, keepdims=True), 1)
             F["sph_hist"] = np.einsum("ij,ij->i", qsh, Vs[it])
             F["sph_qnorm"] = np.linalg.norm(qsr, axis=1)[u]
+            if USE_POST:
+                # Bayesian posterior predictive under u ~ uniform on the 8-sphere: E[exp(b u.v)] = c8(k)/c8(|k mu + b v|)
+                from scipy.special import ive
+                def log_cd(k):
+                    k = np.maximum(k, 1e-6); return (SPH_D / 2 - 1) * np.log(k) - (np.log(ive(SPH_D / 2 - 1, k)) + k)
+                Vu_ = Vs / 3.0
+                Qs_sum = np.zeros((NU, SPH_D), F32); np.add.at(Qs_sum, lu_, Vu_[li_])
+                Qk_sum = np.zeros((NU, SPH_D), F32); np.add.at(Qk_sum, su_, Vu_[si_])
+                # item uncertainty: expected item vector shrinks by the vMF mean resultant length A8(2 x item clicks)
+                icl_ = np.bincount(li_, minlength=NI).astype(np.float64)
+                Ai = (ive(SPH_D / 2, np.maximum(2 * icl_, 1e-6)) / ive(SPH_D / 2 - 1, np.maximum(2 * icl_, 1e-6))).astype(F32)
+                Vi_ = Vu_ * Ai[:, None] if POST_ITEM else Vu_
+                for bt in (6.7, 10.0):
+                    Mk = bt * (Qs_sum - 0.1 * Qk_sum); kap_ = np.linalg.norm(Mk, axis=1)
+                    a_ = np.einsum("ij,ij->i", Mk[u], Vi_[it])
+                    nb_ = np.linalg.norm(Vi_[it], axis=1)
+                    k2_ = np.sqrt(np.maximum(kap_[u] ** 2 + (bt * nb_) ** 2 + 2 * bt * a_, 1e-12))
+                    pp_ = (log_cd(kap_[u]) - log_cd(k2_)).astype(np.float64)
+                    Zp = pp_.reshape(-1, 10); mxp = Zp.max(1, keepdims=True)
+                    lsep = mxp + np.log(np.exp(Zp - mxp).sum(1, keepdims=True))
+                    tag = f"post{int(bt)}"
+                    F[tag] = pp_.astype(F32)
+                    F[tag + "_evlse"] = np.repeat(lsep[:, 0], 10).astype(F32)
+                    F[tag + "_p"] = (1 / (1 + np.exp(-(Zp - lsep + (lsep - 3.9) * 0)))).ravel().astype(F32)
+                    c0_ = 3.9 if bt < 8 else 5.6
+                    F[tag + "_pclick"] = (np.exp(Zp - mxp) / (np.exp(Zp - mxp).sum(1, keepdims=True) + np.exp(c0_ - mxp))).ravel().astype(F32)
+                if POST_FIT:
+                    # jointly fitted Bayesian choice model (MLE): beta 4.61, skip 0.029, item scale 2.55, repeat 0.167, no-click 2.77
+                    bt, wsk, scl, gam, c0f = 4.61, 0.029, 2.55, 0.167, 2.77
+                    Aif = (ive(SPH_D / 2, np.maximum(scl * icl_, 1e-6)) / ive(SPH_D / 2 - 1, np.maximum(scl * icl_, 1e-6))).astype(F32)
+                    Vif = Vu_ * Aif[:, None]
+                    Mk = bt * (Qs_sum - wsk * Qk_sum); kap_ = np.linalg.norm(Mk, axis=1)
+                    a_ = np.einsum("ij,ij->i", Mk[u], Vif[it]); nb_ = np.linalg.norm(Vif[it], axis=1)
+                    k2_ = np.sqrt(np.maximum(kap_[u] ** 2 + (bt * nb_) ** 2 + 2 * bt * a_, 1e-12))
+                    repf = (Hr == it[:, None]).any(1).astype(np.float64)
+                    Zf = (log_cd(kap_[u]) - log_cd(k2_) + gam * repf).reshape(-1, 10); mxf = np.maximum(Zf.max(1, keepdims=True), c0f)
+                    denf = np.exp(Zf - mxf).sum(1, keepdims=True) + np.exp(c0f - mxf)
+                    F["postF"] = Zf.ravel().astype(F32)
+                    F["postF_pclick"] = (np.exp(Zf - mxf) / denf).ravel().astype(F32)
+                    F["postF_pany"] = np.repeat((1 - np.exp(c0f - mxf) / denf)[:, 0], 10).astype(F32)
             if USE_OE:
                 # user propensity relative to slate quality: observed clicked events / expected under a global choice model
                 mt = T["r_ts"] < c
@@ -386,6 +426,9 @@ USE_SPH2 = os.environ.get("SPH2", "0") == "1"
 USE_OE = os.environ.get("OE", "0") == "1"
 USE_RATES = os.environ.get("RATES", "0") == "1"
 NO_CAL = os.environ.get("NOCAL", "0") == "1"
+USE_POST = os.environ.get("POST", "0") == "1"
+POST_ITEM = os.environ.get("POST_ITEM", "0") == "1"
+POST_FIT = os.environ.get("POST_FIT", "0") == "1"
 STEP = int(float(os.environ.get("STEP_H", 24)) * 3600)  # spacing of training cutoffs
 FT_EPOCHS = int(os.environ.get("FT_EPOCHS", 8))
 
