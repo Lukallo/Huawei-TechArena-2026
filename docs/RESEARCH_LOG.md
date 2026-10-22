@@ -103,3 +103,13 @@ All ideas tested rigorously on the eval-like split with paired bootstrap. **None
 | Cross-event pairwise-AUC residual head (ChatGPT R2) | **−0.00088 (worse)** — confirms BCE ≥ ranking loss here (Trivago precedent) |
 
 **Conclusion:** Two independent confirmations that *real latent structure* (β_u heterogeneity; shared-u convexity) exists but **does not convert to metric gain through our GBDT stack** — the trees have already extracted the available has-click / cross-event information. We are at the information wall for this model class. The remaining public-LB gap to the leaders is best explained by public-set noise + max-of-many-submissions + small execution edges, not a missing mechanism (8 model-consultations found none that survives validation).
+
+### Fable R2 (the 8th consultation) — most productive, still +0.0000
+
+- **Slate-as-observation DEFINITIVELY DEAD:** G1 non-repeat slate-taste correlation = -0.0001 (= null). Earlier 0.075 was entirely injected repeat items.
+- **Real mis-specification found (first concrete bug):** repeat candidates' taste inflated +0.072 (u fit on the item's own clicks); fitting repeat-bonus gamma with full taste = 0.018, with leave-one-out taste = 0.545 (Fable predicted 0.5-1.0). Repeats ~20% of positives.
+- **LOO-taste fix carry-over: +0.00005 (neutral).** The GBDT's explicit repeat features already corrected the structural mis-attribution.
+
+### FINAL VERDICT (8 consultations, ~12 distinct new ideas, all tested on eval-like with paired bootstrap)
+
+Every idea converts to +0.0000 (or negative) through the LightGBM stack, including two that identified REAL latent structure (beta_u heterogeneity, shared-u convexity) and one that found a REAL bug (gamma attenuation). The GBDT (~135 features) has already extracted the metric-relevant signal from all of them. **We are at the information wall for this model class.** The public-LB gap to leaders (~0.003) is public-set noise (Hanley-McNeil single-model SE ~0.0026) + max-of-many-submissions + small ensembling/execution edges — not a findable mechanism. Highest-EV actions: (1) lock the best ROBUST model for the private 70% (do NOT over-tune the public 30%); (2) variance-reduction ensemble (more seeds) = the only reliable small gain; (3) Phase 2, where the reverse-engineered simulator is a real edge.
