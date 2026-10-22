@@ -346,6 +346,33 @@ def build(c, D, evs, with_label):
                     F["postF"] = Zf.ravel().astype(F32)
                     F["postF_pclick"] = (np.exp(Zf - mxf) / denf).ravel().astype(F32)
                     F["postF_pany"] = np.repeat((1 - np.exp(c0f - mxf) / denf)[:, 0], 10).astype(F32)
+                    if USE_MCIV:
+                        # Monte-Carlo marginalize the user vector over its vMF posterior and average the ACTUAL
+                        # multinomial probs (same draw across all 10 candidates) -> captures the shared-u convexity
+                        # our independent candidate marginalization misses. Validated +0.0013 structural (3-model idea).
+                        Sm = int(os.environ.get("MC_S", 32)); rr = np.random.default_rng(0)
+                        muU = Mk / np.maximum(kap_[:, None], 1e-9)
+                        evu = u.reshape(-1, 10)[:, 0]; Cv2 = it.reshape(-1, 10); Rv2 = repf.reshape(-1, 10)
+                        Vc2 = Vif[Cv2]; nv = len(evu); pa = np.zeros(nv); pw = np.zeros((nv, 10))
+                        for s0 in range(0, nv, 4000):
+                            sl = slice(s0, min(s0 + 4000, nv)); B = sl.stop - sl.start
+                            mb = muU[evu[sl]]; ka = np.maximum(kap_[evu[sl]], 1e-6)
+                            bb = (-2 * ka + np.sqrt(4 * ka * ka + (SPH_D - 1) ** 2)) / (SPH_D - 1)
+                            x0 = (1 - bb) / (1 + bb); cc = ka * x0 + (SPH_D - 1) * np.log(1 - x0 * x0)
+                            w = np.empty((Sm, B)); todo = np.ones((Sm, B), bool)
+                            while todo.any():
+                                zb = rr.beta((SPH_D - 1) / 2, (SPH_D - 1) / 2, (Sm, B)); ub = rr.random((Sm, B))
+                                ww = (1 - (1 + bb) * zb) / (1 - (1 - bb) * zb)
+                                acc = ka * ww + (SPH_D - 1) * np.log(1 - x0 * ww) - cc >= np.log(ub)
+                                tk = acc & todo; w[tk] = ww[tk]; todo &= ~acc
+                            gg = rr.standard_normal((Sm, B, SPH_D)); gg -= (gg * mb[None]).sum(-1, keepdims=True) * mb[None]
+                            gg /= np.linalg.norm(gg, axis=-1, keepdims=True) + 1e-9
+                            us = w[..., None] * mb[None] + np.sqrt(np.maximum(1 - w * w, 0))[..., None] * gg
+                            zz = bt * np.einsum("sbd,bkd->sbk", us, Vc2[sl]) + gam * Rv2[sl][None]
+                            mm = np.maximum(zz.max(2), c0f); ez = np.exp(zz - mm[..., None]); dn = ez.sum(2) + np.exp(c0f - mm)
+                            pa[sl] = (1 - np.exp(c0f - mm) / dn).mean(0); pw[sl] = (ez / dn[..., None]).mean(0)
+                        F["mc_pclick"] = pw.ravel().astype(F32); F["mc_pany"] = np.repeat(pa, 10).astype(F32)
+                        del Vc2, pw
                     if USE_UCU:
                         # per-user no-click utility c_u: MAP (prior N(c0, 0.6^2)) under the exact slate likelihood of
                         # the user's logged events before c; Newton steps on the 1-D log posterior
@@ -516,6 +543,7 @@ USE_JOINT = os.environ.get("JOINT", "0") == "1"
 USE_DTAG = os.environ.get("DTAG", "0") == "1"
 USE_UCU = os.environ.get("UCU", "0") == "1"
 USE_BETAU = os.environ.get("BETAU", "0") == "1"
+USE_MCIV = os.environ.get("MCIV", "0") == "1"
 BB_COL = os.environ.get("BB_COL", "postF_pclick")   # which structural probability the backbone starts from
 STEP = int(float(os.environ.get("STEP_H", 24)) * 3600)  # spacing of training cutoffs
 FT_EPOCHS = int(os.environ.get("FT_EPOCHS", 8))
