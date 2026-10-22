@@ -110,6 +110,34 @@ All ideas tested rigorously on the eval-like split with paired bootstrap. **None
 - **Real mis-specification found (first concrete bug):** repeat candidates' taste inflated +0.072 (u fit on the item's own clicks); fitting repeat-bonus gamma with full taste = 0.018, with leave-one-out taste = 0.545 (Fable predicted 0.5-1.0). Repeats ~20% of positives.
 - **LOO-taste fix carry-over: +0.00005 (neutral).** The GBDT's explicit repeat features already corrected the structural mis-attribution.
 
+### Round 3 (factorization-only) — the NON-CIRCULAR gate, 2026-10-22 overnight
+
+Four models (Gemini, Perplexity, ChatGPT, Fable) converged on ONE factorization lever worth testing and all
+asked for the same non-circular reliability gate first. We ran the gate AND the lever. **Result: factorization
+is exhausted — now proven, not assumed.**
+
+- **Split-half item-vector reliability** (`splithalf.py`): split users in half, estimate V from each half with
+  our exact deployed estimator, Procrustes-align. Real-data item c_AB = 0.537 (support>=1) -> 0.632 (>=50).
+  Twin c_AB = 0.602 -> 0.671, and the twin ORACLE gives true cos-to-truth ~0.775-0.789. So (a) the earlier
+  circular "cos 0.91" was wrong — true item cos-to-truth is only ~0.78; (b) real data is LESS reproducible
+  than the twin (0.537 < 0.602) — vectors are noisier than assumed, our twin is slightly optimistic.
+- **Could that lower reproducibility be recoverable? No.** Every refit made AUC worse, including on the twin
+  where the 11-way MNL is the exact generator:
+  - ChatGPT anchored within-click refinement (`refine.py`): within 0.812 -> 0.76, beta exploded to ~25. NEG.
+  - Marginal 11-way MLE, integrate-out-u, warm (Gemini+Fable, `mcem.py`): drifts to 0.764, beta inflates to
+    6.6; NLL falls while AUC falls. NEG. From scratch: converges ~0.76, below deployed. NEG.
+  - **Clincher — marginal MLE on the TWIN: cos-to-truth 0.764, LOWER than our staged pipeline reaches on HALF
+    the data (0.775-0.789).** The theoretically-correct estimator loses to our staged SVD->fine-tune->project,
+    because at ~28 obs/item gradient-fitting the exact likelihood overfits (beta inflation) while the staged
+    pipeline's truncated-SVD + conditional-FT + hard-8D-projection regularizes far better.
+- temp_grid tau flat 0.7-2.0 (0.8240-0.8242, dead); top-8 re-confirmed optimal; skip-weight best +0.0003 (noise).
+
+**Round-3 conclusion:** Fable's predicted +0.001-0.002 from a better factorization does NOT materialize; the
+lever is negative in practice. The staged estimator is at the practical information limit for this data. Also
+audited the 0.832 val / 0.824 LB / 0.810 eval-like gap: NOT a leak (cutoff discipline verified clean in
+softmax_ft.py:62, pipeline.py:164/223/134; `final` refits on all 7 days) — it is target-window
+representativeness (day-6's 1-day window over-selects active users; eval-like under-trains on 4 days).
+
 ### FINAL VERDICT (8 consultations, ~12 distinct new ideas, all tested on eval-like with paired bootstrap)
 
 Every idea converts to +0.0000 (or negative) through the LightGBM stack, including two that identified REAL latent structure (beta_u heterogeneity, shared-u convexity) and one that found a REAL bug (gamma attenuation). The GBDT (~135 features) has already extracted the metric-relevant signal from all of them. **We are at the information wall for this model class.** The public-LB gap to leaders (~0.003) is public-set noise (Hanley-McNeil single-model SE ~0.0026) + max-of-many-submissions + small ensembling/execution edges — not a findable mechanism. Highest-EV actions: (1) lock the best ROBUST model for the private 70% (do NOT over-tune the public 30%); (2) variance-reduction ensemble (more seeds) = the only reliable small gain; (3) Phase 2, where the reverse-engineered simulator is a real edge.
