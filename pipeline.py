@@ -568,8 +568,9 @@ def main(mode):
     if os.environ.get("CACHE_X"):
         pre = os.environ.get("CACHE_PRE", "") if mode == "val" else "final_"
         np.save(f"{DATA}/{pre}Xtr.npy", Xtr); np.save(f"{DATA}/{pre}ytr.npy", ytr); np.save(f"{DATA}/{pre}Rtr.npy", Rtr)
-        with open(f"{DATA}/cols.txt", "w") as f:
-            f.write("\n".join(cols))
+        for cpath in (f"{DATA}/cols.txt", f"{DATA}/{pre}cols.txt"):  # per-cache column list so caches never mismatch
+            with open(cpath, "w") as f:
+                f.write("\n".join(cols))
     dtr = lgb.Dataset(Xtr, ytr, feature_name=cols, free_raw_data=False, params={"feature_pre_filter": False})
 
     if mode == "val":
