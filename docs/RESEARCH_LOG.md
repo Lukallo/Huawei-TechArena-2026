@@ -1,0 +1,89 @@
+# TechArena 2026 — Research Log & Findings
+
+Living record of what we've tried, what works, and what's been ruled out. Updated as work proceeds.
+Phase 1 = click prediction (global ROC AUC). Best submission: **v22 = 0.824058** (public LB, 8th in a 0.824–0.8266 pack).
+
+---
+
+## 1. The data-generating model (reverse-engineered)
+
+The data is **synthetic** (confirmed by FAQ). No open-source simulator matches it; it is a custom
+latent-factor **multinomial-logit choice model**:
+
+- **User and item taste vectors are unit vectors, uniform on an 8-dimensional sphere.** (Ranking peaks
+  sharply at d=8; principal-component excess kurtosis ≈ −0.55 = −6/(d+2) for a uniform sphere. No item bias.)
+- **Click of candidate j in an event:** `P(j) ∝ exp(β·uᵀv_j + γ·repeat_j)`, with a **no-click outside option**
+  `P(none) ∝ exp(c_u)`. Fitted: β≈4.7, γ(repeat)≈0.3, per-user no-click utility c_u ~ N(2.8, 0.6²).
+- **Repeat bonus is real** (not just taste): at matched leave-one-out taste, a previously-clicked candidate
+  is clicked ~1.5–1.8× more. CTR rises with prior-click count (1×:0.27, 2×:0.42, 3+×:0.57).
+- **User taste does not drift.** Uniform weighting of history beats any recency weighting; recency *hurts*.
+- **No sequence structure.** Order of clicks carries no signal (see SASRec/RNN below).
+- **Slates are 100% unique**, weakly related to user taste, 2-week warm-up before training.
+- `twin.py` re-simulates the whole dataset from this model — used to measure estimation error vs ground truth.
+
+## 2. What works (the winning pipeline)
+
+Run: `PSKIP=1 BACKBONE=1 BB_COL=postU_pclick UCU=1 JOINT=1 POST_FIT=1 POST_ITEM=1 POST=1 RATES=1 NOCAL=1 OE=1 KAPPA=1 K_SVD=14 SPH=1 BAG=1 MF=1 FT=1 EV=1 python pipeline.py final`
+
+| Component | Why it helps | LB impact |
+|---|---|---|
+| 8-dim **sphere** taste projection | matches the generator geometry (the single biggest insight) | 0.798→0.8205 (v10) |
+| **Fine-tuned** item vectors (within-slate softmax) | better than SVD alone | +big (v4) |
+| **Skip-aware (Rocchio)** user taste | shown-but-skipped items carry negative taste info | 0.816 (v5) |
+| **Bayesian vMF posterior** taste + item-uncertainty shrinkage | beats point estimates, esp. rare items | 0.823 (v14) |
+| **Probability-weighted skips** (exact MNL gradient) | proper likelihood update | 0.8236 (v16) |
+| **Per-user no-click utility** (UCU, MAP under slate likelihood) | sharper has-click prediction | small |
+| **LightGBM** over all taste/popularity/repeat features + within-event ranks | the workhorse | — |
+| **SlateNet** (feature transformer) blended, weight rising with lag | small diversity gain, esp. late events | +0.0003 (v17) |
+| **Bagging** diverse GBDT configs + seeds | variance reduction | +~0.0001 |
+
+Key number: structural model alone ≈ 0.827 within-event; LightGBM stack ≈ 0.832 (day-6 val) / 0.810 (eval-like).
+
+## 3. What does NOT help (ruled out, with paired CIs)
+
+- **Sequence models — SASRec: 0.53 (random); RNN/GRU same family; first-order Markov already a weak feature.**
+  The click is the taste-best of a *fixed slate*, not a sequence continuation. (Confirms order carries no signal.)
+- **Item2Vec / PPMI item vectors:** 0.63 within-event vs our 0.81; blend hurts.
+- **End-to-end joint MLE** of the generator: 0.821, below our staged estimate.
+- **HistNet** (candidate↔history attention): ties, no blend gain.
+- **XGBoost / CatBoost-style diversity:** XGBoost ≈ LightGBM, negligible blend gain.
+- **Exposure/propensity debiasing (ExpoMF, IPS):** conditional logit on the shown slate is already unbiased.
+- **Repeat-form variants** (count vs indicator vs decay): all tie.
+- **Explaining-away** (discount clicked items by predicted prob): no gain.
+- **Item time-dynamics, session dynamics, event-level (6h-cutoff) training, graph smoothing,
+  per-user MAP taste, pseudo-labeling, blend-weight optimisation, data-tag features, calendar features.**
+- **Misspecification scan** over many unseen quantities: found no unmodeled signal.
+
+## 4. Validation methodology
+
+- **Day-6 split:** train on cutoffs day1–5, validate on each user's first event on day 6. Fast; runs ~0.006 above LB.
+- **Eval-like split (`VAL_DAY=4`):** cutoff day 4, validate on first events over days 4–7. Reproduces the
+  real LB gaps (e.g. v16−v14 = +0.0006 both). **This is the leaderboard-faithful proxy — tune on it.**
+- Judge every change by a **paired bootstrap** on the same rows (differences are ±0.0003-noisy).
+- **Do not over-tune the public LB** (FAQ: final ranking is the held-back full eval set).
+
+## 5. Why others are ahead (honest analysis)
+
+~0.0025 gap to #1 (public 30%). Best estimate: ~half is public-set noise + max-of-many-submissions luck;
+~half is execution-quality edges (cleaner factorisation, sharper has-click, more ensembling); small chance of
+one modest unfound mechanism (~0.001–0.002). The big insight (sphere) we have — the pack all share it.
+
+## 6. Phase 2 (the real decider)
+
+Webinar: Phase 2 is a **simulated marketplace, agents competing for user choice over 4 rounds**, models updated
+between rounds. Our reverse-engineered generator (`twin.py`, the choice model) is a ready offline simulator to
+train/test a competing agent — a genuine head start.
+
+## 7. Research reports (full detail in `/reports`)
+
+1. Spherical taste click model research — simulators, sphere estimators, cold start, slate models
+2. Exposure bias and click propensity — debiasing, per-user propensity, competition tricks
+3. Latest uncertainty and choice research — Bayesian recsys, neural choice models, 2024–26 CTR architectures
+4. Repeat consumption and vMF inference — repeat models, joint Bayesian inference
+5. Closing the leaderboard gap — top-pack edges, transductive/pseudo-labeling methods
+
+## 8. Open questions / next
+
+- Overfitting vs eval diversity: is heavier regularisation / dropping memorising count features worth a little? (testing)
+- Rao-Blackwell posterior sampling for sharper probabilities (theory says small, untested).
+- Phase 2 agent design on the offline simulator.

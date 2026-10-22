@@ -634,7 +634,11 @@ def main(mode):
             # rank-average of 2 tuned configs x 2 seeds (validated: 0.8232 vs 0.8226 single model)
             from scipy.stats import rankdata
             cfgs = [dict(num_leaves=31, min_data_in_leaf=1000, feature_fraction=0.4, learning_rate=0.03, n=1500),
-                    dict(num_leaves=63, min_data_in_leaf=500, feature_fraction=0.5, learning_rate=0.02, n=1200)]
+                    dict(num_leaves=63, min_data_in_leaf=500, feature_fraction=0.5, learning_rate=0.02, n=1200),
+                    dict(num_leaves=15, min_data_in_leaf=3000, feature_fraction=0.5, learning_rate=0.02, n=1500),
+                    dict(num_leaves=31, min_data_in_leaf=2000, feature_fraction=0.35, learning_rate=0.02, lambda_l2=30, n=1800)]
+            if os.environ.get("BAG_EXTRA") != "1":
+                cfgs = cfgs[:2]
             rk = np.zeros(len(Xev))
             init_ev = None
             if BACKBONE:
@@ -645,8 +649,8 @@ def main(mode):
             for cf in cfgs:
                 cf = dict(cf); n = int(cf.pop("n") * 1.1)
                 for seed in (1, 2):
-                    prm = dict(objective="binary", bagging_fraction=0.8, bagging_freq=1, lambda_l2=10, verbose=-1,
-                               num_threads=12, seed=seed, **cf)
+                    prm = dict(dict(objective="binary", bagging_fraction=0.8, bagging_freq=1, lambda_l2=10, verbose=-1,
+                               num_threads=12, seed=seed), **cf)
                     mdl = lgb.train(prm, dtr, n)
                     rk += rankdata(mdl.predict(Xev, raw_score=True) + (0 if init_ev is None else init_ev))
                     log(f"  bag model done: {cf} seed {seed}")
