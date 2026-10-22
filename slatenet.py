@@ -99,10 +99,13 @@ def predict(model, tens, bs=2048):
 def train(tr, ytr, va=None, yva=None, epochs=EPOCHS, bs=512):
     model = SlateNet(tr[0].shape[2])
     emb = [model.item.weight]; rest = [p for n, p in model.named_parameters() if n != "item.weight"]
-    opt = torch.optim.AdamW([{"params": rest, "weight_decay": 1e-4}, {"params": emb, "weight_decay": 0.0}], lr=1e-3)
+    JRC = float(__import__("os").environ.get("JRC", 0))   # weight of the 11-way slate softmax (10 candidates + no-click)
+    noclick = nn.Parameter(torch.tensor([2.0]))
+    opt = torch.optim.AdamW([{"params": rest, "weight_decay": 1e-4}, {"params": emb + [noclick], "weight_decay": 0.0}], lr=1e-3)
     n = len(tr[0]); steps = epochs * ((n + bs - 1) // bs)
     sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=1e-3, total_steps=steps, pct_start=0.1)
     lossf = nn.BCEWithLogitsLoss()
+
     yt = torch.from_numpy(ytr.reshape(-1, 10).astype(np.float32))
     preds = []
     for ep in range(epochs):
@@ -111,6 +114,10 @@ def train(tr, ytr, va=None, yva=None, epochs=EPOCHS, bs=512):
             idx = perm[s:s + bs]
             logit = model(*[t[idx] for t in tr])
             loss = lossf(logit, yt[idx])
+            if JRC > 0:
+                yb = yt[idx]; full = torch.cat([logit, noclick.expand(len(idx), 1)], 1)
+                target = torch.where(yb.sum(1) > 0, yb.argmax(1), torch.full((len(idx),), 10, dtype=torch.long))
+                loss = loss + JRC * nn.functional.cross_entropy(full, target)
             opt.zero_grad(); loss.backward()
             nn.utils.clip_grad_norm_(model.parameters(), 1.0)
             opt.step(); sched.step(); tot += loss.item() * len(idx)

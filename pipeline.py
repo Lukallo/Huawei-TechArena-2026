@@ -418,6 +418,22 @@ def build(c, D, evs, with_label):
             F[nm + "_evmax"] = np.repeat(mx_[:, 0], 10).astype(F32)
             F[nm + "_evlse"] = np.repeat((mx_ + np.log(np.exp(v - mx_).sum(1, keepdims=True)))[:, 0], 10).astype(F32)
             F[nm + "_evmean"] = np.repeat(v.mean(1), 10).astype(F32)
+    if USE_DTAG:
+        # exposure tags: this item's history with this user (train rows before c only)
+        mt = T["r_ts"] < c
+        kk = T["r_user"][mt].astype(np.int64) * NI + T["r_item"][mt]; tt_ = T["r_ts"][mt]
+        o_ = np.argsort(kk, kind="stable"); kk, tt_ = kk[o_], tt_[o_]
+        uk_, st_ = np.unique(kk, return_index=True)
+        last_ = np.maximum.reduceat(tt_, st_)
+        qk = u * NI + it; p_ = np.clip(np.searchsorted(uk_, qk), 0, len(uk_) - 1); hit = uk_[p_] == qk
+        F["ui_hrs_since_shown"] = np.where(hit, (t - last_[p_]) / 3600, 1e4).astype(F32)
+        F["ui_shown_noclick"] = (F["ui_imp"] - F["ui_clk"]).astype(F32)
+        F["ui_first_exposure"] = (~hit).astype(F32)
+        ilast = np.full(NI, -1, np.int64); np.maximum.at(ilast, T["r_item"][mt], T["r_ts"][mt])
+        F["i_hrs_since_shown"] = np.where(ilast[it] >= 0, (t - ilast[it]) / 3600, 1e4).astype(F32)
+        F["ev_n_seen_before"] = np.repeat(hit.reshape(-1, 10).sum(1), 10).astype(F32)
+        pool = np.bincount((uk_ // NI).astype(np.int64), minlength=NU).astype(F32)
+        F["u_pool_size"] = pool[u]
     if USE_RATES:
         # cumulative counts grow with the cutoff (eval uses 7 days, training cutoffs fewer): express them per day
         d_tr = max((c - T0) / DAY, 0.5); d_log = max((c - L_ts[0]) / DAY, 0.5)
@@ -454,6 +470,7 @@ POST_FIT = os.environ.get("POST_FIT", "0") == "1"
 BACKBONE = os.environ.get("BACKBONE", "0") == "1"
 PSKIP = os.environ.get("PSKIP", "0") == "1"
 USE_JOINT = os.environ.get("JOINT", "0") == "1"
+USE_DTAG = os.environ.get("DTAG", "0") == "1"
 STEP = int(float(os.environ.get("STEP_H", 24)) * 3600)  # spacing of training cutoffs
 FT_EPOCHS = int(os.environ.get("FT_EPOCHS", 8))
 

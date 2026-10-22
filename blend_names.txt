@@ -1,0 +1,9 @@
+xgb_backbone
+lgb_backbone
+lgb_nobb
+lgb_joint
+nn_d128_s1
+nn_d128_s2
+nn_d64_s2
+nn_d64_s3
+structural
