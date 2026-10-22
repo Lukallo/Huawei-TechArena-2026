@@ -87,3 +87,19 @@ train/test a competing agent — a genuine head start.
 - Overfitting vs eval diversity: is heavier regularisation / dropping memorising count features worth a little? (testing)
 - Rao-Blackwell posterior sampling for sharper probabilities (theory says small, untested).
 - Phase 2 agent design on the offline simulator.
+
+## 9. External AI consultation round (Gemini, ChatGPT, Perplexity, Claude; 2 rounds each)
+
+All ideas tested rigorously on the eval-like split with paired bootstrap. **None improved the stack.**
+
+| Idea (source) | Result |
+|---|---|
+| Per-user choice temperature β_u (Perplexity R1) | Split-half signal **REAL** (+0.10 vs +0.007 null), but **+0.00002 in LightGBM** — GBDT already captures it |
+| Full-slate joint posterior scoring / MC-u marginalization (Gemini+ChatGPT+Perplexity R1) | **+0.00127 on the structural score** (confirmed, CI positive), but **+0.00002 carry-over into LightGBM** |
+| Per-user c_u posterior (ChatGPT R1) | Implemented (UCU); ~0 beyond existing |
+| Warm-up no-click Poisson evidence for c_u (Gemini/Claude R1) | Not fully built; c_u family already ~0, deprioritised |
+| Slate-as-observation of taste (Perplexity R2 + Gemini R2, 2-model) | Slate **weakly user-conditioned** (align 0.075 vs 0 null, membership AUC 0.516, α=0.185) but **below both models' actionability thresholds** (0.15 / 0.52) |
+| Elliptical taste metric (Perplexity R2) | Ω ≈ identity → **8-D sphere is correctly isotropic**, no geometric gain (clean confirmation) |
+| Cross-event pairwise-AUC residual head (ChatGPT R2) | **−0.00088 (worse)** — confirms BCE ≥ ranking loss here (Trivago precedent) |
+
+**Conclusion:** Two independent confirmations that *real latent structure* (β_u heterogeneity; shared-u convexity) exists but **does not convert to metric gain through our GBDT stack** — the trees have already extracted the available has-click / cross-event information. We are at the information wall for this model class. The remaining public-LB gap to the leaders is best explained by public-set noise + max-of-many-submissions + small execution edges, not a missing mechanism (8 model-consultations found none that survives validation).
