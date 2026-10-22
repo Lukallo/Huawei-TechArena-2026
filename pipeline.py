@@ -369,6 +369,25 @@ def build(c, D, evs, with_label):
                         F["u_noclick_util"] = cu[u].astype(F32)
                         F["postU_pclick"] = (np.exp(Zf - mxu) / denu).ravel().astype(F32)
                         F["postU_pany"] = np.repeat((1 - np.exp(cur - mxu) / denu)[:, 0], 10).astype(F32)
+                        if USE_BETAU:
+                            # per-user taste SHARPNESS (choice temperature proxy): how decisively the user's past
+                            # clicks beat the slate's alternatives. Split-half corr +0.10 vs +0.007 null => real
+                            # heterogeneity our global-beta model ignores. Leak-free (events before c only).
+                            nE = len(T["e_ts"]); ne_ev = np.bincount(rv_, minlength=nE)
+                            zc = np.full(nE, np.nan); ch = ry_ == 1; zc[rv_[ch]] = z0[ch]
+                            oth = (np.exp(np.minimum(lS, 50)) - np.exp(np.minimum(zc, 50))) / np.maximum(ne_ev - 1, 1)
+                            sharp = zc - np.log(np.maximum(oth, 1e-12))
+                            evc = np.where(~np.isnan(zc))[0]; us_ = T["e_user"][evc]; sv_ = sharp[evc]
+                            cnt_ = np.bincount(us_, minlength=NU); gmean = float(np.nanmean(sv_))
+                            u_sharp = (np.bincount(us_, weights=sv_, minlength=NU) + 5 * gmean) / (cnt_ + 5)
+                            F["u_sharp"] = u_sharp[u].astype(F32)
+                            F["u_sharp_n"] = np.log1p(cnt_[u]).astype(F32)
+                            Zs = np.sort(Zf, 1)
+                            F["ev_top1_top2"] = np.repeat(Zs[:, -1] - Zs[:, -2], 10).astype(F32)
+                            pz = np.exp(Zf - Zf.max(1, keepdims=True)); pz /= pz.sum(1, keepdims=True)
+                            F["ev_entropy"] = np.repeat(-(pz * np.log(pz + 1e-12)).sum(1), 10).astype(F32)
+                            F["u_sharp_x_top1t2"] = (F["u_sharp"] * F["ev_top1_top2"]).astype(F32)
+                            F["u_sharp_x_noclick"] = (F["u_sharp"] * F["u_noclick_util"]).astype(F32)
                         del a0, nb0, z0, lS
                     if USE_JOINT:
                         # exact joint user+item vMF predictive (Gegenbauer series, Monte Carlo verified), refitted params
@@ -496,6 +515,7 @@ PSKIP = os.environ.get("PSKIP", "0") == "1"
 USE_JOINT = os.environ.get("JOINT", "0") == "1"
 USE_DTAG = os.environ.get("DTAG", "0") == "1"
 USE_UCU = os.environ.get("UCU", "0") == "1"
+USE_BETAU = os.environ.get("BETAU", "0") == "1"
 BB_COL = os.environ.get("BB_COL", "postF_pclick")   # which structural probability the backbone starts from
 STEP = int(float(os.environ.get("STEP_H", 24)) * 3600)  # spacing of training cutoffs
 FT_EPOCHS = int(os.environ.get("FT_EPOCHS", 8))
