@@ -346,6 +346,18 @@ def build(c, D, evs, with_label):
                     F["postF"] = Zf.ravel().astype(F32)
                     F["postF_pclick"] = (np.exp(Zf - mxf) / denf).ravel().astype(F32)
                     F["postF_pany"] = np.repeat((1 - np.exp(c0f - mxf) / denf)[:, 0], 10).astype(F32)
+                    if USE_JOINT:
+                        # exact joint user+item vMF predictive (Gegenbauer series, Monte Carlo verified), refitted params
+                        from joint_vmf import log_joint
+                        bj, sj, gj, cj = 4.71, 2.25, 0.322, 2.79
+                        Mj = (bj / bt) * Mk; kj = np.linalg.norm(Mj, axis=1)
+                        muj = Mj / np.maximum(kj[:, None], 1e-9)
+                        tj = np.clip(np.einsum("ij,ij->i", muj[u], Vu_[it]), -1, 1)
+                        Zj = (log_joint(bj, kj[u], sj * icl_[it], tj, n_terms=30) + gj * repf).reshape(-1, 10)
+                        mxj = np.maximum(Zj.max(1, keepdims=True), cj); denj = np.exp(Zj - mxj).sum(1, keepdims=True) + np.exp(cj - mxj)
+                        F["postJ"] = Zj.ravel().astype(F32)
+                        F["postJ_pclick"] = (np.exp(Zj - mxj) / denj).ravel().astype(F32)
+                        F["postJ_pany"] = np.repeat((1 - np.exp(cj - mxj) / denj)[:, 0], 10).astype(F32)
             if USE_OE:
                 # user propensity relative to slate quality: observed clicked events / expected under a global choice model
                 mt = T["r_ts"] < c
@@ -441,6 +453,7 @@ POST_ITEM = os.environ.get("POST_ITEM", "0") == "1"
 POST_FIT = os.environ.get("POST_FIT", "0") == "1"
 BACKBONE = os.environ.get("BACKBONE", "0") == "1"
 PSKIP = os.environ.get("PSKIP", "0") == "1"
+USE_JOINT = os.environ.get("JOINT", "0") == "1"
 STEP = int(float(os.environ.get("STEP_H", 24)) * 3600)  # spacing of training cutoffs
 FT_EPOCHS = int(os.environ.get("FT_EPOCHS", 8))
 

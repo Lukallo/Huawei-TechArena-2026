@@ -8,7 +8,7 @@ out = {}
 for pre in sys.argv[1:]:
     Xtr, ytr, Xva, yva = (np.load(f"data/{pre}{k}.npy") for k in ("Xtr", "ytr", "Xva", "yva"))
     m = lgb.train(P, lgb.Dataset(Xtr, ytr, init_score=lg(Xtr[:, j])), 1500)
-    out[pre] = 1 / (1 + np.exp(-(m.predict(Xva, raw_score=True) + lg(Xva[:, j]))))
+    out[pre] = 1 / (1 + np.exp(-(m.predict(Xva, raw_score=True) + lg(Xva[:, j])))); np.save(f"data/{pre}bb_va.npy", out[pre])
     print(f"{pre}: backbone LightGBM {roc_auc_score(yva, out[pre]):.5f}   structural alone {roc_auc_score(yva, Xva[:, j]):.5f}", flush=True)
 a, b = out[sys.argv[1]], out[sys.argv[2]]; y = yva; ne = len(y) // 10; Y = y.reshape(ne, 10); rng = np.random.default_rng(0); d = []
 for _ in range(200):
