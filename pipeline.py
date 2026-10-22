@@ -346,6 +346,30 @@ def build(c, D, evs, with_label):
                     F["postF"] = Zf.ravel().astype(F32)
                     F["postF_pclick"] = (np.exp(Zf - mxf) / denf).ravel().astype(F32)
                     F["postF_pany"] = np.repeat((1 - np.exp(c0f - mxf) / denf)[:, 0], 10).astype(F32)
+                    if USE_UCU:
+                        # per-user no-click utility c_u: MAP (prior N(c0, 0.6^2)) under the exact slate likelihood of
+                        # the user's logged events before c; Newton steps on the 1-D log posterior
+                        mtr = T["r_ts"] < c; ru_, ri_, rv_, ry_ = T["r_user"][mtr], T["r_item"][mtr], T["r_ev"][mtr], T["r_click"][mtr]
+                        hk_ = np.unique(np.repeat(np.arange(len(T["e_ts"])), np.diff(T["h_off"])).astype(np.int64) * NI + T["h_item"])
+                        qk_ = rv_.astype(np.int64) * NI + ri_; ps_ = np.clip(np.searchsorted(hk_, qk_), 0, len(hk_) - 1)
+                        repl_ = (hk_[ps_] == qk_).astype(np.float64)
+                        a0 = np.einsum("ij,ij->i", Mk[ru_], Vif[ri_]); nb0 = np.linalg.norm(Vif[ri_], axis=1)
+                        z0 = log_cd(kap_[ru_]) - log_cd(np.sqrt(np.maximum(kap_[ru_] ** 2 + (bt * nb0) ** 2 + 2 * bt * a0, 1e-12))) + gam * repl_
+                        lS = np.log(np.bincount(rv_, weights=np.exp(np.minimum(z0, 50)), minlength=len(T["e_ts"])) + 1e-300)
+                        evt = np.unique(rv_); eu_ = T["e_user"][evt]; lSe = lS[evt]
+                        clk_ = np.bincount(rv_, weights=ry_, minlength=len(T["e_ts"]))[evt] > 0
+                        cu = np.full(NU, c0f)
+                        for _ in range(8):
+                            pn = 1 / (1 + np.exp(lSe - cu[eu_]))
+                            gr = np.bincount(eu_, weights=(~clk_) - pn, minlength=NU) - (cu - c0f) / 0.36
+                            hs = np.bincount(eu_, weights=pn * (1 - pn), minlength=NU) + 1 / 0.36
+                            cu = cu + gr / hs
+                        cur = cu[u].reshape(-1, 10)[:, :1]
+                        mxu = np.maximum(Zf.max(1, keepdims=True), cur); denu = np.exp(Zf - mxu).sum(1, keepdims=True) + np.exp(cur - mxu)
+                        F["u_noclick_util"] = cu[u].astype(F32)
+                        F["postU_pclick"] = (np.exp(Zf - mxu) / denu).ravel().astype(F32)
+                        F["postU_pany"] = np.repeat((1 - np.exp(cur - mxu) / denu)[:, 0], 10).astype(F32)
+                        del a0, nb0, z0, lS
                     if USE_JOINT:
                         # exact joint user+item vMF predictive (Gegenbauer series, Monte Carlo verified), refitted params
                         from joint_vmf import log_joint
@@ -471,6 +495,8 @@ BACKBONE = os.environ.get("BACKBONE", "0") == "1"
 PSKIP = os.environ.get("PSKIP", "0") == "1"
 USE_JOINT = os.environ.get("JOINT", "0") == "1"
 USE_DTAG = os.environ.get("DTAG", "0") == "1"
+USE_UCU = os.environ.get("UCU", "0") == "1"
+BB_COL = os.environ.get("BB_COL", "postF_pclick")   # which structural probability the backbone starts from
 STEP = int(float(os.environ.get("STEP_H", 24)) * 3600)  # spacing of training cutoffs
 FT_EPOCHS = int(os.environ.get("FT_EPOCHS", 8))
 
@@ -613,7 +639,7 @@ def main(mode):
             init_ev = None
             if BACKBONE:
                 # structural Bayesian choice model as the backbone: trees learn residuals on top of its logit
-                jb = cols.index("postF_pclick"); lgt = lambda p: np.log(np.clip(p, 1e-7, 1 - 1e-7) / (1 - np.clip(p, 1e-7, 1 - 1e-7)))
+                jb = cols.index(BB_COL); lgt = lambda p: np.log(np.clip(p, 1e-7, 1 - 1e-7) / (1 - np.clip(p, 1e-7, 1 - 1e-7)))
                 dtr.set_init_score(lgt(Xtr[:, jb]).astype(np.float64)); init_ev = lgt(Xev[:, jb])
                 log("  backbone: init_score = logit(postF_pclick)")
             for cf in cfgs:
