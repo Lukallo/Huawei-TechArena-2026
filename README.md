@@ -14,10 +14,10 @@ Data files (`train.csv`, `evaluation.csv`) are not in this repo. Put them in the
 | Submission | `<flags> python pipeline.py final` | Writes `submission.csv` |
 | Neural net (optional) | `python slatenet.py val\|final` | Slate transformer over the cached features (`CACHE_X=1`) |
 
-Best configuration so far (v12):
+Best configuration so far (v16; v18 = same without BACKBONE):
 
 ```
-KAPPA=1 K_SVD=14 SPH=1 BAG=1 MF=1 FT=1 EV=1 python pipeline.py final
+PSKIP=1 BACKBONE=1 POST_FIT=1 POST_ITEM=1 POST=1 RATES=1 NOCAL=1 OE=1 KAPPA=1 K_SVD=14 SPH=1 BAG=1 MF=1 FT=1 EV=1 python pipeline.py final
 ```
 
 ### Flags (environment variables)
@@ -42,6 +42,7 @@ KAPPA=1 K_SVD=14 SPH=1 BAG=1 MF=1 FT=1 EV=1 python pipeline.py final
 - **Skipped items carry taste information.** User taste = mean of clicked item vectors minus 0.8 × (shrunk) mean of shown-but-skipped items (Rocchio).
 - **Within-slate ranking is the bottleneck.** Perfect within-slate ranking would give about 0.95 AUC. Time of day, row order and slate composition carry no usable signal.
 - **Low-activity users and rarely clicked items are the weak spots.** These are information-limited.
+- **Users are also uniform on the 8-dim sphere** (no archetypes, single taste direction). The winning tool is Bayesian: a von Mises-Fisher posterior predictive for users, item uncertainty shrinkage, and skips weighted by predicted click probability.
 
 ### Leaderboard history (public, 30% of eval)
 
@@ -52,7 +53,12 @@ KAPPA=1 K_SVD=14 SPH=1 BAG=1 MF=1 FT=1 EV=1 python pipeline.py final
 | v5 | Skip-aware (Rocchio) taste | 0.8161 |
 | v6–v9 | Bagging, SlateNet blends | 0.8168 – 0.8172 |
 | v10 | 8-dim sphere projection | 0.8205 |
-| v11 | Size-14 base | not submitted yet |
-| v12 | + concentration features | not submitted yet |
+| v11 | Size-14 base | not submitted |
+| v12 | + concentration features | not submitted |
+| v14 | Bayesian vMF posterior features (users + item uncertainty) | 0.8231 |
+| v15 | + LightGBM init_score backbone | 0.8229 (backbone hurts on LB) |
+| v16 | + probability-weighted skips (exact likelihood gradient) | **0.8236 (1st)** |
+| v17 | v16 + 20% SlateNet (probe) | not submitted |
+| v18 | probability-weighted skips without backbone | not submitted |
 
 Validation runs about 0.0064 above the public leaderboard. Only about 2/3 of validation gains on taste features carried over.
