@@ -269,6 +269,19 @@ def build(c, D, evs, with_label):
         qr = Qt - 0.8 * (scnt / (scnt + 50)) * Qs
         F["ft_roc"] = np.einsum("ij,ij->i", qr[u], Vf[it]) + bf[it, 0]
         F["ft_skip"] = np.einsum("ij,ij->i", Qs[u], Vf[it])
+        if USE_LOO:
+            # leave-one-out taste for repeat candidates: u fit on this item's own clicks inflates its taste,
+            # swallowing the repeat bonus (fitted gamma 0.02 -> 0.55 with LOO). Decouple taste from repeat.
+            uik_ = lu_.astype(np.int64) * NI + li_; ukk, ukc = np.unique(uik_, return_counts=True)
+            qrow = u.astype(np.int64) * NI + it; pp = np.clip(np.searchsorted(ukk, qrow), 0, len(ukk) - 1)
+            cuj = np.where(ukk[pp] == qrow, ukc[pp], 0).astype(F32)
+            loo_sum = (Qt * ucnt)[u] - cuj[:, None] * Vf[it]
+            loo_mean = loo_sum / np.maximum(ucnt[u] - cuj[:, None], 1)
+            qr_loo = loo_mean - 0.8 * (scnt[u] / (scnt[u] + 50)) * Qs[u]
+            F["ft_roc_loo"] = (np.einsum("ij,ij->i", qr_loo, Vf[it]) + bf[it, 0]).astype(F32)
+            F["taste_inflation"] = (F["ft_roc"] - F["ft_roc_loo"]).astype(F32)
+            F["is_repeat_cand"] = (cuj > 0).astype(F32)
+            F["loo_plus_gamma"] = (np.einsum("ij,ij->i", qr_loo, Vf[it]) + bf[it, 0] + 0.545 * (cuj > 0)).astype(F32)
         Qsn = np.zeros((NU, K_SVD), F32); np.add.at(Qsn, su_, Vn[si_])
         Qsn /= np.maximum(scnt, 1)
         qrs = Qfn - 0.8 * (scnt / (scnt + 50)) * Qsn / (np.linalg.norm(Qf, axis=1, keepdims=True) / np.maximum(ucnt, 1) + 1e-9)
@@ -543,6 +556,7 @@ USE_JOINT = os.environ.get("JOINT", "0") == "1"
 USE_DTAG = os.environ.get("DTAG", "0") == "1"
 USE_UCU = os.environ.get("UCU", "0") == "1"
 USE_BETAU = os.environ.get("BETAU", "0") == "1"
+USE_LOO = os.environ.get("LOO", "0") == "1"
 USE_MCIV = os.environ.get("MCIV", "0") == "1"
 BB_COL = os.environ.get("BB_COL", "postF_pclick")   # which structural probability the backbone starts from
 STEP = int(float(os.environ.get("STEP_H", 24)) * 3600)  # spacing of training cutoffs
