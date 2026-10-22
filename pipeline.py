@@ -641,7 +641,7 @@ def main(mode):
                 # structural Bayesian choice model as the backbone: trees learn residuals on top of its logit
                 jb = cols.index(BB_COL); lgt = lambda p: np.log(np.clip(p, 1e-7, 1 - 1e-7) / (1 - np.clip(p, 1e-7, 1 - 1e-7)))
                 dtr.set_init_score(lgt(Xtr[:, jb]).astype(np.float64)); init_ev = lgt(Xev[:, jb])
-                log("  backbone: init_score = logit(postF_pclick)")
+                log(f"  backbone: init_score = logit({BB_COL})")
             for cf in cfgs:
                 cf = dict(cf); n = int(cf.pop("n") * 1.1)
                 for seed in (1, 2):
