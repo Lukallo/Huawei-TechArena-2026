@@ -708,9 +708,11 @@ def main(mode):
                 jb = cols.index(BB_COL); lgt = lambda p: np.log(np.clip(p, 1e-7, 1 - 1e-7) / (1 - np.clip(p, 1e-7, 1 - 1e-7)))
                 dtr.set_init_score(lgt(Xtr[:, jb]).astype(np.float64)); init_ev = lgt(Xev[:, jb])
                 log(f"  backbone: init_score = logit({BB_COL})")
+            _S0 = int(os.environ.get("PIPE_SEED", 0)) * 100
+            _NSEED = int(os.environ.get("NSEED", 2))
             for cf in cfgs:
                 cf = dict(cf); n = int(cf.pop("n") * 1.1)
-                for seed in (1, 2):
+                for seed in range(_S0 + 1, _S0 + 1 + _NSEED):
                     prm = dict(dict(objective="binary", bagging_fraction=0.8, bagging_freq=1, lambda_l2=10, verbose=-1,
                                num_threads=12, seed=seed), **cf)
                     mdl = lgb.train(prm, dtr, n)
