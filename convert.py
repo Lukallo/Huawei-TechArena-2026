@@ -68,7 +68,9 @@ def main():
     print(f"  {len(uv):,} users, {len(iv):,} items", file=sys.stderr)
 
     for name, (rows, ev) in data.items():
-        ev = ev.sort("ts")  # event index order = time order
+        # event index order = time order; ties (whole-minute timestamps) broken by the event-id hash, so every run
+        # gives the same indices (sort does not keep the arbitrary order unique() left them in)
+        ev = ev.sort(["ts", "ev"])
         evh = ev["ev"].to_numpy()
         order = np.argsort(evh)
         r_ev = order[np.searchsorted(evh[order], rows["ev"].to_numpy())].astype(np.int32)
