@@ -640,7 +640,23 @@ PARAMS = dict(objective="binary", learning_rate=0.03, num_leaves=127, min_data_i
               metric="auc", verbose=-1, num_threads=N_THREADS)
 
 
+def final_iters():
+    """Boosting rounds for a single-model final: best iteration of the last val run (or $BEST_ITER) + 10%."""
+    path = os.environ.get("BEST_ITER")
+    if path is None and not os.path.exists("best_iter.txt"):
+        log("no best_iter.txt from a val run: using 1000 rounds (+10%)")
+        return 1100
+    path = path or "best_iter.txt"
+    if not os.path.exists(path):
+        sys.exit(f"BEST_ITER={path} does not exist")
+    n = int(open(path).read())
+    log(f"rounds from {path}: {n} (+10% -> {int(n * 1.1)})")
+    return int(n * 1.1)
+
+
 def main(mode):
+    if mode != "val" and not os.environ.get("BAG"):
+        n_it = final_iters()  # resolve before the slow feature build, so a bad path fails fast
     if mode == "val":
         vd = int(os.environ.get("VAL_DAY", 6))  # validation cutoff day; targets = first events in [vd, 7)
         end = T0 + vd * DAY
@@ -687,8 +703,6 @@ def main(mode):
         with open("best_iter.txt", "w") as f:
             f.write(str(bst.best_iteration))
     else:
-        n_it = int(open(__import__("os").environ.get("BEST_ITER", "best_iter.txt")).read()) if __import__("os").path.exists("best_iter.txt") else 1000
-        n_it = int(n_it * 1.1)
         Xev, _, rows, _ = build(CUT, E, np.arange(len(E["e_ts"])), False)
         if os.environ.get("CACHE_X"):
             np.save(f"{DATA}/final_Xev.npy", Xev); np.save(f"{DATA}/final_Rev.npy", rows)
