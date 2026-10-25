@@ -640,6 +640,40 @@ PARAMS = dict(objective="binary", learning_rate=0.03, num_leaves=127, min_data_i
               metric="auc", verbose=-1, num_threads=N_THREADS)
 
 
+# GBDT bag (BAG=1): rank-average of these configs x NSEED seeds; BAG_EXTRA=1 uses all four
+BAG_CFGS = [dict(num_leaves=31, min_data_in_leaf=1000, feature_fraction=0.4, learning_rate=0.03, n=1500),
+            dict(num_leaves=63, min_data_in_leaf=500, feature_fraction=0.5, learning_rate=0.02, n=1200),
+            dict(num_leaves=15, min_data_in_leaf=3000, feature_fraction=0.5, learning_rate=0.02, n=1500),
+            dict(num_leaves=31, min_data_in_leaf=2000, feature_fraction=0.35, learning_rate=0.02, lambda_l2=30, n=1800)]
+
+
+def backbone(X, cols):
+    """BACKBONE=1: logit of the structural choice probability BB_COL, used as init_score so the trees learn
+    residuals on top of it; None otherwise."""
+    if not BACKBONE:
+        return None
+    p = np.clip(X[:, cols.index(BB_COL)], 1e-7, 1 - 1e-7)
+    return np.log(p / (1 - p)).astype(np.float64)
+
+
+def fit_bag(dtr, X, init, rounds_scale):
+    """Rank-averaged GBDT bag scored on X (dtr carries the backbone init_score, init is X's); values in (0, 1]."""
+    from scipy.stats import rankdata
+    cfgs = BAG_CFGS if os.environ.get("BAG_EXTRA") == "1" else BAG_CFGS[:2]
+    s0 = int(os.environ.get("PIPE_SEED", 0)) * 100
+    nseed = int(os.environ.get("NSEED", 2))
+    rk = np.zeros(len(X))
+    for cf in cfgs:
+        cf = dict(cf); n = int(cf.pop("n") * rounds_scale)
+        for seed in range(s0 + 1, s0 + 1 + nseed):
+            prm = dict(dict(objective="binary", bagging_fraction=0.8, bagging_freq=1, lambda_l2=10, verbose=-1,
+                            num_threads=N_THREADS, seed=seed), **cf)
+            mdl = lgb.train(prm, dtr, n)
+            rk += rankdata(mdl.predict(X, raw_score=True) + (0 if init is None else init))
+            log(f"  bag model done: {cf} seed {seed}, {n} rounds")
+    return rk / rk.max()
+
+
 def final_iters():
     """Boosting rounds for a single-model final: best iteration of the last val run (or $BEST_ITER) + 10%."""
     path = os.environ.get("BEST_ITER")
@@ -678,6 +712,10 @@ def main(mode):
             with open(cpath, "w") as f:
                 f.write("\n".join(cols))
     dtr = lgb.Dataset(Xtr, ytr, feature_name=cols, free_raw_data=False, params={"feature_pre_filter": False})
+    init_tr = backbone(Xtr, cols)
+    if init_tr is not None:
+        dtr.set_init_score(init_tr)
+        log(f"  backbone: init_score = logit({BB_COL})")
 
     if mode == "val":
         Xva, yva, rows, _ = build(end, T, va_evs, True)
@@ -689,13 +727,23 @@ def main(mode):
         log(f"VAL starter-solution AUC: {roc_auc_score(yva, base):.5f}")
         for nm in ("i_ctr", "i_lc_1d", "svd_hq_cos", "svd_uv", "in_hist_cnt", "tr_sum5"):
             log(f"  single-feature AUC {nm}: {roc_auc_score(yva, Xva[:, cols.index(nm)]):.4f}")
-        dva = lgb.Dataset(Xva, yva, reference=dtr)
+        init_va = backbone(Xva, cols)
+        dva = lgb.Dataset(Xva, yva, reference=dtr, init_score=init_va)
         bst = lgb.train(PARAMS, dtr, 3000, valid_sets=[dva],
                         callbacks=[lgb.early_stopping(150), lgb.log_evaluation(100)])
-        p = bst.predict(Xva, num_iteration=bst.best_iteration)
+        if init_va is None:
+            p = bst.predict(Xva, num_iteration=bst.best_iteration)
+        else:
+            p = 1 / (1 + np.exp(-(bst.predict(Xva, num_iteration=bst.best_iteration, raw_score=True) + init_va)))
         if os.environ.get("CACHE_X"):
             np.save(f"{DATA}/{os.environ.get('CACHE_PRE', '')}pva_lgb.npy", p)
         log(f"VAL LightGBM AUC: {roc_auc_score(yva, p):.5f} at {bst.best_iteration} iters")
+        if os.environ.get("BAG"):
+            # the model final actually ships (same configs, seeds and backbone; final trains 10% longer)
+            pb = fit_bag(dtr, Xva, init_va, 1.0)
+            if os.environ.get("CACHE_X"):
+                np.save(f"{DATA}/{os.environ.get('CACHE_PRE', '')}pva_bag.npy", pb)
+            log(f"VAL bag AUC: {roc_auc_score(yva, pb):.5f}")
         np.savez(f"valpred_k{K_SVD}_r{SVD_ROW}_c{SVD_COL}{'_mf' if USE_MF else ''}{'_ft' if USE_FT else ''}{'_ev' if EV_FEATS else ''}{'_sph' if USE_SPH else ''}.npz", p=p, y=yva, rows=rows)
         imp = bst.feature_importance("gain"); o = np.argsort(-imp)
         for j in o[:30]:
@@ -708,37 +756,17 @@ def main(mode):
             np.save(f"{DATA}/final_Xev.npy", Xev); np.save(f"{DATA}/final_Rev.npy", rows)
             if os.environ.get("CACHE_ONLY"):
                 return
+        init_ev = backbone(Xev, cols)
         if os.environ.get("BAG"):
             # rank-average of 2 tuned configs x 2 seeds (validated: 0.8232 vs 0.8226 single model)
-            from scipy.stats import rankdata
-            cfgs = [dict(num_leaves=31, min_data_in_leaf=1000, feature_fraction=0.4, learning_rate=0.03, n=1500),
-                    dict(num_leaves=63, min_data_in_leaf=500, feature_fraction=0.5, learning_rate=0.02, n=1200),
-                    dict(num_leaves=15, min_data_in_leaf=3000, feature_fraction=0.5, learning_rate=0.02, n=1500),
-                    dict(num_leaves=31, min_data_in_leaf=2000, feature_fraction=0.35, learning_rate=0.02, lambda_l2=30, n=1800)]
-            if os.environ.get("BAG_EXTRA") != "1":
-                cfgs = cfgs[:2]
-            rk = np.zeros(len(Xev))
-            init_ev = None
-            if BACKBONE:
-                # structural Bayesian choice model as the backbone: trees learn residuals on top of its logit
-                jb = cols.index(BB_COL); lgt = lambda p: np.log(np.clip(p, 1e-7, 1 - 1e-7) / (1 - np.clip(p, 1e-7, 1 - 1e-7)))
-                dtr.set_init_score(lgt(Xtr[:, jb]).astype(np.float64)); init_ev = lgt(Xev[:, jb])
-                log(f"  backbone: init_score = logit({BB_COL})")
-            _S0 = int(os.environ.get("PIPE_SEED", 0)) * 100
-            _NSEED = int(os.environ.get("NSEED", 2))
-            for cf in cfgs:
-                cf = dict(cf); n = int(cf.pop("n") * 1.1)
-                for seed in range(_S0 + 1, _S0 + 1 + _NSEED):
-                    prm = dict(dict(objective="binary", bagging_fraction=0.8, bagging_freq=1, lambda_l2=10, verbose=-1,
-                               num_threads=N_THREADS, seed=seed), **cf)
-                    mdl = lgb.train(prm, dtr, n)
-                    rk += rankdata(mdl.predict(Xev, raw_score=True) + (0 if init_ev is None else init_ev))
-                    log(f"  bag model done: {cf} seed {seed}")
-            p = rk / rk.max()
+            p = fit_bag(dtr, Xev, init_ev, 1.1)
         else:
             bst = lgb.train(PARAMS, dtr, n_it)
             bst.save_model("model.txt")
-            p = bst.predict(Xev)
+            if init_ev is None:
+                p = bst.predict(Xev)
+            else:
+                p = 1 / (1 + np.exp(-(bst.predict(Xev, raw_score=True) + init_ev)))
         rowid = E["r_rowid"][rows]
         assert len(rowid) == len(E["r_rowid"]) and len(np.unique(rowid)) == len(rowid)
         assert np.isfinite(p).all() and (p >= 0).all() and (p <= 1).all()
