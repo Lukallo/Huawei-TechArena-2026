@@ -53,6 +53,10 @@ Key number: structural model alone ≈ 0.827 within-event; LightGBM stack ≈ 0.
 - **Item time-dynamics, session dynamics, event-level (6h-cutoff) training, graph smoothing,
   per-user MAP taste, pseudo-labeling, blend-weight optimisation, data-tag features, calendar features.**
 - **Misspecification scan** over many unseen quantities: found no unmodeled signal.
+- **Slates as label-free taste evidence (issue #3, REFRAME A2/A7): RULED OUT, do not retry.** Co-shown items are no closer
+  in sphere-8 than random pairs; a user's shown pool is not centred on their taste (its apparent alignment is the user's own
+  clicks); pool/slate centroid as a taste observation hurts at every weight; eval slates add nothing. Co-show item vectors
+  gave at most +0.0005 global in the GBDT (single seed, unconfirmed). Full numbers: `docs/SLATE_EVIDENCE.md`.
 
 ## 4. Validation methodology
 
