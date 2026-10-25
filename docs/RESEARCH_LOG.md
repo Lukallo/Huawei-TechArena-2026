@@ -141,3 +141,19 @@ representativeness (day-6's 1-day window over-selects active users; eval-like un
 ### FINAL VERDICT (8 consultations, ~12 distinct new ideas, all tested on eval-like with paired bootstrap)
 
 Every idea converts to +0.0000 (or negative) through the LightGBM stack, including two that identified REAL latent structure (beta_u heterogeneity, shared-u convexity) and one that found a REAL bug (gamma attenuation). The GBDT (~135 features) has already extracted the metric-relevant signal from all of them. **We are at the information wall for this model class.** The public-LB gap to leaders (~0.003) is public-set noise (Hanley-McNeil single-model SE ~0.0026) + max-of-many-submissions + small ensembling/execution edges — not a findable mechanism. Highest-EV actions: (1) lock the best ROBUST model for the private 70% (do NOT over-tune the public 30%); (2) variance-reduction ensemble (more seeds) = the only reliable small gain; (3) Phase 2, where the reverse-engineered simulator is a real edge.
+
+## 10. Blend-portfolio phase (2026-10-23/25) — climbing for top-10
+
+Goal clarified: advancement = TOP-10 public board. We were 12th at 0.825087; needed only +0.0003-0.0005.
+Diverse-model rank-blending works on the real LB (variance reduction across equal-strength models):
+v22 0.824058 (1) -> v26 0.824433 (2) -> v34 0.824612 (4) -> v39 0.825087 (7, K12-24 + SVD-norm variant)
+-> v68_nn25 0.825154 (v39 + 0.25x SlateNet NN) = BEST.
+Rules learned: (a) blend ONLY equal-strength models — weaker ones dilute (XGBoost 0.9896-corr, K10/K28 extreme,
+SVD-norm-strong, DeepFM all HURT despite diversity); (b) near-duplicates (DECAY, deep-FT, 4-config-bag; corr
+0.99+) add ~nothing; (c) the NN helps only at low weight (0.25 optimal, >0.3 decays).
+DeepFM/DCN (deepfm.py): the standard CTR base model we lacked. Warm-started embeddings + history-mean user
+vector + cross-net + dropout -> still OVERFITS at epoch 1 (taste-only 0.794 < GBDT 0.795) on this sparse data;
+most diverse component built (0.968 vs v39) but too weak, triple blends (v80/v81) < v68_nn25. Deep models do
+not beat structural+GBDT here (generator is linear). HPO (hpo.py) found a GBDT config +0.00067 on the
+eval-faithful (taste-only) metric — a real down-payment to fold in. Remaining legitimate levers: HPO rebuild,
+feature-engineering expansion, proper stacking (the cumulative DS craft that separates 0.825 from 0.828).
