@@ -7,16 +7,17 @@ shared between train and evaluation.
 
 Rows:   r_ev, r_user, r_item, r_click (train) / r_rowid (eval)
 Events: e_user, e_ts, e_tb, e_dt, history in CSR form (h_off, h_item, h_ts)
+
+  python convert.py                                   # train.csv + evaluation.csv -> data/
+  python convert.py --train T --evaluation E --out D  # e.g. the synthetic data from make_synth.py
 """
+import argparse
 import os
 import sys
 import time
 
 import numpy as np
 import polars as pl
-
-OUT = "data"
-
 
 def hashed(c):
     return pl.col(c).hash(seed=7)
@@ -51,8 +52,13 @@ def load(path, has_label):
 
 
 def main():
-    os.makedirs(OUT, exist_ok=True)
-    data = {"eval": load("evaluation.csv", False), "train": load("train.csv", True)}
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--train", default="train.csv")
+    ap.add_argument("--evaluation", default="evaluation.csv")
+    ap.add_argument("--out", default="data")
+    a = ap.parse_args()
+    os.makedirs(a.out, exist_ok=True)
+    data = {"eval": load(a.evaluation, False), "train": load(a.train, True)}
 
     # shared vocabularies
     uv = np.unique(np.concatenate([np.concatenate([r["u"].to_numpy(), e["u"].to_numpy()])
@@ -85,9 +91,9 @@ def main():
             out["r_click"] = rows["y"].to_numpy()
         else:
             out["r_rowid"] = rows["rowid"].to_numpy().astype("U")
-        np.savez(os.path.join(OUT, name + ".npz"), **out)
+        np.savez(os.path.join(a.out, name + ".npz"), **out)
         print(f"  saved {name}", file=sys.stderr)
-    np.savez(os.path.join(OUT, "meta.npz"), n_users=len(uv), n_items=len(iv))
+    np.savez(os.path.join(a.out, "meta.npz"), n_users=len(uv), n_items=len(iv))
 
 
 if __name__ == "__main__":
