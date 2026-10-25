@@ -1,6 +1,6 @@
 # Second-opinion brief — Huawei TechArena 2026, Phase 1 (click prediction)
 
-Paste this into another frontier model. The goal is a *fresh hypothesis we haven't tested*, not a re-derivation of the basics. We are 8th of ~28, public AUC 0.8241; the leader is 0.8274; the top pack is bunched at 0.824–0.827.
+Paste this into another frontier model. The goal is a *fresh hypothesis we haven't tested*, not a re-derivation of the basics. We are 20th of 48, public AUC 0.825154; the top 10 starts at 0.827249 and the leader is at 0.832734.
 
 ## Task
 Synthetic recommendation data. An **event** = one user shown **10 candidate items**; **at most one is clicked**; **37% of events have no click**. Predict P(click) for each of ~529k evaluation rows. Metric = **global ROC AUC over all rows** (not per-event). 10 submissions/day; final rank is on a held-back full eval set, public board is 30%.

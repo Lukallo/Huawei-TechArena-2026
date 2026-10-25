@@ -1,7 +1,10 @@
 # TechArena 2026 — Research Log & Findings
 
 Living record of what we've tried, what works, and what's been ruled out. Updated as work proceeds.
-Phase 1 = click prediction (global ROC AUC). Best submission: **v22 = 0.824058** (public LB, 8th in a 0.824–0.8266 pack).
+Phase 1 = click prediction (global ROC AUC). Best submission: **v68_nn25 = 0.825154** (public LB, 25 Oct: 20th of 48;
+top 10 starts at 0.827249, #1 is 0.832734). The board has moved well past the 0.824–0.827 pack this log was written
+against, so treat the "information wall" verdicts below (§9) as conclusions for our model class, not for the data;
+the reframe issues #3–#5 test the assumptions behind them.
 
 ---
 
