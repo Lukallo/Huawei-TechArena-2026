@@ -656,10 +656,29 @@ def backbone(X, cols):
     return np.log(p / (1 - p)).astype(np.float64)
 
 
+def extra_bag_cfgs():
+    """BAG_CFGS=path.json adds configs to the bag: a config dict, a list of them, or hpo.py's output (its "best").
+    Every config carries its round count "n"."""
+    path = os.environ.get("BAG_CFGS")
+    if not path:
+        return []
+    import json
+    with open(path) as f:
+        z = json.load(f)
+    if isinstance(z, dict) and "best" in z:
+        z = z["best"]
+        assert z is not None, f"{path}: no HPO trial beat the baseline, nothing to add"
+    cfgs = [z] if isinstance(z, dict) else list(z)
+    for cf in cfgs:
+        assert "n" in cf, f"{path}: bag config {cf} needs its round count 'n'"
+    log(f"  {len(cfgs)} extra bag config(s) from {path}")
+    return cfgs
+
+
 def fit_bag(dtr, X, init, rounds_scale):
     """Rank-averaged GBDT bag scored on X (dtr carries the backbone init_score, init is X's); values in (0, 1]."""
     from scipy.stats import rankdata
-    cfgs = BAG_CFGS if os.environ.get("BAG_EXTRA") == "1" else BAG_CFGS[:2]
+    cfgs = (BAG_CFGS if os.environ.get("BAG_EXTRA") == "1" else BAG_CFGS[:2]) + extra_bag_cfgs()
     s0 = int(os.environ.get("PIPE_SEED", 0)) * 100
     nseed = int(os.environ.get("NSEED", 2))
     rk = np.zeros(len(X))

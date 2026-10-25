@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Random-search HPO of the GBDT on cached eval-like (v4loo) features, scored on the EVAL-FAITHFUL taste-only
 subset (non-repeat events, ~97% of real eval). Backbone init_score from the structural score. Prints baseline
-(our hand-tuned params) then the best found."""
-import os, time, numpy as np, lightgbm as lgb
+(our hand-tuned params) then the best found. Every trial is saved to $HPO_OUT (default hpo_results.json) as it
+finishes; pass that file to the bag with BAG_CFGS=hpo_results.json python pipeline.py final."""
+import os, json, time, numpy as np, lightgbm as lgb
 from sklearn.metrics import roc_auc_score
 rng = np.random.default_rng(0)
 X=np.load('data/v4loo_Xtr.npy'); y=np.load('data/v4loo_ytr.npy'); Xv=np.load('data/v4loo_Xva.npy'); yv=np.load('data/v4loo_yva.npy')
@@ -23,7 +24,12 @@ t=time.time()
 base=dict(learning_rate=0.03,num_leaves=127,min_data_in_leaf=200,feature_fraction=0.7,bagging_fraction=0.8,bagging_freq=1,lambda_l2=10)
 bf,bt=score(base,400); print(f"BASELINE full {bf:.5f}  taste-only {bt:.5f}",flush=True)
 best=bt; bestp=None
-for i in range(60):
+OUT=os.environ.get('HPO_OUT','hpo_results.json')
+res=dict(baseline=dict(base,n=400,full=bf,taste_only=bt),best=None,trials=[])
+def save():
+    with open(OUT,'w') as f: json.dump(res,f,indent=1)
+save()
+for i in range(int(os.environ.get('HPO_TRIALS',60))):  # seeded: the same trial sequence on every run
     p=dict(learning_rate=float(rng.choice([0.015,0.02,0.03,0.05])),
            num_leaves=int(rng.choice([31,63,127,255,511])),
            min_data_in_leaf=int(rng.choice([100,200,500,1000,2000,4000])),
@@ -35,7 +41,8 @@ for i in range(60):
     f,to=score(p,nr_)
     flag='  <-- best' if to>best else ''
     if to>best: best=to; bestp=dict(p,n=nr_)
+    res['trials'].append(dict(p,n=nr_,full=f,taste_only=to)); res['best']=bestp; save()
     print(f"[{i:2d}] to {to:.5f} full {f:.5f} nl{p['num_leaves']} md{p['min_data_in_leaf']} ff{p['feature_fraction']} l2{p['lambda_l2']} n{nr_}{flag}",flush=True)
 print(f"\nBEST taste-only {best:.5f} (baseline {bt:.5f}, gain {best-bt:+.5f})",flush=True)
-print("params:",bestp,flush=True)
+print("params:",bestp,f"(saved with all trials to {OUT})",flush=True)
 print(f"[{time.time()-t:.0f}s]",flush=True)
