@@ -16,7 +16,7 @@ import torch
 import torch.nn as nn
 from sklearn.metrics import roc_auc_score
 
-torch.set_num_threads(14)
+torch.set_num_threads(int(__import__("os").environ.get("N_THREADS", min(14, __import__("os").cpu_count() or 1))))
 torch.manual_seed(int(__import__("os").environ.get("SEED", 0)))
 HL = 20
 PRE = __import__("os").environ.get("CACHE_PRE", "")

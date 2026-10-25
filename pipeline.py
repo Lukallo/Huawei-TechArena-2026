@@ -34,6 +34,8 @@ SVD_ROW = float(__import__("os").environ.get("SVD_ROW", 0.4))   # user-row norma
 SVD_COL = float(__import__("os").environ.get("SVD_COL", 0.35))
 DECAY = float(__import__("os").environ.get("DECAY", 1.0))      # per-position history weight (1 = uniform)  # item-popularity damping exponent
 F32 = np.float32
+# LightGBM threads; more threads than cores oversubscribes the CPU (2.4x slower on 4 cores)
+N_THREADS = int(os.environ.get("N_THREADS", min(12, os.cpu_count() or 1)))
 
 t_start = time.time()
 
@@ -635,7 +637,7 @@ def starter_scores(c, D, rows):
 
 PARAMS = dict(objective="binary", learning_rate=0.03, num_leaves=127, min_data_in_leaf=200,
               feature_fraction=0.7, bagging_fraction=0.8, bagging_freq=1, lambda_l2=10,
-              metric="auc", verbose=-1, num_threads=12)
+              metric="auc", verbose=-1, num_threads=N_THREADS)
 
 
 def main(mode):
@@ -714,7 +716,7 @@ def main(mode):
                 cf = dict(cf); n = int(cf.pop("n") * 1.1)
                 for seed in range(_S0 + 1, _S0 + 1 + _NSEED):
                     prm = dict(dict(objective="binary", bagging_fraction=0.8, bagging_freq=1, lambda_l2=10, verbose=-1,
-                               num_threads=12, seed=seed), **cf)
+                               num_threads=N_THREADS, seed=seed), **cf)
                     mdl = lgb.train(prm, dtr, n)
                     rk += rankdata(mdl.predict(Xev, raw_score=True) + (0 if init_ev is None else init_ev))
                     log(f"  bag model done: {cf} seed {seed}")
