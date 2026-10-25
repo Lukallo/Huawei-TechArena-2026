@@ -29,10 +29,10 @@ DAY = 86400
 T0 = 1737331200          # 2025-01-20 00:00 UTC
 CUT = T0 + 7 * DAY       # 2025-01-27 00:00 UTC
 HL = 20
-K_SVD = int(__import__("os").environ.get("K_SVD", 12))
-SVD_ROW = float(__import__("os").environ.get("SVD_ROW", 0.4))   # user-row normalization exponent
-SVD_COL = float(__import__("os").environ.get("SVD_COL", 0.35))
-DECAY = float(__import__("os").environ.get("DECAY", 1.0))      # per-position history weight (1 = uniform)  # item-popularity damping exponent
+K_SVD = int(os.environ.get("K_SVD", 12))
+SVD_ROW = float(os.environ.get("SVD_ROW", 0.4))   # user-row normalization exponent
+SVD_COL = float(os.environ.get("SVD_COL", 0.35))  # item-popularity damping exponent
+DECAY = float(os.environ.get("DECAY", 1.0))       # per-position history weight (1 = uniform)
 F32 = np.float32
 # LightGBM threads; more threads than cores oversubscribes the CPU (2.4x slower on 4 cores)
 N_THREADS = int(os.environ.get("N_THREADS", min(12, os.cpu_count() or 1)))
@@ -64,6 +64,8 @@ def build_click_log():
     u = np.concatenate(us).astype(np.int64); i = np.concatenate(its).astype(np.int64)
     ts = np.concatenate(tss)
     tmin = ts.min()
+    # (user, item, minute) packed into one int64: 17 bits of minutes (~91 days) under the user-item pair
+    assert (ts.max() - tmin) // 60 < (1 << 17) and NU * NI < (1 << 46), "click log does not fit the int64 packing"
     key = ((u * NI + i) << 17) | ((ts - tmin) // 60)
     key = np.unique(key)
     ts = (key & ((1 << 17) - 1)) * 60 + tmin
@@ -334,7 +336,7 @@ def build(c, D, evs, with_label):
                     tag = f"post{int(bt)}"
                     F[tag] = pp_.astype(F32)
                     F[tag + "_evlse"] = np.repeat(lsep[:, 0], 10).astype(F32)
-                    F[tag + "_p"] = (1 / (1 + np.exp(-(Zp - lsep + (lsep - 3.9) * 0)))).ravel().astype(F32)
+                    F[tag + "_p"] = (1 / (1 + np.exp(-(Zp - lsep)))).ravel().astype(F32)
                     c0_ = 3.9 if bt < 8 else 5.6
                     F[tag + "_pclick"] = (np.exp(Zp - mxp) / (np.exp(Zp - mxp).sum(1, keepdims=True) + np.exp(c0_ - mxp))).ravel().astype(F32)
                 if POST_FIT:
@@ -741,7 +743,6 @@ def main(mode):
         if os.environ.get("CACHE_X"):
             pre = os.environ.get("CACHE_PRE", "")
             np.save(f"{DATA}/{pre}Xva.npy", Xva); np.save(f"{DATA}/{pre}yva.npy", yva); np.save(f"{DATA}/{pre}Rva.npy", rows)
-            np.save(f"{DATA}/{pre}pva_lgb.npy", None if False else np.zeros(1))
         base = starter_scores(end, T, rows)
         log(f"VAL starter-solution AUC: {roc_auc_score(yva, base):.5f}")
         for nm in ("i_ctr", "i_lc_1d", "svd_hq_cos", "svd_uv", "in_hist_cnt", "tr_sum5"):
@@ -763,7 +764,7 @@ def main(mode):
             if os.environ.get("CACHE_X"):
                 np.save(f"{DATA}/{os.environ.get('CACHE_PRE', '')}pva_bag.npy", pb)
             log(f"VAL bag AUC: {roc_auc_score(yva, pb):.5f}")
-        np.savez(f"valpred_k{K_SVD}_r{SVD_ROW}_c{SVD_COL}{'_mf' if USE_MF else ''}{'_ft' if USE_FT else ''}{'_ev' if EV_FEATS else ''}{'_sph' if USE_SPH else ''}.npz", p=p, y=yva, rows=rows)
+        np.savez(f"valpred_{os.environ.get('CACHE_PRE', '')}k{K_SVD}_r{SVD_ROW}_c{SVD_COL}{'_mf' if USE_MF else ''}{'_ft' if USE_FT else ''}{'_ev' if EV_FEATS else ''}{'_sph' if USE_SPH else ''}.npz", p=p, y=yva, rows=rows)
         imp = bst.feature_importance("gain"); o = np.argsort(-imp)
         for j in o[:30]:
             log(f"   {cols[j]:22s} {imp[j]/imp.sum():.3f}")
