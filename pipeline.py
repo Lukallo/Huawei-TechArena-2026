@@ -40,6 +40,11 @@ N_THREADS = int(os.environ.get("N_THREADS", min(12, os.cpu_count() or 1)))
 t_start = time.time()
 
 
+def env_on(name):
+    """Switch flags such as BAG=1 or CACHE_X=1: on when set to anything but "0" (so BAG=0 means off)."""
+    return os.environ.get(name, "0") not in ("", "0")
+
+
 def log(*a):
     print(f"[{time.time()-t_start:6.0f}s]", *a, file=sys.stderr, flush=True)
 
@@ -710,7 +715,7 @@ def final_iters():
 
 
 def main(mode):
-    if mode != "val" and not os.environ.get("BAG"):
+    if mode != "val" and not env_on("BAG"):
         n_it = final_iters()  # resolve before the slow feature build, so a bad path fails fast
     if mode == "val":
         vd = int(os.environ.get("VAL_DAY", 6))  # validation cutoff day; targets = first events in [vd, 7)
@@ -726,7 +731,7 @@ def main(mode):
         Xs.append(X); ys.append(y); Rs.append(r_)
     Xtr = np.concatenate(Xs); ytr = np.concatenate(ys); Rtr = np.concatenate(Rs); del Xs, ys, Rs
     log(f"train matrix {Xtr.shape}, ctr {ytr.mean():.4f}")
-    if os.environ.get("CACHE_X"):
+    if env_on("CACHE_X"):
         pre = os.environ.get("CACHE_PRE", "") if mode == "val" else "final_"
         np.save(f"{DATA}/{pre}Xtr.npy", Xtr); np.save(f"{DATA}/{pre}ytr.npy", ytr); np.save(f"{DATA}/{pre}Rtr.npy", Rtr)
         for cpath in (f"{DATA}/cols.txt", f"{DATA}/{pre}cols.txt"):  # per-cache column list so caches never mismatch
@@ -740,7 +745,7 @@ def main(mode):
 
     if mode == "val":
         Xva, yva, rows, _ = build(end, T, va_evs, True)
-        if os.environ.get("CACHE_X"):
+        if env_on("CACHE_X"):
             pre = os.environ.get("CACHE_PRE", "")
             np.save(f"{DATA}/{pre}Xva.npy", Xva); np.save(f"{DATA}/{pre}yva.npy", yva); np.save(f"{DATA}/{pre}Rva.npy", rows)
         base = starter_scores(end, T, rows)
@@ -755,13 +760,13 @@ def main(mode):
             p = bst.predict(Xva, num_iteration=bst.best_iteration)
         else:
             p = 1 / (1 + np.exp(-(bst.predict(Xva, num_iteration=bst.best_iteration, raw_score=True) + init_va)))
-        if os.environ.get("CACHE_X"):
+        if env_on("CACHE_X"):
             np.save(f"{DATA}/{os.environ.get('CACHE_PRE', '')}pva_lgb.npy", p)
         log(f"VAL LightGBM AUC: {roc_auc_score(yva, p):.5f} at {bst.best_iteration} iters")
-        if os.environ.get("BAG"):
+        if env_on("BAG"):
             # the model final actually ships (same configs, seeds and backbone; final trains 10% longer)
             pb = fit_bag(dtr, Xva, init_va, 1.0)
-            if os.environ.get("CACHE_X"):
+            if env_on("CACHE_X"):
                 np.save(f"{DATA}/{os.environ.get('CACHE_PRE', '')}pva_bag.npy", pb)
             log(f"VAL bag AUC: {roc_auc_score(yva, pb):.5f}")
         np.savez(f"valpred_{os.environ.get('CACHE_PRE', '')}k{K_SVD}_r{SVD_ROW}_c{SVD_COL}{'_mf' if USE_MF else ''}{'_ft' if USE_FT else ''}{'_ev' if EV_FEATS else ''}{'_sph' if USE_SPH else ''}.npz", p=p, y=yva, rows=rows)
@@ -772,12 +777,12 @@ def main(mode):
             f.write(str(bst.best_iteration))
     else:
         Xev, _, rows, _ = build(CUT, E, np.arange(len(E["e_ts"])), False)
-        if os.environ.get("CACHE_X"):
+        if env_on("CACHE_X"):
             np.save(f"{DATA}/final_Xev.npy", Xev); np.save(f"{DATA}/final_Rev.npy", rows)
-            if os.environ.get("CACHE_ONLY"):
+            if env_on("CACHE_ONLY"):
                 return
         init_ev = backbone(Xev, cols)
-        if os.environ.get("BAG"):
+        if env_on("BAG"):
             # rank-average of 2 tuned configs x 2 seeds (validated: 0.8232 vs 0.8226 single model)
             p = fit_bag(dtr, Xev, init_ev, 1.1)
         else:
