@@ -146,3 +146,21 @@ never tested properly: whether raw sequence information beyond our features carr
 - The data junction and caches are described in `docs/PARADIGM_SHIFT.md`.
 - The original from-scratch probe (section 2's critique of `sasrec.py`, 11-way softmax, no sphere init) stays a
   later option if P2 passes and we want to know how much the structural base contributes.
+
+## 6. Replace LightGBM with a neural corrector? (26 Oct discussion)
+
+Option: drop LightGBM and let one neural corrector sit directly on the structural offset, seeing both the 141
+features and the raw tokens.
+
+- **Against:** on engineered tabular features, tuned trees still beat neural nets on medium-sized data
+  ([Grinsztajn, Oyallon & Varoquaux, NeurIPS 2022, arXiv 2207.08815](https://arxiv.org/pdf/2207.08815)). The repo's
+  `slatenet.py` is close to this already (features + item embedding + history and slate transformers) and gave only
+  +0.0003 in a blend. It differs in three ways: per-row BCE instead of the slate softmax, history = last 20 clicks
+  only (no skipped slates), and no structural offset.
+- **For:** a causal sequence model can train on every train event (about 686k), while the feature pipeline
+  computes features at fixed cutoffs and trains on about 127k events. More training events for the correction
+  step is a lever the GBDT does not have.
+- **Decision:** one codebase with a switchable offset. Run A = offset is frozen LightGBM (the diagnostic, gate P2).
+  Run B = offset is the structural model, inputs = features + tokens, trained on all events (the replacement
+  candidate). Compare B with LightGBM head to head, then blend. Run A first: it is cheaper and says whether the raw
+  tokens carry anything at all; if they do not, B has no new information source except the larger training set.
