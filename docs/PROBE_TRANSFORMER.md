@@ -164,3 +164,67 @@ features and the raw tokens.
   Run B = offset is the structural model, inputs = features + tokens, trained on all events (the replacement
   candidate). Compare B with LightGBM head to head, then blend. Run A first: it is cheaper and says whether the raw
   tokens carry anything at all; if they do not, B has no new information source except the larger training set.
+
+## 7. Twin ceiling test (decided 26 Oct, before any probe work)
+
+Correctors cannot close the gap (LightGBM adds only +0.0045 over the structural model; the gap is 0.0077), so the
+question is whether the structural model's **form** is wrong or only our **estimates** are worse. The twin decides it.
+
+- **Logic.** The real generator's Bayes ceiling must exceed the top public score (0.8329) by a margin, because no
+  team knows the true vectors. Re-simulate a world that follows our model exactly and score it with the true
+  probabilities. If even that world's ceiling sits below 0.833 + (the loss a good estimator suffers), our model
+  class cannot explain the board: the form is wrong. If it sits above, the gap can be precision.
+- **This uses our assumptions only to be falsified by them** (proof by contradiction, plus twin-vs-real
+  discrepancies as posterior predictive checks). A high ceiling is inconclusive about the form.
+- **β must be pinned.** β = 4.7 was fitted with noisy vectors and is biased low (errors-in-variables). Simulate a grid
+  of β; for each, refit c0 and γ to match the real no-click rate (0.371) and the real repeat-candidate CTR; then pick
+  the β at which our pipeline's validation AUC on the twin equals its real value (0.8099 on `VAL_DAY=4`).
+- **Same scale as the board.** The ceiling is computed on the twin's re-simulated **eval** events (real eval slates,
+  timestamps and first-event-after-cutoff selection), so it compares directly to the public scores.
+- **Margin.** Measured in the twin: ceiling minus our pipeline's score on the twin's validation split.
+- **Board noise.** The public set is a subset and teams report their best of many submissions; treat the top
+  score as roughly 0.831–0.833.
+- **Decision.** Ceiling (eval scale, pinned β) clearly below 0.833 + margin → the form is wrong; mine the
+  twin-vs-real differences for where. Above → precision; `twin_diag.py`-style swaps (true users or true items only)
+  name the bottleneck.
+
+Script: `twin_ceiling.py` (generator + calibration + ceilings, minutes per β). Overnight: `run_twin_overnight.sh`
+(our pipeline on each twin, for pinning β and the margin). Results go in section 8.
+
+## 8. Twin results
+
+### Twin construction fixes found by twin-vs-real checks (26 Oct)
+
+Two flaws in the old `twin.py` design would have biased the ceiling; both are fixed in `twin_ceiling.py`:
+
+1. **Re-shown clicks.** In the real data 2.6% of candidates are items the user clicked before (the slate generator
+   re-shows past clicks). Re-simulating clicks on the real slates broke that link: only 0.57% of twin candidates were
+   repeats, which starves the twin of repeat signal and biases its ceiling *down* (toward a false "form is wrong").
+   Fix: where the real slate showed the user's r-th most recent real click, the twin shows the twin user's r-th most
+   recent click. Twin repeat share 0.0264 vs real 0.0259.
+2. **Per-user no-click utility.** `twin.py` drew c_u at random, unrelated to how often the real user clicks, so click
+   rate barely depended on history length. Fix: c_u keeps its N(c0, σ²) distribution but is assigned by rank of the
+   user's real (shrunk) click rate, most active user lowest c_u. (A first attempt had the sign reversed and made the
+   check worse; caught and fixed.)
+
+### β = 4.7 twin (c0 and γ re-calibrated on the twin's own histories: c0 2.936, γ 0.724)
+
+| Check | Real | Twin |
+|---|---|---|
+| Has-click rate | 0.6290 | 0.6294 |
+| Repeat-candidate CTR | 0.2931 | 0.2961 |
+| Share of candidates that are repeats | 0.0259 | 0.0264 |
+| Has-click, history length 1–5 / 6–19 / 20 | 0.582 / 0.601 / 0.645 | 0.611 / 0.602 / 0.642 |
+| Between-user variance of click rate beyond chance (tests σ = 0.6) | 0.0195 | 0.0201 |
+| **Has-click, empty history** | **0.429** | **0.505** |
+
+The empty-history row is the one remaining discrepancy: real users with no clicks yet click less than our model
+predicts, even after rank-matching c_u. Logged as a lead, not yet explained.
+
+**Ceiling (true probabilities, expected over label draws):** eval events **0.8684**; `VAL_DAY=4` split 0.8752
+(within-event 0.863, has-click 0.738). Even at the repo's β, which is biased low, the ceiling of our model class is far
+above the board (0.833). Whether that headroom is reachable depends on how our pipeline scores on the twin: the
+overnight run.
+
+The repo's γ (0.3) and the twin's γ (0.72) differ. The twin's γ is whatever reproduces the real repeat CTR given the
+twin's true vectors, so it is not an estimate of the real γ; why the two differ is not established.
