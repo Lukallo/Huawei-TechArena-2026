@@ -1,6 +1,6 @@
 # Probe transformer: an assumption-light model to find where we fall short (issue #23)
 
-Plan written 26 Oct 2026. Nothing below has been run yet except the sensitivity check in section 1.
+Plan written 26 Oct 2026, revised the same day. Nothing below has been run yet except the measurements in sections 1 and 4.
 
 ## 1. Where the gap is (measured, framework-neutral)
 
@@ -68,42 +68,81 @@ None of the repo's neural models is a test of "can a model with no generator sto
   ([NVIDIA, Booking.com WSDM 2021](https://developer.nvidia.com/blog/how-to-build-a-winning-deep-learning-powered-recommender-system-part-3/)).
   So the probe is a diagnostic first and a blend component second, not a GBDT replacement.
 
-## 4. The probe model
+- **Hybrids: a strong structural model plus a flexible model on what it misses.** Smyl's ES-RNN (exponential
+  smoothing with an RNN learning the parts the formulas cannot) won the M4 forecasting competition by a clear margin,
+  where pure ML methods did worse than ARIMA/ES. [Uber engineering](https://www.uber.com/blog/m4-forecasting-competition),
+  [PyTorch port](https://pypi.org/project/esrnn). The Netflix Prize was won by layering baselines, factor models and
+  residual models with temporal effects. [Koren, The BellKor Solution (2009)](https://www.asc.ohio-state.edu/statistics/statgen/joul_aut2009/BellKor.pdf).
+- **Known failure of hybrids:** when the flexible part is trained jointly, it can absorb what the structural part
+  should explain, and the structural parameters stop being identifiable.
+  [Giampiccolo et al., hybrid neural ODEs, npj Syst. Biol. Appl. 2024](https://doaj.org/article/1e0c5cbf09414584a05f1538320be29b);
+  [Levine & Stuart, learning model error, arXiv 2107.06658](https://arxiv.org/pdf/2107.06658) (suggests decoupling the
+  two). Hybrids also do not beat pure ML on every problem. Mitigation here: freeze the base, learn only an offset.
 
-**Purpose:** a model whose only assumptions are "the user's past events predict the next choice" and "at most one of
-10 candidates or nothing is chosen". Then compare it with the pipeline event by event; any slice where it wins is
-where our generator story is missing something.
+## 4. Revised design (26 Oct, after the "strong assumptions win" discussion)
 
-- **Input per training event:** the user's log before the event, as tokens:
-  - every earlier *train* event: its 10 shown items, each marked clicked or skipped, plus a no-click marker;
-  - warm-up clicks from the history column (only clicks are visible there);
-  - time gap to the current event on every token.
-- **Query:** the 10 candidates plus a learned no-click token.
-- **Item embeddings:** learned from item IDs, randomly initialised. Not initialised from our sphere vectors, so the
-  probe owes nothing to the old pipeline. A run initialised from them is a separate ablation.
-- **Scoring:** a dot product between a user state (transformer output) and each candidate, plus a candidate-to-history
-  attention term, as in BST.
-- **Loss:** exact 11-way softmax cross-entropy per event. No negative sampling.
-- **Training data:** every train event before the cutoff. Validation: the `VAL_DAY=4` first events, the same rows and
-  the same paired bootstrap as the pipeline.
-- **Size:** small (d = 32–64, 2 layers), because there are 50k items and about 1M clicks.
+A from-scratch transformer has to relearn each user's taste from about 13 events and each item from about 20
+clicks. It would lose everywhere from lack of data and could hide a real mechanism, so a "no" from it means little.
+The probe therefore sits **on top of** the current model and learns only a correction.
 
-## 5. Gates (cheap first, stop at the first failure)
+### What already exists, measured
 
-| Gate | Test | Pass condition | If it fails |
+The repo's best model is already a hybrid: LightGBM starts from logit(structural probability) through `init_score`
+(`pipeline.py:644-648`) and adds 141 engineered features. On the `VAL_DAY=4` validation rows (within-event = mean
+rank of the clicked item among the 10, clicked events only):
+
+| Model | Global AUC | Within-event |
+|---|---|---|
+| Structural only (`postU_pclick`) | 0.8054 | 0.7942 |
+| Structural + LightGBM residual (141 features) | 0.8099 | 0.7985 |
+
+The residual learner adds only +0.0045 global. A second residual learner over **the same information** would find
+nothing new. The probe is worth running only because it reads **information the features summarise away**:
+- the exact identity of every shown-and-skipped item in every earlier event;
+- the full slate history, not aggregates;
+- item IDs, so item-specific and item-pair effects can show up.
+
+### Probe architecture
+
+- **Offset:** logit of the frozen LightGBM prediction (the base is not retrained, which avoids the absorption failure).
+- **Tokens:** every earlier train event of the user (10 shown items, each marked clicked or skipped, plus a no-click
+  marker) and warm-up clicks, each with its time gap to the current event.
+- **Query:** the 10 candidates plus a no-click token. Candidates attend to the history tokens and to each other.
+- **Output:** a correction added to the offset; loss = exact 11-way softmax cross-entropy per event, no negative
+  sampling. Heavy weight decay so the correction stays at zero unless the data insists.
+- **Training data:** the cached training cutoffs (`data/v4_Xtr.npy`, 126,723 events with LightGBM-ready features).
+  The base LightGBM predictions on those rows must be out-of-fold, or the correction learns the base's overfit.
+- **Evaluation:** the same 47,928 validation events, paired bootstrap against LightGBM.
+
+### Detection limits (measured)
+
+Bootstrap SD of a paired within-event AUC difference: **0.0005** on all validation events, 0.0009 on a third, 0.0016
+on a tenth. So the probe can detect about +0.001 overall and about +0.003 on a slice of 10%. The gap to the top tier
+(0.0077 global, which section 1 says is roughly one-for-one with within-event ranking) is well above both.
+
+### Gates
+
+| Gate | Test | Pass | If it fails |
 |---|---|---|---|
-| G0 | Train on 10% of users | Within-event AUC clearly above item popularity | Bug or setup problem; fix before scaling |
-| G1 | Full train, compare within-event AUC with LightGBM on the same rows | Within 0.01 of LightGBM | Embeddings too data-starved; try sphere init as an ablation, then stop |
-| G2 | Slice comparison: probe minus LightGBM, by history length, user activity, item popularity, repeat count, slate spread | A slice with a significant probe advantage (paired bootstrap) | No missing mechanism a generic learner can find; the gap is estimation precision |
-| G3 | Token ablations: drop skipped impressions / no-click events / time gaps | Shows which information the probe's advantage comes from | — |
-| G4 | Blend with LightGBM | Paired gain with CI above 0 | Keep as a diagnostic only |
+| P0 | Out-of-fold base predictions on the training cutoffs | OOF AUC close to validation AUC | Fix before anything else |
+| P1 | Sanity: with an all-zero correction the probe reproduces LightGBM exactly | Identical AUC | Bug |
+| P2 | Train the correction; paired gain on validation | ≥ +0.001 within, CI above 0 | Raw sequences hold nothing our features miss; the gap is estimation precision. Stop. |
+| P3 | Slices: history length, activity, item popularity, repeats, slate spread | One slice ≥ +0.003 | Gain is diffuse; keep as a blend component |
+| P4 | Token ablations: drop skipped items / no-click events / time gaps / item IDs | Names the information source | — |
+| P5 | Write the found mechanism into the structural model explicitly and re-test | Same gain without the probe | The probe found noise or overfit |
 
-Both outcomes are informative. A probe that beats us on a slice names the mechanism to look for. A probe that ties
-everywhere says the top teams are estimating the same story more precisely, and the effort should go into precision
-(more data per user and item, better uncertainty handling), not new mechanisms.
+P5 is the point: the probe finds where an assumption is wrong; the fix then goes back into the strong-assumption model.
 
-## 6. Practical constraints
+### Honest prior
 
-- **No torch in the venv and no GPU on this machine.** It needs a CPU torch install (686k training events with ~150 tokens each is feasible on 16 cores at d = 32–64, roughly tens of minutes per epoch,
-  unmeasured) or a free GPU notebook.
+Unlikely to work, but cheap and decisive. The engineered features already cover the obvious uses of the history,
+and a +0.0045 residual gain says little is left in them. Whatever the outcome, it settles a question the repo has
+never tested properly: whether raw sequence information beyond our features carries signal.
+
+## 5. Practical constraints
+
+- **No torch in the venv and no GPU on this machine.** It needs a CPU torch install. The probe is small (offset plus
+  a light correction), about 127k training events with up to a few hundred tokens each; time per epoch is unmeasured.
 - The data junction and caches are described in `docs/PARADIGM_SHIFT.md`.
+- The original from-scratch probe (section 2's critique of `sasrec.py`, 11-way softmax, no sphere init) stays a
+  later option if P2 passes and we want to know how much the structural base contributes.
