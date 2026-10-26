@@ -228,3 +228,66 @@ overnight run.
 
 The repo's γ (0.3) and the twin's γ (0.72) differ. The twin's γ is whatever reproduces the real repeat CTR given the
 twin's true vectors, so it is not an estimate of the real γ; why the two differ is not established.
+
+### β grid, pipeline on each twin (26 Oct; run stopped by Claude Code at β = 9 for low system memory)
+
+| β | γ (calibrated) | c0 | Twin LightGBM val | Twin structural | Ceiling val | Headroom val | Ceiling eval |
+|---|---|---|---|---|---|---|---|
+| 4.7 | 0.724 | 2.94 | 0.7686 | 0.7660 | 0.8751 | +0.106 | 0.868 |
+| 6 | 0.341 | 3.49 | 0.8201 | 0.8191 | 0.9117 | +0.092 | 0.905 |
+| 7 | 0.078 | 3.94 | 0.8461 | 0.8448 | 0.9305 | +0.085 | 0.925 |
+| 8 | −0.161 | 4.42 | 0.8684 | 0.8664 | 0.9452 | +0.077 | 0.940 |
+| real | | | **0.8099** | 0.8054 | | | |
+
+**Pinned β = 5.74** (twin LightGBM val equals the real 0.8099). Headroom on val at that β **+0.095**; eval ceiling
+about **0.898** (interpolated). Final-mode runs (headroom on the board's scale) are still to do.
+
+**Reading:** in a world that follows our model at the pinned β, a perfect estimator beats our pipeline by about
+0.09. The top teams need about 8% of that to be 0.0077 ahead of us. Our model class *can* explain the board; the
+"form is wrong" outcome is ruled out at this level. Estimation precision is a large lever.
+
+Caveat: γ goes negative for β ≥ 8, which makes no sense as a repeat bonus; the high-β twins are less trustworthy.
+The pinned β is between 4.7 and 6, where γ is positive.
+
+### Where the precision is lost (`twin_swap.py data/twin_b6`)
+
+| Taste term, within-event AUC | |
+|---|---|
+| true U + true V | 0.901 |
+| true U + estimated V (items cost 0.039) | 0.862 |
+| estimated U + true V (users cost 0.048) | 0.853 |
+| estimated U + estimated V | 0.808 |
+
+Item vectors: median cos to truth 0.872 (0.822 for items with < 15 clicks, 0.959 for ≥ 40). Users (Rocchio): 0.895.
+Both sides cost about the same.
+
+### Single-feature models, real vs twin (`twin_features.py data/twin_b6`, full table in `data/twin_logs/features_b6.txt`)
+
+Overall the twin is slightly easier (LightGBM real − twin = −0.010). Against that offset, **every item-popularity
+feature predicts the clicked item in reality and almost nothing in the twin**:
+
+| Feature | Real within | Twin within |
+|---|---|---|
+| `i_lc_all` (item's clicks) | 0.533 | 0.503 |
+| `i_nusers` | 0.533 | 0.503 |
+| `i_imp` (times shown) | 0.524 | 0.502 |
+| `i_ctr` | 0.527 | 0.510 |
+| `ft_b` (fine-tuned item bias) | 0.525 | 0.507 |
+
+`i_imp` is the cleanest: the twin uses the real slates, so impression counts are identical, yet only in reality do
+often-shown items get chosen more. **Lead: the real generator has an item appeal term** (an item bias, or a common
+direction all users share) that our model lacks. Both the twin and the pipeline's sphere projection **centre** the
+item vectors, which removes a shared direction. Consistent with this, LightGBM adds 0.0045 over the structural model
+on real data and only 0.0010 on the twin: it is picking up the popularity signal from its features.
+
+The opposite direction: MF features (`mf_dot`, `mf_score`) are much better on the twin (0.639 vs 0.601 within) and
+`ft_skip` flips sign. Not yet explained.
+
+### Next
+
+1. Item appeal test: add an item bias (or stop centring) in the structural model on real data; check the real
+   within-event gain. Then build a twin *with* item appeal and see whether it closes the popularity rows above.
+2. Precision: the twin is now a testbed with ground truth. Improve user and item estimation there (cos to truth,
+   AUC), then carry the winners to real data.
+3. Overnight: final-mode runs for the headroom on the board's scale (`bash run_twin_overnight.sh`, close other
+   programs first; the last run was stopped for low memory).
