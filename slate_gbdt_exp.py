@@ -65,7 +65,8 @@ def feats(c, rows):
     return F
 
 
-cache = f"{P.DATA}/v4_slate_feats.npz"
+# keyed by everything the features depend on, so a changed K_SVD / fine-tune / cutoff never reuses stale features
+cache = f"{P.DATA}/v4_slate_feats_c{int(S.c)}_k{P.K_SVD}_r{P.SVD_ROW}_c{P.SVD_COL}_e{P.FT_EPOCHS}.npz"
 if os.path.exists(cache):
     z = np.load(cache); Ftr = {k[3:]: z[k] for k in z if k.startswith("tr_")}; Fva = {k[3:]: z[k] for k in z if k.startswith("va_")}
 else:

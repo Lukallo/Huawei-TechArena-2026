@@ -164,3 +164,23 @@ most diverse component built (0.968 vs v39) but too weak, triple blends (v80/v81
 not beat structural+GBDT here (generator is linear). HPO (hpo.py) found a GBDT config +0.00067 on the
 eval-faithful (taste-only) metric — a real down-payment to fold in. Remaining legitimate levers: HPO rebuild,
 feature-engineering expansion, proper stacking (the cumulative DS craft that separates 0.825 from 0.828).
+
+## 11. Review corrections (27 Oct 2026)
+
+A code review of the §9–§10 scripts and the slate study re-checked the headline numbers. Each item below was verified by
+re-reading the code and, where possible, by a known-truth simulation or a run on `make_synth.py` data. The original
+text above is left as written; read it with these corrections.
+
+| Claim | Correction | Status |
+|---|---|---|
+| MC-u marginalisation: **+0.00127 structural** (§9) | `mc_iv.py`'s baseline was plug-in u = mu, not the per-candidate vMF marginal the pipeline ships (`postF`/`postU`). On synthetic data the per-candidate marginal is +0.0023 over plug-in, and Monte-Carlo sampling is −0.003 *below* it. The ≈0 carry-over into LightGBM is what that predicts; "shared-u convexity is real structure" is not established. | `mc_iv.py` now prints the per-candidate arm and compares against it: re-run on real data |
+| γ = 0.018 full-taste vs **0.545 LOO**: "real mis-specification" (§9, Fable R2) | The LOO estimate is biased upward (errors-in-variables: repeat items were chosen for high true taste, LOO taste is a noisy estimate of it). Simulated with `fable_test.py`'s procedure: true γ = 0 gives LOO 0.38–0.41; true γ = 0.3 gives full 0.09 / LOO 0.59. The true γ lies between the two estimates; the §1 "repeat bonus 1.5–1.8×" rests on the same LOO matching. `loo_plus_gamma` hard-codes 0.545 (a GBDT input only). | Open: estimate γ where it is known (twin) |
+| "True item cos-to-truth is only **~0.78**" (§9, Round 3) | 0.775–0.789 is the twin oracle for vectors fitted on **half** the users. c_AB ≈ cos_A · cos_B (0.775 × 0.772 = 0.598 vs 0.602 measured), which extrapolates to ≈ 0.86–0.87 for full-data vectors on the twin (≈ 0.84 real), in line with the "deployed cos ~0.84" in `iterate.py`. `splithalf.py`'s SVD weights and "support" also count duplicated history entries (≈ 6M click rows per half vs 1.0M unique clicks), so "support ≥ 50" is ≈ 4 clicks. The ordering marginal MLE < staged pipeline still holds. | Corrected reading |
+| HPO: **+0.00067** "a real down-payment" (§10) | The best of 60 configs scored on the same validation rows it is reported on: with a paired-difference SD of ~0.0002–0.0003, the expected maximum of 60 null draws is +0.0005–0.0007. The baseline is also pinned at 400 rounds while candidates get up to 2000. | `hpo.py` now selects on half the events and reports the held-out gain: re-run before folding the config in |
+| DeepFM "overfits at epoch 1" (§10) | In val mode `deepfm.py` warm-started its item embeddings from the latest `ft_c*` file, i.e. vectors fine-tuned on every clicked event before day 7, including the day 4–7 validation targets. Val AUCs were inflated and the epoch-1 peak is confounded. The "too weak to blend" verdict was decided on the leaderboard (final mode is clean) and stands. | Fixed: val mode loads its own cutoff's vectors |
+| Anchored refinement **NEG** (§9, `refine.py`) | The anchor weights use duplicated history counts (≈ 10× the true clicks), and the logged grid rises monotonically (within 0.7595 → 0.7721 for λ 0.3 → 10, β still 22.9 at λ = 10): the optimum was never bracketed. | Inconclusive rather than negative |
+| Slates "not centred on taste", "alignment comes only from the user's own clicks" (§3, `docs/SLATE_EVIDENCE.md` check 2a) | Compared with slates that ignore taste (`make_synth.py`, popularity-sampled), the same script gives own − random +0.004 (real +0.073), own slate vs taste +0.002 (real +0.046), and pool-without-clicks −0.081 (real −0.051). Real slates *are* user-dependent beyond the selection effect, most likely through re-shown items (consistent with Fable R2's "0.075 was injected repeat items"). The same-user slate dot (+0.0009 vs +0.0001) was judged against the ±0.035 spread of one pair; its standard error is ≈ 0.00008. | Verdict stands (nothing usable on top of the GBDT); the stated reason does not |
+
+Smaller fixes in the same review: `build_click_log` floored timestamps relative to the first click rather than to absolute
+minutes, which could move a click a few seconds after a cutoff to before it (no effect on whole-minute data); MCIV drew
+off-sphere samples for users with no taste evidence. Both are fixed; features are unchanged except `mc_*` for those users.

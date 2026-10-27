@@ -89,6 +89,12 @@ stopped before the co-show arms ran. Even taken at face value, +0.0005 closes un
 
 ## 2. Is the per-user pool centred on taste?
 
+> **Review note (27 Oct):** the controls below compare with a random user, not with slates that ignore taste. Run on
+> `make_synth.py` data (popularity-sampled slates), the same script gives own − random +0.004, own slate +0.002 and
+> pool-without-clicks −0.081, so the real values (+0.073, +0.046, −0.051) are above a taste-free baseline: real slates
+> are user-dependent, most likely through re-shown items. The usefulness tests in (b) and the GBDT arms still find
+> nothing, so the do-not-retry verdict stands; the reading of (a) does not. Details: `docs/RESEARCH_LOG.md` §11.
+
 **(a)** 28,333 held-out clicks of users with a past pool (train slates before the cutoff):
 
 | Comparison | Value |
