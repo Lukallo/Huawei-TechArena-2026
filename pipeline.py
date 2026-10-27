@@ -606,12 +606,62 @@ STEP = int(float(os.environ.get("STEP_H", 24)) * 3600)  # spacing of training cu
 USE_COCLICK = env_on("COCLICK")  # item-item co-click cosines against the whole <=20-item history (+ decays, slate-relative)
 TARGETS = os.environ.get("TARGETS", "first")  # "all": also train on every later event in [c, c + STEP), not only first ones
 FT_EPOCHS = int(os.environ.get("FT_EPOCHS", 8))
+USE_WARM = env_on("WARM")  # warm-up clicks as extra choice events in the fine-tune, on a sampled slate (issue #23 pt2)
+WARM_W = float(os.environ.get("WARM_W", 1.0))   # loss weight of one warm-up pseudo-event
+WARM_S = int(os.environ.get("WARM_S", 1))        # sampled slates per warm-up click
+WARM_TILT = float(os.environ.get("WARM_TILT", 0.0))  # companions ∝ imp_rate^(1 + tilt * user popularity level)
+
+
+def warm_events(c, seed=0):
+    """Pseudo-events for the warm-up clicks (before T0, so before every cutoff c).
+
+    The warm-up slates are not logged, but slates are drawn from fixed item impression rates, so each warm-up click
+    becomes a choice of the clicked item against 9 companions sampled by impression rate. Given a click, the MNL
+    reduces to the softmax over the 10 candidates, the fine-tune's own loss. The history is the user's 20 other
+    clicks before c nearest in time (taste is static, so order does not matter).
+    """
+    rng = np.random.default_rng(seed)
+    pre = L_ts < c
+    u, i, ts = L_u[pre], L_i[pre], L_ts[pre]
+    o = np.lexsort((ts, u)); u, i, ts = u[o], i[o], ts[o]
+    tgt = np.flatnonzero(ts < T0)
+    H = np.full((len(tgt), HL), -1, np.int32)
+    k = 0
+    for d in [x for j in range(1, HL // 2 + 1) for x in (-j, j)]:  # nearest first, alternating sides
+        src = tgt + d
+        ok = (src >= 0) & (src < len(u))
+        ok[ok] &= u[src[ok]] == u[tgt[ok]]
+        H[ok, k] = i[src[ok]]
+        k += 1
+    imp = np.bincount(np.r_[T["r_item"], E["r_item"]], minlength=NI).astype(np.float64)  # label-free exposure rates
+    if WARM_TILT:
+        # users who click popular items get popular slates; tilt the companion draw by the user's own level
+        li_ = np.log(imp + 1); lvl = np.bincount(u, weights=li_[i], minlength=NU) / np.maximum(np.bincount(u, minlength=NU), 1)
+        z = (lvl - lvl[lvl > 0].mean()) / (lvl[lvl > 0].std() + 1e-9)
+    cands, hists = [], []
+    for s in range(WARM_S):
+        if WARM_TILT:
+            # 8 popularity-level groups, one sampling distribution each
+            g = np.clip(np.digitize(z[u[tgt]], np.linspace(-1.5, 1.5, 7)), 0, 7)
+            C = np.empty((len(tgt), 9), np.int64)
+            for gi in range(8):
+                m = g == gi
+                if m.any():
+                    zc = -1.5 + (gi - 0.5) * 0.5
+                    w = imp ** (1 + WARM_TILT * zc); w /= w.sum()
+                    C[m] = rng.choice(NI, size=(m.sum(), 9), p=w)
+        else:
+            C = rng.choice(NI, size=(len(tgt), 9), p=imp / imp.sum())
+        cands.append(np.c_[i[tgt], C]); hists.append(H)
+    log(f"    warm-up pseudo-events: {len(tgt):,} clicks x {WARM_S} slates, weight {WARM_W}")
+    return np.concatenate(cands).astype(np.int32), np.concatenate(hists)
 
 
 def get_ft(c, Vn):
     """Softmax fine-tuned item vectors (softmax_ft.py) from clicked train events before c, cached."""
     global _ALLH
-    path = f"{DATA}/ft_c{int(c)}_k{K_SVD}_r{SVD_ROW}_c{SVD_COL}_e{FT_EPOCHS}.npz"
+    tag = f"_w{WARM_W:g}s{WARM_S}t{WARM_TILT:g}" if USE_WARM else ""
+    path = f"{DATA}/ft_c{int(c)}_k{K_SVD}_r{SVD_ROW}_c{SVD_COL}_e{FT_EPOCHS}{tag}.npz"
     if os.path.exists(path):
         z = np.load(path); return z["V"], z["b"]
     if _ALLH is None:
@@ -619,7 +669,13 @@ def get_ft(c, Vn):
     o = np.argsort(T["r_ev"], kind="stable")
     items_by_ev = T["r_item"][o].reshape(-1, 10); y_by_ev = T["r_click"][o].reshape(-1, 10)
     tr = np.where((T["e_ts"] < c) & (y_by_ev.max(1) == 1))[0]
-    V, b = finetune(Vn, items_by_ev[tr], y_by_ev[tr].argmax(1), _ALLH[tr], epochs=FT_EPOCHS, log=log)
+    cand, cpos, Hev, wt = items_by_ev[tr], y_by_ev[tr].argmax(1), _ALLH[tr], None
+    if USE_WARM:
+        Cw, Hw = warm_events(c)
+        cand = np.concatenate([cand, Cw]); Hev = np.concatenate([Hev, Hw])
+        cpos = np.concatenate([cpos, np.zeros(len(Cw), cpos.dtype)])  # clicked item first; the softmax ignores order
+        wt = np.r_[np.ones(len(tr), F32), np.full(len(Cw), WARM_W / WARM_S, F32)]
+    V, b = finetune(Vn, cand, cpos, Hev, epochs=FT_EPOCHS, log=log, wt=wt)
     np.savez(path, V=V, b=b)
     return V, b
 _ALLH = None

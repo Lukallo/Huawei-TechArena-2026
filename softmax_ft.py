@@ -14,8 +14,9 @@ F32 = np.float32
 
 
 def finetune(V0, cand, click_pos, Hev, epochs=5, batch=20_000, lr=0.003, reg=1e-4, scale=3.0,
-             seed=0, log=print, eval_fn=None):
-    """cand: (n_events x 10) item ids; click_pos: index 0..9 of the clicked one; Hev: (n_events x 20) history."""
+             seed=0, log=print, eval_fn=None, wt=None):
+    """cand: (n_events x 10) item ids; click_pos: index 0..9 of the clicked one; Hev: (n_events x 20) history.
+    wt: optional per-event loss weight (default 1)."""
     rng = np.random.default_rng(seed)
     V = (V0 * scale).astype(F32).copy()
     b = np.zeros((V.shape[0], 1), F32)
@@ -33,8 +34,9 @@ def finetune(V0, cand, click_pos, Hev, epochs=5, batch=20_000, lr=0.003, reg=1e-
             z = np.einsum("bd,bkd->bk", q, Vc) + b[C, 0]
             z -= z.max(1, keepdims=True)
             p = np.exp(z); p /= p.sum(1, keepdims=True)
-            tot -= np.log(p[np.arange(B), click_pos[r]] + 1e-9).sum()
-            g = p; g[np.arange(B), click_pos[r]] -= 1; g /= B                 # dL/dz, B x 10
+            w = np.ones(B, F32) if wt is None else wt[r]
+            tot -= (w * np.log(p[np.arange(B), click_pos[r]] + 1e-9)).sum()
+            g = p; g[np.arange(B), click_pos[r]] -= 1; g *= w[:, None] / B   # dL/dz, B x 10
             gq = np.einsum("bk,bkd->bd", g, Vc)                             # B x d
             gV = _scatter(C.ravel(), (g[:, :, None] * q[:, None, :]).reshape(-1, V.shape[1]), NI)
             hh = h[ok]
