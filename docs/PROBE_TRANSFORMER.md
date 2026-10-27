@@ -355,12 +355,12 @@ final mode, scoring it on the twin's eval events with the twin's known labels. C
 | β = 5.75 twin (γ 0.411, c0 3.378) | Validation (`VAL_DAY=4`) | Eval events (board scale) |
 |---|---|---|
 | Our pipeline on the twin | 0.8115 | **0.8213** |
-| Our pipeline on real data | 0.8099 | **0.8252** (public board, v22 incl. SlateNet blend) |
+| Our pipeline on real data | 0.8099 | **0.8252** (public board, best submission v68_nn25) |
 | Ceiling (true probabilities) | 0.9060 | 0.8994 |
 | Headroom (ceiling − ours) | +0.095 | **+0.079** |
 
 - **The twin reproduces our board score:** β was pinned on the validation split only, and the twin's eval-scale score
-  (0.8213) lands within 0.004 of our real board score (0.8252, which includes a blend this run omits). That is an
+  (0.8213) lands within 0.004 of our real board score (0.8252, a blend with 25% neural network that this run omits). That is an
   independent posterior predictive check passing.
 - Small mismatch: validation → eval gains +0.015 in reality and +0.010 in the twin.
 - **Decision (section 7):** headroom 0.079 ≫ gap to #1 (0.0077). Our model class can explain the board; the "form is
@@ -404,7 +404,7 @@ between knowing the vectors and estimating them from a few events per user and a
 |---|---|---|---|
 | Twin β = 5.75 | 0.8115 | 0.8213 | +0.0098 |
 | Twin β = 6 | 0.8201 | 0.8284 | +0.0083 |
-| Real | 0.8099 | 0.8252 (public board, v22) | **+0.0153** |
+| Real | 0.8099 | 0.8252 (public board, v68_nn25) | **+0.0153** |
 
 Same pipeline, same event selection, same timestamps: reality gains about 0.005 more from validation (cutoff day 4)
 to eval (cutoff day 7) than a world following our model. That is the same order as the gap to the top teams (0.0077).
