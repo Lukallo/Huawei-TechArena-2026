@@ -378,3 +378,47 @@ final mode, scoring it on the twin's eval events with the twin's known labels. C
    concentrate a little more on popular items (section 9); validation → eval step +0.015 real vs +0.010 twin.
 4. To finish the interpolation: `BETAS="6 4.7" bash run_twin_overnight.sh` with other programs closed (both previous
    runs were stopped for low system memory).
+
+## 13. Bayesian joint fit and the validation → eval step (27 Oct)
+
+`twin_joint.py data/twin_b6`: alternating MAP on the sphere with von Mises-Fisher priors centred on the pipeline's
+starting estimates (strength κ₀), plus item-uncertainty shrinkage. Taste-term within-event AUC on the twin:
+
+| Estimator | Within-event | User cos | Item cos |
+|---|---|---|---|
+| Pipeline start (fine-tuned items, Rocchio users) | 0.8081 | 0.866 | 0.872 |
+| Joint MAP, κ_u0 = κ_v0 = 10 | 0.8080 | 0.864 | 0.871 |
+| Joint MAP, κ_u0 = κ_v0 = 30 | 0.8088 | 0.865 | 0.874 |
+| Joint MAP, κ_u0 = 10, κ_v0 = 60 | 0.8083 | 0.864 | 0.874 |
+| Joint MAP, κ_u0 = 60, κ_v0 = 10 | 0.8088 | 0.866 | 0.872 |
+| Item-uncertainty shrinkage k = 5 (k = 2 / 10 / 20: 0.8083 / 0.8084 / 0.8077) | 0.8087 | | |
+
+Priors stop the degradation seen with plain alternating fits, but the best gain is **+0.0007**. Every estimator
+family tried (Rocchio, exact likelihood per side, alternating MLE, joint MAP with priors, uncertainty shrinkage)
+saturates within 0.001 of the pipeline. **Most of the 0.079 headroom looks unreachable from the data**: it is the gap
+between knowing the vectors and estimating them from a few events per user and about 20 clicks per item.
+
+### The validation → eval step does not match (lead)
+
+| | Validation (single LightGBM) | Eval (bagged + backbone) | Step |
+|---|---|---|---|
+| Twin β = 5.75 | 0.8115 | 0.8213 | +0.0098 |
+| Twin β = 6 | 0.8201 | 0.8284 | +0.0083 |
+| Real | 0.8099 | 0.8252 (public board, v22) | **+0.0153** |
+
+Same pipeline, same event selection, same timestamps: reality gains about 0.005 more from validation (cutoff day 4)
+to eval (cutoff day 7) than a world following our model. That is the same order as the gap to the top teams (0.0077).
+Caveats: the public score is a subset of rows and our best of many submissions (plausibly ±0.002), and v22 includes a
+SlateNet blend (about +0.0003) that the twin run omits.
+
+Reading, if it holds: extra data helps reality more than our model world, so reality has structure that becomes
+learnable with more data and that our model does not contain. Combined with the estimator results, this points back
+at the form of the model after all, but at something that only pays with more data per user or item.
+
+### Next steps this suggests
+
+1. Check the step on a real split without the board: compare real `VAL_DAY=4` and a later real split (e.g. day 6,
+   which the repo says runs ~0.006 above the board) against the same splits in the twin. If reality gains more per
+   extra day than the twin on the real data too, the lead is confirmed without board noise.
+2. If confirmed, find which features gain most from day 4 to day 6 in reality but not in the twin (`twin_features.py`
+   on both splits): that names the data-hungry structure.
