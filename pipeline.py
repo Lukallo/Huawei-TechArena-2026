@@ -609,7 +609,8 @@ FT_EPOCHS = int(os.environ.get("FT_EPOCHS", 8))
 USE_WARM = env_on("WARM")  # warm-up clicks as extra choice events in the fine-tune, on a sampled slate (issue #23 pt2)
 WARM_W = float(os.environ.get("WARM_W", 1.0))   # loss weight of one warm-up pseudo-event
 WARM_S = int(os.environ.get("WARM_S", 1))        # sampled slates per warm-up click
-WARM_TILT = float(os.environ.get("WARM_TILT", 0.0))  # companions ∝ imp_rate^(1 + tilt * user popularity level)
+WARM_TILT = float(os.environ.get("WARM_TILT", 0.0))
+FT_SEED = int(os.environ.get("FT_SEED", 0))     # fine-tune batch order (and warm-up companion draws); 0 = the cached default  # companions ∝ imp_rate^(1 + tilt * user popularity level)
 
 
 def warm_events(c, seed=0):
@@ -660,7 +661,7 @@ def warm_events(c, seed=0):
 def get_ft(c, Vn):
     """Softmax fine-tuned item vectors (softmax_ft.py) from clicked train events before c, cached."""
     global _ALLH
-    tag = f"_w{WARM_W:g}s{WARM_S}t{WARM_TILT:g}" if USE_WARM else ""
+    tag = (f"_w{WARM_W:g}s{WARM_S}t{WARM_TILT:g}" if USE_WARM else "") + (f"_seed{FT_SEED}" if FT_SEED else "")
     path = f"{DATA}/ft_c{int(c)}_k{K_SVD}_r{SVD_ROW}_c{SVD_COL}_e{FT_EPOCHS}{tag}.npz"
     if os.path.exists(path):
         z = np.load(path); return z["V"], z["b"]
@@ -671,11 +672,11 @@ def get_ft(c, Vn):
     tr = np.where((T["e_ts"] < c) & (y_by_ev.max(1) == 1))[0]
     cand, cpos, Hev, wt = items_by_ev[tr], y_by_ev[tr].argmax(1), _ALLH[tr], None
     if USE_WARM:
-        Cw, Hw = warm_events(c)
+        Cw, Hw = warm_events(c, seed=FT_SEED)
         cand = np.concatenate([cand, Cw]); Hev = np.concatenate([Hev, Hw])
         cpos = np.concatenate([cpos, np.zeros(len(Cw), cpos.dtype)])  # clicked item first; the softmax ignores order
         wt = np.r_[np.ones(len(tr), F32), np.full(len(Cw), WARM_W / WARM_S, F32)]
-    V, b = finetune(Vn, cand, cpos, Hev, epochs=FT_EPOCHS, log=log, wt=wt)
+    V, b = finetune(Vn, cand, cpos, Hev, epochs=FT_EPOCHS, log=log, wt=wt, seed=FT_SEED)
     np.savez(path, V=V, b=b)
     return V, b
 _ALLH = None

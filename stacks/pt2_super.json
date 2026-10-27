@@ -1,0 +1,18 @@
+{
+  "name": "pt2_super",
+  "note": "Issue #23 pt2 super stack: WARM=1 GBDT bags at K_SVD 14/18/24 (v39-style), BCE and MNL SlateNet on the warm caches, ChoiceNet (ft, free 16-dim) and FreshMF. Level-2 trained on the eval-like split (VAL_DAY=4, CACHE_PRE=pt2wb_). run_pt2.sh and pt2_l1prep.py produce the inputs.",
+  "val_prefix": "pt2wb_",
+  "families": [
+    {"name": "gbdt_w14", "val": "$DATA_DIR/{pre}pva_bag.npy", "final": "$DATA_DIR/l1/warm_k14_ev.npy"},
+    {"name": "gbdt_w18", "val": "$DATA_DIR/pt2wk18_pva_bag.npy", "final": "$DATA_DIR/l1/warm_k18_ev.npy"},
+    {"name": "gbdt_w24", "val": "$DATA_DIR/pt2wk24_pva_bag.npy", "final": "$DATA_DIR/l1/warm_k24_ev.npy"},
+    {"name": "nn_bce", "val": "$DATA_DIR/{pre}bce_warm_k14_va_seed*.npy", "final": "$DATA_DIR/bce_warm_k14_ev_seed*.npy"},
+    {"name": "mnl", "val": "$DATA_DIR/{pre}mnl_warm_k14_va_seed*.npy", "final": "$DATA_DIR/mnl_warm_k14_ev_seed*.npy"},
+    {"name": "cn_ft", "val": "$DATA_DIR/l1/cn_ft_va.npy", "final": "$DATA_DIR/l1/cn_ft_ev.npy"},
+    {"name": "cn_svd16", "val": "$DATA_DIR/l1/cn_svd16_va.npy", "final": "$DATA_DIR/l1/cn_svd16_ev.npy"},
+    {"name": "freshmf", "val": "$DATA_DIR/l1/freshmf_va.npy", "final": "$DATA_DIR/l1/freshmf_ev.npy"}
+  ],
+  "context": ["hrs_since_cut", "h_len", "u_imp", "u_lc_all", "u_ctr"],
+  "method": "logit",
+  "out": "submission_pt2_super.csv"
+}
