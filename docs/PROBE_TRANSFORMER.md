@@ -734,3 +734,22 @@ Strong and fairly different families still add nothing. The main model already c
 their distinct part is noise. The other team's stacking gain makes up for single models that each lack part of the
 signal (their best single model is 0.8195 on their holdout, below our single LightGBM on the board). Ours does not
 lack it. The stacking route is closed for our models.
+
+## 23. Slates as a mixture of recommender "agents" (27 Oct; `source_mix_test.py`)
+
+Reading the theme ("multiple agents compete for attention") as several recommender agents filling slots: if one
+agent is taste-aware, shown items should have extra mass at high taste cosine even though slate means look random.
+Test on 282,368 events of days 4–7 (users with ≥ 5 clicks before day 4; Rocchio taste from data before day 4;
+history re-shows excluded):
+
+| Cosine to the user's taste | Shown | Other users' slates (shuffled) | Ratio |
+|---|---|---|---|
+| > 0.5 | 0.0868 | 0.0852 | 1.019 |
+| > 0.7 | 0.0185 | 0.0180 | 1.027 |
+| > 0.8 | 0.0050 | 0.0049 | 1.027 |
+| best item per slate (mean) | 0.5331 | 0.5332 | — |
+
+The excess at > 0.7 is 0.0005 absolute. Even if a taste-aware agent's items cleared 0.7 half the time, that implies
+about 0.1% of slots. So no taste-aware source. The sources visible in the data are history re-shows (about 2.6% of
+slots) and a popularity-tilted random draw; our features already cover both (§16). The slate generator holds no
+hidden signal.
