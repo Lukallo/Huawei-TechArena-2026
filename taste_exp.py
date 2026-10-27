@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Fast taste-feature experiments: within-event AUC of history-vs-candidate cosine on the
-day-6 validation events, for different SVD weightings, ranks and recency decays."""
+day-6 validation events (VAL_DAY=4: the eval-like split), for different SVD weightings, ranks and recency decays."""
+import os
 import sys
 
 import numpy as np
@@ -10,7 +11,7 @@ from scipy.sparse.linalg import svds
 sys.argv = sys.argv[:1]
 import pipeline as P  # noqa: E402
 
-c = P.T0 + 6 * P.DAY
+c = P.T0 + int(os.environ.get("VAL_DAY", 6)) * P.DAY
 evs = np.sort(P.first_events(c, P.T0 + 7 * P.DAY))
 T = P.T
 sel = np.zeros(len(T["e_ts"]), bool); sel[evs] = True
