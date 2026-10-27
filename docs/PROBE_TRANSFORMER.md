@@ -717,3 +717,20 @@ submitted on their own:
 
 Every score landed where the day-4 and day-6 validations predicted. Validation does not hide slow starters for these
 families, and it ranks models in the same order as the board. Neural and per-user families are closed.
+
+## 22. Stacking diverse families (27 Oct; `familyb_test.py`, `run_configs.sh`)
+
+The other team gains +0.008 by stacking families built on different feature sets. Tested the same mechanism on our
+models (VAL_DAY=4, probit-rank logistic stack, 2-fold cross-fitted, gain over bag + SlateNet at 0.81049):
+
+| Family | Alone | Rank corr. with bag | Added to bag + SlateNet |
+|---|---|---|---|
+| B: no taste features (ALS, spectral, starter co-click, plain counts; trained on validation rows, out of fold) | 0.73475 | 0.725 | +0.00000 [−0.00004, +0.00005] |
+| C2: full pipeline without sphere, posterior or skip weighting (MF + FT + EV) | 0.79590 | 0.945 | +0.00002 [−0.00000, +0.00005] |
+| C3: full pipeline, sphere + posterior only (no MF/FT/EV) | 0.78097 | 0.890 | −0.00000 |
+| C2 + C3 | | | +0.00004 [−0.00000, +0.00008] |
+
+Strong and fairly different families still add nothing. The main model already contains what each of them knows, so
+their distinct part is noise. The other team's stacking gain makes up for single models that each lack part of the
+signal (their best single model is 0.8195 on their holdout, below our single LightGBM on the board). Ours does not
+lack it. The stacking route is closed for our models.
