@@ -345,3 +345,36 @@ Open: a Bayesian joint fit (priors on both sides, posterior predictive instead o
 candidate for reaching into the headroom; plain alternating MLE is ruled out.
 
 Pinning check from the overnight run: twin at **β = 5.75** gives pipeline val **0.8115** vs real 0.8099.
+
+## 11. Leaderboard-scale result at the pinned β (27 Oct)
+
+The overnight run built a twin at β = 5.75 and ran the bagged backbone pipeline (v22 without the SlateNet blend) in
+final mode, scoring it on the twin's eval events with the twin's known labels. Claude Code stopped the job during the
+β = 6 final run for low system memory; the β = 6 and 4.7 final runs (interpolation only) are not done.
+
+| β = 5.75 twin (γ 0.411, c0 3.378) | Validation (`VAL_DAY=4`) | Eval events (board scale) |
+|---|---|---|
+| Our pipeline on the twin | 0.8115 | **0.8213** |
+| Our pipeline on real data | 0.8099 | **0.8252** (public board, v22 incl. SlateNet blend) |
+| Ceiling (true probabilities) | 0.9060 | 0.8994 |
+| Headroom (ceiling − ours) | +0.095 | **+0.079** |
+
+- **The twin reproduces our board score:** β was pinned on the validation split only, and the twin's eval-scale score
+  (0.8213) lands within 0.004 of our real board score (0.8252, which includes a blend this run omits). That is an
+  independent posterior predictive check passing.
+- Small mismatch: validation → eval gains +0.015 in reality and +0.010 in the twin.
+- **Decision (section 7):** headroom 0.079 ≫ gap to #1 (0.0077). Our model class can explain the board; the "form is
+  wrong" outcome is ruled out at this resolution.
+- **But (section 10):** the ceiling uses true vectors. Users are information-limited and plain likelihood refits do not
+  reach into the headroom, so how much of 0.079 is *achievable* is still open.
+
+## 12. Where this leaves the direction
+
+1. The twin is now a validated testbed (calibrated, pinned, reproduces our board score) with ground truth. New
+   estimators can be judged there by cosine to truth and AUC, with far less noise than the real validation split.
+2. The only remaining candidate found for reaching into the headroom is a **Bayesian joint fit** (priors on users and
+   items, posterior predictive instead of point estimates). Plain alternating MLE is ruled out (section 10).
+3. Twin fidelity gaps to keep in mind or fix: empty-history users click less in reality (0.43 vs 0.51); real clicks
+   concentrate a little more on popular items (section 9); validation → eval step +0.015 real vs +0.010 twin.
+4. To finish the interpolation: `BETAS="6 4.7" bash run_twin_overnight.sh` with other programs closed (both previous
+   runs were stopped for low system memory).
