@@ -454,3 +454,37 @@ What this means for finding the 0.0077:
 2. **A better estimator of a kind not tried** remains possible; the twin (with truth, low noise) is where to look.
 
 Artefacts: twins in `data/twin_b*` (about 0.4 GB each, 9 betas), logs in `data/twin_logs/`.
+
+## 15. The assumption-light probe, real vs twin (27 Oct, `probe.py`)
+
+Model: item embeddings learned from scratch (initialised from a plain truncated SVD of the click matrix, i.e. generic
+MF, no sphere, no centring, no fine-tuned vectors); each candidate attends to the user's last 20 clicks and to the
+items skipped in the user's previous 3 events; dot-product term + small MLP + item bias; a no-click utility from pooled
+history; exact 11-way softmax; dropout 0.3, weight decay 0.01; early stopping on the last training day (day 3–4),
+so the validation rows are untouched until the test. Combined with the pipeline's LightGBM on the `VAL_DAY=4` rows,
+2-fold cross-fitted by event, paired bootstrap.
+
+| | Probe alone, within / global | LightGBM within / global | LightGBM + probe: within gain | global gain |
+|---|---|---|---|---|
+| Real, d = 32 | 0.7145 / 0.7166 | 0.7985 / 0.8099 | +0.00003 [−0.00013, +0.00016] | −0.00001 [−0.00006, +0.00003] |
+| Real, d = 64 | 0.6995 / 0.6982 | 0.7985 / 0.8099 | −0.00007 [−0.00022, +0.00008] | −0.00003 [−0.00006, −0.00000] |
+| Twin β = 5.75, d = 32 | 0.7327 / 0.7321 | 0.8014 / 0.8115 | −0.00016 [−0.00047, +0.00011] | +0.00006 [−0.00004, +0.00015] |
+
+- The first version had no initialisation, regularisation or early stopping and memorised the training events
+  (train loss 0.008, validation flat at 0.567; every slate is unique, so free embeddings can identify events). Fixed
+  before the numbers above.
+- **The probe adds nothing to LightGBM, on real data or on the twin.** No structure in the raw click and skip
+  sequences that our features miss was found, and no better estimator.
+- Power caveat: the probe alone is about 0.08 below LightGBM within-event, so it can only find structure that is
+  strong; a subtle mechanism worth less than about 0.001 would not show up.
+- Side note: the probe does relatively worse on real data than on the twin (0.715 vs 0.733, while LightGBM is about
+  level), so from-scratch learning finds reality slightly harder than our model world.
+
+### Where the investigation stands
+
+Tested and closed in this branch: user sharpness, link shape, item appeal, drift in taste and click propensity,
+estimator families (exact likelihood, alternating MLE, joint MAP with priors, uncertainty shrinkage), a residual
+popularity term, and an assumption-light sequence probe. The twin (validated at day 4, day 6 and eval) says our
+model class can produce the top scores in principle, but every method tried saturates at our pipeline. Remaining
+explanations for the 0.0077 are a structure too subtle for these probes, or an estimation idea of a kind not tried;
+neither has a cheap, specific test left from this line of work.
