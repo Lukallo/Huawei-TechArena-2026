@@ -315,3 +315,33 @@ Effect on the headroom: the twin's clicks fall on rare, poorly estimated items s
 with < 15 prior clicks 34.9% vs 33.9% real; < 40: 82.8% vs 77.5%), so the twin somewhat overstates estimation loss.
 That is a few percentage points of click mass; it cannot shrink a 0.09 headroom below the 0.0077 gap. The precision
 conclusion stands, with this caveat.
+
+## 10. Can a better estimator recover the headroom? (27 Oct, `twin_estimators.py data/twin_b6`)
+
+**Correction to section 8's reading.** The ceiling scores with the *true* vectors, which no estimator can have. The
+best achievable score is the Bayesian posterior predictive given the observed data, somewhere below the ceiling. So
+"headroom 0.09" shows our model class *can* explain the board; it does not show that 0.09 is reachable.
+
+Likelihood fits on the sphere (true β, γ, c_u; every pre-cutoff event including skips and no-click events; warm-up
+clicks as click-only evidence with gradient β·v), compared with the pipeline's estimators, taste-term within-event AUC
+on the twin's `VAL_DAY=4` clicked events:
+
+| Estimator (other side fixed) | Within-event | Cos to truth |
+|---|---|---|
+| True users + true items | 0.901 | 1 |
+| Users: Rocchio (pipeline), items = truth | 0.853 | 0.895 |
+| Users: exact MNL likelihood, items = truth | 0.851 | 0.890 |
+| Items: fine-tuned (pipeline), users = truth | 0.862 | 0.872 |
+| Items: exact MNL likelihood, users = truth | **0.871** | **0.895** |
+| Both estimated, pipeline start (fine-tuned + Rocchio) | 0.808 | users 0.86, items 0.87 |
+| Both estimated, alternating likelihood fits, rounds 1 / 2 / 3 | 0.806 / 0.805 / 0.804 | drifting down |
+
+- **Users are information-limited:** with true items and true parameters the exact likelihood equals Rocchio.
+- **Items have recoverable loss only with known users.** The item likelihood fit gains +0.0085 with true users; with
+  estimated users, alternating fits lose ground (no priors, so each side overfits the other's errors).
+- An early version omitted the warm-up clicks and made the likelihood fits look much worse; fixed before these numbers.
+
+Open: a Bayesian joint fit (priors on both sides, posterior predictive instead of point estimates) is the remaining
+candidate for reaching into the headroom; plain alternating MLE is ruled out.
+
+Pinning check from the overnight run: twin at **β = 5.75** gives pipeline val **0.8115** vs real 0.8099.
