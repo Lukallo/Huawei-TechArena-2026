@@ -7,6 +7,8 @@ slate encoder lets candidates attend to each other and to the user. Trained with
 
   python slatenet.py val     # train on cached train cutoffs, report val AUC and blend with LightGBM
   python slatenet.py final   # train on final cache, write $DATA_DIR/nn_ev_seed{SEED}.npy for evaluation rows
+  LOSS=mnl python slatenet.py val|final  # pure 11-way choice model: 10 candidates + an event-level no-click utility,
+                                         # predictions are softmax shares; outputs are named mnl_* (TAG overrides)
 
 Reads the caches pipeline.py writes with CACHE_X=1 (same DATA_DIR and CACHE_PRE).
 """
@@ -27,6 +29,8 @@ DATA = os.environ.get("DATA_DIR", "data")
 PRE = os.environ.get("CACHE_PRE", "")
 MODE = sys.argv[1] if len(sys.argv) > 1 else "val"
 EPOCHS = int(os.environ.get("EPOCHS", 8))
+MNL = os.environ.get("LOSS", "bce") == "mnl"  # pure 11-way choice model: softmax over 10 candidates + no-click
+TAG = os.environ.get("TAG", "mnl" if MNL else "nn")  # output name: {PRE}{TAG}_va_seed*.npy / {TAG}_ev_seed*.npy
 
 meta = np.load(f"{DATA}/meta.npz"); NI = int(meta["n_items"])
 T = dict(np.load(f"{DATA}/train.npz")); E = dict(np.load(f"{DATA}/eval.npz"))
@@ -75,13 +79,17 @@ class SlateNet(nn.Module):
         self.slate_enc = nn.TransformerEncoder(lay(), 2)
         self.head = nn.Sequential(nn.Linear(2 * d + 1, 64), nn.GELU(), nn.Linear(64, 1))
         self.head2 = nn.Sequential(nn.Linear(2 * d, 64), nn.GELU(), nn.Linear(64, 1))
+        self.nc = nn.Sequential(nn.Linear(2 * d, 64), nn.GELU(), nn.Linear(64, 1))  # event-level no-click utility
 
     def forward(self, x, cand, hist, gap):
         B = x.shape[0]
         if not self.use_items:  # features-only: no per-item parameters to memorise
             tok = self.feat(x)
             z = self.slate_enc(tok)
-            return self.head2(torch.cat([z, tok], -1)).squeeze(-1)
+            out = self.head2(torch.cat([z, tok], -1)).squeeze(-1)
+            if MNL:  # 11th column: the no-click option, from the pooled slate
+                out = torch.cat([out, self.nc(torch.cat([z.mean(1), z.max(1).values], -1))], 1)
+            return out
         h = self.item(hist) + self.gap(gap[..., None])
         h = torch.cat([self.cls.expand(B, -1, -1), h], 1)
         mask = torch.cat([torch.zeros(B, 1, dtype=torch.bool), hist == NI], 1)
@@ -97,7 +105,8 @@ def predict(model, tens, bs=2048):
     model.eval(); out = []
     with torch.no_grad():
         for s in range(0, len(tens[0]), bs):
-            out.append(torch.sigmoid(model(*[t[s:s + bs] for t in tens])).numpy())
+            z = model(*[t[s:s + bs] for t in tens])
+            out.append((torch.softmax(z, 1)[:, :10] if MNL else torch.sigmoid(z)).numpy())
     return np.concatenate(out).ravel()
 
 
@@ -118,8 +127,13 @@ def train(tr, ytr, va=None, yva=None, epochs=EPOCHS, bs=512):
         for s in range(0, n, bs):
             idx = perm[s:s + bs]
             logit = model(*[t[idx] for t in tr])
-            loss = lossf(logit, yt[idx])
-            if JRC > 0:
+            if MNL:
+                yb = yt[idx]
+                target = torch.where(yb.sum(1) > 0, yb.argmax(1), torch.full((len(idx),), 10, dtype=torch.long))
+                loss = nn.functional.cross_entropy(logit, target)
+            else:
+                loss = lossf(logit, yt[idx])
+            if JRC > 0 and not MNL:
                 yb = yt[idx]; full = torch.cat([logit, noclick.expand(len(idx), 1)], 1)
                 target = torch.where(yb.sum(1) > 0, yb.argmax(1), torch.full((len(idx),), 10, dtype=torch.long))
                 loss = loss + JRC * nn.functional.cross_entropy(full, target)
@@ -142,7 +156,7 @@ if __name__ == "__main__":
         va = event_tensors(T, np.load(f"{DATA}/{PRE}Rva.npy"), Xva); del Xva
         model, preds = train(tr, ytr, va, yva)
         p = preds[-1]  # last epoch (no selection on validation, so the score is honest)
-        np.save(f"{DATA}/{PRE}nn_va_seed{SEED}.npy", p)
+        np.save(f"{DATA}/{PRE}{TAG}_va_seed{SEED}.npy", p)
         from scipy.stats import rankdata
         # pipeline.py val writes {PRE}pva_lgb.npy; pva.npy is the name used by caches from before that
         lg_path = f"{DATA}/{PRE}pva_lgb.npy"
@@ -158,5 +172,5 @@ if __name__ == "__main__":
         tr = event_tensors(T, np.load(f"{DATA}/final_Rtr.npy"), Xtr); del Xtr
         ev = event_tensors(E, np.load(f"{DATA}/final_Rev.npy"), Xev); del Xev
         model, _ = train(tr, ytr)
-        np.save(f"{DATA}/nn_ev_seed{SEED}.npy", predict(model, ev))
-        print(f"saved {DATA}/nn_ev_seed{SEED}.npy")
+        np.save(f"{DATA}/{TAG}_ev_seed{SEED}.npy", predict(model, ev))
+        print(f"saved {DATA}/{TAG}_ev_seed{SEED}.npy")

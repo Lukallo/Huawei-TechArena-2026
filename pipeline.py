@@ -799,6 +799,8 @@ def main(mode):
         rowid = E["r_rowid"][rows]
         assert len(rowid) == len(E["r_rowid"]) and len(np.unique(rowid)) == len(rowid)
         assert np.isfinite(p).all() and (p >= 0).all() and (p <= 1).all()
+        if os.environ.get("PRED_OUT"):  # raw eval predictions aligned with final_Rev.npy (level-1 input for l2stack.py)
+            np.save(os.environ["PRED_OUT"], p)
         with open("submission.csv", "w", encoding="utf-8", newline="") as f:
             f.write("rowid,predicted_probability\n")
             for r, v in zip(rowid, p):
