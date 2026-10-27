@@ -1,7 +1,7 @@
 # Huawei-TechArena-2026
 Idk, the competition we're currently cooking the other teams in?
 
-**Standing (public board, 25 Oct 2026):** 20th of 48 with v68_nn25 = 0.825154. The top 10, which advance, start at 0.827249; #1 is free lunch at 0.832734. Findings and dead ends are in [`docs/RESEARCH_LOG.md`](docs/RESEARCH_LOG.md); open research directions are issues #3–#8.
+**Standing (public board, 25 Oct 2026):** 20th of 48 with v68_nn25 = 0.825154. The top 10, which advance, start at 0.827249; #1 is free lunch at 0.832734. Findings and dead ends are in [`docs/RESEARCH_LOG.md`](docs/RESEARCH_LOG.md); open research directions are issues #4 (has-click), #5 (choice model), #8 (first-event validation split) and #23 (paradigm-shift tests, branch `paradigm-shift-adarsh`). Already ruled out: slates as taste evidence (#3, `docs/SLATE_EVIDENCE.md`) and residual slices (#7).
 
 ## Phase 1: click prediction (ROC AUC)
 
