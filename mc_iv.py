@@ -93,10 +93,20 @@ def paired(a, b):  # event-level bootstrap on global row AUC
 
 
 base_pa, base_pw = run(False, False)
+# what the pipeline actually ships (postU): each candidate's exp-utility marginalised over the vMF posterior on its own,
+# with the MAP c_u. "point" plugs in u = mu, so a gain over "point" is not a gain over the pipeline.
+nbv = np.linalg.norm(Vc, axis=-1); acv = np.einsum("ed,ekd->ek", Mn[ev_u], Vc); kv = kap[ev_u][:, None]
+Zm = log_cd(kv) - log_cd(np.sqrt(np.maximum(kv ** 2 + (b2 * nbv) ** 2 + 2 * b2 * acv, 1e-12))) + g2 * REP
+cmv = cu_map[ev_u][:, None]; mm = np.maximum(Zm.max(1, keepdims=True), cmv)
+ezm = np.exp(Zm - mm); denm = ezm.sum(1, keepdims=True) + np.exp(cmv - mm)
+marg_pa, marg_pw = (1 - np.exp(cmv - mm) / denm)[:, 0], (ezm / denm).ravel()
 print(f"\n{'variant':22s} {'has-click':>10s} {'global':>9s}")
 print(f"{'point (u=mode,c=MAP)':22s} {roc_auc_score(hasv, base_pa):10.4f} {roc_auc_score(y, base_pw):9.5f}")
+print(f"{'per-candidate marginal':22s} {roc_auc_score(hasv, marg_pa):10.4f} {roc_auc_score(y, marg_pw):9.5f}   "
+      f"global paired vs point {paired(base_pw, marg_pw)}  (= pipeline postU)", flush=True)
 for su, sc, nm in [(True, False, "sample u"), (False, True, "sample c_u"), (True, True, "sample u + c_u")]:
     pa, pw = run(su, sc)
-    print(f"{nm:22s} {roc_auc_score(hasv, pa):10.4f} {roc_auc_score(y, pw):9.5f}   global paired vs point {paired(base_pw, pw)}", flush=True)
+    print(f"{nm:22s} {roc_auc_score(hasv, pa):10.4f} {roc_auc_score(y, pw):9.5f}   global paired vs point {paired(base_pw, pw)}"
+          f"  vs per-candidate marginal {paired(marg_pw, pw)}", flush=True)
     if su and sc:
         np.save("data/mc_pany_day6.npy", pa); np.save("data/mc_pwithin_day6.npy", pw)
