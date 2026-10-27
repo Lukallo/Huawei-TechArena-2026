@@ -753,3 +753,16 @@ The excess at > 0.7 is 0.0005 absolute. Even if a taste-aware agent's items clea
 about 0.1% of slots. So no taste-aware source. The sources visible in the data are history re-shows (about 2.6% of
 slots) and a popularity-tilted random draw; our features already cover both (§16). The slate generator holds no
 hidden signal.
+
+## 24. Context-dependent taste (27 Oct; `context_taste_test.py`)
+
+Static taste was tested over time order, not over context. Taste from a user's pre-cutoff clicks in the same context
+as the VAL_DAY=4 event vs in other contexts, subsampled to equal counts; within-event AUC on clicked events:
+
+| Context | Events | Same-context taste | Other-context taste | Difference |
+|---|---|---|---|---|
+| time bucket | 21,683 | 0.7643 | 0.7638 | +0.0004 [−0.0030, +0.0036] |
+| day type | 21,792 | 0.7692 | 0.7684 | +0.0009 [−0.0024, +0.0043] |
+
+Taste does not depend on time of day or weekday versus weekend. The other team's same-bucket features target an
+effect that is not there.
