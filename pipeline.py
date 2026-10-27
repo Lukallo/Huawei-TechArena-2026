@@ -229,6 +229,36 @@ def build(c, D, evs, with_label):
         tr_rev += np.where(h >= 0, lookup(trk, trc, it * NI + h), 0)
     F["tr_rev5"] = tr_rev / (out[it] + 10)
 
+    if USE_COCLICK:
+        # co-click: C[a, b] = users (before c) who clicked both a and b; cosine C / sqrt(pop_a pop_b), diagonal dropped
+        tc = time.time()
+        Xc = sp.csr_matrix((np.ones(len(lu_), F32), (lu_, li_)), shape=(NU, NI)); Xc.sum_duplicates(); Xc.data[:] = 1
+        Cc = (Xc.T @ Xc).tocoo()
+        pop_c = np.asarray(Xc.sum(0)).ravel().astype(F32)
+        off = Cc.row != Cc.col
+        ck = Cc.row[off].astype(np.int64) * NI + Cc.col[off]; o = np.argsort(ck)
+        ck, cv = ck[o], Cc.data[off][o].astype(F32)
+        del Xc, Cc
+        cos_s = np.zeros(nR, F32); cos_m = np.zeros(nR, F32); cos_d1 = np.zeros(nR, F32); cos_d7 = np.zeros(nR, F32)
+        cnt_l = np.zeros(nR, F32); cos_last = np.zeros(nR, F32)
+        for j in range(HL):
+            h = Hr[:, j].astype(np.int64); okh = h >= 0
+            cnt = np.where(okh, lookup(ck, cv, np.maximum(h, 0) * NI + it), 0)
+            cs = cnt / np.sqrt(np.maximum(pop_c[np.maximum(h, 0)] * pop_c[it], 1))
+            age_d = np.where(okh, (t - HTr[:, j]) / DAY, 1e3)
+            cos_s += cs; cos_m = np.maximum(cos_m, cs); cnt_l += np.log1p(cnt)
+            cos_d1 += cs * np.exp(-age_d); cos_d7 += cs * np.exp(-age_d / 7)
+            if j == HL - 1:
+                cos_last = cs.astype(F32)
+        n_h = np.maximum((Hr >= 0).sum(1), 1)
+        F["cf_cos_mean"] = cos_s / n_h; F["cf_cos_max"] = cos_m; F["cf_cos_d1"] = cos_d1; F["cf_cos_d7"] = cos_d7
+        F["cf_cnt_log"] = cnt_l; F["cf_cos_last"] = cos_last
+        for nm in ("cf_cos_mean", "cf_cos_max", "cf_cos_d7"):  # slate-relative versions
+            v = F[nm].reshape(-1, 10)
+            F[nm + "_rel"] = (v - v.mean(1, keepdims=True)).ravel().astype(F32)
+            F[nm + "_rk"] = (v.argsort(1).argsort(1) / 9).ravel().astype(F32)
+        log(f"    co-click: {len(ck):,} item pairs ({time.time()-tc:.0f}s)")
+
     # --- SVD on user x item click matrix (clicks before c)
     X = sp.csr_matrix((np.ones(len(lk), F32) + np.log(lc), ((lk // NI), (lk % NI))), shape=(NU, NI))
     rn = np.asarray(X.sum(1)).ravel(); X = sp.diags(1 / np.power(np.maximum(rn, 1), SVD_ROW)) @ X
@@ -573,6 +603,8 @@ USE_LOO = os.environ.get("LOO", "0") == "1"
 USE_MCIV = os.environ.get("MCIV", "0") == "1"
 BB_COL = os.environ.get("BB_COL", "postF_pclick")   # which structural probability the backbone starts from
 STEP = int(float(os.environ.get("STEP_H", 24)) * 3600)  # spacing of training cutoffs
+USE_COCLICK = env_on("COCLICK")  # item-item co-click cosines against the whole <=20-item history (+ decays, slate-relative)
+TARGETS = os.environ.get("TARGETS", "first")  # "all": also train on every later event in [c, c + STEP), not only first ones
 FT_EPOCHS = int(os.environ.get("FT_EPOCHS", 8))
 
 
@@ -613,6 +645,16 @@ def first_events(c, end):
     m = np.where((T["e_ts"] >= c) & (T["e_ts"] < end))[0]  # events are time-sorted
     _, first = np.unique(T["e_user"][m], return_index=True)
     return m[first]
+
+
+def train_events(c, end):
+    """Training targets for cutoff c: each user's first event in [c, end) (the eval setup); with TARGETS=all also
+    every other event in [c, min(c + STEP, end)), whose features are still as of c plus their own history."""
+    f = first_events(c, end)
+    if TARGETS != "all":
+        return f
+    w = np.where((T["e_ts"] >= c) & (T["e_ts"] < min(c + STEP, end)))[0]
+    return np.union1d(f, w)
 
 
 # ---------------------------------------------------------------- starter baseline (vectorized)
@@ -731,7 +773,7 @@ def main(mode):
         tr_cuts = [T0 + d * STEP for d in range(int(DAY / STEP), int(7 * DAY / STEP))]
     Xs, ys, Rs = [], [], []
     for c in tr_cuts:
-        X, y, r_, cols = build(c, T, first_events(c, end), True)
+        X, y, r_, cols = build(c, T, train_events(c, end), True)
         Xs.append(X); ys.append(y); Rs.append(r_)
     Xtr = np.concatenate(Xs); ytr = np.concatenate(ys); Rtr = np.concatenate(Rs); del Xs, ys, Rs
     log(f"train matrix {Xtr.shape}, ctr {ytr.mean():.4f}")
