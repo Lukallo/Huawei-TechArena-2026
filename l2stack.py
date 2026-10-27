@@ -30,7 +30,8 @@ from scipy.stats import rankdata
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import roc_auc_score
 
-DATA = os.environ.get("DATA_DIR", "data")
+os.environ.setdefault("DATA_DIR", "data")
+DATA = os.environ["DATA_DIR"]
 NB = int(os.environ.get("NBOOT", 200))
 META = dict(objective="binary", learning_rate=0.03, num_leaves=15, min_data_in_leaf=2000, feature_fraction=0.8,
             bagging_fraction=0.8, bagging_freq=1, lambda_l2=10, verbose=-1,

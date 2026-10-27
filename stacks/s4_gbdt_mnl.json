@@ -1,12 +1,26 @@
 {
   "name": "s4_gbdt_mnl",
-  "note": "First learned stack: v22-style GBDT bag + 11-way MNL SlateNet (seed-averaged). Level-2 trained on the eval-like split (VAL_DAY=4, CACHE_PRE=s4_); run_l1_gbdt.sh and LOSS=mnl slatenet.py produce the inputs.",
+  "note": "First learned stack: v22-style GBDT bag + 11-way MNL SlateNet (seed-averaged). Level-2 trained on the eval-like split (VAL_DAY=4, CACHE_PRE=s4_); run_l1_gbdt.sh and LOSS=mnl slatenet.py produce the inputs. Val (s4_, 27 Oct): gbdt 0.80984, mnl 0.81029, rankavg 0.81049 (+0.00066 over gbdt, CI [+0.00052,+0.00079]); logit stack = rankavg, meta stack -0.0005.",
   "val_prefix": "s4_",
   "families": [
-    {"name": "gbdt", "val": "$DATA_DIR/{pre}pva_bag.npy", "final": "$DATA_DIR/l1/gbdt_ev.npy"},
-    {"name": "mnl",  "val": "$DATA_DIR/{pre}mnl_va_seed*.npy", "final": "$DATA_DIR/mnl_ev_seed*.npy"}
+    {
+      "name": "gbdt",
+      "val": "$DATA_DIR/{pre}pva_bag.npy",
+      "final": "$DATA_DIR/l1/gbdt_ev.npy"
+    },
+    {
+      "name": "mnl",
+      "val": "$DATA_DIR/{pre}mnl_va_seed*.npy",
+      "final": "$DATA_DIR/mnl_ev_seed*.npy"
+    }
   ],
-  "context": ["hrs_since_cut", "h_len", "u_imp", "u_lc_all", "u_ctr"],
-  "method": "logit",
+  "context": [
+    "hrs_since_cut",
+    "h_len",
+    "u_imp",
+    "u_lc_all",
+    "u_ctr"
+  ],
+  "method": "rankavg",
   "out": "submission_s4_gbdt_mnl.csv"
 }

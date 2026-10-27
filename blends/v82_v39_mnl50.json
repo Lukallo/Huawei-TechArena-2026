@@ -1,0 +1,17 @@
+{
+  "name": "v39_mnl50",
+  "note": "v39 grand blend + 11-way MNL SlateNet (3 seeds) at rank weight 0.5. MNL matched GBDT alone on VAL_DAY=4 (0.81029 vs 0.80984 bag), rank-avg +0.00066 [+0.00052,+0.00079].",
+  "out": "submission_v82_v39_mnl50.csv",
+  "components": [
+    {
+      "name": "v39",
+      "final": "submission_v39_grand.csv",
+      "weight": 0.5
+    },
+    {
+      "name": "mnl",
+      "final": "$DATA_DIR/mnl_ev_seed*.npy",
+      "weight": 0.5
+    }
+  ]
+}
