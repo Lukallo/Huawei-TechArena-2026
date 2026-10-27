@@ -1,0 +1,9 @@
+{
+  "name": "v84_v39_mnl7x30",
+  "note": "v39 grand blend (7 GBDT configs) + grand MNL SlateNet over the same 7 configs (K14 3 seeds, k12/k16/k18/k20/k24/svd55 2 seeds each, rank-averaged per file) at rank weight 0.3. Single-config MNL at 0.5 diluted v39 (v82 0.824891); the 7-config MNL is the like-for-like counterpart.",
+  "out": "submission_v84_v39_mnl7x30.csv",
+  "components": [
+    {"name": "v39", "final": "submission_v39_grand.csv", "weight": 0.7},
+    {"name": "mnl7", "final": "$DATA_DIR/mnl*_ev_seed*.npy", "weight": 0.3}
+  ]
+}
