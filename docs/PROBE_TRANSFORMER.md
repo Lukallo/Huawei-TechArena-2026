@@ -766,3 +766,9 @@ as the VAL_DAY=4 event vs in other contexts, subsampled to equal counts; within-
 
 Taste does not depend on time of day or weekday versus weekend. The other team's same-bucket features target an
 effect that is not there.
+
+## 25. Eval construction (27 Oct)
+
+- 1,453 eval users (2.7%) never appear in `train.csv`; 80% of them have warm-up-only histories.
+- All 363,009 eval-history clicks inside the training window match a training event click, as do the training
+  histories. The training file is the complete simulation for that window: eval histories reveal no hidden clicks.
