@@ -1,0 +1,2 @@
+# payloads are the point of this folder; the repo root ignores *.zip
+!*.zip
