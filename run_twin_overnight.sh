@@ -12,7 +12,7 @@ set -u
 cd "$(dirname "$0")"
 REPO="$(pwd)"
 PY="${PY:-$HOME/.venvs/techarena/Scripts/python.exe}"
-BETAS="${BETAS:-4.7 3.5 6 7.5 9}"
+BETAS="${BETAS:-4.7 6 7 8 9 10.5 12}"
 LOGDIR="$REPO/data/twin_logs"; mkdir -p "$LOGDIR"
 MODEL="PSKIP=1 UCU=1 JOINT=1 POST_FIT=1 POST_ITEM=1 POST=1 RATES=1 NOCAL=1 OE=1 KAPPA=1 K_SVD=14 SPH=1 MF=1 FT=1 EV=1"
 say () { echo "[$(date '+%m-%d %H:%M:%S')] $*" | tee -a "$LOGDIR/overnight.txt"; }
