@@ -422,3 +422,35 @@ at the form of the model after all, but at something that only pays with more da
    extra day than the twin on the real data too, the lead is confirmed without board noise.
 2. If confirmed, find which features gain most from day 4 to day 6 in reality but not in the twin (`twin_features.py`
    on both splits): that names the data-hungry structure.
+
+### Step check on real splits (`run_day6_check.sh`, 27 Oct)
+
+| | `VAL_DAY=4` | `VAL_DAY=6` | Step |
+|---|---|---|---|
+| Real | 0.8099 | **0.8320** | +0.0221 |
+| Twin β = 5.75 | 0.8115 | **0.8319** | +0.0204 |
+
+At day 6 the twin matches reality to 0.0001. The step differs by only +0.0017, so most of the +0.005 seen against
+the board is board noise, best-of-many selection and the SlateNet blend. **Lead mostly dissolved.**
+
+The full β grid also finished (orphaned processes kept running after Claude Code stopped the parent job): twin
+validation → eval steps are +0.0107 / +0.0098 / +0.0083 at β = 4.7 / 5.75 / 6.
+
+## 14. Summary of the twin programme (27 Oct)
+
+- The twin (our model, calibrated, β pinned at 5.71) reproduces our pipeline on real data at day 4 (0.8115 vs
+  0.8099), day 6 (0.8319 vs 0.8320) and the eval events (0.8213 vs 0.8252 on the board).
+- In that world the true-vector ceiling is about 0.90 on eval, so our model class can explain the board.
+- Every estimator family tried on the twin saturates within 0.001 of our pipeline. Most of the headroom is the
+  price of estimating vectors from little data, not something a better method of the kinds tried can recover.
+- The part of reality our pipeline sees behaves exactly like the twin. Structure our pipeline cannot see is **not**
+  excluded by this: a mechanism no feature captures would leave our score unchanged in both worlds.
+
+What this means for finding the 0.0077:
+1. **Real structure our pipeline cannot see** is the main remaining explanation. The tool that can find it is the
+   assumption-light probe model from sections 4–6: run it on real data **and** on the pinned twin. A probe that beats
+   our pipeline on real data but not on the twin has found real structure our model lacks; one that beats it on both
+   has found a better estimator. The twin makes the probe's result interpretable, which it was not before.
+2. **A better estimator of a kind not tried** remains possible; the twin (with truth, low noise) is where to look.
+
+Artefacts: twins in `data/twin_b*` (about 0.4 GB each, 9 betas), logs in `data/twin_logs/`.
