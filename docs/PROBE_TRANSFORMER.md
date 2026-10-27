@@ -654,3 +654,26 @@ the model. Testing half-day cutoffs (`STEP_H=12`) on the day-4 split next.
 **Half-day training cutoffs** (`STEP_H=12`, VAL_DAY=4, same flags): 2,455,770 training rows (about double),
 validation AUC 0.80983 against 0.80993 with daily cutoffs. More snapshots of the same data add nothing. Training-set
 construction is not the lead; log in `data/twin_logs/val_step12.txt`.
+
+## 19. Fine-tuning length and what other teams' code shows (27 Oct)
+
+`ft_epochs_test.py`, VAL_DAY=4, taste term only (Rocchio on the 8-sphere):
+
+| Fine-tune epochs | Within-event AUC | Median cosine to the 8-epoch sphere |
+|---|---|---|
+| 8 (pipeline default) | 0.7922 | 1.000 |
+| 24 | 0.7898 | 0.994 |
+| 64 | 0.7797 | 0.962 |
+
+Longer fine-tuning overfits; 8 is right. The other team's "long" 64/128-epoch sphere must use a different recipe,
+which their package does not show.
+
+**What the other team's public code shows.** Read for ideas only; their packaged predictions were not used.
+- The package rebuilds only the features of their small blend network (5% weight). The main model V30 ships as
+  frozen predictions, with no training code.
+- Their status report: best single models 0.8159 / 0.8195 on their holdout, full stack 0.8273, board 0.8287. Several
+  rented GPUs run many fits in parallel, and a family is rebuilt only for +0.0005.
+- Their networks take engineered features, not item IDs. There are no per-item parameters, so they do not memorise.
+- The lesson: their edge is stacking many *diverse*, moderately strong model families (+0.008 from stacking), not a
+  trick and not one big model. Our blends gained only +0.0015, because every component shares the same features and
+  taste vectors.
