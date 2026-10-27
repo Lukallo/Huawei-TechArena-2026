@@ -131,3 +131,29 @@ About 1–2M parameters, mostly the item table. Data:
 R-free vs R8 is the experiment. If it fails, our 8-dim geometry is confirmed by a model that was free to differ. If
 it wins, the margin says how much of the gap a new geometry explains, and the R-free item vectors can go straight
 into the pipeline as new features.
+
+## 6. Results (27 Oct, `choicenet.py`, VAL_DAY=4 rows; logs in `data/cn_logs/`)
+
+LightGBM reference: within-event 0.7985, global 0.8099. "Gain" is LightGBM + ChoiceNet, 2-fold cross-fitted, 95% CI.
+
+| Run | Within | Global | Within gain | Global gain |
+|---|---|---|---|---|
+| Round 1 (later tokens allowed; heavy memorisation, train loss down to 0.46) | | | | |
+| free 32-d, SVD start | 0.7203 | 0.7252 | −0.00001 [−0.00019, +0.00014] | +0.00003 [−0.00002, +0.00007] |
+| free 32-d, random start | 0.5732 | 0.5747 | −0.00017 [−0.00036, −0.00000] | −0.00001 |
+| 8-d sphere copy (R8) | 0.6560 | 0.6631 | −0.00007 | 0.00000 |
+| Round 2 (causal tokens) | | | | |
+| warm start from fine-tuned 14-d vectors, prior 10, K = 1 | 0.7832 | 0.7909 | −0.00003 [−0.00034, +0.00025] | +0.00005 [−0.00001, +0.00010] |
+| warm start, prior 3, K = 2 | 0.7826 | 0.7907 | +0.00001 [−0.00023, +0.00031] | +0.00004 [−0.00001, +0.00008] |
+| free 16-d, SVD start, WD 0.05, dropout 0.4 | 0.7157 | 0.7229 | +0.00006 [−0.00005, +0.00015] | +0.00001 [−0.00001, +0.00003] |
+
+- Learned from scratch, the network reaches 0.72 within-event; the hand-built 8-d estimator reaches about 0.79.
+  The data is too thin per item (median about 20 clicks) for free embeddings. Memorisation set in by epoch 2–3 in
+  every run.
+- Warm-started from our vectors and free to move them, the network ends slightly *below* where it started and adds
+  nothing to LightGBM. A second taste vector per user (K = 2), a free item bias and attention across the slate do not
+  help.
+- Caveat: the warm-start runs early-stop on days 3–4, which the day-4 fine-tuned vectors were trained on, so their
+  early-stop scores (0.89) are inflated and the epoch choice is biased early. The validation rows are clean.
+- Verdict: a neural choice model, from scratch or warm-started, finds no structure beyond the pipeline. This is
+  not the missing step.
