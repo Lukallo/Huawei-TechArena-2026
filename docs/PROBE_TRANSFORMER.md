@@ -488,3 +488,112 @@ popularity term, and an assumption-light sequence probe. The twin (validated at 
 model class can produce the top scores in principle, but every method tried saturates at our pipeline. Remaining
 explanations for the 0.0077 are a structure too subtle for these probes, or an estimation idea of a kind not tried;
 neither has a cheap, specific test left from this line of work.
+
+## 16. Item exposure process and look-ahead counts (27 Oct)
+
+`exposure_test.py describe` (train + eval files) and `exposure_test.py test` (`VAL_DAY=4` cache). Logs:
+`data/exposure_describe.log`, `data/exposure_test.log`, `data/exposure_test_tilt.log`. Slates as taste evidence stay
+closed (`docs/SLATE_EVIDENCE.md`); this section covers exposure rates, their dynamics and popularity only.
+
+### How the generator shows items
+
+- **Fixed per-item rate, heavy-tailed.** All 50,000 items appear in train (49,996 on day 0, 49,996 still on day 6);
+  every eval item was shown in train. Impressions per item: median 107, p90 244, p99 554, max 1,739 (var/mean 76).
+  The top 10% of items take 27% of impressions. Each slate has 10 distinct items.
+- **No time dynamics.** Day-to-day counts per item fit a constant rate exactly: mean χ²(6 df) = 6.0, and 0.1% of items
+  exceed p < .001. Hourly counts on day 2: mean χ²(23 df) = 22.9, 0.3% of items exceed p < .001. There are no bursts,
+  no ageing, and no items entering or leaving. Train-week vs eval-week counts correlate 0.82, which is what
+  constant-rate Poisson noise allows (day k vs k+1 is 0.80).
+- **No response to clicks, for other users.** For sampled impressions on days 1–6, compare how often the item is
+  shown to *other* users in (t, t+w] vs [t−w, t), clicked vs skipped impressions. The difference in mean
+  log((after+1)/(before+1)) is +0.0005 [−0.0044, +0.0060] at 1h, +0.0025 [−0.0033, +0.0083] at 6h,
+  −0.0003 [−0.0026, +0.0020] at 24h and +0.0014 [−0.0016, +0.0037] at 48h. Clicked items are shown slightly more
+  both before and after the click (8.6 vs 8.2 per 6h), because popular items get more clicks. There is no feedback
+  loop.
+- **Re-shows to the same user come from the history.** 2.59% of candidates are in the user's last-20 clicks. The
+  number of such candidates per slate is Binomial(10, 0.026) (0/1/2: 0.767/0.208/0.023 observed vs
+  0.770/0.204/0.024). It hardly depends on history length (0.24–0.26 per slate for 1–20 history items), so roughly
+  each slot is filled from the history with probability ≈ 2.6%. A clicked item is in the user's next slate 4.1% of
+  the time, vs 0.12% after a skip and 0.03% by chance. Skipped items not in the history are re-shown at the same
+  rate before and after (24h: 0.0033 vs 0.0032).
+- **No dependence on time bucket, day_type or slot.** Click rate by slot is 0.0625–0.0632. Mean item popularity by
+  slot is flat to ±0.001 on a log scale. The item mix by `tb` and by `dt` has χ²/df 1.003 and 0.996, the same as with
+  labels permuted (0.999, 1.035).
+- **Slates are tilted towards each user's popularity level (new).** Compare against a null of 10 independent draws
+  without replacement, with probability proportional to train impressions. The slate's mean log-impressions has sd
+  0.242 in real data vs 0.210 under the null. It correlates +0.25 with the same user's next slate (null +0.0005) and
+  +0.37 with the mean popularity of the user's history clicks (null +0.0005). This also explains co-showing: popular
+  item pairs co-occur 1.005× the independence product in real data vs 0.900× under the null. After removing history
+  re-shows, 51 pairs exceed Poisson p < 1e-6, vs 3 in the null. These are small (median 7 co-shows over 7 distinct
+  users, expected 0.3–1.5). The click-event rate barely moves with slate popularity (quintiles 0.626–0.643).
+  `SLATE_EVIDENCE.md` held popularity fixed when it tested taste geometry, so it did not cover this popularity tilt.
+
+### Do exposure counts predict the click beyond LightGBM?
+
+Features per validation candidate, all label-free, with the row's own impression excluded. Before/after = impressions
+of the item in the 1/6/24h before/after the event. "Targets only" = counted over the other validation targets, one
+event per user, which is how counts behave in the eval file. Window = all train impressions in [c, T0+7d), the target
+events, and train+eval combined (the eval-file analogue). Also: trend (24h vs the preceding 72h), age since first
+impression, the item's rank and share inside the slate, and the slate tilt (current-slate mean, the user's
+earlier-slates mean, and their interactions with the item's rate). Two increment tests, both 2-fold by user with a
+paired bootstrap over users (300 resamples): (a) conditional logit a·logit(p_lgb) + w·z on clicked events; (b)
+LightGBM residual boosting from `init_score = logit(p_lgb)` on the 141 features ± the group, measured against the
+no-group control (control vs p_lgb: global +0.00000, within −0.00001).
+
+| Group | (a) within gain | (b) global gain vs control | (b) within gain vs control |
+|---|---|---|---|
+| before 1/6/24h | −0.00007 [−0.00028, +0.00013] | −0.00002 [−0.00011, +0.00006] | −0.00005 [−0.00038, +0.00028] |
+| after 1/6/24h, all users | −0.00022 [−0.00047, +0.00002] | +0.00002 [−0.00008, +0.00010] | −0.00007 [−0.00041, +0.00027] |
+| after 1/6/24h, targets only | +0.00009 [−0.00015, +0.00035] | −0.00002 [−0.00010, +0.00006] | −0.00002 [−0.00034, +0.00027] |
+| window counts (eval-file analogue) | +0.00001 [−0.00024, +0.00028] | −0.00002 [−0.00011, +0.00008] | +0.00017 [−0.00013, +0.00049] |
+| trend + age | −0.00010 [−0.00030, +0.00012] | +0.00003 [−0.00007, +0.00010] | −0.00023 [−0.00059, +0.00009] |
+| slate rank / share | −0.00023 [−0.00049, +0.00007] | −0.00001 [−0.00011, +0.00007] | −0.00013 [−0.00051, +0.00017] |
+| all of the above | −0.00035 [−0.00073, +0.00004] | −0.00008 [−0.00021, +0.00003] | −0.00040 [−0.00074, −0.00003] |
+| user slate popularity tilt | +0.00014 [−0.00008, +0.00036] | −0.00002 [−0.00011, +0.00007] | −0.00022 [−0.00055, +0.00015] |
+
+- On its own, every count does what `i_imp` does: within-event AUC 0.512–0.524, against 0.524 for `i_imp`. The
+  counts are noisy estimates of one constant rate: log `tot_all` vs `i_imp` correlate 0.993, the window count 0.967,
+  the 24h-before count 0.945. The "after" counts have nothing extra to offer, because exposure does not respond to
+  clicks.
+- **No group adds anything.** Every CI covers 0, except "all of the above" in (b), which overfits slightly
+  (−0.0004 within).
+- **Eval-file / look-ahead counts do not help.** Note: whether using the eval file at train time is allowed by the
+  competition rules is unconfirmed. Given these results, the question does not need settling for exposure features.
+
+### Verdict
+
+Exposure is **not** the missing mechanism. The generator shows items at a fixed heavy-tailed per-item rate, with no
+time dynamics and no click feedback. It fills about 2.6% of slots from the user's history, and tilts slates towards
+the user's popularity level. Our features already see each of these: `i_imp`/`i_ctr`, the `in_hist_*` features, and
+`h_pop_mean`/`pop_vs_hist` (the tilt correlates 0.35 with `h_pop_mean`). None of them, look-ahead included, moves the
+validation score. The tilt is the only new fact about the generator, and it carries no click signal beyond the model.
+
+## 17. Real-vs-twin classifier and its power check (27 Oct, `twin_discrim.py`)
+
+A classifier two-sample test ([Lopez-Paz & Oquab 2017, arXiv 1610.06545](https://arxiv.org/abs/1610.06545)): LightGBM
+tries to tell real rows from pinned-twin rows (β = 5.75), with and without the click label. Folds by user. The gain
+from adding the label measures whether clicks follow different rules in the two worlds. Logs:
+`data/twin_logs/discrim_A.txt`, `discrim_B.txt`, `discrim_control_b6_vs_b5.75.txt`.
+
+**A. All 141 pipeline features + our prediction (VAL_DAY=4 rows).** Features alone separate the worlds at AUC 0.999,
+so the label cannot add anything. The cause is a twin construction bug: `twin_ceiling.py` makes up the 2-week warm-up
+history from popularity-drawn slates. Repeat items in the warm-up are 0.05% in the twin vs 9.7% in reality, and most
+of a last-20 history is warm-up (`h_uniq_ratio`, `h_pop_mean` are the top features). The real warm-up is not
+special: the share of history clicks repeating an earlier one is about 10% on every day from −7 to +6. A fixed twin
+should copy the real warm-up history. Per-feature probes, (f, p, y) vs (f, p): no feature gains more than +0.0001.
+
+**B. 33 raw features the pipeline does not build** (slot, hour, gaps, item age, item and user-item impressions and
+clicks before and after, time to next showing, user's next event; `in_hist` dropped as warm-up-dependent; half the
+users, 3.4M rows per world). Label gain +0.0003 past-only (0.5718 → 0.5721), +0.0001 with future features. Largest
+per-feature probe: within-slate rank of prior impressions, +0.0042; the rest +0.002 or less.
+
+**Power check.** The same test between the β = 6 and β = 5.75 twins, whose LightGBM scores differ by 0.0086 (about our
+gap to #1): label gain +0.0001 past-only, +0.0014 with future, best single feature +0.0003. **The test is close to
+blind at gap scale**, because single clicks are too noisy. So B's negatives carry little weight. The +0.0042
+impression-rank probe is far above the control and is a real twin-vs-reality difference. It is most likely the
+twin's missing item-appeal term (true vectors are centred, §9), which our model already covers through popularity
+features; §16 finds no exposure feature adds anything beyond the model.
+
+**Verdict.** The twin-based line is retired. Its instruments cannot resolve a gap-sized mechanism, and every model-side
+test inside it came back at our level. Next: assumption-free modelling (strong sequence model or raw features into
+LightGBM), judged on the real validation split only.
