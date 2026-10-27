@@ -650,3 +650,7 @@ similar to day 4 (0.783 vs 0.7985). Blend gain −0.00000. Closed.
 **Open lead.** If the ACTOR package is the 0.8287 team, a model equal to ours on validation scores about +0.0035
 higher on the board. That points at how the final training set is built (cutoff spacing, targets per cutoff), not at
 the model. Testing half-day cutoffs (`STEP_H=12`) on the day-4 split next.
+
+**Half-day training cutoffs** (`STEP_H=12`, VAL_DAY=4, same flags): 2,455,770 training rows (about double),
+validation AUC 0.80983 against 0.80993 with daily cutoffs. More snapshots of the same data add nothing. Training-set
+construction is not the lead; log in `data/twin_logs/val_step12.txt`.
