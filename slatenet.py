@@ -6,8 +6,13 @@ item embedding; the history encoder turns the user's last 20 clicks (+ time gaps
 slate encoder lets candidates attend to each other and to the user. Trained with per-row BCE (global AUC).
 
   python slatenet.py val     # train on cached train cutoffs, report val AUC and blend with LightGBM
-  python slatenet.py final   # train on final cache, write data/nn_ev.npy predictions for evaluation rows
+  python slatenet.py final   # train on final cache, write $DATA_DIR/nn_ev_seed{SEED}.npy for evaluation rows
+  LOSS=mnl python slatenet.py val|final  # pure 11-way choice model: 10 candidates + an event-level no-click utility,
+                                         # predictions are softmax shares; outputs are named mnl_* (TAG overrides)
+
+Reads the caches pipeline.py writes with CACHE_X=1 (same DATA_DIR and CACHE_PRE).
 """
+import os
 import sys
 import time
 
@@ -16,15 +21,19 @@ import torch
 import torch.nn as nn
 from sklearn.metrics import roc_auc_score
 
-torch.set_num_threads(14)
-torch.manual_seed(int(__import__("os").environ.get("SEED", 0)))
+torch.set_num_threads(int(os.environ.get("N_THREADS", min(14, os.cpu_count() or 1))))
+SEED = os.environ.get("SEED", "0")
+torch.manual_seed(int(SEED))
 HL = 20
-PRE = __import__("os").environ.get("CACHE_PRE", "")
+DATA = os.environ.get("DATA_DIR", "data")
+PRE = os.environ.get("CACHE_PRE", "")
 MODE = sys.argv[1] if len(sys.argv) > 1 else "val"
-EPOCHS = int(__import__("os").environ.get("EPOCHS", 8))
+EPOCHS = int(os.environ.get("EPOCHS", 8))
+MNL = os.environ.get("LOSS", "bce") == "mnl"  # pure 11-way choice model: softmax over 10 candidates + no-click
+TAG = os.environ.get("TAG", "mnl" if MNL else "nn")  # output name: {PRE}{TAG}_va_seed*.npy / {TAG}_ev_seed*.npy
 
-meta = np.load("data/meta.npz"); NI = int(meta["n_items"])
-T = dict(np.load("data/train.npz")); E = dict(np.load("data/eval.npz"))
+meta = np.load(f"{DATA}/meta.npz"); NI = int(meta["n_items"])
+T = dict(np.load(f"{DATA}/train.npz")); E = dict(np.load(f"{DATA}/eval.npz"))
 
 
 def padded(D):
@@ -57,7 +66,7 @@ def event_tensors(D, R, X):
 
 
 class SlateNet(nn.Module):
-    def __init__(self, nf, d=int(__import__("os").environ.get("D", 64)), use_items=False):
+    def __init__(self, nf, d=int(os.environ.get("D", 64)), use_items=False):
         super().__init__()
         self.use_items = use_items
         self.item = nn.Embedding(NI + 1, d, padding_idx=NI)
@@ -70,13 +79,17 @@ class SlateNet(nn.Module):
         self.slate_enc = nn.TransformerEncoder(lay(), 2)
         self.head = nn.Sequential(nn.Linear(2 * d + 1, 64), nn.GELU(), nn.Linear(64, 1))
         self.head2 = nn.Sequential(nn.Linear(2 * d, 64), nn.GELU(), nn.Linear(64, 1))
+        self.nc = nn.Sequential(nn.Linear(2 * d, 64), nn.GELU(), nn.Linear(64, 1))  # event-level no-click utility
 
     def forward(self, x, cand, hist, gap):
         B = x.shape[0]
         if not self.use_items:  # features-only: no per-item parameters to memorise
             tok = self.feat(x)
             z = self.slate_enc(tok)
-            return self.head2(torch.cat([z, tok], -1)).squeeze(-1)
+            out = self.head2(torch.cat([z, tok], -1)).squeeze(-1)
+            if MNL:  # 11th column: the no-click option, from the pooled slate
+                out = torch.cat([out, self.nc(torch.cat([z.mean(1), z.max(1).values], -1))], 1)
+            return out
         h = self.item(hist) + self.gap(gap[..., None])
         h = torch.cat([self.cls.expand(B, -1, -1), h], 1)
         mask = torch.cat([torch.zeros(B, 1, dtype=torch.bool), hist == NI], 1)
@@ -92,14 +105,15 @@ def predict(model, tens, bs=2048):
     model.eval(); out = []
     with torch.no_grad():
         for s in range(0, len(tens[0]), bs):
-            out.append(torch.sigmoid(model(*[t[s:s + bs] for t in tens])).numpy())
+            z = model(*[t[s:s + bs] for t in tens])
+            out.append((torch.softmax(z, 1)[:, :10] if MNL else torch.sigmoid(z)).numpy())
     return np.concatenate(out).ravel()
 
 
 def train(tr, ytr, va=None, yva=None, epochs=EPOCHS, bs=512):
     model = SlateNet(tr[0].shape[2])
     emb = [model.item.weight]; rest = [p for n, p in model.named_parameters() if n != "item.weight"]
-    JRC = float(__import__("os").environ.get("JRC", 0))   # weight of the 11-way slate softmax (10 candidates + no-click)
+    JRC = float(os.environ.get("JRC", 0))   # weight of the 11-way slate softmax (10 candidates + no-click)
     noclick = nn.Parameter(torch.tensor([2.0]))
     opt = torch.optim.AdamW([{"params": rest, "weight_decay": 1e-4}, {"params": emb + [noclick], "weight_decay": 0.0}], lr=1e-3)
     n = len(tr[0]); steps = epochs * ((n + bs - 1) // bs)
@@ -113,8 +127,13 @@ def train(tr, ytr, va=None, yva=None, epochs=EPOCHS, bs=512):
         for s in range(0, n, bs):
             idx = perm[s:s + bs]
             logit = model(*[t[idx] for t in tr])
-            loss = lossf(logit, yt[idx])
-            if JRC > 0:
+            if MNL:
+                yb = yt[idx]
+                target = torch.where(yb.sum(1) > 0, yb.argmax(1), torch.full((len(idx),), 10, dtype=torch.long))
+                loss = nn.functional.cross_entropy(logit, target)
+            else:
+                loss = lossf(logit, yt[idx])
+            if JRC > 0 and not MNL:
                 yb = yt[idx]; full = torch.cat([logit, noclick.expand(len(idx), 1)], 1)
                 target = torch.where(yb.sum(1) > 0, yb.argmax(1), torch.full((len(idx),), 10, dtype=torch.long))
                 loss = loss + JRC * nn.functional.cross_entropy(full, target)
@@ -131,24 +150,27 @@ def train(tr, ytr, va=None, yva=None, epochs=EPOCHS, bs=512):
 
 if __name__ == "__main__":
     if MODE == "val":
-        Xtr, stats = prep(np.load(f"data/{PRE}Xtr.npy")); ytr = np.load(f"data/{PRE}ytr.npy")
-        Xva, _ = prep(np.load(f"data/{PRE}Xva.npy"), stats); yva = np.load(f"data/{PRE}yva.npy")
-        tr = event_tensors(T, np.load(f"data/{PRE}Rtr.npy"), Xtr); del Xtr
-        va = event_tensors(T, np.load(f"data/{PRE}Rva.npy"), Xva); del Xva
+        Xtr, stats = prep(np.load(f"{DATA}/{PRE}Xtr.npy")); ytr = np.load(f"{DATA}/{PRE}ytr.npy")
+        Xva, _ = prep(np.load(f"{DATA}/{PRE}Xva.npy"), stats); yva = np.load(f"{DATA}/{PRE}yva.npy")
+        tr = event_tensors(T, np.load(f"{DATA}/{PRE}Rtr.npy"), Xtr); del Xtr
+        va = event_tensors(T, np.load(f"{DATA}/{PRE}Rva.npy"), Xva); del Xva
         model, preds = train(tr, ytr, va, yva)
         p = preds[-1]  # last epoch (no selection on validation, so the score is honest)
-        np.save(f"data/{PRE}nn_va_seed{__import__('os').environ.get('SEED', 0)}.npy", p)
+        np.save(f"{DATA}/{PRE}{TAG}_va_seed{SEED}.npy", p)
         from scipy.stats import rankdata
-        lg = np.load("data/pva.npy") if not PRE else np.load(f"data/{PRE}pva_lgb.npy")
+        # pipeline.py val writes {PRE}pva_lgb.npy; pva.npy is the name used by caches from before that
+        lg_path = f"{DATA}/{PRE}pva_lgb.npy"
+        if not os.path.exists(lg_path) and os.path.exists(f"{DATA}/pva.npy"):
+            lg_path = f"{DATA}/pva.npy"
+        lg = np.load(lg_path)
         print(f"LightGBM {roc_auc_score(yva, lg):.5f} | SlateNet {roc_auc_score(yva, p):.5f}")
         for w in (0.3, 0.5, 0.7):
             print(f"  blend w_nn={w}: {roc_auc_score(yva, w * rankdata(p) + (1 - w) * rankdata(lg)):.5f}")
     else:
-        Xtr, stats = prep(np.load("data/final_Xtr.npy")); ytr = np.load("data/final_ytr.npy")
-        Xev, _ = prep(np.load("data/final_Xev.npy"), stats)
-        tr = event_tensors(T, np.load("data/final_Rtr.npy"), Xtr); del Xtr
-        ev = event_tensors(E, np.load("data/final_Rev.npy"), Xev); del Xev
+        Xtr, stats = prep(np.load(f"{DATA}/final_Xtr.npy")); ytr = np.load(f"{DATA}/final_ytr.npy")
+        Xev, _ = prep(np.load(f"{DATA}/final_Xev.npy"), stats)
+        tr = event_tensors(T, np.load(f"{DATA}/final_Rtr.npy"), Xtr); del Xtr
+        ev = event_tensors(E, np.load(f"{DATA}/final_Rev.npy"), Xev); del Xev
         model, _ = train(tr, ytr)
-        sd = __import__("os").environ.get("SEED", 0)
-        np.save(f"data/nn_ev_seed{sd}.npy", predict(model, ev))
-        print(f"saved data/nn_ev_seed{sd}.npy")
+        np.save(f"{DATA}/{TAG}_ev_seed{SEED}.npy", predict(model, ev))
+        print(f"saved {DATA}/{TAG}_ev_seed{SEED}.npy")

@@ -29,13 +29,20 @@ DAY = 86400
 T0 = 1737331200          # 2025-01-20 00:00 UTC
 CUT = T0 + 7 * DAY       # 2025-01-27 00:00 UTC
 HL = 20
-K_SVD = int(__import__("os").environ.get("K_SVD", 12))
-SVD_ROW = float(__import__("os").environ.get("SVD_ROW", 0.4))   # user-row normalization exponent
-SVD_COL = float(__import__("os").environ.get("SVD_COL", 0.35))
-DECAY = float(__import__("os").environ.get("DECAY", 1.0))      # per-position history weight (1 = uniform)  # item-popularity damping exponent
+K_SVD = int(os.environ.get("K_SVD", 12))
+SVD_ROW = float(os.environ.get("SVD_ROW", 0.4))   # user-row normalization exponent
+SVD_COL = float(os.environ.get("SVD_COL", 0.35))  # item-popularity damping exponent
+DECAY = float(os.environ.get("DECAY", 1.0))       # per-position history weight (1 = uniform)
 F32 = np.float32
+# LightGBM threads; more threads than cores oversubscribes the CPU (2.4x slower on 4 cores)
+N_THREADS = int(os.environ.get("N_THREADS", min(12, os.cpu_count() or 1)))
 
 t_start = time.time()
+
+
+def env_on(name):
+    """Switch flags such as BAG=1 or CACHE_X=1: on when set to anything but "0" (so BAG=0 means off)."""
+    return os.environ.get(name, "0") not in ("", "0")
 
 
 def log(*a):
@@ -61,10 +68,13 @@ def build_click_log():
     us.append(T["r_user"][m]); its.append(T["r_item"][m]); tss.append(T["r_ts"][m])
     u = np.concatenate(us).astype(np.int64); i = np.concatenate(its).astype(np.int64)
     ts = np.concatenate(tss)
-    tmin = ts.min()
-    key = ((u * NI + i) << 17) | ((ts - tmin) // 60)
+    # (user, item, minute) packed into one int64: 17 bits of minutes (~91 days) under the user-item pair. Minutes are
+    # absolute (ts // 60), so a click is never moved across a cutoff (cutoffs are whole minutes)
+    m0 = ts.min() // 60
+    assert ts.max() // 60 - m0 < (1 << 17) and NU * NI < (1 << 46), "click log does not fit the int64 packing"
+    key = ((u * NI + i) << 17) | (ts // 60 - m0)
     key = np.unique(key)
-    ts = (key & ((1 << 17) - 1)) * 60 + tmin
+    ts = ((key & ((1 << 17) - 1)) + m0) * 60
     ui = key >> 17
     o = np.argsort(ts, kind="stable")
     return (ui[o] // NI).astype(np.int32), (ui[o] % NI).astype(np.int32), ts[o]
@@ -219,6 +229,36 @@ def build(c, D, evs, with_label):
         tr_rev += np.where(h >= 0, lookup(trk, trc, it * NI + h), 0)
     F["tr_rev5"] = tr_rev / (out[it] + 10)
 
+    if USE_COCLICK:
+        # co-click: C[a, b] = users (before c) who clicked both a and b; cosine C / sqrt(pop_a pop_b), diagonal dropped
+        tc = time.time()
+        Xc = sp.csr_matrix((np.ones(len(lu_), F32), (lu_, li_)), shape=(NU, NI)); Xc.sum_duplicates(); Xc.data[:] = 1
+        Cc = (Xc.T @ Xc).tocoo()
+        pop_c = np.asarray(Xc.sum(0)).ravel().astype(F32)
+        off = Cc.row != Cc.col
+        ck = Cc.row[off].astype(np.int64) * NI + Cc.col[off]; o = np.argsort(ck)
+        ck, cv = ck[o], Cc.data[off][o].astype(F32)
+        del Xc, Cc
+        cos_s = np.zeros(nR, F32); cos_m = np.zeros(nR, F32); cos_d1 = np.zeros(nR, F32); cos_d7 = np.zeros(nR, F32)
+        cnt_l = np.zeros(nR, F32); cos_last = np.zeros(nR, F32)
+        for j in range(HL):
+            h = Hr[:, j].astype(np.int64); okh = h >= 0
+            cnt = np.where(okh, lookup(ck, cv, np.maximum(h, 0) * NI + it), 0)
+            cs = cnt / np.sqrt(np.maximum(pop_c[np.maximum(h, 0)] * pop_c[it], 1))
+            age_d = np.where(okh, (t - HTr[:, j]) / DAY, 1e3)
+            cos_s += cs; cos_m = np.maximum(cos_m, cs); cnt_l += np.log1p(cnt)
+            cos_d1 += cs * np.exp(-age_d); cos_d7 += cs * np.exp(-age_d / 7)
+            if j == HL - 1:
+                cos_last = cs.astype(F32)
+        n_h = np.maximum((Hr >= 0).sum(1), 1)
+        F["cf_cos_mean"] = cos_s / n_h; F["cf_cos_max"] = cos_m; F["cf_cos_d1"] = cos_d1; F["cf_cos_d7"] = cos_d7
+        F["cf_cnt_log"] = cnt_l; F["cf_cos_last"] = cos_last
+        for nm in ("cf_cos_mean", "cf_cos_max", "cf_cos_d7"):  # slate-relative versions
+            v = F[nm].reshape(-1, 10)
+            F[nm + "_rel"] = (v - v.mean(1, keepdims=True)).ravel().astype(F32)
+            F[nm + "_rk"] = (v.argsort(1).argsort(1) / 9).ravel().astype(F32)
+        log(f"    co-click: {len(ck):,} item pairs ({time.time()-tc:.0f}s)")
+
     # --- SVD on user x item click matrix (clicks before c)
     X = sp.csr_matrix((np.ones(len(lk), F32) + np.log(lc), ((lk // NI), (lk % NI))), shape=(NU, NI))
     rn = np.asarray(X.sum(1)).ravel(); X = sp.diags(1 / np.power(np.maximum(rn, 1), SVD_ROW)) @ X
@@ -269,6 +309,19 @@ def build(c, D, evs, with_label):
         qr = Qt - 0.8 * (scnt / (scnt + 50)) * Qs
         F["ft_roc"] = np.einsum("ij,ij->i", qr[u], Vf[it]) + bf[it, 0]
         F["ft_skip"] = np.einsum("ij,ij->i", Qs[u], Vf[it])
+        if USE_LOO:
+            # leave-one-out taste for repeat candidates: u fit on this item's own clicks inflates its taste,
+            # swallowing the repeat bonus (fitted gamma 0.02 -> 0.55 with LOO). Decouple taste from repeat.
+            uik_ = lu_.astype(np.int64) * NI + li_; ukk, ukc = np.unique(uik_, return_counts=True)
+            qrow = u.astype(np.int64) * NI + it; pp = np.clip(np.searchsorted(ukk, qrow), 0, len(ukk) - 1)
+            cuj = np.where(ukk[pp] == qrow, ukc[pp], 0).astype(F32)
+            loo_sum = (Qt * ucnt)[u] - cuj[:, None] * Vf[it]
+            loo_mean = loo_sum / np.maximum(ucnt[u] - cuj[:, None], 1)
+            qr_loo = loo_mean - 0.8 * (scnt[u] / (scnt[u] + 50)) * Qs[u]
+            F["ft_roc_loo"] = (np.einsum("ij,ij->i", qr_loo, Vf[it]) + bf[it, 0]).astype(F32)
+            F["taste_inflation"] = (F["ft_roc"] - F["ft_roc_loo"]).astype(F32)
+            F["is_repeat_cand"] = (cuj > 0).astype(F32)
+            F["loo_plus_gamma"] = (np.einsum("ij,ij->i", qr_loo, Vf[it]) + bf[it, 0] + 0.545 * (cuj > 0)).astype(F32)
         Qsn = np.zeros((NU, K_SVD), F32); np.add.at(Qsn, su_, Vn[si_])
         Qsn /= np.maximum(scnt, 1)
         qrs = Qfn - 0.8 * (scnt / (scnt + 50)) * Qsn / (np.linalg.norm(Qf, axis=1, keepdims=True) / np.maximum(ucnt, 1) + 1e-9)
@@ -319,7 +372,7 @@ def build(c, D, evs, with_label):
                     tag = f"post{int(bt)}"
                     F[tag] = pp_.astype(F32)
                     F[tag + "_evlse"] = np.repeat(lsep[:, 0], 10).astype(F32)
-                    F[tag + "_p"] = (1 / (1 + np.exp(-(Zp - lsep + (lsep - 3.9) * 0)))).ravel().astype(F32)
+                    F[tag + "_p"] = (1 / (1 + np.exp(-(Zp - lsep)))).ravel().astype(F32)
                     c0_ = 3.9 if bt < 8 else 5.6
                     F[tag + "_pclick"] = (np.exp(Zp - mxp) / (np.exp(Zp - mxp).sum(1, keepdims=True) + np.exp(c0_ - mxp))).ravel().astype(F32)
                 if POST_FIT:
@@ -346,6 +399,36 @@ def build(c, D, evs, with_label):
                     F["postF"] = Zf.ravel().astype(F32)
                     F["postF_pclick"] = (np.exp(Zf - mxf) / denf).ravel().astype(F32)
                     F["postF_pany"] = np.repeat((1 - np.exp(c0f - mxf) / denf)[:, 0], 10).astype(F32)
+                    if USE_MCIV:
+                        # Monte-Carlo marginalize the user vector over its vMF posterior and average the ACTUAL
+                        # multinomial probs (same draw across all 10 candidates) -> captures the shared-u convexity
+                        # our independent candidate marginalization misses. mc_iv.py measured +0.0013 structural, but
+                        # against plug-in u = mu, not against the per-candidate marginal (postF/postU) this complements.
+                        Sm = int(os.environ.get("MC_S", 32)); rr = np.random.default_rng(0)
+                        muU = Mk / np.maximum(kap_[:, None], 1e-9)
+                        evu = u.reshape(-1, 10)[:, 0]; Cv2 = it.reshape(-1, 10); Rv2 = repf.reshape(-1, 10)
+                        Vc2 = Vif[Cv2]; nv = len(evu); pa = np.zeros(nv); pw = np.zeros((nv, 10))
+                        for s0 in range(0, nv, 4000):
+                            sl = slice(s0, min(s0 + 4000, nv)); B = sl.stop - sl.start
+                            mb = muU[evu[sl]]; ka = np.maximum(kap_[evu[sl]], 1e-6)
+                            bb = (-2 * ka + np.sqrt(4 * ka * ka + (SPH_D - 1) ** 2)) / (SPH_D - 1)
+                            x0 = (1 - bb) / (1 + bb); cc = ka * x0 + (SPH_D - 1) * np.log(1 - x0 * x0)
+                            w = np.empty((Sm, B)); todo = np.ones((Sm, B), bool)
+                            while todo.any():
+                                zb = rr.beta((SPH_D - 1) / 2, (SPH_D - 1) / 2, (Sm, B)); ub = rr.random((Sm, B))
+                                ww = (1 - (1 + bb) * zb) / (1 - (1 - bb) * zb)
+                                acc = ka * ww + (SPH_D - 1) * np.log(1 - x0 * ww) - cc >= np.log(ub)
+                                tk = acc & todo; w[tk] = ww[tk]; todo &= ~acc
+                            gg = rr.standard_normal((Sm, B, SPH_D)); gg -= (gg * mb[None]).sum(-1, keepdims=True) * mb[None]
+                            gg /= np.linalg.norm(gg, axis=-1, keepdims=True) + 1e-9
+                            us = w[..., None] * mb[None] + np.sqrt(np.maximum(1 - w * w, 0))[..., None] * gg
+                            flat = kap_[evu[sl]] <= 0  # no taste evidence: posterior is uniform, gg is already a unit draw
+                            us[:, flat] = gg[:, flat]
+                            zz = bt * np.einsum("sbd,bkd->sbk", us, Vc2[sl]) + gam * Rv2[sl][None]
+                            mm = np.maximum(zz.max(2), c0f); ez = np.exp(zz - mm[..., None]); dn = ez.sum(2) + np.exp(c0f - mm)
+                            pa[sl] = (1 - np.exp(c0f - mm) / dn).mean(0); pw[sl] = (ez / dn[..., None]).mean(0)
+                        F["mc_pclick"] = pw.ravel().astype(F32); F["mc_pany"] = np.repeat(pa, 10).astype(F32)
+                        del Vc2, pw
                     if USE_UCU:
                         # per-user no-click utility c_u: MAP (prior N(c0, 0.6^2)) under the exact slate likelihood of
                         # the user's logged events before c; Newton steps on the 1-D log posterior
@@ -369,6 +452,25 @@ def build(c, D, evs, with_label):
                         F["u_noclick_util"] = cu[u].astype(F32)
                         F["postU_pclick"] = (np.exp(Zf - mxu) / denu).ravel().astype(F32)
                         F["postU_pany"] = np.repeat((1 - np.exp(cur - mxu) / denu)[:, 0], 10).astype(F32)
+                        if USE_BETAU:
+                            # per-user taste SHARPNESS (choice temperature proxy): how decisively the user's past
+                            # clicks beat the slate's alternatives. Split-half corr +0.10 vs +0.007 null => real
+                            # heterogeneity our global-beta model ignores. Leak-free (events before c only).
+                            nE = len(T["e_ts"]); ne_ev = np.bincount(rv_, minlength=nE)
+                            zc = np.full(nE, np.nan); ch = ry_ == 1; zc[rv_[ch]] = z0[ch]
+                            oth = (np.exp(np.minimum(lS, 50)) - np.exp(np.minimum(zc, 50))) / np.maximum(ne_ev - 1, 1)
+                            sharp = zc - np.log(np.maximum(oth, 1e-12))
+                            evc = np.where(~np.isnan(zc))[0]; us_ = T["e_user"][evc]; sv_ = sharp[evc]
+                            cnt_ = np.bincount(us_, minlength=NU); gmean = float(np.nanmean(sv_))
+                            u_sharp = (np.bincount(us_, weights=sv_, minlength=NU) + 5 * gmean) / (cnt_ + 5)
+                            F["u_sharp"] = u_sharp[u].astype(F32)
+                            F["u_sharp_n"] = np.log1p(cnt_[u]).astype(F32)
+                            Zs = np.sort(Zf, 1)
+                            F["ev_top1_top2"] = np.repeat(Zs[:, -1] - Zs[:, -2], 10).astype(F32)
+                            pz = np.exp(Zf - Zf.max(1, keepdims=True)); pz /= pz.sum(1, keepdims=True)
+                            F["ev_entropy"] = np.repeat(-(pz * np.log(pz + 1e-12)).sum(1), 10).astype(F32)
+                            F["u_sharp_x_top1t2"] = (F["u_sharp"] * F["ev_top1_top2"]).astype(F32)
+                            F["u_sharp_x_noclick"] = (F["u_sharp"] * F["u_noclick_util"]).astype(F32)
                         del a0, nb0, z0, lS
                     if USE_JOINT:
                         # exact joint user+item vMF predictive (Gegenbauer series, Monte Carlo verified), refitted params
@@ -496,8 +598,13 @@ PSKIP = os.environ.get("PSKIP", "0") == "1"
 USE_JOINT = os.environ.get("JOINT", "0") == "1"
 USE_DTAG = os.environ.get("DTAG", "0") == "1"
 USE_UCU = os.environ.get("UCU", "0") == "1"
+USE_BETAU = os.environ.get("BETAU", "0") == "1"
+USE_LOO = os.environ.get("LOO", "0") == "1"
+USE_MCIV = os.environ.get("MCIV", "0") == "1"
 BB_COL = os.environ.get("BB_COL", "postF_pclick")   # which structural probability the backbone starts from
 STEP = int(float(os.environ.get("STEP_H", 24)) * 3600)  # spacing of training cutoffs
+USE_COCLICK = env_on("COCLICK")  # item-item co-click cosines against the whole <=20-item history (+ decays, slate-relative)
+TARGETS = os.environ.get("TARGETS", "first")  # "all": also train on every later event in [c, c + STEP), not only first ones
 FT_EPOCHS = int(os.environ.get("FT_EPOCHS", 8))
 
 
@@ -540,6 +647,16 @@ def first_events(c, end):
     return m[first]
 
 
+def train_events(c, end):
+    """Training targets for cutoff c: each user's first event in [c, end) (the eval setup); with TARGETS=all also
+    every other event in [c, min(c + STEP, end)), whose features are still as of c plus their own history."""
+    f = first_events(c, end)
+    if TARGETS != "all":
+        return f
+    w = np.where((T["e_ts"] >= c) & (T["e_ts"] < min(c + STEP, end)))[0]
+    return np.union1d(f, w)
+
+
 # ---------------------------------------------------------------- starter baseline (vectorized)
 def starter_scores(c, D, rows):
     """Re-implementation of starter_solution.py with data before c (item/user CTR + co-click cosine)."""
@@ -573,10 +690,79 @@ def starter_scores(c, D, rows):
 
 PARAMS = dict(objective="binary", learning_rate=0.03, num_leaves=127, min_data_in_leaf=200,
               feature_fraction=0.7, bagging_fraction=0.8, bagging_freq=1, lambda_l2=10,
-              metric="auc", verbose=-1, num_threads=12)
+              metric="auc", verbose=-1, num_threads=N_THREADS)
+
+
+# GBDT bag (BAG=1): rank-average of these configs x NSEED seeds; BAG_EXTRA=1 uses all four
+BAG_CFGS = [dict(num_leaves=31, min_data_in_leaf=1000, feature_fraction=0.4, learning_rate=0.03, n=1500),
+            dict(num_leaves=63, min_data_in_leaf=500, feature_fraction=0.5, learning_rate=0.02, n=1200),
+            dict(num_leaves=15, min_data_in_leaf=3000, feature_fraction=0.5, learning_rate=0.02, n=1500),
+            dict(num_leaves=31, min_data_in_leaf=2000, feature_fraction=0.35, learning_rate=0.02, lambda_l2=30, n=1800)]
+
+
+def backbone(X, cols):
+    """BACKBONE=1: logit of the structural choice probability BB_COL, used as init_score so the trees learn
+    residuals on top of it; None otherwise."""
+    if not BACKBONE:
+        return None
+    p = np.clip(X[:, cols.index(BB_COL)], 1e-7, 1 - 1e-7)
+    return np.log(p / (1 - p)).astype(np.float64)
+
+
+def extra_bag_cfgs():
+    """BAG_CFGS=path.json adds configs to the bag: a config dict, a list of them, or hpo.py's output (its "best").
+    Every config carries its round count "n"."""
+    path = os.environ.get("BAG_CFGS")
+    if not path:
+        return []
+    import json
+    with open(path) as f:
+        z = json.load(f)
+    if isinstance(z, dict) and "best" in z:
+        z = z["best"]
+        assert z is not None, f"{path}: no HPO trial beat the baseline, nothing to add"
+    cfgs = [z] if isinstance(z, dict) else list(z)
+    for cf in cfgs:
+        assert "n" in cf, f"{path}: bag config {cf} needs its round count 'n'"
+    log(f"  {len(cfgs)} extra bag config(s) from {path}")
+    return cfgs
+
+
+def fit_bag(dtr, X, init, rounds_scale):
+    """Rank-averaged GBDT bag scored on X (dtr carries the backbone init_score, init is X's); values in (0, 1]."""
+    from scipy.stats import rankdata
+    cfgs = (BAG_CFGS if os.environ.get("BAG_EXTRA") == "1" else BAG_CFGS[:2]) + extra_bag_cfgs()
+    s0 = int(os.environ.get("PIPE_SEED", 0)) * 100
+    nseed = int(os.environ.get("NSEED", 2))
+    rk = np.zeros(len(X))
+    for cf in cfgs:
+        cf = dict(cf); n = int(cf.pop("n") * rounds_scale)
+        for seed in range(s0 + 1, s0 + 1 + nseed):
+            prm = dict(dict(objective="binary", bagging_fraction=0.8, bagging_freq=1, lambda_l2=10, verbose=-1,
+                            num_threads=N_THREADS, seed=seed), **cf)
+            mdl = lgb.train(prm, dtr, n)
+            rk += rankdata(mdl.predict(X, raw_score=True) + (0 if init is None else init))
+            log(f"  bag model done: {cf} seed {seed}, {n} rounds")
+    return rk / rk.max()
+
+
+def final_iters():
+    """Boosting rounds for a single-model final: best iteration of the last val run (or $BEST_ITER) + 10%."""
+    path = os.environ.get("BEST_ITER")
+    if path is None and not os.path.exists("best_iter.txt"):
+        log("no best_iter.txt from a val run: using 1000 rounds (+10%)")
+        return 1100
+    path = path or "best_iter.txt"
+    if not os.path.exists(path):
+        sys.exit(f"BEST_ITER={path} does not exist")
+    n = int(open(path).read())
+    log(f"rounds from {path}: {n} (+10% -> {int(n * 1.1)})")
+    return int(n * 1.1)
 
 
 def main(mode):
+    if mode != "val" and not env_on("BAG"):
+        n_it = final_iters()  # resolve before the slow feature build, so a bad path fails fast
     if mode == "val":
         vd = int(os.environ.get("VAL_DAY", 6))  # validation cutoff day; targets = first events in [vd, 7)
         end = T0 + vd * DAY
@@ -587,81 +773,76 @@ def main(mode):
         tr_cuts = [T0 + d * STEP for d in range(int(DAY / STEP), int(7 * DAY / STEP))]
     Xs, ys, Rs = [], [], []
     for c in tr_cuts:
-        X, y, r_, cols = build(c, T, first_events(c, end), True)
+        X, y, r_, cols = build(c, T, train_events(c, end), True)
         Xs.append(X); ys.append(y); Rs.append(r_)
     Xtr = np.concatenate(Xs); ytr = np.concatenate(ys); Rtr = np.concatenate(Rs); del Xs, ys, Rs
     log(f"train matrix {Xtr.shape}, ctr {ytr.mean():.4f}")
-    if os.environ.get("CACHE_X"):
+    if env_on("CACHE_X"):
         pre = os.environ.get("CACHE_PRE", "") if mode == "val" else "final_"
         np.save(f"{DATA}/{pre}Xtr.npy", Xtr); np.save(f"{DATA}/{pre}ytr.npy", ytr); np.save(f"{DATA}/{pre}Rtr.npy", Rtr)
         for cpath in (f"{DATA}/cols.txt", f"{DATA}/{pre}cols.txt"):  # per-cache column list so caches never mismatch
             with open(cpath, "w") as f:
                 f.write("\n".join(cols))
     dtr = lgb.Dataset(Xtr, ytr, feature_name=cols, free_raw_data=False, params={"feature_pre_filter": False})
+    init_tr = backbone(Xtr, cols)
+    if init_tr is not None:
+        dtr.set_init_score(init_tr)
+        log(f"  backbone: init_score = logit({BB_COL})")
 
     if mode == "val":
         Xva, yva, rows, _ = build(end, T, va_evs, True)
-        if os.environ.get("CACHE_X"):
+        if env_on("CACHE_X"):
             pre = os.environ.get("CACHE_PRE", "")
             np.save(f"{DATA}/{pre}Xva.npy", Xva); np.save(f"{DATA}/{pre}yva.npy", yva); np.save(f"{DATA}/{pre}Rva.npy", rows)
-            np.save(f"{DATA}/{pre}pva_lgb.npy", None if False else np.zeros(1))
         base = starter_scores(end, T, rows)
         log(f"VAL starter-solution AUC: {roc_auc_score(yva, base):.5f}")
         for nm in ("i_ctr", "i_lc_1d", "svd_hq_cos", "svd_uv", "in_hist_cnt", "tr_sum5"):
             log(f"  single-feature AUC {nm}: {roc_auc_score(yva, Xva[:, cols.index(nm)]):.4f}")
-        dva = lgb.Dataset(Xva, yva, reference=dtr)
+        init_va = backbone(Xva, cols)
+        dva = lgb.Dataset(Xva, yva, reference=dtr, init_score=init_va)
         bst = lgb.train(PARAMS, dtr, 3000, valid_sets=[dva],
                         callbacks=[lgb.early_stopping(150), lgb.log_evaluation(100)])
-        p = bst.predict(Xva, num_iteration=bst.best_iteration)
-        if os.environ.get("CACHE_X"):
+        if init_va is None:
+            p = bst.predict(Xva, num_iteration=bst.best_iteration)
+        else:
+            p = 1 / (1 + np.exp(-(bst.predict(Xva, num_iteration=bst.best_iteration, raw_score=True) + init_va)))
+        if env_on("CACHE_X"):
             np.save(f"{DATA}/{os.environ.get('CACHE_PRE', '')}pva_lgb.npy", p)
         log(f"VAL LightGBM AUC: {roc_auc_score(yva, p):.5f} at {bst.best_iteration} iters")
-        np.savez(f"valpred_k{K_SVD}_r{SVD_ROW}_c{SVD_COL}{'_mf' if USE_MF else ''}{'_ft' if USE_FT else ''}{'_ev' if EV_FEATS else ''}{'_sph' if USE_SPH else ''}.npz", p=p, y=yva, rows=rows)
+        if env_on("BAG"):
+            # the model final actually ships (same configs, seeds and backbone; final trains 10% longer)
+            pb = fit_bag(dtr, Xva, init_va, 1.0)
+            if env_on("CACHE_X"):
+                np.save(f"{DATA}/{os.environ.get('CACHE_PRE', '')}pva_bag.npy", pb)
+            log(f"VAL bag AUC: {roc_auc_score(yva, pb):.5f}")
+        np.savez(f"valpred_{os.environ.get('CACHE_PRE', '')}k{K_SVD}_r{SVD_ROW}_c{SVD_COL}{'_mf' if USE_MF else ''}{'_ft' if USE_FT else ''}{'_ev' if EV_FEATS else ''}{'_sph' if USE_SPH else ''}.npz", p=p, y=yva, rows=rows)
         imp = bst.feature_importance("gain"); o = np.argsort(-imp)
         for j in o[:30]:
             log(f"   {cols[j]:22s} {imp[j]/imp.sum():.3f}")
         with open("best_iter.txt", "w") as f:
             f.write(str(bst.best_iteration))
     else:
-        n_it = int(open(__import__("os").environ.get("BEST_ITER", "best_iter.txt")).read()) if __import__("os").path.exists("best_iter.txt") else 1000
-        n_it = int(n_it * 1.1)
         Xev, _, rows, _ = build(CUT, E, np.arange(len(E["e_ts"])), False)
-        if os.environ.get("CACHE_X"):
+        if env_on("CACHE_X"):
             np.save(f"{DATA}/final_Xev.npy", Xev); np.save(f"{DATA}/final_Rev.npy", rows)
-            if os.environ.get("CACHE_ONLY"):
+            if env_on("CACHE_ONLY"):
                 return
-        if os.environ.get("BAG"):
+        init_ev = backbone(Xev, cols)
+        if env_on("BAG"):
             # rank-average of 2 tuned configs x 2 seeds (validated: 0.8232 vs 0.8226 single model)
-            from scipy.stats import rankdata
-            cfgs = [dict(num_leaves=31, min_data_in_leaf=1000, feature_fraction=0.4, learning_rate=0.03, n=1500),
-                    dict(num_leaves=63, min_data_in_leaf=500, feature_fraction=0.5, learning_rate=0.02, n=1200),
-                    dict(num_leaves=15, min_data_in_leaf=3000, feature_fraction=0.5, learning_rate=0.02, n=1500),
-                    dict(num_leaves=31, min_data_in_leaf=2000, feature_fraction=0.35, learning_rate=0.02, lambda_l2=30, n=1800)]
-            if os.environ.get("BAG_EXTRA") != "1":
-                cfgs = cfgs[:2]
-            rk = np.zeros(len(Xev))
-            init_ev = None
-            if BACKBONE:
-                # structural Bayesian choice model as the backbone: trees learn residuals on top of its logit
-                jb = cols.index(BB_COL); lgt = lambda p: np.log(np.clip(p, 1e-7, 1 - 1e-7) / (1 - np.clip(p, 1e-7, 1 - 1e-7)))
-                dtr.set_init_score(lgt(Xtr[:, jb]).astype(np.float64)); init_ev = lgt(Xev[:, jb])
-                log(f"  backbone: init_score = logit({BB_COL})")
-            for cf in cfgs:
-                cf = dict(cf); n = int(cf.pop("n") * 1.1)
-                for seed in (1, 2):
-                    prm = dict(dict(objective="binary", bagging_fraction=0.8, bagging_freq=1, lambda_l2=10, verbose=-1,
-                               num_threads=12, seed=seed), **cf)
-                    mdl = lgb.train(prm, dtr, n)
-                    rk += rankdata(mdl.predict(Xev, raw_score=True) + (0 if init_ev is None else init_ev))
-                    log(f"  bag model done: {cf} seed {seed}")
-            p = rk / rk.max()
+            p = fit_bag(dtr, Xev, init_ev, 1.1)
         else:
             bst = lgb.train(PARAMS, dtr, n_it)
             bst.save_model("model.txt")
-            p = bst.predict(Xev)
+            if init_ev is None:
+                p = bst.predict(Xev)
+            else:
+                p = 1 / (1 + np.exp(-(bst.predict(Xev, raw_score=True) + init_ev)))
         rowid = E["r_rowid"][rows]
         assert len(rowid) == len(E["r_rowid"]) and len(np.unique(rowid)) == len(rowid)
         assert np.isfinite(p).all() and (p >= 0).all() and (p <= 1).all()
+        if os.environ.get("PRED_OUT"):  # raw eval predictions aligned with final_Rev.npy (level-1 input for l2stack.py)
+            np.save(os.environ["PRED_OUT"], p)
         with open("submission.csv", "w", encoding="utf-8", newline="") as f:
             f.write("rowid,predicted_probability\n")
             for r, v in zip(rowid, p):

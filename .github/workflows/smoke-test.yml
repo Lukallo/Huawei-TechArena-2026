@@ -1,0 +1,23 @@
+name: smoke-test
+
+# End-to-end run of the pipeline on a small synthetic dataset (tests/smoke_test.sh), no private data needed.
+on:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - name: Smoke test
+        run: bash tests/smoke_test.sh "$RUNNER_TEMP/smoke"
