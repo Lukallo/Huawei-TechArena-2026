@@ -9,7 +9,7 @@ incidental-parameter overfit); dropout + early stopping.
   python deepfm.py val     # eval-like (CACHE_PRE=v4loo_) cache: report AUC, taste-only AUC, blend with GBDT
   python deepfm.py final    # train on final cache, write data/deepfm_ev_seed{SEED}.npy
 """
-import os, sys, time, glob
+import os, sys, time
 import numpy as np, torch, torch.nn as nn
 from sklearn.metrics import roc_auc_score
 from scipy.stats import rankdata
@@ -22,10 +22,13 @@ PRE = os.environ.get("CACHE_PRE", "v4loo_" if MODE == "val" else "")
 T = dict(np.load("data/train.npz")); E = dict(np.load("data/eval.npz"))
 
 def svd_init():
-    """8-D fine-tuned sphere vectors from the latest cutoff, padded to D, for embedding warm-start."""
-    fs = sorted(glob.glob("data/ft_c*_k14_r0.4_c0.35_e8.npz"))
-    if not fs: return None
-    V = np.load(fs[-1])["V"].astype(F32); Vc = V - V.mean(0)
+    """8-D fine-tuned sphere vectors from this mode's cutoff, padded to D, for embedding warm-start. Never a later
+    cutoff: in val mode those vectors were fitted on the validation targets' own clicks."""
+    day = int(os.environ.get("VAL_DAY", 4)) if MODE == "val" else 7  # v4loo_ caches = VAL_DAY 4
+    path = f"data/ft_c{1737331200 + day * 86400}_k14_r0.4_c0.35_e8.npz"
+    if not os.path.exists(path):
+        print(f"{path} missing: random embedding init", flush=True); return None
+    V = np.load(path)["V"].astype(F32); Vc = V - V.mean(0)
     W = np.linalg.svd(Vc, full_matrices=False)[2][:8]; V8 = Vc @ W.T
     V8 = (V8 / (np.linalg.norm(V8, axis=1, keepdims=True) + 1e-9)).astype(F32)
     emb = np.zeros((NI + 1, D), F32); emb[:NI, :8] = V8 * 1.0
