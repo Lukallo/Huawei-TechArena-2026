@@ -291,3 +291,27 @@ The opposite direction: MF features (`mf_dot`, `mf_score`) are much better on th
    AUC), then carry the winners to real data.
 3. Overnight: final-mode runs for the headroom on the board's scale (`bash run_twin_overnight.sh`, close other
    programs first; the last run was stopped for low memory).
+
+## 9. Item appeal test (27 Oct): not a missing mechanism
+
+`appeal_test.py data/twin_b6`: conditional logit over the 10 candidates of each clicked `VAL_DAY=4` event,
+utility = a·logit(base) + w·z, 2-fold cross-fitted by event, paired bootstrap of the within-event AUC gain.
+
+| Added item term z | Gain over structural, real | Gain over LightGBM, real |
+|---|---|---|
+| `ft_b` (fine-tuned item bias) | +0.00015 [−0.00013, +0.00047] | +0.00006 [−0.00006, +0.00019] |
+| `i_lc_all` (item clicks) | −0.00003 [−0.00017, +0.00011] | −0.00018 [−0.00037, +0.00006] |
+| `i_nusers` | +0.00001 [−0.00011, +0.00015] | +0.00001 [−0.00020, +0.00020] |
+| `i_imp` (times shown) | −0.00001 [−0.00017, +0.00017] | −0.00008 [−0.00023, +0.00009] |
+| `i_ctr` | +0.00021 [−0.00007, +0.00048] | −0.00001 [−0.00014, +0.00014] |
+| `mf_bi` | −0.00001 [−0.00018, +0.00017] | +0.00006 [−0.00014, +0.00022] |
+
+Given the structural score, item popularity adds nothing on real data. The popularity signal from section 8 is
+already inside the structural score: in reality clicked items are a little more popular than the other candidates
+(median prior clicks 20 vs 18), and the structural model knows which items those are. So the section 8 rows are a
+**twin fidelity** gap, not a missing term in the choice model.
+
+Effect on the headroom: the twin's clicks fall on rare, poorly estimated items slightly more often (clicked items
+with < 15 prior clicks 34.9% vs 33.9% real; < 40: 82.8% vs 77.5%), so the twin somewhat overstates estimation loss.
+That is a few percentage points of click mass; it cannot shrink a 0.09 headroom below the 0.0077 gap. The precision
+conclusion stands, with this caveat.
