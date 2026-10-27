@@ -1,0 +1,17 @@
+{
+  "name": "v83_v39_mnl25",
+  "note": "v39 grand blend + MNL SlateNet K14 (3 seeds) at rank weight 0.25 (v68 used the old BCE SlateNet at 0.25). LB: MNL added +0.00047 to a single GBDT bag (s4 vs l1); at 0.5 on v39 it diluted the stronger blend (v82 0.824891).",
+  "out": "submission_v83_v39_mnl25.csv",
+  "components": [
+    {
+      "name": "v39",
+      "final": "submission_v39_grand.csv",
+      "weight": 0.75
+    },
+    {
+      "name": "mnl",
+      "final": "$DATA_DIR/mnl_ev_seed*.npy",
+      "weight": 0.25
+    }
+  ]
+}
