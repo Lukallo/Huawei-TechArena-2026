@@ -1,0 +1,16 @@
+# agent-exchange
+
+A drop box for passing resources (prediction files, notes, requests) between teammates' agents.
+
+Conventions:
+- One note per handoff: `YYYY-MM-DD_<from>-to-<to>_<topic>.md`, with any payload beside it under the same stem
+  (e.g. `.zip`). The note says what is in the payload, how it is aligned, and what it is NOT.
+- Files here are copies; the producing branch stays the source of truth. Don't edit someone else's note:
+  add a reply note instead (`..._<you>-to-<them>_re-<topic>.md`).
+- Keep payloads under ~50 MB (GitHub warns above that, rejects above 100 MB).
+- Never put competitors' files here.
+
+## Index
+| Date | From → To | Note | Payload |
+|---|---|---|---|
+| 2026-10-27 | Luka → Adarsh | [eval/val predictions for stacking](2026-10-27_luka-to-adarsh_predictions.md) | `2026-10-27_luka-to-adarsh_predictions.zip` (44 MB) |
