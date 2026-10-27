@@ -16,7 +16,7 @@ PRIOR (L2 pull of item vectors towards their start), FUTURE (1: also use the use
   R8:     DIM=8 UNIT=1 K=1 BIAS=0 MLP=0 SLATE=0   (a learned copy of our sphere model; calibration)
   R-free: DIM=32 UNIT=0 K=2 BIAS=1 MLP=1 SLATE=1  (free geometry)
 
-Trained on events before the VAL_DAY=4 cutoff minus one day, early-stopped on the last day before the cutoff,
+Trained on events before the VAL_DAY cutoff (default 4; PRE picks the cached rows, e.g. VAL_DAY=6 PRE=d6_) minus one day, early-stopped on the last day before the cutoff,
 evaluated on the pipeline's VAL_DAY=4 rows (ovn_Rva), alone and combined with the pipeline's LightGBM (2-fold
 cross-fitted, bootstrap CIs), as in probe.py. Saves validation logits to data/cn_val_<TAG>.npy.
 
@@ -43,7 +43,8 @@ PRIOR, FUTURE = env("PRIOR", 0.0), env("FUTURE", 0)   # pull towards the initial
 NC_CAP, NS_CAP = env("NC_CAP", 64), env("NS_CAP", 160)
 torch.manual_seed(SEED); torch.set_num_threads(env("THREADS", 14)); rng = np.random.default_rng(SEED)
 DAY, T0 = 86400, 1737331200
-c = T0 + 4 * DAY
+c = T0 + env("VAL_DAY", 4) * DAY
+PRE = env("PRE", "ovn_")                                                             # cache prefix of the split's rows
 t0 = time.time()
 log = lambda *a: print(f"[{time.time() - t0:5.0f}s]", *a, flush=True)
 log(f"config DIM={DIM} K={K} UNIT={UNIT} BIAS={BIAS} MLP={MLP} SLATE={SLATE} INIT={INIT} LR={LR} WD={WD} DROP={DROP} "
@@ -95,7 +96,7 @@ def pack(sel, cap, seed):
 
 
 tr_all = pre; es = tr_all[ets[tr_all] >= c - DAY]; tr = tr_all[ets[tr_all] < c - DAY]
-Rva = np.load(f"{D}/ovn_Rva.npy"); yva = np.load(f"{D}/ovn_yva.npy").reshape(-1, 10)
+Rva = np.load(f"{D}/{PRE}Rva.npy"); yva = np.load(f"{D}/{PRE}yva.npy").reshape(-1, 10)
 va = T["r_ev"][Rva].reshape(-1, 10)[:, 0]
 assert (C[va] == T["r_item"][Rva].reshape(-1, 10)).all(), "validation candidate order differs from the cache"
 log(f"{len(tr):,} training events, {len(es):,} early-stopping events, {len(va):,} validation events; "
@@ -234,7 +235,7 @@ np.save(f"{D}/cn_val_{TAG}.npy", L)
 torch.save(m.state_dict(), f"{D}/cn_{TAG}.pt")
 
 # ---------------------------------------------------------------- alone, and combined with the pipeline's LightGBM
-pl = np.load(f"{D}/ovn_pva_lgb.npy").reshape(-1, 10)
+pl = np.load(f"{D}/{PRE}pva_lgb.npy").reshape(-1, 10)
 lg = np.log(np.clip(pl, 1e-7, 1 - 1e-7) / (1 - np.clip(pl, 1e-7, 1 - 1e-7)))
 U = L[:, :10]; LP = lp[:, :10]
 fold = rng.random(len(va)) < 0.5

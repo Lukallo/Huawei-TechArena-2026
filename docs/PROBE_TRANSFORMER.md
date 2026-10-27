@@ -597,3 +597,56 @@ features; §16 finds no exposure feature adds anything beyond the model.
 **Verdict.** The twin-based line is retired. Its instruments cannot resolve a gap-sized mechanism, and every model-side
 test inside it came back at our level. Next: assumption-free modelling (strong sequence model or raw features into
 LightGBM), judged on the real validation split only.
+
+## 18. Has-click lever, other teams' public notes, item-vector diversity (27 Oct)
+
+**Has-click (twin, VAL_DAY=4).** With our within-event shares fixed, only the per-event has-click mass is swapped:
+
+| Has-click mass | Has-click event AUC | Global |
+|---|---|---|
+| ours (sum of LightGBM p) | 0.661 | 0.8115 |
+| true taste, c_u from the prior | 0.714 | 0.8145 |
+| true taste, c_u Bayes posterior from past events | 0.731 | 0.8161 |
+| truth | 0.760 | 0.8198 |
+
+Most of the has-click headroom runs through taste (slate quality). The c_u part is information-limited: median 5 past
+events per validation user. Our `u_noclick_util` correlates 0.598 with true c_u, against 0.580 for the Bayes
+posterior with true taste. Closed. On real data, an event-level recalibration of LightGBM (cross-fitted shallow trees
+on event summaries and lag) gives +0.00015 [+0.00002, +0.00029] global; calibration by lag is flat.
+
+**Other teams' public material** (subagent search, 27 Oct; links verified by the agent):
+- [prjkt-avengers status report](https://github.com/Jeremiah2077/prjkt-avengers-report) (4th, 0.8287, on 26 Oct).
+  - About 95% of their gap to a true-item-table oracle is item-vector error.
+  - Their best single models score 0.816–0.820, and they gain by stacking diverse item-embedding families.
+  - Their 26 Oct board snapshot marks 15th place at 0.8241; this conflicts with our note of 23rd at 0.8252.
+- [ACTOR-ALCHEMIST/tech-arena-phase1](https://github.com/ACTOR-ALCHEMIST/tech-arena-phase1): probably the same
+  team's inference package (inferred, not confirmed).
+  - Local validation Jan24 0.8089, Jan25 0.8226, Jan26 0.8320; ours is 0.8099 at day 4 and 0.8320 at day 6.
+  - 323 features: co-click, implicit ALS with fold-in, SGNS, spectral, several sphere fits with a Procrustes
+    consensus. A WideSlate network with an 11-way softmax.
+  - It trains on all events of a multi-day window after one feature snapshot.
+- [ATU](https://github.com/jancastachova/techarena2026-atu) (0.818): all clicks as context in both directions,
+  shared item vectors, seed-averaged MF.
+- [Orbit](https://github.com/Engr-Riaz-Ahmad-Butt/techarena-ctr-prediction) (0.809): exposure-aware ALS.
+- No top-5 team has public code. No published simulator matches the data; it is most likely a custom generator.
+- Official sources: Phase One ends 4 Nov, a Selection Phase follows on 5–6 Nov, and the top 15 are announced
+  9 Nov. The FAQ and rules sit behind the team login.
+
+**Item-vector diversity** (`diversity_test.py`, VAL_DAY=4). LightGBM residual on logit(p_lgb) with the 141 features
+± each family, 2-fold by user:
+
+| Family | Alone, within | Gain, global | Gain, within |
+|---|---|---|---|
+| consensus of 6 sphere fits (K_SVD 12/14/16, seeds) + disagreement | 0.7923 | +0.00016 [+0.00002, +0.00027] | +0.00014 [−0.00025, +0.00055] |
+| implicit ALS d = 16 | 0.7228 | −0.00001 | −0.00001 |
+| spectral co-click d = 16 | 0.5394 | +0.00003 | −0.00003 |
+
+The refits agree with the pipeline's sphere at a median cosine of 0.997–1.000. Item-vector error comes from the
+finite data, not from fitting noise, so averaging refits of the same data cannot remove it.
+
+**Neural model with more data.** ChoiceNet warm start on the day-6 split: within 0.8072 vs LightGBM 0.8210, a gap
+similar to day 4 (0.783 vs 0.7985). Blend gain −0.00000. Closed.
+
+**Open lead.** If the ACTOR package is the 0.8287 team, a model equal to ours on validation scores about +0.0035
+higher on the board. That points at how the final training set is built (cutoff spacing, targets per cutoff), not at
+the model. Testing half-day cutoffs (`STEP_H=12`) on the day-4 split next.
