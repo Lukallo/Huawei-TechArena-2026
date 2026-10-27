@@ -68,12 +68,13 @@ def build_click_log():
     us.append(T["r_user"][m]); its.append(T["r_item"][m]); tss.append(T["r_ts"][m])
     u = np.concatenate(us).astype(np.int64); i = np.concatenate(its).astype(np.int64)
     ts = np.concatenate(tss)
-    tmin = ts.min()
-    # (user, item, minute) packed into one int64: 17 bits of minutes (~91 days) under the user-item pair
-    assert (ts.max() - tmin) // 60 < (1 << 17) and NU * NI < (1 << 46), "click log does not fit the int64 packing"
-    key = ((u * NI + i) << 17) | ((ts - tmin) // 60)
+    # (user, item, minute) packed into one int64: 17 bits of minutes (~91 days) under the user-item pair. Minutes are
+    # absolute (ts // 60), so a click is never moved across a cutoff (cutoffs are whole minutes)
+    m0 = ts.min() // 60
+    assert ts.max() // 60 - m0 < (1 << 17) and NU * NI < (1 << 46), "click log does not fit the int64 packing"
+    key = ((u * NI + i) << 17) | (ts // 60 - m0)
     key = np.unique(key)
-    ts = (key & ((1 << 17) - 1)) * 60 + tmin
+    ts = ((key & ((1 << 17) - 1)) + m0) * 60
     ui = key >> 17
     o = np.argsort(ts, kind="stable")
     return (ui[o] // NI).astype(np.int32), (ui[o] % NI).astype(np.int32), ts[o]
@@ -371,7 +372,8 @@ def build(c, D, evs, with_label):
                     if USE_MCIV:
                         # Monte-Carlo marginalize the user vector over its vMF posterior and average the ACTUAL
                         # multinomial probs (same draw across all 10 candidates) -> captures the shared-u convexity
-                        # our independent candidate marginalization misses. Validated +0.0013 structural (3-model idea).
+                        # our independent candidate marginalization misses. mc_iv.py measured +0.0013 structural, but
+                        # against plug-in u = mu, not against the per-candidate marginal (postF/postU) this complements.
                         Sm = int(os.environ.get("MC_S", 32)); rr = np.random.default_rng(0)
                         muU = Mk / np.maximum(kap_[:, None], 1e-9)
                         evu = u.reshape(-1, 10)[:, 0]; Cv2 = it.reshape(-1, 10); Rv2 = repf.reshape(-1, 10)
@@ -390,6 +392,8 @@ def build(c, D, evs, with_label):
                             gg = rr.standard_normal((Sm, B, SPH_D)); gg -= (gg * mb[None]).sum(-1, keepdims=True) * mb[None]
                             gg /= np.linalg.norm(gg, axis=-1, keepdims=True) + 1e-9
                             us = w[..., None] * mb[None] + np.sqrt(np.maximum(1 - w * w, 0))[..., None] * gg
+                            flat = kap_[evu[sl]] <= 0  # no taste evidence: posterior is uniform, gg is already a unit draw
+                            us[:, flat] = gg[:, flat]
                             zz = bt * np.einsum("sbd,bkd->sbk", us, Vc2[sl]) + gam * Rv2[sl][None]
                             mm = np.maximum(zz.max(2), c0f); ez = np.exp(zz - mm[..., None]); dn = ez.sum(2) + np.exp(c0f - mm)
                             pa[sl] = (1 - np.exp(c0f - mm) / dn).mean(0); pw[sl] = (ez / dn[..., None]).mean(0)
