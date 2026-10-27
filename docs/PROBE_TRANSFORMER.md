@@ -677,3 +677,29 @@ which their package does not show.
 - The lesson: their edge is stacking many *diverse*, moderately strong model families (+0.008 from stacking), not a
   trick and not one big model. Our blends gained only +0.0015, because every component shares the same features and
   taste vectors.
+
+## 20. Learned blends and a diverse user family (27 Oct; `val_bag.py`, `blend.py`, `freshmf.py`)
+
+Validation (VAL_DAY=4) predictions of each family on the same rows, with probit-rank inputs and 2-fold cross-fitting:
+
+| Model | Val AUC |
+|---|---|
+| bagged LightGBM, final-mode recipe (BAG + BACKBONE) | 0.80971 |
+| SlateNet | 0.81035 |
+| ChoiceNet (warm start) | 0.79091 |
+| FreshMF (free per-user taste fitted on own slates, SVD history similarity) | 0.58818 (within 0.5743) |
+
+- **Learned linear blend vs the bag:** +0.00077 [+0.00061, +0.00093]. Weights: bag 0.62, SlateNet 0.66,
+  ChoiceNet 0.03, FreshMF −0.01.
+- **Extra families on top of bag + SlateNet:** −0.00002. ChoiceNet is fairly distinct (rank correlation 0.896) but
+  adds nothing.
+- **FreshMF overfits by epoch 4:** a median of 5 events per user is too little for free user vectors. The Rocchio
+  average works because it fits no free per-user parameters.
+- **Bag + SlateNet is already `v68_nn25`.** The board preferred a 25% network weight over 30–50%; validation prefers
+  about 50%, so this blend would not beat the board.
+- **Context-aware blending** (gating by lag, history length, activity, popularity; tree stackers) is −0.00003 to
+  −0.0010 against fixed weights. Bag and SlateNet have rank correlation 0.99, so there is no "which model when"
+  structure to learn.
+
+Verdict: no new submission. Fixed-weight blending is the right method for our models, and our families are not
+diverse enough for stacking to pay.

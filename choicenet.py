@@ -16,7 +16,8 @@ PRIOR (L2 pull of item vectors towards their start), FUTURE (1: also use the use
   R8:     DIM=8 UNIT=1 K=1 BIAS=0 MLP=0 SLATE=0   (a learned copy of our sphere model; calibration)
   R-free: DIM=32 UNIT=0 K=2 BIAS=1 MLP=1 SLATE=1  (free geometry)
 
-Trained on events before the VAL_DAY cutoff (default 4; PRE picks the cached rows, e.g. VAL_DAY=6 PRE=d6_) minus one day, early-stopped on the last day before the cutoff,
+FINAL=1 trains on every train event (early stop on the last day) and writes per-row eval log-probabilities to
+data/cn_ev_<TAG>.npz. Otherwise trained on events before the VAL_DAY cutoff (default 4; PRE picks the cached rows, e.g. VAL_DAY=6 PRE=d6_) minus one day, early-stopped on the last day before the cutoff,
 evaluated on the pipeline's VAL_DAY=4 rows (ovn_Rva), alone and combined with the pipeline's LightGBM (2-fold
 cross-fitted, bootstrap CIs), as in probe.py. Saves validation logits to data/cn_val_<TAG>.npy.
 
@@ -43,7 +44,8 @@ PRIOR, FUTURE = env("PRIOR", 0.0), env("FUTURE", 0)   # pull towards the initial
 NC_CAP, NS_CAP = env("NC_CAP", 64), env("NS_CAP", 160)
 torch.manual_seed(SEED); torch.set_num_threads(env("THREADS", 14)); rng = np.random.default_rng(SEED)
 DAY, T0 = 86400, 1737331200
-c = T0 + env("VAL_DAY", 4) * DAY
+FINAL = env("FINAL", 0)                                                            # 1: train on all train events, score eval
+c = T0 + 7 * DAY if FINAL else T0 + env("VAL_DAY", 4) * DAY
 PRE = env("PRE", "ovn_")                                                             # cache prefix of the split's rows
 t0 = time.time()
 log = lambda *a: print(f"[{time.time() - t0:5.0f}s]", *a, flush=True)
@@ -62,6 +64,15 @@ for j in range(20):
     ok = hl > j
     H[ok, 19 - j] = T["h_item"][T["h_off"][1:][ok] - 1 - j]
 REP = (C[:, :, None] == H[:, None, :]).any(2).astype(np.float32)
+if FINAL:                                                                          # append the eval events after the train events
+    Ev = dict(np.load(f"{D}/eval.npz")); nV = len(Ev["e_ts"]); rowsV = np.argsort(Ev["r_ev"], kind="stable").reshape(-1, 10)
+    CV = Ev["r_item"][rowsV].astype(np.int64); HV = np.full((nV, 20), PAD, np.int64); hlV = np.diff(Ev["h_off"])
+    for j in range(20):
+        ok = hlV > j
+        HV[ok, 19 - j] = Ev["h_item"][Ev["h_off"][1:][ok] - 1 - j]
+    C = np.vstack([C, CV]); REP = np.vstack([REP, (CV[:, :, None] == HV[:, None, :]).any(2).astype(np.float32)])
+    Y = np.vstack([Y, np.zeros((nV, 10), np.int64)]); has = np.r_[has, np.zeros(nV, bool)]; tgt = np.r_[tgt, np.full(nV, 10)]
+    eu = np.r_[eu, Ev["e_user"].astype(np.int64)]; ets = np.r_[ets, Ev["e_ts"]]
 
 # ---------------------------------------------------------------- user tokens before the cutoff
 pre = np.where(ets < c)[0]
@@ -96,9 +107,12 @@ def pack(sel, cap, seed):
 
 
 tr_all = pre; es = tr_all[ets[tr_all] >= c - DAY]; tr = tr_all[ets[tr_all] < c - DAY]
-Rva = np.load(f"{D}/{PRE}Rva.npy"); yva = np.load(f"{D}/{PRE}yva.npy").reshape(-1, 10)
-va = T["r_ev"][Rva].reshape(-1, 10)[:, 0]
-assert (C[va] == T["r_item"][Rva].reshape(-1, 10)).all(), "validation candidate order differs from the cache"
+if FINAL:
+    va = nE + np.arange(nV)
+else:
+    Rva = np.load(f"{D}/{PRE}Rva.npy"); yva = np.load(f"{D}/{PRE}yva.npy").reshape(-1, 10)
+    va = T["r_ev"][Rva].reshape(-1, 10)[:, 0]
+    assert (C[va] == T["r_item"][Rva].reshape(-1, 10)).all(), "validation candidate order differs from the cache"
 log(f"{len(tr):,} training events, {len(es):,} early-stopping events, {len(va):,} validation events; "
     f"clicks per user median {np.median(np.bincount(tok_u[isclk], minlength=NU)):.0f} (cap {NC_CAP}), "
     f"skips per user median {np.median(np.bincount(tok_u[~isclk], minlength=NU)):.0f} (cap {NS_CAP})")
@@ -231,8 +245,12 @@ for ep in range(EPOCHS):
         g["lr"] *= 0.8
 m.load_state_dict(best[1]); log(f"best epoch {best[2]} (early-stop within {best[0]:.4f})")
 L = predict(va, Pc_fix, Ps_fix, False); lp = L - np.logaddexp.reduce(L, 1, keepdims=True)
-np.save(f"{D}/cn_val_{TAG}.npy", L)
 torch.save(m.state_dict(), f"{D}/cn_{TAG}.pt")
+if FINAL:                                                                          # per-row log-probability, keyed by rowid
+    np.savez(f"{D}/cn_ev_{TAG}.npz", rowid=Ev["r_rowid"][rowsV].ravel(), logp=lp[:, :10].ravel().astype(np.float32))
+    log(f"wrote {D}/cn_ev_{TAG}.npz ({lp.shape[0]:,} eval events)")
+    sys.exit(0)
+np.save(f"{D}/cn_val_{TAG}.npy", L)
 
 # ---------------------------------------------------------------- alone, and combined with the pipeline's LightGBM
 pl = np.load(f"{D}/{PRE}pva_lgb.npy").reshape(-1, 10)
