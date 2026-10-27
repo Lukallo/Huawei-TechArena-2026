@@ -703,3 +703,17 @@ Validation (VAL_DAY=4) predictions of each family on the same rows, with probit-
 
 Verdict: no new submission. Fixed-weight blending is the right method for our models, and our families are not
 diverse enough for stacking to pay.
+
+## 21. Slow-starter check on the real board (27 Oct; `run_slowstart_subs.sh`)
+
+Models that might gain more from the full data than LightGBM were trained in final mode on all 7 train days and
+submitted on their own:
+
+| Submission | Public board | Predicted from validation | vs plain LightGBM `v24_lgb` (0.823576) |
+|---|---|---|---|
+| ChoiceNet warm start | 0.804001 | 0.80–0.81 | −0.020 |
+| ChoiceNet free 16-d | 0.764887 | 0.76–0.78 | −0.059 |
+| FreshMF | 0.625919 | ~0.59 | −0.198 |
+
+Every score landed where the day-4 and day-6 validations predicted. Validation does not hide slow starters for these
+families, and it ranks models in the same order as the board. Neural and per-user families are closed.
