@@ -1,0 +1,27 @@
+{
+  "name": "v91_lw7ta7_mnl14",
+  "note": "v90 plus the v89 families (ta7, mnl7): two bag seeds / two item-vector versions per family.",
+  "out": "submission_v91_lw7ta7_mnl14.csv",
+  "components": [
+    {
+      "name": "lw7",
+      "final": "$DATA_DIR/l1/lw_*_ev.npy",
+      "weight": 0.3
+    },
+    {
+      "name": "ta7",
+      "final": "$DATA_DIR/l1/ta_*_ev.npy",
+      "weight": 0.25
+    },
+    {
+      "name": "mnllw7",
+      "final": "$DATA_DIR/mnllw_*_ev_seed*.npy",
+      "weight": 0.25
+    },
+    {
+      "name": "mnl7",
+      "final": "$DATA_DIR/mnl_*ev_seed*.npy",
+      "weight": 0.2
+    }
+  ]
+}
