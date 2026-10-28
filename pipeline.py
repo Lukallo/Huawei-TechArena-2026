@@ -333,6 +333,9 @@ def build(c, D, evs, with_label):
             Wp = Wfull[:SPH_D]
             Vs = Vc_ @ Wp.T
             Vs = (Vs / (np.linalg.norm(Vs, axis=1, keepdims=True) + 1e-9) * 3.0).astype(F32)
+            if USE_SPHFIT:
+                # sphere vectors fitted directly against the scoring-time user (sphfit.py), same cutoff and config
+                Vs = (np.load(f"{DATA}/sphfit_c{int(c)}_k{K_SVD}_lw.npy") * 3.0).astype(F32)
             if USE_SPH2:
                 # soft projection: sphere-8 plus the next 3 components at half weight (validated +0.0017 within-event)
                 Vs2 = np.concatenate([Vs, (0.5 * (Vc_ @ Wfull[SPH_D:SPH_D + 3].T)).astype(F32)], 1)
@@ -585,6 +588,7 @@ USE_FT = os.environ.get("FT", "0") == "1"
 EV_FEATS = os.environ.get("EV", "0") == "1"
 USE_SPH = os.environ.get("SPH", "0") == "1"
 SPH_D = int(os.environ.get("SPH_D", 8))
+USE_SPHFIT = env_on("SPHFIT")  # sphere vectors from sphfit.py (data/sphfit_c{c}_k{K}_lw.npy) instead of projecting
 USE_KAPPA = os.environ.get("KAPPA", "0") == "1"
 USE_SPH2 = os.environ.get("SPH2", "0") == "1"
 USE_OE = os.environ.get("OE", "0") == "1"
