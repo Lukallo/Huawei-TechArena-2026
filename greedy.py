@@ -24,8 +24,12 @@ os.environ.setdefault("DATA_DIR", "data")
 DATA = os.environ["DATA_DIR"]
 
 
-def nrank(p):
-    return rankdata(p) / len(p)
+def nrank(p):  # NaN rows (a family that doesn't cover them) stay NaN and are dropped from selection
+    m = ~np.isnan(p)
+    if m.all():
+        return rankdata(p) / len(p)
+    r = np.full(len(p), np.nan); r[m] = rankdata(p[m]) / m.sum()
+    return r
 
 
 def load(pattern, n, rowid=None):
@@ -66,6 +70,10 @@ def main():
                 sys.exit(f"{f['name']}: validation rows differ from the reference")
         R.append(load(f["val"], len(y))[0])
     R = np.column_stack(R)
+    ok = ~np.isnan(R).any(1)
+    if not ok.all():
+        print(f"  dropping {(~ok).sum():,} validation rows not covered by every family")
+        R, y = R[ok], y[ok]
     for j, n in enumerate(names):
         print(f"  {n:16s} val AUC {roc_auc_score(y, R[:, j]):.5f}")
     steps = int(rec.get("steps", 40))
