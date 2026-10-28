@@ -6,3 +6,20 @@ sphfit k24 day 5: val 0.8056 start 0.8041
 sphfit k24 day 6: val 0.8160 start 0.8150
 sphfit k24 day 7: [   268s] best dev 1.48221: val within nan (alpha 0.8: nan, no skips nan) vs start nan (no skips nan)
 === tsf_k24 10:08
+  val: [131]	valid_0's auc: 0.812925
+  done tsf_k24 11:15
+FAMILIES_DONE 11:15
+=== warm_k28 11:15
+  done warm_k28 11:54
+sphfit k28 day 1: val 0.7632 start 0.7607
+sphfit k28 day 2: val 0.7761 start 0.7741
+sphfit k28 day 3: val 0.7834 start 0.7816
+sphfit k28 day 4: val 0.7927 start 0.7906
+sphfit k28 day 5: val 0.8047 start 0.8032
+sphfit k28 day 6: val 0.8155 start 0.8140
+sphfit k28 day 7: [   191s] best dev 1.48331: val within nan (alpha 0.8: nan, no skips nan) vs start nan (no skips nan)
+=== tsf_k28 12:08
+  val: [178]	valid_0's auc: 0.812023
+  done tsf_k28 13:12
+FAMILIES_DONE 13:12
+TSF_MORE_DONE 13:17

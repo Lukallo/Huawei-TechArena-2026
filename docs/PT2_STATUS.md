@@ -29,11 +29,13 @@ Each family = a VAL_DAY=4 bag (`data/pt2tsf{K}_pva_bag.npy`) + a final bag (`dat
 The tsf gain grows with K_SVD. Measured levers behind it: WARM +0.00075, SPHFIT +0.0006 in the stack, TARGETS=all
 +0.0004, greedy selection +0.0005 over group weights.
 
+Added 28 Oct 13:17: tsf_k24 0.81275, tsf_k28 0.81192, warm_k28 0.80973. GBDT group (13 members) 0.81321; new greedy
+CSV `submission_pt2_greedy_k28.csv` (not yet on the board). Handoff: `docs/HANDOFF_PT2.md`.
+
 ## Running now (don't start these)
 
-1. `run_tsf_more.sh`: tsf_k24, then warm_k28 + tsf_k28, then `super_v2.py`. Due 28 Oct afternoon.
-2. `run_tsf_seed.sh` (after 1): tsf_k20 and tsf_k24 with `PIPE_SEED=1` (families `tsfs_k20`, `tsfs_k24`), then
-   `super_v2.py`. Due 29 Oct morning.
+1. `run_tsf_seed.sh`: tsf_k20 and tsf_k24 with `PIPE_SEED=1` (families `tsfs_k20`, `tsfs_k24`), then
+   `super_v2.py`. Started 13:18 on 28 Oct; due that evening.
 
 ## Closed (measured; don't redo)
 
@@ -46,12 +48,12 @@ The tsf gain grows with K_SVD. Measured levers behind it: WARM +0.00075, SPHFIT 
 - Two tastes, COCLICK, impression-rate priors, half-day cutoffs (STEP_H=12), longer fine-tuning (8 epochs is right),
   learned/context-aware stackers, ChoiceNet, FreshMF: see `docs/PROBE_TRANSFORMER.md` §18–21.
 
-## Open: looking for a bigger lever (in progress)
+- **Eval time structure** (28 Oct): eval = each user's first event in a 7-day window (lag median 17 h, p90 70 h);
+  final training already uses first events up to day 7 at each cutoff. No mismatch.
+
+## Open: a bigger lever
 
 Top 15 needs about 0.82845 (+0.0016). The families give a few ten-thousandths each, which isn't enough on its own.
-Now checking whether our training targets match the eval set's time structure (eval lag after the data cutoff,
-events per user), since ACTOR-ALCHEMIST matched our validation but scored about +0.0035 higher on the board with a
-"one snapshot, multi-day window" training set.
 
 ## Memory note for anyone running jobs here
 
