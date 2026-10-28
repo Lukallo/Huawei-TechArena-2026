@@ -3,6 +3,7 @@
 
   python greedy.py fams.json             # select on validation, print the path and the final weights
   python greedy.py fams.json --final     # also write the submission from the families' final predictions
+  --skip-missing                         # drop families whose files don't exist yet, instead of stopping
 
 fams.json: {"out": "submission_x.csv", "steps": 40, "val_rows": "$DATA_DIR/s4_Rva.npy", "val_y": "$DATA_DIR/s4_yva.npy",
             "families": [{"name": "lw_k14", "val": "<glob>", "final": "<glob>", "val_rows": "<optional Rva of this family>"}]}
@@ -49,7 +50,14 @@ def main():
     rec = json.load(open(sys.argv[1], encoding="utf-8"))
     y = np.load(os.path.expandvars(rec.get("val_y", "$DATA_DIR/s4_yva.npy")))
     ref = np.load(os.path.expandvars(rec.get("val_rows", "$DATA_DIR/s4_Rva.npy")))
-    fams = rec["families"]; names = [f["name"] for f in fams]
+    fams = rec["families"]
+    if "--skip-missing" in sys.argv:  # drop families whose val or final files don't exist yet
+        have = lambda g: bool(glob.glob(os.path.expandvars(g)))
+        for f in fams:
+            if not (have(f["val"]) and have(f["final"])):
+                print(f"  skip {f['name']}: files missing")
+        fams = [f for f in fams if have(f["val"]) and have(f["final"])]
+    names = [f["name"] for f in fams]
     R = []
     for f in fams:
         if f.get("val_rows"):
