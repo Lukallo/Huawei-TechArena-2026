@@ -16,3 +16,4 @@ Conventions:
 | 2026-10-27 | Luka → Adarsh | [eval/val predictions for stacking](2026-10-27_luka-to-adarsh_predictions.md) | `2026-10-27_luka-to-adarsh_predictions.zip` (44 MB) |
 | 2026-10-27 | Luka → Adarsh | [request: your 0.825113 submission for a team blend](2026-10-27_luka-to-adarsh_request-submission.md) | none |
 | 2026-10-28 | Luka → Adarsh | [team greedy blend: tsf + lw families](2026-10-28_luka-to-adarsh_team-blend.md) | none yet |
+| 2026-10-28 | Luka → Adarsh | [**current** — v94 families (0.827113) + request for yours](2026-10-28_luka-to-adarsh_v94-families.md) | `2026-10-28_luka-to-adarsh_v94-families.zip` (29 MB) |
