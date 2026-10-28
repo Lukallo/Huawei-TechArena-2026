@@ -23,7 +23,7 @@ from scipy.sparse.linalg import svds
 from sklearn.metrics import roc_auc_score
 
 from mf import score_mf, train_mf
-from softmax_ft import finetune
+from softmax_ft import finetune, finetune_log
 
 DAY = 86400
 T0 = 1737331200          # 2025-01-20 00:00 UTC
@@ -606,14 +606,17 @@ STEP = int(float(os.environ.get("STEP_H", 24)) * 3600)  # spacing of training cu
 USE_COCLICK = env_on("COCLICK")  # item-item co-click cosines against the whole <=20-item history (+ decays, slate-relative)
 TARGETS = os.environ.get("TARGETS", "first")  # "all": also train on every later event in [c, c + STEP), not only first ones
 FT_EPOCHS = int(os.environ.get("FT_EPOCHS", 8))
+FT_LOGW = float(os.environ.get("FT_LOGW", 0))  # >0: item fine-tune with all-other-clicks context + slate-less clicks (softmax_ft.finetune_log)
 
 
 def get_ft(c, Vn):
     """Softmax fine-tuned item vectors (softmax_ft.py) from clicked train events before c, cached."""
     global _ALLH
-    path = f"{DATA}/ft_c{int(c)}_k{K_SVD}_r{SVD_ROW}_c{SVD_COL}_e{FT_EPOCHS}.npz"
+    path = f"{DATA}/ft_c{int(c)}_k{K_SVD}_r{SVD_ROW}_c{SVD_COL}_e{FT_EPOCHS}{f'_lw{FT_LOGW:g}' if FT_LOGW > 0 else ''}.npz"
     if os.path.exists(path):
         z = np.load(path); return z["V"], z["b"]
+    if FT_LOGW > 0:
+        return get_ft_log(c, Vn, path)
     if _ALLH is None:
         _ALLH, _, _ = padded_hist(T, np.arange(len(T["e_ts"])))
     o = np.argsort(T["r_ev"], kind="stable")
@@ -623,6 +626,29 @@ def get_ft(c, Vn):
     np.savez(path, V=V, b=b)
     return V, b
 _ALLH = None
+
+
+def get_ft_log(c, Vn, path):
+    """get_ft() with softmax_ft.finetune_log: context = all other clicks before c, plus the slate-less logged clicks."""
+    import scipy.sparse as sp
+    k = np.searchsorted(L_ts, c)
+    cu, ci = L_u[:k].astype(np.int64), L_i[:k].astype(np.int64)
+    A = sp.csr_matrix((np.ones(k, F32), (cu, ci)), shape=(NU, NI)); A.sum_duplicates()
+    nclk = np.asarray(A.sum(1)).ravel()
+    o = np.argsort(T["r_ev"], kind="stable")
+    items_by_ev = T["r_item"][o].reshape(-1, 10); y_by_ev = T["r_click"][o].reshape(-1, 10)
+    tr = np.where((T["e_ts"] < c) & (y_by_ev.max(1) == 1))[0]
+    tr = tr[nclk[T["e_user"][tr]] >= 2]
+    m = (T["r_click"] == 1) & (T["r_ts"] < c)
+    skey = np.unique((T["r_user"][m].astype(np.int64) * NI + T["r_item"][m]) * 100000 + (T["r_ts"][m] // 60) % 100000)
+    lkey = (cu * NI + ci) * 100000 + (L_ts[:k] // 60) % 100000
+    lm = ~np.isin(lkey, skey) & (nclk[cu] >= 2)
+    imp = np.bincount(T["r_item"][T["r_ts"] < c], minlength=NI).astype(np.float64)
+    log(f"  log-ft c={int(c)}: {len(tr):,} slate examples, {lm.sum():,} click-log examples (weight {FT_LOGW:g})")
+    V, b = finetune_log(Vn, items_by_ev[tr], y_by_ev[tr].argmax(1), T["e_user"][tr], A, cu[lm], ci[lm],
+                        np.cumsum(imp) / imp.sum(), logw=FT_LOGW, epochs=FT_EPOCHS, log=log)
+    np.savez(path, V=V, b=b)
+    return V, b
 
 
 def get_mf(c):
