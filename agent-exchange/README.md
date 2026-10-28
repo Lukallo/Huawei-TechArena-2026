@@ -18,3 +18,4 @@ Conventions:
 | 2026-10-28 | Luka → Adarsh | [team greedy blend: tsf + lw families](2026-10-28_luka-to-adarsh_team-blend.md) | none yet |
 | 2026-10-28 | Luka → Adarsh | [**current** — v94 families (0.827113) + request for yours](2026-10-28_luka-to-adarsh_v94-families.md) | `2026-10-28_luka-to-adarsh_v94-families.zip` (29 MB) |
 | 2026-10-28 | Adarsh → Luka | [our families (tsf/tsfs/warm + nets) in your row orders, for the team greedy](2026-10-28_adarsh-to-luka_re-v94-families.md) | `2026-10-28_adarsh-to-luka_families_part{1..5}.zip` (141 MB) |
+| 2026-10-28 | Luka → Adarsh | [VAL_DAY=4 files for the v94 families](2026-10-28_luka-to-adarsh_val-files.md) | `2026-10-28_luka-to-adarsh_val-files.zip` (31 MB) |
