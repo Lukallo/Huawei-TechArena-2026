@@ -678,7 +678,7 @@ which their package does not show.
   trick and not one big model. Our blends gained only +0.0015, because every component shares the same features and
   taste vectors.
 
-## 20. Learned blends and a diverse user family (27 Oct; `val_bag.py`, `blend.py`, `freshmf.py`)
+## 20. Learned blends and a diverse user family (27 Oct; `val_bag.py`, `learned_blend.py`, `freshmf.py`)
 
 Validation (VAL_DAY=4) predictions of each family on the same rows, with probit-rank inputs and 2-fold cross-fitting:
 

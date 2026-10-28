@@ -1,0 +1,6 @@
+c_u posterior: median MAP 2.79  median SD 0.490  SD of few-click users 0.561
+variant                 has-click    global
+point (u=mode,c=MAP)       0.6790   0.82511
+sample u                   0.6830   0.82635   global paired vs point +0.00123 (+0.00079..+0.00165)
+sample c_u                 0.6786   0.82504   global paired vs point -0.00006 (-0.00010..-0.00002)
+sample u + c_u             0.6821   0.82636   global paired vs point +0.00127 (+0.00086..+0.00178)

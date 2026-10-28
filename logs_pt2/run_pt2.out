@@ -1,0 +1,18 @@
+=== confound: full stack at VAL_DAY=6, base vs warm (single LightGBM) 16:37
+[249]	valid_0's auc: 0.832003
+[174]	valid_0's auc: 0.832617
+=== raw: production bag, WARM=1, K_SVD=14 (final) 16:53
+wrote logs_pt2/submission_warm_k14.csv
+=== validation bag for the same family (VAL_DAY=4) 17:17
+[106]	valid_0's auc: 0.811074
+=== SlateNet families on the warm_k14 caches 17:28
+  slatenet bce seed 0: epoch 8/8 loss 0.19649 (39s)  val AUC 0.81109
+  slatenet mnl seed 0: epoch 8/8 loss 1.72799 (36s)  val AUC 0.81094
+  slatenet mnl seed 1: epoch 8/8 loss 1.72827 (47s)  val AUC 0.81093
+=== family warm_k18 (validation then final) 18:33
+[96]	valid_0's auc: 0.811827
+wrote logs_pt2/submission_warm_k18.csv
+=== family warm_k24 (validation then final) 19:10
+[110]	valid_0's auc: 0.811608
+wrote logs_pt2/submission_warm_k24.csv
+ALLDONE 19:49

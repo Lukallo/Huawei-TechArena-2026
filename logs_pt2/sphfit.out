@@ -1,0 +1,9 @@
+k14 day 1: [    93s] best dev 1.47628: val within 0.7670 (alpha 0.8: 0.7669, no skips 0.7667) vs start 0.7664 (no skips 0.7665)
+k14 day 2: [   139s] best dev 1.47657: val within 0.7781 (alpha 0.8: 0.7776, no skips 0.7776) vs start 0.7772 (no skips 0.7772)
+k14 day 3: [   172s] best dev 1.47878: val within 0.7853 (alpha 0.8: 0.7851, no skips 0.7845) vs start 0.7843 (no skips 0.7838)
+k14 day 4: [   222s] best dev 1.47927: val within 0.7942 (alpha 0.8: 0.7944, no skips 0.7939) vs start 0.7931 (no skips 0.7930)
+k14 day 5: [   278s] best dev 1.48138: val within 0.8058 (alpha 0.8: 0.8057, no skips 0.8057) vs start 0.8045 (no skips 0.8043)
+k14 day 6: [   349s] best dev 1.48276: val within 0.8157 (alpha 0.8: 0.8158, no skips 0.8158) vs start 0.8151 (no skips 0.8149)
+k14 day 7: [   320s] best dev 1.48184: val within nan (alpha 0.8: nan, no skips nan) vs start nan (no skips nan)
+gate k14: [   323s] VAL LightGBM AUC: 0.81128 at 146 iters  (warm baseline single LightGBM 0.81068)
+SPHFIT_DONE

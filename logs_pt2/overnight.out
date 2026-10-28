@@ -1,0 +1,7 @@
+=== warm_k12 (K_SVD=12) 19:50
+  done warm_k12 21:13
+=== warm_k16 (K_SVD=16) 21:13
+  done warm_k16 22:45
+=== warm_k20 (K_SVD=20) 22:45
+stopped at warm_k20 23:01 for RAM (K20/svd55 and K18/K24 warm nets skipped)
+OVERNIGHT_DONE 23:01

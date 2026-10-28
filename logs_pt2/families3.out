@@ -1,0 +1,14 @@
+=== tsf_k14 00:22
+  val: [133]	valid_0's auc: 0.812167
+  done tsf_k14 01:27
+sphfit k16 day 1: val 0.7670 start 0.7660
+sphfit k16 day 2: val 0.7777 start 0.7771
+sphfit k16 day 3: val 0.7850 start 0.7844
+sphfit k16 day 4: val 0.7942 start 0.7932
+sphfit k16 day 5: val 0.8059 start 0.8047
+sphfit k16 day 6: val 0.8161 start 0.8151
+sphfit k16 day 7: [   192s] best dev 1.48173: val within nan (alpha 0.8: nan, no skips nan) vs start nan (no skips nan)
+=== tsf_k16 01:43
+  val: [121]	valid_0's auc: 0.8128
+  done tsf_k16 02:51
+FAMILIES_DONE 02:51

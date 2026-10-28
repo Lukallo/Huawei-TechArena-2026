@@ -1,0 +1,11 @@
+{
+  "name": "example_lag",
+  "note": "v21/v22-style blend: the LightGBM bag from pipeline.py plus the SlateNet seed bag, with SlateNet's weight rising with hours since the cutoff (it is strongest on events >48h after it, RESEARCH_LOG section 2). The schedule here is illustrative: the exact v21/v22 weights were never recorded. Tune it with `blend.py val` on the eval-like caches (VAL_DAY=4 CACHE_X=1 CACHE_PRE=v4_ BAG=1 python pipeline.py val, then CACHE_PRE=v4_ SEED=s python slatenet.py val).",
+  "out": "submission_example_lag.csv",
+  "val_prefix": "v4_",
+  "components": [
+    {"name": "lgb_bag", "final": "submission.csv", "val": "$DATA_DIR/{pre}pva_bag.npy", "weight": 0.8},
+    {"name": "slatenet", "final": "$DATA_DIR/nn_ev_seed*.npy", "val": "$DATA_DIR/{pre}nn_va_seed*.npy", "weight": 0.2,
+     "lag": {"hours": [0, 24, 48, 96], "weight": [0.15, 0.2, 0.3, 0.35]}}
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "name": "v68_nn25",
+  "note": "Best public score so far (0.825154, 2026-10-25). Reconstructed from docs/RESEARCH_LOG.md section 10: v68_nn25 = v39 + 0.25 x SlateNet, read as rank weights 0.75 / 0.25 (the w_nn convention slatenet.py uses). v39 (a rank blend of K_SVD 12-24 runs plus an SVD-norm variant) is taken as a finished file until its own recipe is written. Check the rebuild against the uploaded file before relying on it: python verify_sub.py submission_v68_nn25.csv --ref <uploaded v68 file> should report a rank correlation of 1.00000.",
+  "out": "submission_v68_nn25.csv",
+  "components": [
+    {"name": "v39", "final": "submission_v39.csv", "weight": 0.75},
+    {"name": "slatenet", "final": "$DATA_DIR/nn_ev_seed*.npy", "weight": 0.25}
+  ]
+}

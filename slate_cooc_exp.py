@@ -41,7 +41,8 @@ su = uo[first]; sv = Vu[io].reshape(-1, 10, S.D).mean(1)
 same = su[1:] == su[:-1]
 x_user = np.einsum("ij,ij->i", sv[1:][same], sv[:-1][same])
 x_rand = np.einsum("ij,ij->i", sv[1:][same], sv[rng.integers(0, len(sv), same.sum())])
-print(f"    slate-mean dot, two slates of the same user {x_user.mean():+.4f} vs random slate {x_rand.mean():+.4f}")
+print(f"    slate-mean dot, two slates of the same user {x_user.mean():+.4f} vs random slate {x_rand.mean():+.4f} "
+      f"(diff se {np.sqrt(x_user.var() / len(x_user) + x_rand.var() / len(x_rand)):.5f}, {len(x_user):,} pairs)")
 print(f"    (for scale: one random unit pair has cos 0 +- {1 / np.sqrt(S.D):.3f}; a slate of 10 random items has "
       f"mean-vector dot ~0 +- {1 / (10 * np.sqrt(S.D)):.4f})")
 
