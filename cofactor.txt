@@ -1,0 +1,626 @@
+Factorization Meets the Item Embedding: Regularizing
+      Matrix Factorization with Item Co-occurrence
+
+     Dawen Liang                                                                                    Jaan Altosaar
+
+           Netflix Inc.                                                                            Princeton University
+        Los Gatos, CA                                                                                   Princeton, NJ
+
+  dliang@netflix.com                                                                         altosaar@princeton.edu
+
+     Laurent Charlin                                                                                David M. Blei
+
+         HEC Montréal                                                                              Columbia University
+      Montreal, Canada                                                                                 New York, NY
+
+laurent.charlin@hec.ca                                                                       david.blei@columbia.edu
+
+ABSTRACT                                                                                        The preference triplets can be seen as the sparse repre-
+                                                                                             sentation of a user-item preference matrix (or click matrix ).
+Matrix factorization (MF) models and their extensions are                                    Predicting preferences can be seen as filling in the missing
+standard in modern recommender systems. MF models de-                                        entries of this matrix. Models such as matrix factorization--
+compose the observed user-item interaction matrix into user                                  which decompose the preference matrix into user and item
+and item latent factors. In this paper, we propose a co-                                     factors [10, 20]--are standard for preference prediction: their
+factorization model, CoFactor, which jointly decomposes the                                  performance is high [10], maximum a posteriori inference
+user-item interaction matrix and the item-item co-occurrence                                 can be done efficiently with closed-form updates [9], and they
+matrix with shared item latent factors. For each pair of items,                              can be composed to incorporate additional side information
+the co-occurrence matrix encodes the number of users that                                    (e.g., [1, 4, 13, 23, 26]).
+have consumed both items. CoFactor is inspired by the recent
+success of word embedding models (e.g., word2vec) which                                         Encoding user preferences in a matrix and modeling it with
+can be interpreted as factorizing the word co-occurrence ma-                                 matrix factorization is a particular modeling assumption. In
+trix. We show that this model significantly improves the                                     this paper we explore an alternative which models item co-
+performance over MF models on several datasets with little                                   occurrence across users. We posit that pairs of items which
+additional computational overhead. We provide qualitative                                    are often consumed in tandem by different users are similar.
+results that explain how CoFactor improves the quality of                                    This is similar to modeling a set of documents (users) as a
+the inferred factors and characterize the circumstances where                                bag of co-occurring words (items). In that context frequently
+it provides the most significant improvements.                                               co-occurring words are likely to be about the same topic. For
+                                                                                             example, in a corpus of scientific papers "planet" and "Pluto"
+Keywords                                                                                     are likely to frequently co-occur. A similar idea has been
+                                                                                             explored in recommendations for next-item prediction [24].
+Collaborative filtering; matrix factorization; item embedding;                               Item co-occurrence information is, in principle, available to
+implicit feedback.                                                                           matrix factorization, but it may not be easy to infer from
+                                                                                             the click matrix: matrix factorization models are bi-linear
+1. INTRODUCTION                                                                              with limited modeling capacity.
+
+   Recommender systems model users through their prefer-                                        We propose a co-factorization model, CoFactor, which si-
+ences for items. User preferences are often encoded as sets of                               multaneously factorizes both the click matrix and the item co-
+user-item-preference triplets. For instance "user A gave item                                occurrence matrix. The factorization of item co-occurrence
+B a 4-star rating" or in the case of implicit data, which we                                 is inspired by the recent models for learning word embedding
+focus on, "user A clicked on item B". The task of interest is                                from sequences of words [14, 11]. We learn item embedding
+to predict missing user-item preferences given the observed                                  using the sets of items each user has consumed (or rated),
+triplets. Predicted preferences can then be used downstream                                  and the co-occurrence counts of these items across users in
+to fuel recommendations.                                                                     the data.
+
+ This work was mostly done while DL was at Columbia                                             We show that learning CoFactor from data can be done
+University and LC was at McGill University.                                                  efficiently with coordinate updates. We use a sequence of
+                                                                                             closed-form updates which scale in the number of observed
+Permission to make digital or hard copies of all or part of this work for personal or        preference triplets. CoFactor outperforms matrix factoriza-
+classroom use is granted without fee provided that copies are not made or distributed        tion [9] across datasets of user clicking on scientific articles,
+for profit or commercial advantage and that copies bear this notice and the full citation    rating movies, and listening to music. We also provide ex-
+on the first page. Copyrights for components of this work owned by others than ACM           ploratory results to better understand the effectiveness of
+must be honored. Abstracting with credit is permitted. To copy otherwise, or republish,      our method. This shows that we outperform standard ma-
+to post on servers or to redistribute to lists, requires prior specific permission and/or a  trix factorization due to the ability of our model to exploit
+fee. Request permissions from permissions@acm.org.                                           co-occurrence patterns for rare items (items not consumed
+RecSys '16, September 15-19, 2016, Boston, MA, USA                                           by many users).
+ c 2016 ACM. ISBN 978-1-4503-4035-9/16/09. . . $15.00
+DOI: http://dx.doi.org/10.1145/2959100.2959182
+2. THE COFACTOR MODEL                                                             Item embedding. Users consume items sequentially.
+
+   We first introduce the two building blocks of the CoFactor                     Sequences of items are analogous to sequences of words, so
+model: matrix factorization (MF) and item embedding. Then
+we describe CoFactor and how to compute with it.                                  we can use word embedding models to learn item embeddings
+
+   Matrix factorization. MF is standard in collaborative                          (e.g., Gua`rdia-Sebaoun et al. [5]).
+filtering [10]. Given the sparse user-item interaction matrix
+Y 2 RU I from U users and I items, MF decomposes it into                          Define  M  2  RI J      as  the  co-occurrence  SPPMI     matrix
+the product of user and item latent factors denoted Âu 2 RK
+(u D 1; : : : ; U ) and i 2 RK (i D 1; : : : ; I /, respectively. Here                            C
+we focus on implicit feedback data [9, 16]. However, this is not                  for item consumptions.2 We can obtain item embedding
+a limiting aspect of CoFactor--it can be readily extended
+to the explicit feedback setting. Matrix factorization for                        by factorizing M . In this paper, we do not assume that
+implicit feedback model [9] optimizes the following objective:
+                                                                                  the order (or timestamp) of each user's item consumption
+
+                                                                                  is available. For a consumed item i from a particular user,
+
+                                                                                  we define its context j as all other items in this user's click
+
+                                                                                  history. We use Equation (2) to compute mij with the
+                                                                                  empirical estimates of PMI.i; j /. In this estimate, #.i; j /
+
+                                                                                  corresponds to the number of users that consumed both item
+
+                                                                                  i and j . By defining the context in this way, CoFactor does
+
+         X             Âu>i /2 C Â X kÂuk22 C  X ki k22:                          not require any additional information other than what is
+Lmf D cui .yui
+                                                                                  already available in the standard MF model. This departs, at
+                                       u
+         u;i                                                    i                 least in spirit, from the traditional word embedding models
+
+                                                                       (1)        and Gua`rdia-Sebaoun et al. [5], where context is defined as
+
+The scaling parameter cui is a hyperparameter that is nor-                        neighbors within a fixed window. Those methods require the
+
+mally set to be cyD1 > cyD0. It can be tuned to balance                           order within a sequence.
+the unobserved ratings (y D 0) which far outnumber the
+                                                                                  Our definition of context is a design choice and CoFactor
+observed ratings (y D 1) in most click data. The regular-
+                                                                                  can work with any type of co-occurrence SPPMI matrix.
+ization parameters Â and  are hyperparameters which
+are selected from validation data. The (global) optimum                           Context could be data- and problem-specific. For example, if
+
+of Lmf can be interpreted as the maximum a posteriori es-                         we did know the order of item consumption, we could break
+timate of the probabilistic Gaussian matrix factorization
+                                                                                  it down into shorter segments of sequences.
+
+model [20].                                                                       The CoFactor model. Both MF and item embedding
+
+Word embedding. Word embedding models (e.g.,                                      models infer latent item representations. The difference
+
+word2vec [14]) have gained success in many natural language                       is that the item representations inferred from MF encode
+
+processing tasks. Given a sequence of words, these models                         users' preferences for items, while the item embeddings must
+
+embed each word into a low-dimensional continuous space                           explain item co-occurrence patterns. We propose learning
+
+(relative to the vocabulary size). In the skip-gram model,                        these representations jointly:
+
+the objective is to predict context words--surrounding words                                    MF                          item embedding
+
+within a fixed window--given the current word. Stochastic                            ,          ...,,         ,                   ...,,         
+                                                                                                                                             cj 2
+gradient descent (SGD) with negative sampling is normally                                  X           Âu>i /2 C X          mij  i> j    wi
+                                                                                  Lco D cui .yui                                             (3)
+
+used to train a word embedding model (see Mikolov et al.                             u;i                           mij ¤0
+
+[14]).                                                                                    X        2          X       2     X2
+                                                                                                                                k j k2
+Levy and Goldberg [11] show an equivalence between skip-                          C  Â       kÂu  k2   C         ki  k2  C
+                                                                                                                             j
+gram word2vec trained with negative sampling value of k                                   u                   i
+
+and implicit factorizing the pointwise mutual information                         This is the CoFactor model objective. The item factor (or
+
+(PMI) matrix shifted by log k. PMI between a word i and                           item embedding) i is shared by both the MF and item
+                                                                                  embedding parts of the objective. We include context embed-
+its context word j is defined as:
+                                                                                  ding j as additional model parameter. We do not regularize
+                                          P .i; j /                               item and context biases wi and cj . Notice that the item
+                   PMI.i; j / D log P .i/P .j / :                                 embeddings i must account for both user-item interactions
+                                                                                  and item-item co-occurrence. We can also interpret this
+Empirically, it is estimated as:
+                                                                                  objective as regularizing the traditional MF objective Lmf
+                                       #.i; j / D                                 (Equation (1)) with item embeddings learned by factorizing
+                   PMI.i; j / D log #.i/                :              (2)        the item co-occurrence matrix.3
+                                                 #.j /
+                                                                                     The scaling parameter cui in the CoFactor objective en-
+Here #.i; j / is the number of times word j appears in the                        forces a balance between the unobserved zeros and observed
+
+context  of  word  i.  #.i /  D  P     #.i; j /  and  #.j /  D  P      #.i; j /.  ones in the click matrix. Additionally, its relative scale will
+
+                                    j                               i             balance the MF and item embedding parts of the model. Set-
+
+D is the total number of word-context pairs.                                      ting its relative scale smaller will impose more regularization
+
+After making the connection between word2vec and im-
+
+plicit matrix factorization, Levy and Goldberg [11] further
+
+propose to perform word embedding by spectral dimension-                          trols the sparsity of the SPPMI matrix, as opposed to the
+                                                                                  original skip-gram word2vec model [14] where k explicitly
+ality reduction (e.g., singular value decomposition) on the                       controls the number of negative examples sampled in SGD.
+                                                                                  2For generality, we use i D 1; : : : ; I and j D 1; : : : ; J to index
+(sparse) shifted positive PMI (SPPMI) matrix:                                     an item and its context. In experiments, the set of items and
+                                                                                  the set of context items are the same.
+         SPPMI.i; j / D max °PMI.i; j / log k; 0«                                 3This model does not have a clear generative interpretation
+                                                                                  as the regular MF model, since the user-item interaction
+This is attractive because it does not require tuning an                          matrix Y deterministically defines the co-occurrence SPPMI
+optimization procedure.1 We will follow the similar approach                      matrix M .
+
+in CoFactor.
+
+1Under this setting, k becomes a hyperparameter that con-
+from the co-occurrence matrix and vice versa. This scale is         beyond simple `2-norm. The distinguishing feature of Co-
+an important hyperparameter. In our empirical study, we             Factor is that the regularization comes from a deterministic
+will select it based on recommendation performance on a             non-linear transformation of the original user-item preference
+validation set.                                                     data instead of additional data.
+
+2.1 Inference                                                          This kind of regularization (either through incorporation of
+                                                                    side information or re-encoding the input as in CoFactor) can
+   We take the gradient of CoFactor objective Lco (Equa-            alternatively be viewed as enforcing more complex structure
+                                                                    in the prior of the latent factors. For example, Ranganath
+tion (3)) with respect to the model parameters fÂ1WU ; 1WI ; 1WJ ;  et al. [17] find that imposing a deep exponential family prior
+w1WI ; c1WJ g and set it to zero. This gives the following closed-  on the matrix factorization model, which implicitly conditions
+form coordinate updates:                                            on consumption counts in a non-linear fashion, can be helpful
+                                                                    in reducing the effect of extremely popular (or extremely
+    Â                         Ã 1Â                     Ã            unpopular) items on held-out recommendation tasks. This is
+                                                                    analogous to our findings with the CoFactor model.
+       X  cui i i> C Â IK            X
+                                                                       Collective matrix factorization [25] explores co-factorizing
+Âu                                          cui yui i               multiple matrices in the context of relational learning. For
+                                                                    example, a database with users, movies, and genres contains
+       i                                 i                          two relational matrices: one representing users' ratings of
+                                                                    movies, and the other representing the genres each movie
+    Â                                               Ã1              belongs to. Collective matrix factorization jointly factorizes
+                                                                    these two matrices with shared movie factors to leverage the
+       X  cui ÂuÂu> C  X             >                              additional genre information for better preference prediction.
+                                     j                              We can consider CoFactor as a special case of collective
+i                                 j         C   IK                  matrix factorization with the user-item preference relation
+                                                                    deterministically defines the item-item co-occurrence relation.
+       u               j Wmij ¤0                                    Our contribution lies in the construction of the item-item
+                                                                    relation, which is motivated by the recent development of
+       Â                                                  Ã         word embedding models [14, 11].
+
+          X                   X                                        Gu`ardia-Sebaoun et al. [5] observe that user trajectories
+                                                                    over items can be modeled much like sequences of words. In
+                cui yui Âu C             mij wi cj j                detail, they use a word embedding model [14] to learn item
+                                                                    embeddings. User embeddings are then inferred as to predict
+          u                   j Wmij ¤0                             the next item in the trajectory (given the previous item).
+                                                                    User and item embeddings are finally used as covariates
+    Â                         Ã 1Â                               Ã  in a subsequent regression model of user-item preferences.
+                                                                    Learning item embeddings from user trajectories is similar to
+          X       i i> C IK                 X                       our work. The difference is that we treat the items consumed
+                                                                    by each user as exchangeable (i.e., we do not assume that
+j                                                   mij wi cj i     the trajectories are given, rather we assume that we are
+                                                                    given an unordered set of items for each user). Additionally
+       i Wmij ¤0                         i Wmij ¤0                  we show that jointly learning all parameters yields higher
+                                                                    performance.
+             1         X
+    fj W mij ¤ 0g j Wmij ¤0 mij i> j cj                                In item-based collaborative filtering [22], an item-item
+wi                                                                  similarity matrix is built from user consumption data, much
+                                                                    like the SPPMI matrix in CoFactor. The difference is that
+          1            X                                            in CoFactor we only use the SPPMI matrix to regularize
+    fi W mij ¤ 0g iWmij ¤0 mij i> j wi                              the item factors, while in item-based collaborative filter-
+cj                                                                  ing we directly use the similarity matrix to predict missing
+                                                                    preferences. Previous work shows that the performance of
+   These updates are very similar to the alternating least          item-based collaborative filtering is highly sensitive to the
+                                                                    choice of similarity metric and data normalization [8]. It
+squares (ALS) of Hu et al. [9]. The main difference is in           would be interesting to consider SPPMI matrix as similarity
+                                                                    matrix in item-based collaborative filtering.
+how we update i in CoFactor. We can view each update of
+ALS as a weighted ridge regression. Therefore, the update           4. EMPIRICAL STUDY
+
+for i is collectively performing ridge regression with two             We study the performance of CoFactor both quantitatively
+sources of data: the click data yui with covariates Âu, and         and qualitatively. We provide insights into its performance
+the co-occurrence data mij with covariates j . Iteratively          by exploring the resulting fits. We highlight the following
+performing these updates reaches a stationary point of the          results:
+model objective Lco.
+                                                                           On three datasets, the CoFactor model performs signif-
+   Complexity We set the scaling parameter cui as cui D                    icantly better than the state-of-the-art weighted matrix
+`.1C yui / where ` is the relative scale. This is similar to Hu            factorization (WMF) model [9].
+et al. [9] and we use the same pre-computing trick to speed                We investigate where CoFactor improves performance
+
+up the computation for updating Âu and i . For the item
+embeddings, the complexity scales linearly with the number
+
+of non-zero entires in the SPPMI matrix, which is usually
+
+very sparse. Furthermore, all the coordinate updates are
+
+embarrassingly parallelizable across users and items. Con-
+
+structing the SPPMI matrix can be time-consuming as it
+
+scales quadratically with the number of items consumed by
+
+each user. Fortunately, the SPPMI matrix only needs to be
+
+constructed once and it is parallelizable across users. Our
+
+Python implementation of the CoFactor model scales easily
+to large datasets.4
+
+3. RELATED WORK
+
+   The user and item factors learned through matrix fac-
+torization are usually regularized with their `2-norm. It is
+also standard to further regularize the factors with side in-
+formation [1, 2, 7, 12], which comprises user, item, and/or
+user-item covariates (e.g., item metadata or user demograph-
+ics which can be indicative of user preferences). We can
+interpret CoFactor as regularizing the learned item factors
+
+4https://github.com/dawenl/cofactor
+    # of users   ArXiv   ML-20M    TasteProfile                 compare the predicted rank of (unobserved) items with their
+    # of items                                                  true rank. While Recall@M considers all items ranked within
+ # interactions  25,057   111,148      221,830                  the first M to be equivalent, NDCG@M and MAP@M use
+ % interactions  63,003    11,711       22,781                  a monotonically increasing discount to emphasize the impor-
+with timestamps   1.8M      8.2M        14.0M                   tance of higher ranks versus lower ones. Formally, define
+                 0.12%     0.63%        0.29%
+                                                                   as a permutation over all the items, 1f g is the indicator
+                   yes       yes          no                    function, and u. .i// returns 1 if user u has consumed item
+
+Table 1: Attributes of datasets after preprocessing. Inter-       .i/. CoFactor predicts ranking for each user by sorting
+actions are non-zero entries (listening counts, watches, and    the predicted preference Âu>i for i D 1; : : : ; I .
+clicks). % interactions refers to the density of the user-item
+interaction matrix (Y ). For datasets with timestamps, we          Recall@M for user u is
+ensure there is no overlap in time between the training and
+test sets.                                                      Recall@M.u;  /       M                1fu.    .i //  D 1g             :
+                                                                                                              1fu.    .i 0//
+                                                                                WD  X     min.M;      PI                         1g/
+
+                                                                                    i D1                  i0                  D
+
+       to understand why jointly factoring both the user click  The expression in the denominator evaluates to the minimum
+       matrix and item co-occurrence matrix boosts certain      between M and the number of items consumed by user
+       recommendations.                                         u. This normalizes Recall@M to have a maximum of 1,
+       We demonstrate the importance of joint learning by       which corresponds to ranking all relevant items in the top
+       comparing to a two-stage model that first does word2vec  M positions.
+       for item embeddings and then fits a MF.
+                                                                   DCG@M for user u is
+4.1 Datasets
+                                                                                          M           21fu.   .i //D1g  1
+   We study three medium- to large-scale user-item consump-
+tion datasets from various domains: 1) scientific articles                                X
+data from the arXiv5; 2) users' movie viewing data from
+MovieLens [6]; 3) the taste profile subset of the million song  DCG@M.u; / WD                         log.i C 1/           :
+dataset [3]. In more details:
+                                                                                                i D1
+   ArXiv: User-paper clicks derived from log data collected
+in the first half of 2012 from the arXiv pre-print server.      NDCG@M is the DCG@M normalized to OE0; 1, where one
+The data is binarized (multiple clicks by the same user on      signifies a perfect ranking.
+the same paper are considered to be a single click). We
+preprocess the data to ensure that all users and items have        Mean average precision (MAP@M ) calculates the mean of
+a minimum of ten clicks.                                        users' average precision (AP). The average precision AP@M
+                                                                for a user u is
+   MovieLens-20M (ML-20M): User-movie ratings col-
+lected from a movie recommendation service. We binarize                             M     Precision@i.u; /
+explicit data by keeping the ratings of four or higher and
+interpret them as implicit feedback. We only keep users who                         X
+have watched at least five movies.
+                                                                AP@M.u;      /  WD                    PI                         :
+   TasteProfile: User-song play counts collected by the                                                             .i 0// D 1g/
+music intelligence company Echo Nest6. We binarize play                             i D1  min.i;          i0  1fu.
+counts and interpret them as implicit preference data. We
+keep users with at least 20 songs in their listening history    4.3 Experiment protocols
+and songs that are listened to by at least 50 users.
+                                                                   We compare CoFactor to weighted matrix factorization
+   ArXiv and Movielens are time stamped. To create the          (WMF) [9]. Given the similarity between the CoFactor ob-
+training/validation/test splits for these data, we order all    jective Lco (Equation (3)) and WMF objective Lmf (Equa-
+the user-item interactions by time and take the first 80%       tion (1)), we can attribute the performance differences to
+as training data, from which we randomly selected 10% as        the regularization imposed by the co-occurrence SPPMI ma-
+the validation set. For the remaining 20% of the data, we       trix.
+only keep the users and items that appear in the training
+and validation sets to obtain the test set. For TasteProfile,      In all fits, the dimension of the latent space K is set to
+which is not timestamped, we randomly split the observed        100. The CoFactor model is trained following the inference
+user-item interactions into training/validation/test sets with  algorithm described in Section 2.1. We monitor the conver-
+70/10/20 proportions. Table 1 summarizes the dimensions         gence of the algorithm using NDCG@100 on the validation
+of all the datasets after preprocessing.                        set for both CoFactor and WMF.
+
+4.2 Metrics                                                        Both CoFactor and WMF require hyperparameter tun-
+                                                                ing. We first select the best hyperparameters for WMF
+   We use ranking-based metrics: Recall@M , truncated nor-      (the weight cyD0 and cyD1, the regularization parameters
+malized discounted cumulative gain (NDCG@M ), and mean
+average precision (MAP@M ). For each user, all the metrics        D Â D  ) based on their performance on the validation
+                                                                set. For CoFactor, we then keep the same cyD1=cyD0 ratio
+5http://arxiv.org                                               and regularization parameters, and grid search for the best
+6http://the.echonest.com                                        relative scale ` 2 f0:01; 0:05; 0:1; : : : ; 1; 5; 10g (Section 2.1).
+                                                                Note when scaling cui , we also scale Â and  . The value
+                                                                of the relative scale indicates the importance of regular-
+                                                                ization with co-occurrence information. If a large scaling
+                                                                parameter cui is selected, the MF part of the model can be
+                                                                effective at recommendation on its own without significant
+                                                                help from the information provided by the co-occurrence
+                                                                matrix. (As the scaling parameter goes to infinity, CoFactor
+                                                                effectively reduces to WMF, as the MF part of the objective
+                                                                will completely dominate.) On the other hand, a smaller
+                                                                scaling parameter indicates that the model benefits from
+                                                                the co-occurrence patterns in the observed user behavior
+            ArXiv                                               ML-20M                                        TasteProfile
+
+            WMF CoFactor                                        WMF CoFactor                                  WMF CoFactor
+
+ Recall@20  0.063  0.067                                        0.133                    0.145                0.198        0.208
+ Recall@50  0.108  0.110                                        0.165                    0.177                0.286        0.300
+NDCG@100    0.076  0.079                                        0.160                    0.172                0.257        0.268
+ MAP@100    0.019  0.021                                        0.047                    0.055                0.103        0.111
+
+Table 2: Comparison between the widely-used weighted matrix factorization (WMF) model [9] and our CoFactor model.
+CoFactor significantly outperforms WMF on all the datasets across all metrics. The improvement is most pronounced on the
+movie watching (ML-20M) and music listening (TasteProfile) datasets.
+
+data. We also grid search for the negative sampling value                                0.10                                                            CoFactor
+k 2 f1; 2; 5; 10; 50g, which effectively modulates how much to                           0.08                                                            WMF
+shift the empirically estimated PMI matrix.                                              0.06
+                                                                       Average NDCG@100  0.04
+4.4 Analyzing the CoFactor model fits                                                    0.02
+                                                                                         0.00                 ¸ 50; < 100  ¸ 100; < 250 ¸ 250; < 500     ¸ 500
+   Table 2 summarizes the quantitative results. Each metric
+is averaged across all users in the test set. CoFactor outper-                                          < 50
+forms WMF [9] on all datasets and across all metrics. The
+improvement is very clear for the MovieLens (ML-20M) and                                                             Number of papers the user has read
+music (TasteProfile) data. We emphasize that both models
+make use of the same data and optimize similar objectives,                                                                 (a) ArXiv
+with CoFactor benefiting from an extra co-occurrence regu-
+larization term.                                                                         0.25                                                            CoFactor
+                                                                                         0.20                                                            WMF
+Exploratory analysis                                                                     0.15
+                                                                       Average NDCG@100  0.10
+When does CoFactor do better/worse? Figure 1 shows                                       0.05
+the breakdown of NDCG@100 by user activity in the train-                                 0.00                 ¸ 10; < 100  ¸ 100; < 500 ¸ 500; < 1000    ¸ 1000
+ing set for all three datasets. Although details vary across
+datasets, the CoFactor model consistently improves recom-                                               < 10
+mendation performance for users who have only consumed a
+small number of items. This makes sense because MF cannot                                                     Number of movies the user has watched
+accurately infer inactive users' preferences, while CoFactor
+explicitly makes use of the additional signal from item co-                                                          (b) ML-20M
+occurrence patterns to learn better latent representations,
+even when user-item interaction data is scarce. For active                               0.40
+users (the rightmost bar pairs in each plot), WMF does worse
+than CoFactor on ArXiv, better on ML-20M, and roughly                                    0.35  CoFactor
+the same on TasteProfile. However, since active users are the
+minority (most recommendation datasets have a long tail),                                      WMF
+the standard error is also bigger.
+                                                                       Average NDCG@100  0.30
+   To understand when CoFactor makes better recommen-
+dation, we compare it to WMF in how it ranks rare items.                                 0.25
+Figure 2 shows the histogram of ranks (derived from pre-
+dicted scores) for movies with less than 10 viewings in the                              0.20
+training set (which consists of 3,239 movies out of the 11,711
+total movies). We report results using four randomly-selected                            0.15
+users on the MovieLens ML-20M data. (The general trend is
+consistent across the entire dataset, and we observe a similar                           0.10
+patten for the TasteProfile dataset.) WMF mostly ranks
+rare movies around the middle of its recommendation list,                                0.05
+which is expected because the collaborative filtering model
+is driven by item popularity.7 On the other hand, CoFactor                               0.00                 ¸ 50; < 100  ¸ 100; < 250 ¸ 250; < 500     ¸ 500
+can push these rare movies both to the top and bottom of                                                < 50
+its recommendations. We did not observe as clear of a pat-
+tern on the ArXiv data. We conjecture that this is because                                                    Number of songs the user has listened to
+the ArXiv data is less popularity-biased than ML-20M and
+TasteProfile: the mean (median) of users who consumed an                                            (c) TasteProfile
+
+7It is also reasonable given the relatively high model uncer-   Figure 1: Average normalized discounted cumulative gain
+tainty around rare items.                                       (NDCG@100) breakdown for both CoFactor and weighted
+                                                                matrix factorization (WMF) [9] based on user activity on
+                                                                different datasets (higher is better). Error bars correspond to
+                                                                one standard error. There is some variation across datasets,
+                                                                but CoFactor is able to consistently improve recommenda-
+                                                                tion performance for users who have only consumed a small
+                                                                amount of items.
+item is 597 (48) for ML-20M and 441 (211) for TasteProfile,                         Recall@20  WMF    CoFactor  word2vec + reg
+while only 21 (12) for ArXiv.                                                       Recall@50
+                                                                                   NDCG@100    0.063    0.067          0.052
+200                                       200                                       MAP@100    0.108    0.110          0.095
+                                                                                               0.076    0.079          0.065
+        CoFactor                                                                               0.019    0.021          0.016
+
+        WMF
+
+150                                       150
+
+100                                       100                                      Table 3: Comparison between joint learning (CoFactor)
+                                                                                   and learning from a separate two-stage (word2vec + reg)
+50                                        50                                       process on ArXiv. Even though they make similar modeling
+                                                                                   assumptions, CoFactor provides superior performance.
+
+   0    2000  4000 6000 8000 10000 12000  0    0  2000 4000 6000 8000 10000 12000
+     0                                                              item ranks
+                  item ranks
+200
+                                          200
+
+150                                       150                                      word2vec as the latent factors i in the MF model, and learn
+                                                                                   user latent factors Âu. Learning Âu in this way is the same
+100                                       100                                      as one iteration of CoFactor, which is effectively doing a
+                                                                                   weighted ridge regression.
+50                                        50
+                                                                                      We evaluate the model learned from this two-stage process
+0    0  2000 4000 6000 8000 10000 12000   0    0  2000 4000 6000 8000 10000 12000  (word2vec + reg) and report the quantitative results in Ta-
+                                                                                   ble 3. (The results for WMF and CoFactor are copied from
+                  item ranks                      item ranks                       Table 2 for comparison.) The performance of the two-stage
+                                                                                   model is much worse. This is understandable because the
+Figure 2: The histogram of ranks from four randomly se-                            item embeddings learned from word2vec are certainly not
+lected users for movies with less than 10 watches in the Movie-                    as well-suited for recommendation as the item latent factors
+Lens ML-20M training set for both CoFactor and weighted                            learned from MF. Using this item embedding in the second
+matrix factorization (WMF) [9]. The extra regularization in                        stage to infer user preferences will likely lead to inferior per-
+CoFactor allows it to push these rare items further up and                         formance. On the other hand, CoFactor is capable of finding
+down its recommendation list for each user.                                        the proper balance between MF and item embeddings to get
+                                                                                   the best of both worlds.
+   In Figure 3, we compare CoFactor and WMF for a par-
+ticular user who has watched many popular movies (e.g.,                            5. DISCUSSION
+"Toy Story" and "Fight Club"), as well as some rare French
+movies (e.g. "Mouchette" and "Army of Shadows"). We find                              It is interesting that CoFactor improves over WMF by
+that WMF highly ranks popular movies and places them                               re-using the preference data in a different encoding. The
+on top of its recommendations. Even when it recommends                             item co-occurrence information is, in principle, available
+a French movie ("That Obscure Object of Desire") to this                           from the user-item interaction data to MF. However, as a bi-
+user, it is a relatively popular one (as indicated by the num-                     linear model with limited capacity, MF cannot uncover such
+ber of users who have watched it). In contrast, CoFactor                           information. On the other hand, highly non-linear models,
+will better balance between the popular movies and relevant                        such as deep neural networks, have shown limited success at
+(but relatively rare) French movies in its recommendation.                         the task of preference prediction [21, 17]. Our approach is
+This makes sense because rare French movies co-occur in the                        somewhat in between, where we have used a deterministic
+training set, and this is captured by the SPPMI matrix. We                         non-linear transformation to re-encode the input.
+find similar exploratory examples in TasteProfile.
+                                                                                      A natural question is whether it is always better to in-
+   This explains the performance gap between CoFactor and                          corporate item co-occurrence information. This depends on
+WMF among active users on ML-20M, as CoFactor could                                the problem and specific data. However, as mentioned in
+potentially rank popular movies lower than WMF. For active                         Section 4.3, as the relative scale on the weight cui goes to
+users, they are more likely to have watched popular movies                         infinity, CoFactor is effectively reduced to WMF. Therefore,
+in both the training and test sets. When we look at the top                        as long as there is additional information that is useful in
+100 users where WMF does better than CoFactor in terms                             the co-occurrence matrix, in principle, the performance of
+of NDCG@100, we find that the performance difference is                            CoFactor is lower bounded by that of WMF.
+never caused by WMF recommending a rare movie in the
+test set that CoFactor fails to recommend.                                         5.1 Possible extensions to the model
+
+   How important is joint learning? One of the main                                   It is straightforward to extend our CoFactor model to
+contributions of the proposed CoFactor model is incorpo-                           explicitly handle sessions of user-item consumption data
+rating both MF and item embedding in a joint learning                              by constructing a session-based co-occurrence matrix, as
+objective. This "end-to-end" approach has proven effective in                      discussed in Section 2. This is likely to yield improved
+many machine learning models. To demonstrate the advan-                            performance in some settings, such as in purchase behavior
+tage of joint learning, we conduct an alternative experiment                       or music listening data, where the notion of a `shopping cart'
+on ArXiv where we perform the learning in a two-stage pro-                         or `playlist' induce session-based patterns.
+cess. First, we train a skip-gram word2vec model on the click
+data, treating users' entire click histories as the context--this                     Adding user-user co-occurrence to our model to regularize
+is equivalent to factorizing the SPPMI matrix in CoFactor                          user latent factors is another natural extension, which we
+model. We then fix these learned item embeddings from                              leave to future work. We anticipate this extension to yield
+                                                                                   further improvements, especially for users in the long tail.
+                                                                                   The type of regularization we have added to MF models can
+   User's watch history                Top recommendation                     Top recommendation
+                                             by CoFactor                               by WMF
+         Toy Story (24659)
+        Fight Club (18728)          The Silence of the Lambs (37217)                 Rain Man (11862)
+       Kill Bill: Vol. 1 (8728)              Pulp Fiction (37445)                   Pulp Fiction (37445)
+                                            Finding Nemo (9290)                    Finding Nemo (9290)
+          Mouchette (32)                        Atalante L' (90)             The Godfather: Part II (15325)
+Army of Shadows (L'armée des                                              That Obscure Object of Desire (Cet
+                                 Diary of a Country Priest (Journal d'un       obscur objet du désir) (300)
+            ombres) (96)                  curé de campagne) (68)
+
+Figure 3: Comparison between CoFactor and WMF [9] for a particular user in MovieLens ML-20M data. On the right, we
+show a subset of the user's watch history from the training set. The number in the parenthesis after the movie title is the
+number of users who have watched this movie in the training set. The top recommendations by CoFactor and WMF are shown
+in the middle and left tables, respectively. Here only the movies that are watched by the same user in the test set are shown.
+The NDCG@100 of this user is high for both CoFactor and WMF (0.893 vs 0.783).
+
+also be extended to higher-order co-occurrence patterns. It       11-1-0651, DARPA FA8750-14-2-0009, DARPA N66001-15-
+is unclear which datasets may benefit from this, but this         C-4032, Adobe, and the Sloan Foundation.
+type of prior structure may be interesting to explore. It
+may help for complex recommendation data where long-term          References
+higher-order interactions are assumed to be important. For
+example, in the ArXiv dataset, researchers reading the same        [1] D. Agarwal and B.-C. Chen. Regression-based latent
+sets of papers over many years could exhibit such patterns.             factor models. In Proceedings of the 15th ACM SIGKDD,
+It is unclear how best to capture this type of co-occurrence in         pages 19­28, 2009.
+a procedure. Our regularization approach provides an initial
+solution.                                                          [2] A. Almahairi, K. Kastner, K. Cho, and A. Courville.
+                                                                        Learning distributed representations from reviews for
+   Another line of future work is to explore CoFactor's co-             collaborative filtering. In Proceedings of the 9th ACM
+occurrence regularization in other collaborative filtering meth-        Conference on Recommender Systems, pages 147­154,
+ods. For example, we can regularize Bayesian Personalized               2015.
+Ranking (BPR) [19], factorization machine [18], or sparse lin-
+ear method (SLIM) [15] with item and/or user co-occurrence         [3] T. Bertin-Mahieux, D. P. W. Ellis, B. Whitman, and
+patterns.                                                               P. Lamere. The million song dataset. In Proceedings
+                                                                        of the 12th International Society for Music Information
+6. CONCLUSION                                                           Retrieval Conference, pages 591­596, 2011.
+
+   We present CoFactor, a regularization scheme for MF             [4] P. K. Gopalan, L. Charlin, and D. Blei. Content-based
+models inspired by word embeddings. We force the standard               recommendations with Poisson factorization. In Ad-
+MF objective to share item representations with a factorized            vances in Neural Information Processing Systems, pages
+shifted positive pointwise mutual information matrix of item            3176­3184, 2014.
+co-occurrence counts. This is analogous to word embedding
+models [11, 14] which factorize a similar matrix of word co-       [5] E. Gua`rdia-Sebaoun, V. Guigue, and P. Gallinari. La-
+occurrence patterns in text corpora. We show that this type             tent trajectory modeling: A light and efficient way to
+of joint factorization yields performance boosts in recommen-           introduce time in recommender systems. In Proceedings
+dation metrics in a variety of settings: recommending papers            of the 9th ACM Conference on Recommender Systems,
+to researchers on ArXiv, movies on MovieLens, and music                 pages 281­284, 2015.
+on TasteProfile.
+                                                                   [6] F. M. Harper and J. A. Konstan. The MovieLens
+   We identify the scenarios where CoFactor outperforms                 datasets: History and context. ACM Transactions on
+standard MF, which gives further insights into the benefits             Interactive Intelligent Systems (TiiS), 5(4):19, 2015.
+of `reusing' the data. We show that regularizing using item
+co-occurrence counts enables CoFactor to recommend rare            [7] R. He and J. McAuley. VBPR: Visual Bayesian per-
+items by capturing their co-occurrence patterns, whereas                sonalized ranking from implicit feedback. In AAAI
+this feature is absent in standard MF. We point to the                  Conference on Artificial Intelligence, 2016.
+potential of alternative methods such as regularizing with
+user-user co-occurrence or in the context of other widely-used     [8] J. Herlocker, J. A. Konstan, and J. Riedl. An empirical
+collaborative filtering models.                                         analysis of design choices in neighborhood-based collab-
+                                                                        orative filtering algorithms. Information retrieval, 5(4):
+Acknowledgement                                                         287­310, 2002.
+
+We thank the anonymous reviewers for helpful feedback.             [9] Y. Hu, Y. Koren, and C. Volinsky. Collaborative filtering
+This work is supported by NSF IIS-1247664, ONR N00014-                  for implicit feedback datasets. In Data Mining, IEEE
+                                                                        International Conference on, pages 263­272, 2008.
+[10] Y. Koren, R. Bell, and C. Volinsky. Matrix factorization  [19] S. Rendle, C. Freudenthaler, Z. Gantner, and L. Schmidt-
+      techniques for recommender systems. Computer, 42(8):           Thieme. BPR: Bayesian personalized ranking from im-
+      30­37, 2009.                                                   plicit feedback. In Proceedings of the Twenty-Fifth Con-
+                                                                     ference on Uncertainty in Artificial Intelligence, pages
+[11] O. Levy and Y. Goldberg. Neural word embedding as               452­461, 2009.
+      implicit matrix factorization. In Advances in Neural
+      Information Processing Systems, pages 2177­2185. 2014.   [20] R. Salakhutdinov and A. Mnih. Probabilistic matrix
+                                                                     factorization. In Advances in Neural Information Pro-
+[12] D. Liang, M. Zhan, and D. P. W. Ellis. Content-aware            cessing Systems, pages 1257­1264, 2008.
+      collaborative music recommendation using pre-trained
+      neural networks. In Proceedings of the 16th Interna-     [21] R. Salakhutdinov, A. Mnih, and G. Hinton. Restricted
+      tional Society for Music Information Retrieval Confer-         Boltzmann machines for collaborative filtering. In Pro-
+      ence, pages 295­301, 2015.                                     ceedings of the 24th international conference on Machine
+                                                                     learning, pages 791­798, 2007.
+[13] J. McAuley and J. Leskovec. Hidden factors and hidden
+      topics: understanding rating dimensions with review      [22] B. Sarwar, G. Karypis, J. Konstan, and J. Riedl. Item-
+      text. In Recommender Systems, 2013.                            based collaborative filtering recommendation algorithms.
+                                                                     In Proceedings of the 10th international conference on
+[14] T. Mikolov, I. Sutskever, K. Chen, G. S. Corrado, and          World Wide Web, pages 285­295. ACM, 2001.
+      J. Dean. Distributed representations of words and
+      phrases and their compositionality. In Advances in Neu-  [23] H. Shan and A. Banerjee. Generalized probabilistic
+      ral Information Processing Systems, pages 3111­3119,           matrix factorizations for collaborative filtering. In Data
+      2013.                                                          Mining (ICDM), 2010 IEEE 10th International Confer-
+                                                                     ence on, pages 1025­1030. IEEE, 2010.
+[15] X. Ning and G. Karypis. SLIM: Sparse linear meth-
+      ods for top-n recommender systems. In Data Mining        [24] G. Shani, D. Heckerman, and R. I. Brafman. An MDP-
+     (ICDM), 2011 IEEE 11th International Conference on,             based recommender system. Journal of Machine Learn-
+      pages 497­506. IEEE, 2011.                                     ing Research, 6:1265­1295, 2005.
+
+[16] R. Pan, Y. Zhou, B. Cao, N. N. Liu, R. Lukose,            [25] A. P. Singh and G. J. Gordon. Relational learning via
+      M. Scholz, and Q. Yang. One-class collaborative fil-           collective matrix factorization. In Proceedings of the 14th
+      tering. In Data Mining, IEEE International Conference          ACM SIGKDD international conference on Knowledge
+      on, pages 502­511, 2008.                                       discovery and data mining, pages 650­658. ACM, 2008.
+
+[17] R. Ranganath, L. Tang, L. Charlin, and D. M. Blei. Deep   [26] C. Wang and D. Blei. Collaborative topic modeling for
+      exponential families. In Proceedings of the Eighteenth         recommending scientific articles. In Knowledge Discov-
+      International Conference on Artificial Intelligence and        ery and Data Mining, 2011.
+      Statistics, AISTATS, 2015.
+
+[18] S. Rendle. Factorization machines. In Proceedings of the
+      2010 IEEE International Conference on Data Mining,
+      pages 995­1000, 2010.
+

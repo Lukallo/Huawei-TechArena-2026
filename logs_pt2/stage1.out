@@ -1,0 +1,11 @@
+d4 loo (--lr 0.001): [   181s] best dev 1.48581: val within 0.7941 (alpha 0.8: 0.7940, no skips 0.7936) vs start 0.7931 (no skips 0.7930)
+d4 xfit (--lr 0.001 --xfit 1): [   196s] best dev 1.53024: val within 0.7931 (alpha 0.8: 0.7931, no skips 0.7925) vs start 0.7931 (no skips 0.7930)
+d4 fixb (--lr 0.001 --fixbeta 4.5): [   133s] best dev 1.54997: val within 0.7925 (alpha 0.8: 0.7939, no skips 0.7935) vs start 0.7931 (no skips 0.7930)
+d4 xfixb (--lr 0.001 --xfit 1 --fixbeta 4.5): [   144s] saved data/sphfit_c1737676800_k14_xfixb.npy
+d4 noise (--lr 0.001 --unoise 0.3): [   206s] saved data/sphfit_c1737676800_k14_noise.npy
+d4 xnoise (--lr 0.001 --xfit 1 --unoise 0.3): [   213s] saved data/sphfit_c1737676800_k14_xnoise.npy
+d4 prior (--lr 0.001 --prior 2.0): [   212s] saved data/sphfit_c1737676800_k14_prior.npy
+d6 loo (--lr 0.001): [   312s] saved data/sphfit_c1737849600_k14_loo.npy
+d6 xfit (--lr 0.001 --xfit 1): [   296s] saved data/sphfit_c1737849600_k14_xfit.npy
+d6 xnoise (--lr 0.001 --xfit 1 --unoise 0.3): [   256s] saved data/sphfit_c1737849600_k14_xnoise.npy
+STAGE1_DONE

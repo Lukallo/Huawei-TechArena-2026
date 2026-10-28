@@ -1,0 +1,7 @@
+sphfit k18 day 5: val 0.8060 start 0.8045
+sphfit k18 day 6: val 0.8162 start 0.8152
+sphfit k18 day 7: [   380s] best dev 1.48194: val within nan (alpha 0.8: nan, no skips nan) vs start nan (no skips nan)
+=== tsf_k18 22:01
+  val: [141]	valid_0's auc: 0.812948
+  done tsf_k18 23:25
+=== tsf_k14 23:25

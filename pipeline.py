@@ -333,6 +333,9 @@ def build(c, D, evs, with_label):
             Wp = Wfull[:SPH_D]
             Vs = Vc_ @ Wp.T
             Vs = (Vs / (np.linalg.norm(Vs, axis=1, keepdims=True) + 1e-9) * 3.0).astype(F32)
+            if USE_SPHFIT:
+                # vectors fitted on the sphere against leave-one-event-out users (sphere_fit.py), same cutoff and config
+                Vs = (np.load(f"{DATA}/sphfit_c{int(c)}_k{K_SVD}{SPHFIT_TAG}.npy") * 3.0).astype(F32)
             if USE_SPH2:
                 # soft projection: sphere-8 plus the next 3 components at half weight (validated +0.0017 within-event)
                 Vs2 = np.concatenate([Vs, (0.5 * (Vc_ @ Wfull[SPH_D:SPH_D + 3].T)).astype(F32)], 1)
@@ -610,6 +613,8 @@ USE_WARM = env_on("WARM")  # warm-up clicks as extra choice events in the fine-t
 WARM_W = float(os.environ.get("WARM_W", 1.0))   # loss weight of one warm-up pseudo-event
 WARM_S = int(os.environ.get("WARM_S", 1))        # sampled slates per warm-up click
 WARM_TILT = float(os.environ.get("WARM_TILT", 0.0))
+USE_SPHFIT = env_on("SPHFIT")  # replace the projected sphere vectors with sphere_fit.py's (issue #23 pt2, Stage 1)
+SPHFIT_TAG = os.environ.get("SPHFIT_TAG", "_prod")
 FT_SEED = int(os.environ.get("FT_SEED", 0))     # fine-tune batch order (and warm-up companion draws); 0 = the cached default  # companions ∝ imp_rate^(1 + tilt * user popularity level)
 
 

@@ -1,0 +1,3 @@
+gate pt2cc_ (COCLICK=1): [   464s] VAL LightGBM AUC: 0.81059 at 153 iters  (warm baseline 0.81068)
+gate pt2cct_ skipped: COCLICK alone added nothing
+GATES_DONE
