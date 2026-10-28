@@ -1,0 +1,17 @@
+{
+  "name": "v89_ta7_mnl7",
+  "note": "v85 with v39 replaced by the TARGETS=all rebuilds.",
+  "out": "submission_v89_ta7_mnl7.csv",
+  "components": [
+    {
+      "name": "ta7",
+      "final": "$DATA_DIR/l1/ta_*_ev.npy",
+      "weight": 0.55
+    },
+    {
+      "name": "mnl7",
+      "final": "$DATA_DIR/mnl*_ev_seed*.npy",
+      "weight": 0.45
+    }
+  ]
+}
