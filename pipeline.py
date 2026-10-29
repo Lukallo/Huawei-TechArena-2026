@@ -528,6 +528,38 @@ def build(c, D, evs, with_label):
         sc, dot = score_mf(M, u, it, Hr, use_hist=True)
         F["mf_score"] = sc.astype(F32); F["mf_dot"] = dot.astype(F32); F["mf_bi"] = M["bi"][it, 0]
 
+    if USE_SLATE and USE_FT and USE_SPH:
+        # co-show slate features (Adarsh's slate_gbdt_exp / small_levers idea, +0.0005 VAL_DAY=4 twice; our build):
+        # pool_cos = candidate vs the mean sphere vector of everything shown to the user; cooc_cos = candidate vs the
+        # user's clicks in a 16-dim spectral embedding of the item co-show graph. "_all" also counts this build's own
+        # slates and the eval slates (what was shown is an input, not a label).
+        Vu_ = Vs / (np.linalg.norm(Vs, axis=1, keepdims=True) + 1e-9)
+        mt = T["r_ts"] < c
+        srcs = {"tr": [(T["r_user"][mt], T["r_item"][mt], T["r_ev"][mt])]}
+        own = [] if D is E else [(D["r_user"][rows], D["r_item"][rows], D["r_ev"][rows])]
+        srcs["all"] = srcs["tr"] + own + [(E["r_user"], E["r_item"], E["r_ev"].astype(np.int64) + len(T["e_ts"]))]
+        for tag, parts in srcs.items():
+            su_s, si_s, se_s = (np.concatenate(a) for a in zip(*parts))
+            Pl = np.zeros((NU, Vu_.shape[1]), F32); np.add.at(Pl, su_s, Vu_[si_s])
+            F[f"pool_cos_{tag}"] = np.einsum("ij,ij->i", (Pl / (np.linalg.norm(Pl, axis=1, keepdims=True) + 1e-9))[u], Vu_[it])
+            gf = f"{DATA}/slateG_c{int(c)}_{tag}_n{len(se_s)}.npy"
+            if os.path.exists(gf):
+                G = np.load(gf)
+            else:
+                _, se_s = np.unique(se_s, return_inverse=True)
+                Ms = sp.csr_matrix((np.ones(len(si_s), F32), (se_s, si_s)), shape=(se_s.max() + 1, NI)); Ms.data[:] = 1
+                Cm = (Ms.T @ Ms).tocsr(); Cm.setdiag(0); Cm.eliminate_zeros(); del Ms
+                dg = np.sqrt(np.maximum(np.asarray(Cm.sum(1)).ravel(), 1))
+                _, s_, Vt_ = svds((sp.diags(1 / dg) @ Cm @ sp.diags(1 / dg)).astype(np.float64), k=16, random_state=0)
+                del Cm
+                G = Vt_.T * np.sqrt(s_); G = (G / (np.linalg.norm(G, axis=1, keepdims=True) + 1e-9)).astype(F32)
+                np.save(gf, G)
+            Qg = np.zeros((NU, 16), F32); np.add.at(Qg, lu_, G[li_])
+            F[f"cooc_cos_{tag}"] = np.einsum("ij,ij->i", (Qg / (np.linalg.norm(Qg, axis=1, keepdims=True) + 1e-9))[u], G[it])
+            for nm in (f"pool_cos_{tag}", f"cooc_cos_{tag}"):
+                v = F[nm].reshape(-1, 10); F[nm + "_dmax"] = (v - v.max(1, keepdims=True)).ravel()
+        del Pl, Qg
+
     # --- within-event relative features
     names = ["mf_dot", "mf_score"] if USE_MF else []
     names += ["svd_full_cos"] + (["ft_full", "ft_hist", "ft_roc", "svd_roc"] if USE_FT else [])
@@ -588,6 +620,7 @@ USE_FT = os.environ.get("FT", "0") == "1"
 EV_FEATS = os.environ.get("EV", "0") == "1"
 USE_SPH = os.environ.get("SPH", "0") == "1"
 SPH_D = int(os.environ.get("SPH_D", 8))
+USE_SLATE = env_on("SLATE")  # co-show slate features (pool_cos_*, cooc_cos_*), see build()
 USE_SPHFIT = env_on("SPHFIT")  # sphere vectors from sphfit.py (data/sphfit_c{c}_k{K}_lw.npy) instead of projecting
 USE_KAPPA = os.environ.get("KAPPA", "0") == "1"
 USE_SPH2 = os.environ.get("SPH2", "0") == "1"
