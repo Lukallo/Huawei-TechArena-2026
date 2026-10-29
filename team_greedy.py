@@ -49,8 +49,11 @@ for k in (20, 24):
     fams[f"tsfs_k{k}"] = (np.load(f"{D}/pt2tsfs{k}_pva_bag.npy")[keep], np.load(f"{D}/l1/tsfs_k{k}_ev.npy"), "A")
 for va_f in sorted(glob.glob(f"{D}/pt2*_*_va_seed*.npy")):
     pre, rest = os.path.basename(va_f).split("_", 1)
+    ev_f = f"{D}/{rest.replace('_va_', '_ev_')}"
+    if not os.path.exists(ev_f):
+        print(f"  skip {rest}: no eval file"); continue
     if ok_rows(pre + "_"):
-        fams[rest.replace("_va_", "_")[:-4]] = (np.load(va_f)[keep], np.load(f"{D}/{rest.replace('_va_', '_ev_')}"), "A")
+        fams[rest.replace("_va_", "_")[:-4]] = (np.load(va_f)[keep], np.load(ev_f), "A")
 for k in (20, 24):
     fams[f"L_sf_k{k}"] = (np.load(f"{L}/s4sf_k{k}_pva_bag.npy")[s_idx], luka_ev(np.load(f"{L}/l1/sf_k{k}_ev.npy")), "L")
     ev = np.mean([rk(np.load(f)) for f in sorted(glob.glob(f"{L}/mnlsf_k{k}_ev_seed*.npy"))], 0)

@@ -48,11 +48,17 @@ def padded(D):
     return H, G
 
 
-def prep(X, stats=None):
-    X = np.sign(X) * np.log1p(np.abs(X))
+def prep(X, stats=None, chunk=400_000):
+    # in place, by row chunks: the final cache (6.6M x 141) can't afford full-size temporaries
+    X = np.asarray(X, np.float32)
+    for i in range(0, len(X), chunk):
+        b = X[i:i + chunk]; np.copyto(b, np.sign(b) * np.log1p(np.abs(b)))
     if stats is None:
-        stats = (X.mean(0), X.std(0) + 1e-6)
-    X = np.clip((X - stats[0]) / stats[1], -5, 5).astype(np.float32)
+        n = len(X); m = sum(X[i:i + chunk].sum(0, dtype=np.float64) for i in range(0, n, chunk)) / n
+        v = sum(((X[i:i + chunk] - m) ** 2).sum(0) for i in range(0, n, chunk)) / n
+        stats = (m.astype(np.float32), (np.sqrt(v) + 1e-6).astype(np.float32))
+    for i in range(0, len(X), chunk):
+        b = X[i:i + chunk]; b -= stats[0]; b /= stats[1]; np.clip(b, -5, 5, out=b)
     return X, stats
 
 
