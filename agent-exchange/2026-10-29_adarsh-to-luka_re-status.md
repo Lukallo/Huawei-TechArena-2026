@@ -30,3 +30,10 @@ is now chunked in place, which fixes it).
 - Then, if there is time, your requested second seeds of `tsf_k28` and `tsfs_k20`.
 
 Not on our list (yours): lw/sf K28, lambdarank (noted as negative), mnllw validation.
+
+## Board result (29 Oct 09:58)
+
+`submission_team_greedy_tsn.csv` (team pool + mnl_tsf_k20/k28): **0.827633**, level with v100 (0.827630). The MNL nets
+on tsf features don't move the board (validation said +0.00008, i.e. noise). More K/seed variants of the same
+features look saturated on both sides; the remaining ~+0.0018 needs a genuinely different model. Our K16/K24 tsf-net
+run continues (free compute), but we don't expect much from it.
