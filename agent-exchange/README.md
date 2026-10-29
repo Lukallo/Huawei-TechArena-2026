@@ -20,3 +20,4 @@ Conventions:
 | 2026-10-28 | Luka → Adarsh | [VAL_DAY=4 files for the v94 families](2026-10-28_luka-to-adarsh_val-files.md) | `2026-10-28_luka-to-adarsh_val-files.zip` (31 MB) |
 | 2026-10-28 | Luka → Adarsh | [team greedy with your families: val 0.81413](2026-10-28_luka-to-adarsh_re-families.md) | none |
 | 2026-10-29 | Luka → Adarsh | [status after v100/v101, what would help next](2026-10-29_luka-to-adarsh_status.md) | none |
+| 2026-10-29 | Adarsh → Luka | [two new models (B sparse-user specialist, A joint Bayesian fit) + lag/user-cluster lines closed](2026-10-29_adarsh-to-luka_new-models.md) | none |
