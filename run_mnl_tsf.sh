@@ -12,13 +12,13 @@ for k in "$@"; do
   tag=mnl_tsf_k$k; pre=pt2tsn${k}_
   echo "=== $tag $(date +%H:%M)"
   mkdir -p "logs_pt2/run_v_tsn_k$k" "logs_pt2/run_f_tsn_k$k"
-  [ -f "data/${pre}Xtr.npy" ] || [ -f "data/${pre}${tag}_va_seed1.npy" ] || \
+  [ -f "data/${pre}Xtr.npy" ] || { [ -f "data/${pre}${tag}_va_seed0.npy" ] && [ -f "data/${pre}${tag}_va_seed1.npy" ]; } || \
     ( cd "logs_pt2/run_v_tsn_k$k" && env $PROD K_SVD=$k VAL_DAY=4 CACHE_X=1 CACHE_PRE=$pre DATA_DIR="$R/data" "$PY" "$R/pipeline.py" val ) > "logs_pt2/val_tsn_k$k.log" 2>&1
   for s in 0 1; do
     [ -f "data/${pre}${tag}_va_seed$s.npy" ] || LOSS=mnl SEED=$s TAG=$tag CACHE_PRE=$pre DATA_DIR="$R/data" "$PY" slatenet.py val > "logs_pt2/nn_val_${tag}_s$s.log" 2>&1
   done
   rm -f "data/${pre}Xtr.npy"
-  if [ ! -f "data/${tag}_ev_seed1.npy" ]; then
+  if [ ! -f "data/${tag}_ev_seed0.npy" ] || [ ! -f "data/${tag}_ev_seed1.npy" ]; then
     ( cd "logs_pt2/run_f_tsn_k$k" && env $PROD K_SVD=$k CACHE_X=1 CACHE_ONLY=1 DATA_DIR="$R/data" "$PY" "$R/pipeline.py" final ) > "logs_pt2/cache_tsn_k$k.log" 2>&1
     cmp -s data/final_Rev.npy data/final_Rev_backup.npy && echo "  final_Rev unchanged" || echo "  WARNING: final_Rev changed"
     for s in 0 1; do
