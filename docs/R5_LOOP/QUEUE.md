@@ -3,6 +3,19 @@
 Status is one of OPEN, RUNNING, DONE or DEAD. Ordered by (ceiling × probability) ÷ cost, highest first. Each item
 has the idea, why it could be worth ≥ +0.002, a test spec, and a leak check.
 
+## Q0 [RUNNING: AA executor, started 30 Oct after Adarsh re-approved it explicitly] Use ACTOR-ALCHEMIST's public V31 eval predictions: blend + reverse-engineer
+Adarsh approved this on 30 Oct. Their predictions may be blended and studied. **Never submit their CSV verbatim**:
+every submission must contain our own predictions and differ materially from theirs. Source:
+`github.com/ACTOR-ALCHEMIST/tech-arena-phase1` (`assets/reference.csv.gz`, plus the full training source since
+30 Oct 00:57). Their eval predictions have Spearman 0.966 with ours.
+(a) Get validation predictions for them by running their published pipeline on our VAL_DAY=4 split (or their own
+validation construction, mapped to ours) on CPU, so the team greedy can weight them properly.
+(b) If (a) is infeasible in about 6 h, choose a blend weight from rank statistics and prepare 2–3 board probes at
+different weights.
+(c) Reverse-engineer: where do their predictions differ from ours (repeat rows, sparse users, has-click level,
+item popularity, history length)? Which modelling choices does that imply that we lack?
+Don't put their files in `agent-exchange/`.
+
 ## Q1 [RUNNING: round-5b agent] H8 nested / non-MNL no-click option
 The real data has a competitor coefficient of −0.18 (SE 0.013) where MNL predicts 0 (`logs_pt2/iia.log`). First run
 the twin null, then a direct flexible P(any click) model. See `docs/RESEARCH_ROUND5B.md`.

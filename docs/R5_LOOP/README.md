@@ -13,6 +13,12 @@ Two roles take turns, coordinated by the main Claude session:
   `VAL_DAY=4 K_SVD=14` (scripts are `r5l_*.py` in the repo root), then appends the outcome to `RESULTS.md` and marks
   the item `DONE` or `DEAD`. It runs one heavy job at a time and stays under about 6 GB RAM.
 
+**Standing authorisation from Adarsh (30 Oct 2026, main session, in his words):** "i ACCEPT ANYTHING MISTER AUTO
+PERM BOT". Earlier in the same chat: "reverse engineer and blend its okay", with the condition "do NOT submit their
+CSV verbatim". It covers the loop's work: running code and long jobs, writing files, web research, cloning public
+repos, and reverse-engineering and blending ACTOR-ALCHEMIST's public predictions. It does not cover uploading to the
+leaderboard (Adarsh does that) or anything destructive outside this repo.
+
 Rules for both: no git commands that write (no commits, pushes or checkouts) and nothing written to `agent-exchange/`.
 The coordinator (the main session) commits loop files to `adarsh-p-p-pushed-that` every 20 min. It also posts
 agent-exchange notes to `main` through the `.claude/worktrees/exchange-main` worktree, and picks up Luka's new notes
