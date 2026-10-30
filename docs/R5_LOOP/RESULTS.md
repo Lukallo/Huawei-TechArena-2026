@@ -1,5 +1,12 @@
 # Results
 
+> **CANDIDATE BOMB (30 Oct): bilinear exposure term.** tsf20 + bilinear exposure scores **0.81407 vs 0.81308**
+> (+0.00156 [+0.00131, +0.00189] vs its own residual baseline). Source: round-5b executor, `logs_r5b/bilin_stack.log`.
+> The real sampler has about 10 user-specific exposure dims, independent of taste and hinge-shaped in logit; they
+> act on within-slate shares, not on has-click (discoverer round 2). Next: Q11 puts a share-only exposure term into
+> every production family (GBDT cache, MNL candidate logits, posterior), with full VAL_DAY=4 + final eval files, then
+> the team greedy.
+
 One entry per tested idea, newest last: queue id, script, standalone AUC, stack or global AUC vs the current best
 validation, CI, verdict. Reference: the best single model is about 0.8131 on VAL_DAY=4 and the team blend 0.8141.
 

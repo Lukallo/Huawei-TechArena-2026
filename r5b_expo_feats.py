@@ -53,6 +53,8 @@ def exposure_feats(T, c, rows, extra_events=None, k=24, pw=0.5, damp=50.0):
         F[f"ex{a}_{b}_rk"] = vv.argsort(1).argsort(1).ravel().astype(F32)
     full = (eu[:, 1:] * fi[:, 1:]).sum(1) / (np.linalg.norm(eu[:, 1:], axis=1) + 1e-9)
     F["ex_cos"] = full.astype(F32)
+    for j in range(1, 17):                                  # per-factor products: the GBDT can learn the diagonal of A
+        F[f"exd{j}"] = (eu[:, j] * fi[:, j] * np.sqrt(k)).astype(F32)
     F["ex_unorm"] = np.linalg.norm(eu[:, 1:17], axis=1).astype(F32)
     F["ex_nimp"] = np.log1p(nimp[u]).astype(F32)
     return F

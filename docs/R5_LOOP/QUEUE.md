@@ -136,7 +136,13 @@ cos rises by about +0.008, which T4's mapping (+0.01 cos ≈ +0.004 global) turn
 
 **Cost.** Gate: 1–2 h. Full: plus one cache rebuild (6.6 GB, alone).
 
-## Q3 [OPEN] Independent second lineage (rebuild of ACTOR-ALCHEMIST's representation families) as a blend family
+## Q3 [DEAD as specified, 30 Oct discoverer round 2: superseded by the cheap Q14 gate] Independent second lineage (rebuild of ACTOR-ALCHEMIST's representation families) as a blend family
+
+**Discoverer round 2 note.** The premise "about as strong" is false: on our own VAL_DAY=4 events AA's V31 is 0.8089
+vs our team 0.8142 (RESULTS Q0). With the calibrated blend model, a partner 0.004 weaker at ρ 0.966 adds about
++0.0004 (`diag/blend_calib.py`: +0.00054 binormal at dA −0.004, the model runs ~15% optimistic on our own pairs). A
+1.5-day rebuild that only matches AA is therefore worth ≈ +0.0004. Only build further if Q14's gate shows a family
+that is both independent and strong.
 
 **Mechanism.** Our families are all one lineage (SVD → fine-tune → 8-sphere → GBDT/MNL net). Their pairwise rank
 correlations on validation are 0.968–0.998. The best greedy additions add +0.0003 to +0.0006 (measured, 30 Oct, vs
@@ -179,7 +185,14 @@ the targets. No eval labels are involved.
 3-layer MLP on about 300k events takes minutes per epoch. Peak RAM: keep the spectral eigensolve at k ≤ 64 on a
 50k × 50k sparse matrix (< 2 GB).
 
-## Q6 [OPEN] Learned anisotropic metric beyond 8 dims inside the structural scorers (ARD sphere fit / posterior)
+## Q6 [DEAD by diagnostic, 30 Oct discoverer round 2: premise falsified, the mechanism moves to Q11/Q12] Learned anisotropic metric beyond 8 dims inside the structural scorers (ARD sphere fit / posterior)
+
+**Discoverer round 2 note (`diag/sphere_pcs.py`).** The extra dims aren't taste. On the production ft k20 vectors
+(all-item PCA, as `USE_SPH`), PCs 1–8 have R² ≤ 0.01 from the label-free impression embedding, but PCs 9–19 have
+R² 0.50–0.77: they are the sampler's exposure space learned through clicks. The 8-sphere is already taste-pure;
+9 taste PCs give 0.7936 within vs 0.7933 for 8. Widening it with equal weights costs −0.016 within (PCs 1–14 0.7769).
+So the real data is **8 taste dims (like the twin) + about 10 exposure dims**, and round 1's "13+ dims, weights 1.2–1.9
+on PCs 9–14" was the exposure effect. An ARD taste sphere has nothing to find. The exposure part is Q11/Q12.
 
 **Mechanism.** Diagnostics 2 and 3: real choice depends on about 12–14 ft dimensions with unequal scales (about 4.3
 on PCs 1–8, 1.2–1.9 on 9–14). Our structural scores hard-truncate at SPH_D=8 and normalise:
@@ -210,7 +223,11 @@ that twin the 12-D ARD fit must beat 8-D; on the old twin it should not.
 
 **Cost.** One pipeline cache rebuild (about 6.6 GB peak, so it must run alone) plus 2 h of nets. About 0.5 day.
 
-## Q4 [OPEN] Exposure-latent structural family plus an exposure-aware twin
+## Q4 [OPEN, step 0 superseded by Q13 (twin v2); step 1 superseded by Q11] Exposure-latent structural family plus an exposure-aware twin
+
+**Discoverer round 2 note.** The spec below assumes 3 exposure dims and a utility term b·s_u·e_i. Round 2 measured
+about 10 exposure dims (`diag/sphere_pcs.py`), a hinge-shaped effect (`diag/expo_shape.py`) and **no** effect on P(any)
+(`diag/expo_hasclick.py`). Use Q13 for the twin and Q11 for the family.
 
 **Mechanism.** Diagnostic 1: the sampler shows each user items from a user-specific region of a 3-D item space
 (about 4 soft groups). The user's click coordinates on those dims follow their exposure (r ≈ 0.8), and the dims carry
@@ -259,7 +276,7 @@ applies only to "re-shown later", but keep to pre-cutoff plus the target slate).
 CSV. The disagreement is 89% within-event and grows with time since the user's last click. That points at one
 clear modelling difference (Q8).
 
-## Q8 [OPEN] Event-clock history profiles: hour-decayed candidate × history similarity across embedding families
+## Q8 [RUNNING: executor q8q10, 30 Oct] Event-clock history profiles: hour-decayed candidate × history similarity across embedding families
 
 **Mechanism.** AA builds every taste feature on an event-relative clock. For each family (co-click counts, ALS,
 SGNS, spectral 8–64, fresh MF, sphere fits, consensus) it computes the candidate's cosine with each history click,
@@ -304,7 +321,7 @@ Co-click counts come from pre-cutoff clicks only. No target-window data.
 
 **Cost.** 3–4 h (residual test). RAM about 2 GB: 479k validation rows × 40 columns plus the 20-item history tensor.
 
-## Q10 [OPEN] Eval-matched validation weights for greedy selection (delay × history-length cohort weights)
+## Q10 [RUNNING: executor q8q10, 30 Oct] Eval-matched validation weights for greedy selection (delay × history-length cohort weights)
 
 **Mechanism.** AA picks blend weights on a validation AUC reweighted to the eval's label-free cohort distribution
 (history length 0/1–4/5–9/10–19/20 × known user; `cohort_diagnostics.json`). Our VAL_DAY=4 rows cover a delay
@@ -356,3 +373,180 @@ the outside-option *structure*. This item is about the GBDT *inputs* only.
 
 **Cost.** 2 h. RAM about 1 GB for the 230 × 479k float32 block in the residual model. Training rows: subsample
 to 1.5M.
+
+---
+
+### Discoverer round 2 (30 Oct): the exposure effect, measured; AA verdict
+
+Scripts in `docs/R5_LOOP/diag/` (each < 10 min, < 2 GB): `sphere_pcs.py`, `expo_shape.py`, `expo_hasclick.py`,
+`expo_drift.py`, `impr_prior.py`, `canon_volume.py`, `blend_calib.py`. Executor context used: `r5b_bilin_stack.py`
+(bilinear exposure term e_uᵀA f_i, residual on tsf20: 0.81407 vs base 0.81308, **+0.00099**; +0.00156 [+0.00131,
++0.00189] vs the residual "none" arm, which itself loses 0.00056).
+
+1. **Real data = 8 taste dims + about 10 exposure dims.** Production ft k20 PCs 1–8: R² ≤ 0.01 from the impression
+   embedding (label-free, impression SVD k=24). PCs 9–19: R² 0.50–0.77. The 8-sphere is taste-pure. (`sphere_pcs.py`)
+2. **The exposure effect is independent of taste, additive in logit and hinge-shaped.** Non-repeat VAL_DAY=4 rows,
+   cos(e_u, f_i), e_u = mean factor of the user's pre-cutoff skipped impressions: corr with the taste cos −0.001.
+   CTR by exposure decile is 0.0461 0.0466 0.0463 0.0481 0.0492 0.0533 0.0577 0.0624 0.0698 0.0861, i.e. logit flat
+   at −3.03 for deciles 1–4, then convex up to −2.36. Within each taste tercile the top-vs-bottom-decile logit lift is
+   +0.50 / +0.57 / +0.78. (`expo_shape.py`)
+3. **Exposure moves shares, not P(any).** Event has-click AUC from logit Σp(tsf20) 0.6709; adding slate exposure
+   stats (mean, max, top-3, LSE) 0.6705 (cross-fitted). Exposure-LSE alone is 0.5263. (`expo_hasclick.py`) So any
+   exposure term must enter the within-slate shares only, not the no-click logit.
+4. **Exposure state is static.** Day-to-day correlation of per-user exposure means is 0.827 at lag 1 and 0.800 at lag
+   6 (factor 2). Recency weighting of e_u is closed. (`expo_drift.py`)
+5. **Impressions carry no taste information.** Impression embedding → ft PCs R² ≈ 0 on taste PCs. Shrinking rare
+   items towards an impression prior loses −0.05 to −0.22 within. Closed. (`impr_prior.py`)
+6. **Data volume barely changes the dimension count.** Split-half canonical corr ≥ 0.75: 12 dims with day-4 clicks,
+   13 with all clicks (warm-up clicks dominate, +22% clicks). An "eval-volume K" lever is closed. (`canon_volume.py`)
+7. **Ceiling for exposure.** A taste-8 score (within 0.7933) plus an independent exposure score at its standalone
+   within 0.5821 gives 0.8006 by the binormal sum (+0.0073 within-event). The GBDT already has part of this (ft PCs
+   9–19 are inside `ft_*`; expo residual +0.0009 within), and bilinear adds +0.001 global. The rest is the target
+   of Q11/Q12.
+8. **AA (Task A).** See the final report; RESULTS Q0 has the executor's full numbers. My independent binormal model
+   (`blend_calib.py`, twin truth AUC 0.906 as anchor) predicts +0.00072 for tsn24 at ρ 0.988 (observed +0.00062) and
+   gives an equal-strength partner at ρ 0.966 +0.0021, at dA −0.002 +0.0012, at dA −0.004 +0.0005. AA at −0.004 to
+   −0.005 is worth ≈ +0.0004 to us, matching the executor's +0.0004 to +0.0007.
+
+## Q11 [OPEN] Share-only, hinge-shaped exposure utility in every production family (GBDT cache, MNL nets, structural posterior)
+
+**Mechanism.** Facts 2 and 3. The generator adds a taste-independent exposure bonus g(e_u, f_i) to the item's
+share. It is flat for the bottom 40% of cos(e_u, f_i), then convex (+0.67 logit at the top decile), and it doesn't
+change P(any). The executor's bilinear term is linear in e_uᵀA f_i, it was tested only as a residual stack, and the
+residual frame itself costs −0.00056. Our MNL nets put every utility into one softmax with the no-click option, so
+an exposure input there would also raise P(any), wrongly.
+
+**Why ≥ +0.002 is plausible (P ≈ 0.25).**
+- The bilinear residual is already +0.00099 global over tsf20.
+- Moving it into the cache (no residual handicap) has measured +0.0005 for comparable blocks (bil vs none +0.00156
+  against +0.00099 vs base).
+- A hinge or MLP shape fixes the misfit of a linear term on 40% of rows. On the decile curve, a linear-in-cos fit
+  is off by about 0.1–0.15 logit in deciles 1–4 and 10.
+- The MNL and posterior families get the term for the first time (the MNL net is our best blend partner).
+- Fact 7 leaves up to +0.007 within-event of headroom above taste-only.
+
+Together that is +0.0015 to +0.0025 on the team blend. These are the only measured +0.001-class single-model gains
+this round.
+
+**Test spec.**
+1. `r5l_expo_g.py` (built on `r5b_bilin.py`). Replace e_uᵀA f_i with g = MLP([e_u⊙f_i, cos, |e_u − f_i|]),
+   2 × 32 units with a softplus output, inside the 10-way share softmax only. Keep the no-click logit from taste-LSE
+   + c_u only. e_u comes from pre-cutoff skipped impressions plus the target slate's own 10 items (label-free,
+   eval-available). Use k=24 factors, then k=48.
+2. Residual stack vs the bilinear arm, same frame as `r5b_bilin_stack.py`. **Gate:** ≥ +0.0003 over `bil`.
+3. Production (whether or not the shape gate passes, given bil +0.001):
+   - add `expo_g`, `_dmax`, `_rk` and `_evlse` as columns in `pipeline.py` behind `EXPO=1`, at every cutoff and at
+     eval;
+   - rebuild the tsf20 cache (alone, 6.6 GB) and score the LightGBM standalone;
+   - add g as a share-only input to `slatenet.py` (added to the 10 candidate logits, not to the outside logit);
+   - run team greedy on held-out folds.
+
+**Pass.** Cache LightGBM ≥ +0.0010 standalone **and** team greedy ≥ +0.0012 held-out, all folds > 0. Then build
+eval families and probe once.
+
+**Leak.** e_u uses impressions only (label-free): pre-cutoff slates plus the target slate. Never use the user's
+later slates. f_i is the impression SVD on pre-cutoff impressions; at eval, train impressions are all pre-cutoff.
+
+**Cost.** Gate 2 h; production 0.5 day (one cache rebuild plus nets). Tell Luka. His SLATE `cooc_cos` features are
+the nearest overlap, and the families should share one definition.
+
+## Q12 [OPEN] Two-subspace joint fit: re-fit the taste sphere with the exposure term in the choice likelihood
+
+**Mechanism.** The taste sphere (`sphere_fit.py`, vMF `post*`, `sph_*`) is fitted as if every click were taste. Fact
+2 says clicks in the user's top-exposure decile are about 1.9× as likely for exposure reasons alone. So 10–20% of
+click evidence is exposure-driven noise for taste. It also mis-weights skips: a skipped high-exposure item is stronger
+evidence against taste than a skipped off-region item, and the current Rocchio weights every skip equally. Fitting
+z_ij = β q_u·v_i + g(e_u, f_i) + b_i with v_i on S⁷ (g from Q11, frozen or joint) removes both biases, in the
+data-limited item vectors that T3/T4 say are the main reservoir.
+
+**Why ≥ +0.002 is plausible (P ≈ 0.12).** T4: +0.01 item cos ≈ +0.004 global. Removing a structured noise
+component worth ~15% of click variance from about 80 clicks/item is roughly a +0.005–0.01 cos effect by the n-scaling
+of T3 (true-U oracle +0.011). The posterior features are the GBDT's strongest inputs, so the gain stacks rather than
+being absorbed. This is new: no fit so far has had an exposure term (`r5b_joint.py` and `sphere_fit.py` are
+taste + c_u + γ only).
+
+**Test spec.**
+1. In a copy `r5l_sphfit_x.py`, add the frozen bilinear/g term from Q11 to the candidate utilities in the share part
+   only. Fit at the day-4 cutoff.
+2. Non-circular gate: `splithalf.py` c_AB of the new vs old sphere vectors (same user split). Then within-event
+   AUC of the taste-only part (g dropped) on VAL_DAY=4 first events, mean-history and Rocchio queries.
+3. If c_AB rises by ≥ 0.01 or taste-only within rises by ≥ 0.002: rebuild the `post*`/`sph*` features with
+   `SPHFIT_TAG=_x` (one cache rebuild), score standalone, then team greedy.
+
+**Pass.** Gate as in step 3, then cache LightGBM ≥ +0.0008 over tsf20. Otherwise DEAD at the gate.
+
+**Leak.** Same as `sphere_fit.py` (pre-cutoff events only). g uses label-free impressions.
+
+**Cost.** Gate 2–3 h after Q11 step 1; full plus one cache rebuild.
+
+## Q13 [OPEN] Twin v2: 8 taste + about 10 exposure dims, hinge share-only exposure; re-derive the round-5b ceilings
+
+**Mechanism.** Every round-5b ceiling comes from a twin without exposure (T2 user-side "at its limit", T3/T4 item
+cos, perfect has-click +0.008, the IIA null): the 0.906 truth, the +0.09 share headroom, "+0.004 needs +0.01 cos".
+The real generator has a share-level exposure term of about 0.7 logit range (fact 2) on top of 8-D taste. With it,
+the twin can say how much of the remaining gap is the exposure term (measurable from impressions at reliability
+about 0.8, fact 4) and how much is taste. That decides whether to spend the last 4 days on Q11/Q12 or elsewhere.
+
+**Why ≥ +0.002 is plausible.** This is a gate, not a gain. It earns its place if the new twin shows a perfect
+exposure term worth ≥ +0.005 global over our pipeline, which fact 7 (+0.007 within, simple model) makes likely.
+
+**Test spec.**
+1. In `twin.py`, give items f_i = the real impression-SVD factors (k=24, dims 2–24). Draw each non-repeat
+   candidate with P ∝ w_i·exp(a·cos(s_u, f_i)), with s_u = the real user exposure means. Add the share-only bonus
+   h(cos) = the fitted hinge from `expo_shape.py` to the chosen-item logits, but not to the outside option.
+2. **Gates:**
+   - `expo_shape.py` reproduces the decile curve within ±0.003 CTR;
+   - `sphere_pcs.py` shows about 10 exposure PCs with R² ≥ 0.5;
+   - `expo_hasclick.py` shows ≤ +0.001.
+3. Re-run `r5b_twin_decomp.py` on it with the truth split into taste-only and taste+exposure. Then run
+   `r5b_bilin_stack.py` on the twin, to check that the bilinear recovers what the twin says it should.
+
+**Pass.** Report the numbers. If a perfect exposure term is worth ≥ +0.004 over pipeline+bilinear on the twin, put
+Q11's MLP shape and Q12 first. If < +0.001, close the exposure line.
+
+**Leak.** Twin only.
+
+**Cost.** 3 h.
+
+## Q14 [OPEN] Cheap gate for the AA lineage: SGNS item2vec on click sequences, residual-stacked
+
+**Mechanism.** Of AA's families, SGNS is the one furthest from ours: negative-sampled skip-gram on time-ordered click
+sequences, no impressions. In AA's iteration path it is the single biggest step (ALS 0.678 → sampled-feedback
+low-dim representation 0.804 on Jan26). Spectral co-click already overlaps Luka's `cooc_cos`, and exposure-MF
+overlaps our ft/MNL.
+
+**Why ≥ +0.002 is plausible (P ≈ 0.04).** Only if SGNS carries sequence (order) information our order-free
+SVD/ft/sphere lack. Q8 (event-clock profiles) tests the time side; this tests the representation side. The
+expected value is +0.0003 to +0.0005, and it's kept because the gate is about 1.5 h.
+
+**Test spec.**
+1. `r5l_sgns.py`: gensim Word2Vec (sg=1, negative 8, window 5, dim 16, epochs 30; 8 workers) on each user's
+   pre-cutoff click sequence (warm-up + logged, time order, cutoff day 4).
+2. Per row:
+   - cos(candidate, mean history), max, and last-3;
+   - each feature's in-slate dmax.
+3. Residual LightGBM on logit(tsf20), 2-fold by user, 150-draw paired bootstrap. Also report Spearman(SGNS cos,
+   `ft_hist`) on rows.
+
+**Pass.** Residual ≥ +0.0005 with CI > 0. Then dim 8/32 and a cache rebuild. Otherwise close the AA lineage line
+for good.
+
+**Leak.** Sequences strictly before the cutoff. Eval: all train-window clicks.
+
+**Cost.** 1.5 h, < 2 GB.
+
+---
+
+**Re-rank of all OPEN items, discoverer round 2** (ceiling × P ÷ cost):
+1. **Q11** (+0.002 × 0.25 ÷ 0.6 d; built on the one measured +0.001).
+2. **Q13** (gate for Q11/Q12; 3 h; run in parallel with Q11 step 1 if RAM allows).
+3. **Q12** (+0.003 × 0.12 ÷ 0.4 d; after Q11 step 1).
+4. Q8 (+0.0015 × 0.12 ÷ 0.15 d).
+5. Q5 (+0.002 × 0.10 ÷ 0.15 d).
+6. Q7 gate (+0.002 × 0.08 ÷ 0.1 d; may interact with Q12, so run its gate on the Q12 fit if both run).
+7. Q14 (+0.0004 expected; 1.5 h).
+8. Q9 (+0.002 × 0.05 ÷ 0.1 d).
+9. Q4 (superseded by Q11 and Q13).
+
+Closed this round by diagnostic: Q3 as specified, Q6, recency-weighted exposure, impression prior on taste, eval-volume
+K.
