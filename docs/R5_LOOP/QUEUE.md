@@ -408,7 +408,7 @@ Scripts in `docs/R5_LOOP/diag/` (each < 10 min, < 2 GB): `sphere_pcs.py`, `expo_
    gives an equal-strength partner at ρ 0.966 +0.0021, at dA −0.002 +0.0012, at dA −0.004 +0.0005. AA at −0.004 to
    −0.005 is worth ≈ +0.0004 to us, matching the executor's +0.0004 to +0.0007.
 
-## Q11 [OPEN] Share-only, hinge-shaped exposure utility in every production family (GBDT cache, MNL nets, structural posterior)
+## Q11 [RUNNING: round-5b agent, 30 Oct; GBDT family from the tsn24 caches first (a tsf20 cache rebuild needs 6.6 GB), then MNL nets] Share-only, hinge-shaped exposure utility in every production family (GBDT cache, MNL nets, structural posterior)
 
 **Mechanism.** Facts 2 and 3. The generator adds a taste-independent exposure bonus g(e_u, f_i) to the item's
 share. It is flat for the bottom 40% of cos(e_u, f_i), then convex (+0.67 logit at the top decile), and it doesn't
