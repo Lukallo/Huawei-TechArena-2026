@@ -97,3 +97,104 @@ w = 0.65 was built and deleted: its Spearman with AA was 0.9958, above the 0.995
 **Probe `w30` first.** It is the best or near-best file for any AA score in 0.8235–0.8276. Its board score also tells
 us AA's level through the table: ≈ 0.8281 means AA ≈ 0.8235, ≈ 0.8293 means parity. Only if w30 scores ≥ 0.8292 is
 `w50` worth a probe.
+
+## Q11 (30 Oct, round-5b executor): exposure term in the production GBDT family. VAL PASSED; final + nets running
+
+Scripts: `r5b_expo.py` (one leak-safe feature definition), `r5b_q11_family.py` (GBDT bag from the existing tsf K24
+caches, no 6.6 GB rebuild), `r5b_expo_dump.py` + `r5b_slatenet_expo.py` (MNL net with a share-only exposure branch).
+Logs: `logs_r5b/q11_val.log`, `logs_r5b/q11_final.log`.
+
+**Leak check.** Exposure inputs are impressions only (the label is never read): every train row with event time
+strictly before the row's cutoff (asserted per block), plus the target event's own 10 items. The item-factor SVD also
+sees one target slate per user (the eval set gives exactly one per user). No user's later slates enter any feature.
+At eval: all train rows (all before the 27 Jan cutoff) plus the eval slate.
+
+**Features (38).** Item factors f = SVD k=24 of the normalised impression matrix; user profile e = mean f over base
+impressions plus own slate. Products e·f over factor blocks 1–4, 5–8, 9–12, 13–16, 17–23 and 1–16 (value, event dmax,
+event rank), cosine over 1–23 (+dmax), per-factor products 1–16, |e|, log n_imp. Factor 0 (popularity) is excluded.
+
+**Full-stack result (no residual frame).** Same 2-config × 2-seed rank bag as `pipeline.fit_bag`, backbone
+init_score = logit(postU_pclick), on `data/spec/pt2tsn24_*` (tsf K24 flags, training cutoffs days 1–3):
+
+| Bag | VAL_DAY=4 AUC |
+|---|---|
+| control (same cache, same bag, no exposure) | 0.81279 |
+| **+ exposure features (`data/pt2tsx24e_pva_bag.npy`)** | **0.81455** |
+| difference, 200-draw event bootstrap | **+0.00175 [+0.00143, +0.00208]** |
+| for reference: best existing family tsf_k20 bag | 0.81298 |
+
+Every single model in the bag gains: 0.81259 → 0.81436, 0.81256 → 0.81434, 0.81271 → 0.81441, 0.81268 → 0.81445.
+Top features by gain: `ex_cos` is the #1 feature of the whole model (above every taste feature), `ex1_17_dmax` #2.
+The family is tsf **K24**, not K20: the tsf20 training cache was deleted, and rebuilding it needs 6.6 GB.
+
+## Q10 (30 Oct): eval-matched cohort weights for the team greedy. DEAD
+
+Script `r5l_q10_greedy.py`, log `logs_pt2/r5l_q10.log`. Pool: the 31 families of `submission_team_greedy_tsn.csv`
+(team_greedy.py pool minus the later mnl_tsf_k16/k24 nets). Event weight = p_eval / p_val over the 20 cohorts
+delay 0-12/12-24/24-48/48+ h × h_len 0/1-4/5-9/10-19/20 (eval 48-168 h mapped to val 48+). Weights run from 0.61 to
+2.20; the delay-48+ cells get about 2× (eval has 16.8% there, validation 8.3%). Effective sample size 0.90.
+
+| held-out fold | weighted AUC, old picks | new picks | Δ | unweighted Δ |
+|---|---|---|---|---|
+| 1 | 0.81390 | 0.81388 | −0.00001 | −0.00000 |
+| 2 | 0.81578 | 0.81581 | +0.00003 | +0.00003 |
+| 3 | 0.81404 | 0.81411 | +0.00007 | +0.00007 |
+| 4 | — | — | — | — |
+
+Fold 4 and the full-data refit (the pick-movement table and the eval file) didn't run: the harness killed the job
+under system memory pressure (another heavy executor was running). The mean is +0.00003, and fold 1 is negative. That
+is far below the pass bar (≥ +0.0002 on both folds), and the ceiling was only about +0.0005 anyway. **DEAD. No
+`submission_r5_q10.csv` was built.** The greedy weights are insensitive to the delay/h_len mix: every family's
+relative strength holds across cohorts.
+
+## Q8 (30 Oct): event-clock (hour-decayed) history taste and repeats. DEAD at every gate
+
+Script `r5l_q8_feats.py`. Logs: `logs_pt2/r5l_q8_stand.log` (standalone) and `logs_pt2/r5l_q8_resid.log`
+(residual). Features: `data/r5l_q8_va.npz` (pt2tsf20_Rva order). Each pre-cutoff click is weighted by exp(−Δt/τ),
+with Δt in hours to the target event, applied to:
+- the ft taste (plain and Rocchio, with skips decayed the same way) and the sphfit 8-sphere Rocchio taste, for K14
+  and K20 (tsf recipe vectors, w0.5s1t0 / `_prod`);
+- the repeat sums (the candidate's own decayed past clicks over the full pre-cutoff log);
+- the decayed evidence mass.
+
+The τ = ∞ columns reproduce the cache's `ft_full`/`ft_roc`/`sph_roc` exactly (corr 1.0000).
+
+**Standalone within-event AUC (clicked events), sph14 Rocchio:**
+
+| τ (h) | all | delay 0-24 | 24-48 | 48+ |
+|---|---|---|---|---|
+| 24 | 0.7404 | 0.7486 | 0.7225 | 0.7090 |
+| 72 | 0.7724 | 0.7815 | 0.7515 | 0.7395 |
+| 168 | 0.7883 | 0.7967 | 0.7688 | 0.7586 |
+| 336 | 0.7928 | | | 0.7661 |
+| 720 | 0.7942 | | | 0.7669 |
+| 1440 | 0.7943 | | | 0.7679 |
+| ∞ | **0.7944** | 0.8025 | 0.7747 | 0.7672 |
+
+ft14/ft20/sph20 behave the same way: monotone in τ, with ∞ best (within 0.0007) in every delay cohort, and the
+largest loss from decay in delay 48+. Within repeat rows the decayed repeat sum is AUC 0.517 (τ 24) up to 0.556 (∞),
+against 0.555 for `in_hist_cnt` and 0.516 for −`in_hist_age_h`. Recency carries no repeat signal either.
+
+**Residual LightGBM on logit(pt2tsf20_pva_lgb)**: 2-fold by user, 150-draw paired user bootstrap. Base residual
+0.81252.
+
+| arm | cols | global Δ [95% CI] | d0-24 | d24-48 | d48+ |
+|---|---|---|---|---|---|
+| all decay features | 44 | −0.00007 [−0.00022, +0.00006] | −0.00001 | −0.00035 | −0.00009 [−0.00065, +0.00074] |
+| finite τ only | 33 | −0.00000 [−0.00017, +0.00013] | −0.00004 | +0.00015 | −0.00003 |
+| repeat sums + mass | 12 | +0.00004 [−0.00009, +0.00017] | +0.00006 | −0.00004 | +0.00003 |
+
+The kill line is < +0.0002, so no GBDT family was rebuilt. Co-click profiles weren't rebuilt: `COCLICK=1` already
+had day-decayed co-click sums (`cf_cos_d1/d7`) and gated at −0.0001 (`logs_pt2/gates.out`).
+
+**The earlier "taste is static" test.** It decayed by **position**, not time: `pipeline.py` `DECAY` is a
+per-position weight on the last-20 history (`svd_hq_*` only). PROBE_TRANSFORMER §2 (click-to-click similarity flat
+over 60 clicks) is order-based too. Neither was split by delay. This test closes both gaps: decay by hours, on the
+full pre-cutoff log, read by delay cohort, including 48+. Taste is static in time as well.
+
+A structural reason it can't help long delays: every pre-cutoff click's age is (event − cutoff) + (cutoff − click). A
+normalised exp-decayed taste is therefore *identical* for any delay, because the common factor cancels. Delay enters
+only through the evidence mass and the unnormalised repeat sums, and the GBDT already has `hrs_since_cut` for those.
+AA's narrow gap at 48 h+ isn't an event-clock advantage we can copy. More likely, our models simply lose more there
+(AUC 0.786 vs 0.819), because long-delay users are a different population (more short histories: eval
+delay-48+ is 33% h_len 1-4 vs 12% overall).

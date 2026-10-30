@@ -276,7 +276,7 @@ applies only to "re-shown later", but keep to pre-cutoff plus the target slate).
 CSV. The disagreement is 89% within-event and grows with time since the user's last click. That points at one
 clear modelling difference (Q8).
 
-## Q8 [RUNNING: executor q8q10, 30 Oct] Event-clock history profiles: hour-decayed candidate × history similarity across embedding families
+## Q8 [DEAD 30 Oct: hour-decay hurts standalone in every delay cohort (tau=inf best); residual -0.00007 [-0.00022,+0.00006]; see RESULTS.md] Event-clock history profiles: hour-decayed candidate × history similarity across embedding families
 
 **Mechanism.** AA builds every taste feature on an event-relative clock. For each family (co-click counts, ALS,
 SGNS, spectral 8–64, fresh MF, sphere fits, consensus) it computes the candidate's cosine with each history click,
@@ -321,7 +321,7 @@ Co-click counts come from pre-cutoff clicks only. No target-window data.
 
 **Cost.** 3–4 h (residual test). RAM about 2 GB: 479k validation rows × 40 columns plus the 20-item history tensor.
 
-## Q10 [RUNNING: executor q8q10, 30 Oct] Eval-matched validation weights for greedy selection (delay × history-length cohort weights)
+## Q10 [DEAD 30 Oct: held-out weighted AUC +0.00003 (3 folds, one negative); greedy insensitive to cohort mix; no file] Eval-matched validation weights for greedy selection (delay × history-length cohort weights)
 
 **Mechanism.** AA picks blend weights on a validation AUC reweighted to the eval's label-free cohort distribution
 (history length 0/1–4/5–9/10–19/20 × known user; `cohort_diagnostics.json`). Our VAL_DAY=4 rows cover a delay
