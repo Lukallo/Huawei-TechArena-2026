@@ -240,3 +240,13 @@ cross-fitted intercept shift d comes out at 0 or −0.1 on every fold. So the re
 already optimal, and the 0.0129 "non-repeat positive below repeat negative" pair loss is irreducible given these
 inputs: it is the variance of repeat clicks, not a level error. Repeat-row specialists are closed. No eval files or
 submission were built (the pass criterion was not met).
+
+**Eval family written:** `data/l1/tsfx24e_ev.npy` (529,390 rows, aligned with `data/final_Rev.npy`; same bag on
+`data/final_*`, training cutoffs days 1–6, rounds ×1.1; Spearman 0.9905 with `tsf_k24_ev`). Peak private memory
+5.06 GB during the final bag (LightGBM Dataset streamed via `lgb.Sequence`).
+
+**Team greedy, held-out (`r5b_team_greedy_valonly.py`, same 2×2 event folds as `team_greedy.py`):** with tsfx24e
+**0.81501** vs without **0.81407**: **+0.00094**, folds +0.00092 / +0.00090 / +0.00116 / +0.00077 (all > 0). On
+full validation the greedy gives tsfx24e 30 of 48 weights (plus mnl_tsf_k16_seed1 5, mnl_warm_k12_seed0 4,
+L_mnlsf_k20 9). On the board ≈ validation + 0.0137 mapping, that is about 0.8286. Still short of the 0.8304 line, so
+the MNL exposure nets come next.
