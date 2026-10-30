@@ -51,6 +51,9 @@ for k in (20, 24):
 # Q11 (round 5b): tsf K24 GBDT bag + exposure features (r5b_q11_family.py); its control bag is left out of the pool
 if os.path.exists(f"{D}/l1/tsfx24e_ev.npy") and ok_rows("pt2tsx24e_"):
     fams["tsfx24e"] = (np.load(f"{D}/pt2tsx24e_pva_bag.npy")[keep], np.load(f"{D}/l1/tsfx24e_ev.npy"), "A")
+# Q11 follow-up: same family + learned bilinear exposure score (r5b_bilx_family.py)
+if os.path.exists(f"{D}/l1/tsfx24b_ev.npy") and ok_rows("pt2tsx24b_"):
+    fams["tsfx24b"] = (np.load(f"{D}/pt2tsx24b_pva_bag.npy")[keep], np.load(f"{D}/l1/tsfx24b_ev.npy"), "A")
 for va_f in sorted(glob.glob(f"{D}/pt2*_*_va_seed*.npy")):
     pre, rest = os.path.basename(va_f).split("_", 1)
     ev_f = f"{D}/{rest.replace('_va_', '_ev_')}"
@@ -68,7 +71,7 @@ names = list(fams); side = np.array([fams[n][2] for n in names])
 Xva = np.column_stack([rk(fams[n][0]) for n in names]); Xev = np.column_stack([rk(fams[n][1]) for n in names])
 assert np.isfinite(Xva).all() and np.isfinite(Xev).all()
 for j, n in enumerate(names):
-    print(f"  {n:22s} {side[j]}  val {roc_auc_score(y, Xva[:, j]):.5f}")
+    print(f"  {n:22s} {side[j]}  val {roc_auc_score(y, Xva[:, j]):.5f}", flush=True)
 
 
 def caruana(X, yy, steps=48):
@@ -79,27 +82,33 @@ def caruana(X, yy, steps=48):
     return cnt
 
 
+del fams
+OUT = os.environ.get("OUT", "submission_r5b_team_greedy_expo.csv")
+expo = np.array([n.startswith("tsfx24") or n.startswith("mnlx") for n in names])
+print("exposure families:", [n for n, e in zip(names, expo) if e], flush=True)
 nE = len(y) // 10; rng = np.random.default_rng(0)
-res = {"team": [], "A only": [], "L only": []}
+res = {"team": [], "no-expo": []}
 for rep in range(2):
     half = np.repeat(rng.random(nE) < 0.5, 10)
     for tr in (half, ~half):
         te = ~tr
-        for k, cols in (("team", np.ones(len(names), bool)), ("A only", side == "A"), ("L only", side == "L")):
+        for k, cols in (("team", np.ones(len(names), bool)), ("no-expo", ~expo)):
             w = caruana(Xva[tr][:, cols], y[tr])
             res[k].append(roc_auc_score(y[te], Xva[te][:, cols] @ w / w.sum()))
+        print(f"  fold done: team {res['team'][-1]:.5f} no-expo {res['no-expo'][-1]:.5f}", flush=True)
 for k, v in res.items():
-    print(f"held-out greedy, {k:6s}: {np.mean(v):.5f}  (folds {np.round(v, 5)})")
-d_a = np.array(res["team"]) - np.array(res["A only"]); d_l = np.array(res["team"]) - np.array(res["L only"])
-print(f"team vs A only {d_a.mean():+.5f} (all folds {'>' if (d_a > 0).all() else 'not all >'} 0); "
-      f"team vs L only {d_l.mean():+.5f}")
+    print(f"held-out greedy, {k:7s}: {np.mean(v):.5f}  (folds {np.round(v, 5)})")
+d = np.array(res["team"]) - np.array(res["no-expo"])
+print(f"team vs no-expo {d.mean():+.5f} folds {np.round(d, 5)} (all > 0: {(d > 0).all()})", flush=True)
 
 w = caruana(Xva, y)
 print("team weights:", {n: int(c) for n, c in zip(names, w) if c},
-      f"| Luka share {w[side == 'L'].sum() / w.sum():.2f}")
-p = rk(Xev @ w / w.sum())
+      f"| Luka share {w[side == 'L'].sum() / w.sum():.2f} | full-val {roc_auc_score(y, Xva @ w / w.sum()):.5f}")
+p = rankdata(Xev @ w / w.sum()) / (len(Xev) + 1)          # strictly inside (0, 1)
 assert len(p) == 529390 and np.isfinite(p).all()
-with open("submission_r5b_team_greedy_expo.csv", "w", encoding="utf-8", newline="") as f:
+tag = os.path.splitext(OUT)[0].replace("submission_", "")
+np.save(f"{D}/{tag}_ev.npy", p); np.save(f"{D}/{tag}_va.npy", rk(Xva @ w / w.sum()))
+with open(OUT, "w", encoding="utf-8", newline="") as f:
     f.write("rowid,predicted_probability\n")
     f.writelines(f"{r},{v:.6g}\n" for r, v in zip(my_rid, p))
-print("wrote submission_r5b_team_greedy_expo.csv")
+print(f"wrote {OUT} and {D}/{tag}_ev.npy / _va.npy")

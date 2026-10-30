@@ -450,7 +450,7 @@ later slates. f_i is the impression SVD on pre-cutoff impressions; at eval, trai
 **Cost.** Gate 2 h; production 0.5 day (one cache rebuild plus nets). Tell Luka. His SLATE `cooc_cos` features are
 the nearest overlap, and the families should share one definition.
 
-## Q12 [OPEN, deprioritised by discoverer round 3: exposure-debiased taste ≤ +0.0001 within (`diag/expo_r3.py` [6])] Two-subspace joint fit: re-fit the taste sphere with the exposure term in the choice likelihood
+## Q12 [DEAD, discoverer round 7: on twin v3 the exposure-aware sphere fit gives +0.0005 val cos, +0.0003 global (`diag/r7_lab2.py ARM=expo_est`); round 3 had ≤ +0.0001 within] Two-subspace joint fit: re-fit the taste sphere with the exposure term in the choice likelihood
 
 **Mechanism.** The taste sphere (`sphere_fit.py`, vMF `post*`, `sph_*`) is fitted as if every click were taste. Fact
 2 says clicks in the user's top-exposure decile are about 1.9× as likely for exposure reasons alone. So 10–20% of
@@ -1441,3 +1441,47 @@ stand-in, so the twin's taste signal is too strong. Step sizes still transfer: t
 +0.0007, sphere fit +0.0008 vs +0.0008. Re-derive the round-6 ceiling table with the real recipe before using its
 absolute numbers. The "+0.0038 global per +0.01 cos" rule is for isotropic noise. Along the recipe's own path
 (SVD → ft → sph) the slope is about +0.0045 global per +0.01 **val-weighted** cos.
+
+**Lab table (twin v3, VAL_DAY=4).** Δ is against the production baseline. "+t·pop" is the same estimator with a
+taste × log(item impressions) column added, which is what a GBDT gets for free.
+
+| method | cos all / val-weighted | twin global (+t·pop) | Δ val cos | Δ global (+t·pop) |
+|---|---|---|---|---|
+| truth V | 1 / 1 | 0.87325 | | |
+| truth + isotropic noise, cos 0.833 (round 6's stand-in) | 0.833 / 0.833 | 0.80996 | | |
+| SVD k14 init, projected | 0.8274 / 0.8690 | 0.82443 (0.82521) | −0.0063 | −0.0027 |
+| ft (no warm), projected | 0.8306 / 0.8720 | 0.82567 (0.82643) | −0.0033 | −0.0014 |
+| ft warm 0.5, projected | 0.8319 / 0.8734 | 0.82625 (0.82701) | −0.0019 | −0.0008 |
+| **BASELINE: ft warm + sphere fit (prod)** | **0.8342 / 0.8753** | **0.82709 (0.82785)** | 0 | 0 |
+| sph + exposure term (estimated a·lpi + b·win) | 0.8347 / 0.8758 | 0.82734 (0.82810) | +0.0005 | +0.0003 (+0.0003) |
+| ft 4-seed aligned average, projected (seed-to-seed cos 0.9974) | 0.8326 / 0.8740 | 0.82650 | −0.0013 | −0.0006 |
+| ft 4-seed average + sph | 0.8352 / 0.8762 | 0.82744 (0.82820) | +0.0009 | +0.0004 (+0.0004) |
+| base × shrink imp/(imp+20) | same cos | 0.82780 (0.82782) | 0 | +0.0007 (**+0.0000**) |
+| base × shrink clk/(clk+2) | same cos | 0.82791 (0.82795) | 0 | +0.0008 (**+0.0001**) |
+| **ORACLE: sph given the TRUE users** | 0.8470 / 0.8870 | 0.83421 (0.83495) | **+0.0117** | **+0.0071** |
+
+Real references (the same evaluator on real data): ft no warm 0.81019, ft warm 0.81093, sphfit prod 0.81173.
+
+**Verdict: no realisable item estimator reaches the +0.003 val-cos gate.** The coordinator's rule therefore stops the
+lab before expo_true, cu, prior and real confirmation. No Q item was added. Exhausted on the twin, with numbers:
+- **Exposure-aware likelihood:** +0.0005 cos, +0.0003 global (Q12's premise; Q12 → DEAD).
+- **Averaging:** fine-tune seeds agree at cos 0.9974, so optimisation noise is about 0. A 4-seed average + sph gives
+  +0.0009 cos and +0.0004 global. That costs 4× the fine-tune time at every cutoff, and production's multi-K family blend
+  already averages more than this.
+- **Posterior shrinkage of candidate vectors by item count:** +0.0008 global in the light MNL, but **+0.0001** once
+  taste × popularity is in the model. The GBDT already has that interaction, so it's absorbed.
+- **The whole item side given PERFECT users is only +0.0117 val cos / +0.0071 global (twin, which is easier than real).**
+  Every user-side route to better items (Laplace/IS alternating MLE, two-sided weighting, warm-up/no-click reweighting,
+  c_u) is bounded by this oracle and recovers a fraction of it. T5 already showed the un-regularised version going
+  negative. Reaching +0.01 cos would take ~85% of the perfect-user oracle, which isn't plausible.
+- The recipe's whole fitting chain (SVD → ft → warm → sph) is worth only +0.0063 val cos over the plain SVD init. The
+  items are data-limited at ~80 impressions each, as T3/T4 said, and that now holds on the correct generator with the
+  real recipe.
+
+Not run (stopped by the gate): expo_true, cu, prior (flat/count), sph seeds, β fixed, ft epochs, K_SVD 20, 14-d averaging,
+lr, warm_w 1, signed SVD, SVD/sph mix. Each is one `ARM=<name>` call to `r7_lab2.py` if wanted. Nothing above makes it
+likely that any of them gets near +0.003.
+
+**Implication for the 0.832–0.833 cluster:** if those teams have better taste estimation, it isn't a better item
+estimator of this model class on these data. Look for information we don't use (Q26 heavy users, the exposure family at
+eval volume, Q17) rather than an item-fit improvement.

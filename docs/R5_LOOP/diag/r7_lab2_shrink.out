@@ -1,0 +1,7 @@
+[     2s] [mem start shrink] free 5.44 GB, rss 0.60 GB, peak 0.61 GB
+[    22s] EVAL base x posterior shrink imp/(imp+20) cos all/seen/val 0.8342/0.8342/0.8753 | global 0.82780 within 0.81638 | +t*pop global 0.82782 | taste-only within 0.81015
+[    41s] EVAL base x posterior shrink imp/(imp+80) cos all/seen/val 0.8342/0.8342/0.8753 | global 0.82434 within 0.81338 | +t*pop global 0.82692 | taste-only within 0.80499
+[    60s] EVAL base x posterior shrink imp/(imp+300) cos all/seen/val 0.8342/0.8342/0.8753 | global 0.81364 within 0.80571 | +t*pop global 0.82475 | taste-only within 0.79669
+[    79s] EVAL base x posterior shrink clk/(clk+2) cos all/seen/val 0.8342/0.8342/0.8753 | global 0.82791 within 0.81664 | +t*pop global 0.82795 | taste-only within 0.81076
+[    99s] EVAL base x posterior shrink clk/(clk+8) cos all/seen/val 0.8342/0.8342/0.8753 | global 0.82620 within 0.81501 | +t*pop global 0.82678 | taste-only within 0.80782
+[    99s] [mem end] free 5.28 GB, rss 0.73 GB, peak 0.87 GB
