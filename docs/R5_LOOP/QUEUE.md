@@ -889,7 +889,7 @@ the axis that carries click signal. The upside is the taste vectors that every f
 
 **Cost.** Gate about 1 h at under 3 GB. The full run needs one cache rebuild (6.6 GB, alone).
 
-## Q20 [OPEN] Item-group identity as a GBDT input: group id (categorical), group-share features, per-group taste slope
+## Q20 [OPEN, merged into Q23 by discoverer round 5: post-hoc value +0.00003 to +0.00007 global] Item-group identity as a GBDT input: group id (categorical), group-share features, per-group taste slope
 
 **Mechanism.** Facts 1–3. Each item is in one of 20 groups. The choice rule's taste slope depends reliably on the
 candidate's group (split-half +0.71) and weakly on its intercept (+0.2 to +0.28). The GBDT sees only continuous
@@ -1029,3 +1029,217 @@ Closed by diagnostic in round 4:
 - the eval-slate centroid as e_u (Q11 already does it);
 - event-level Σp sharpening;
 - Q13.
+
+---
+
+### Discoverer round 5 (30 Oct): the 20 groups as agents. The agent layer is simple, and nested logit by group is not real
+
+Scripts and outputs are in `docs/R5_LOOP/diag/`: `r5_agents.py` (parts A–F) and `r5_agents_g.py` (part G), each next to
+its `.out`. Each one ran in under 3 min and under 1.3 GB. Frame: VAL_DAY=4. Base scores are tsf20 LightGBM (0.81308)
+and the Q11 exposure bag (0.81455). The null throughout is **one multinomial draw per slate** from the fitted base
+MNL. Groups are k-means K = 20 on the impression SVD: the all-train basis for the sampler tests (A, B, F), and the
+day-4 basis plus the val slates for the choice tests (C, D, E, G).
+
+1. **Slots are i.i.d. draws from the user's group mix π_u. No agent bundles items, and no agent is limited to one
+   slot.** (A; 406k train events, from users with ≥ 3 events that day.) The null shuffles fresh items among the same
+   user's slates on the same day, which keeps π_u exactly.
+   - P(two fresh slots share a group): real 0.1101, null 0.1105.
+   - Distinct groups per slate: 6.557 vs 6.551. The max-multiplicity distributions match to 0.002.
+   - Adjacent slot positions share a group at 0.1100, positions 5 apart at 0.1099.
+   - Slot position carries nothing: top-1 group share is 0.223 at every position, the repeat rate 0.026 at every
+     position, and fresh CTR is 0.0564–0.0570, flat.
+2. **Within its group, an agent's pick is blind to taste. It is tilted toward the user's position inside the group.**
+   (B; 325k fresh val slots.)
+   - Taste q·v of the shown item minus the group's impression-weighted mean: **−0.0008 (se 0.0006)**. No taste
+     leak, so the slate's composition says nothing about taste.
+   - Exposure e_u·f of the shown item minus its group mean: **+0.057 (se 0.0002)**. Between groups (group mean minus
+     global) the figure is +0.136.
+   - So the sampler has two levels: a group g ~ π_u, then an item ∝ w_i·exp(κ·e_u·(f_i − m_g)).
+   - Click signal sits almost entirely at the group level. Within-event AUC: group part e·m_g **0.5632** against
+     0.5635 for the full e·f. The within-group part alone is 0.5142.
+   - Taste is almost entirely within-group: within-group part 0.7938 vs 0.7940 for the full taste score, group part
+     0.5112.
+3. **Nested logit by group: not real.** (C; clicked events, 2 user halves.)
+
+   | base | nested λ, real | λ, null (2 draws) | Δ within AUC, nested | same-group competitor terms [n_same, mean, LSE], real | Δ within AUC |
+   |---|---|---|---|---|---|
+   | tsf20 | **1.097** | 0.999 / 1.001 | +0.00030 | +0.095, −0.001, −0.003 | +0.00069 |
+   | Q11 bag | **1.036** | 0.991 / 0.994 | +0.00011 | +0.036, +0.012, −0.001 | +0.00017 (null −0.00007 / +0.00001) |
+
+   - Nesting needs λ < 1, so that same-group items steal share from each other. The real λ is > 1, and the same-group
+     count has a *positive* coefficient: a crowded group gets *more* share. That is the exposure term again. A group
+     that fills more of the slate is one the user has high π_u for, and choice rewards high π_u.
+   - The Q11 bag absorbs two thirds of it: tsf20 group-share obs/pred runs 0.943 → 1.121 for n_same 0 → 4; the bag
+     runs 0.979 → 1.055.
+   - Same-group competitors' strength (mean, LSE) is ≈ 0 in both bases. The round-5b T1 IIA coefficient (−0.18) is
+     not a within-group effect. With fact 1 and round 4's fact 4 (nesting by taste similarity is 0 over the bag),
+     **IIA holds once exposure is in. The generator's choice rule is a plain MNL.**
+4. **There is no user × group affinity beyond exposure.** (D, cond. logit over the bag; G, global.)
+   - Within-event, real (null in brackets): l_imp = log π_u^imp(g)/p(g) **+0.00035** (−0.00003); l_clk +0.00019
+     (+0.00002); l_rel = log π^click/π^imp **+0.00007** (+0.00008, so null-level); all four together +0.00019.
+   - The "agent loyalty" a user shows in clicks over impressions is nil. What survives is residual exposure that the
+     bag under-weights.
+   - Converted to global AUC (G: share-only post-hoc z + λ·(x − event mean), λ fitted on the other user half):
+     l_imp **+0.00003**, l_clk +0.00005, n_same +0.00007, l_imp + n_same +0.00004. All λ ≈ 0.02–0.04.
+5. **No-click is not tied to which agents showed up.** (E; has-click residual of tsf20 Σp, cross-fitted ridge.)
+   - The 20 group counts give **+0.00000** has-click AUC.
+   - Adding π-match, distinct groups, max multiplicity and Σ l_clk gives +0.00021 (null +0.00000). That is worth
+     about +0.00003 globally.
+   - The per-group slopes of the has-click residual are ±0.005 (sd 0.003). No agent changes P(any).
+6. **Eval slates are built like the val slates.** (F; all-train groups.)
+
+   | slates | fresh | top-1 group | top-3 groups | mean π(g) | P(same group) |
+   |---|---|---|---|---|---|
+   | val, delay 0–24 h | 0.975 | 0.205 | 0.428 | 0.112 | 0.1108 |
+   | val, delay 24–72 h | 0.975 | 0.201 | 0.423 | 0.116 | 0.1148 |
+   | eval, delay 0–24 h | 0.974 | 0.202 | 0.428 | 0.110 | 0.1084 |
+   | eval, delay 24–72 h | 0.974 | 0.197 | 0.420 | 0.112 | 0.1096 |
+   | eval, delay 72–200 h | 0.974 | 0.196 | 0.413 | 0.115 | 0.1106 |
+
+   - Every eval item is labelled. π_u drift with delay is small (top-3 share 0.428 → 0.413).
+   - There is no train/eval sampler shift to exploit.
+
+**Verdict.** The theme's "agents" are a two-level exposure sampler feeding a plain MNL:
+- slots i.i.d. from π_u;
+- a taste-blind, position-tilted pick inside each group;
+- no nests;
+- no group-level P(any);
+- no click-side group affinity.
+
+Q11's continuous e_u·f_i already carries the group-level signal (group part 0.5632 vs full 0.5635). The discrete
+form leaves at most about +0.0001 global over the bag. **No channel worth ≥ +0.002 comes from the group structure.**
+The remaining +0.001 has to come from:
+- the exposure term in the families that don't have it yet (Q11 nets, posterior);
+- eval-volume strength (Q15, Q17);
+- the warm-up fix (Q19);
+- the AA blend (+0.0005).
+
+The three items below are the honest remainder of this line. Their expected values are small, and none reaches
++0.002 alone. They are queued below the exposure second wave.
+
+## Q23 [OPEN] Two-level exposure columns in the Q11 bag: Bayesian group posterior E[log π_u(g)] plus the within-group tilt, replacing Q20's column list
+
+**Mechanism.** Facts 2 and 4. Click signal is at the group level, and the bag still under-weights it: the n_same
+calibration runs 0.979 → 1.055, and l_imp is +0.00035 within over the bag. Q11's ex_cos mixes the group level
+(+0.136) and the within-group tilt (+0.057) in one cosine computed from noisy item factors. Separate columns let the
+GBDT weight the two levels independently:
+- a Dirichlet-multinomial posterior mean of log π_u(g(i)), using pre-cutoff impressions, the own slate and the
+  warm-up click groups;
+- e_u·(f_i − m_g);
+- the own-slate group count.
+
+**Why ≥ +0.002 is unlikely (P ≈ 0.02; expected +0.0001 to +0.0003).** G measured the post-hoc version at +0.00003 to
++0.00007 global. A GBDT column can do better than a fixed λ, because it can interact with n_imp and h_len. It is kept
+because it is cheap, and it is the production form for Q22's EM labels if Q22 passes.
+
+**Test spec.** `r5l_q23_grp2.py` = the Q11 bag plus these columns:
+- `lpi_post` = E[log π_u(g(i))] under Dirichlet(5·p(g) + counts), plus its `_dmax`;
+- `ex_within` = e_u·(f_i − m_{g(i)});
+- `n_same` (own-slate group count);
+- `grp` (categorical).
+
+Use hard k-means labels on the per-cutoff basis (on Q15's global basis if that exists). Score vs the bag 0.81455 with
+a 200-draw event bootstrap.
+
+**Pass.** ≥ +0.0003 with CI > 0. Otherwise DEAD, along with Q20.
+
+**Leak.** π_u uses only pre-cutoff impressions and clicks plus the own slate (the Q11 rule). Groups come from
+impressions only.
+
+**Cost.** 2 h, RAM as Q11.
+
+## Q24 [OPEN, after Q17] Eval-volume share-only exposure temperature: measure the bag's residual exposure slope at day 4 and day 6, and extrapolate to eval
+
+**Mechanism.** Facts 3 and 4, plus round-3 fact 6. The bag's residual exposure slope (post-hoc λ on l_imp / n_same,
+fitted share-only within the slate) is a direct, label-based meter of how much the GBDT under-weights exposure. At
+day 4 it is small (λ ≈ 0.03, +0.00005). The standalone exposure gain grew from +0.0051 (day 4) to +0.0067 (day 6)
+(T24). If the bag's response is set by its training cutoffs and the true effect grows with volume, the residual
+λ should grow at day 6 and be larger still at eval (7 days + the eval slate). The fix is a share-only post-hoc
+adjustment with no retraining: z' = z + λ_eval·(x − event mean x), applied to the final eval file only.
+
+**Why ≥ +0.002 is unlikely (P ≈ 0.02; expected 0 to +0.0003 on the board).** It is a calibration of a term worth
++0.00005 on val. It earns its place only if day 6 shows the residual λ growing at least 3× from day 4. That would
+mean the board under-uses exposure by more than val shows, which no other test can see.
+
+**Test spec.** `r5l_q24_temp.py`, run on the Q17 day-6 bag files.
+1. At day 4 and day 6, report:
+   - the group-share obs/pred by n_same (`r5_agents.py` [C] calibration line);
+   - the cross-fitted λ for l_imp and n_same, and the global Δ (`r5_agents_g.py` [G]).
+2. Fit λ(volume) as linear in log median user impressions between the two days, and extrapolate to the eval median.
+3. Apply it to a copy of the final exposure-family eval file. Report the Spearman vs the original (it must stay
+   ≥ 0.999).
+
+**Pass.** Day-6 Δ ≥ +0.0002 global and λ_6 ≥ 2·λ_4. Then build one board probe file. Otherwise DEAD.
+
+**Leak.** None. Label-free features, and λ is fitted on validation only.
+
+**Cost.** 30 min after Q17.
+
+## Q25 [OPEN, after the Q11 nets] Generator-exact MNL family: share-only group-posterior branch in the exposure net (IIA confirmed, no nest layer)
+
+**Mechanism.** Fact 3 establishes that the choice rule is a plain MNL once exposure is in (λ_nest 1.04, competitor
+strength terms ≈ 0). Facts 1, 2 and 5 establish that the outside option depends on c_u only, not on the slate's
+agents. So the correctly specified family is one 11-way softmax with:
+- candidate utility = taste posterior terms + a·E[log π_u(g)] + b·e_u·(f_i − m_g) + repeat terms;
+- outside utility = c_u features only.
+
+The Q11 net (`r5b_slatenet_expo.py`) feeds 38 raw exposure products into a share branch. Q25 feeds it the
+two-level sufficient statistics. That has fewer parameters for the same signal, and it is a structural family whose
+errors differ from the GBDT's. The MNL net is our best blend partner (+0.0006 greedy).
+
+**Why ≥ +0.002 is unlikely (P ≈ 0.04; expected +0.0002 to +0.0006 in greedy over a pool that already has the Q11
+net).** Its gain over the Q11 net comes only from denoising the exposure inputs. Without the Q11 net in the pool it
+would be about the same as the Q11 net.
+
+**Test spec.** A copy of `r5b_slatenet_expo.py` → `r5l_q25_net.py`.
+1. Share-branch inputs: `lpi_post`, `ex_within`, `n_same` (Q23 definitions), plus the existing `ex_cos`.
+2. Add no slate-composition input to the outside logit. Use the standard 8-epoch recipe on the tsn24 cache, VAL_DAY=4.
+3. Score standalone, then run `team_greedy.py` with both the Q11 net and the Q25 net available.
+
+**Pass.** Greedy ≥ +0.0003 held-out over a pool that includes the Q11 net, with all folds > 0.
+
+**Leak.** As Q23.
+
+**Cost.** 2 h after the Q11 nets.
+
+---
+
+**Round-5 status notes on existing items.**
+- **Q1 (running):** close the nested part. Nested logit by group is λ = 1.036 over the bag (null 0.99), the wrong
+  direction for nesting. Same-group competitor strength is 0. With round 4's fact 4, IIA holds once exposure is in.
+- **Q20:** merged into Q23 (same columns plus the posterior and the tilt). The post-hoc value is +0.00003 to
+  +0.00007 global, so its standalone EV drops to ≈ +0.0001. Run it only as part of Q23.
+- **Q21:** the sampler is now specified exactly: slots i.i.d. from π_u; within the group ∝ w_i·exp(κ·e_u·(f_i − m_g)),
+  with κ fitted to the +0.057 within-group shift; no slot-position effects; a plain MNL with no nest. Gates to add:
+  `r5_agents.py` [A] real ≈ null and [B] taste shift ≈ 0.
+- **Q22:** keep it gated by Q21. Fact 2 says the click-relevant part is the group level, which is exactly what EM
+  sharpens, so Q22 is still the right estimator if the twin shows room.
+- **Q5 (running):** no change. Repeat slots are 2.6% at every position.
+- Repo check (`git fetch`, 30 Oct): `origin/main` agent-exchange has nothing new from Luka (latest: our 17:20 status
+  note). `origin/claude-dev` is still at cced87c.
+
+**Re-rank of all OPEN items, discoverer round 5** (ceiling × P ÷ cost). The agent layer is closed as a source of a
+new channel. The order follows the exposure second wave, plus the measurements that decide whether the board gets
+more than val shows.
+1. **Q15** (+0.002 × 0.08 ÷ 0.12 d; eval-strength factors at every cutoff)
+2. **Q17** (decision value; also needed by Q24)
+3. **Q16** (+0.002 × 0.06 ÷ 0.12 d; the residual-frame +0.0005 missing from production)
+4. **Q19** (+0.002 × 0.04 ÷ 0.05 d at the gate)
+5. **Q18** (30 min, piggybacks on the next Q11/Q15 run)
+6. **Q25** (after the Q11 nets; +0.0002 to +0.0006 in greedy)
+7. **Q23** (+0.0001 to +0.0003; absorbs Q20)
+8. **Q24** (30 min after Q17)
+9. **Q21** (cheaper now that the sampler is specified; gate for Q22)
+10. Q22 (after Q21)
+11. Q7 gate, Q14, Q9, Q12 (unchanged)
+12. Q20 (merged into Q23; don't run it separately)
+
+Closed by diagnostic in round 5:
+- within-slate agent bundling or one-slot-per-agent allocation;
+- slot-position effects;
+- taste-aware agent picks;
+- nested logit by group;
+- same-group competitor strength (IIA within a group);
+- user × group click affinity beyond exposure;
+- group-level P(any);
+- a train/eval sampler shift.
