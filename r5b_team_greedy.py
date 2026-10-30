@@ -52,7 +52,7 @@ for k in (20, 24):
 if os.path.exists(f"{D}/l1/tsfx24e_ev.npy") and ok_rows("pt2tsx24e_"):
     fams["tsfx24e"] = (np.load(f"{D}/pt2tsx24e_pva_bag.npy")[keep], np.load(f"{D}/l1/tsfx24e_ev.npy"), "A")
 # Q11 follow-up: same family + learned bilinear exposure score (r5b_bilx_family.py)
-for t in ("q", "b"):   # q: Q28 rounds re-tuned; b: + learned bilinear (both at n*)
+for t in ("q", "g"):   # q: Q28 rounds re-tuned; g: + Q23 group columns (both at n*, K24 final cache)
     if os.path.exists(f"{D}/l1/tsfx24{t}_ev.npy") and ok_rows(f"pt2tsx24{t}_"):
         fams[f"tsfx24{t}"] = (np.load(f"{D}/pt2tsx24{t}_pva_bag.npy")[keep], np.load(f"{D}/l1/tsfx24{t}_ev.npy"), "A")
 for va_f in sorted(glob.glob(f"{D}/pt2*_*_va_seed*.npy")):

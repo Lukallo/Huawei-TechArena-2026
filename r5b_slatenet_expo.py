@@ -192,6 +192,10 @@ if __name__ == "__main__":
         for w in (0.3, 0.5, 0.7):
             print(f"  blend w_nn={w}: {roc_auc_score(yva, w * rankdata(p) + (1 - w) * rankdata(lg)):.5f}")
     else:
+        # Q31 guard: the shared final cache is rebuilt per K; this net's val side is the tsn K24 cache
+        KF = os.environ.get("FINAL_K", "24")
+        meta = open(f"{DATA}/final_meta.txt").read() if os.path.exists(f"{DATA}/final_meta.txt") else ""
+        assert meta.startswith(f"K_SVD={KF}\n"), f"Q31 guard: {DATA}/final_* is not the K{KF} cache ({meta[:12]!r})"
         Xtr, stats = prep(np.load(f"{DATA}/final_Xtr.npy", mmap_mode="r")); ytr = np.load(f"{DATA}/final_ytr.npy")
         Etr, es = prep(np.load("data/r5b_expo_final_tr.npy")); Eev, _ = prep(np.load("data/r5b_expo_final_ev.npy"), es)
         Xev, _ = prep(np.load(f"{DATA}/final_Xev.npy"), stats)

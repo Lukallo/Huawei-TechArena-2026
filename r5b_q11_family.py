@@ -32,6 +32,8 @@ if MODE == "val":
     cols = open(f"{D}/{PRE}cols.txt").read().split(); scale = 1.0; c_te = T0 + 4 * DAY
     te_u, te_i, te_ts = T["r_user"][Rte], T["r_item"][Rte], r_ts[Rte]
 else:
+    meta = open("data/final_meta.txt").read() if os.path.exists("data/final_meta.txt") else ""
+    assert meta.startswith("K_SVD=24\n"), f"Q31 guard: data/final_* is not the K24 cache ({meta[:12]!r})"
     Xtr = np.load("data/final_Xtr.npy", mmap_mode="r"); ytr = np.load("data/final_ytr.npy"); Rtr = np.load("data/final_Rtr.npy")
     Xte = np.load("data/final_Xev.npy"); Rte = np.load("data/final_Rev.npy"); yte = None
     cols = open("data/final_cols.txt").read().split(); scale = 1.1; c_te = T0 + 7 * DAY
