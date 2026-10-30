@@ -256,3 +256,20 @@ val **0.81463** vs the same net without exposure (`pt2tsn24_mnl_tsf_k24_va_seed0
 branch g = MLP(38 exposure features) is added to the 10 candidate logits only, and the no-click logit is unchanged.
 It's the best single model we have on validation. Files: `data/pt2tsx24e_mnlx_tsf_k24_va_seed0.npy`. The final net
 is training (`logs_r5b/mnlx_final_s0.log` → `data/mnlx_tsf_k24_ev_seed0.npy`).
+
+**Board-ready CSV (not uploaded): `submission_r5b_expo_blend.csv`** (`r5b_blend_small.py`, log
+`logs_r5b/blend_small.log`). It has 529,390 rows, the same rowids as `submission_team_greedy.csv`, and Spearman
+0.996 with it.
+The full `r5b_team_greedy.py` run and the expo-net seed-1 val run were both **reaped by Claude Code for low system
+memory** during the API pause (another executor's jobs were running). Per the harness rule they were not restarted
+automatically. The light blend uses the families the full team greedy picked (`r5b_team_greedy_valonly.py`) plus the
+exposure net:
+- Held-out (2×2 event folds): with the exposure families **0.81517** vs without **0.81398**: **+0.00119**, folds
+  +0.00125 / +0.00112 / +0.00129 / +0.00109.
+- Full-val weights: tsfx24e 19, mnlx_tsf_k24_s0 15, mnl_tsf_k16_s1 3, mnl_warm_k12_s0 4, L_mnlsf_k20 7, val 0.81521.
+- Previous team blend ≈ 0.8141 val / 0.827633 board, so the expected board is **about 0.8289–0.8292** under the stable
+  +0.0137 offset. That is a +0.0013 to +0.0016 step, still about 0.0012 short of the 0.830441 line.
+
+Rerun when memory allows: `python r5b_team_greedy.py` (full pool, writes `submission_r5b_team_greedy_expo.csv`;
+about 1 h, 1 GB). Seed 1 of the net: `LOSS=mnl SEED=1 TAG=mnlx_tsf_k24 CACHE_PRE=spec/pt2tsn24_ DATA_DIR=data python
+r5b_slatenet_expo.py val`, then `final` (about 2.5 GB val, 4.5 GB final).

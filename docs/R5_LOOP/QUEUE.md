@@ -408,7 +408,7 @@ Scripts in `docs/R5_LOOP/diag/` (each < 10 min, < 2 GB): `sphere_pcs.py`, `expo_
    gives an equal-strength partner at ρ 0.966 +0.0021, at dA −0.002 +0.0012, at dA −0.004 +0.0005. AA at −0.004 to
    −0.005 is worth ≈ +0.0004 to us, matching the executor's +0.0004 to +0.0007.
 
-## Q11 [RUNNING: round-5b agent, 30 Oct; GBDT family from the tsn24 caches first (a tsf20 cache rebuild needs 6.6 GB), then MNL nets] Share-only, hinge-shaped exposure utility in every production family (GBDT cache, MNL nets, structural posterior)
+## Q11 [DONE for the K24 GBDT family + MNL net seed 0, 30 Oct; val +0.00175 GBDT, +0.00174 net, held-out blend +0.00119; CSV submission_r5b_expo_blend.csv; seed-1 net, full team greedy and the bilinear/MLP shape still open; see RESULTS.md] Share-only, hinge-shaped exposure utility in every production family (GBDT cache, MNL nets, structural posterior)
 
 **Mechanism.** Facts 2 and 3. The generator adds a taste-independent exposure bonus g(e_u, f_i) to the item's
 share. It is flat for the bottom 40% of cos(e_u, f_i), then convex (+0.67 logit at the top decile), and it doesn't
@@ -1422,3 +1422,22 @@ Closed by diagnostic in round 6:
 - the user-side exposure estimator form (count-limited);
 - the Q15/Q22 ceiling at day 4 (item side +0.0019 total);
 - round 5's within-group tilt (κ = 2, mostly an SVD artefact).
+
+### Discoverer round 7 (30 Oct): twin v3 as an item-estimator lab
+
+Scripts are in `docs/R5_LOOP/diag/`: `r7_common.py` (twin/real loading, the evaluator), `r7_prep.py` (`WORLD=twin|real`),
+`r7_fit.py` (production fine-tune on the twin, plus a torch port of `sphere_fit.py` with candidate switches), `r7_lab1.py`
+(references and baseline), `r7_lab2.py` (`ARM=<name>`, one arm per run, launched only when ≥ 4 GB is free) and
+`r7_real_ref.py`. Each lab run appends one line to `r7_lab.jsonl`. Evaluator: r6_cmp's light estimator (twin only,
+cross-fitted, mean over 6 label draws, SE ≈ 0.00035) with the taste column swapped for a Rocchio cos on the candidate
+vectors. Cos to truth is Procrustes-aligned and reported over all items and weighted by val-candidate frequency.
+
+**Finding: round 6's ceilings used an estimator stand-in that's far worse than the real recipe.** Round 6 scored the
+twin with truth plus isotropic noise at cos 0.833 (global 0.8100). The actual production recipe, run end to end on
+the twin, has almost the same all-item cos (0.834) but is much better on the items that matter (val-weighted cos
+0.875, because frequently shown items are estimated well), and it scores **global 0.8271**. So the twin with its own
+recipe is about **0.016 global easier than real** (real recipe 0.8117). β = 6.89 was calibrated against the noisy
+stand-in, so the twin's taste signal is too strong. Step sizes still transfer: twin vs real, warm-up +0.0006 vs
++0.0007, sphere fit +0.0008 vs +0.0008. Re-derive the round-6 ceiling table with the real recipe before using its
+absolute numbers. The "+0.0038 global per +0.01 cos" rule is for isotropic noise. Along the recipe's own path
+(SVD → ft → sph) the slope is about +0.0045 global per +0.01 **val-weighted** cos.

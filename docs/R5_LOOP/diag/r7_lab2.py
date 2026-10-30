@@ -35,7 +35,9 @@ elif ARM == 'cu':
 elif ARM == 'expo_cu':
     sph('sph + exposure (est) + c_u', expo='est', cu=1)
 elif ARM == 'trueU':
-    TR = np.load('data/twin_v3/truth.npz'); sph('ORACLE sph | true users', ufix=TR['U'].astype(np.float32), warm_w=0.5)
+    # true users live in the truth basis: rotate the start vectors into it first (Procrustes), fix beta at truth
+    TR = np.load('data/twin_v3/truth.npz'); V0a = align(V8.astype(np.float64), TR['V'].astype(np.float64), wimp).astype(F32)
+    sph('ORACLE sph | true users', V0=V0a, ufix=TR['U'].astype(np.float32), warm_w=0.5)
 elif ARM.startswith('prior'):
     _, lam, kind = ARM.split('_')      # prior_<lam>_<flat|count>
     sph(f'sph + vMF prior {lam} ({kind})', prior=float(lam), prior_w=kind)
