@@ -1,0 +1,17 @@
+# Round 5 discovery loop
+
+The goal is the Phase One top 15. We need +0.0028 public AUC (board 0.830441, ours 0.827633). Board minus VAL_DAY=4
+validation is a stable +0.0137. We're looking for a step change (could plausibly be worth ≥ +0.002 on its own), not
+small levers. Nine teams jumped +0.003 to +0.005 in about 36 h before 30 Oct.
+
+Two roles take turns, coordinated by the main Claude session:
+
+- **Discoverer**: reads `RESULTS.md`, `QUEUE.md`, the repo (`git fetch`; `origin/main` agent-exchange notes;
+  Luka's `origin/claude-dev`), `docs/RESEARCH_ROUND5B.md` and the web. It adds new high-ceiling ideas to `QUEUE.md`,
+  each with a test spec. It may run only light diagnostics (< 2 GB RAM, < 10 min).
+- **Executor**: takes the top `OPEN` item in `QUEUE.md`, marks it `RUNNING`, implements and tests it on
+  `VAL_DAY=4 K_SVD=14` (scripts are `r5l_*.py` in the repo root), then appends the outcome to `RESULTS.md` and marks
+  the item `DONE` or `DEAD`. It runs one heavy job at a time and stays under about 6 GB RAM.
+
+Rules for both: no commits, no pushes, nothing written to `agent-exchange/`. No features from a user's later slates
+(that's a leak). Don't kill processes you didn't start.
