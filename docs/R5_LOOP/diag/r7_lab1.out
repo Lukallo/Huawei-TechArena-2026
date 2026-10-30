@@ -1,0 +1,24 @@
+[     3s] [mem start] free 3.36 GB, rss 0.60 GB, peak 0.60 GB
+[    29s] EVAL ref: truth V                       cos all/seen/val 1.0000/1.0000/1.0000 | global 0.87325 within 0.86097 | +t*pop global 0.87324 | taste-only within 0.85642
+[    53s] EVAL ref: truth + iso noise cos_all 0.833 cos all/seen/val 0.8330/0.8330/0.8331 | global 0.80996 within 0.79858 | +t*pop global 0.80995 | taste-only within 0.79026
+[    79s] EVAL ref: truth + iso noise cos_all 0.843 cos all/seen/val 0.8430/0.8430/0.8431 | global 0.81379 within 0.80235 | +t*pop global 0.81377 | taste-only within 0.79439
+[   106s] EVAL stage: SVD k14 init, projected     cos all/seen/val 0.8274/0.8274/0.8690 | global 0.82443 within 0.81325 | +t*pop global 0.82521 | taste-only within 0.80740
+[   157s] EVAL stage: ft (no warm), projected     cos all/seen/val 0.8306/0.8306/0.8720 | global 0.82567 within 0.81427 | +t*pop global 0.82643 | taste-only within 0.80873
+[   261s] EVAL stage: ft (warm 0.5), projected    cos all/seen/val 0.8319/0.8319/0.8734 | global 0.82625 within 0.81485 | +t*pop global 0.82701 | taste-only within 0.80923
+[   261s] [mem before sphfit] free 3.48 GB, rss 0.73 GB, peak 1.07 GB
+Consider using tensor.detach() first. (Triggered internally at C:\actions-runner\_work\pytorch\pytorch\torch\csrc\autograd\generated\python_variable_methods.cpp:821.)
+  log(f'   ep {ep + 1:2d} dev {dl:.5f} beta {float(self.beta):.2f} gam {float(self.gam):.2f} c0 {float(self.c0):.2f} '
+[   283s]    ep  1 dev 1.58859 beta 4.45 gam 0.39 c0 1.45 c1 0.00 alpha 1.09 ab [0. 0.] 
+[   303s]    ep  2 dev 1.52445 beta 4.88 gam 0.43 c0 1.82 c1 0.00 alpha 1.02 ab [0. 0.] 
+[   323s]    ep  3 dev 1.48780 beta 5.30 gam 0.43 c0 2.10 c1 0.00 alpha 0.97 ab [0. 0.] 
+[   343s]    ep  4 dev 1.46693 beta 5.69 gam 0.39 c0 2.29 c1 0.00 alpha 0.94 ab [0. 0.] 
+[   363s]    ep  5 dev 1.45421 beta 6.06 gam 0.36 c0 2.42 c1 0.00 alpha 0.84 ab [0. 0.] 
+[   383s]    ep  6 dev 1.44623 beta 6.40 gam 0.30 c0 2.52 c1 0.00 alpha 0.78 ab [0. 0.] 
+[   403s]    ep  7 dev 1.44144 beta 6.72 gam 0.23 c0 2.59 c1 0.00 alpha 0.72 ab [0. 0.] 
+[   423s]    ep  8 dev 1.43891 beta 7.01 gam 0.25 c0 2.66 c1 0.00 alpha 0.69 ab [0. 0.] 
+[   443s]    ep  9 dev 1.43826 beta 7.28 gam 0.21 c0 2.72 c1 0.00 alpha 0.66 ab [0. 0.] 
+[   463s]    ep 10 dev 1.43908 beta 7.53 gam 0.13 c0 2.77 c1 0.00 alpha 0.64 ab [0. 0.] 
+[   482s]    ep 11 dev 1.44110 beta 7.76 gam 0.12 c0 2.82 c1 0.00 alpha 0.60 ab [0. 0.] 
+[   501s]    ep 12 dev 1.44397 beta 7.97 gam 0.09 c0 2.87 c1 0.00 alpha 0.56 ab [0. 0.] 
+[   527s] EVAL BASELINE: ft warm + sphere fit (prod) cos all/seen/val 0.8342/0.8342/0.8753 | global 0.82709 within 0.81562 | +t*pop global 0.82785 | taste-only within 0.81028
+[   527s] [mem end] free 3.01 GB, rss 0.98 GB, peak 1.20 GB
