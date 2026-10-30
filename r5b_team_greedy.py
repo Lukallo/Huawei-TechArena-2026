@@ -52,8 +52,9 @@ for k in (20, 24):
 if os.path.exists(f"{D}/l1/tsfx24e_ev.npy") and ok_rows("pt2tsx24e_"):
     fams["tsfx24e"] = (np.load(f"{D}/pt2tsx24e_pva_bag.npy")[keep], np.load(f"{D}/l1/tsfx24e_ev.npy"), "A")
 # Q11 follow-up: same family + learned bilinear exposure score (r5b_bilx_family.py)
-if os.path.exists(f"{D}/l1/tsfx24b_ev.npy") and ok_rows("pt2tsx24b_"):
-    fams["tsfx24b"] = (np.load(f"{D}/pt2tsx24b_pva_bag.npy")[keep], np.load(f"{D}/l1/tsfx24b_ev.npy"), "A")
+for t in ("q", "b"):   # q: Q28 rounds re-tuned; b: + learned bilinear (both at n*)
+    if os.path.exists(f"{D}/l1/tsfx24{t}_ev.npy") and ok_rows(f"pt2tsx24{t}_"):
+        fams[f"tsfx24{t}"] = (np.load(f"{D}/pt2tsx24{t}_pva_bag.npy")[keep], np.load(f"{D}/l1/tsfx24{t}_ev.npy"), "A")
 for va_f in sorted(glob.glob(f"{D}/pt2*_*_va_seed*.npy")):
     pre, rest = os.path.basename(va_f).split("_", 1)
     ev_f = f"{D}/{rest.replace('_va_', '_ev_')}"
@@ -87,7 +88,24 @@ OUT = os.environ.get("OUT", "submission_r5b_team_greedy_expo.csv")
 expo = np.array([n.startswith("tsfx24") or n.startswith("mnlx") for n in names])
 print("exposure families:", [n for n, e in zip(names, expo) if e], flush=True)
 nE = len(y) // 10; rng = np.random.default_rng(0)
-res = {"team": [], "no-expo": []}
+# Q29 (round 8): signed-weight logistic stack on probit ranks over the families the Caruana run picked (picked on the
+# training fold), C from {0.01, 0.1, 1} on inner 2-fold events of the training fold
+from scipy.stats import norm
+from sklearn.linear_model import LogisticRegression
+pz = lambda X: norm.ppf(np.clip(X, 1e-6, 1 - 1e-6))
+
+
+def stack(X, yy, ev_half):
+    best = None
+    for C in (0.01, 0.1, 1.0):
+        a = [roc_auc_score(yy[~h], LogisticRegression(C=C, max_iter=1000).fit(pz(X[h]), yy[h]).decision_function(pz(X[~h])))
+             for h in (ev_half, ~ev_half)]
+        if best is None or np.mean(a) > best[0]:
+            best = (np.mean(a), C)
+    return LogisticRegression(C=best[1], max_iter=1000).fit(pz(X), yy), best[1]
+
+
+res = {"team": [], "no-expo": [], "stack": []}
 for rep in range(2):
     half = np.repeat(rng.random(nE) < 0.5, 10)
     for tr in (half, ~half):
@@ -95,11 +113,17 @@ for rep in range(2):
         for k, cols in (("team", np.ones(len(names), bool)), ("no-expo", ~expo)):
             w = caruana(Xva[tr][:, cols], y[tr])
             res[k].append(roc_auc_score(y[te], Xva[te][:, cols] @ w / w.sum()))
-        print(f"  fold done: team {res['team'][-1]:.5f} no-expo {res['no-expo'][-1]:.5f}", flush=True)
+            if k == "team":
+                sel = w > 0; ytr_ = y[tr]; inner = np.repeat(np.random.default_rng(1).random(len(ytr_) // 10) < 0.5, 10)
+                lr, C = stack(Xva[tr][:, sel], ytr_, inner)
+                res["stack"].append(roc_auc_score(y[te], lr.decision_function(pz(Xva[te][:, sel]))))
+        print(f"  fold done: team {res['team'][-1]:.5f} no-expo {res['no-expo'][-1]:.5f} stack {res['stack'][-1]:.5f} (C {C})", flush=True)
 for k, v in res.items():
     print(f"held-out greedy, {k:7s}: {np.mean(v):.5f}  (folds {np.round(v, 5)})")
 d = np.array(res["team"]) - np.array(res["no-expo"])
 print(f"team vs no-expo {d.mean():+.5f} folds {np.round(d, 5)} (all > 0: {(d > 0).all()})", flush=True)
+d2 = np.array(res["stack"]) - np.array(res["team"])
+print(f"Q29 stack vs Caruana {d2.mean():+.5f} folds {np.round(d2, 5)} (all >= +0.0001: {(d2 >= 1e-4).all()})", flush=True)
 
 w = caruana(Xva, y)
 print("team weights:", {n: int(c) for n, c in zip(names, w) if c},
@@ -112,3 +136,20 @@ with open(OUT, "w", encoding="utf-8", newline="") as f:
     f.write("rowid,predicted_probability\n")
     f.writelines(f"{r},{v:.6g}\n" for r, v in zip(my_rid, p))
 print(f"wrote {OUT} and {D}/{tag}_ev.npy / _va.npy")
+
+# Q29 eval file (written whatever the held-out verdict; the verdict line above decides whether it is used)
+sel = w > 0; inner = np.repeat(np.random.default_rng(1).random(nE) < 0.5, 10)
+lr, C = stack(Xva[:, sel], y, inner)
+coef = lr.coef_.ravel(); wn = w[sel] / w.sum()
+print("Q29 coefs (C %s):" % C, {n: round(float(c), 3) for n, c in zip(np.array(names)[sel], coef)},
+      f"| max|coef|/sum(coef) {np.abs(coef).max() / coef.sum():.3f} vs 3x max Caruana share {3 * wn.max():.3f}"
+      f" -> {'OK' if np.abs(coef).max() / coef.sum() <= 3 * wn.max() else 'REJECT (extrapolation risk)'}")
+q = rankdata(lr.decision_function(pz(Xev[:, sel]))) / (len(Xev) + 1)
+print(f"Q29 full-val {roc_auc_score(y, lr.decision_function(pz(Xva[:, sel]))):.5f}; eval Spearman vs Caruana file "
+      f"{np.corrcoef(rankdata(q), rankdata(p))[0, 1]:.5f}")
+np.save(f"{D}/{tag}_q29_ev.npy", q)
+OUT2 = OUT.replace(".csv", "_q29.csv")
+with open(OUT2, "w", encoding="utf-8", newline="") as f:
+    f.write("rowid,predicted_probability\n")
+    f.writelines(f"{r},{v:.7f}\n" for r, v in zip(my_rid, q))
+print(f"wrote {OUT2} and {D}/{tag}_q29_ev.npy")

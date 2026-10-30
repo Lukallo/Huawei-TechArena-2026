@@ -11,8 +11,10 @@ TRAINING rows only:
     from the test cutoff's item factors to block d's (the SVD basis is arbitrary per cutoff). No test label is read.
 e_u and f_i are exactly the leak-safe ones of r5b_expo.py (impressions strictly before the cutoff + own slate).
 
-  MODE=val   python r5b_bilx_family.py   # -> data/pt2tsx24b_pva_bag.npy (+ Rva/yva), compare with tsfx24e 0.81455
-  MODE=final python r5b_bilx_family.py   # -> data/l1/tsfx24b_ev.npy
+Also Q28 (round 8): bag members at their fold-chosen round count n* instead of the over-boosted 1500/1200; final
+rounds = n* x 1.42. Two arms: q = tsfx24e features at n*, b = + bx at n*.
+  MODE=val   python r5b_bilx_family.py   # -> data/pt2tsx24{q,b}_pva_bag.npy (+ Rva/yva), data/r5b_q28_nstar.json
+  MODE=final python r5b_bilx_family.py   # -> data/l1/tsfx24{q,b}_ev.npy
 """
 import os
 import time
@@ -136,7 +138,7 @@ for d in np.unique(blk):
     del Fi_d, e_d, f_d, off
 A_te = np.mean(A_rot, 0)
 Bte = bil_feats(e_te, f_te, A_te)
-Ate = np.hstack([Ate, np.column_stack([Bte[k] for k in BX])]); names = names + BX
+Ate = np.hstack([Ate, np.column_stack([Bte[k] for k in BX])]).astype(F32); names = names + BX
 if yte is not None:
     yy = yte.reshape(-1, 10); bx = Bte["bx"].reshape(-1, 10); hv = yy.max(1) > 0; sc = bx[hv][yy[hv] == 1][:, None]
     say(f"  TEST bx within-event AUC {(((bx[hv] < sc).sum(1) + 0.5 * ((bx[hv] == sc).sum(1) - 1)) / 9).mean():.4f}, "
@@ -148,49 +150,95 @@ for s in range(0, len(Rtr), 500000):
 
 
 class Seq(lgb.Sequence):
-    def __init__(self, X, F):
-        self.X, self.F, self.batch_size = X, F, 200000
+    def __init__(self, X, F, nf):
+        self.X, self.F, self.nf, self.batch_size = X, F, nf, 200000
 
     def __len__(self):
         return len(self.X)
 
     def __getitem__(self, idx):
         if isinstance(idx, (int, np.integer)):
-            return np.r_[self.X[idx], self.F[idx]].astype(np.float64)
-        return np.hstack([np.asarray(self.X[idx], dtype=F32), self.F[idx]])
+            return np.r_[self.X[idx], self.F[idx, :self.nf]].astype(np.float64)
+        return np.hstack([np.asarray(self.X[idx], dtype=F32), self.F[idx][:, :self.nf]])
 
 
-dtr = lgb.Dataset(Seq(Xtr, Ftr), ytr, init_score=init_tr, free_raw_data=True, params={"num_threads": NT, "verbose": -1})
-dtr.construct(); del Ftr
-XT = np.hstack([Xte, Ate]); del Xte, Ate
-init_te = logit(XT[:, cb].astype(np.float64))
-rk = np.zeros(len(XT))
-for cf in BAG_CFGS:
-    cf = dict(cf); n = int(cf.pop("n") * scale)
-    for seed in (1, 2):
-        prm = dict(objective="binary", bagging_fraction=0.8, bagging_freq=1, lambda_l2=10, verbose=-1,
-                   num_threads=NT, seed=seed, **cf)
-        mdl = lgb.train(prm, dtr, n)
-        z = mdl.predict(XT, raw_score=True) + init_te
-        rk += rankdata(z)
-        msg = f"  bilx model {cf} seed {seed}: {n} rounds"
-        if yte is not None:
-            msg += f", single AUC {roc_auc_score(yte, z):.5f}, bag so far {roc_auc_score(yte, rk):.5f}"
-        say(msg)
-        if seed == 1 and cf["num_leaves"] == 31:
-            imp = mdl.feature_importance("gain"); allc = cols + names; order = np.argsort(-imp)
-            say("  bx gain ranks:", {c: int(np.where(order == allc.index(c))[0][0]) for c in BX})
-p = rk / rk.max()
+# Q28 (round 8): the production rounds (1500 / 1200 under the backbone init) are ~10x past the optimum. Members are
+# trained to NMAX with raw scores kept every STEP rounds; n* per config is picked on one event fold and scored on the
+# other (2 x 2 folds); final = round(n* x 1.42) (measured growth of the optimum per data doubling; final has 2.1x rows).
+# Two arms: "q" = the tsfx24e feature set (Q28 alone), "b" = + learned bilinear bx (this script's step-3 family).
+import json
+NMAX, STEP, GROW = int(os.environ.get("NMAX", 600)), 10, 1.42
+GRID = np.arange(STEP, NMAX + 1, STEP)
+nb = len(names) - len(BX)
+ARMS = {"q": nb, "b": len(names)}
+OUTV = {"q": "pt2tsx24q", "b": "pt2tsx24b"}; OUTE = {"q": "tsfx24q", "b": "tsfx24b"}
+init_te = logit(Xte[:, cb].astype(np.float64))
+nst = json.load(open("data/r5b_q28_nstar.json")) if MODE == "final" else {}
 if MODE == "val":
-    np.save("data/pt2tsx24b_pva_bag.npy", p)
-    for nm, src in (("Rva", Rte), ("yva", yte)):
-        np.save(f"data/pt2tsx24b_{nm}.npy", src)
+    nE = len(yte) // 10; rng = np.random.default_rng(0); folds = []
+    for rep in range(2):
+        half = np.repeat(rng.random(nE) < 0.5, 10); folds += [half, ~half]
     pe = np.load("data/pt2tsx24e_pva_bag.npy"); assert (np.load("data/pt2tsx24e_Rva.npy") == Rte).all()
-    nE = len(yte) // 10; rng = np.random.default_rng(0)
+for arm, nf in ARMS.items():
+    dtr = lgb.Dataset(Seq(Xtr, Ftr, nf), ytr, init_score=init_tr, free_raw_data=True,
+                      params={"num_threads": NT, "verbose": -1})
+    dtr.construct()
+    XT = np.hstack([Xte, Ate[:, :nf]])
+    Z = {}                                                          # (cfg index, seed) -> raw scores on the grid
+    for ci, cf in enumerate(BAG_CFGS):
+        cf = dict(cf); cf.pop("n")
+        for seed in (1, 2):
+            prm = dict(objective="binary", bagging_fraction=0.8, bagging_freq=1, lambda_l2=10, verbose=-1,
+                       num_threads=NT, seed=seed, **cf)
+            if MODE == "val":
+                mdl = lgb.train(prm, dtr, NMAX)
+                zz = np.zeros((len(GRID), len(XT)), F32); acc = init_te.copy()
+                for g, n in enumerate(GRID):
+                    acc += mdl.predict(XT, raw_score=True, start_iteration=n - STEP, num_iteration=STEP); zz[g] = acc
+                Z[ci, seed] = zz
+                say(f"  [{arm}] cfg {ci} seed {seed}: AUC at 100/200/300/600 rounds "
+                    + " ".join(f"{roc_auc_score(yte, zz[GRID.tolist().index(n)]):.5f}" for n in (100, 200, 300, 600) if n <= NMAX))
+            else:
+                n = int(round(nst[arm][str(ci)] * GROW))
+                mdl = lgb.train(prm, dtr, n)
+                Z[ci, seed] = mdl.predict(XT, raw_score=True) + init_te
+                say(f"  [{arm}] cfg {ci} seed {seed}: final {n} rounds (n* {nst[arm][str(ci)]} x {GROW})")
+            if arm == "b" and ci == 0 and seed == 1:
+                imp = mdl.feature_importance("gain"); allc = cols + names[:nf]; order = np.argsort(-imp)
+                say("  bx gain ranks:", {c: int(np.where(order == allc.index(c))[0][0]) for c in BX})
+    del dtr
+    if MODE == "final":
+        p = sum(rankdata(Z[k]) for k in Z); p = p / p.max()
+        os.makedirs("data/l1", exist_ok=True); np.save(f"data/l1/{OUTE[arm]}_ev.npy", p)
+        say(f"wrote data/l1/{OUTE[arm]}_ev.npy ({len(p):,} rows, final_Rev order)"); continue
+
+    def nstar(rows):
+        return {ci: int(GRID[np.argmax([np.mean([roc_auc_score(yte[rows], Z[ci, s][g][rows]) for s in (1, 2)])
+                                         for g in range(len(GRID))])]) for ci in range(len(BAG_CFGS))}
+
+    def bag(ns, mult=1):
+        return sum(rankdata(Z[ci, s][min(int(ns[ci] * mult) // STEP - 1, len(GRID) - 1)]) for ci in ns for s in (1, 2))
+
+    ho = {m: [] for m in (1, 2, 3)}; ref = []
+    for k, te in enumerate(folds):
+        tr = ~te; ns = nstar(tr)
+        for m in (1, 2, 3):
+            ho[m].append(roc_auc_score(yte[te], bag(ns, m)[te]))
+        ref.append(roc_auc_score(yte[te], pe[te]))
+        say(f"  [{arm}] fold {k}: n* {ns}, held-out bag n* {ho[1][-1]:.5f} 2n* {ho[2][-1]:.5f} 3n* {ho[3][-1]:.5f} "
+            f"| production tsfx24e {ref[-1]:.5f}")
+    d = np.array(ho[1]) - np.array(ref)
+    say(f"[{arm}] HELD-OUT bag at n*: {np.mean(ho[1]):.5f} (2n* {np.mean(ho[2]):.5f}, 3n* {np.mean(ho[3]):.5f}) vs "
+        f"production tsfx24e {np.mean(ref):.5f}: {d.mean():+.5f} folds {np.round(d, 5)}")
+    ns = nstar(np.ones(len(yte), bool)); nst[arm] = {str(c): v for c, v in ns.items()}
+    p = bag(ns); p = p / p.max()
+    np.save(f"data/{OUTV[arm]}_pva_bag.npy", p)
+    for nm, src in (("Rva", Rte), ("yva", yte)):
+        np.save(f"data/{OUTV[arm]}_{nm}.npy", src)
     rows = [(rng.integers(0, nE, nE)[:, None] * 10 + np.arange(10)).ravel() for _ in range(200)]
     dd = [roc_auc_score(yte[r], p[r]) - roc_auc_score(yte[r], pe[r]) for r in rows]
-    say(f"VAL bilx bag {roc_auc_score(yte, p):.5f} vs tsfx24e {roc_auc_score(yte, pe):.5f}: "
+    say(f"VAL [{arm}] full-val n* {ns}: bag {roc_auc_score(yte, p):.5f} vs tsfx24e {roc_auc_score(yte, pe):.5f}: "
         f"{np.mean(dd):+.5f} [{np.percentile(dd, 2.5):+.5f}, {np.percentile(dd, 97.5):+.5f}]")
-else:
-    os.makedirs("data/l1", exist_ok=True); np.save("data/l1/tsfx24b_ev.npy", p)
-    say(f"wrote data/l1/tsfx24b_ev.npy ({len(p):,} rows, aligned with data/final_Rev.npy)")
+    del Z
+if MODE == "val":
+    json.dump(nst, open("data/r5b_q28_nstar.json", "w")); say("n* saved to data/r5b_q28_nstar.json:", nst)
