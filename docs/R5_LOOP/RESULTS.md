@@ -210,3 +210,33 @@ tests (`r5b_expo_stack.py`, `r5b_expo_feats.py`) also added only the VAL_DAY=4 f
 user, so the scored numbers are clean.)
 Q18 note: this bag saves rank averages only (`pt2tsx24e_pva_bag.npy`, `pt2tsx24c_pva_bag.npy`). Saving
 probability averages needs a rerun (about 35 min val, about 45 min final). That is queued after the eval files.
+
+## Q5 (30 Oct): repeat-row specialist. DEAD (+0.00000 global, on tsf20 and on the team blend)
+
+Scripts: `r5l_q5_spec.py` (LightGBM on `in_hist_cnt > 0` rows only; the val model is trained on the
+`pt2tsx24_Xtr` repeat rows, 81,320 rows at CTR 0.296, with early stopping on an inner 20% user split),
+`r5l_q5_eval.py` (blend and bootstrap), `r5l_q5_inspect.py` (counts). Logs: `logs_r5l/q5_spec_val.log`,
+`logs_r5l/q5_eval.log`. Peak RAM under 1 GB (chunked memmap reads).
+
+Extra features, all pre-cutoff, built from cached columns with exact algebra. The sphere vectors have norm 3 and the
+SVD vectors norm 1 (checked: 9.000 and 1.000 on rows where the whole history is the candidate), so removing the
+candidate's own clicks is exact. LOO taste: `sph_hist_loo`, `sph_full_loo`, `sph_roc_loo`, `svd_mean_loo`, plus the
+inflation terms. Competitor LSE over the other 9 candidates for sph_roc, ft_roc, postU and postJ logits (and the
+candidate's score minus it), the number of other repeat candidates, and count/recency interactions (decayed counts at
+6/24/168 h, count fractions, age − time since the last click, ui skips, and so on). Blend on repeat rows:
+`logit p' = logit p + a·(logit p_spec − logit p) + d`, with (a, d) chosen on one user fold (a 0–1, d −0.6…+0.6) and
+applied to the other. 150-draw paired user bootstrap.
+
+| arm | within-repeat AUC | global on tsf20 (0.81308) | bootstrap | global on team (0.81421, kept rows) |
+|---|---|---|---|---|
+| tsf20 itself | 0.68543 | – | – | – |
+| specialist, 141 + 33 extra | 0.68366 | 0.81308 (−0.00000) | [−0.00002, +0.00001] | −0.00001 [−0.00003, +0.00001] |
+| specialist, 141 only | 0.68443 | 0.81309 (+0.00000) | [−0.00002, +0.00002] | −0.00001 [−0.00003, +0.00001] |
+| val-only residual on logit(tsf20), 2-fold by user | 0.67414 | 0.81308 (+0.00000) | [−0.00000, +0.00001] | −0.00000 [−0.00002, +0.00001] |
+
+**Reading.** A model that sees only repeat rows can't beat the GBDT's within-repeat ranking (0.684 vs 0.685), and
+the LOO taste columns carry little gain (`svd_mean_loo` 0.6%; the top feature is `postU_pclick` at 41%). The
+cross-fitted intercept shift d comes out at 0 or −0.1 on every fold. So the repeat-vs-non-repeat calibration is
+already optimal, and the 0.0129 "non-repeat positive below repeat negative" pair loss is irreducible given these
+inputs: it is the variance of repeat clicks, not a level error. Repeat-row specialists are closed. No eval files or
+submission were built (the pass criterion was not met).

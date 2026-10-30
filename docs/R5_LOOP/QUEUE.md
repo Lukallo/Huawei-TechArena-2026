@@ -71,7 +71,7 @@ These diagnostics shape Q3 to Q7. The scripts are in `docs/R5_LOOP/diag/`. Each 
 
 **Rank (ceiling × P ÷ cost), discoverer round 1:** Q5 (≈+0.002 × 0.10 ÷ 0.15 d) > Q7 gate (≈+0.002 × 0.08 ÷ 0.1 d) > Q3 (≈+0.003 × 0.3 ÷ 1.5 d; the most likely real lever, so start it right after the two cheap ones) > Q6 (+0.002 × 0.08 ÷ 0.5 d) > Q4 (+0.002 × 0.1 ÷ 0.75 d; its step 0 twin is also the gate for Q1/Q6/Q7).
 
-## Q5 [RUNNING: executor, 30 Oct, < 2 GB] Repeat-row specialist for the cross-event ranking
+## Q5 [DEAD 30 Oct: specialist within-repeat 0.684 vs GBDT 0.685; global +0.00000 [-0.00002,+0.00002] on tsf20 and team; intercept shift d=0 so repeat calibration is already optimal; see RESULTS.md] Repeat-row specialist for the cross-event ranking
 
 **Mechanism.** Repeat candidates are 2.5% of rows, but 12% of positives, with CTR 0.30. The pair-loss
 decomposition of tsf20 on validation (1 − AUC = 0.1869):
