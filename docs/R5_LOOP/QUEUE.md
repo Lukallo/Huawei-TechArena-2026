@@ -662,7 +662,7 @@ same way, but keeping train and val features built identically is the point of t
 
 **Cost.** About 3 h (Q11's runtime plus 8 SVDs), RAM as Q11.
 
-## Q16 [RUNNING: executor, 30 Oct, gated with Q23 as a residual on the Q11 bag] Learned choice metric: pooled low-rank bilinear e_uᵀA f_i as a production column and as the nets' share-only branch
+## Q16 [DEAD 30 Oct, executor: the pooled metric is real standalone (day-3 within +0.0054 r8, +0.0062 global-basis r12) but over the Q11 bag every bilinear arm is ≤ +0.00007 residual (CIs span 0) and ±0.00002 clogit global; see RESULTS.md Q23+Q16] Learned choice metric: pooled low-rank bilinear e_uᵀA f_i as a production column and as the nets' share-only branch
 
 **Mechanism.** Fact 2. Choice weights the sampler's space with a decaying, possibly rotated metric (A diag 2.7 → 0.3;
 the top ~9 factors), and Q11's equal-weight blocks and diagonal products can't represent off-diagonal structure. In
@@ -889,7 +889,7 @@ the axis that carries click signal. The upside is the taste vectors that every f
 
 **Cost.** Gate about 1 h at under 3 GB. The full run needs one cache rebuild (6.6 GB, alone).
 
-## Q20 [OPEN, merged into Q23 by discoverer round 5: post-hoc value +0.00003 to +0.00007 global] Item-group identity as a GBDT input: group id (categorical), group-share features, per-group taste slope
+## Q20 [DEAD with Q23, 30 Oct: post-hoc value +0.00003 to +0.00007 global; the GBDT-column version is +0.00015 at best] Item-group identity as a GBDT input: group id (categorical), group-share features, per-group taste slope
 
 **Mechanism.** Facts 1–3. Each item is in one of 20 groups. The choice rule's taste slope depends reliably on the
 candidate's group (split-half +0.71) and weakly on its intercept (+0.2 to +0.28). The GBDT sees only continuous
@@ -1117,7 +1117,7 @@ The remaining +0.001 has to come from:
 The three items below are the honest remainder of this line. Their expected values are small, and none reaches
 +0.002 alone. They are queued below the exposure second wave.
 
-## Q23 [RUNNING: executor, 30 Oct, real VAL_DAY=4 residual on the Q11 bag] Two-level exposure columns in the Q11 bag: Bayesian group posterior E[log π_u(g)] plus the within-group tilt, replacing Q20's column list
+## Q23 [DEAD 30 Oct, executor: best arm (13 non-categorical columns) +0.00015 [+0.00004, +0.00025] residual vs the Q11 columns, clogit global +0.00008 (CI spans 0); below the +0.0003 bar; Q20 closes with it; see RESULTS.md Q23+Q16] Two-level exposure columns in the Q11 bag: Bayesian group posterior E[log π_u(g)] plus the within-group tilt, replacing Q20's column list
 
 **Mechanism.** Facts 2 and 4. Click signal is at the group level, and the bag still under-weights it: the n_same
 calibration runs 0.979 → 1.055, and l_imp is +0.00035 within over the bag. Q11's ex_cos mixes the group level

@@ -373,3 +373,62 @@ per-user MNL vectors are all already absorbed by the bag or are worse than the c
 noise (1.5 SE) or the twin's too-strong β (round 7: the twin is about 0.016 easier than real with the real recipe),
 which shows most on users with the most clicks. Q7 (per-user β_u in the item fit) loses its premise: per-user β_u
 adds +0.00000 [−0.00011, +0.00009] here. No production spec.
+
+## Q23 + Q16 (30 Oct, executor): two-level exposure columns and the pooled learned choice metric, as residuals on the Q11 bag, real VAL_DAY=4. Both DEAD
+
+Scripts: `r5l_q23_common.py` (the Q11 basis as arrays, same definition as `r5b_expo.exposure_feats`, asserted equal on
+ex_cos), `r5l_q23_feats.py` (Q23 columns + Q11's 38 columns), `r5l_q23_bil.py` (Q16 fit), `r5l_q23_resid.py` (GBDT
+residual gate), `r5l_q23_clogit.py` (conditional-logit gate). Logs: `logs_r5l/q23_feats.log`, `q23_bil.log`,
+`q23_bil_glob.log`, `q23_resid.log`, `q23_clogit.log`. Peak RAM 1.7 GB.
+
+**Leak check.** Groups, p(g), group counts and e_u use only train rows with event time < c4 (impressions; labels never
+read), pre-c4 clicks (warm-up/history, h_ts < c4) and the scored slate. The Q16 metric A is fitted on the first events
+of days 1-3 only (each with features as of its own cutoff); val labels never enter any fit.
+
+**Q23 columns** (Q11 basis at c4, k-means K = 20 on the 8,000 most-shown items, dims 1-19): `g_grp` (categorical),
+`g_lpi` = E[log π_u(g)] under Dirichlet(5 p(g) + counts) (+ `_rel` = minus log p(g), `_dmax`), `g_exgrp` = e_u·m_g and
+`g_exwin` = e_u·(f_i − m_g) (raw and |e_u|-normalised, + dmax), `g_nsame`, `g_cosg` = cos(f_i, m_g). Standalone within
+(single-click events): g_exgrp 0.5705, g_lpi_rel 0.5718, g_lpi 0.5696, ex_cos 0.5696, g_exwin 0.5093, g_nsame 0.5452.
+The fact-2 split replicates: the group level carries the signal, the within-group tilt almost none.
+
+**Q16 fit** (z = b_t·taste + b_r·rep + e_uᵀA f_i, 11-way softmax, exposure only in the candidates). Rank choice on
+day-3 within (fit days 1-2; taste+rep 0.79471):
+
+| basis | r=4 | r=8 | r=12 | full 23×23 |
+|---|---|---|---|---|
+| per-cutoff + Procrustes to c4 (cos 0.35 / 0.54 / 0.72 for days 1/2/3) | +0.00423 | **+0.00544** | +0.00541 | +0.00483 |
+| one global (c4) basis, e_u as of c_d | +0.00459 | +0.00584 | **+0.00621** | +0.00581 |
+
+A is strongly off-diagonal (|offdiag|/|A| 0.40-0.61). Standalone val within 0.553-0.570. So the metric is real and
+pooling works standalone, but see below: none of it is new over the bag.
+
+**Gate 1, GBDT residual on all rows** (init logit(bag), tsf20 cache + Q11's 38 columns + arm, 2-fold by user, 2 seeds,
+300 rounds, 150-draw paired user bootstrap). Residual frame: none 0.81344, q11 0.81343 (bag 0.81455).
+
+| arm | vs q11 (cache + Q11 cols) [95% CI] | vs none (cache only) |
+|---|---|---|
+| q23 (all 14 cols incl. categorical g_grp) | +0.00006 [−0.00005, +0.00017] | +0.00007 |
+| **q23_nocat** (13 cols, no g_grp) | **+0.00015 [+0.00004, +0.00025]** | +0.00015 [+0.00000, +0.00031] |
+| q23_core (lpi, lpi_rel, lpi_dmax, exwin, exwin_dmax, nsame, grp) | +0.00012 [+0.00001, +0.00022] | +0.00013 |
+| bilold (r5b day-3 full A, the "+0.0005" column) | +0.00003 [−0.00006, +0.00010] | +0.00003 |
+| bil_r4 / r8 / r12 / full (per-cutoff, pooled) | +0.00006 / +0.00003 / +0.00006 / +0.00004 (all CIs span 0) | ≤ +0.00007 |
+| bilG_r12 / full (global basis) | +0.00000 / +0.00002 | ≤ +0.00003 |
+| all (q23 + bilA_r8 + bilG_r12 + bilold) | +0.00010 [−0.00002, +0.00021] | +0.00011 |
+
+**Gate 2, conditional logit** (S = a·logit(bag) + θ·x, x centred within event, cross-fitted by user, 30,154 clicked
+events; plus the share-only global shift z0 + (θ/a)·x on every row):
+- Q23: g_lpi_rel dWithin +0.00027 [−0.00003, +0.00061], dGlobal +0.00003; g_nsame +0.00020 / +0.00006; g_lpi +0.00015 /
+  +0.00008 [−0.00003, +0.00016]; all 6 together +0.00017 / +0.00008 [−0.00004, +0.00018]. No CI above 0.
+- Q16: every bilinear column is within ±0.00014 within and ±0.00002 global (bilA_r8 −0.00014 / −0.00002; bilG_r8
+  +0.00006 / −0.00001; bilold +0.00003 / −0.00000).
+- Reference: ex_cos (already in the bag) +0.00022 within, −0.00001 global. So the bag's exposure term sits at its
+  optimum, and the new columns are indistinguishable from re-feeding it.
+
+**Verdict: both DEAD.** The pass bar (≥ +0.0003 global, CI > 0) isn't met by any arm. Best is q23_nocat at
++0.00015 [+0.00004, +0.00025], half the bar, and the clogit gate doesn't confirm it (+0.00008 global, CI spans 0).
+Q16's "+0.0005 not in Q11's production features" was measured over tsf20 with Q11's blocks as residual columns. Over
+the real Q11 bag (GBDT with per-factor products, interactions and 4 models) the off-diagonal metric adds ≤ +0.00007,
+even though pooling makes it +0.0008 better standalone on day 3. The trees already approximate eᵀAf from the
+diagonal products and blocks. No production spec. Optional, below the bar: if the Q11 bag is rebuilt for another
+reason, the 13 non-categorical Q23 columns are cheap and worth about +0.0001 (one gate, CI > 0); not worth a rebuild on
+their own. Q20 closes with Q23.
