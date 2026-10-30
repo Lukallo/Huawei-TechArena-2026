@@ -1685,7 +1685,10 @@ Scripts and outputs are in `docs/R5_LOOP/diag/` (`r9_*.py` next to `.out`). Each
    pt2tsn24, backbone init, val AUC at each curve's best round). Base (config A) 0.81271 at 132 rounds. Seed 2 of base
    gives 0.81255, so single-arm noise is ±0.00015. Leaves 7 / 15 / 127: 0.81259 / 0.81269 / 0.81236. min_data
    3000 / 200: 0.81266 / 0.81268. feature_fraction 0.2 / 0.7: 0.81249 / 0.81258. lambda_l2 100 / 0: 0.81269 /
-   0.81258. Nothing beats base. The backbone init scale and the other knobs are in the batch-B lines below.
+   0.81258. lr 0.01: 0.81267 at 449 rounds. extra_trees 0.81257, path_smooth 50 0.81269. **Init scale:**
+   init = s · logit(postU_pclick) gives 0.81254 / 0.81265 / 0.81271 / 0.81250 for s = 0.6 / 0.8 / 1.0 / 1.2, so the
+   backbone is passed at the right scale. Nothing beats base; the round count (Q28) is the only stale setting.
+   Closed.
 3. **Train/eval feature parity is clean** (`r9_clicklog.py`, `r9_parity.py`).
    - The pre-cutoff click log is equally complete at every cutoff. Every click in [T0, CUT) is a train click row;
      histories add only the warm-up clicks before T0, which go back 14 days. There are 0 history-only clicks in the
@@ -1703,6 +1706,21 @@ Scripts and outputs are in `docs/R5_LOOP/diag/` (`r9_*.py` next to `.out`). Each
 5. **The sphere fit at eval** (`logs_pt2/sphfit_prod_k24_d7.log`) stops after 9 epochs on random-15% dev, like days
    1–6 (10–11 epochs). Its 15% dev hold-out drops data from the vectors, but every sphere-fit variant sits at the data
    ceiling (PT2 closed list). No action.
+6. **A RATES normalisation slip, harmless** (`r9_feat.py`). `u_exp_clicks` sums expected clicks over logged events,
+   which start at T0, but is divided by d_log: days since the first warm-up click, which is 14 + d. So the column
+   scales as d / (14 + d) across cutoffs: block medians 0.066 → 0.236 at val → 0.336 at eval. `h_pop_mean` is
+   log1p of raw cumulative log counts and also drifts with the cutoff. On the r9 frame, 2-seed means: base 0.81264,
+   exact `u_exp_clicks × d_log / d_tr` 0.81259, `h_pop_mean − log(d_log)` 0.81271 (seed 1 only, 0.00000 vs its seed),
+   all drifting columns divided by their per-cutoff median 0.81264. The trees already absorb the drift. **Closed; no
+   fix.**
+
+Honest sum, round 9: one real engineering loss beyond Q28, the K-cache mismatch (Q31, +0.0002 to +0.0004 board).
+Everything else audited (hyperparameters, init scale, feature parity, click-log completeness, net epochs, final-mode
+epochs, sphere fit at eval, RATES drift) is at its optimum or under +0.0001. With the Q28 and Q29 estimates, the
+engineering track totals about +0.0004 to +0.0008 board.
+
+**Re-rank of the OPEN items, discoverer round 9:** 1. **Q31** (before Q28's final run, which shares the cache) →
+2. Q28 → 3. Q29 → 4. as in round 8.
 
 ## Q31 [OPEN, do first; blocks Q28's final] Rebuild the K24 final cache and re-run the exposure families' final mode
 
