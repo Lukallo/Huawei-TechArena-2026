@@ -66,12 +66,13 @@ if __name__ == "__main__":
     R = np.load("data/pt2tsf20_Rva.npy"); y = np.load("data/pt2tsf20_yva.npy").astype(np.float64)
     X = np.load("data/pt2tsf20_Xva.npy").astype(F32); base = np.load("data/pt2tsf20_pva_lgb.npy")
     vev = np.unique(T["r_ev"][R])
-    arms = {"none": {}, "blocks": exposure_feats(T, c, R), "blocks_trans": exposure_feats(T, c, R, vev)}
-    z = np.load("data/r5b_bilin_val_t24.npz"); pos = np.empty(R.max() + 1, np.int64); pos[z["rows"].ravel()] = np.arange(z["rows"].size)
+    arms = {"none": {}, "blocks_trans": exposure_feats(T, c, R, vev)}
+    z = np.load(os.environ.get("BILF", "data/r5b_bilin_val_t24.npz")); pos = np.empty(R.max() + 1, np.int64); pos[z["rows"].ravel()] = np.arange(z["rows"].size)
     bv = z["bil"].ravel()[pos[R]].reshape(-1, 10)
     arms["bil_trans"] = {"bil": bv.ravel().astype(F32), "bil_dmax": (bv - bv.max(1, keepdims=True)).ravel().astype(F32),
                          "bil_rk": bv.argsort(1).argsort(1).ravel().astype(F32), "bil_p": z["pv"].ravel()[pos[R]].astype(F32)}
     arms["blocks_trans+bil_trans"] = {**arms["blocks_trans"], **arms["bil_trans"]}
+    del arms["blocks_trans"]
     logit = lambda p: np.log(np.clip(p, 1e-7, 1 - 1e-7) / (1 - np.clip(p, 1e-7, 1 - 1e-7)))
     users = T["r_user"][R].astype(np.int64); fold = (users * 2654435761 % 1000003) % 2
     prm = dict(objective="binary", learning_rate=0.02, num_leaves=31, min_data_in_leaf=500, feature_fraction=0.5,

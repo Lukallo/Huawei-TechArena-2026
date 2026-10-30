@@ -40,6 +40,10 @@ def state(c, extra=None):
     _, s, Vt = svds(sp.diags(1 / np.maximum(r, 1) ** PW) @ M @ sp.diags(1 / np.maximum(cc, 1) ** PW), k=KF, random_state=0)
     o = np.argsort(-s); Fi = unit(Vt[o].T * np.sqrt(s[o])).astype(np.float32)
     P = np.zeros((NU, KF)); np.add.at(P, T["r_user"][m], Fi[T["r_item"][m]])
+    HW = float(os.environ.get("HISTP", 0))
+    if HW > 0:   # clicked items (incl. warm-up) were also drawn by the sampler: add them to the exposure profile
+        mh = hts < c; kh = np.unique(hu[mh].astype(np.int64) * NI + hi[mh])
+        np.add.at(P, kh // NI, HW * Fi[kh % NI]); r = r + HW * np.bincount(kh // NI, minlength=NU)
     eU = (unit(P) * np.minimum(1, np.sqrt(r / 50))[:, None]).astype(np.float32)   # damp users with few impressions
     Vf = np.load(f"{DATA}/ft_c{c}_k14_r0.4_c0.35_e8.npz")["V"]; Vc = Vf - Vf.mean(0)
     V = unit(Vc @ np.linalg.svd(Vc, full_matrices=False)[2][:8].T).astype(np.float32)
@@ -67,7 +71,7 @@ def logits(p, tas, rp, e, f, bil=True):
     return torch.cat([z, p["c0"].expand(len(z), 1)], 1)
 
 
-c_fit, c_val = T0 + 3 * DAY, T0 + 4 * DAY
+VD = int(os.environ.get("VAL_DAY", 4)); c_fit, c_val = T0 + (VD - 1) * DAY, T0 + VD * DAY
 fit_ev = np.flatnonzero((ets >= c_fit) & (ets < c_val))
 vev = np.flatnonzero((ets >= c_val) & (ets < T0 + 7 * DAY)); _, fi = np.unique(eu[vev], return_index=True); vev = vev[fi]
 Sf, Sv = (state(c_fit, fit_ev), state(c_val, vev)) if TRANS else (state(c_fit), state(c_val))

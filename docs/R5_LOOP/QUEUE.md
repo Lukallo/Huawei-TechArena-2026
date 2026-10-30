@@ -3,7 +3,7 @@
 Status is one of OPEN, RUNNING, DONE or DEAD. Ordered by (ceiling × probability) ÷ cost, highest first. Each item
 has the idea, why it could be worth ≥ +0.002, a test spec, and a leak check.
 
-## Q0 [RUNNING: AA executor, started 30 Oct after Adarsh re-approved it explicitly] Use ACTOR-ALCHEMIST's public V31 eval predictions: blend + reverse-engineer
+## Q0 [DONE 30 Oct: see RESULTS.md Q0. Step 2 infeasible; fallback rank blends `submission_r5_aa_w{15,30,50,60}.csv`; expected about +0.0005 on the board; spawned Q8–Q10] Use ACTOR-ALCHEMIST's public V31 eval predictions: blend + reverse-engineer
 Adarsh approved this on 30 Oct. Their predictions may be blended and studied. **Never submit their CSV verbatim**:
 every submission must contain our own predictions and differ materially from theirs. Source:
 `github.com/ACTOR-ALCHEMIST/tech-arena-phase1` (`assets/reference.csv.gz`, plus the full training source since
@@ -250,3 +250,109 @@ eval slate itself are available at eval. Don't use any user's later slates (the 
 applies only to "re-shown later", but keep to pre-cutoff plus the target slate).
 
 **Cost.** 0.5–1 day. RAM < 3 GB (the SVD is k = 12 on the sparse click matrix).
+
+---
+
+### Spawned by Q0 (AA reverse-engineering, 30 Oct). Evidence in RESULTS.md Q0, `data/aa/seg*.txt`, `data/aa/valcoh.txt`
+
+**Rank:** Q8 > Q10 > Q9. AA is 0.005 weaker than our team on validation, so its *mechanisms* matter more than its
+CSV. The disagreement is 89% within-event and grows with time since the user's last click. That points at one
+clear modelling difference (Q8).
+
+## Q8 [OPEN] Event-clock history profiles: hour-decayed candidate × history similarity across embedding families
+
+**Mechanism.** AA builds every taste feature on an event-relative clock. For each family (co-click counts, ALS,
+SGNS, spectral 8–64, fresh MF, sphere fits, consensus) it computes the candidate's cosine with each history click,
+then aggregates:
+- mean and max;
+- last 1, 3 and 5 clicks;
+- exponential decays with τ = 6, 24 and 168 h on the click's age at the event;
+- repeats decayed with τ = 0.5, 3 and 30 days;
+- co-click sums decayed with τ = 12 h, 3 d and 30 d.
+
+(Source: `data/aa/repo/features.py`, `describe()` and `co_features()`; read it, don't copy it.) Our profiles are
+mostly positional: `svd_last_cos`, `svd_mean_cos` and `svd_max_cos`, `ft_hist`, `sph_hist`, `tr_*`. The only time
+inputs are `in_hist_age_h`, `h_since_last_h` and `hrs_since_cut`.
+
+On eval, within-event agreement with AA falls from 0.942 (last click < 6 h ago) to 0.892 (≥ 168 h). AA ranks
+repeats < 24 h old higher (+0.011) and repeats ≥ 7 d old lower (−0.0085). On validation, AA trails us by 0.0053
+overall but only **0.0016 on delay ≥ 48 h**, the cohort where the clock matters most. The GBDT can't rebuild an
+age-weighted profile from per-row scalars: the weights sit inside the 20-item history sum.
+
+**Why ≥ +0.002 is plausible (P ≈ 0.12).** 17% of validation events are 24 h+ after the cutoff, and the AUC there is
+0.787–0.799 against 0.821 at 0–24 h. Closing a third of AA's relative edge on those rows (their gap is 0.004 smaller
+there) and adding a small within-event gain on the rest gives about +0.0005 to +0.0015. Ceiling +0.002 if the
+decayed profiles also sharpen repeats (12% of positives).
+
+**Test spec.**
+1. `r5l_decay_feats.py`. For the ft-14 vectors, the sphere vectors and the SVD-K vectors of the tsf20 cache build:
+   - cos(candidate, history_k) weighted by exp(−age_k/τ) for τ ∈ {6, 24, 168} h (normalised by the weight sum);
+   - the last-3 mean;
+   - each feature's in-slate relative (minus the event mean).
+   Also build co-click counts c(candidate, h_k)/√(pop·pop) summed with exp(−age/τ) for τ ∈ {12 h, 3 d, 30 d},
+   and repeat decay sums for τ ∈ {0.5, 3, 30} d. That is about 40 columns. Ages are measured from the event
+   timestamp, using pre-cutoff history only.
+2. Residual LightGBM on `logit(pt2tsf20_pva_lgb)`, ± the new block, 2-fold by user (the `diversity_test.py`
+   frame). Use a 150-draw paired user bootstrap. Report by delay cohort (0–24, 24–48, 48+).
+3. If it passes, add the block to `pipeline.py` behind `DECAY=1`, rebuild the tsf20 cache (6.6 GB, alone) and run
+   team greedy.
+
+**Pass.** Residual ≥ +0.0006 global with CI > 0, **and** delay-48+ ≥ +0.001. Kill if global < +0.0002.
+
+**Leak.** History ages are computed from history timestamps before the event (all are < the cutoff, checked).
+Co-click counts come from pre-cutoff clicks only. No target-window data.
+
+**Cost.** 3–4 h (residual test). RAM about 2 GB: 479k validation rows × 40 columns plus the 20-item history tensor.
+
+## Q10 [OPEN] Eval-matched validation weights for greedy selection (delay × history-length cohort weights)
+
+**Mechanism.** AA picks blend weights on a validation AUC reweighted to the eval's label-free cohort distribution
+(history length 0/1–4/5–9/10–19/20 × known user; `cohort_diagnostics.json`). Our VAL_DAY=4 rows cover a delay
+of 0–72 h, while eval covers 0–168 h (median 17 h; 17% are ≥ 48 h). The cohort AUCs differ a lot (0.815 at 0–24 h,
+0.786 at 48 h+), and the families' relative strength changes by cohort (AA is near parity at 48 h+). So the greedy
+weights may be tuned for the wrong mix.
+
+**Why ≥ +0.002 is unlikely (P ≈ 0.05; ceiling about +0.0005).** It's cheap and can only re-weight families we
+already have. It earns its place by also deciding how much weight long-delay specialists (Q8) get.
+
+**Test spec.**
+1. In a copy of `team_greedy.py` (`r5l_greedy_w.py`), give each validation event a weight w = p_eval(cohort) /
+   p_val(cohort).
+   - Cohorts: delay 0–12/12–24/24–48/48+ h × h_len 0/1–4/5–9/10–19/20.
+   - Delay 72–168 h has no validation rows, so map eval ≥ 48 h onto the validation 48 h+ cohort.
+   - Weighted AUC: use `roc_auc_score(..., sample_weight=row weights)`.
+2. Run Caruana on weighted AUC. Compare the held-out 2-fold *weighted* AUC of weighted vs unweighted selection.
+   Report the unweighted number too.
+3. Report how the weights move. If no family gains or loses ≥ 3 of 48 picks, mark it DEAD.
+
+**Pass.** Weighted held-out AUC ≥ +0.0002 on both folds. Then build the eval file.
+
+**Leak.** None: the cohort counts are label-free eval statistics.
+
+**Cost.** 1 h, < 2 GB.
+
+## Q9 [OPEN] Full-slate context: mean / max / std of every feature over the 10 candidates as per-candidate inputs
+
+**Mechanism.** AA's head feeds every candidate the slate aggregate (mean, max and std over the 10 candidates of all
+323 features, through a 64-d context MLP). It also computes the outside (no-click) logit from that same aggregate.
+Our GBDT has slate-relative versions (`_dmax`, `_rk`, `_evlse`, `_evmean`) for only about 20 of 141 columns. AA's
+between-event disagreement with us (11% of the rank variance) correlates +0.25 with its own P(any). Its P(any)
+ranks h_len 1–4 users lower (−0.012) and new users higher (+0.011), so its slate-level model of P(any) differs from
+ours.
+
+**Why ≥ +0.002 is plausible (P ≈ 0.05).** Event-level recalibration of our model has measured ≤ +0.00015 so far
+(diag 5). A full-feature aggregate is a richer input than the event summaries tried, but the prior is low. Q1 covers
+the outside-option *structure*. This item is about the GBDT *inputs* only.
+
+**Test spec.** `r5l_slate_ctx.py`:
+1. On the tsf20 validation cache, add the event mean and std of all 141 columns. Drop constants (per-event
+   features). That is about 230 new columns, built as float32 in chunks.
+2. Run the residual LightGBM on `logit(pt2tsf20_pva_lgb)`, 2-fold by user, and bootstrap it.
+3. Report global, within-event and has-click AUC.
+
+**Pass.** ≥ +0.0006 global with CI > 0. Otherwise DEAD.
+
+**Leak.** None: only same-slate features, which are available at eval.
+
+**Cost.** 2 h. RAM about 1 GB for the 230 × 479k float32 block in the residual model. Training rows: subsample
+to 1.5M.
