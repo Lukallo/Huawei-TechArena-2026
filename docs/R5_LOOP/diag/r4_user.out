@@ -1,0 +1,24 @@
+setup [29s]
+
+[1] has-click residual (any - sum p): cross-fitted ridge, has-click AUC gain over logit(sum p)
+  has-click AUC real 0.6709  multinomial null 0.6702
+  real activity                       gain +0.00019 (+0.00003/+0.00034)
+  real activity + e_u + slate expo    gain -0.00014 (-0.00048/+0.00020)
+  null activity                       gain +0.00000 (+0.00000/+0.00000)
+  null activity + e_u + slate expo    gain -0.00037 (-0.00041/-0.00034)
+
+[2] e_u regions (k-means 12): conditional logit [taste, expo cos] on clicked events, fit half A, score half B
+  pooled b [1.212 0.272]  within(B) pooled 0.7970 region-specific 0.7968 | region b_taste 1.11..1.35  b_expo 0.12..0.35
+  pooled b [1.205 0.249]  within(B) pooled 0.7999 region-specific 0.8000 | region b_taste 0.99..1.31  b_expo 0.14..0.33
+  split-half corr of region weights: taste +0.716  expo +0.516
+
+[3] WARM pseudo-slates: mean expo cos(e_u, f) clicked minus companions
+  warm-up click:  +0.2413   popularity companions (pipeline WARM): +0.0030
+  logged click:   +0.3179   its real slate companions: +0.2533
+    a= 0: sampler mean cos +0.0026  (real shown items +0.2745)
+    a= 2: sampler mean cos +0.1190  (real shown items +0.2745)
+    a= 4: sampler mean cos +0.2679  (real shown items +0.2745)
+    a= 6: sampler mean cos +0.4046  (real shown items +0.2745)
+    a= 8: sampler mean cos +0.4972  (real shown items +0.2745)
+    a=10: sampler mean cos +0.5535  (real shown items +0.2745)
+done [48s]

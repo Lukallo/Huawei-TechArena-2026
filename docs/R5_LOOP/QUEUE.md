@@ -479,7 +479,7 @@ taste + c_u + γ only).
 
 **Cost.** Gate 2–3 h after Q11 step 1; full plus one cache rebuild.
 
-## Q13 [OPEN] Twin v2: 8 taste + about 10 exposure dims, hinge share-only exposure; re-derive the round-5b ceilings
+## Q13 [DEAD as specified, discoverer round 4: superseded by Q21 (twin v3 on the discrete 20-group sampler, which the continuous "10 exposure dims" spec below gets wrong)] Twin v2: 8 taste + about 10 exposure dims, hinge share-only exposure; re-derive the round-5b ceilings
 
 **Mechanism.** Every round-5b ceiling comes from a twin without exposure (T2 user-side "at its limit", T3/T4 item
 cos, perfect has-click +0.008, the IIA null): the 0.906 truth, the +0.09 share headroom, "+0.004 needs +0.01 cos".
@@ -772,3 +772,260 @@ targets +0.001 on top of Q11's +0.00175. Together with the AA blend (+0.0005), t
 Closed by diagnostic in round 3: kernel/multi-modal exposure, the sampler-metric score, k=48 equal weights,
 taste × exposure interaction, per-user exposure slope, time-bucket/day-type profiles, exposure-debiased item CTR,
 exposure-debiased taste Rocchio, and Q4.
+
+---
+
+### Discoverer round 4 (30 Oct): looking for a second channel. The exposure space is 20 discrete item groups; no second generator channel ≥ +0.002 showed up
+
+The scripts and outputs are in `docs/R5_LOOP/diag/`: `r4_resid.py`, `r4_user.py`, `r4_agents.py`, `r4_agents2.py` and
+`r4_groupslope.py`, each next to its `.out`. Each one ran in under 2 min and under 1.2 GB. Frame: VAL_DAY=4. The
+reference models are tsf20 LightGBM (`pt2tsf20_pva_lgb`, 0.81308) and the Q11 exposure bag (`pt2tsx24e_pva_bag`,
+0.81455, same row order). Every test is set against a **correct-generator null**: labels drawn from the model's own p
+as **one multinomial draw per slate**. An independent Bernoulli draw per row is the wrong null, because real slates
+have at most one click. With that null, has-click looked like +0.06 AUC of "missing" structure, and the whole gap was
+an artefact.
+
+1. **The exposure space is ~20 discrete item groups.** This is the "agents competing for attention" of the theme.
+   (`r4_agents.py`)
+   - Impression SVD on all train data: popularity, then 19 singular values at 0.60–1.00, then a flat floor at 0.55.
+   - k-means on the 8,000 most-shown items (19 dims), inertia real vs Gaussian null with the same covariance:
+     0.56 (K 5), 0.35 (10), 0.19 (15), **0.101 (20)**, then flat (0.091, 0.086, 0.086, 0.085 for K 25–60). That is a
+     sharp elbow at K = 20.
+   - Nearest-neighbour cosines at ranks 1/10/50/200/1000: 0.90/0.89/0.87/**0.82**/0.26 real against
+     0.79/0.70/0.61/0.51/0.32 under the null. That means about 400 near-identical neighbours, i.e. 8,000 / 20.
+   - Each item belongs to one group, and each user has a group mix π_u that the sampler draws slots from. Round 3's
+     "~10 exposure dims" was a continuous view of a 20-point simplex.
+2. **The group form adds nothing over the continuous e_u·f_i at day 4.** (`r4_agents2.py`; within-event, fresh
+   rows; taste + prod = 0.8057)
+   - Day 4, standalone: e_u·f_i 0.5664; e_u·centre[g(i)] 0.5662; log π_u^imp(g) 0.5636; log π_u^click(g) (shrunk to
+     π^imp) **0.5677**.
+   - Day 4, with taste added: centre 0.8061; any group-share combination 0.8054–0.8057.
+   - Day 1: e_u·f_i 0.5496 and π^click 0.5542, but with taste both give 0.7902–0.7907.
+   - Why: hard k-means assignment is noisy for typical items. Cos to their own centre is 0.46 (20–50 impressions) and
+     0.63 (50–100) at day 4, against 0.94 at 200+ impressions. A well-specified latent-class fit could fix that (Q22).
+3. **Choice parameters vary by item group: reliably, but by little.** (`r4_groupslope.py`, conditional logit with
+   held-out user halves)
+   - The per-group taste slope is reproducible (split-half **+0.71**, sd 0.084 around 1). So is the per-user-region
+     taste slope (`r4_user.py`: +0.72; regions are k-means 12 on e_u). The per-group intercept (+0.20/+0.28) and
+     exposure slope (+0.29) are weaker.
+   - Held-out within-event gain: +0.0004 on taste + exposure, and +0.0004 on top of logit(p_tsf20) (0.7883 → 0.7887).
+   - User-region slopes give +0.0000 within. A per-user scale can't re-rank inside a slate.
+   - This is the only new item-side structure, and it is worth about +0.0002 global (→ Q20).
+4. **The residual scan against the null is closed on every other axis.** (`r4_resid.py`, `r4_user.py`)
+   - **Item residual ("quality only visible in skips", per-item β):** per-item O−E split-half (user halves), 2,926
+     items with ≥ 10 rows per half: intercept corr +0.019 (null −0.004, SE ≈ 0.018); taste-slope corr −0.018. No
+     covariate explains it (R² ≤ 0 on popularity, CTR, |v|, 23 exposure factors, 8 taste dims). **Closed.**
+   - **Has-click and c_u:** event AUC of Σp is **0.6709 real vs 0.6702 under the multinomial null**. The model's
+     has-click is exactly as sharp as its own probabilities allow. Σp is calibrated by decile (0.369 → 0.352 …
+     0.866 → 0.838). Activity + e_u + slate exposure stats give has-click AUC −0.00014 cross-fitted (+0.00019 for
+     activity alone, one half +0.00003). Σp^a sharpening is worse for every a ≠ 1. **Closed:** c_u is not linked to
+     the exposure vector or to activity beyond what the model already has.
+   - **Slate composition** (crowding in taste and exposure space, leave-one-out slate centroid, nested-logit-style
+     "similarity to the slate's appeal mass"):
+     - Over tsf20 these give up to +0.00046 global (null ±0.00006).
+     - Over the exposure bag they give **+0.00000 / −0.00016 / −0.00022**.
+     - They were all exposure in disguise. **Closed**, including IIA/nesting by taste similarity.
+   - **(d) The eval slate as e_u for sparse users:** the Q11 form (history + own slate) is best in every impression
+     cohort. For users with 0 prior impressions it equals the own-slate centroid (0.5551). For 1–29 impressions,
+     Q11 0.5698 vs history 0.5622 vs slate 0.5557. **Closed**: Q11 already does this.
+5. **A twin-sampler assumption still in production: WARM pseudo-slates.** `pipeline.warm_events` draws the 9
+   companions of each warm-up click from global impression rates ("slates are drawn from fixed item impression
+   rates"). (`r4_user.py` [3])
+   - Exposure cos(e_u, ·) of a warm-up click is +0.241, against **+0.003** for its popularity companions.
+   - In logged slates the click is at +0.318 and its real companions at +0.253.
+   - So the pseudo-slates teach a clicked-vs-companion exposure gap of 0.24, against 0.065 in reality (3.7×), on
+     the largest single block of click evidence.
+   - This is consistent with ft k20 PCs 9–19 being exposure dims (round 2, `sphere_pcs.py`).
+   - An exposure-tilted sampler P ∝ w_i·exp(a·cos) matches the real shown-item mean (0.2745) at a ≈ 4 (0.268). → Q19.
+
+**Twin-dependent verdicts, and whether they could flip** (`PROBE_TRANSFORMER.md` §8–25, `RESEARCH_ROUND4.md`,
+`RESEARCH_ROUND5B.md`):
+
+| Verdict | Source | Depends on the popularity-only sampler? | Could flip? |
+|---|---|---|---|
+| WARM companions ∝ impression rate | `pipeline.py` warm_events, R4 "lean-aware companions" | yes, directly | **yes** (Q19) |
+| User side at its information limit; exact posterior adds 0 | 5b T2, PT §10 | yes (no e_u in the twin) | **already flipped** (e_u is worth +0.006 within) |
+| "+0.004 needs +0.01 item cos"; items data-limited | 5b T3/T4, PT §8 swap | yes (the twin's clicks have no exposure term) | possibly; re-derive on Q21 |
+| Twin ceilings (0.906 truth; perfect has-click +0.008; share headroom +0.09) | 5b §0, PT §11/§18 | yes | numbers change; has-click is now closed on real data (fact 4), so only the share headroom matters |
+| T1 / H8 IIA residual −0.04 "artefact" | 5b T1, R4 H8 | yes | the real-data part is closed by fact 4 (nesting by similarity is 0 over the bag); re-read the null on Q21 |
+| Estimator saturation (alternating MLE, joint MAP, MCEM, uncertainty shrinkage) | PT §10/§13, 5b T5 | yes (twin truth, no exposure) | unlikely: the 8-D taste fit is clean of exposure (T14, r3 [4]) |
+| H9 posterior-predictive gate | R4 H9 | gate only | untested either way |
+| §17 real-vs-twin classifier ("impression rank +0.0042 = item appeal") | PT §17 | yes | **reinterpreted**: almost surely the group sampler. Not actionable beyond Q11 |
+| §23 "slate generator holds no hidden signal" (taste-aware agents) | PT §23 | tested taste only | **flipped**: the agents are the 20 exposure groups |
+| §16 "exposure is not the mechanism" | PT §16 | tested popularity rates only | **flipped** (Q11) |
+| T7 real = twin by segment; T9 warm vs logged clicks | 5b | yes | T7 is explained (exposure adds share noise); T9 → Q19 weight |
+| Round-1 diag 4 "GBDT already holds the exposure info" | QUEUE round 1 | real data, but a weak residual proxy | **flipped** (Q11 +0.00175). Lesson: residual-frame zeros from weak proxies don't close a channel |
+| T10 uniform prior, PT §24 context taste, PT §20–22 stacking, R4 H1/H2/H5 | real data | no | stay closed |
+
+## Q19 [OPEN] Group-matched WARM companions (remove the last popularity-only sampler from production)
+
+**Mechanism.** Fact 5. The warm-up clicks are the largest block of click evidence in the fine-tune (round 2:
++22% of clicks on top of the train window, and more of the last-20 history). Their pseudo-slates use popularity
+companions, so the clicked item looks 0.24 more exposure-matched than its competitors, 3.7× the real gap. The
+fine-tune explains that gap through the history tower and item vectors, so exposure leaks into the 14-D `ft_*`
+vectors (round 2: ft PCs 9–19, R² 0.50–0.77 from exposure) and into every feature built from them (`ft_full`,
+`ft_hist`, `ft_roc`, `svd_roc`, the MNL inputs). Drawing companions the way the real sampler does gives a choice
+likelihood that matches the logged slates. The fine-tune can then spend its capacity on taste. Exposure is now carried
+explicitly by Q11's features.
+
+**Why ≥ +0.002 is plausible (P ≈ 0.04; expected +0.0002 to +0.0006).** WARM itself was +0.00075. Round 4 expected
+≤ +0.0003 from the milder popularity-lean fix, which was the wrong axis. Here the mismatch is large (3.7×) and sits on
+the axis that carries click signal. The upside is the taste vectors that every family shares. The risk is that the
+8-sphere is already clean (round 2), so the gain lands only in `ft_*`, which the GBDT may down-weight anyway.
+
+**Test spec.** `r5l_q19_warm.py`, with a new `pipeline.py` env `WARM_EXPO=a`.
+1. Companions for user u: draw a group g ~ π_u (u's pre-cutoff impression group shares, shrunk with 5 pseudo-counts
+   to the global shares), then an item ∝ impression rate within g. Groups come from k-means K = 20 on the impression
+   SVD (`r4_agents2.py`). Fallback: P ∝ w_i·exp(4·cos(e_u, f_i)). Check that the companions' mean cos matches 0.25–0.27.
+   Leak: π_u uses only pre-cutoff impressions, and the warm-up clicks are before T0.
+2. Gate (no cache rebuild): fine-tune at the day-4 cutoff (`get_ft` with the new tag, about 20 min). Then measure:
+   - the R² of ft PCs 9–14 from the impression embedding (it should fall);
+   - taste-only within-event (Rocchio, 8-sphere and full 14-D `ft_roc`) on VAL_DAY=4 first events, against the
+     current tag `_w1s1t0`.
+   Pass the gate if 14-D `ft_roc` within ≥ +0.002 **or** 8-sphere within ≥ +0.001.
+3. If it passes, rebuild the tsx24e family on the new vectors and compare with the Q11 bag (200-draw event bootstrap).
+
+**Pass.** Bag ≥ +0.0004 with CI > 0.
+
+**Cost.** Gate about 1 h at under 3 GB. The full run needs one cache rebuild (6.6 GB, alone).
+
+## Q20 [OPEN] Item-group identity as a GBDT input: group id (categorical), group-share features, per-group taste slope
+
+**Mechanism.** Facts 1–3. Each item is in one of 20 groups. The choice rule's taste slope depends reliably on the
+candidate's group (split-half +0.71) and weakly on its intercept (+0.2 to +0.28). The GBDT sees only continuous
+exposure products (`ex*`), so it has to rebuild the group from 23 noisy coordinates before it can learn a group ×
+taste interaction. A categorical group id with `sph_roc` lets one split do it. The group-click share π_u^click(g)
+is also the best single exposure score (0.5677 vs 0.5664) and isn't in Q11.
+
+**Why ≥ +0.002 is plausible (P ≈ 0.03; expected +0.0002 to +0.0004).** The measured within-event gain of per-group
+parameters is +0.0004 on 26k events, about +0.0002 global. It is kept because it's cheap and it fills in the
+production form of the group structure that Q21/Q22 build on.
+
+**Test spec.** `r5l_q20_group.py`, residual LightGBM over the Q11 exposure bag's logit-rank, or better, as extra
+columns in the Q11 bag (`r5b_q11_family.py` plus columns).
+- **Groups.** Hard labels from k-means K = 20 on the Q15 global basis (own-user exclusion) if it exists, otherwise on
+  the per-cutoff basis.
+- **Columns.**
+  - `grp` (categorical)
+  - log π_u^imp(g(i)) and log π_u^click(g(i)), shrunk as in `r4_agents2.py`; clicks include the warm-up history
+    before the cutoff
+  - log(π^click/π^imp)
+  - the own-slate group count
+  - each column's `_dmax`
+  - `sph_roc × 1[grp]` via the categorical
+- Score with a 200-draw event bootstrap.
+
+**Pass.** ≥ +0.0003 over the Q11 bag with CI > 0.
+
+**Leak.** π_u uses pre-cutoff impressions and clicks plus the own slate, the same rule as Q11. Groups come from
+impressions only.
+
+**Cost.** 2 h, RAM as Q11.
+
+## Q21 [OPEN] Twin v3 on the discrete-group sampler: the "correct generator" for every remaining gate
+
+**Mechanism.** The lesson of this session is that the popularity-only twin made wrong verdicts. The sampler can now
+be written down almost exactly from the data:
+- 20 item groups with within-group rates w_i;
+- a per-user group mix π_u (static, lag-6 correlation 0.80);
+- re-shows from the visible last-20 list, recency-weighted (R4 H3);
+- 8-D uniform taste;
+- a share-only exposure term in choice (round 2), with group-specific taste slopes (fact 3);
+- c_u as calibrated (PT §8).
+
+Q13's continuous "10 dims + hinge" spec would get the geometry wrong. A twin built on this sampler is the instrument
+for the open questions:
+- how much of the share headroom is exposure estimation and how much is taste;
+- whether Q15/Q16/Q19/Q22 can pay in principle;
+- the T3/T4, T1 and H9 gates.
+
+**Why ≥ +0.002 is plausible.** It isn't a gain; it is the gate. It earns its place if it shows a perfect exposure
+estimator worth ≥ +0.003 over pipeline + Q11 features (exposure is still volume-limited, so the room is the
+estimation of π_u and g(i)), or a taste-side ceiling that names the next channel.
+
+**Test spec.** `twin_v3.py`, a copy of `twin_ceiling.py`.
+1. Items: real group labels (from all-train impressions), real w_i, real taste vectors (sphere fit). Users: real π_u
+   (shrunk), real taste and c_u as before. Slates: per slot, a re-show from the last 20 with p ≈ 0.026 (recency
+   weights from R4), else g ~ π_u and an item ∝ w_i within g.
+2. Choice: an 11-way MNL with β·q·v·s_g (s_g = the per-group slopes from `r4_groupslope.py`), plus
+   λ·h(log π_u(g(i))) on the candidates only, plus γ·repeat. Fit λ so that `r4_agents2.py` on the twin reproduces
+   0.566 within for e_u·f_i. Warm-up: copy the real warm-up histories (the PT §17 fix).
+3. **Fidelity gates.** On the twin, `r4_agents.py` must give the K = 20 elbow, `expo_shape.py` the decile curve
+   within ±0.003 CTR, `r4_user.py` [1] has-click real ≈ null, and `r4_groupslope.py` slope reliability ≈ 0.7.
+4. Then re-run on it: `r5b_twin_decomp.py` (truth split taste / exposure), the pipeline + Q11 features (VAL_DAY=4),
+   and the Q19 and Q22 estimators against the truth.
+
+**Pass.** Report the numbers. Run Q22 if exposure-truth minus Q11-estimate is ≥ +0.003 global. If taste-truth with
+estimated exposure has a gap whose pattern Q11 doesn't explain, write that up as the next round's target.
+
+**Leak.** Twin only.
+
+**Cost.** About 4 h, < 3 GB (the twin replays real event times and users).
+
+## Q22 [OPEN, gated by Q21] Latent-class sampler fit (EM): sharp item groups and Bayesian π_u, in place of the SVD
+
+**Mechanism.** Facts 1 and 2. The SVD is a misspecified model of a 20-group mixture. Items with 20–100 impressions
+(78% of items at day 4) sit only 0.46–0.63 cos from their group centre. A latent-class model of the impression log
+(an impression of item i to user u has likelihood Σ_g π_u(g)·1[g(i) = g]·w_i/W_g) assigns each item by weighing every
+impression with its viewer's π_u. Peaked users count as strong evidence and diffuse users as weak. It also gives each
+user a Dirichlet posterior over π_u instead of a point mean, so sparse users are scored through their uncertainty.
+Round 3 showed the exposure score is volume-limited on both sides (−0.0034 from halving skips, −0.0015 from halving the
+item data), and this is the estimator that uses that volume best.
+
+**Why ≥ +0.002 is plausible (P ≈ 0.05; expected +0.0003 to +0.0008).** At day 1, where items are weakest,
+π^click(g) beats the continuous cos alone by +0.0046 (0.5542 vs 0.5496) even with noisy k-means labels. Training
+cutoffs 1–3 (val) and 1–6 (final) are where the GBDT learns its exposure response (the Q15 argument). If EM labels
+make every cutoff's exposure feature eval-strength, this compounds with Q15 rather than repeating it.
+
+**Test spec.** `r5l_q22_lca.py`.
+1. EM on (user, item) impression pairs before cutoff c, plus other users' later impressions with own-user exclusion
+   (the Q15 rule).
+   - Hard or soft item labels; K = 20, initialised from k-means; π_u with a Dirichlet(α·global) prior; 30
+     iterations; sparse ops.
+   - About 5M pairs, so under 1.5 GB.
+2. Standalone within-event on fresh rows at the day-1 and day-4 cutoffs (the `r4_agents2.py` frame):
+   - E[log π_u(g(i))] under the posterior;
+   - P(g(i) | data) · π_u;
+   - against e_u·f_i and k-means labels.
+3. **Gate.** Within ≥ +0.003 over e_u·f_i at day 1 **or** ≥ +0.001 at day 4, with taste in the combination. Then
+   add the columns to the Q11 bag, the same way as Q20.
+
+**Pass.** Bag ≥ +0.0004 with CI > 0.
+
+**Leak.** Impressions only. Own-user later rows are excluded. The eval basis may use all train + eval slates.
+
+**Cost.** 3 h.
+
+---
+
+**Round-4 status notes.**
+- **Q13:** superseded by Q21, because the continuous spec gets the sampler's geometry wrong.
+- **Q15:** after Q22's gate, consider building its global basis as EM labels rather than an SVD. Run the SVD version
+  first as specified, since it is the cheaper control.
+- **Q1 (running):** fact 4 closes nested/IIA-by-similarity on real data over the exposure bag (−0.00016). Has-click is
+  at its multinomial null. Unless the T1 coefficient survives the exposure-LSE covariate, close it.
+- **Q5 (running):** add `grp` (Q20) to the specialist's inputs. Group-level taste slopes apply to repeat rows too.
+- **Standing gate rule for later rounds:** check every "missing structure" number against a multinomial null (one
+  draw per slate from the model's own p). The independent-Bernoulli null invents about +0.06 of has-click structure.
+
+**Re-rank of all OPEN items, discoverer round 4** (ceiling × P ÷ cost). No second generator channel worth ≥ +0.002
+was found: item, user, has-click and slate-composition structure are each at the correct-generator null once the
+exposure bag is in. The remaining route to +0.0028 is the exposure channel at full strength across every family
+(Q11 nets, plus Q15/Q16/Q22), plus the warm-up fix (Q19) and the AA blend (+0.0005).
+1. **Q15** (+0.002 × 0.08 ÷ 0.12 d)
+2. **Q16** (+0.002 × 0.06 ÷ 0.12 d)
+3. **Q19** (+0.002 × 0.04 ÷ 0.05 d at the gate; the only production component still built on the wrong sampler)
+4. **Q18** (30 min, piggybacks on the next run)
+5. **Q21** (gate for Q22 and the ceilings; 4 h)
+6. **Q20** (+0.0003 expected; 2 h)
+7. **Q22** (after Q21; +0.002 × 0.05 ÷ 0.12 d)
+8. Q17, Q7 gate, Q14, Q9, Q12 (unchanged)
+
+Closed by diagnostic in round 4:
+- per-item residual quality and per-item β;
+- has-click / c_u vs exposure and activity;
+- per-user-region choice slopes (reliable but rank-neutral within a slate);
+- slate crowding / nesting / centroid (zero over the exposure bag);
+- the eval-slate centroid as e_u (Q11 already does it);
+- event-level Σp sharpening;
+- Q13.
