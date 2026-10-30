@@ -1,0 +1,4 @@
+GBDT bag K24 0.81275 K28 0.81192; nets K24 0.81290 K28 0.81220
+tsfx24e: val (K24, as weighted) 0.81452  surrogate on K28 0.81332
+mnlx: val (K24, as weighted) 0.81459  surrogate on K28 0.81363
+blend (fixed weights) as validated 0.81521; with both exposure families on K28 0.81480: -0.00041 [-0.00068, -0.00021]

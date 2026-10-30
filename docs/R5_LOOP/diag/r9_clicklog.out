@@ -1,0 +1,23 @@
+C:\Users\Adarsh Arun\Downloads\Huawei-TechArena-2026\docs\R5_LOOP\diag\r9_clicklog.py:53: RuntimeWarning: Mean of empty slice
+  byT_after = (mx >= c).mean(); byE = in_e[sel].mean()
+C:\Users\Adarsh Arun\.venvs\techarena\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+log 1,013,190 clicks; in train click rows 0.426; T-hist 0.963; E-hist 0.699
+cut day1 [1d]: log clicks   62,096  from click rows   62,096  history-only        0 (0.000)  train events  98,514  log/train-click 1.000
+cut day1 [6h]: log clicks   24,736  from click rows   24,736  history-only        0 (0.000)  train events  39,247  log/train-click 1.000
+cut day2 [1d]: log clicks   61,957  from click rows   61,957  history-only        0 (0.000)  train events  98,503  log/train-click 1.000
+cut day2 [6h]: log clicks   24,743  from click rows   24,743  history-only        0 (0.000)  train events  39,595  log/train-click 1.000
+cut day3 [1d]: log clicks   61,985  from click rows   61,985  history-only        0 (0.000)  train events  98,097  log/train-click 1.000
+cut day3 [6h]: log clicks   24,830  from click rows   24,830  history-only        0 (0.000)  train events  39,359  log/train-click 1.000
+cut day4 [1d]: log clicks   61,181  from click rows   61,181  history-only        0 (0.000)  train events  97,717  log/train-click 1.000
+cut day4 [6h]: log clicks   24,454  from click rows   24,454  history-only        0 (0.000)  train events  39,115  log/train-click 1.000
+cut day5 [1d]: log clicks   61,279  from click rows   61,279  history-only        0 (0.000)  train events  97,589  log/train-click 1.000
+cut day5 [6h]: log clicks   24,602  from click rows   24,602  history-only        0 (0.000)  train events  39,113  log/train-click 1.000
+cut day6 [1d]: log clicks   61,814  from click rows   61,814  history-only        0 (0.000)  train events  98,453  log/train-click 1.000
+cut day6 [6h]: log clicks   24,662  from click rows   24,662  history-only        0 (0.000)  train events  39,462  log/train-click 1.000
+cut day7 [1d]: log clicks   61,710  from click rows   61,710  history-only        0 (0.000)  train events  97,951  log/train-click 1.000
+cut day7 [6h]: log clicks   24,698  from click rows   24,698  history-only        0 (0.000)  train events  39,158  log/train-click 1.000
+cut day3: history-only clicks in last day 0: seen in a T event >= c nan, in an E history nan
+cut day4: history-only clicks in last day 0: seen in a T event >= c nan, in an E history nan
+cut day6: history-only clicks in last day 0: seen in a T event >= c nan, in an E history nan
+cut day7: history-only clicks in last day 0: seen in a T event >= c nan, in an E history nan

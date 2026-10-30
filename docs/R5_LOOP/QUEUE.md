@@ -1659,3 +1659,75 @@ Closed by diagnostic in round 8:
 Honest sum: Q28 + Q29 is about +0.0002 to +0.0004 on the board. That doesn't close the 0.0012 gap alone. With the
 exposure wave (≈ 0.8289–0.8292) and the AA w30 blend (+0.0004 to +0.0007), it gets within about 0.0003 of the 0.830441
 line.
+
+### Discoverer round 9 (30 Oct): engineering audit of the production pipeline (Q28-type losses)
+
+Scripts and outputs are in `docs/R5_LOOP/diag/` (`r9_*.py` next to `.out`). Each ran in under 10 min and under 1.5 GB.
+
+1. **The exposure families' eval files were built on the K28 final cache, while their val files and blend weights
+   are K24** (`r9_cachek.py`, `r9_kblend.py`). `run_mnl_tsf.sh` rebuilds the shared `data/final_*` cache for every K
+   it runs. The last one was K28 (29 Oct 14:12; `logs_pt2/cache_tsn_k28.log`). `r5b_q11_family.py`,
+   `r5b_slatenet_expo.py` and `r5b_bilx_family.py` all read `data/final_*` in final mode and call it "the tsn24 final
+   cache".
+   - Proof: `sph_full` recomputed for 20,000 eval rows from `sphfit_c{CUT}_k28_prod.npy` matches the cached column to
+     1.7e-6. From the K24 fit it is off by up to 1.18 (corr 0.9975).
+   - `tsfx24e_ev` has Spearman 0.9938 with `tsf_k28_ev` and 0.9905 with `tsf_k24_ev`. `mnlx_tsf_k24_ev_seed0`: 0.9929
+     with the K28 nets, 0.9895 with the K24 nets. The plain `mnl_tsf_k*` nets are clean: each is closest to its own K.
+   - Cost on val (VAL_DAY=4): K28 vs K24 is −0.00083 for the GBDT bag (0.81192 vs 0.81275) and −0.0007 for the MNL
+     nets. A surrogate puts both exposure families on K28 (a probit-rank shift by the matching non-exposure family's
+     K28 − K24 difference). It moves the `submission_r5b_expo_blend.csv` blend at its fixed weights (tsfx24e 19,
+     mnlx 15 of 48) by **−0.00041 [−0.00068, −0.00021]**. The surrogate adds noise, so it overstates the loss
+     somewhat. **Honest loss on the board: −0.0002 to −0.0004.** It could be smaller if K28 catches up with K24 at eval
+     volume, which nothing has measured.
+   - **The Q28 executor's `r5b_bilx_family.py MODE=final` reads the same K28 cache.** Rebuild the cache before that
+     final run, or its result is mismatched in the same way. → Q31.
+2. **GBDT hyperparameters other than the round count are at their optimum** (`r9_hp.py`, r8 frame: 30% users,
+   pt2tsn24, backbone init, val AUC at each curve's best round). Base (config A) 0.81271 at 132 rounds. Seed 2 of base
+   gives 0.81255, so single-arm noise is ±0.00015. Leaves 7 / 15 / 127: 0.81259 / 0.81269 / 0.81236. min_data
+   3000 / 200: 0.81266 / 0.81268. feature_fraction 0.2 / 0.7: 0.81249 / 0.81258. lambda_l2 100 / 0: 0.81269 /
+   0.81258. Nothing beats base. The backbone init scale and the other knobs are in the batch-B lines below.
+3. **Train/eval feature parity is clean** (`r9_clicklog.py`, `r9_parity.py`).
+   - The pre-cutoff click log is equally complete at every cutoff. Every click in [T0, CUT) is a train click row;
+     histories add only the warm-up clicks before T0, which go back 14 days. There are 0 history-only clicks in the
+     last day before any cutoff, day 7 included.
+   - No eval or val event has a history click at or after its own cutoff.
+   - All 141 cached columns: first events with delay < 24 h, 10% of users. The eval jump off the cutoff 4–6 block
+     trend matches val's jump off blocks 1–3 within 0.17 IQR for every column. NaN rates are 0 everywhere. No code
+     path differs at eval.
+4. **The MNL nets are trained right.**
+   - Every `nn_val_mnl_*` curve (OneCycle, 8 epochs) is flat within ±0.00005 from epoch 5 to 8, and the last epoch is
+     within 0.0001 of the best one. Neither over- nor under-trained.
+   - The 16-epoch run (`nn_val_mnl_big_k24`) falls from 0.81279 to 0.81179: more passes over the same rows overfit.
+   - Final mode keeps 8 epochs on 2.1× the rows: the same number of passes per row, so the ×1.1 question doesn't
+     apply to the nets.
+5. **The sphere fit at eval** (`logs_pt2/sphfit_prod_k24_d7.log`) stops after 9 epochs on random-15% dev, like days
+   1–6 (10–11 epochs). Its 15% dev hold-out drops data from the vectors, but every sphere-fit variant sits at the data
+   ceiling (PT2 closed list). No action.
+
+## Q31 [OPEN, do first; blocks Q28's final] Rebuild the K24 final cache and re-run the exposure families' final mode
+
+**Mechanism.** Fact 1 above. The val side is K24, but the eval side of `tsfx24e` and `mnlx_tsf_k24` (and of Q28's
+`tsfx24q`/`tsfx24b`, if they are built now) is K28. The blend weights were chosen for K24 models.
+
+**Honest gain.** +0.0002 to +0.0004 on the board for the current exposure blend. The same fix also keeps Q28's
+families honest. P(≥ +0.0002) ≈ 0.6.
+
+**Fix spec.**
+1. Rebuild the cache, alone (6.6 GB): `env $PROD K_SVD=24 CACHE_X=1 CACHE_ONLY=1 DATA_DIR=$PWD/data python
+   pipeline.py final`, with `$PROD` as in `run_mnl_tsf.sh`. Check `cmp data/final_Rev.npy data/final_Rev_backup.npy`
+   (the rows must not change). Then run `docs/R5_LOOP/diag/r9_cachek.py`: K24 must match to < 1e-5.
+2. Re-run `MODE=final python r5b_q11_family.py` → `data/l1/tsfx24e_ev.npy`. Then run
+   `LOSS=mnl SEED=0 TAG=mnlx_tsf_k24 DATA_DIR=data python r5b_slatenet_expo.py final`. Both read
+   `data/r5b_expo_final_*`, which doesn't depend on K and stays valid. Then run Q28's final
+   (`r5b_bilx_family.py MODE=final`) on the same cache.
+3. Re-run `r5b_blend_small.py` (or the full `r5b_team_greedy.py`). The val weights don't change. Check that the eval
+   Spearman of `tsfx24e_ev` with `tsf_k24_ev` is now above its Spearman with `tsf_k28_ev`.
+4. Guard against a repeat: in `pipeline.py` CACHE_X final mode, also write `data/final_meta.txt` with `K_SVD`, and the
+   flag string. Each final-mode r5b/r5l script should assert that it matches the K of its val cache.
+
+**Pass.** The diagnostic checks in step 1 and step 3. No new AUC gate is needed: the fix only makes eval match what
+val already measured.
+
+**Leak.** None.
+
+**Cost.** Cache about 1 h at 6.6 GB, alone. GBDT final about 45 min. Net final about 35 min at 4.5 GB.

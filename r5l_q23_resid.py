@@ -27,6 +27,7 @@ if __name__ == "__main__":
     z0 = np.log(np.clip(bag, 1e-6, 1 - 1e-6) / (1 - np.clip(bag, 1e-6, 1 - 1e-6)))
     Q11 = dict(np.load("data/r5l_q23_q11_va.npz")); G = dict(np.load("data/r5l_q23_va.npz"))
     B = dict(np.load("data/r5l_q23_bil_va.npz"))
+    B.update({k.replace("bilA", "bilG"): v for k, v in np.load("data/r5l_q23_bil_va_glob.npz").items()})
     zo = np.load("data/r5b_bilin_val_t24.npz"); pos = np.empty(R.max() + 1, np.int64); pos[zo["rows"].ravel()] = np.arange(zo["rows"].size)
     bv = zo["bil"].ravel()[pos[R]].reshape(-1, 10)
     B["bilold"] = bv.ravel().astype(F32); B["bilold_dmax"] = (bv - bv.max(1, keepdims=True)).ravel().astype(F32)
@@ -41,7 +42,9 @@ if __name__ == "__main__":
             "bilold": (q11 + bil("bilold"), [])}
     for r in (4, 8, 12, "full"):
         arms[f"bil_r{r}"] = (q11 + bil(f"bilA_r{r}"), [])
-    arms["all"] = (q11 + g_all + bil("bilA_r8") + bil("bilold"), ["g_grp"])
+    for r in (12, "full"):
+        arms[f"bilG_r{r}"] = (q11 + bil(f"bilG_r{r}"), [])
+    arms["all"] = (q11 + g_all + bil("bilA_r8") + bil("bilG_r12") + bil("bilold"), ["g_grp"])
     sel = os.environ.get("ARMS")
     if sel:
         arms = {a: v for a, v in arms.items() if a in ("none", "q11") or a in sel.split(",")}

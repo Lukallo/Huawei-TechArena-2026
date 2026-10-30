@@ -1,0 +1,5 @@
+K14: max |recomputed - cached sph_full| 1.35e+00, corr 0.99424
+K16: max |recomputed - cached sph_full| 1.79e+00, corr 0.99504
+K20: max |recomputed - cached sph_full| 1.29e+00, corr 0.99655
+K24: max |recomputed - cached sph_full| 1.18e+00, corr 0.99750
+K28: max |recomputed - cached sph_full| 1.67e-06, corr 1.00000

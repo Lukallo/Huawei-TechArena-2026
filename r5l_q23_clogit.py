@@ -14,6 +14,7 @@ u = T["r_user"][R].astype(np.int64)
 bag = np.load("data/pt2tsx24e_pva_bag.npy")
 z0 = np.log(np.clip(bag, 1e-6, 1 - 1e-6) / (1 - np.clip(bag, 1e-6, 1 - 1e-6)))
 G = dict(np.load("data/r5l_q23_va.npz")); B = dict(np.load("data/r5l_q23_bil_va.npz"))
+B.update({k.replace("bilA", "bilG"): v for k, v in np.load("data/r5l_q23_bil_va_glob.npz").items()})
 zo = np.load("data/r5b_bilin_val_t24.npz"); pos = np.empty(R.max() + 1, np.int64); pos[zo["rows"].ravel()] = np.arange(zo["rows"].size)
 B["bilold"] = zo["bil"].ravel()[pos[R]]
 Q11 = dict(np.load("data/r5l_q23_q11_va.npz"))
@@ -56,7 +57,8 @@ for f in (0, 1):
 a0 = ev_auc(Y, S0); g0 = AUC(y, z0); g0b = np.array([AUC(y, z0, sample_weight=w) for w in WA])
 print(f"clicked events {len(Y):,}; bag within {ev_auc(Y, Z).mean():.5f}; control within {a0.mean():.5f}; global {g0:.5f}", flush=True)
 sets = {k: [k] for k in ["g_lpi", "g_lpi_rel", "g_exgrp", "g_exwin", "g_exgrp_c", "g_exwin_c", "g_nsame", "g_cosg",
-                         "bilA_r4", "bilA_r8", "bilA_r12", "bilA_rfull", "bilold"]}
+                         "bilA_r4", "bilA_r8", "bilA_r12", "bilA_rfull",
+                         "bilG_r4", "bilG_r8", "bilG_r12", "bilG_rfull", "bilold"]}
 sets["Q23 lpi_rel+exwin+nsame"] = ["g_lpi_rel", "g_exwin", "g_nsame"]
 sets["Q23 all 6"] = ["g_lpi", "g_lpi_rel", "g_exgrp", "g_exwin", "g_nsame", "g_cosg"]
 sets["ex_cos (Q11, ref)"] = ["ex_cos"]
