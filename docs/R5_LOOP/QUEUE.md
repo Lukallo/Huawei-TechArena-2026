@@ -7,4 +7,233 @@ has the idea, why it could be worth ≥ +0.002, a test spec, and a leak check.
 The real data has a competitor coefficient of −0.18 (SE 0.013) where MNL predicts 0 (`logs_pt2/iia.log`). First run
 the twin null, then a direct flexible P(any click) model. See `docs/RESEARCH_ROUND5B.md`.
 
+**Discoverer note (30 Oct, see Q4).** Every twin in `data/twin_*` draws slates from popularity only. The real sampler
+is user-structured along three hidden item dimensions. So a twin null for any slate-composition statistic (IIA
+competitor coefficient, slate-quality → has-click) is computed on the wrong sampler. The T1 residual (≈ −0.05) should
+be re-read against an exposure-aware twin (Q4 step 0) before it is called closed.
+
 ## Q2 [RUNNING: round-5b agent] Full-information joint fit (u, v, c_u, β, γ) to convergence, scored standalone
+
+---
+
+### Discoverer round 1 (30 Oct): what the light diagnostics found
+
+These diagnostics shape Q3 to Q7. The scripts are in `docs/R5_LOOP/diag/`. Each one runs in under 3 min and 1.5 GB.
+
+1. **The real slate sampler has a 3-D user-specific exposure latent that the twin and the 8-D pipeline don't
+   model.** In the SVD of the user × item click matrix (row^0.4 / col^0.35 normalised, warm-up and train clicks),
+   real dims 2–4 are not popularity (R² on log impressions/clicks 0.07, 0.01, 0.22). Each user's **skipped**
+   impressions have a mean on those dims that is stable across odd and even events: split-half correlation
+   **0.86 / 0.86 / 0.84 on real, 0.04 on the twin**. That mean correlates **0.81 / 0.79 / 0.75** with the user's own
+   click coordinate. On taste dims 5–12 the same numbers are 0.09–0.21 and about 0, which is why H5 and G1 ("slates
+   are taste-free") were right within the 8-D space and missed this. With k-means (k = 4) on the exposure dims,
+   CTR is 0.0855 on rows from the user's main exposure group and 0.0566 on other rows. (`exposure_latent.py`)
+2. **The real click data has more reproducible structure than the twin.** In split-half canonical correlations of
+   the item subspace (users split in half, items with ≥ 10 clicks in each half), the twin shows 9 dimensions at
+   ≥ 0.75 and then a cliff to 0.03–0.06. Real data shows 13 dimensions at ≥ 0.75, then 10 more at 0.37–0.71, and
+   noise from about dimension 25. (`canon_splithalf.py`, `K=40`)
+3. **The extra dimensions carry choice signal on real data and none on the twin.** A cross-fitted diagonal
+   conditional logit on per-dimension products (VAL_DAY=4 first clicked events, 30k events): ft PCs 1–8 score
+   0.7928; ft PCs 1–14 score 0.7946 (real) against 0.7990 → 0.7974 (twin). Stacking SVD-24 products onto ft-8
+   gives 0.7978 (real, +0.005) against 0.7991 → 0.7991 (twin, 0). Exposure products alone add +0.0009 to +0.0018. The learned weights are about 4.3 on PCs
+   1–8 and 1.2–1.9 on PCs 9–14, and on SVD dims 2–4 they are 1.3–2.3 against about 4.5 on the taste dims.
+   (`diag_metric_within.py`)
+4. **But the production GBDT already holds that information.** Adding the cross-fitted learned-metric score as
+   λ·(event-centred score) to `logit(pt2tsf20_pva_lgb)`, with λ fitted on one half and scored on the other: +0.0001
+   global, and +0.00005 for the ft-8 control. The exposure-only score adds 0.0000 in every history-length segment,
+   including users with 0–5 clicks. The SVD-K and co-show features (`svd_*`, Luka's `cooc_cos`) already carry it.
+   (`gbdt_residual_score.py`) **So a new GBDT feature from this fact is dead.** Only Q4, a structural model or new
+   family, and a corrected twin remain.
+5. **Other checks are closed:** raw-data integrity, has-click structure and simple recombination.
+   - Raw data: no history timestamp ≥ the event or ≥ the cutoff, in train or eval. Every train-window history
+     click matches a logged train click (no hidden events). No duplicate items in a slate. Eval has 52,939 users
+     and one event each, with delay since the cutoff from 0 to 168 h (median 17 h).
+   - Has-click: no carry-over from the previous outcome once the leave-two-out user mean is used (all gaps within
+     ±0.002). Warm-up click-rate evidence for c_u adds +0.001 event AUC beyond the target event's own history
+     features.
+   - Recombination: event-level recalibration of Σp, S^a·share, and separate P(any)/share blending of LGB + MNL
+     all give ≤ +0.00000 over a plain logit blend.
+
+---
+
+**Rank (ceiling × P ÷ cost), discoverer round 1:** Q5 (≈+0.002 × 0.10 ÷ 0.15 d) > Q7 gate (≈+0.002 × 0.08 ÷ 0.1 d) > Q3 (≈+0.003 × 0.3 ÷ 1.5 d; the most likely real lever, so start it right after the two cheap ones) > Q6 (+0.002 × 0.08 ÷ 0.5 d) > Q4 (+0.002 × 0.1 ÷ 0.75 d; its step 0 twin is also the gate for Q1/Q6/Q7).
+
+## Q5 [OPEN] Repeat-row specialist for the cross-event ranking
+
+**Mechanism.** Repeat candidates are 2.5% of rows, but 12% of positives, with CTR 0.30. The pair-loss
+decomposition of tsf20 on validation (1 − AUC = 0.1869):
+- non-repeat positives ranked below repeat negatives: **0.0129**
+- repeat positives below non-repeat negatives: 0.0020
+- repeat vs repeat: 0.0007
+
+Within-repeat AUC is only 0.685, against 0.802 for non-repeats. Repeat negatives sit above most non-repeat
+positives. The GBDT models repeats with ~140 features tuned for the 97.5% majority. A specialist fitted only on repeat
+rows, with the generator's repeat-specific mechanics, could sharpen P(click | repeat):
+- prior click count of the item, its recency rank and age in the visible window
+- the leave-one-out taste of the item (γ de-attenuation 0.02 → 0.55 was confirmed)
+- c_u and the strength of the other 9 candidates
+
+**Why ≥ +0.002 is plausible (P ≈ 0.1).** The repeat-involving loss is 0.0156 of AUC. Moving within-repeat AUC from
+0.685 to about 0.72, with better calibration of repeat negatives against the non-repeat bulk, would recover 10–15%
+of it, i.e. +0.0015 to +0.0025. No specialist for this segment has been tried (grep: none; B was a sparse-user
+specialist).
+
+**Test spec.**
+1. Train rows: `in_hist_cnt > 0` rows from the tsf20 training cache (`data/pt2tsf20_*` features; if `Xtr` isn't
+   cached, rebuild with the same env as tsf20).
+2. Fit LightGBM on the repeat rows only, with 2-fold by user, logloss. Features: all 141, plus LOO taste of the
+   candidate (`r4`/Fable LOO code), the competitor log-sum-exp excluding the candidate, and the count/recency
+   interactions.
+3. Replace the GBDT prediction on repeat rows with `logit p' = logit p_gbdt + α·(logit p_spec − logit p_gbdt)`, with
+   α chosen on one fold.
+4. Report global AUC vs tsf20 alone, with a 150-draw paired user bootstrap. Script `r5l_repeat_spec.py`.
+
+**Pass.** ≥ +0.0008 global with CI > 0. Then also test on top of the team blend.
+
+**Leak.** Use only pre-cutoff repeat state (the same features as the GBDT). LOO taste must leave out clicks of that
+item **before** the cutoff only, never the target.
+
+**Cost.** 3–4 h. RAM is small: about 12k val repeat rows and about 170k train repeat rows.
+
+## Q7 [OPEN] Heteroscedastic users in the item fit (per-user β_u learned jointly), gated by split-half item reliability
+
+**Mechanism.** β_u heterogeneity is real (round 1: split-half +0.10 vs a +0.007 null), but it entered only as a
+GBDT feature on the user's own rows (+0.0000). Item vectors are still fitted as if every user's click were equally
+informative. Real item split-half reliability is **lower** than the twin's (c_AB 0.537 vs 0.602), which fits
+heteroscedastic users (and the exposure latent) that the twin lacks. T3/T4 (round 5b) say items are data-limited
+and that +0.004 global needs about +0.01 item cos. Down-weighting near-random clickers is the one way to add
+effective data per item without new data.
+
+**Why ≥ +0.002 is plausible (P ≈ 0.08).** Assume real c_AB recovers half of the 0.065 real-vs-twin gap, and that
+item cos-to-truth moves by about as much as c_AB (on the twin, c_AB 0.60 went with a true cos of about 0.78–0.83). Then
+cos rises by about +0.008, which T4's mapping (+0.01 cos ≈ +0.004 global) turns into about +0.003 global.
+
+**Test spec.**
+1. In `sphere_fit.py`, add a per-user log-temperature t_u (L2 prior 1/σ² with σ = 0.3; `--ucu`-style flag `--bu`)
+   so that the utility is `β·exp(t_u)·q_e·v_k`. Fit jointly. Check that it still reports within-event AUC on the
+   first events.
+2. Gate, non-circular: run `splithalf.py` on item vectors from the `--bu` fit vs the baseline fit (the same user
+   split, seed 0). Report c_AB at support ≥ 1/10/50.
+3. If c_AB rises by ≥ 0.02 at support ≥ 10, rebuild the tsf20 cache with the new vectors and score the LightGBM
+   standalone plus greedy.
+
+**Pass.** c_AB +0.02 **and** cache LightGBM ≥ +0.0008 global. Otherwise DEAD at the gate (cheap stop).
+
+**Leak.** None new. t_u is fitted on pre-cutoff events only.
+
+**Cost.** Gate: 1–2 h. Full: plus one cache rebuild (6.6 GB, alone).
+
+## Q3 [OPEN] Independent second lineage (rebuild of ACTOR-ALCHEMIST's representation families) as a blend family
+
+**Mechanism.** Our families are all one lineage (SVD → fine-tune → 8-sphere → GBDT/MNL net). Their pairwise rank
+correlations on validation are 0.968–0.998. The best greedy additions add +0.0003 to +0.0006 (measured, 30 Oct, vs
+tsf20: MNL tsn24 ρ 0.988 → +0.00063; wk12 ρ 0.968 at −0.0046 AUC → +0.0003). ACTOR-ALCHEMIST's public V31 eval
+predictions (`assets/reference.csv.gz`, public since 26 Oct) have **Spearman 0.966** with our board submission
+`submission_team_greedy_tsn.csv` (ours vs our older 0.826853 submission: 0.998). Rank disagreement is broad (ρ 0.964
+on non-repeat rows, 0.95 on sparse users), not tied to one segment (`diag/aa_vs_ours_eval.py`). Their local Jan26
+AUC (0.83200, ensemble) is about our day-6 single model (`pt2d6w` 0.83262). So a second lineage that is about as
+strong and that much less correlated is the biggest diversity source we know of.
+
+**Why ≥ +0.002 is plausible.** At equal strength, blend gain grows roughly with 1 − ρ. Ours: 1 − ρ ≈ 0.01 gives
+≈ +0.0005. At 1 − ρ ≈ 0.034 that scales to about +0.0015 to +0.002, and more if the new lineage gets its own GBDT
+features. The timing also fits the 36-h band: the public CSV appeared 26 Oct 15:03, and the jumps came between
+28 Oct 22:10 and 30 Oct (see the repo news in the final report; using their CSV directly is a rules question, not
+queued).
+
+**Test spec.**
+1. Source (read, don't copy; the repo has no licence): `github.com/ACTOR-ALCHEMIST/tech-arena-phase1`,
+   `full_project/README.md` and `TRAINING.md` (component map), and `features.py` / `models.py` at the root (V31 MLP).
+   Families to rebuild:
+   - SGNS item2vec on click histories (8/16-d)
+   - implicit ALS on the click matrix (16/32-d)
+   - a spectral embedding: top-k eigenvectors of the normalised co-click graph, k about 32–88
+   - "exposure-supervised MF": clicked vs shown-not-clicked, with free item bias
+2. Head: an 11-way softmax MLP over the 10 candidates plus no-click, with a candidate-shared MLP
+   (512 → 256 → 128 on per-candidate features: dot products / cosines of each family, counts, repeat features) and a
+   64-d event-context branch (user stats, time). Train as they do: features from a snapshot before the first target
+   day, targets = the next 3 days' events.
+3. VAL_DAY=4: snapshot at day 1 for targets days 1–3 (or reuse our cutoff machinery). Score our standard val rows
+   (`data/pt2tsf20_Rva.npy` order), save `data/r5l_aa_va.npy`, then run `team_greedy.py` with it added.
+4. Metric: standalone global AUC; Spearman with `pt2tsf20_pva_lgb`; team greedy held-out folds.
+
+**Pass.** Standalone ≥ 0.808 with ρ ≤ 0.975, **and** team greedy ≥ +0.0008 on held-out folds with all folds > 0.
+Then build the eval-cutoff version and submit one blend. Kill early if standalone < 0.80 after the first family.
+
+**Leak / eval-availability.** Everything is pre-cutoff clicks and impressions. Keep the snapshot strictly before
+the targets. No eval labels are involved.
+
+**Cost.** About 1–1.5 days of executor time. CPU is fine: their inference ran in 54 s on an M2, and training a
+3-layer MLP on about 300k events takes minutes per epoch. Peak RAM: keep the spectral eigensolve at k ≤ 64 on a
+50k × 50k sparse matrix (< 2 GB).
+
+## Q6 [OPEN] Learned anisotropic metric beyond 8 dims inside the structural scorers (ARD sphere fit / posterior)
+
+**Mechanism.** Diagnostics 2 and 3: real choice depends on about 12–14 ft dimensions with unequal scales (about 4.3
+on PCs 1–8, 1.2–1.9 on 9–14). Our structural scores hard-truncate at SPH_D=8 and normalise:
+- `sph_*`, the vMF `post*` features (`postF`, `postU`, `postJ` and their pclick/pany), the sphere fit
+- the MNL nets' sphere inputs
+
+That throws away PCs 9–14 in every model that isn't the raw GBDT. Anisotropy is new: R2's "Ω ≈ I" test was within
+the 8-D projection.
+
+**Why ≥ +0.002 is plausible (P ≈ 0.08).** The structural scores are the GBDT's strongest inputs, and the MNL net is
+the best blend partner (+0.0006). Within-event, the 14-D diagonal metric is +0.0018 over 8-D on real and −0.0016 on
+the twin. Diagnostic 4 reads about 0, so the GBDT already gets this from its 14-D `ft_*` / `svd_*` inputs. What it
+can't get is better structural *models*. The route is a **standalone MNL / posterior family** at the higher
+dimension, not a feature.
+
+**Test spec.**
+1. Run `sphere_fit.py` with `SPH_D=12` (it reads `pipeline.SPH_D`) and a learned per-dim log-scale vector (12
+   params, initialised to the diagonal weights from `diag_metric_within.py`). Use a utility of
+   `β · Σ_d exp(s_d) q_d v_d` instead of `β · q·v`. Unit-norm projection after each step stays.
+2. Rebuild the vMF posterior features at `SPH_D=12` (ARD-scaled inputs) into a cache `pt2ard12`.
+3. Score: (a) the structural `postU_pclick` standalone global AUC vs `SPH_D=8`; (b) a standalone MNL net on the cache;
+   (c) team greedy.
+
+**Pass.** (a) ≥ +0.002 standalone on the structural score, **and** (c) ≥ +0.0005 greedy. Gate on the Q4 twin: on
+that twin the 12-D ARD fit must beat 8-D; on the old twin it should not.
+
+**Leak.** Same as the production pipeline (pre-cutoff only).
+
+**Cost.** One pipeline cache rebuild (about 6.6 GB peak, so it must run alone) plus 2 h of nets. About 0.5 day.
+
+## Q4 [OPEN] Exposure-latent structural family plus an exposure-aware twin
+
+**Mechanism.** Diagnostic 1: the sampler shows each user items from a user-specific region of a 3-D item space
+(about 4 soft groups). The user's click coordinates on those dims follow their exposure (r ≈ 0.8), and the dims carry
+within-slate choice weight (diagnostic 3). Our structural models put everything on S⁷: the sphere fit, vMF
+posterior, `post*` and MNL nets on sphere features. They treat this as noise, and the twin can't produce it. The
+GBDT residual is ≈ 0 (diagnostic 4), so the only routes left are (a) a structural scorer or net that models it
+explicitly as a **new family** for the blend and (b) fixing the twin that gates Q1/Q2 and every ceiling in round 5b.
+
+**Why ≥ +0.002 is plausible (low probability, P ≈ 0.1).**
+- The simple-model within-event gap between real and twin from the extra dims is about +0.005 (diagnostic 3). That
+  is the size a structural model could convert if it isn't fully redundant with the GBDT.
+- The round-5b ceilings (true P(any) worth only +0.008; "+0.004 needs +0.01 item cos"; the IIA null) all come from a
+  twin without this mechanism. If exposure-segment structure changes those ceilings, it re-opens the has-click
+  channel.
+
+**Test spec.**
+- **Step 0, twin (2 h).** Add to `twin.py` a user exposure latent s_u ∈ R³ and item loadings e_i ∈ R³, taken from the
+  real click-SVD dims 2–4 (`diag/exposure_latent.py` builds `V[:,1:4]` and the user exposure centres `Sx`). Sample
+  each slate's non-repeat items with P(i) ∝ w_i · exp(a · s_u·e_i). Fit a by matching the real split-half
+  exposure-centre reliability (0.86). Add a utility term b · s_u·e_i, with b fitted by matching the real diagonal
+  weight ratio (≈ 0.4 of the taste weight). **Gate:** `canon_splithalf.py` and `exposure_latent.py` on the new twin
+  must reproduce the real numbers (≥ 12 dims at ≥ 0.75; exposure split-half ≥ 0.8). Then re-run `r5b_iia.py`
+  (T1 null) and `r5b_twin_decomp.py` on it and append to RESULTS.md. Pass for step 0: the twin's has-click ceiling or
+  IIA null moves by more than its SE. If not, still keep the twin for gating Q3/Q5/Q6.
+- **Step 1, family (4 h).**
+  1. In `slatenet.py` (or a copy `r5l_expnet.py`), add per-candidate inputs: e_j (3), the user exposure centre from
+     **all** pre-cutoff impressions plus the target slate (3), their products (3), and the 14 ft-PC products with a
+     learned per-dim scale (ARD).
+  2. Train the standard 8-epoch recipe on the tsf K20 cache (VAL_DAY=4).
+  3. Score standalone and in `team_greedy.py`.
+
+**Pass.** The net standalone ≥ 0.8130 **and** team greedy ≥ +0.0006 over the current team pool (held-out folds, all
+> 0). Otherwise DEAD.
+
+**Leak / eval-availability.** Exposure centres use impressions only (label-free). Pre-cutoff impressions plus the
+eval slate itself are available at eval. Don't use any user's later slates (the transductive leak warning of 29 Oct
+applies only to "re-shown later", but keep to pre-cutoff plus the target slate).
+
+**Cost.** 0.5–1 day. RAM < 3 GB (the SVD is k = 12 on the sparse click matrix).

@@ -13,5 +13,8 @@ Two roles take turns, coordinated by the main Claude session:
   `VAL_DAY=4 K_SVD=14` (scripts are `r5l_*.py` in the repo root), then appends the outcome to `RESULTS.md` and marks
   the item `DONE` or `DEAD`. It runs one heavy job at a time and stays under about 6 GB RAM.
 
-Rules for both: no commits, no pushes, nothing written to `agent-exchange/`. No features from a user's later slates
+Rules for both: no git commands that write (no commits, pushes or checkouts) and nothing written to `agent-exchange/`.
+The coordinator (the main session) commits loop files to `adarsh-p-p-pushed-that` every 20 min. It also posts
+agent-exchange notes to `main` through the `.claude/worktrees/exchange-main` worktree, and picks up Luka's new notes
+into the queue. No features from a user's later slates
 (that's a leak). Don't kill processes you didn't start.
