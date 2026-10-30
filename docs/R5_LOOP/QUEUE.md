@@ -662,7 +662,7 @@ same way, but keeping train and val features built identically is the point of t
 
 **Cost.** About 3 h (Q11's runtime plus 8 SVDs), RAM as Q11.
 
-## Q16 [OPEN] Learned choice metric: pooled low-rank bilinear e_uᵀA f_i as a production column and as the nets' share-only branch
+## Q16 [RUNNING: executor, 30 Oct, gated with Q23 as a residual on the Q11 bag] Learned choice metric: pooled low-rank bilinear e_uᵀA f_i as a production column and as the nets' share-only branch
 
 **Mechanism.** Fact 2. Choice weights the sampler's space with a decaying, possibly rotated metric (A diag 2.7 → 0.3;
 the top ~9 factors), and Q11's equal-weight blocks and diagonal products can't represent off-diagonal structure. In
@@ -1117,7 +1117,7 @@ The remaining +0.001 has to come from:
 The three items below are the honest remainder of this line. Their expected values are small, and none reaches
 +0.002 alone. They are queued below the exposure second wave.
 
-## Q23 [OPEN] Two-level exposure columns in the Q11 bag: Bayesian group posterior E[log π_u(g)] plus the within-group tilt, replacing Q20's column list
+## Q23 [RUNNING: executor, 30 Oct, real VAL_DAY=4 residual on the Q11 bag] Two-level exposure columns in the Q11 bag: Bayesian group posterior E[log π_u(g)] plus the within-group tilt, replacing Q20's column list
 
 **Mechanism.** Facts 2 and 4. Click signal is at the group level, and the bag still under-weights it: the n_same
 calibration runs 0.979 → 1.055, and l_imp is +0.00035 within over the bag. Q11's ex_cos mixes the group level
@@ -1485,3 +1485,177 @@ likely that any of them gets near +0.003.
 **Implication for the 0.832–0.833 cluster:** if those teams have better taste estimation, it isn't a better item
 estimator of this model class on these data. Look for information we don't use (Q26 heavy users, the exposure family at
 eval volume, Q17) rather than an item-fit improvement.
+
+---
+
+### Discoverer round 8 (30 Oct): signal lost between the features and the final scores. The GBDT bag is over-boosted
+
+Scripts and outputs are in `docs/R5_LOOP/diag/`: `r8_shift.py`, `r8_wt.py`, `r8_rounds.py`, `r8_rounds2.py` and
+`r8_blend.py`, each next to its `.out`. Each one ran in under 5 min and under 1.3 GB. Frame: VAL_DAY=4, the `pt2tsn24`
+cache (the Q11 control features), backbone init = logit(postU_pclick) as in production. The light GBDT tests use a
+30% user subsample (941,690 training rows, `min_data_in_leaf` scaled by 0.3), and every arm runs on the same rows.
+
+1. **The production bag runs about 10× past its optimum** (`r8_rounds2.py`). These are the two `fit_bag` configs, with
+   the val AUC recorded every round and no early stopping:
+
+   | config (production rounds) | best round | AUC at best | 200 | 500 | 1000 | production n |
+   |---|---|---|---|---|---|---|
+   | 31 leaves, lr 0.03 (1500) | **132** | **0.81271** | 0.81266 | 0.81237 | 0.81183 | **0.81129 (−0.00142)** |
+   | 63 leaves, lr 0.02 (1200) | **154** | **0.81260** | 0.81258 | 0.81221 | 0.81165 | **0.81141 (−0.00119)** |
+
+   The full data confirms the direction:
+   - the production single model (`pipeline.py val`, 127 leaves, early-stopped) stops at **121–141 rounds** in every
+     tsf log (`logs_pt2/val_tsf_k*.log`);
+   - each 1500/1200-round bag member scores 0.81256–0.81271 (ctrl, `logs_r5b/q11_val.log`), against 0.81292 for the
+     early-stopped single model on the same cache;
+   - the tsf20 4-model bag (0.81302) is *below* its own early-stopped single model (0.81308).
+
+   The bag's averaging only recovers what the over-boosting loses. `BAG_CFGS` was never re-tuned after
+   `BACKBONE=1` made the trees fit a small residual (no doc mentions it). The final bag ships n × 1.1 on 2.1× the rows.
+   `r8_rounds.py` measures the optimum at ×1.42 per doubling of the data (93 → 132 rounds), so the final members are
+   over-boosted by about the same factor as at validation.
+2. **The training rows are unlike the target rows, but matching them hurts** (`r8_shift.py`, `r8_wt.py`).
+   - `TARGETS=all` makes 60% of training rows non-first in-session events. Adversarial AUC train vs target:
+     `h_since_last_h` 0.75 (0.81 vs the last cutoff), `h_span_h` 0.73 (30% of eval rows outside the train
+     p0.5–p99.5), `h_n_1d` 0.71, `u_imp` 0.68.
+   - Target h_len averages 13.2–13.4, against 15–17.6 for training rows. Median u_imp is 11–12 against 20–30. Eval
+     shifts from its training rows in the same way that val does from its own.
+   - Re-weighting the training rows toward the target mix, against uniform (100-draw event bootstrap):
+
+     | weighting | Δ AUC [95% CI] |
+     |---|---|
+     | non-first rows × 0.5 | +0.00002 [−0.00010, +0.00012] |
+     | non-first rows × 0.2 | −0.00018 [−0.00031, −0.00004] |
+     | first events only | −0.00029 [−0.00047, −0.00008] |
+     | importance weights (h_len × delay × since-last cells) | −0.00040 [−0.00060, −0.00019] |
+
+   - Data volume dominates: a 15% → 30% user subsample adds +0.0004 (0.81232 → 0.81271). **Closed: cohort- or
+     late-cutoff weighting of the GBDT** (angles 1 and 4). The +0.0137 board offset is volume (PT §13: the twin
+     reproduces the day-4 → day-6 step), and it can't be steered by weighting.
+3. **The final blend's combiner** (`r8_blend.py`). The pool is `r5b_blend_small.py`'s 7 families, on 2×2 held-out event
+   folds.
+
+   | combiner | Δ vs rank Caruana (0.81517) | per fold |
+   |---|---|---|
+   | probit-rank with the same weights / probit Caruana | +0.00001 / +0.00002 | all > 0, tiny |
+   | **logistic stack on probit ranks (signed weights)** | **+0.00013** | +0.00016 / +0.00010 / +0.00005 / +0.00022 |
+   | LightGBM stacker plus event context (cross-model LSE spread, h_len, delay, u_imp) | −0.00098 | all < 0 |
+   | blend shares × the best has-click model's P(any) (mnlx, has-click 0.6727 vs 0.6698–0.6712) | −0.00150 | all < 0 |
+
+   Context stacking and share × P(any) recombination stay closed (PT §20 confirmed on the exposure pool). The one
+   thing Caruana can't do is put a negative weight on a family.
+4. **Raw CSVs.**
+   - Timestamps are whole minutes (every value ≡ 0 mod 60). There is no sub-second or sub-minute information.
+   - Within a minute, the file order of events is unrelated to has-click (AUC 0.49998 over 686k events) and to user
+     activity (corr −0.003).
+   - The click rate by row position inside the slate is flat (0.0625–0.0632).
+   - IDs are hashes. **Closed.**
+5. **Has-click for eval users** (angle 3) was not re-run. Round 4 fact 4 already measured activity + e_u + slate
+   exposure at −0.00014 cross-fitted, with Σp at the multinomial null, and delay is a GBDT input (`hrs_since_cut`).
+   Here the best has-click model is the MNL exposure net (0.6727). The share × P(any) recombination above (−0.0015)
+   says that its edge doesn't transfer.
+
+## Q28 [OPEN] Re-tune the GBDT bag's round count under the backbone: early-stopped members, rounds scaled ×1.4 for final
+
+**Mechanism.** Fact 1. Every GBDT family (tsf K14–K28, tsfx24e, warm) is a bag of members boosted about 10× past
+the val optimum, because the `BACKBONE=1` init leaves a small residual that saturates in about 130–230 rounds. On the
+subsample, the over-boosting costs −0.0012 to −0.0014 per member. On full data, the members lose about −0.0003 against
+the early-stopped single model, and the bag's averaging roughly cancels that. A bag of members at their optimum keeps
+the averaging gain on top of an un-degraded member. The same holds at eval, where n × 1.1 is applied to 2.1× the data
+and the measured optimum scales by ×1.42.
+
+**Honest gain.** Per GBDT family on val: +0.0002 to +0.0005. The early-stopped single is already +0.0001 above the
+tsf20 bag, and bagging 4 un-degraded members usually adds +0.0001 to +0.0003. Blend: GBDT families hold about 40–60% of
+the greedy weight, so about **+0.0001 to +0.0003 board**. The board could gain more than val if the final members are
+over-boosted further (the ×1.1 vs ×1.42 scaling). P(≥ +0.0002 on the blend) ≈ 0.4. It's cheap and it applies to every
+family at once.
+
+**Test spec.** `r5l_q28_rounds.py`, a copy of `r5b_q11_family.py` (expo features on, same 2 configs × 2 seeds).
+1. In val mode, train each member to its production n with `valid_sets=[Xte]` and `record_evaluation`. Saving the
+   curve doesn't change the model.
+2. Choose n*_cfg on event fold A of VAL_DAY=4 (the curve averaged over the 2 seeds). Score the bag of members truncated
+   at n* (`num_iteration=n*`) on fold B, and swap the folds. Compare with the production bag 0.81455, with a 200-draw
+   event bootstrap. Also report arms at 2·n* and 3·n*: a flat plateau is the safe choice for the final.
+3. Optional arm: lr 0.01 with n*/3 rounds equivalent, or 4 seeds instead of 2, since cheap members allow wider bags.
+4. If it passes: final mode with n = round(n* × 1.42) (the measured data-doubling factor; the final has 2.1× the
+   rows). Write `data/l1/tsfx24e_es_ev.npy`, re-run the light blend (`r5b_blend_small.py` with the new family), and
+   compare the held-out blend against the current one.
+5. If the tsfx24e result holds, rebuild the tsf_k20/k24 final bags the same way (`fit_bag` with `num_iteration`).
+   Those are val/final pipeline reruns without a cache rebuild, where the final X caches exist.
+
+**Pass.** Bag ≥ +0.0002 over 0.81455 with CI > 0 on the cross-fitted n*, **and** the held-out blend ≥ +0.0001 on all
+folds.
+
+**Leak.** None. n* is chosen on one event fold and scored on the other. The final round count comes from val only.
+
+**Cost.** Val about 35 min (the members are now about 10× cheaper to evaluate, but the curve run trains to n once).
+Final about 15 min at n*. RAM as Q11 (5 GB final, so run it alone).
+
+## Q29 [OPEN] Signed-weight logistic stack on probit ranks in place of the rank Caruana blend
+
+**Mechanism.** Fact 3. Caruana can only add families with positive integer counts. A logistic stack on probit ranks
+can give a family a negative weight. For example, tsfx24e − λ·tsf_k20 cancels the shared, non-exposure part of the
+error. On 2×2 held-out event folds it gains +0.00013 (all 4 folds > 0, range +0.00005 to +0.00022). It is the only
+combiner of the six tested that beats the rank blend.
+
+**Honest gain.** +0.0001 board (P ≈ 0.6 that it is > 0 on the board; no chance of ≥ +0.0005). It costs 20 min and can
+stack with Q28.
+
+**Test spec.** `r5l_q29_stack.py`.
+1. Use the current blend pool, plus any Q28 family. L2-regularised logistic regression on the probit ranks, with C
+   chosen from {0.01, 0.1, 1} on inner folds. Use 2×2 held-out event folds, as in `r8_blend.py`.
+2. Print the full-val coefficients. Reject the stack if any |coef| exceeds 3× the largest Caruana-equivalent weight
+   (an extrapolation risk on eval, where the volume shifts every family).
+3. Eval file: Spearman vs `submission_r5b_expo_blend.csv` must be ≥ 0.998.
+
+**Pass.** Held-out ≥ +0.0001 on all 4 folds. Then write `submission_r5l_q29.csv` as a probe candidate. Don't probe it
+alone: put it behind the Q28 file.
+
+**Leak.** None. The weights come from val only.
+
+**Cost.** 20 min, < 1 GB.
+
+## Q30 [OPEN, low] More training events per cutoff: TARGETS window to the end of the split (features as of c), not c + 1 day
+
+**Mechanism.** Fact 2. The GBDT is data-hungry on *new events*: +0.0004 per doubling of users, −0.0003 when the
+non-first rows are dropped. But re-snapshotting the same events at half-day cutoffs gave 0 (PT §18, `STEP_H=12`).
+`TARGETS=all` only adds events in [c, c + 1 day). Events in [c + 1 day, end) appear at cutoff c only as the user's
+first event. With `TARGET_END=split` (every event in [c, end) at cutoff c, features as of c plus its own history),
+cutoff 1 at val gets days 1–3. That is roughly 1.6× the rows, and the extra rows are longer-delay rows, which the eval
+has more of (delay p90 70 h vs 23–40 h in training).
+
+**Honest gain.** 0 to +0.0003 per family (P ≈ 0.2). The rows are new (event, cutoff) pairs, not new events, so they
+sit between the "new users" (+0.0004) and the "re-snapshot" (0) cases. It needs a cache rebuild, so run it only after
+Q28 (and on Q28's round counts, since more rows move the optimum).
+
+**Test spec.** In `pipeline.py` `train_events`, add `TARGET_END=split`: `w = (e_ts >= c) & (e_ts < end)`. Rebuild the
+tsn24 val cache (6.6 GB, run it alone). Then run the Q11 bag at Q28's n* × (rows ratio)^0.5, and compare with the
+Q28 bag (200-draw event bootstrap, by delay cohort).
+
+**Pass.** ≥ +0.0002 with CI > 0, and no loss in delay 0–24 h.
+
+**Leak.** As `TARGETS=all`. Every row's features are as of its cutoff plus its own pre-event history, and its label
+is its own click.
+
+**Cost.** One cache rebuild (about 1 h, 6.6 GB) plus one bag (35 min).
+
+---
+
+**Re-rank of the OPEN items, discoverer round 8.**
+1. **Q28** (rounds; +0.0001 to +0.0003 on the blend; cheap, applies to every family; the only "systematic loss"
+   found)
+2. **Q29** (signed stack, +0.0001, 20 min)
+3. Q17, Q16, Q18, Q25 (unchanged; Q18 can piggyback on the Q28 run, which saves raw scores)
+4. **Q30** (after Q28)
+5. The rest as in round 6.
+
+Closed by diagnostic in round 8:
+- train → target importance weighting and first-event-only training;
+- a context-aware LightGBM stacker on the exposure pool;
+- share × P(any) recombination with the best has-click net;
+- probit vs rank averaging;
+- raw-file order, sub-minute timing and slate position.
+
+Honest sum: Q28 + Q29 is about +0.0002 to +0.0004 on the board. That doesn't close the 0.0012 gap alone. With the
+exposure wave (≈ 0.8289–0.8292) and the AA w30 blend (+0.0004 to +0.0007), it gets within about 0.0003 of the 0.830441
+line.

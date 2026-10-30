@@ -1,0 +1,13 @@
+pool {'tsfx24e': 0.81452, 'mnlx_tsf_k24_s0': 0.81459, 'mnl_tsf_k16_s1': 0.81283, 'mnl_warm_k12_s0': 0.80839, 'L_mnlsf_k20': 0.81279, 'tsf_k20': 0.81298, 'tsf_k24': 0.81275} ctx ['h_len', 'hrs_since_cut', 'u_imp'] [2s]
+  fold done: rank Caruana ( 0.81433  probit, same w 0.81435  probit Caruana 0.81435  logistic stack 0.81449  LGB stack + co 0.81324  share(blend) x 0.81255  best-has mnlx_tsf_k24_s0 [42s]
+  fold done: rank Caruana ( 0.81607  probit, same w 0.81607  probit Caruana 0.81607  logistic stack 0.81617  LGB stack + co 0.81522  share(blend) x 0.81484  best-has mnlx_tsf_k24_s0 [83s]
+  fold done: rank Caruana ( 0.81493  probit, same w 0.81494  probit Caruana 0.81494  logistic stack 0.81498  LGB stack + co 0.81390  share(blend) x 0.81320  best-has mnlx_tsf_k24_s0 [136s]
+  fold done: rank Caruana ( 0.81533  probit, same w 0.81534  probit Caruana 0.81537  logistic stack 0.81555  LGB stack + co 0.81436  share(blend) x 0.81407  best-has mnlx_tsf_k24_s0 [195s]
+rank Caruana (prod)                0.81517  vs prod +0.00000  folds [0. 0. 0. 0.]
+probit, same w                     0.81518  vs prod +0.00001  folds [2.e-05 1.e-05 1.e-05 1.e-05]
+probit Caruana                     0.81518  vs prod +0.00002  folds [2.e-05 1.e-05 1.e-05 3.e-05]
+logistic stack                     0.81530  vs prod +0.00013  folds [1.6e-04 1.0e-04 5.0e-05 2.2e-04]
+LGB stack + context                0.81418  vs prod -0.00098  folds [-0.00109 -0.00085 -0.00103 -0.00098]
+share(blend) x P(any)(best-has)    0.81366  vs prod -0.00150  folds [-0.00179 -0.00123 -0.00173 -0.00127]
+has-click AUC by model (event LSE of probit rank): {'tsfx24e': 0.6698, 'mnlx_tsf_k24_s0': 0.6727, 'mnl_tsf_k16_s1': 0.6712, 'mnl_warm_k12_s0': 0.6694, 'L_mnlsf_k20': 0.6707, 'tsf_k20': 0.6698, 'tsf_k24': 0.6702}
+done 195.34950518608093
