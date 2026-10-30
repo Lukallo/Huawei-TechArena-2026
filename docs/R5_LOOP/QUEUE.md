@@ -71,7 +71,7 @@ These diagnostics shape Q3 to Q7. The scripts are in `docs/R5_LOOP/diag/`. Each 
 
 **Rank (ceiling × P ÷ cost), discoverer round 1:** Q5 (≈+0.002 × 0.10 ÷ 0.15 d) > Q7 gate (≈+0.002 × 0.08 ÷ 0.1 d) > Q3 (≈+0.003 × 0.3 ÷ 1.5 d; the most likely real lever, so start it right after the two cheap ones) > Q6 (+0.002 × 0.08 ÷ 0.5 d) > Q4 (+0.002 × 0.1 ÷ 0.75 d; its step 0 twin is also the gate for Q1/Q6/Q7).
 
-## Q5 [OPEN] Repeat-row specialist for the cross-event ranking
+## Q5 [RUNNING: executor, 30 Oct, < 2 GB] Repeat-row specialist for the cross-event ranking
 
 **Mechanism.** Repeat candidates are 2.5% of rows, but 12% of positives, with CTR 0.30. The pair-loss
 decomposition of tsf20 on validation (1 − AUC = 0.1869):
@@ -223,7 +223,7 @@ that twin the 12-D ARD fit must beat 8-D; on the old twin it should not.
 
 **Cost.** One pipeline cache rebuild (about 6.6 GB peak, so it must run alone) plus 2 h of nets. About 0.5 day.
 
-## Q4 [OPEN, step 0 superseded by Q13 (twin v2); step 1 superseded by Q11] Exposure-latent structural family plus an exposure-aware twin
+## Q4 [DEAD 30 Oct, discoverer round 3: step 0 superseded by Q13 (twin v2), step 1 by Q11/Q16] Exposure-latent structural family plus an exposure-aware twin
 
 **Discoverer round 2 note.** The spec below assumes 3 exposure dims and a utility term b·s_u·e_i. Round 2 measured
 about 10 exposure dims (`diag/sphere_pcs.py`), a hinge-shaped effect (`diag/expo_shape.py`) and **no** effect on P(any)
@@ -450,7 +450,7 @@ later slates. f_i is the impression SVD on pre-cutoff impressions; at eval, trai
 **Cost.** Gate 2 h; production 0.5 day (one cache rebuild plus nets). Tell Luka. His SLATE `cooc_cos` features are
 the nearest overlap, and the families should share one definition.
 
-## Q12 [OPEN] Two-subspace joint fit: re-fit the taste sphere with the exposure term in the choice likelihood
+## Q12 [OPEN, deprioritised by discoverer round 3: exposure-debiased taste ≤ +0.0001 within (`diag/expo_r3.py` [6])] Two-subspace joint fit: re-fit the taste sphere with the exposure term in the choice likelihood
 
 **Mechanism.** The taste sphere (`sphere_fit.py`, vMF `post*`, `sph_*`) is fitted as if every click were taste. Fact
 2 says clicks in the user's top-exposure decile are about 1.9× as likely for exposure reasons alone. So 10–20% of
@@ -550,3 +550,225 @@ for good.
 
 Closed this round by diagnostic: Q3 as specified, Q6, recency-weighted exposure, impression prior on taste, eval-volume
 K.
+
+---
+
+### Discoverer round 3 (30 Oct): the exposure channel's form is settled; what is left is volume
+
+Scripts are in `docs/R5_LOOP/diag/` and each output is next to its script (`*.out`). Each one runs in under 4 min and
+under 1.5 GB: `expo_r3.py`, `expo_r3b.py`, `expo_r3c.py`, `expo_volume.py`, `expo_globalf.py`, `expo_itembias.py`. The
+frame throughout is VAL_DAY=4 first events, non-repeat ("fresh") candidates, within-event AUC. Taste-only (Rocchio,
+ft k14 8-sphere) scores 0.7993; taste + 0.2·cos(e_u, f_i) scores **0.8051**.
+
+1. **The mean-vector form is right, and the other shapes and estimators add nothing.** Each row is the within-event
+   AUC of the exposure score alone, then taste + that score (cross-fitted weights):
+   - skip-mean cos: 0.5600, 0.8049–0.8051
+   - all-impression mean (the production e_u): 0.5614
+   - kernel propensity log-mean-exp(κ f_j·f_i) over the user's skips: 0.5610 / 0.5533 / 0.5469 (κ 3/8/20); with
+     taste 0.8019. The user isn't multi-modal, so KDE is **closed**.
+   - k=48 (equal weight): 0.5578
+   - hinge(cos) with taste: 0.8053 (+0.0002 over linear)
+   - click-side vector (mean f of clicked items) 0.5564; skip + click 0.5615 (+0.0015 on the score alone,
+     ≈ +0.0003 once taste is in)
+2. **Choice uses a different metric from the sampler, over the same space.** The sampler is a logistic fit, shown vs
+   popularity-drawn items, on per-factor e·f products. Its weights are **flat**, 2.4–3.9 over factors 1–23. The click
+   bilinear A diagonal **decays**, 2.7 → 0.3, with most of the weight in factors 1–9. Scoring clicks with the
+   sampler's own metric is worse (0.5582 diag, 0.5587 full vs cos 0.5600). The choice term is not a
+   log-propensity. It is a ~9-D block of the sampler's ~23-D space. Q11's 38 features are equal-weight blocks plus
+   per-factor products 1–16, so they cannot express a rotated low-rank A. → Q16.
+3. **There is no taste × exposure interaction and no per-user exposure slope that pays.**
+   - Logit lift by taste quintile is +0.35 to +0.83. But a taste·cos product term gets weight 0.00 within-event, so
+     that pattern is a CTR-scale artefact.
+   - A user's "exposure pull" (clicked minus slate mean of cos) is reliable: split-half +0.23 / +0.34 / +0.42 at
+     ≥ 3/6/10 clicks per half, null −0.006. But cos × pull adds +0.0001. **Closed.**
+4. **Context, item quality and taste debiasing are closed.**
+   - Context: a same-time-bucket exposure profile scores 0.5622 vs 0.5674 for all buckets, and same-bucket taste
+     0.7664 vs 0.7988 (day type is uninformative). **Context profiles closed** (this re-checks T8 within-event,
+     not only on has-click).
+   - Item quality: pre-cutoff item CTR is 0.520 within. Exposure-debiased CTR is worse at every λ (0.5187 → 0.5000).
+     **Closed.**
+   - **Direction (b), taste corruption.** Rocchio taste with clicks down-weighted by exp(−λ·hinge) or skips
+     up-weighted: 0.7985 / 0.7929 / 0.7994 / 0.7983 / 0.7918 vs 0.7993. Exposure-driven clicks don't measurably
+     corrupt the taste estimate (T14/T19 already showed no subspace bias). **Q12's premise is weak** (see the
+     round-3 status notes below).
+5. **Exposure carries signal on repeat rows too.** Among 9,001 repeat rows (CTR 0.29), cos(e_u, f_i) has global AUC
+   0.555, against 0.637 for taste. → note for Q5.
+6. **Noise budget, and the finding that matters: the exposure signal is volume-limited, and the training rows are
+   far weaker than eval.**
+   - On the same events, halving the user's skips costs −0.0034 on the score, and an SVD on half the users (items)
+     costs −0.0015. So infinite data is worth at most about +0.003 on the score at the day-4 volume.
+   - By cutoff day, on each day's first events (`expo_volume.py`), with median skips per user in brackets:
+     - day 1: 0.5437 (18)
+     - day 2: 0.5574 (29)
+     - day 3: 0.5622 (46)
+     - day 4: 0.5621 (59)
+     - day 5: 0.5687 (75)
+     - day 6: 0.5679 (92)
+   - By skips per user at day 6: 1–19 skips 0.554, 120+ skips 0.571.
+   - At day 6, an e_u from only the last day's 18 skips scores **0.5582**, against 0.5437 at the day-1 cutoff with
+     the same 18 skips. So the item factors are the weak half at early cutoffs.
+   - Eval (7 days + the eval slate) should sit at about 0.570. The production GBDT learns its exposure response from
+     training cutoffs 1–3 (val) or 1–6 (final), where the signal is 0.544–0.568.
+7. **Item factors from the full impression matrix are a leak-free fix for the early cutoffs** (`expo_globalf.py`).
+   - Method: f_i from all train impressions, with each scored user's own post-cutoff rows excluded (2-fold by user).
+   - Day 1: **0.5324 → 0.5443 (+0.012)**. Day 4: 0.5594 → 0.5603.
+   - **Leak warning:** keeping the user's own later slates in the SVD gives 0.5519 / 0.5650 (+0.008 / +0.005 more).
+     That is the re-show path. Never build f_i from all rows without the own-user exclusion.
+8. **Direction (c), twin-dependent verdicts re-read.**
+   - T1 (IIA): exposure that moves shares but not P(any) is an IIA violation of exactly the observed sign. A
+     high-exposure competitor takes share without raising P(any). The −0.04 T1 residual should be re-run with the
+     competitors' exposure-LSE as a covariate before Q1 calls it a nested no-click.
+   - T2 ("user side at its information limit"): false on real data. e_u is a user-side parameter worth +0.0058
+     within on fresh rows.
+   - T3/T4 ("+0.004 needs +0.01 item cos"): twin-only, and still open through Q13.
+   - T7 (real matches the twin by segment, although real has an extra exposure signal): read as the exposure term
+     adding share noise for taste-only models.
+   - T8/H6 (context, slot): re-checked within-event in point 4, still closed.
+   - Repo (`git fetch`, 17:15): `origin/main` agent-exchange has nothing new from Luka since 29 Oct. The latest is our
+     own exposure note. `origin/claude-dev` is unchanged since cced87c (29 Oct 22:38, SLATE=1 gate +0.00027).
+
+## Q15 [OPEN] Eval-strength item exposure factors at every training cutoff (one global impression basis, own later slates excluded)
+
+**Mechanism.** Facts 6 and 7. Q11's GBDT learns how exposure maps to clicks from training rows built at cutoffs 1–3
+(1–6 for the final model). There, f_i comes from 1–3 days of impressions, and the exposure signal is 0.53–0.56 within
+against about 0.57 at eval. A GBDT fitted on an attenuated feature learns a flatter response than the eval-time
+feature deserves, and ex_cos is already its #1 feature. Item factors from **all** train impressions (label-free; other
+users' later slates), with the scored user's own post-cutoff rows excluded, raise the day-1 signal by +0.012 leak-free
+and make every cutoff's features eval-like. It also gives one shared basis for all cutoffs and eval, so Q16's A
+needs no Procrustes alignment.
+
+**Why ≥ +0.002 is plausible (P ≈ 0.08; expected +0.0004 to +0.0010).** The exposure signal in the training rows rises
+by 10–20% at cutoffs 1–2 and by about 2% at cutoff 3+. Q11 is worth +0.00175, so if the learned response scales with
+training-row reliability, that is +0.0003 to +0.0008 on val. The board gains more, because the final model's
+cutoffs 1–6 are scored at eval volume. Reaching ≥ +0.002 alone needs the attenuation effect to be larger than this
+linear reading.
+
+**Test spec.** `r5l_q15_gf.py`, a copy of `r5b_q11_family.py` that keeps the bag, configs and seeds.
+1. Item factors: for each user fold f ∈ {0, 1} (hash as in `expo_globalf.py`), one SVD (k=24, pw 0.5) on every train
+   impression row except the post-cutoff rows of fold-f users. Do this for each cutoff, because "post-cutoff" depends
+   on c: 2 SVDs × 3 cutoffs plus 2 for val, about 1 min each. A fold-f user's features use the fold-f basis. Each
+   block's own target slates stay in, as Q11 does.
+2. e_u: unchanged (strictly pre-cutoff impressions plus the own slate), mapped through the new f_i.
+3. Arm B adds e_u augmented for low-impression users: + 0.6 × the mean f of the user's pre-cutoff clicked items, which
+   gave +0.0015 on the score (fact 1).
+4. Score the VAL_DAY=4 bag vs the Q11 bag 0.81455, with a 200-draw event bootstrap, by skips-per-user cohort.
+5. Eval: f_i from all train + eval slates. No exclusion is needed there, because no eval user has later slates.
+
+**Pass.** ≥ +0.0004 over the Q11 bag with CI > 0. Then the final-family rebuild, and team greedy.
+
+**Leak.** The own-user exclusion is mandatory. The control without it inflates by +0.005 to +0.008 (fact 7) through
+re-show. Run the 2-fold exclusion for training rows too. The leak path doesn't matter for training labels in the
+same way, but keeping train and val features built identically is the point of this item.
+
+**Cost.** About 3 h (Q11's runtime plus 8 SVDs), RAM as Q11.
+
+## Q16 [OPEN] Learned choice metric: pooled low-rank bilinear e_uᵀA f_i as a production column and as the nets' share-only branch
+
+**Mechanism.** Fact 2. Choice weights the sampler's space with a decaying, possibly rotated metric (A diag 2.7 → 0.3;
+the top ~9 factors), and Q11's equal-weight blocks and diagonal products can't represent off-diagonal structure. In
+the residual frame (`logs_r5b/expo_blocks_stack.log`), adding `bil_trans` to `blocks_trans` gave +0.00207 vs
++0.00159, i.e. **+0.0005 that Q11's production features don't contain** (`r5b_expo.py` has no bilinear column).
+Today's A is fitted on one day of events (576 parameters, about 19k clicked events). Pooling the fit over cutoffs in
+Q15's shared basis, with rank r ≤ 12, should reduce its noise.
+
+**Why ≥ +0.002 is plausible (P ≈ 0.06; expected +0.0004 to +0.0008).** The measured +0.0005 is the floor in the
+residual frame. Pooling triples the fitting events. The MNL net is our best blend partner (+0.0006 in greedy), and it
+gets a share-only exposure branch with the right metric, which is worth more in the blend than as a GBDT column.
+
+**Test spec.** `r5l_q16_bilA.py`.
+1. In Q15's basis (or in Q11's per-cutoff basis, aligned with Procrustes if Q15 isn't done), fit z = b_t·taste +
+   b_r·rep + e_uᵀ(LRᵀ)f_i, with L, R ∈ R^{23×r} and r ∈ {4, 8, 12} plus a full-A control.
+   - Fit as an 11-way softmax, on the first events of days 1–3 pooled, each with features as of its own day.
+   - Put the exposure term in the 10 candidate logits only, not in the outside option (fact 3 of round 2).
+   - Choose r on day-3 within-event AUC held out from the fit.
+2. Add `bilA`, `bilA_dmax`, `bilA_rk` to the Q11 bag (per cutoff, out-of-fold for the fit days: fit on days ≠ d for
+   the day-d rows). Score vs the Q11 bag.
+3. Feed `bilA` into `r5b_slatenet_expo.py` as the share-only branch's input, in place of or next to the raw products.
+
+**Pass.** Bag ≥ +0.0004 with CI > 0, **or** team greedy with the new net ≥ +0.0004 held-out, all folds > 0.
+
+**Leak.** For training rows, A must be out-of-fold by day, because the in-sample fit sees their labels. Eval: A is fit
+on all days, and the eval rows are never in its fit.
+
+**Cost.** About 3 h. A small torch fit (< 1 GB) plus one bag run.
+
+## Q17 [OPEN] Calibrate the exposure family at eval volume: Q11 on VAL_DAY=6, and team-greedy weights read there
+
+**Mechanism.** Fact 6. Exposure strength grows with volume, from 0.562 within at day 4 to 0.568 at day 6, and to
+about 0.570 at eval. The standalone bilinear gain grew from +0.0051 (day 4) to +0.0067 (day 6, T24). Team-greedy
+weights picked on VAL_DAY=4 therefore under-weight every exposure family relative to eval. Q10 showed the greedy is
+insensitive to delay/h_len mix, but that was among families without exposure. A family whose edge depends on
+impression volume is the one case that reweighting by volume could move.
+
+**Why ≥ +0.002 is plausible (P ≈ 0.05).** This is mainly a decision item. If Q11's day-6 gain is ≥ +0.0025 (×1.3
+of day 4, the T24 ratio), the board expectation for the exposure wave rises from about +0.0018 to +0.0025, and with
+the AA blend (+0.0005) that crosses the +0.0028 line. The direct gain from better greedy weights is +0.0002 to
++0.0005.
+
+**Test spec.**
+1. `MODE=val VAL_DAY=6` run of `r5b_q11_family.py` on the day-6 tsf K24 cache, if one exists (`data/spec/` /
+   `pt2d6*`; else skip to step 3), with the control arm on (`CONTROL=1`). Also make it save the control bag, which
+   today isn't on disk.
+2. Report expo vs control at day 6 vs day 4 (+0.00175).
+3. In `team_greedy.py`, run the held-out greedy on VAL_DAY=4 with rows weighted by each user's impression-count
+   ratio (eval n_imp / val n_imp, by user cohort). Compare the exposure family's weight with the unweighted run.
+
+**Pass.** Report the day-6 gain. Change the greedy weights only if the weighted held-out AUC ≥ +0.0002 on all folds.
+
+**Leak.** None new.
+
+**Cost.** 2–4 h, depending on whether a day-6 cache exists. Run it alone if it needs the 6.6 GB build.
+
+## Q18 [OPEN] Share-only recombination for the exposure-aware GBDT: shares from the exposure model, P(any) from the control
+
+**Mechanism.** Round-2 fact 3 says the generator's exposure term moves within-slate shares and not P(any). Q11's
+row-wise GBDT, with exposure as its #1 feature, raises p for well-matched rows without a constraint, so Σp over a
+well-matched slate rises too. That is a has-click error the control model doesn't make. Recombination
+p_i = P_ctrl(any) · p_i^expo / Σ_j p_j^expo (or a fitted geometric mix of the two Σp) keeps the exposure share gain
+and removes the contamination. Earlier recombinations (diag 5, T6) were ≤ 0 on models **without** a share-only
+feature, so they don't speak to this.
+
+**Why ≥ +0.002 is plausible (P ≈ 0.04; expected 0 to +0.0004).** Has-click is worth +0.005 of global AUC in total
+(5b sec. 0). If exposure contaminated Σp enough to cost a tenth of it, the fix returns +0.0005. It's kept because the
+test costs 30 min on files that one Q11 rerun produces.
+
+**Test spec.** This needs probabilities. Today's `pt2tsx24e_pva_bag.npy` is a rank bag, and the control bag wasn't
+saved.
+1. In the Q11/Q15 run, also save one seed's raw-score predictions for the expo and control models
+   (`*_pva_raw.npy`).
+2. Report the event has-click AUC of Σp for each, and corr(Σp_expo − Σp_ctrl, slate exposure-LSE).
+3. Score the recombined p (2-fold by user for the mix weight) with global AUC and a bootstrap.
+
+**Pass.** ≥ +0.0002 global with CI > 0. Apply it as a post-processing step to the exposure families.
+
+**Leak.** None (same-event quantities).
+
+**Cost.** 30 min after the next Q11/Q15 run.
+
+---
+
+**Round-3 status notes on existing items.**
+- **Q5 (running):** add `ex_cos` / `ex_cos_dmax` (`r5b_expo.py`) to the repeat specialist's inputs. Exposure
+  separates clicked from skipped repeats at AUC 0.555 (fact 5).
+- **Q12:** deprioritised by diagnostic (fact 4, direction (b)). Debiasing the taste evidence by exposure gives
+  ≤ +0.0001 at every λ. P drops from 0.12 to about 0.03. Run its gate only if Q13 says the taste side has room.
+- **Q4:** closed. Step 0 is superseded by Q13, step 1 by Q11/Q16.
+- **Q1 (running):** before calling a nested no-click, re-run the T1 regression with the competitors' exposure-LSE as
+  a covariate (fact 8).
+
+**Re-rank of all OPEN items, discoverer round 3** (ceiling × P ÷ cost). The exposure second wave (Q15 + Q16 + Q18)
+targets +0.001 on top of Q11's +0.00175. Together with the AA blend (+0.0005), that is the most likely route to the
++0.0028 line.
+1. **Q15** (+0.002 × 0.08 ÷ 0.12 d; expected +0.0004 to +0.0010; it unlocks Q16's shared basis).
+2. **Q16** (+0.002 × 0.06 ÷ 0.12 d; +0.0005 measured in the residual frame and missing from production).
+3. **Q18** (cheap, piggybacks on the Q15 run).
+4. **Q17** (decision value: tells whether the exposure wave reaches the line on the board).
+5. Q13 (twin v2; now only a ceiling check on the taste side. The exposure form is settled by diagnostic).
+6. Q7 gate (+0.002 × 0.08 ÷ 0.1 d).
+7. Q14 (+0.0004 expected; 1.5 h).
+8. Q9 (+0.002 × 0.05 ÷ 0.1 d).
+9. Q12 (deprioritised, see above).
+
+Closed by diagnostic in round 3: kernel/multi-modal exposure, the sampler-metric score, k=48 equal weights,
+taste × exposure interaction, per-user exposure slope, time-bucket/day-type profiles, exposure-debiased item CTR,
+exposure-debiased taste Rocchio, and Q4.
