@@ -250,3 +250,9 @@ submission were built (the pass criterion was not met).
 full validation the greedy gives tsfx24e 30 of 48 weights (plus mnl_tsf_k16_seed1 5, mnl_warm_k12_seed0 4,
 L_mnlsf_k20 9). On the board ≈ validation + 0.0137 mapping, that is about 0.8286. Still short of the 0.8304 line, so
 the MNL exposure nets come next.
+
+**MNL net with a share-only exposure branch (`r5b_slatenet_expo.py`, seed 0, tsn24 cache, 8 epochs, last epoch):**
+val **0.81463** vs the same net without exposure (`pt2tsn24_mnl_tsf_k24_va_seed0`) **0.81289**: **+0.00174**. The
+branch g = MLP(38 exposure features) is added to the 10 candidate logits only, and the no-click logit is unchanged.
+It's the best single model we have on validation. Files: `data/pt2tsx24e_mnlx_tsf_k24_va_seed0.npy`. The final net
+is training (`logs_r5b/mnlx_final_s0.log` → `data/mnlx_tsf_k24_ev_seed0.npy`).

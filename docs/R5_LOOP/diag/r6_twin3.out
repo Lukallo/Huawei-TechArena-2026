@@ -24,3 +24,36 @@
 [   113s] real [B] AUCs: {'taste': 0.793956742676245, 'ef': 0.5634570123986832, 'grp': 0.563200434120615, 'win': 0.5141844721946516, 'shift_in': 0.05669220118579569, 'shift_btw': 0.1357006000487751}
 [   113s] Vhat cos with truth 0.8330
 [   113s] [mem before choice calibration] free 5.01 GB, rss 0.00 GB, peak 0.00 GB
+[   190s] slates drawn (kappa 2.03): train (686824, 10), warm (581168, 10)
+[   211s] [mem iter 0] free 5.86 GB, rss 0.00 GB, peak 0.00 GB
+[   227s] iter 0: P {"beta": 5.75, "a": 0.5, "b": 1.0, "gamma": 0.461, "c0": 3.494, "sigma": 0.619}
+[   227s]    twin  has 0.6293 (real 0.6290)  repeat CTR 0.2988 (0.2931)  repeat slots 0.0267 (0.0259)
+[   227s]    [B] twin {"taste": 0.77, "ef": 0.5552, "grp": 0.5545, "win": 0.5094, "shift_in": 0.0536, "shift_btw": 0.1203}
+[   227s]    [B] real {"taste": 0.794, "ef": 0.5635, "grp": 0.5632, "win": 0.5142, "shift_in": 0.0567, "shift_btw": 0.1357}
+[   227s] [mem iter 1] free 5.73 GB, rss 0.00 GB, peak 0.00 GB
+[   243s] iter 1: P {"beta": 6.814, "a": 0.58, "b": 1.507, "gamma": 0.161, "c0": 3.985, "sigma": 0.639}
+[   243s]    twin  has 0.6291 (real 0.6290)  repeat CTR 0.2979 (0.2931)  repeat slots 0.0260 (0.0259)
+[   243s]    [B] twin {"taste": 0.7942, "ef": 0.5569, "grp": 0.5562, "win": 0.5124, "shift_in": 0.0536, "shift_btw": 0.1206}
+[   243s]    [B] real {"taste": 0.794, "ef": 0.5635, "grp": 0.5632, "win": 0.5142, "shift_in": 0.0567, "shift_btw": 0.1357}
+[   243s] [mem iter 2] free 5.74 GB, rss 0.00 GB, peak 0.00 GB
+[   261s] iter 2: P {"beta": 6.8, "a": 0.652, "b": 1.717, "gamma": 0.119, "c0": 4.021, "sigma": 0.637}
+[   261s]    twin  has 0.6282 (real 0.6290)  repeat CTR 0.2926 (0.2931)  repeat slots 0.0260 (0.0259)
+[   261s]    [B] twin {"taste": 0.7948, "ef": 0.5654, "grp": 0.5664, "win": 0.5123, "shift_in": 0.0536, "shift_btw": 0.1204}
+[   261s]    [B] real {"taste": 0.794, "ef": 0.5635, "grp": 0.5632, "win": 0.5142, "shift_in": 0.0567, "shift_btw": 0.1357}
+[   261s] [mem iter 3] free 4.63 GB, rss 0.00 GB, peak 0.00 GB
+[   277s] iter 3: P {"beta": 6.761, "a": 0.62, "b": 1.984, "gamma": 0.129, "c0": 4.001, "sigma": 0.636}
+[   277s]    twin  has 0.6280 (real 0.6290)  repeat CTR 0.2927 (0.2931)  repeat slots 0.0258 (0.0259)
+[   277s]    [B] twin {"taste": 0.795, "ef": 0.5657, "grp": 0.5623, "win": 0.5184, "shift_in": 0.0536, "shift_btw": 0.1205}
+[   277s]    [B] real {"taste": 0.794, "ef": 0.5635, "grp": 0.5632, "win": 0.5142, "shift_in": 0.0567, "shift_btw": 0.1357}
+[   277s] [mem iter 4] free 4.35 GB, rss 0.00 GB, peak 0.00 GB
+[   294s] iter 4: P {"beta": 6.714, "a": 0.63, "b": 1.528, "gamma": 0.148, "c0": 3.965, "sigma": 0.633}
+[   294s]    twin  has 0.6293 (real 0.6290)  repeat CTR 0.2943 (0.2931)  repeat slots 0.0259 (0.0259)
+[   294s]    [B] twin {"taste": 0.7902, "ef": 0.5616, "grp": 0.5629, "win": 0.5122, "shift_in": 0.0537, "shift_btw": 0.1204}
+[   294s]    [B] real {"taste": 0.794, "ef": 0.5635, "grp": 0.5632, "win": 0.5142, "shift_in": 0.0567, "shift_btw": 0.1357}
+[   294s] [mem iter 5] free 4.79 GB, rss 0.00 GB, peak 0.00 GB
+[   312s] iter 5: P {"beta": 6.889, "a": 0.633, "b": 1.783, "gamma": 0.108, "c0": 4.053, "sigma": 0.64}
+[   312s]    twin  has 0.6289 (real 0.6290)  repeat CTR 0.2955 (0.2931)  repeat slots 0.0259 (0.0259)
+[   312s]    [B] twin {"taste": 0.7941, "ef": 0.5642, "grp": 0.5625, "win": 0.5125, "shift_in": 0.0536, "shift_btw": 0.1204}
+[   312s]    [B] real {"taste": 0.794, "ef": 0.5635, "grp": 0.5632, "win": 0.5142, "shift_in": 0.0567, "shift_btw": 0.1357}
+[   313s] [mem end] free 4.65 GB, rss 0.00 GB, peak 0.00 GB
+[   313s] saved

@@ -627,7 +627,7 @@ ft k14 8-sphere) scores 0.7993; taste + 0.2·cos(e_u, f_i) scores **0.8051**.
    - Repo (`git fetch`, 17:15): `origin/main` agent-exchange has nothing new from Luka since 29 Oct. The latest is our
      own exposure note. `origin/claude-dev` is unchanged since cced87c (29 Oct 22:38, SLATE=1 gate +0.00027).
 
-## Q15 [OPEN] Eval-strength item exposure factors at every training cutoff (one global impression basis, own later slates excluded)
+## Q15 [OPEN, demoted by discoverer round 6: the 2-fold global basis gains +0.00024 on the twin and +0.00014 on real (light estimator, day 4); the GBDT-attenuation argument is still untested] Eval-strength item exposure factors at every training cutoff (one global impression basis, own later slates excluded)
 
 **Mechanism.** Facts 6 and 7. Q11's GBDT learns how exposure maps to clicks from training rows built at cutoffs 1–3
 (1–6 for the final model). There, f_i comes from 1–3 days of impressions, and the exposure signal is 0.53–0.56 within
@@ -922,7 +922,7 @@ impressions only.
 
 **Cost.** 2 h, RAM as Q11.
 
-## Q21 [OPEN] Twin v3 on the discrete-group sampler: the "correct generator" for every remaining gate
+## Q21 [DONE 30 Oct, discoverer round 6: twin v3 built and calibrated (`diag/r6_twin3.py`); gaps and ceilings in the round-6 section below] Twin v3 on the discrete-group sampler: the "correct generator" for every remaining gate
 
 **Mechanism.** The lesson of this session is that the popularity-only twin made wrong verdicts. The sampler can now
 be written down almost exactly from the data:
@@ -962,7 +962,7 @@ estimated exposure has a gap whose pattern Q11 doesn't explain, write that up as
 
 **Cost.** About 4 h, < 3 GB (the twin replays real event times and users).
 
-## Q22 [OPEN, gated by Q21] Latent-class sampler fit (EM): sharp item groups and Bayesian π_u, in place of the SVD
+## Q22 [OPEN, demoted by discoverer round 6: twin item-side exposure ceiling is only +0.0019 global, k-means labels already 0.887 right; expected ≤ +0.0005] Latent-class sampler fit (EM): sharp item groups and Bayesian π_u, in place of the SVD
 
 **Mechanism.** Facts 1 and 2. The SVD is a misspecified model of a 20-group mixture. Items with 20–100 impressions
 (78% of items at day 4) sit only 0.46–0.63 cos from their group centre. A latent-class model of the impression log
@@ -1243,3 +1243,182 @@ Closed by diagnostic in round 5:
 - user × group click affinity beyond exposure;
 - group-level P(any);
 - a train/eval sampler shift.
+
+---
+
+### Discoverer round 6 (30 Oct): twin v3 (Q21) built; real-vs-twin gaps; ceilings re-derived on the correct generator
+
+Scripts and outputs are in `docs/R5_LOOP/diag/`: `r6_common.py`, `r6_twin3.py` (fit + simulate + calibrate, `.out`,
+`.json`), `r6_cmp.py` (calibration table, gaps, ceilings; `r6_cal.json`, `r6_gaps.json`, `r6_ceil.json`),
+`r6_split.py`, `r6_q15.py`, `r6_shrink.py`. The twin is in `data/twin_v3/` (`twin.npz`, `truth.npz`). Whole population
+(all 686,824 train events, 581,168 warm-up clicks), peak 1.2 GB per script, each under 6 min. Twin metrics are
+expectations over 6–8 fresh label draws of the val events (**one multinomial draw per slate**).
+
+**The generator, fitted.**
+- Sampler: K = 20 groups (k-means on the all-train impression SVD); π_u ~ Dirichlet posterior given the user's real
+  group counts, with **α0 = 32** (Dirichlet-multinomial ML); items ∝ w_i·exp(κ·e_u·(f_i − m_g)) within the group;
+  re-shows from the twin's own visible last 20 at the real rate by length (0.022–0.026), rank law ρ(1..20) =
+  0.14, 0.12, 0.10 … 0.011; no duplicate items in a slate.
+- **κ = 2.0.** Most of round 5's "+0.057 within-group tilt" is an SVD artefact (f_i is estimated from the same users'
+  impressions): κ = 0 already reproduces +0.046.
+- Choice: β 6.89 (taste, 8-sphere), a 0.63 (log π_u(g)/p(g)), b 1.78 (e_u·(f_i − m_g)), γ 0.11 (repeat),
+  c_u = 4.05 + 0.64·z_u (z_u by the rank of the user's real has-click rate). Warm-up: one forced-choice pseudo-slate
+  from the same sampler per real warm-up click, at real timestamps.
+- (β, a, b) were fitted by indirect inference on the round-5 [B] within-event AUCs. (c0, γ, σ) were fitted
+  analytically to has-click, repeat CTR and the between-user has-click excess variance.
+
+**Calibration table (real / twin).**
+
+| statistic | real | twin v3 |
+|---|---|---|
+| [B] within AUC: taste, e·m_g, e·(f − m_g) (fitted) | 0.7940, 0.5632, 0.5142 | 0.7941, 0.5625, 0.5125 |
+| [B] exposure shift within / between group | +0.0567 / **+0.1357** | +0.0536 / **+0.1204** |
+| group-share split-half, odd/even events (per-group corr across users) | 0.746 | 0.730 |
+| same, days 0–3 vs 4–6 (drift check: static π is right) | 0.734 | 0.732 |
+| P(two fresh slots share a group) / distinct groups | 0.1109 / 6.66 | 0.1057 / 6.72 |
+| has-click | 0.6290 | 0.6289 |
+| has-click by h_len 0 / 1–4 / 5–19 / 20 | **0.429** / 0.582 / 0.600 / 0.645 | **0.535** / 0.601 / 0.602 / 0.642 |
+| repeat slots / repeat CTR / fresh CTR | 0.0259 / 0.293 / 0.0568 | 0.0259 / 0.296 / 0.0567 |
+| CTR by e·f decile (fresh val rows) | 0.044 0.045 0.047 0.050 0.051 0.053 0.057 0.063 0.073 **0.086** | 0.042 0.045 0.049 0.051 0.054 0.057 0.059 0.064 0.070 0.082 |
+| IIA competitor coefficient (r5b_iia form, cosine taste) | +0.011 (se 0.014) | +0.038 (0.015) |
+| light estimator global / within / has-click (VAL_DAY=4) | 0.8102 / 0.7989 / **0.6698** | 0.8089 / 0.7978 / **0.6583** |
+
+Fidelity misses:
+- the twin's π_u is a little too diffuse (between-group shift 0.120 vs 0.136);
+- real has-click depends on the user's state (empty history 0.43; the twin's static c_u gives 0.54);
+- the real exposure response is convex (a hinge at the top two deciles), where the twin's log π is near-linear.
+
+The old T1 IIA residual (−0.175) disappears with a cosine taste score on real data (+0.011). **IIA is closed.**
+
+**Real-vs-twin gaps** (the same light estimator, cross-fitted, on both worlds). Value = Δwithin × (dGlobal/dWithin)
++ Δhas × (dGlobal/dHas). The conversion factors were measured on the twin by swapping in the true shares (or the true
+P(any)) on that segment only. The SE is from a 40-draw real event bootstrap. Negative = real lags the twin (structure we
+still miss). Positive = real has structure the twin lacks.
+
+| segment | Δwithin | Δhas | value, global AUC (se) | reading |
+|---|---|---|---|---|
+| all | +0.0010 | **+0.0115** | +0.0019 (0.0014) | almost all has-click |
+| h_len 1–4 / n_imp 0–49 | +0.011 / +0.006 | +0.033 / +0.023 | **+0.0017 / +0.0035** | has-click state of light users. The real estimator's 3 outside features already get it (real has-click 0.670 = production tsf20's 0.671) |
+| delay 48 h+ | +0.014 | +0.034 | +0.0015 (0.0004) | same population (light users) |
+| repeat rows | +0.010 | | +0.0037 (0.0005) | repeat recency: `reprec` pays on real, and the twin's γ has no recency |
+| item pop q1 / q2 / q4 / q5 | −0.042 / −0.014 / +0.018 / +0.031 | | −0.011 / −0.003 / +0.005 / +0.009 (net ≈ 0) | **an item appeal ∝ popularity** that the twin lacks; it redistributes ranking, so it isn't additive |
+| item groups g0, g2, g1 / g4, g14, g12 | +0.038, +0.024, +0.021 / −0.031, −0.012, −0.009 | | +0.004, +0.003, +0.001 / −0.005, −0.0015, −0.0009 (net +0.0008) | group-level intercepts and slopes (round 4: Q20/Q23 territory, post-hoc +0.0001) |
+| **h_len 20** | **−0.0026** | −0.0036 | **−0.0013 (0.0009)** | heavy users: real lags the twin → Q26 |
+| **n_imp 50–199 / 200–599** | **−0.0028 / −0.0019** | +0.005 / −0.004 | **−0.0014 (0.0013) / −0.0002** | same direction → Q26 |
+| h_len 5–19, delay 0–48 h, fresh rows | within ±0.002 | | within ±0.0008 | no gap |
+
+So the only "real lags the twin" signal of about 0.001 is **heavy users** (1.5 SE on each of two overlapping cuts). Every
+segment where real beats the twin is structure that a light estimator *already* captures on real data (user state
+for has-click, repeat recency, item popularity). That is twin fidelity, not a production gap.
+
+**Ceilings on twin v3** (global AUC, light estimator = 0.8089; oracle p = **0.9260**, the old twin's 0.906 plus the
+exposure term).
+
+| arm (cross-fitted, refit) | global | Δ |
+|---|---|---|
+| item vectors at cos 0.80 / **0.833 (as estimated)** / 0.843 / 0.853 / 0.87 / 0.90 / 0.95 | 0.7975 / 0.8100 / 0.8138 / 0.8176 / 0.8241 / 0.8355 / 0.8544 | **+0.0038 per +0.01 cos** (T3/T4's rule holds on the correct generator) |
+| true item vectors (Rocchio users) | 0.8727 | +0.064 |
+| true user taste, estimated items / both true | 0.8639 / 0.9201 | +0.055 / +0.111 |
+| **all exposure true** (π_u, e_u, f, groups) | 0.8165 | **+0.0072** |
+| user side only (true π_u, mapped to the estimated groups) | 0.8124 | +0.0031 |
+| item side only (true groups + f; π̂_u, ê_u from the impressions) | 0.8112 | +0.0019 |
+| true group part (π_u, e·m_g) / true within-group part | 0.8136 / 0.8119 | +0.0044 / +0.0026 |
+| true c_u in the outside option | 0.8121 | +0.0031 |
+| reachable exposure fixes: Q15 2-fold global basis | twin 0.80948 / real 0.81033 | **+0.00024 / +0.00014** |
+| reachable: π̂ shrinkage α 5 → 32 / 64 / posterior E[log π] | twin +0.00013 / +0.00014 / +0.00009; real +0.0000 | nil |
+
+Readings:
+1. **The headroom is in taste estimation.** It is 0.11 of the 0.117 gap to the oracle, and about half each on items
+   and users. Exposure has +0.007 of headroom, and +0.003 is has-click (c_u). Q21's pass rule ("run Q22 if
+   exposure-truth minus estimate ≥ +0.003") is met on paper, but the reachable part is tiny. The user side
+   (+0.0031) is count-limited, and no shrinkage form recovers it. The item side (+0.0019) is the whole ceiling for
+   Q15/Q22, and the Q15 rule takes +0.0002 of it on both worlds. The twin predicts the real gain (+0.00024 vs
+   +0.00014), which validates it as a gate. **Q22 and Q15 are demoted.**
+2. **+0.004 global needs +0.01 item cos** (re-derived: +0.0038). 5b T3 found perfect users lift items only
+   +0.011 cos. The item side stays data-limited, and better item estimators remain the one large reservoir, at about
+   +0.0004 global per +0.001 cos.
+3. **No missing channel ≥ +0.002.** The only gap where real lags the generator is heavy users, about −0.0013
+   (Q26). Everything else is structure the twin lacks and the estimators already have.
+
+## Q26 [OPEN] Heavy-user taste structure: why real lags the correct twin at h_len 20 / n_imp 50–599
+
+**Mechanism.** Round-6 gaps. At h_len 20 the real within-event AUC is 0.8283 against the twin's 0.8309 (−0.0026,
+worth −0.0013 ± 0.0009 global). At n_imp 50–199 it is −0.0028 within (−0.0014 ± 0.0013). The twin's taste is one
+static unit vector with a common β. Real heavy users have more clicks than the twin needs to pin that vector down, yet
+are predicted worse. Candidates:
+- (i) per-user β_u heterogeneity (Q7's premise: round-1 split-half +0.10);
+- (ii) multi-modal taste (2–3 interest centroids, which a mean vector blurs);
+- (iii) slow taste drift. Q8 makes (iii) unlikely: hour decay is monotone worse.
+
+**Why ≥ +0.002 is unlikely (P ≈ 0.04; expected +0.0003 to +0.0010).** The gap is −0.0013 at 1.5 SE, and an
+estimator rarely recovers the full gap. It is the only real-below-twin segment the twin v3 found.
+
+**Test spec.** `r6_q26.py`, light, using `r6_cmp.py`'s estimator and both worlds (twin = the null for the same
+estimator).
+1. Restrict to h_len 20 and n_imp ≥ 50 val events.
+2. Add, one at a time:
+   - (a) a 2-centroid taste score: k-means k = 2 on the user's pre-C4 clicked V̂, max and soft-max cosine;
+   - (b) a per-user taste slope: cross-fitted β_u from the user's own pre-C4 slates (one-parameter conditional logit
+     per user, shrunk to 1);
+   - (c) the last-10-clicks taste minus the all-clicks taste.
+3. Report Δwithin on real minus Δwithin on twin (the twin's Δ is what the noise of a richer estimator buys under a
+   single-centroid truth).
+
+**Pass (gate).** Real − twin Δwithin ≥ +0.002 on the heavy segment for any arm. Then put that column into the Q11 bag
+(200-draw event bootstrap, ≥ +0.0003 with CI > 0).
+
+**Leak.** Pre-C4 clicks and slates only.
+
+**Cost.** Gate 45 min, < 1.5 GB.
+
+## Q27 [OPEN, low] Twin v3.1 fidelity: state-dependent c_u, item appeal, repeat recency, sharper π_u, hinge exposure
+
+**Mechanism.** The round-6 calibration misses, each of which the real light estimator exploits and the twin lacks:
+- has-click by visible history length (0.43 at h_len 0, against the twin's 0.54);
+- an item appeal ∝ popularity (the pop-quintile redistribution ±0.04 within);
+- repeat recency (`reprec`);
+- π_u concentration (between-group shift 0.120 vs 0.136; use a Dirichlet mixture over α);
+- the convex top of the exposure response.
+
+They matter only if the twin is used as a gate again. None is a production lever. Real has-click and repeats are
+already at production level, and the real estimator's has-click AUC equals tsf20's.
+
+**Test spec.** Add c_u = c0 + σz_u + δ·1[h_len = 0] + ρ·log(1 + h_len), an item intercept θ·log w_i, γ(rank),
+an α mixture and a hinge on log π to `r6_twin3.py`, fitted by the same moment / indirect-inference loop. Then re-run
+`r6_cmp.py`. Pass if every row of the round-6 calibration table is within 2 SE and the all-segment gap is within
+±0.0005.
+
+**Cost.** 1 h, < 1.5 GB.
+
+---
+
+**Round-6 status notes.**
+- **Q21:** DONE (above).
+- **Q22:** demoted. The item-side exposure ceiling is +0.0019 global in total, and k-means labels already match the
+  true group for 88.7% of impressions. Run it only if Q15's GBDT-attenuation effect turns out larger than the light
+  estimator shows.
+- **Q15:** demoted. The light estimator gains +0.0002 (twin) and +0.0001 (real) at day 4. Its remaining case is the
+  GBDT learning a flatter response from attenuated early-cutoff features, which a light MNL fit on day-4 rows can't
+  show.
+- **Q19 (running):** the twin supports its premise. The forced-choice warm-up on the correct sampler gives the warm-up
+  clicks the same exposure lean as logged clicks.
+- **Q23 / Q20:** the π̂ shrinkage level makes no difference (α 5 vs 32 vs E[log π]). Use any of them.
+- **Q7:** Q26 is its cheaper gate on the one segment where real lags the generator. Run Q26 first.
+
+**Re-rank of all OPEN items, discoverer round 6.** The correct generator says that what's left is taste estimation
+(items +0.0038 per +0.01 cos) and the exposure family at eval volume. No new structural channel ≥ +0.002 exists.
+1. **Q17** (decision value: the exposure wave at eval volume)
+2. **Q16** (+0.0005 measured in the residual frame and missing from production)
+3. **Q19** (running)
+4. **Q18** (piggybacks on the next run)
+5. **Q26** (+0.0003 to +0.0010; the only real-below-twin segment)
+6. **Q25**, **Q23**, **Q24** (unchanged)
+7. **Q15** (demoted), Q7 (after Q26), Q14, Q9, Q12
+8. Q22 (demoted), Q27 (twin fidelity; only if the twin gates something again)
+
+Closed by diagnostic in round 6:
+- the IIA/T1 residual (+0.011 with cosine taste);
+- the π̂ shrinkage form;
+- the user-side exposure estimator form (count-limited);
+- the Q15/Q22 ceiling at day 4 (item side +0.0019 total);
+- round 5's within-group tilt (κ = 2, mostly an SVD artefact).

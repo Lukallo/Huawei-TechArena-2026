@@ -1,0 +1,22 @@
+[     0s] [mem start] free 3.74 GB, rss 0.12 GB, peak 0.12 GB
+[     4s] twin params {'beta': 6.889337745979651, 'a': 0.6328481791163013, 'b': 1.7830095084271855, 'gamma': 0.10817751645739558, 'c0': 4.052760195283104, 'sigma': 0.6403431732223421, 'kappa': 2.0340375574317777, 'alpha0': 31.996827009102805}
+[     7s] val events 47,928
+[     7s] [mem cal real] free 3.54 GB, rss 0.31 GB, peak 1.08 GB
+[     9s]   real: {'odd/even': 0.7458006108898803, 'days0-3/4-6': 0.7338481404658175, 'P(same group|pair)': 0.11094078080357613, 'distinct groups': 6.659954454881867, 'has-click': 0.6290155847786333, 'repeat slots': 0.02585451294654817, 'repeat CTR': 0.29310432211741516, 'fresh CTR': 0.05679181366874593, 'has-click by h_len 0/1-4/5-19/20': [0.4291, 0.582, 0.5998, 0.6449]}
+[     9s] [mem cal twin] free 3.67 GB, rss 0.31 GB, peak 1.08 GB
+[    11s]   twin: {'odd/even': 0.730409215319749, 'days0-3/4-6': 0.7323522040257481, 'P(same group|pair)': 0.10570013489571004, 'distinct groups': 6.720255116184574, 'has-click': 0.628906386497851, 'repeat slots': 0.025896736281783978, 'repeat CTR': 0.29551064009220473, 'fresh CTR': 0.05670638790800217, 'has-click by h_len 0/1-4/5-19/20': [0.5347, 0.6009, 0.6017, 0.6423]}
+[    11s] [mem features real] free 3.74 GB, rss 0.31 GB, peak 1.08 GB
+[    25s]   real: features built
+[    25s] [mem features twin] free 3.64 GB, rss 0.40 GB, peak 1.08 GB
+[    44s]   twin: features built
+[    45s]   real: CTR by decile [0.0443, 0.0454, 0.0469, 0.0499, 0.0505, 0.0528, 0.0573, 0.0631, 0.0726, 0.086]; IIA (0.011251881328779871, 0.014287029307691934); within (0.5588, 0.7798)
+[    46s]   twin: CTR by decile [0.0415, 0.0445, 0.0485, 0.0511, 0.0539, 0.0568, 0.0591, 0.064, 0.07, 0.0823]; IIA (0.03753880843792992, 0.014708131013555448); within (0.5591, 0.7805)
+[    75s] twin lpi mean, alpha 5          global 0.80924 within 0.79810 has 0.65831
+[    86s] twin lpi mean, alpha 32         global 0.80937 within 0.79827 has 0.65854
+[    97s] twin lpi mean, alpha 64         global 0.80938 within 0.79821 has 0.65850
+[   108s] twin lpi E[log pi], alpha 32    global 0.80933 within 0.79827 has 0.65856
+[   123s] real lpi mean, alpha 5          global 0.81019 within 0.79886 has 0.66985
+[   125s] real lpi mean, alpha 32         global 0.81019 within 0.79883 has 0.66985
+[   127s] real lpi mean, alpha 64         global 0.81019 within 0.79886 has 0.66985
+[   129s] real lpi E[log pi], alpha 32    global 0.81019 within 0.79888 has 0.66984
+[   129s] [mem end] free 3.28 GB, rss 0.64 GB, peak 1.08 GB
