@@ -857,7 +857,7 @@ an artefact.
 | Round-1 diag 4 "GBDT already holds the exposure info" | QUEUE round 1 | real data, but a weak residual proxy | **flipped** (Q11 +0.00175). Lesson: residual-frame zeros from weak proxies don't close a channel |
 | T10 uniform prior, PT §24 context taste, PT §20–22 stacking, R4 H1/H2/H5 | real data | no | stay closed |
 
-## Q19 [RUNNING: executor, 30 Oct; low-memory gate on VAL_DAY=4 (< 2.5 GB)] Group-matched WARM companions (remove the last popularity-only sampler from production)
+## Q19 [DEAD 30 Oct: ft_roc within +0.0033 standalone, but the GBDT gains nothing (residual on tsf20 +0.00006 [−0.00004, +0.00014]; swap −0.00005); the 8-sphere was already clean; see RESULTS.md] Group-matched WARM companions (remove the last popularity-only sampler from production)
 
 **Mechanism.** Fact 5. The warm-up clicks are the largest block of click evidence in the fine-tune (round 2:
 +22% of clicks on top of the train window, and more of the last-20 history). Their pseudo-slates use popularity

@@ -613,6 +613,8 @@ USE_WARM = env_on("WARM")  # warm-up clicks as extra choice events in the fine-t
 WARM_W = float(os.environ.get("WARM_W", 1.0))   # loss weight of one warm-up pseudo-event
 WARM_S = int(os.environ.get("WARM_S", 1))        # sampled slates per warm-up click
 WARM_TILT = float(os.environ.get("WARM_TILT", 0.0))
+WARM_EXPO = env_on("WARM_EXPO")  # Q19: warm-up companions from the user's pre-cutoff group mix (r5l_q19_sampler.py)
+WARM_KAPPA = float(os.environ.get("WARM_KAPPA", 0.0))  # within-group exposure tilt of those companions
 USE_SPHFIT = env_on("SPHFIT")  # replace the projected sphere vectors with sphere_fit.py's (issue #23 pt2, Stage 1)
 SPHFIT_TAG = os.environ.get("SPHFIT_TAG", "_prod")
 FT_SEED = int(os.environ.get("FT_SEED", 0))     # fine-tune batch order (and warm-up companion draws); 0 = the cached default  # companions ∝ imp_rate^(1 + tilt * user popularity level)
@@ -656,6 +658,13 @@ def warm_events(c, seed=0):
                     zc = -1.5 + (gi - 0.5) * 0.5
                     w = imp ** (1 + WARM_TILT * zc); w /= w.sum()
                     C[m] = rng.choice(NI, size=(m.sum(), 9), p=w)
+        elif WARM_EXPO:
+            # Q19: the generator's two-level sampler (group g ~ pi_u, then an item by imp rate tilted by
+            # exp(kappa * e_u . f_i)); basis, groups, pi_u and e_u from impressions before c only
+            from r5l_q19_sampler import expo_setup, draw_companions
+            if s == 0:
+                _xs = expo_setup(T, E, c)
+            C = draw_companions(_xs, u[tgt], WARM_KAPPA, rng)
         else:
             C = rng.choice(NI, size=(len(tgt), 9), p=imp / imp.sum())
         cands.append(np.c_[i[tgt], C]); hists.append(H)
@@ -666,7 +675,8 @@ def warm_events(c, seed=0):
 def get_ft(c, Vn):
     """Softmax fine-tuned item vectors (softmax_ft.py) from clicked train events before c, cached."""
     global _ALLH
-    tag = (f"_w{WARM_W:g}s{WARM_S}t{WARM_TILT:g}" if USE_WARM else "") + (f"_seed{FT_SEED}" if FT_SEED else "")
+    tag = (f"_w{WARM_W:g}s{WARM_S}t{WARM_TILT:g}" if USE_WARM else "") + (f"x{WARM_KAPPA:g}" if USE_WARM and WARM_EXPO else "") \
+        + (f"_seed{FT_SEED}" if FT_SEED else "")
     path = f"{DATA}/ft_c{int(c)}_k{K_SVD}_r{SVD_ROW}_c{SVD_COL}_e{FT_EPOCHS}{tag}.npz"
     if os.path.exists(path):
         z = np.load(path); return z["V"], z["b"]

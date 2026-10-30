@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Q26 gate: heavy-user features as a residual on the Q11 exposure bag (pt2tsx24e_pva_bag), VAL_DAY=4.
 
-Frame (as r5l_q8_feats.py): LightGBM on the heavy rows only (h_len 20, >= 50 pre-cutoff impressions), init_score =
-logit(bag), inputs = the tsf20 cache columns + one feature family, 2-fold by user, 2 seeds averaged. Non-heavy rows keep
-logit(bag). Every arm is compared with the 'none' arm (same residual, cache columns only), paired user bootstrap.
+Frame (as r5l_q8_feats.py): LightGBM on ALL val rows, init_score = logit(bag), inputs = the tsf20 cache columns + one
+feature family (NaN outside the heavy segment: h_len 20, >= 50 pre-cutoff impressions), 2-fold by user, 2 seeds
+averaged. (A heavy-rows-only residual is invalid here: the bag is a rank average, so refitting only the heavy rows'
+scale breaks the global ranking; global fell to 0.704.) Every arm is compared with the 'none' arm (same residual, cache columns only), paired user bootstrap.
   python r5l_q26_resid.py            # all arms
   ARMS=mnl,beta python r5l_q26_resid.py
 """
@@ -47,7 +48,7 @@ if __name__ == "__main__":
     sph = np.asarray(X[hr, cols.index("sph_roc")])
     print(f"standalone heavy within: cache sph_roc {within_auc(yh, sph):.5f}, ft_roc "
           f"{within_auc(yh, np.asarray(X[hr, cols.index('ft_roc')])):.5f}")
-    for k in sorted(Q):
+    for k in sorted(Q) if os.environ.get("STANDALONE") else []:
         if k.endswith("_dmax"):
             continue
         v = Q[k][hr]
@@ -64,27 +65,29 @@ if __name__ == "__main__":
     sel = os.environ.get("ARMS")
     if sel:
         arms = {a: ks for a, ks in arms.items() if a == "none" or a in sel.split(",")}
-    fold = (u * 2654435761 % 1000003) % 2; fh = fold[hr]
+    fold = (u * 2654435761 % 1000003) % 2
+    del Xh
+    Xall = np.asarray(X, dtype=F32)
     nthr = int(os.environ.get("N_THREADS", 4))
     seeds = [int(s) for s in os.environ.get("SEEDS", "0,1").split(",")]
     res = {}
     for a, ks in arms.items():
-        Xa = np.column_stack([Xh] + [Q[k][hr][:, None] for k in ks]) if ks else Xh
-        zz = np.zeros(len(hr))
+        Xa = np.column_stack([Xall] + [Q[k][:, None] for k in ks]) if ks else Xall
+        zz = np.zeros(len(y))
         for sd in seeds:
             prm = dict(objective="binary", learning_rate=0.02, num_leaves=31, min_data_in_leaf=500,
                        feature_fraction=0.5, bagging_fraction=0.8, bagging_freq=1, lambda_l2=10, verbose=-1,
                        num_threads=nthr, seed=sd)
             for f in (0, 1):
-                tr, te = fh != f, fh == f
-                mdl = lgb.train(prm, lgb.Dataset(Xa[tr], yh[tr], init_score=zh[tr]), 300)
-                zz[te] += (mdl.predict(Xa[te], raw_score=True) + zh[te]) / len(seeds)
+                tr, te = fold != f, fold == f
+                mdl = lgb.train(prm, lgb.Dataset(Xa[tr], y[tr], init_score=z0[tr]), 300)
+                zz[te] += (mdl.predict(Xa[te], raw_score=True) + z0[te]) / len(seeds)
         if ks:
             del Xa
-        full = z0.copy(); full[hr] = zz
+        full = zz
         res[a] = full
-        print(f"  {a:6s} ({len(ks):2d} cols) global {AUC(y, full):.5f}  heavy {AUC(yh, zz):.5f}  heavy within "
-              f"{within_auc(yh, zz):.5f}  mem {[round(x, 2) for x in mem()]}", flush=True)
+        print(f"  {a:6s} ({len(ks):2d} cols) global {AUC(y, full):.5f}  heavy {AUC(yh, zz[hr]):.5f}  heavy within "
+              f"{within_auc(yh, zz[hr]):.5f}  mem {[round(x, 2) for x in mem()]}", flush=True)
     uu, inv = np.unique(u, return_inverse=True); rng = np.random.default_rng(0)
     wts = [np.bincount(rng.integers(0, len(uu), len(uu)), minlength=len(uu))[inv] for _ in range(150)]
     d0 = [AUC(y, res["none"], sample_weight=w) - AUC(y, z0, sample_weight=w) for w in wts[:60]]

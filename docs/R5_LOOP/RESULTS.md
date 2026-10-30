@@ -273,3 +273,50 @@ exposure net:
 Rerun when memory allows: `python r5b_team_greedy.py` (full pool, writes `submission_r5b_team_greedy_expo.csv`;
 about 1 h, 1 GB). Seed 1 of the net: `LOSS=mnl SEED=1 TAG=mnlx_tsf_k24 CACHE_PRE=spec/pt2tsn24_ DATA_DIR=data python
 r5b_slatenet_expo.py val`, then `final` (about 2.5 GB val, 4.5 GB final).
+
+## Q19 (30 Oct): group-matched WARM companions. DEAD (the standalone ft gain doesn't reach the stack: +0.00003 to +0.00006 residual, −0.00005 to −0.00009 swap)
+
+Scripts: `r5l_q19_sampler.py` (the two-level sampler), `r5l_q19_calib.py` (κ), `r5l_q19_ft.py` (warm fine-tune at one
+cutoff, same cache path as `pipeline.get_ft`), `r5l_q19_sphfit.py` (copy of `sphere_fit.py` with `--ftag/--kappa/--seed`),
+`r5l_q19_eval.py` (standalone + residual), `r5l_q19_swap.py` (swap). Logs are in `logs_r5l/q19_*`. Peak RAM was 1.5 GB.
+Frame: VAL_DAY=4, K_SVD=14, WARM_W=0.5, production sphere-fit recipe; 2 seeds per arm.
+
+**Sampler.** Item groups come from k-means K = 20 on the 23-d impression SVD (popularity factor dropped). π_u is the user's
+group shares, shrunk with 5 pseudo-counts to the global shares. e_u is the mean factor of the user's impressions. Each slot
+draws g ~ π_u, then an item ∝ w_i·exp(κ·e_u·f_i) within g (SIR over 16 proposals). **Leak:** the basis, the groups, π_u
+and e_u use only train impressions with event time < c (asserted). w_i is production's label-free rate. The default
+popularity path reproduces the cached production fine-tune bit for bit (max |ΔV| = 0, checked after the edit).
+
+**Calibration (day 4, users with ≥ 30 impressions).** Exposure cos: warm-up clicks +0.244; popularity companions +0.003.
+Group companions: κ = 0 gives +0.154, κ = 2 +0.189, κ = 4 +0.221. Real slates: shown +0.256, clicked +0.354.
+- The click − companion gap: real slates +0.098, κ = 0 +0.089, κ = 2 +0.054, κ = 4 +0.022.
+- The companions' within-group shift matches the real +0.095 only at κ ≈ 6.
+- So κ ∈ {0, 2, 4} brackets the target.
+
+**Results (seed 0 / seed 1; 200-draw paired user bootstrap).**
+
+| test | κ = 0 | κ = 2 | κ = 4 |
+|---|---|---|---|
+| ft exposure content: R² of ft PCs 8–13 from the impression basis (pop 0.283) | 0.257 | 0.252 | 0.249 |
+| 14-D `ft_roc` within-event Δ (pop 0.7834) | +0.0026 / +0.0028 | +0.0031 / +0.0029 | **+0.0033 / +0.0033**, CI [+0.0026, +0.0039] |
+| `ft_full` within-event Δ (pop 0.7786) | +0.0038 / +0.0037 | +0.0042 / +0.0040 | +0.0043 / +0.0043 |
+| `ft_full` standalone global Δ | +0.0045 | +0.0050 | +0.0052 |
+| 8-sphere `sph_roc` within-event Δ (pop 0.7944 / 0.7936) | +0.0000 / +0.0005 | −0.0003 / +0.0008 | −0.0000 / +0.0009 |
+| **residual LGB on logit(tsf20) + arm's 8 K14 cols, seed-avg global Δ** | +0.00003 [−0.00006, +0.00012] | +0.00001 [−0.00007, +0.00011] | +0.00006 [−0.00004, +0.00014] |
+| **swap: tsf20 X with its 40 ft/sph/svd_roc cols dropped + arm K14 cols, from scratch, seed-avg Δ** | −0.00009 [−0.00026, +0.00007] | – | −0.00005 [−0.00024, +0.00011] |
+
+**Reading.**
+- The spec's stage-2 gate passes on paper (`ft_roc` within ≥ +0.002). The popularity companions did push exposure into
+  the 14-D `ft` vectors, and the fix gives a cleaner, better standalone taste score.
+- But the 8-sphere, the strongest taste column, is unchanged within seed noise (seed-to-seed spread 0.0007; round 2:
+  "the sphere is already clean").
+- The GBDT does not gain in either frame. The residual over tsf20 is +0.00006 at best. The swap, where the two arms
+  compete on equal terms, is ≤ 0.
+- So the GBDT already reads the taste the better `ft` carries from `sph_*`. Whatever exposure the old `ft` held was not
+  hurting it (and Q11's explicit exposure columns supersede it anyway).
+- The bar was ≥ +0.0002 with CI > 0. It isn't met in any arm, so no family rebuild is worth the 6.6 GB.
+
+**Left in place.** `pipeline.py` has an opt-in `WARM_EXPO=1 WARM_KAPPA=κ` switch (cache tag `_w0.5s1t0x{κ}`). The default
+is unchanged (verified). It is kept only so the gate can be reproduced. Don't use it in production. Day-4 K14 files:
+`data/ft_c1737676800_k14_r0.4_c0.35_e8_w0.5s1t0x{0,2,4}[_seed1].npz` and
+`data/sphfit_c1737676800_k14_q19{pop,x0,x2,x4}_s{0,1}.npy`.
