@@ -108,7 +108,7 @@ item **before** the cutoff only, never the target.
 
 **Cost.** 3–4 h. RAM is small: about 12k val repeat rows and about 170k train repeat rows.
 
-## Q7 [OPEN] Heteroscedastic users in the item fit (per-user β_u learned jointly), gated by split-half item reliability
+## Q7 [OPEN, premise weakened by Q26: per-user beta_u residual +0.00000 [-0.00011,+0.00009] on heavy users] Heteroscedastic users in the item fit (per-user β_u learned jointly), gated by split-half item reliability
 
 **Mechanism.** β_u heterogeneity is real (round 1: split-half +0.10 vs a +0.007 null), but it entered only as a
 GBDT feature on the user's own rows (+0.0000). Item vectors are still fitted as if every user's click were equally
@@ -1340,7 +1340,7 @@ Readings:
 3. **No missing channel ≥ +0.002.** The only gap where real lags the generator is heavy users, about −0.0013
    (Q26). Everything else is structure the twin lacks and the estimators already have.
 
-## Q26 [RUNNING: executor, 30 Oct; real VAL_DAY=4 residual gates on the Q11 bag, heavy users] Heavy-user taste structure: why real lags the correct twin at h_len 20 / n_imp 50–599
+## Q26 [DEAD 30 Oct, executor: on real day 4 every heavy-user arm (2-means, beta_u, last-10, dispersion, skip taste, per-user MNL) is inside ±0.0001 global as a residual on the Q11 bag; best +0.00003 [-0.00006,+0.00012]; see RESULTS.md] Heavy-user taste structure: why real lags the correct twin at h_len 20 / n_imp 50–599
 
 **Mechanism.** Round-6 gaps. At h_len 20 the real within-event AUC is 0.8283 against the twin's 0.8309 (−0.0026,
 worth −0.0013 ± 0.0009 global). At n_imp 50–199 it is −0.0028 within (−0.0014 ± 0.0013). The twin's taste is one

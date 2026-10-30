@@ -1,0 +1,4 @@
+frac 0.15: rows 474,330  best iter 93  AUC 0.81232;  AUC at 0.5x/0.75x/1.25x/1.5x best: 0.81198 0.81226 0.81225 0.81221  [42s]
+frac 0.3: rows 941,690  best iter 132  AUC 0.81271;  AUC at 0.5x/0.75x/1.25x/1.5x best: 0.81243 0.81266 0.81266 0.81266  [111s]
+2x data: optimum 93 -> 132 rounds (x1.42); stopping the 2x model at 1.1x the 1x optimum (102) costs -0.00004
+done 110.78419542312622

@@ -320,3 +320,56 @@ Group companions: κ = 0 gives +0.154, κ = 2 +0.189, κ = 4 +0.221. Real slates
 is unchanged (verified). It is kept only so the gate can be reproduced. Don't use it in production. Day-4 K14 files:
 `data/ft_c1737676800_k14_r0.4_c0.35_e8_w0.5s1t0x{0,2,4}[_seed1].npz` and
 `data/sphfit_c1737676800_k14_q19{pop,x0,x2,x4}_s{0,1}.npy`.
+
+## Q26 (30 Oct, executor): heavy-user taste structure, real VAL_DAY=4, residual on the Q11 bag. DEAD
+
+Scripts: `r5l_q26_feats.py` (features, `data/r5l_q26_va.npz`, 47 s, peak 1.8 GB), `r5l_q26_resid.py` (GBDT residual
+gate), `r5l_q26_clogit.py` (1-parameter conditional-logit gate). Logs: `logs_r5l/q26_feats.log`, `q26_resid.log`,
+`q26_clogit.log`. Segment: h_len 20 and ≥ 50 pre-cutoff impressions = 16,921 of 47,928 val events (35%), 169,210
+rows. These users have a median of 28 pre-cutoff clicks and 12 pre-cutoff slates. Bag on the segment: row AUC 0.8422,
+within 0.8328. All inputs are strictly pre-cutoff (click log + own slates before C4).
+
+**Features (8-sphere prod vectors `s` and ft k14 `f`, unit rows; 89 columns incl. dmax).**
+- disp: resultant length R, mean pairwise cos, cos × R, n clicks.
+- last: last-10 / last-3 taste cos and their difference from the all-click cos.
+- kern: kernel taste log-mean-exp(k(cos − 1)) for k = 4 and 12, max cos, top-3 cos.
+- mix: spherical 2-means. Max cos to a centroid, weighted soft-max, minor-centroid cos, minor weight, separation.
+- skip: cos to the mean skip vector, click − skip contrast, max cos / kernel to the last 5 slates' skips.
+- beta: per-user β_u, cross-fitted on odd/even slates, MAP-shrunk (pooled 6.1 on s; 5–95% 4.4–7.6), β_u × cos.
+- mnl: per-user 8-d / 14-d conditional-logit taste vector on own slates, prior N(β0·q_roc, 4I).
+
+**Standalone, heavy within-event AUC.** All-click mean cos 0.8248 (cache sph_roc 0.8241) beats every richer form:
+2-means lse 0.8160, max 0.7803; kernel k4 0.8184, k12 0.7885; last-10 0.8077, last-3 0.7628; per-user MNL 0.8157;
+click − skip contrast 0.8223. More recent or more local taste is worse. Heavy users' taste is one static centroid,
+and the mean of ~28 clicks is already its best estimate.
+
+**Gate 1, GBDT residual on all rows** (init logit(bag), tsf20 cache + one family, NaN outside the segment, 2-fold by
+user, 2 seeds, 150-draw paired user bootstrap, vs the cache-only residual):
+
+| family | Δ global vs none [95% CI] |
+|---|---|
+| disp | +0.00003 [−0.00006, +0.00012] |
+| last | −0.00010 [−0.00020, +0.00000] |
+| kern | −0.00008 [−0.00018, +0.00001] |
+| mix | −0.00005 [−0.00017, +0.00005] |
+| skip | −0.00005 [−0.00014, +0.00006] |
+| beta | +0.00000 [−0.00011, +0.00009] |
+| mnl | +0.00002 [−0.00008, +0.00012] |
+| all 89 | −0.00005 [−0.00017, +0.00009] |
+
+(The residual frame itself costs −0.0011 vs the raw bag, but the comparison is paired. A heavy-rows-only residual is
+invalid on a rank-average bag: it refits that segment's scale and global falls to 0.704.)
+
+**Gate 2, conditional logit on heavy clicked events** (11,073 events): S = a·logit(bag) + θ·x, cross-fitted, vs the
+a-only control (a = 0.62). Every one of 37 columns is inside ±0.0009 within, and no CI excludes 0 on the positive
+side. Best: mix_f_minor +0.00042 [−0.00022, +0.00114], skip_f_recmax +0.00034, mix_s_minor +0.00033. At 35% of
+events and about 0.5 global per within, that is ≤ +0.0001 global.
+
+**Twin null:** not run. No arm shows a real-data signal to discount, so it can't change the verdict.
+
+**Verdict: DEAD.** No candidate reaches +0.0003 global, and nothing is close to a CI above 0. The round-6 heavy-user
+gap (−0.0013 at 1.5 SE) isn't a taste-structure gap: multi-modal taste, β_u, recency, dispersion, skip-taste and
+per-user MNL vectors are all already absorbed by the bag or are worse than the click mean. What remains is likely
+noise (1.5 SE) or the twin's too-strong β (round 7: the twin is about 0.016 easier than real with the real recipe),
+which shows most on users with the most clicks. Q7 (per-user β_u in the item fit) loses its premise: per-user β_u
+adds +0.00000 [−0.00011, +0.00009] here. No production spec.
