@@ -1,0 +1,80 @@
+
+=== spec/pt2tsn24_ train sample (210574, 141) target (159760, 141) [3s]
+  cutoff 1: rows 0.352  delay med  17.3 h  p90  30.6  h_len 15.57  u_imp   20.0
+  cutoff 2: rows 0.338  delay med  16.9 h  p90  23.7  h_len 16.20  u_imp   25.0
+  cutoff 3: rows 0.309  delay med  16.0 h  p90  22.5  h_len 17.08  u_imp   30.0
+  TARGET: delay med  15.2 p90  46.0  h_len 13.21  u_imp   12.5
+  feature                 advAUC(all cut)  advAUC(last cut)  frac target outside train [p0.5,p99.5]
+  h_since_last_h           0.754  0.789  0.0000
+  h_span_h                 0.731  0.714  0.2755
+  h_n_1d                   0.713  0.740  0.0000
+  ui_imp_rk                0.691  0.688  0.0000
+  tr_sum5_rk               0.689  0.687  0.0000
+  in_hist_cnt_rk           0.685  0.684  0.0000
+  u_lc_all                 0.671  0.708  0.0011
+  u_imp                    0.671  0.711  0.0002
+  u_clk                    0.650  0.696  0.0002
+  h_len                    0.637  0.673  0.0000
+  h_pop_mean               0.620  0.556  0.0185
+  mf_dot_dmax              0.608  0.554  0.0234
+  sph_kappa                0.598  0.616  0.0023
+  h_same_tb_frac           0.591  0.597  0.0104
+  mf_score_dmax            0.575  0.543  0.0222
+  u_since_last_imp_h       0.570  0.607  0.0098
+  sph_kcos_evmax           0.556  0.563  0.0038
+  sph_kcos_evlse           0.554  0.562  0.0081
+  i_ctr_dmax               0.551  0.526  0.0010
+  i_ctr_2d_dmax            0.546  0.516  0.0011
+  svd_uv_dmax              0.546  0.560  0.0028
+  itb_ctr_dmax             0.539  0.517  0.0014
+  ft_hist_evlse            0.536  0.549  0.0207
+  ft_hist_evmax            0.536  0.550  0.0210
+  mf_score                 0.536  0.512  0.0389
+  svd_hq_dot               0.533  0.550  0.0074
+  svd_max_cos              0.532  0.551  0.0028
+  post10_evlse             0.532  0.527  0.0101
+  ft_skip                  0.531  0.506  0.0091
+  sph_qnorm                0.527  0.554  0.0200
+  median advAUC over features 0.5097240145777777 last cut 0.511249316772062
+
+=== final_ train sample (439170, 141) target (176464, 141) [44s]
+  cutoff 1: rows 0.176  delay med  17.8 h  p90  40.3  h_len 15.15  u_imp   20.0
+  cutoff 2: rows 0.174  delay med  17.7 h  p90  38.8  h_len 15.52  u_imp   25.0
+  cutoff 3: rows 0.171  delay med  17.6 h  p90  36.6  h_len 15.90  u_imp   23.3
+  cutoff 4: rows 0.168  delay med  17.4 h  p90  31.0  h_len 16.31  u_imp   25.0
+  cutoff 5: rows 0.163  delay med  16.9 h  p90  23.7  h_len 16.84  u_imp   26.0
+  cutoff 6: rows 0.149  delay med  16.0 h  p90  22.5  h_len 17.64  u_imp   30.0
+  TARGET: delay med  16.9 p90  70.2  h_len 13.38  u_imp   11.4
+  feature                 advAUC(all cut)  advAUC(last cut)  frac target outside train [p0.5,p99.5]
+  h_span_h                 0.755  0.725  0.3028
+  h_since_last_h           0.749  0.807  0.0000
+  h_n_1d                   0.707  0.753  0.0000
+  tr_sum5_rk               0.689  0.689  0.0000
+  ui_imp_rk                0.689  0.681  0.0000
+  in_hist_cnt_rk           0.685  0.684  0.0000
+  u_imp                    0.682  0.742  0.0002
+  u_lc_all                 0.679  0.736  0.0009
+  h_pop_mean               0.676  0.544  0.0229
+  u_clk                    0.663  0.731  0.0002
+  h_len                    0.625  0.688  0.0000
+  sph_kappa                0.611  0.632  0.0021
+  u_since_last_imp_h       0.590  0.643  0.0087
+  mf_dot_dmax              0.590  0.532  0.0158
+  h_same_tb_frac           0.584  0.595  0.0000
+  i_ctr_dmax               0.571  0.515  0.0005
+  mf_score_dmax            0.563  0.529  0.0149
+  sph_kcos_evmax           0.561  0.571  0.0037
+  sph_kcos_evlse           0.559  0.568  0.0077
+  itb_ctr_dmax             0.554  0.504  0.0012
+  svd_uv_dmax              0.550  0.577  0.0031
+  i_ctr_2d_dmax            0.541  0.507  0.0014
+  ft_skip                  0.540  0.502  0.0081
+  post10_evlse             0.540  0.527  0.0105
+  ft_hist_evmax            0.539  0.556  0.0180
+  ft_hist_evlse            0.539  0.553  0.0174
+  post6_evlse              0.534  0.521  0.0101
+  u_exp_clicks             0.531  0.717  0.0008
+  mf_score                 0.531  0.512  0.0282
+  svd_full_cos_evlse       0.531  0.516  0.0095
+  median advAUC over features 0.5091983525555556 last cut 0.5119134854299251
+done 85.04013562202454

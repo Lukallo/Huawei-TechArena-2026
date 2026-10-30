@@ -1340,7 +1340,7 @@ Readings:
 3. **No missing channel ≥ +0.002.** The only gap where real lags the generator is heavy users, about −0.0013
    (Q26). Everything else is structure the twin lacks and the estimators already have.
 
-## Q26 [OPEN] Heavy-user taste structure: why real lags the correct twin at h_len 20 / n_imp 50–599
+## Q26 [RUNNING: executor, 30 Oct; real VAL_DAY=4 residual gates on the Q11 bag, heavy users] Heavy-user taste structure: why real lags the correct twin at h_len 20 / n_imp 50–599
 
 **Mechanism.** Round-6 gaps. At h_len 20 the real within-event AUC is 0.8283 against the twin's 0.8309 (−0.0026,
 worth −0.0013 ± 0.0009 global). At n_imp 50–199 it is −0.0028 within (−0.0014 ± 0.0013). The twin's taste is one
