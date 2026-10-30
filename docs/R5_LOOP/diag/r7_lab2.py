@@ -8,7 +8,7 @@ base_p = f'{TW_DIR}/r7_V_base.npy'
 
 
 def sph(name, V0=V8, **o):
-    sf = SphFit(V0, **o); V = sf.fit(); np.save(f'{TW_DIR}/r7_V_{name}.npy', V)
+    sf = SphFit(V0, **o); V = sf.fit(); np.save(f'{TW_DIR}/r7_V_{ARM}.npy', V)
     return evaluate(V, name, extra=dict(dev=sf.best_dev, opts={k: v for k, v in o.items() if k != 'ufix'},
                                        ab=sf.ab.detach().numpy().tolist(), beta=float(sf.beta)))
 
