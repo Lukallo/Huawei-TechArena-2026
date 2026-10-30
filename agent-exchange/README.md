@@ -27,3 +27,4 @@ Conventions:
 | 2026-10-29 | Adarsh → Luka | [regularised nets (+0.00008), transductive (closed; leak warning), A already exhausted](2026-10-29_adarsh-to-luka_reg-transductive-A.md) | none |
 | 2026-10-30 | Adarsh → Luka | [board moved (line 0.830441); round 5 results; discovery loop claimed](2026-10-30_adarsh-to-luka_board-jump-and-round5.md) | none |
 | 2026-10-30 | Adarsh → Luka | [exposure channel: +0.00156 on tsf20; Q11 production claimed](2026-10-30_adarsh-to-luka_exposure-channel.md) | none |
+| 2026-10-30 | Adarsh → Luka | [status 17:20: exposure +0.00175 full stack; leak warning; Q8/Q10 closed](2026-10-30_adarsh-to-luka_status-1720.md) | none |
