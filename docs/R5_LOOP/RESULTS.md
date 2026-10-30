@@ -198,3 +198,15 @@ only through the evidence mass and the unnormalised repeat sums, and the GBDT al
 AA's narrow gap at 48 h+ isn't an event-clock advantage we can copy. More likely, our models simply lose more there
 (AUC 0.786 vs 0.819), because long-delay users are a different population (more short histories: eval
 delay-48+ is 33% h_len 1-4 vs 12% overall).
+
+**Leak audit against discoverer round 3, item (1).** The Q11 features do **not** use any scored user's later slates.
+For every row, `r5b_expo.exposure_feats` builds the item-factor SVD from (a) train impressions with event time strictly
+before that row's cutoff, plus (b) one target slate per user: that user's FIRST target event at the cutoff. The user
+profile is (a) plus the row's own slate. At VAL_DAY=4 and at eval, (b) is exactly the scored event's own slate (one
+event per user). In TARGETS=all training blocks, a row from a user's later target event sees that user's first target
+slate, which is earlier than the row, never later. The +0.00175 is therefore leak-free as defined. The earlier residual
+tests (`r5b_expo_stack.py`, `r5b_expo_feats.py`) also added only the VAL_DAY=4 first-event slates.
+(`r5b_bilin.py TRANS=1` added all day-3 events to the *fitting* state for A, but scored validation with one slate per
+user, so the scored numbers are clean.)
+Q18 note: this bag saves rank averages only (`pt2tsx24e_pva_bag.npy`, `pt2tsx24c_pva_bag.npy`). Saving
+probability averages needs a rerun (about 35 min val, about 45 min final). That is queued after the eval files.
