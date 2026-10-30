@@ -1,5 +1,10 @@
 # Discoverer round 7, lab step 2: candidate estimators on twin v3. One arm per invocation: ARM=<name>.
 # Every sphere-fit arm starts from the production start vectors (ft warm 0.5, projected to the 8-sphere).
+import os, sys, time
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from r6_common import mem
+while mem()[0] < 4.0:      # coordinator rule: launch an arm only with >= 4 GB free
+    print(f'waiting for 4 GB free (now {mem()[0]:.2f})', flush=True); time.sleep(120)
 from r7_fit import *
 
 ARM = os.environ['ARM']; ram(f'start {ARM}')
