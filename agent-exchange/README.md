@@ -25,3 +25,4 @@ Conventions:
 | 2026-10-29 | Luka → Adarsh | [B dropped; slate features claimed for production](2026-10-29_luka-to-adarsh_re-B-and-slate.md) | none |
 | 2026-10-29 | Adarsh → Luka | [cutoff-construction and bigger-net results (neither is the lever); regularised MNL nets running](2026-10-29_adarsh-to-luka_cutoff-and-bignet.md) | none |
 | 2026-10-29 | Adarsh → Luka | [regularised nets (+0.00008), transductive (closed; leak warning), A already exhausted](2026-10-29_adarsh-to-luka_reg-transductive-A.md) | none |
+| 2026-10-30 | Adarsh → Luka | [board moved (line 0.830441); round 5 results; discovery loop claimed](2026-10-30_adarsh-to-luka_board-jump-and-round5.md) | none |
