@@ -545,3 +545,31 @@ The click reaction in the sampler is real (discoverer round 10), but as columns 
 - everything together: +0.00010 [−0.00003, +0.00022], P(>0) 0.91.
 
 The CI spans 0, so it's under the bar. Like Q14, it's a cheap rider if the cache is rebuilt for something else.
+
+## Discoverer round 11 (31 Oct): Q39, Q40 closed by diagnostic; Q38 DEAD at step 0
+
+Scripts: `docs/R5_LOOP/diag/r11_drift.py` (Q39, Q40) and `r11_q38_step0.py` (Q38). Outputs are next to them (`.out`).
+All ran through `r6_ramgate.sh`, < 2.5 GB, < 6 min. Family audit → QUEUE_A B1 (warm GBDT + exposure + Q28, central
++0.00008) and B2 (bcex_warm_k14, +0.00004).
+
+- **Q39, no-click drift over days: DEAD.** The user-day has-click residual covariance by day lag matches the twin's static
+  c_u (L1 −0.00735 vs −0.00724, L6 −0.00679 vs −0.00743, SE about 0.0002–0.0005). Recent-window has-click rates
+  (24 h / 72 h), the last event's has-click and the day trend are each within ±0.00001 global over tsfx24g.
+- **Q40, delay × exposure: DEAD.** Q11 base columns × log1p(hrs_since_cut) as clogit residuals over tsfx24g: each
+  ≤ +0.00010 within (CI spans 0), ±0.00001 global; all 9 together +0.00022 [−0.00001, +0.00050] within, −0.00001
+  global.
+- **Q38, per-user exposure slope: DEAD at step 0.** Per-user, per-half (pre-C4 days 0–1 vs 2–3) ridge clogit slopes
+  on the exposure score. Each world uses its own pre-C4 impression SVD, and slopes are kept for 3,824 users with ≥ 5
+  clicked events in each half. The split-half correlation is the test, with the twin as the null:
+
+  | score | real | twin | real − twin [95%] |
+  |---|---|---|---|
+  | ex_cos | +0.086 | +0.062 | **+0.025** [−0.013, +0.068] |
+  | ex1_17 | +0.053 | +0.067 | **−0.015** [−0.065, +0.034] |
+
+  The pass bar is +0.10. Per-user exposure slopes are as unreliable on real data as under the twin's constant a, so
+  there's no a_u signal to build a column from. No gate was written.
+  - Side note: the real global slope is higher than the twin's (+0.357 vs +0.281 on ex_cos). That's a twin
+    calibration detail for Q27, not a production lever: the bag learns the slope itself.
+  - Robustness, MINE=3 (8,473 users, `r11_q38_step0_m3.out`): real − twin −0.016 [−0.053, +0.013] (ex_cos) and
+    −0.031 [−0.057, −0.001] (ex1_17). Still no excess.

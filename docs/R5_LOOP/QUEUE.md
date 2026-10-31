@@ -2098,7 +2098,7 @@ cross-fitted 2-fold by user with a user bootstrap.
 5. **Still untested: per-user heterogeneity in the exposure slope** (Q38). Every model, and the twin, uses one global
    exposure coefficient a. Q7/Q26 tested per-user taste β_u (dead), never a_u. That is the open angle.
 
-## Q38 [OPEN] Per-user exposure slope a_u: do some users follow the sampler more than others?
+## Q38 [DEAD at step 0, 31 Oct, discoverer round 11: split-half slope corr real − twin +0.025 (ex_cos, SE 0.023) and −0.015 (ex1_17), pass needs ≥ +0.10; no gate written; see RESULTS.md] Per-user exposure slope a_u: do some users follow the sampler more than others?
 
 **Mechanism.** In twin v3 the choice is z = β·U·V + a·log(π_u(g)/p(g)) + b·e_u·(f_i − m_g) + γ·rep, with one a and
 one b for everybody. If real users differ in how much they follow the exposure channel (agents that push vs users
@@ -2132,7 +2132,7 @@ See the round-11 section, item 4 (`diag/r11_drift.out` part C).
 
 **Re-rank of the OPEN items, discoverer round 11.** Track A first: **B1** (warm GBDT + exposure + Q28, no rebuild,
 central +0.00008), then **B2**. For the gate executor:
-1. **Q38**, step 0 (the only untested generator angle left with a plausible ≥ +0.0003);
+1. ~~Q38~~ (dead at step 0, see its header);
 2. **Q15** (leak rule pending);
 3. **Q9**, **Q25** (scripts ready);
 4. **Q34**, **Q35**;

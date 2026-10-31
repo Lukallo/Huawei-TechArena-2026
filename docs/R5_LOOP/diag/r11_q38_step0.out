@@ -1,0 +1,9 @@
+[     0s] pre-C4 events 392,831; mem (4.6752471923828125, 0.20368576049804688, 0.38350677490234375)
+[    39s] slopes done; mem (4.708377838134766, 0.21539306640625, 1.1078643798828125)
+ex_cos real: global a +0.3573; users 3,824; slope sd 0.2973; split-half pearson +0.0864 spearman +0.0814
+ex_cos twin: global a +0.2805; users 3,824; slope sd 0.2894; split-half pearson +0.0616 spearman +0.0615
+ex_cos: real - twin split-half corr +0.0248 (SE 0.0225, 95% [-0.0126, +0.0680]) -> FAIL
+ex1_17 real: global a +0.3604; users 3,824; slope sd 0.3129; split-half pearson +0.0528 spearman +0.0449
+ex1_17 twin: global a +0.2711; users 3,824; slope sd 0.3123; split-half pearson +0.0673 spearman +0.0718
+ex1_17: real - twin split-half corr -0.0145 (SE 0.0244, 95% [-0.0653, +0.0342]) -> FAIL
+[    39s] done; mem (4.715877532958984, 0.21583938598632812, 1.1078643798828125)
