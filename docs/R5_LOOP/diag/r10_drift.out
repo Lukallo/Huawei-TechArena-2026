@@ -1,0 +1,15 @@
+F2 real: corr(group-day CTR residual, impression-share residual) +0.095; sd CTR res 0.0243, sd share res 0.0065; lag-1 share-res corr -0.237
+F5 real: item CTR residual corr, lag 1: +0.1606 (items/day pair ~17)
+F5 real: item CTR residual corr, lag 2: +0.1894 (items/day pair ~18)
+F5 real: item CTR residual corr, lag 3: +0.1724 (items/day pair ~17)
+F5b real: corr(item-day CTR residual, item-day impression-share residual) -0.1712
+F6 real: age 0d: n 718,472 CTR/item-mean 1.0005 | age 1d: n 718,104 CTR/item-mean 0.9965 | age 2d: n 715,426 CTR/item-mean 1.0043 | age 3d: n 711,839 CTR/item-mean 0.9951 | age 4d: n 711,852 CTR/item-mean 1.0051 | age 5d: n 718,587 CTR/item-mean 0.9983 | age 6d: n 714,427 CTR/item-mean 1.0003
+    items born day>=1 (5 items): 
+F2 twin: corr(group-day CTR residual, impression-share residual) +0.024; sd CTR res 0.0205, sd share res 0.0050; lag-1 share-res corr -0.355
+F5 twin: item CTR residual corr, lag 1: +0.1281 (items/day pair ~20)
+F5 twin: item CTR residual corr, lag 2: +0.3523 (items/day pair ~20)
+F5 twin: item CTR residual corr, lag 3: +0.0086 (items/day pair ~20)
+F5b twin: corr(item-day CTR residual, item-day impression-share residual) +0.0096
+F6 twin: age 0d: n 724,432 CTR/item-mean 1.0069 | age 1d: n 724,286 CTR/item-mean 1.0002 | age 2d: n 720,943 CTR/item-mean 1.0061 | age 3d: n 718,437 CTR/item-mean 1.0047 | age 4d: n 717,618 CTR/item-mean 0.9952 | age 5d: n 723,465 CTR/item-mean 0.9906 | age 6d: n 720,450 CTR/item-mean 0.9963
+    items born day>=1 (10 items): 
+[     8s] done

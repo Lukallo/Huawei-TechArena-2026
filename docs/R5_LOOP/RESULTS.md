@@ -456,3 +456,20 @@ chain finished on its own at 02:01.
   `submission_r5b_team_greedy_k24.csv`. **Board 0.829024.**
 - **Q29 (logistic stack): DEAD.** −0.00004 vs Caruana, folds [−5e-5, −3e-5, −7e-5, 0]. Eval Spearman with the
   Caruana file 0.99982. `submission_r5b_team_greedy_k24_q29.csv` is not for upload.
+
+## Q18 (31 Oct, gate executor, Round 6): share-only recombination on the tsfx24g exposure bag. DEAD
+
+Script `r6b_q18.py`, log `logs_r6b/q18.log`. Light (< 1 GB, 1 min). No raw scores were saved by Q11/Q28, so the
+rank bag `pt2tsx24g_pva_bag` (val 0.81489) is mapped to probabilities by isotonic regression, 2-fold by user (that
+map alone costs −0.00020 global through cross-fold reordering, so compare with a = 0 below, which has the same
+calibration). Controls: the no-exposure GBDTs `pt2tsf20_pva_lgb` (0.81308) and `pt2tsx24_pva_lgb` (0.81292).
+p_i = P_ctrl(any)^a · P_expo(any)^(1−a) · s_i^expo.
+
+- **The premise fails:** event has-click AUC of P(any) is 0.66937 for the exposure bag against 0.66954 (tsf20) and
+  0.67013 (tsx24) for the controls. The exposure model doesn't contaminate P(any) in any measurable way.
+- Fixed a, vs a = 0 (same calibration): a = 0.5 +0.00004 (tsf20) / +0.00005 (tsx24); a = 1 −0.00004 / +0.00000.
+- Cross-fit a (0.2–0.6): vs the calibrated bag −0.00012 [−0.00027, −0.00001] (tsf20) and −0.00010
+  [−0.00022, +0.00001] (tsx24); vs a = 0 +0.00001 / +0.00003; within-event +0.00000 (shares unchanged by design).
+
+**Verdict: DEAD.** ≤ +0.00005 at any a, below the +0.0001 gate. The has-click side of the bag is as good as the
+control's.

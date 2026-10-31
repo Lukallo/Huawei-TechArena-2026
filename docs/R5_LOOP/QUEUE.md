@@ -348,7 +348,7 @@ already have. It earns its place by also deciding how much weight long-delay spe
 
 **Cost.** 1 h, < 2 GB.
 
-## Q9 [OPEN] Full-slate context: mean / max / std of every feature over the 10 candidates as per-candidate inputs
+## Q9 [RUNNING: gate executor] Full-slate context: mean / max / std of every feature over the 10 candidates as per-candidate inputs
 
 **Mechanism.** AA's head feeds every candidate the slate aggregate (mean, max and std over the 10 candidates of all
 323 features, through a 64-d context MLP). It also computes the outside (no-click) logit from that same aggregate.
@@ -508,7 +508,7 @@ Q11's MLP shape and Q12 first. If < +0.001, close the exposure line.
 
 **Cost.** 3 h.
 
-## Q14 [OPEN] Cheap gate for the AA lineage: SGNS item2vec on click sequences, residual-stacked
+## Q14 [RUNNING: gate executor] Cheap gate for the AA lineage: SGNS item2vec on click sequences, residual-stacked
 
 **Mechanism.** Of AA's families, SGNS is the one furthest from ours: negative-sampled skip-gram on time-ordered click
 sequences, no impressions. In AA's iteration path it is the single biggest step (ALS 0.678 → sampled-feedback
@@ -719,7 +719,7 @@ the AA blend (+0.0005) that crosses the +0.0028 line. The direct gain from bette
 
 **Cost.** 2–4 h, depending on whether a day-6 cache exists. Run it alone if it needs the 6.6 GB build.
 
-## Q18 [OPEN] Share-only recombination for the exposure-aware GBDT: shares from the exposure model, P(any) from the control
+## Q18 [DEAD 31 Oct, gate executor: recombination +0.00004 over the same-calibration exposure bag (a=0.5), cross-fit −0.00010 vs the bag [−0.00022, +0.00001]; the exposure bag has-click AUC 0.6694 is already equal to the control (0.6695 / 0.6701), so there is no P(any) contamination to remove; see RESULTS.md] Share-only recombination for the exposure-aware GBDT: shares from the exposure model, P(any) from the control
 
 **Mechanism.** Round-2 fact 3 says the generator's exposure term moves within-slate shares and not P(any). Q11's
 row-wise GBDT, with exposure as its #1 feature, raises p for well-matched rows without a constraint, so Σp over a
