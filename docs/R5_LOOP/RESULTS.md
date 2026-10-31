@@ -473,3 +473,17 @@ p_i = P_ctrl(any)^a · P_expo(any)^(1−a) · s_i^expo.
 
 **Verdict: DEAD.** ≤ +0.00005 at any a, below the +0.0001 gate. The has-click side of the bag is as good as the
 control's.
+
+## A6 / Q17 step 3 (31 Oct, blender, `r6_q17_wgreedy.py`, `logs_r6/q17_wgreedy.log`): eval-volume weighted greedy. DROPPED
+
+Val events re-weighted so the user's pre-cutoff impression count (log2 bins) matches eval's (eval users have about 2x
+the impressions; bin weights 0.46 to 3.7, label-free). Caruana run unweighted and weighted on the same 2x2 event folds
+over the 0.81538 pool. The unweighted plain held-out folds reproduce the board file exactly (0.81457 / 0.81622 /
+0.81510 / 0.81561), so the pool and folds are the same.
+
+- Weighted greedy vs unweighted, eval-weighted held-out AUC: **−0.00000**, folds [−1e-5, −1e-5, −1e-5, +2e-5]; plain
+  AUC −0.00000. Pass needs ≥ +0.0002 on all folds: **FAIL**.
+- Side finding: the eval-volume-weighted held-out AUC is 0.8250–0.8271 against 0.8146–0.8162 plain, about +0.0112. Most of
+  the stable board-minus-val offset (+0.0137) is the eval impression-volume mix, not the model.
+- Verdict: the greedy weights don't depend on volume. Q17 steps 1–2 and Q24 need a day-6 tsf K24 cache plus a Q11
+  bag (a 6.6 GB rebuild), and Q24 only pays if the day-6 slope triples. They stay behind A3/A4 in the rebuild queue.

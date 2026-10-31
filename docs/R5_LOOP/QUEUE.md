@@ -1749,3 +1749,327 @@ val already measured.
 **Leak.** None.
 
 **Cost.** Cache about 1 h at 6.6 GB, alone. GBDT final about 45 min. Net final about 35 min at 4.5 GB.
+
+---
+
+### Discoverer round 10 (31 Oct): real vs twin v3 on time, state and feedback. One new generator fact: the sampler reacts to clicks
+
+Scripts and outputs are in `docs/R5_LOOP/diag/` (`r10_*.py` next to `.out`). Each ran through `r6_ramgate.sh`, under 6 min and
+1.4 GB. Twin v3 replays the real users and timestamps, so a twin number is the null for the same events and the same
+code: twin v3 has no time, no state, no fatigue and a static π_u.
+
+1. **The sampler reacts to clicks** (`r10_adapt.py`, D7). After a click on an item of group g, the next slate's
+   fresh share of g, minus the user's leave-event-out share of g:
+
+   | gap to next event | real, clicked group | real, skipped-item group (control) | twin, clicked group | twin, skipped |
+   |---|---|---|---|---|
+   | < 15 min | **+0.0123** ± 0.0008 | −0.0013 | −0.0022 | −0.0022 |
+   | 15 min – 2 h | **+0.0117** ± 0.0004 | −0.0023 | −0.0034 | −0.0035 |
+   | 2 – 12 h | **+0.0082** ± 0.0003 | −0.0046 | −0.0049 | −0.0053 |
+   | 12 – 48 h | **+0.0043** ± 0.0004 | −0.0096 | −0.0091 | −0.0102 |
+   | 48 h + | +0.0011 ± 0.0015 | −0.0171 | −0.0184 | −0.0176 |
+
+   The negative baseline is the leave-one-out bias. It is the same in both worlds and for the skipped control.
+   - Net of it, a click raises the next slate's share of the clicked group by **+0.0145**. That is about 13% of an
+     average group share (0.11).
+   - The boost holds at +0.013 to +0.019 out to 48 h and beyond.
+   - The skipped item's group gets only +0.001.
+
+   Round 6's static-π check (split-half days 0–3 vs 4–6, 0.734 vs 0.732) could not see this. A click moves the share a
+   little, and the user's long-run mix barely changes.
+
+   **So the real π_u(t) is dynamic and click-driven**: agents that win attention get more slots. Q11's e_u weights
+   every pre-cutoff impression equally and ignores which groups were clicked when. This is the first sampler property
+   since round 5 that production gets wrong (→ Q32, Q33, Q37).
+
+   Two follow-up diagnostics are written but were still queued behind Track A's RAM reservation at writing time:
+   - `r10_react.py` R1/R2: is the reaction item-to-item inside the group, and does it accumulate over the last 5 clicks?
+   - `r10_recent.py` P1: recency-weighted e_u, real vs twin.
+
+   Their numbers are added below if they land.
+2. **Closed: real matches twin within noise.**
+   - **Item appeal drift.** The item CTR residual autocorrelation is flat in lag. For lags 1–5, real is +0.161 / +0.169 /
+     +0.154 / +0.160 / +0.157 and the twin +0.158 / +0.163 / +0.160 / +0.169 / +0.142 (`r10_itemdrift.py`).
+   - **Item supply.** Per-item daily count dispersion is 0.997 (Poisson). The CTR elasticity to the item's same-day share
+     is +0.008, against a permutation null sd of 0.018 (`r10_supply.py`). The −0.17 in `r10_drift.py` F5b came from 217
+     large items, so it was noise.
+   - **Item age.** No item is born inside the window (`r10_drift.py` F6).
+   - **Group × day CTR.** Real χ² is 162 on 114 df, against the twin's 104. But the residual isn't persistent (lag-1 corr
+     −0.04), so the previous day can't predict it.
+   - **Has-click state** (`r10_gen.py` D2). has_t minus the LOO rate, given has_{t−1}, matches the twin at every gap
+     within 1–2 SE (e.g. 2–12 h: −0.053 vs −0.053).
+   - **Delay** (D5). Val has-click by delay:
+
+     | delay | 0–6 h | 6–12 h | 12–24 h | 24–48 h | 48–72 h |
+     |---|---|---|---|---|---|
+     | real | 0.620 | 0.631 | 0.628 | 0.638 | 0.627 |
+     | twin | 0.640 | 0.623 | 0.632 | 0.619 | 0.625 |
+
+     Real rises slightly with delay (about 2.5 SE at the ends). `hrs_since_cut` already carries this (see the
+     per-cohort recalibration below).
+   - **Slate composition and has-click** (D6). By distinct groups, real is 0.663 / 0.635 / 0.621 / 0.607 and the twin
+     0.669 / 0.636 / 0.621 / 0.607.
+3. **Small real-vs-twin differences that don't pay over the bag** (`r10_resid.py`). This is the clogit gate over
+   `tsfx24g`: 30,154 clicked val events, cross-fitted by user, bag global 0.81489.
+   - **Skip fatigue.** A never-clicked item re-shown to the same user has CTR 0.0586 at 1–6 h after the last showing and
+     0.0528 at 72 h and later on real. The twin is flat. After a second re-showing the CTR is 0.044 real vs 0.056 twin.
+     But this touches only 0.6% of val rows. Indicator, log-hours and count columns give dWithin −0.00004 and dGlobal
+     ±0.00000. Closed (confirms the earlier DTAG verdict).
+   - **Repeat × exposure.** Real repeat CTR by lpi quintile runs 0.208 → 0.359, against the twin's 0.230 → 0.368, so real
+     is steeper at the bottom. `rep × g_lpi` gives dWithin −0.00021 [−0.00037, −0.00003] and dGlobal −0.00014. The bag
+     already has it. Closed.
+   - **Group-conditional taste** (the user's taste from clicks in the candidate's group, shrunk to the global taste).
+     Standalone within is 0.7708, worse than the global taste's 0.7807. Over the bag: dWithin +0.00001, dGlobal −0.00001.
+     Taste is one global vector, not per agent. Closed.
+   - **Per-cohort recalibration of the bag** (re-check of PT §18's "+0.00015"). The affine form is
+     logit p' = α_c + a_c·logit(bag):
+
+     | cohorts | affine | intercepts only |
+     |---|---|---|
+     | h_len × delay | **−0.00033** [−0.00042, −0.00023] | −0.00013 |
+     | u_imp × delay | −0.00022 | −0.00004 |
+     | delay only | −0.00005 | −0.00003 |
+     | h_len only | −0.00004 | −0.00001 |
+
+     The exposure bag is calibrated across cohorts. Closed.
+
+**Old verdicts re-checked against the lowered bar** (items that measured ≥ +0.0001 but were killed at +0.0003):
+- Q23 nocat (+0.00015) is already in QUEUE_A A3.
+- Luka's SLATE=1 (+0.00027) is A4.
+- Q15 (+0.00014 on the light estimator) is re-ranked up below.
+- The round-7 lab items stopped at its +0.003 cos gate measured +0.0003 to +0.0004 global on the twin. They are
+  re-flagged as Q34–Q36.
+- PT §18 recalibration is now negative (above).
+- Q19 (+0.00006), Q8 (+0.00004), Q16 (≤ +0.00007) and round 5 D/G (≤ +0.00007) stay dead.
+
+## Q32 [OPEN] Click-reactive exposure profile: estimate the current group mix π_u(t) from recency- and click-weighted impressions, not the flat all-impressions mean
+
+**Mechanism.** Fact 1 of round 10.
+- The sampler gives the clicked group about +0.0145 more of the next slate (13% relative), and the boost lasts beyond
+  48 h. So the target slate is drawn from a π_u(t) tilted toward the user's recently clicked groups.
+- Round 2's share-only fit suggests the choice rule's exposure term is a·log π_u(t). If so, the Q11 profile e_u is a
+  blurred estimate of the quantity that enters utility: it puts equal weight on every pre-cutoff impression, plus the
+  own slate.
+- The error is biggest for users whose recent clicks moved their mix. Those are the active users, with the most rows.
+- The own slate is the freshest sample of π_u(t), yet Q11 gives it only 10 of n_imp + 10 weight.
+
+**Why ≥ +0.0005 is plausible (P ≈ 0.15; expected +0.0001 to +0.0005).**
+- For: the exposure channel is worth +0.00175 with the static estimator, and `ex_cos` is the bag's #1 feature. A
+  13%-per-click drift that the estimator ignores is a first-order misspecification of that feature, not a new weak
+  channel.
+- Against: round 5's l_clk (π^click shrunk to π^imp) was only +0.00005 global, and the impressions already partly
+  reflect past clicks.
+
+**Light evidence still to read.**
+- `r10_recent.py` P1: within-event AUC of cos(e_h, f_i) for slate-recency half-lives h = ∞ / 30 / 10 / 3 slates, real
+  against twin. The twin's π is static, so it should prefer h = ∞.
+- P2: the clogit gate over `tsfx24g` for cos(e_h, f), cos(e_h, f) − cos(e_∞, f), and the recent-5-slate group share.
+- If P1 on real prefers a finite h and the twin doesn't, the mechanism is confirmed.
+
+**Gate spec (GATE EXECUTOR, residual over the exposure bag, VAL_DAY=4).** `r6b_q32.py`.
+1. Use the Q11 basis at c4 (`r5l_q23_common.expo_state`, the production e_u definition).
+   - Recency profile: e_u^(h) = Σ_k w_k f(slate k) / Σ_k w_k over pre-C4 slates, with w_k = exp(−k/h) and k the recency
+     rank (0 = newest). Add the own slate at weight 1. Use h ∈ {3, 10, 30}.
+   - Click-boosted variant: e_u^c = e_u + λ·(mean f of the user's last 5 pre-C4 clicked items), λ ∈ {0.1, 0.3}.
+2. Columns for each h:
+   - cos(e^(h), f_i);
+   - the dot over blocks 1–8 and over 9–23, each with its `_dmax`;
+   - cos(e^(h), f_i) − ex_cos;
+   - log(n_recent5(g) + 0.5) − log(n_all(g) + 0.5) for the candidate's group.
+3. Gate 1, GBDT residual (the Q23 harness, `r5l_q23_resid.py`):
+   - all rows, init logit(`pt2tsx24g_pva_bag`);
+   - inputs: the tsn24 cache + Q11's 38 columns + the arm;
+   - 2-fold by user, 2 seeds, 300 rounds, 150-draw paired user bootstrap;
+   - compare against the same frame with no arm.
+
+   Gate 2: the clogit in `r10_recent.py` P2.
+
+**Pass.** Residual ≥ +0.0001 with CI > 0, and the clogit dGlobal is not negative.
+
+**Heavy build spec (BLENDER).**
+1. Add the winning arm's columns to `r5b_expo.exposure_feats` behind `EXPO_REC=h`. Each row's slate recency ranks come
+   from its own pre-cutoff slates (strictly < c), so every training cutoff gets its own profile.
+2. Write `data/r5b_expo{rec}_spec_tr/va.npy` and `_final_tr/ev.npy`.
+3. Run `r5b_q28_family.py` (n* ≈ 440 at val, × 1.4 at final) on the tsn24 cache plus the new columns, as family
+   `tsfx24r`. Assert `K_SVD=24` in `data/final_meta.txt` before the final run.
+4. Run `r5b_team_greedy.py`.
+
+That is about 35 min val + 45 min final, at 5 GB. If the bag passes, also feed the same columns to the MNL exposure
+branch (`r5b_slatenet_expo.py`, seed 0).
+
+**Leak.** Inputs are only the row's own slates before its cutoff, the row's own (scored) slate, and pre-cutoff clicks.
+Recency ranks use slate timestamps strictly < c. At eval: all train slates (all before 27 Jan) plus the eval slate. No
+later slate of any user enters.
+
+**Cost.** Gate 45 min at < 2 GB. Build as above.
+
+## Q33 [OPEN] Choice-side counterpart of the click reaction: recent-click group and item-to-item exposure columns
+
+**Mechanism.** Suppose the reaction is an agent re-targeting the user after a click. The slots it adds may then be
+drawn near the clicked item in exposure space (item-to-item), not just from the same group. Those slots would carry a
+different click rate from the base π_u slots.
+
+Candidate-level columns:
+- `rc_n5`: the number of the user's last 5 pre-C4 clicks in the candidate's group;
+- `rc_last`: whether the last click was in the same group;
+- `rc_dec`: a group count decayed by click recency, exp(−k/5);
+- `rc_fcos`: the max cos, in the impression basis, between the candidate and the last 5 clicked items; `rc_fcos1` is
+  the same for the last click only.
+
+The bag has taste-space history similarity (`svd_last_cos`, `sph_hist`), but nothing in the exposure basis keyed to
+click recency.
+
+**Why ≥ +0.0005 is plausible (P ≈ 0.08; expected 0 to +0.0003).** Fact 1 establishes the sampler side; whether choice
+also responds is open. `r10_react.py` answers three questions:
+- R1: are next-slate items closer to the clicked item than to a skipped one, real vs twin?
+- R2: how big is the boost at 0 / 1 / 2 / 3+ of the last 5 clicks?
+- R3: the clogit gate for the five columns.
+
+R1 and R2 together say whether the reaction is item-level and cumulative.
+
+**Gate spec.** Run `docs/R5_LOOP/diag/r10_react.py` (light, < 2 GB) if its `.out` doesn't have R3 yet. Then run the same
+GBDT residual harness as Q32, with the 5 columns plus `_dmax`.
+
+**Pass.** Residual ≥ +0.0001 with CI > 0.
+
+**Heavy build spec.** As Q32; one `EXPO_REC` switch can carry both column sets. The clicks are pre-cutoff history clicks
+(`h_ts < c`), and the basis is the per-cutoff Q11 basis.
+
+**Leak.** Pre-cutoff clicks and impressions only.
+
+**Cost.** Gate 30 min.
+
+## Q34 [OPEN] Seed-averaged taste vectors as extra GBDT columns (re-flag of round 7: 4-seed ft average + sph = +0.0009 val cos, +0.0004 twin global)
+
+**Mechanism.**
+- Round 7 measured fine-tune seed-to-seed cos at 0.9974.
+- A 4-seed aligned average + sphere fit gave +0.0009 val-weighted cos and +0.0004 global on twin v3 (light estimator,
+  +t·pop). Round 7 stopped it at its +0.003 cos gate, not for lack of a gain.
+- Production's multi-K families average across K, not across seeds at one K. So the variance part of the item error is
+  still in every family's taste columns, and taste columns are the GBDT's #2–#5 features.
+
+**Why ≥ +0.0005 is plausible (P ≈ 0.1; expected +0.0001 to +0.0004).**
+- For: +0.0004 twin global for the light estimator. Round 7 found that step sizes transfer from twin to real about 1:1
+  (warm-up +0.0006 vs +0.0007, sphere fit +0.0008 vs +0.0008).
+- Against: the team blend already averages families, which recovers part of it.
+
+**Gate spec.** `r6b_q34.py`.
+1. At the day-4 cutoff, run the production fine-tune (`pipeline.get_ft`, K24, tag `_w0.5s1t0`) for seeds 1–3 (seed 0
+   exists).
+2. Align each to seed 0 by orthogonal Procrustes on items, weighted by impressions.
+3. Average, project, and run `sphere_fit.py` (production recipe) once on the average. `r7_lab2.py ARM=ftavg14` has the
+   K14 version.
+4. Columns: `sph_roc`, `sph_full`, `sph_hist` and `ft_roc` from the averaged vectors, each with `_dmax`, as residual
+   columns over the bag (Q32 harness).
+
+**Pass.** Residual ≥ +0.0001 with CI > 0.
+
+**Heavy build spec.**
+1. Build the averaged vectors at every training cutoff (days 1–3 for val; days 1–6 + 7 for final). That is 3 extra
+   fine-tunes per cutoff (about 20 min each) plus one sphere fit each.
+2. Rebuild the tsn24 cache with `FT_SEEDS=4` (6.6 GB, alone).
+3. Run `r5b_q28_family.py` → family `tsfx24s`, then the team greedy.
+
+The fine-tunes total about 8–10 h. Run them overnight in a nohup driver.
+
+**Leak.** None new: the same pre-cutoff training data at each cutoff, just more seeds.
+
+**Cost.** Gate 1.5 h (3 fine-tunes) at < 3 GB. Build overnight.
+
+## Q35 [OPEN] Exposure-aware sphere fit as a residual taste column (re-flag of Q12: +0.0005 val cos, +0.0003 twin global)
+
+**Mechanism.**
+- The sphere fit's choice likelihood has no exposure term. So the item vectors absorb part of the click excess on
+  high-π groups as taste.
+- Round 7's `ARM=expo_est` (the estimated a·lpi + b·win in the likelihood) gave +0.0005 cos and +0.0003 global on the
+  twin. Q12 was killed at the +0.0003 bar, which it just touched.
+- With Q32's dynamic π_u(t), the right exposure offset in that likelihood is the per-event one, not the per-user mean.
+  Round 7 never tried that variant.
+
+**Why ≥ +0.0005 is plausible (P ≈ 0.07; expected +0.0001 to +0.0003).**
+
+**Gate spec.**
+1. Port `r7_lab2.py ARM=expo_est` to real data at the day-4 cutoff (the `r7_real_ref.py` frame). Use the offset
+   a·E[log π_u(g)] + b·e_u·(f_i − m_g) per training event, with (a, b) fixed from round 6 at (0.63, 1.78).
+2. Variant: a per-event offset from Q32's e_u^(h).
+3. Columns: `sph_roc`, `sph_full` and `sph_hist` from the new vectors, as residuals over the bag.
+
+**Pass.** Residual ≥ +0.0001 with CI > 0.
+
+**Heavy build spec.**
+1. Run the sphere fit with the offset at every cutoff (one fit per cutoff, about 10 min).
+2. Rebuild the cache and run `r5b_q28_family.py` → `tsfx24p`.
+3. Run the team greedy.
+
+**Leak.** The offset uses each training event's own pre-cutoff state plus its own slate.
+
+**Cost.** Gate 1 h at < 3 GB.
+
+## Q36 [OPEN, low] Warm-up pseudo-slates with an outside option at weight 1 (re-flag of 5b T9)
+
+**Mechanism.**
+- 5b T9: real warm-up clicks are as informative as logged clicks (N = 3: 0.7489 vs 0.7529).
+- The fine-tune still treats them as forced-choice pseudo-slates at WARM_W = 0.5. But the generator's warm-up clicks
+  came from real slates that had a no-click option.
+- Q19 fixed the companions and found nothing over the bag. The weight and outside-option half was never tested: round
+  7's `warm1_sph` arm wasn't run.
+
+**Why ≥ +0.0005 is plausible (P ≈ 0.04; expected 0 to +0.0002).** WARM itself was worth +0.0007, and the weight change
+is a fraction of that.
+
+**Gate spec.**
+1. Run `r7_lab2.py ARM=warm1_sph` on the twin first (5 min).
+2. Then run it on real: `get_ft` with `WARM_W=1` and an outside logit set to the user's c_u prior, estimated without
+   pre-T0 data.
+3. Columns as in Q34, as a residual over the bag.
+
+**Pass.** Residual ≥ +0.0001 with CI > 0.
+
+**Heavy build spec.** As Q34, but with one fine-tune per cutoff instead of three.
+
+**Leak.** None: warm-up clicks are before T0.
+
+**Cost.** Gate 45 min.
+
+## Q37 [OPEN, low] Twin v3.2: click-reactive π_u(t) in the twin sampler
+
+**Mechanism.** Fact 1. Twin v3 draws every slate from a static π_u. So it can't gate Q32 or Q33, and it can't tell
+whether the exposure utility uses π_u(t) or the mean π_u.
+
+**Spec.**
+1. In `r6_twin3.py` `draw_groups`, draw slates event by event inside `simulate` from
+   π_u(t) ∝ π_u · exp(η·Σ_{recent clicks} 1[g]·decay).
+2. Fit η and the decay to the D7 table.
+3. Fit both choice forms (a·log π_u vs a·log π_u(t)) by indirect inference on the real Q32 P1 numbers.
+
+**Pass.** The twin reproduces the D7 table within 2 SE. This is a gate tool, not a production lever.
+
+**Cost.** 1.5 h at < 1.5 GB.
+
+---
+
+**Re-rank of the OPEN items, discoverer round 10** (Q9 and Q14 are RUNNING with the gate executor):
+1. **Q32**: the one new generator fact; a first-order error in the #1 feature; cheap gate.
+2. **Q33**: the same mechanism on the choice side; can share Q32's gate run.
+3. **Q15**: re-ranked up. It measured +0.00014 on the real light estimator, which passes the lowered +0.0001 bar on paper,
+   and its GBDT gate was never run.
+4. **Q34**: +0.0004 measured on the twin; expensive build.
+5. **Q17**, then **Q24**: eval-volume calibration (also QUEUE_A A6).
+6. **Q35**, **Q25**.
+7. **Q30**, **Q36**, **Q37**.
+8. Q22, Q27, Q7 (unchanged, low).
+
+Top 3 for the gate executor: **Q32**, **Q33** (run together), **Q15**.
+
+Closed by diagnostic in round 10:
+- item appeal drift;
+- item supply / saturation;
+- item age;
+- group × day drift as a predictor;
+- has-click state;
+- has-click by delay beyond `hrs_since_cut`;
+- slate composition and has-click;
+- skip fatigue (DTAG);
+- repeat × exposure;
+- group-conditional (per-agent) taste;
+- per-cohort recalibration of the bag (PT §18).

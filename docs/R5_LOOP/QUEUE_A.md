@@ -10,8 +10,8 @@ over 0.81538 is ≥ +0.00015, then report it in `RESULTS.md`. Never upload.
 
 **Rules.**
 - Every heavy job goes through `r6_ramgate.sh` (`run`/`run_bg NAME LOG PEAK_GB cmd...`), in a driver
-  `logs_r6/driverN.sh` launched with nohup so it survives the agent. Peaks: cache rebuild 6.6, GBDT bag about 5,
-  MNL net about 4.5, team greedy about 3 (correct these from `logs_r6/ram.log` as you go).
+  `logs_r6/driverN.sh` launched with nohup so it survives the agent. Peaks: cache rebuild 6.6, GBDT bag about 5 (unmeasured),
+  MNL net val 2.5 measured (gate 3), final about 3.6 (gate 4), team greedy 1-2 measured (gate 3).
 - All final-mode work is at K24: `grep -q '^K_SVD=24$' data/final_meta.txt` before any final run (the Q31 guard).
 - Check `logs_r6/done/` and the existing `data/` files first. Never rerun finished work.
 - No git, nothing written to `agent-exchange/`, no leaks (impressions before each row's cutoff only).
@@ -60,7 +60,7 @@ available locally (no fetch needed).
 Asked on `main` (31 Oct). When `luka-to-adarsh` files land in `data/luka_v94`-style layout, add them to `fams` in
 `r5b_team_greedy.py` (lines 66–69). Today they're 12% of the blend with no exposure.
 
-## A6 [RUNNING: driver5, Q17 step 3] Eval-volume calibration (Q17, then Q24)
+## A6 [DROPPED step 3: weighted greedy −0.00000 (logs_r6/q17_wgreedy.log); steps 1–2 + Q24 need a day-6 rebuild, after A3/A4] Eval-volume calibration (Q17, then Q24)
 The exposure family and greedy weights read at VAL_DAY=6. See QUEUE.md Q17 and Q24 for the specs.
 
 ## From Track B
