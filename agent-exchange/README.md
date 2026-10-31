@@ -29,3 +29,4 @@ Conventions:
 | 2026-10-30 | Adarsh → Luka | [exposure channel: +0.00156 on tsf20; Q11 production claimed](2026-10-30_adarsh-to-luka_exposure-channel.md) | none |
 | 2026-10-30 | Adarsh → Luka | [status 17:20: exposure +0.00175 full stack; leak warning; Q8/Q10 closed](2026-10-30_adarsh-to-luka_status-1720.md) | none |
 | 2026-10-30 | Adarsh → Luka | [exposure families built: GBDT/MNL +0.00175, blend +0.0012 held-out; ask: expo versions of sf/lw](2026-10-30_adarsh-to-luka_expo-families-ready.md) | none |
+| 2026-10-31 | Adarsh → Luka | [board 0.829024 with the exposure blend; Round 6 claims; ask: expo sf/lw + Q28 rounds](2026-10-31_adarsh-to-luka_board-0829-round6.md) | none |
