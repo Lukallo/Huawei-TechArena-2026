@@ -47,7 +47,7 @@ needs the val Xtr (deleted) and a K20/K16 final cache: built in `data/fk20`, `da
 `data/final_*` stays K24) with `r6_q28_family.py` / `r6_slatenet_expo.py` (FINAL_DIR, FINAL_K). tsn Rtr/Rva are
 identical across K, so the r5b exposure files are reused as they are.
 
-## A4 [OPEN] Luka's SLATE=1 co-show columns inside the exposure bag
+## A4 [RUNNING: driver4, waits for RAM] Luka's SLATE=1 co-show columns inside the exposure bag
 `pipeline.py SLATE=1` (`origin/claude-dev` 1287591: pool_cos, cooc_cos) gated +0.00027 on his bag. Merge only those
 feature lines into our `pipeline.py` behind the same flag (check `git show 1287591 -- pipeline.py`; ask the coordinator
 to fetch). Then build a `tsfx24g` variant with SLATE=1.
@@ -60,7 +60,7 @@ available locally (no fetch needed).
 Asked on `main` (31 Oct). When `luka-to-adarsh` files land in `data/luka_v94`-style layout, add them to `fams` in
 `r5b_team_greedy.py` (lines 66–69). Today they're 12% of the blend with no exposure.
 
-## A6 [OPEN, after A1–A3] Eval-volume calibration (Q17, then Q24)
+## A6 [RUNNING: driver5, Q17 step 3] Eval-volume calibration (Q17, then Q24)
 The exposure family and greedy weights read at VAL_DAY=6. See QUEUE.md Q17 and Q24 for the specs.
 
 ## From Track B

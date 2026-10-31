@@ -1,0 +1,11 @@
+real 24h buckets: items 7,284, dispersion 0.997; pairs 43,193; corr(CTR res, share res) +0.0015; elasticity dlogitCTR/dlogshare +0.008 (perm null sd 0.018); share-res lag-1 corr -0.063; sd share res 0.123
+     items with 200-1000 imps: pairs 42,976 elasticity +0.010 sd share 0.123
+     items with 1000-5000 imps: pairs 217 elasticity -0.262 sd share 0.073
+Traceback (most recent call last):
+  File "C:\Users\Adarsh Arun\Downloads\Huawei-TechArena-2026\docs\R5_LOOP\diag\r10_supply.py", line 31, in <module>
+    r -= np.average(r, weights=n[mm, k]); s -= np.average(s, weights=n[mm, k])
+         ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Adarsh Arun\.venvs\techarena\Lib\site-packages\numpy\lib\_function_base_impl.py", line 601, in average
+    raise ZeroDivisionError(
+        "Weights sum to zero, can't be normalized")
+ZeroDivisionError: Weights sum to zero, can't be normalized
