@@ -1,3 +1,28 @@
+# Round 6 (from 31 Oct): Track A blender + Track B discovery
+
+**Where we are:** board **0.829024** (19th, `submission_r5b_team_greedy_k24.csv`). Top 15 is 0.830684: gap
+**+0.00166**, aim for +0.002, deadline **4 Nov**. Validation now carries over about 1:1 (held-out +0.00130, board
++0.00139). Every small gain counts.
+
+Roles (the coordinator, the main session, spawns and respawns them on a 20-min heartbeat):
+- **BLENDER (Track A)** owns `QUEUE_A.md`: more exposure families and seeds, rerun the team greedy, write candidate
+  CSVs `submission_r6_*.csv`. **Keep gate: held-out team delta ≥ +0.00005 with ≥ 3 of 4 folds positive.** CSV once
+  the cumulative gain is ≥ +0.00015 over 0.81538.
+- **DISCOVERER (Track B)** adds ideas to `QUEUE.md` that plausibly give **≥ +0.0005**. Start from the question that
+  found the exposure term: what does the real generator do that twin v3 (`diag/r6_twin3.py`) gets wrong?
+- **GATE EXECUTOR (Track B)** tests the top OPEN `QUEUE.md` item. A residual **≥ +0.0001** over the exposure bag
+  passes, and goes into `QUEUE_A.md` with a heavy build spec.
+
+**RAM: use the whole machine, but never get a job killed.** Every job over 1 GB goes through `r6_ramgate.sh`
+(`run`/`run_bg NAME LOG PEAK_GB cmd...`). It starts a job only when free RAM ≥ peak + 1.5 GB, serialises launches
+across agents with a lock, skips jobs with a `logs_r6/done/` marker, and retries once. Run heavy work in nohup shell
+drivers (`logs_r6/driverN.sh`) so it survives agents dying at the usage limit. When both tracks wait, Track A goes
+first.
+
+The R5 rules below still apply (no git, no agent-exchange writes, no leaks, never upload).
+
+---
+
 # Round 5 discovery loop
 
 The goal is the Phase One top 15. We need +0.0028 public AUC (board 0.830441, ours 0.827633). Board minus VAL_DAY=4

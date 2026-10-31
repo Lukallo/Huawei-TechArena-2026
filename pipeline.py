@@ -897,6 +897,12 @@ def main(mode):
         Xev, _, rows, _ = build(CUT, E, np.arange(len(E["e_ts"])), False)
         if env_on("CACHE_X"):
             np.save(f"{DATA}/final_Xev.npy", Xev); np.save(f"{DATA}/final_Rev.npy", rows)
+            # Q31 guard: final-mode scripts assert the K of the shared final cache (it is rebuilt per K)
+            flags = " ".join(f"{k}={os.environ[k]}" for k in sorted(os.environ) if k in (
+                "PSKIP", "BACKBONE", "BB_COL", "UCU", "JOINT", "POST_FIT", "POST_ITEM", "POST", "RATES", "NOCAL", "OE",
+                "KAPPA", "SPH", "MF", "FT", "EV", "WARM", "WARM_W", "TARGETS", "SPHFIT"))
+            with open(f"{DATA}/final_meta.txt", "w") as f:
+                f.write(f"K_SVD={K_SVD}\n{flags}\n")
             if env_on("CACHE_ONLY"):
                 return
         init_ev = backbone(Xev, cols)

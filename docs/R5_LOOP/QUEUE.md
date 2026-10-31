@@ -1555,7 +1555,7 @@ cache (the Q11 control features), backbone init = logit(postU_pclick) as in prod
    Here the best has-click model is the MNL exposure net (0.6727). The share × P(any) recombination above (−0.0015)
    says that its edge doesn't transfer.
 
-## Q28 [OPEN] Re-tune the GBDT bag's round count under the backbone: early-stopped members, rounds scaled ×1.4 for final
+## Q28 [DONE 31 Oct: n* ≈ 440, held-out +0.00033 on the exposure bag (tsfx24g); in the board-0.829024 blend; see RESULTS.md] Re-tune the GBDT bag's round count under the backbone: early-stopped members, rounds scaled ×1.4 for final
 
 **Mechanism.** Fact 1. Every GBDT family (tsf K14–K28, tsfx24e, warm) is a bag of members boosted about 10× past
 the val optimum, because the `BACKBONE=1` init leaves a small residual that saturates in about 130–230 rounds. On the
@@ -1591,7 +1591,7 @@ folds.
 **Cost.** Val about 35 min (the members are now about 10× cheaper to evaluate, but the curve run trains to n once).
 Final about 15 min at n*. RAM as Q11 (5 GB final, so run it alone).
 
-## Q29 [OPEN] Signed-weight logistic stack on probit ranks in place of the rank Caruana blend
+## Q29 [DEAD 31 Oct: −0.00004 vs Caruana held-out; see RESULTS.md] Signed-weight logistic stack on probit ranks in place of the rank Caruana blend
 
 **Mechanism.** Fact 3. Caruana can only add families with positive integer counts. A logistic stack on probit ranks
 can give a family a negative weight. For example, tsfx24e − λ·tsf_k20 cancels the shared, non-exposure part of the
@@ -1722,7 +1722,7 @@ engineering track totals about +0.0004 to +0.0008 board.
 **Re-rank of the OPEN items, discoverer round 9:** 1. **Q31** (before Q28's final run, which shares the cache) →
 2. Q28 → 3. Q29 → 4. as in round 8.
 
-## Q31 [OPEN, do first; blocks Q28's final] Rebuild the K24 final cache and re-run the exposure families' final mode
+## Q31 [DONE 31 Oct: K24 cache verified 1.9e-06, final_meta.txt guard; see RESULTS.md] Rebuild the K24 final cache and re-run the exposure families' final mode
 
 **Mechanism.** Fact 1 above. The val side is K24, but the eval side of `tsfx24e` and `mnlx_tsf_k24` (and of Q28's
 `tsfx24q`/`tsfx24b`, if they are built now) is K28. The blend weights were chosen for K24 models.

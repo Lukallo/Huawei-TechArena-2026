@@ -1,5 +1,10 @@
 # Results
 
+> **BOARD (31 Oct): `submission_r5b_team_greedy_k24.csv` scored 0.829024** (19th), +0.001391 over 0.827633. The
+> held-out team blend predicted +0.00130, so validation carries over about 1:1 here. Top-15 line 0.830684
+> (MUnemployed): gap **+0.00166**. Round 6 (Track A blender + Track B discovery) starts from this file: team
+> held-out 0.81538, full-val 0.81542.
+
 > **CANDIDATE BOMB (30 Oct): bilinear exposure term.** tsf20 + bilinear exposure scores **0.81407 vs 0.81308**
 > (+0.00156 [+0.00131, +0.00189] vs its own residual baseline). Source: round-5b executor, `logs_r5b/bilin_stack.log`.
 > The real sampler has about 10 user-specific exposure dims, independent of taste and hinge-shaped in logit; they
@@ -432,3 +437,22 @@ even though pooling makes it +0.0008 better standalone on day 3. The trees alrea
 diagonal products and blocks. No production spec. Optional, below the bar: if the Q11 bag is rebuilt for another
 reason, the 13 non-categorical Q23 columns are cheap and worth about +0.0001 (one gate, CI > 0); not worth a rebuild on
 their own. Q20 closes with Q23.
+
+## Q31 + Q28 + K24 team greedy + Q29 (30–31 Oct, overnight chain `logs_r5b/night_driver3.sh`). DONE; board 0.829024
+
+Logged by the coordinator on 31 Oct: the executor that ran the chain was stopped by the usage limit at 23:26, and the
+chain finished on its own at 02:01.
+
+- **Q31 (cache fix): DONE.** K24 final cache rebuilt; `docs/R5_LOOP/diag/r9_cachek.py` K24 max |diff| 1.91e-06
+  (`logs_r5b/cachek_k24.log`). `pipeline.py` CACHE_X final now writes `data/final_meta.txt` (K_SVD + flags), and the
+  chain asserts `K_SVD=24` before running.
+- **Q28 (bag rounds): DONE, kept.** Early-stopped n* about 440 rounds (`data/r5b_q28_nstar.json`). Held-out bag
+  0.81487 vs production tsfx24e 0.81455: **+0.00033**, all 4 folds positive; full-val +0.00034 [+0.00016, +0.00051]
+  (`logs_r5b/q28_val.log`). The final family is `tsfx24g` (`data/l1/tsfx24g_ev.npy`).
+- **mnlx_tsf_k24 seeds 0 and 1:** val 0.81459 / 0.81455; finals rebuilt on the K24 cache.
+- **Team greedy (`r5b_team_greedy.py`, `logs_r5b/team_greedy_final.log`):** held-out team **0.81538** vs no-expo
+  0.81407, **+0.00130**, folds [+0.00131, +0.00117, +0.00151, +0.00122]. Weights: tsfx24g 24, L_mnlsf_k20 6,
+  mnlx s0 7, mnlx s1 4, mnl_tsf_k16_seed1 3, mnl_warm_k12_seed0 3, warm_k12 1 (Luka share 0.12). File
+  `submission_r5b_team_greedy_k24.csv`. **Board 0.829024.**
+- **Q29 (logistic stack): DEAD.** −0.00004 vs Caruana, folds [−5e-5, −3e-5, −7e-5, 0]. Eval Spearman with the
+  Caruana file 0.99982. `submission_r5b_team_greedy_k24_q29.csv` is not for upload.
