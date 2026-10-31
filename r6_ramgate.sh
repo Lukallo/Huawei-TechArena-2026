@@ -10,18 +10,38 @@ HEADROOM=${HEADROOM:-1.5}; RAMP=${RAMP:-120}
 PY="${PY:-$HOME/.venvs/techarena/Scripts/python.exe}"
 mkdir -p "$R6/done"
 free_gb() { powershell -NoProfile -Command "[math]::Round((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory/1MB,2)" | tr -d '\r'; }
-ramlog_start() {  # one logger per machine; writes free GB every 60 s
+ramlog_start() {  # one logger per machine, detached so it outlives the driver; writes free GB every 60 s
   if [ -f "$R6/ramlog.pid" ] && kill -0 "$(cat "$R6/ramlog.pid")" 2>/dev/null; then return; fi
-  ( while :; do echo "$(date '+%m-%d %T') $(free_gb)" >> "$R6/ram.log"; sleep 60; done ) &
+  nohup bash -c 'while :; do echo "$(date "+%m-%d %T") $(powershell -NoProfile -Command "[math]::Round((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory/1MB,2)" | tr -d "\r")" >> "$0/ram.log"; sleep 60; done' "$R6" > /dev/null 2>&1 &
   echo $! > "$R6/ramlog.pid"
 }
+# Anti-starvation: a job with PEAK >= BIG that has waited RESERVE_AFTER seconds writes logs_r6/reserve/<pid> with its
+# need. While a live reservation from another job exists, a job may start only if free >= its need + the reserved need.
+BIG=${BIG:-4}; RESERVE_AFTER=${RESERVE_AFTER:-600}
+mkdir -p "$R6/reserve"
+reserved_gb() {  # largest live reservation held by another process; a reserver yields only to older reservations
+  local m=0 f p n mine="$R6/reserve/$1"
+  for f in "$R6"/reserve/*; do
+    [ -f "$f" ] || continue; p=${f##*/}
+    [ "$p" = "$1" ] && continue
+    kill -0 "$p" 2>/dev/null || { rm -f "$f"; continue; }
+    [ -f "$mine" ] && ! [ "$f" -ot "$mine" ] && continue
+    n=$(cat "$f"); m=$(awk "BEGIN{print ($n > $m) ? $n : $m}")
+  done
+  echo "$m"
+}
 wait_budget() {  # $1 = peak GB of the job about to start
-  local need; need=$(awk "BEGIN{print $1 + $HEADROOM}")
+  local need t0 me=$BASHPID; need=$(awk "BEGIN{print $1 + $HEADROOM}"); t0=$(date +%s)
   while :; do
+    if awk "BEGIN{exit !($1 >= $BIG)}" && [ $(( $(date +%s) - t0 )) -ge "$RESERVE_AFTER" ] && [ ! -f "$R6/reserve/$me" ]; then
+      echo "$need" > "$R6/reserve/$me"; echo "$(date +%T) reserving $need GB"
+    fi
+    # a lock older than RAMP + 60 s belongs to a dead launcher: clear it
+    [ -d "$R6/launch.lock" ] && [ $(( $(date +%s) - $(stat -c %Y "$R6/launch.lock") )) -gt $(( RAMP + 60 )) ] && rmdir "$R6/launch.lock" 2>/dev/null
     if mkdir "$R6/launch.lock" 2>/dev/null; then
-      local f; f=$(free_gb)
-      awk "BEGIN{exit !($f >= $need)}" && return 0
-      rmdir "$R6/launch.lock"; echo "$(date +%T) waiting: need $need GB, free $f GB"
+      local f r; f=$(free_gb); r=$(reserved_gb "$me")
+      awk "BEGIN{exit !($f >= $need + $r)}" && { rm -f "$R6/reserve/$me"; return 0; }
+      rmdir "$R6/launch.lock"; echo "$(date +%T) waiting: need $need GB (+ $r reserved), free $f GB"
     fi
     sleep 60
   done

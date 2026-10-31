@@ -1,0 +1,13 @@
+D7 real: next-slate share excess of the previous event's group
+   gap[0,0.25)h clicked-group +0.0123±0.0008 (n 20,425) skipped-group -0.0013±0.0005
+   gap[0.25,2)h clicked-group +0.0117±0.0004 (n 91,710) skipped-group -0.0023±0.0002
+   gap[2,12)h clicked-group +0.0082±0.0003 (n 148,168) skipped-group -0.0046±0.0002
+   gap[12,48)h clicked-group +0.0043±0.0004 (n 73,104) skipped-group -0.0096±0.0003
+   gap[48,1e+09)h clicked-group +0.0011±0.0015 (n 6,704) skipped-group -0.0171±0.0010
+D7 twin: next-slate share excess of the previous event's group
+   gap[0,0.25)h clicked-group -0.0022±0.0007 (n 20,154) skipped-group -0.0022±0.0005
+   gap[0.25,2)h clicked-group -0.0034±0.0003 (n 91,551) skipped-group -0.0035±0.0002
+   gap[2,12)h clicked-group -0.0049±0.0003 (n 147,740) skipped-group -0.0053±0.0002
+   gap[12,48)h clicked-group -0.0091±0.0004 (n 73,445) skipped-group -0.0102±0.0003
+   gap[48,1e+09)h clicked-group -0.0184±0.0013 (n 6,702) skipped-group -0.0176±0.0009
+[    13s] done

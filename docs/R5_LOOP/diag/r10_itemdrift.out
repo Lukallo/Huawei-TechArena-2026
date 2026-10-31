@@ -1,0 +1,3 @@
+real: item CTR residual autocorr lag 1: +0.1605 (pairs 33,457) | lag 2: +0.1694 (pairs 27,830) | lag 3: +0.1544 (pairs 22,287) | lag 4: +0.1597 (pairs 16,824) | lag 5: +0.1573 (pairs 11,240)
+twin: item CTR residual autocorr lag 1: +0.1581 (pairs 34,709) | lag 2: +0.1627 (pairs 28,886) | lag 3: +0.1602 (pairs 23,135) | lag 4: +0.1686 (pairs 17,427) | lag 5: +0.1419 (pairs 11,557)
+[     3s] done

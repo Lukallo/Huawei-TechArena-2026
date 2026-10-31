@@ -627,7 +627,7 @@ ft k14 8-sphere) scores 0.7993; taste + 0.2·cos(e_u, f_i) scores **0.8051**.
    - Repo (`git fetch`, 17:15): `origin/main` agent-exchange has nothing new from Luka since 29 Oct. The latest is our
      own exposure note. `origin/claude-dev` is unchanged since cced87c (29 Oct 22:38, SLATE=1 gate +0.00027).
 
-## Q15 [OPEN, demoted by discoverer round 6: the 2-fold global basis gains +0.00024 on the twin and +0.00014 on real (light estimator, day 4); the GBDT-attenuation argument is still untested] Eval-strength item exposure factors at every training cutoff (one global impression basis, own later slates excluded)
+## Q15 [DEAD 31 Oct, gate executor: not run, outside the Round 6 leak rule (its item factors use other users' post-cutoff impressions; Round 6 allows only impressions before each row's cutoff plus the scored slate). Earlier light number +0.00014 real day 4. Was: demoted by discoverer round 6: the 2-fold global basis gains +0.00024 on the twin and +0.00014 on real (light estimator, day 4); the GBDT-attenuation argument is still untested] Eval-strength item exposure factors at every training cutoff (one global impression basis, own later slates excluded)
 
 **Mechanism.** Facts 6 and 7. Q11's GBDT learns how exposure maps to clicks from training rows built at cutoffs 1–3
 (1–6 for the final model). There, f_i comes from 1–3 days of impressions, and the exposure signal is 0.53–0.56 within
@@ -1175,7 +1175,7 @@ mean the board under-uses exposure by more than val shows, which no other test c
 
 **Cost.** 30 min after Q17.
 
-## Q25 [OPEN, after the Q11 nets] Generator-exact MNL family: share-only group-posterior branch in the exposure net (IIA confirmed, no nest layer)
+## Q25 [RUNNING: gate executor] Generator-exact MNL family: share-only group-posterior branch in the exposure net (IIA confirmed, no nest layer)
 
 **Mechanism.** Fact 3 establishes that the choice rule is a plain MNL once exposure is in (λ_nest 1.04, competitor
 strength terms ≈ 0). Facts 1, 2 and 5 establish that the outside option depends on c_u only, not on the slate's

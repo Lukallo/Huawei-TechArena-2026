@@ -20,6 +20,7 @@ T0, DAY = 1737331200, 86400
 C4 = T0 + 4 * DAY
 NI = 50000
 F32 = np.float32
+MON = None
 
 
 def sequences(T):
@@ -63,8 +64,14 @@ def train_sgns(I, starts, D, epochs, seed=0, neg=8, bs=16384, lr0=0.025):
     keep_p = np.where(cnt > 0, np.minimum(1.0, np.sqrt(t / np.maximum(f, 1e-12)) + t / np.maximum(f, 1e-12)), 0)
     noise = torch.tensor(cnt ** 0.75 / (cnt ** 0.75).sum())
     Win = torch.nn.Embedding(NI, D, sparse=True); Wout = torch.nn.Embedding(NI, D, sparse=True)
-    torch.nn.init.uniform_(Win.weight, -0.5 / D, 0.5 / D); torch.nn.init.zeros_(Wout.weight)
-    opt = torch.optim.SGD(list(Win.parameters()) + list(Wout.parameters()), lr=lr0)
+    ADAM = os.environ.get("OPT", "adam") == "adam"
+    if ADAM:  # SGD with batched pairs under-trains badly here (within 0.52 at 5 epochs); SparseAdam lr 0.01, bs 8192
+        bs, lr0 = 8192, float(os.environ.get("LR", 0.01))
+        torch.nn.init.normal_(Win.weight, std=0.1); torch.nn.init.normal_(Wout.weight, std=0.1)
+        opt = torch.optim.SparseAdam(list(Win.parameters()) + list(Wout.parameters()), lr=lr0)
+    else:
+        torch.nn.init.uniform_(Win.weight, -0.5 / D, 0.5 / D); torch.nn.init.zeros_(Wout.weight)
+        opt = torch.optim.SGD(list(Win.parameters()) + list(Wout.parameters()), lr=lr0)
     est = None; step = 0
     for ep in range(epochs):
         c, x = pairs_epoch(I, starts, keep_p, rng)
@@ -79,9 +86,15 @@ def train_sgns(I, starts, D, epochs, seed=0, neg=8, bs=16384, lr0=0.025):
             nn_ = torch.nn.functional.logsigmoid(-(vn @ vi.unsqueeze(2)).squeeze(2)).sum(1)
             loss = -(pos + nn_).mean()
             for g in opt.param_groups:
-                g["lr"] = max(lr0 * (1 - step / est), lr0 * 1e-3) * len(cc)  # per-pair SGD step (mean loss)
+                if ADAM:  # constant for the first half, then linear decay to 10%
+                    g["lr"] = lr0 * min(1.0, max(0.1, 2 * (1 - step / est)))
+                else:
+                    g["lr"] = max(lr0 * (1 - step / est), lr0 * 1e-3) * len(cc)  # per-pair SGD step (mean loss)
             opt.zero_grad(); loss.backward(); opt.step(); step += 1; tl += float(loss.detach()) * len(cc)
-        print(f"  D={D} epoch {ep}: pairs {len(c):,} loss {tl / len(c):.4f} ({time.time() - t0:.0f}s)", flush=True)
+        msg = f"  D={D} epoch {ep}: pairs {len(c):,} loss {tl / len(c):.4f} ({time.time() - t0:.0f}s)"
+        if MON is not None and (ep % 5 == 4 or ep == epochs - 1):  # diagnostic only; epochs are fixed in advance
+            msg += f"  [val within cos {MON(Win.weight.detach().numpy(), Wout.weight.detach().numpy(), cnt):.4f}]"
+        print(msg, flush=True)
     return Win.weight.detach().numpy().astype(F32), Wout.weight.detach().numpy().astype(F32), cnt
 
 
@@ -130,6 +143,9 @@ if __name__ == "__main__":
     dims = [int(d) for d in os.environ.get("DIMS", "16,32").split(",")]
     ep = int(os.environ.get("EPOCHS", 5)); torch.set_num_threads(int(os.environ.get("N_THREADS", 6)))
     feats = {}
+    from r5l_q26_resid import within_auc as _w
+    _y = np.load("data/pt2tsf20_yva.npy")
+    MON = lambda a, b, c: _w(_y, np.nan_to_num(row_feats(T, R, a, b, c, "m")["m_cos"], nan=-9))
     for D in dims:
         Win, Wout, cnt = train_sgns(I, starts, D, ep)
         feats.update(row_feats(T, R, Win, Wout, cnt, f"sg{D}"))
