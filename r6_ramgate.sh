@@ -18,9 +18,13 @@ ramlog_start() {  # one logger per machine, detached so it outlives the driver; 
 # Anti-starvation: a job with PEAK >= BIG that has waited RESERVE_AFTER seconds writes logs_r6/reserve/<pid> with its
 # need. While a live reservation from another job exists, a job may start only if free >= its need + the reserved need.
 BIG=${BIG:-4}; RESERVE_AFTER=${RESERVE_AFTER:-600}
-mkdir -p "$R6/reserve"
+mkdir -p "$R6/reserve" "$R6/running"
 reserved_gb() {  # largest live reservation held by another process; a reserver yields only to older reservations
-  local m=0 f p n mine="$R6/reserve/$1"
+  local m=0 f p n mine="$R6/reserve/$1" busy=0
+  # reservations only mean something while a gated job is running (its RAM will come back); otherwise ignore them
+  for f in "$R6"/running/*; do [ -f "$f" ] || continue; p=${f##*/}
+    kill -0 "$p" 2>/dev/null && busy=1 || rm -f "$f"; done
+  [ "$busy" = 1 ] || { echo 0; return; }
   for f in "$R6"/reserve/*; do
     [ -f "$f" ] || continue; p=${f##*/}
     [ "$p" = "$1" ] && continue
@@ -54,7 +58,9 @@ run() {
   for attempt in 1 2; do
     wait_budget "$peak"; echo "$(date +%T) start $name (attempt $attempt, peak ${peak} GB, free $(free_gb) GB)"
     release_after_ramp
-    if env "$@" > "$log" 2>&1; then touch "$R6/done/$name"; echo "$(date +%T) done $name"; return 0; fi
+    touch "$R6/running/$BASHPID"
+    if env "$@" > "$log" 2>&1; then rm -f "$R6/running/$BASHPID"; touch "$R6/done/$name"; echo "$(date +%T) done $name"; return 0; fi
+    rm -f "$R6/running/$BASHPID"
     echo "$(date +%T) FAILED $name, tail:"; tail -3 "$log"
   done
   return 1
