@@ -575,3 +575,10 @@ All ran through `r6_ramgate.sh`, < 2.5 GB, < 6 min. Family audit → QUEUE_A B1 
     calibration detail for Q27, not a production lever: the bag learns the slope itself.
   - Robustness, MINE=3 (8,473 users, `r11_q38_step0_m3.out`): real − twin −0.016 [−0.053, +0.013] (ex_cos) and
     −0.031 [−0.057, −0.001] (ex1_17). Still no excess.
+
+## Q15 + B1 + A2 k14 seed 1 (31 Oct 23:05, coordinator log)
+- **Q15 eval-strength item exposure factors (`logs_r6b/q15_gate.log`): DEAD.** gf +0.00000 [−0.00013, +0.00010],
+  gfB −0.00005, gfcos −0.00007.
+- **B1 warm GBDT exposure bag `tsfxw14g` (`logs_r6/gv_b1.log`): KEPT at the lowered gate.** +0.00005, folds [+8e-5,
+  +4e-5, −2e-5, +9e-5], 3/4 positive. Standalone val 0.81419. The final is chained in driver9 → `submission_r6_b.csv`.
+- **A2 warm k14 seed 1 (`logs_r6/gv_w14s1.log`): DROPPED.** +0.00000 over seed 0 (2/4).

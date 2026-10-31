@@ -92,7 +92,7 @@ decline (`logs_pt2/nn_val_reg_*.log`). EPOCHS=8 is already at n*. (2) tsfs / mnl
 features as tsf, val ≤ plain tsf, and each needs a 6.6 GB cache. Seeds 2–3 and the s34 GBDT seeds added +0.00000, so
 another copy of the tsf lineage won't add anything.
 
-## B1 [OPEN] Warm GBDT bag with exposure + Q23 + Q28 rounds (`tsfxw14g`), on the existing warm k14 caches
+## B1 [KEPT 31 Oct: +0.00005, 3/4; final in driver9] Warm GBDT bag with exposure + Q23 + Q28 rounds (`tsfxw14g`), on the existing warm k14 caches
 **Why.** The warm lineage is the one that gained most from exposure on the net side: +0.0028 val, against +0.0017 on
 tsf. It's also the most diverse lineage once exposure is in (13 of 48 greedy weight). Its GBDT twin (`warm_k14` bag,
 0.81059, fixed 1500/1200 rounds) is the last warm family with neither exposure nor Q28 rounds.
