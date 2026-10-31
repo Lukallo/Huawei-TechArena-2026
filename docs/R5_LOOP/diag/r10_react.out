@@ -1,0 +1,17 @@
+R1 real: pairs 262,483; next-slate fresh slots in the clicked group: mean cos to clicked 0.6597 | in the skipped item group: cos to skipped 0.6123; other-group slots: cos to clicked -0.0105, to skipped -0.0181
+R2 real: next-slate share excess of g by # of last-5 clicks in g (0/1/2/3+): -0.0006 (n 11,358,700) +0.0027 (n 1,323,815) +0.0072 (n 288,425) +0.0118 (n 110,780)
+R1 twin: pairs 261,579; next-slate fresh slots in the clicked group: mean cos to clicked 0.6236 | in the skipped item group: cos to skipped 0.5948; other-group slots: cos to clicked -0.0244, to skipped -0.0297
+R2 twin: next-slate share excess of g by # of last-5 clicks in g (0/1/2/3+): +0.0006 (n 11,293,396) -0.0034 (n 1,414,217) -0.0052 (n 285,050) -0.0067 (n 90,037)
+[    12s] generator part done
+R3 standalone within (fresh): rc_n5 0.5443
+R3 standalone within (fresh): rc_last 0.5250
+R3 standalone within (fresh): rc_dec 0.5527
+R3 standalone within (fresh): rc_fcos 0.5497
+R3 standalone within (fresh): rc_fcos1 0.5318
+  R3 rc_n5      theta/a +0.024/+0.029   dWithin -0.00001 [-0.00022, +0.00020]  dGlobal +0.00002 [-0.00001, +0.00006]
+  R3 rc_last    theta/a -0.000/+0.018   dWithin -0.00001 [-0.00011, +0.00010]  dGlobal +0.00000 [-0.00002, +0.00002]
+  R3 rc_dec     theta/a +0.029/+0.032   dWithin -0.00004 [-0.00030, +0.00016]  dGlobal +0.00003 [-0.00001, +0.00008]
+  R3 rc_fcos    theta/a -0.019/-0.005   dWithin -0.00000 [-0.00016, +0.00017]  dGlobal -0.00002 [-0.00004, +0.00000]
+  R3 rc_fcos1   theta/a -0.012/+0.007   dWithin +0.00002 [-0.00011, +0.00018]  dGlobal -0.00001 [-0.00002, +0.00001]
+  R3 all 5      theta/a -               dWithin +0.00013 [-0.00021, +0.00049]  dGlobal -0.00001 [-0.00011, +0.00005]
+[   101s] done

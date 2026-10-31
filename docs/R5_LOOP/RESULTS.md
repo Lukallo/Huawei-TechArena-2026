@@ -487,3 +487,61 @@ over the 0.81538 pool. The unweighted plain held-out folds reproduce the board f
   the stable board-minus-val offset (+0.0137) is the eval impression-volume mix, not the model.
 - Verdict: the greedy weights don't depend on volume. Q17 steps 1–2 and Q24 need a day-6 tsf K24 cache plus a Q11
   bag (a 6.6 GB rebuild), and Q24 only pays if the day-6 slope triples. They stay behind A3/A4 in the rebuild queue.
+
+## Q14 (31 Oct, gate executor, Round 6): SGNS item2vec on click sequences, residual over the tsfx24g bag. DEAD (near miss)
+
+Scripts: `r6b_q14_sgns.py` (features), `r6b_q14_gate.py` + `r6b_gate.py` (shared Round 6 residual harness). Logs:
+`logs_r6b/q14_feats.log` (first, SGD run), `logs_r6b/q14_probe.log`, `logs_r6b/q14a30_feats.log`, `logs_r6b/q14_gate.log`.
+Peak RAM 1.9 GB (gate), 2 GB (features).
+
+**Frame (`r6b_gate.py`, used for every Round 6 Track B gate).** Same as `r5l_q23_resid.py`, re-pointed at the current
+bag: init_score = logit(`pt2tsx24g_pva_bag`) (val 0.81489), inputs = tsf20 cache + Q11's 38 exposure columns + the
+arm, 2-fold by user, 2 seeds, 300 rounds, 150-draw paired user bootstrap vs the `q11` arm (no new columns), plus the
+delta on 4 user-hash quarters as the fold check. The `q11` reference arm scores 0.81393 global (the residual itself
+costs −0.001 against the bag, as in Q23); arms are read against it.
+
+**SGNS.** gensim isn't in the venv, so this is a torch skip-gram: dynamic window 5, 8 negatives from unigram^0.75,
+subsampling t = 1e-4. Sequences: each user's pre-c4 clicks in time order (history entries with h_ts < c4, deduplicated,
+plus 3,144 logged clicks not seen in any history): 824,827 tokens, 52,218 users, 49,930 items (≈ 16 clicks per item).
+- The word2vec-style batched SGD (lr 0.025 per pair, 5 epochs) under-trains here: within 0.514 (cos), useless. A
+  probe (`q14_probe.log`) shows SparseAdam lr 0.01 still climbing at 4 epochs, so the gate run is SparseAdam lr 0.01,
+  batch 8192, 30 epochs (val-cos monitor printed every 5 epochs as a diagnostic; the epoch count was fixed in advance).
+- Standalone within-event AUC on val rows (D=16 / D=32): cos to mean history 0.746 / 0.719, max 0.705 / 0.681, mean of
+  last 3 0.702 / 0.676, in·out dot to mean history 0.728 / 0.699, to last click 0.648 / 0.630. ft_hist is 0.765.
+  Spearman(sg16_cos, ft_hist) = +0.78: SGNS mostly re-learns the co-click space.
+
+**Gate** (each arm = 5 columns per dim + in-slate `_dmax`):
+
+| arm | vs q11 [95% CI] | quarters | within |
+|---|---|---|---|
+| sg16 | +0.00009 [−0.00005, +0.00017] | +16 / +9 / +3 / +9 e-5 | +0.00012 |
+| sg32 | +0.00004 [−0.00007, +0.00011] | +12 / +10 / +6 / −13 e-5 | −0.00004 |
+| sg16 + sg32 | +0.000095 [−0.00005, +0.00021] | +17 / +10 / +6 / +6 e-5 | +0.00019 |
+
+**Verdict: DEAD, a near miss.** Best arm +0.000095, under the +0.0001 bar, and the CI spans 0 (P(>0) 0.92, all four
+quarters positive). Order information adds little over the co-click space (Spearman 0.78). Not worth a per-cutoff
+SGNS build on its own (training at every cutoff, about 10 min per cutoff per dim). If Track A rebuilds the cache for
+something else, sg16 is a cheap rider; the AA-lineage line closes.
+
+## Track A round-6 results (31 Oct, drivers 1–3, logged by the coordinator after the usage-limit pause)
+
+Paired held-out greedy, `r6_team_greedy.py`; the base is the board-0.829024 pool, 0.81538 over 4 folds.
+- **A2 warm k14 exposure net (`mnlx_warm_k14_seed0`): KEPT.** **+0.00017**, folds [+0.00016, +0.00021, +0.00023,
+  +0.00009], 4/4 positive (`logs_r6/gv_w14.log`), weight 13 of 48. Val-only so far: the K14 warm final cache
+  (`data/fw14`) is rebuilding (started 21:34). After that, `logs_r6/driver7.sh` builds the final net and writes
+  `submission_r6_w14.csv`.
+- **A1 exposure net seeds 2, 3: DROPPED.** The full greedy with them (`logs_r6/greedy_a1.log`, `submission_r6_a1.csv`)
+  scores held-out 0.81538, +0.00000. They replace seeds 0 and 1 rather than adding to them. Don't upload the file;
+  it's equivalent to the board file.
+- **A1b tsfx24g LightGBM seeds 3, 4 (`tsfx24s34g`): DROPPED.** −0.00000, 0/4 folds (`logs_r6/gv_s34.log`).
+- **A3 tsf K20/K16 exposure bags: not run yet.** driver3 exited before launching anything, because of a race in the
+  gate's stale-lock check (fixed in `r6_ramgate.sh`). It is re-queued in `logs_r6/driver7.sh` after the warm final.
+
+## Q32 + Q33 (31 Oct, gate executor, `r6b_q32_feats.py` / `logs_r6b/q32_gate.log`): residual over tsfx24g. DEAD (near miss)
+
+The click reaction in the sampler is real (discoverer round 10), but as columns it doesn't add to the bag:
+- recency-weighted profiles (h3, h10, h30), click-weighted, and grp5 are all −0.00001 to −0.00007;
+- Q33 recent-click group: +0.00006 [−0.00007, +0.00014];
+- everything together: +0.00010 [−0.00003, +0.00022], P(>0) 0.91.
+
+The CI spans 0, so it's under the bar. Like Q14, it's a cheap rider if the cache is rebuilt for something else.

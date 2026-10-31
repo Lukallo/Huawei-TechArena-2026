@@ -41,7 +41,8 @@ wait_budget() {  # $1 = peak GB of the job about to start
       echo "$need" > "$R6/reserve/$me"; echo "$(date +%T) reserving $need GB"
     fi
     # a lock older than RAMP + 60 s belongs to a dead launcher: clear it
-    [ -d "$R6/launch.lock" ] && [ $(( $(date +%s) - $(stat -c %Y "$R6/launch.lock") )) -gt $(( RAMP + 60 )) ] && rmdir "$R6/launch.lock" 2>/dev/null
+    local lt; lt=$(stat -c %Y "$R6/launch.lock" 2>/dev/null)   # empty if the lock vanished meanwhile
+    [ -n "$lt" ] && [ $(( $(date +%s) - lt )) -gt $(( RAMP + 60 )) ] && rmdir "$R6/launch.lock" 2>/dev/null
     if mkdir "$R6/launch.lock" 2>/dev/null; then
       local f r; f=$(free_gb); r=$(reserved_gb "$me")
       awk "BEGIN{exit !($f >= $need + $r)}" && { rm -f "$R6/reserve/$me"; return 0; }

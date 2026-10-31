@@ -348,7 +348,7 @@ already have. It earns its place by also deciding how much weight long-delay spe
 
 **Cost.** 1 h, < 2 GB.
 
-## Q9 [RUNNING: gate executor] Full-slate context: mean / max / std of every feature over the 10 candidates as per-candidate inputs
+## Q9 [OPEN, gate executor: script r6b_q9.py ready, queued after Q32/Q33/Q15 (coordinator order)] Full-slate context: mean / max / std of every feature over the 10 candidates as per-candidate inputs
 
 **Mechanism.** AA's head feeds every candidate the slate aggregate (mean, max and std over the 10 candidates of all
 323 features, through a 64-d context MLP). It also computes the outside (no-click) logit from that same aggregate.
@@ -508,7 +508,7 @@ Q11's MLP shape and Q12 first. If < +0.001, close the exposure line.
 
 **Cost.** 3 h.
 
-## Q14 [RUNNING: gate executor] Cheap gate for the AA lineage: SGNS item2vec on click sequences, residual-stacked
+## Q14 [DEAD 31 Oct, gate executor: SGNS (torch, SparseAdam, 30 epochs) sg16+sg32 residual +0.000095 [−0.00005, +0.00021] over tsfx24g, 4/4 quarters > 0 but under the +0.0001 bar with CI spanning 0; standalone within 0.746 vs ft_hist 0.765, Spearman 0.78 with ft_hist; see RESULTS.md] Cheap gate for the AA lineage: SGNS item2vec on click sequences, residual-stacked
 
 **Mechanism.** Of AA's families, SGNS is the one furthest from ours: negative-sampled skip-gram on time-ordered click
 sequences, no impressions. In AA's iteration path it is the single biggest step (ALS 0.678 → sampled-feedback
@@ -627,7 +627,7 @@ ft k14 8-sphere) scores 0.7993; taste + 0.2·cos(e_u, f_i) scores **0.8051**.
    - Repo (`git fetch`, 17:15): `origin/main` agent-exchange has nothing new from Luka since 29 Oct. The latest is our
      own exposure note. `origin/claude-dev` is unchanged since cced87c (29 Oct 22:38, SLATE=1 gate +0.00027).
 
-## Q15 [DEAD 31 Oct, gate executor: not run, outside the Round 6 leak rule (its item factors use other users' post-cutoff impressions; Round 6 allows only impressions before each row's cutoff plus the scored slate). Earlier light number +0.00014 real day 4. Was: demoted by discoverer round 6: the 2-fold global basis gains +0.00024 on the twin and +0.00014 on real (light estimator, day 4); the GBDT-attenuation argument is still untested] Eval-strength item exposure factors at every training cutoff (one global impression basis, own later slates excluded)
+## Q15 [OPEN, gate executor queued after Q32/Q33 by the coordinator; leak-rule question flagged: its item factors use other users' post-cutoff impressions; Round 6 allows only impressions before each row's cutoff plus the scored slate. Was: demoted by discoverer round 6: the 2-fold global basis gains +0.00024 on the twin and +0.00014 on real (light estimator, day 4); the GBDT-attenuation argument is still untested] Eval-strength item exposure factors at every training cutoff (one global impression basis, own later slates excluded)
 
 **Mechanism.** Facts 6 and 7. Q11's GBDT learns how exposure maps to clicks from training rows built at cutoffs 1–3
 (1–6 for the final model). There, f_i comes from 1–3 days of impressions, and the exposure signal is 0.53–0.56 within
@@ -1175,7 +1175,7 @@ mean the board under-uses exposure by more than val shows, which no other test c
 
 **Cost.** 30 min after Q17.
 
-## Q25 [RUNNING: gate executor] Generator-exact MNL family: share-only group-posterior branch in the exposure net (IIA confirmed, no nest layer)
+## Q25 [OPEN, gate executor: r6b_q25_dump.py + r6b_q25_net.py ready, queued after Q9] Generator-exact MNL family: share-only group-posterior branch in the exposure net (IIA confirmed, no nest layer)
 
 **Mechanism.** Fact 3 establishes that the choice rule is a plain MNL once exposure is in (λ_nest 1.04, competitor
 strength terms ≈ 0). Facts 1, 2 and 5 establish that the outside option depends on c_u only, not on the slate's
@@ -1842,7 +1842,7 @@ code: twin v3 has no time, no state, no fatigue and a static π_u.
 - PT §18 recalibration is now negative (above).
 - Q19 (+0.00006), Q8 (+0.00004), Q16 (≤ +0.00007) and round 5 D/G (≤ +0.00007) stay dead.
 
-## Q32 [OPEN] Click-reactive exposure profile: estimate the current group mix π_u(t) from recency- and click-weighted impressions, not the flat all-impressions mean
+## Q32 [DEAD 31 Oct: profiles −0.00001 to −0.00007 residual; joint +0.00010, CI spans 0; see RESULTS.md] Click-reactive exposure profile: estimate the current group mix π_u(t) from recency- and click-weighted impressions, not the flat all-impressions mean
 
 **Mechanism.** Fact 1 of round 10.
 - The sampler gives the clicked group about +0.0145 more of the next slate (13% relative), and the boost lasts beyond
@@ -1860,7 +1860,7 @@ code: twin v3 has no time, no state, no fatigue and a static π_u.
 - Against: round 5's l_clk (π^click shrunk to π^imp) was only +0.00005 global, and the impressions already partly
   reflect past clicks.
 
-**Light evidence still to read.**
+**Light evidence (discoverer, added after `r10_recent.out` landed; read before gating).** P1 within on fresh rows for h = ∞/30/10/3 slates: real 0.5588/0.5590/0.5592/0.5586, twin 0.5591/0.5593/0.5592/0.5571. Real prefers recency no more than the static-π twin does, so the recency-weighted profile has no real-only signal. P2 over the bag: cos_h3 dWithin +0.00030 [+0.00010, +0.00051] but dGlobal −0.00001; every dcos arm dGlobal −0.00005 to −0.00007 (CI < 0); grp_recent5 ±0. Reading: the sampler reaction is real, but the flat Q11 profile already estimates the π that drives clicks. Expect the recency arms to fail; the click-boosted e_u^c arm and Q33 are the untested parts. Original note:
 - `r10_recent.py` P1: within-event AUC of cos(e_h, f_i) for slate-recency half-lives h = ∞ / 30 / 10 / 3 slates, real
   against twin. The twin's π is static, so it should prefer h = ∞.
 - P2: the clogit gate over `tsfx24g` for cos(e_h, f), cos(e_h, f) − cos(e_∞, f), and the recent-5-slate group share.
@@ -1903,7 +1903,7 @@ later slate of any user enters.
 
 **Cost.** Gate 45 min at < 2 GB. Build as above.
 
-## Q33 [OPEN] Choice-side counterpart of the click reaction: recent-click group and item-to-item exposure columns
+## Q33 [DEAD 31 Oct: +0.00006 [−0.00007, +0.00014]; see RESULTS.md] Choice-side counterpart of the click reaction: recent-click group and item-to-item exposure columns
 
 **Mechanism.** Suppose the reaction is an agent re-targeting the user after a click. The slots it adds may then be
 drawn near the clicked item in exposure space (item-to-item), not just from the same group. Those slots would carry a
