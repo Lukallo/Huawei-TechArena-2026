@@ -2073,3 +2073,70 @@ Closed by diagnostic in round 10:
 - repeat × exposure;
 - group-conditional (per-agent) taste;
 - per-cohort recalibration of the bag (PT §18).
+
+---
+
+### Discoverer round 11 (31 Oct 22:10): family audit (→ QUEUE_A B1, B2) and three more generator angles
+
+Script `diag/r11_drift.py`, output `diag/r11_drift.out`. Ran through `r6_ramgate.sh`: 2.5 GB peak, 5 min. The residual
+frames are r10_resid's: the global-AUC logistic over logit(tsfx24g), and the clogit within-event gate, both
+cross-fitted 2-fold by user with a user bootstrap.
+
+1. **Family audit.** The greedy now takes only exposure families plus Luka. Two pool lineages still lack exposure and
+   have caches on disk: the warm GBDT bag and the warm BCE net. Both are in QUEUE_A as **B1** (central +0.00008) and
+   **B2** (+0.00004). Everything else is covered by A2–A5, or it's a duplicate of the tsf lineage. The nets' epoch
+   count is already at n* (flat over epochs 6–8), so the nets have no Q28-style loss.
+2. **Slot position: already closed** (round 4: CTR, group share and repeat rate are flat across the 10 positions; the
+   row order carries nothing).
+3. **No-click propensity drift over days: closed (Q39).** Real matches twin v3's static c_u. Real L1 −0.00735 ±
+   0.00019 vs twin −0.00724; L6 −0.00679 ± 0.00046 vs −0.00743. Over the bag, recent-window has-click rates (24 h,
+   72 h), the last event's has-click and a day trend are each within ±0.00001 global; together −0.00001.
+4. **Eval delay × exposure: closed (Q40).** Every Q11 base exposure column × log1p(hrs_since_cut) is ≤ +0.00010
+   within, CI spanning 0, and ±0.00001 global. All 9 together: within +0.00022 [−0.00001, +0.00050], global −0.00001.
+   The bag's exposure response doesn't decay with delay. The click reaction after the cutoff is invisible from inside
+   the slate, or the bag already reads it through the own-slate term in e_u.
+5. **Still untested: per-user heterogeneity in the exposure slope** (Q38). Every model, and the twin, uses one global
+   exposure coefficient a. Q7/Q26 tested per-user taste β_u (dead), never a_u. That is the open angle.
+
+## Q38 [OPEN] Per-user exposure slope a_u: do some users follow the sampler more than others?
+
+**Mechanism.** In twin v3 the choice is z = β·U·V + a·log(π_u(g)/p(g)) + b·e_u·(f_i − m_g) + γ·rep, with one a and
+one b for everybody. If real users differ in how much they follow the exposure channel (agents that push vs users
+who pick by taste), the bag's single learned response under-weights it for some users and over-weights it for
+others. It's untested: Q7 and Q26 are about taste, and Q32/Q33 about the profile, not the slope.
+
+**Step 0, the generator test (light, < 1.5 GB, about 10 min).** For users with ≥ 8 clicked pre-C4 events, fit a
+per-user clogit slope on the exposure score `ex_cos` (and `ex1_17`) over the bag-free model z = θ_u·x, separately on
+pre-C4 days 0–1 and days 2–3. Compute the split-half correlation of θ_u. Run the same code on twin v3 (`twin.npz`
+C/y, exposure columns from the same `r5b_expo.exposure_feats`), where the true a is constant: that correlation is the
+noise null. **Pass:** real split-half corr minus twin ≥ +0.10, with a 2-SE bootstrap margin over users.
+**Step 1, the gate** (only if step 0 passes): column x = â_u × (ex_cos − slate mean), where â_u is the shrunk pre-C4
+slope (empirical-Bayes toward the global mean, prior strength from the step-0 split-half variance). Add a second
+column for ex1_17. Clogit + global gate over tsfx24g, as in `r11_drift.py` part C. **Pass:** residual ≥ +0.0001
+global with CI > 0, or ≥ +0.0003 within with CI > 0.
+**Heavy build if it passes.** Add â_u (two columns plus the products) to the `r6_q28_family.py` feature step, computed
+per training cutoff from events before that cutoff only. Rebuild tsfx24g as `tsfx24ag` (no cache rebuild: the columns
+are computed in the family script like Q23's). Val gate 3.5 GB, final 4.5 GB, about 1 h. Then add the same columns to
+the exposure branch input of `r6_slatenet_expo.py` (EXPO files via `r6_expo_dump.py`) for mnlx_warm_k14.
+**Expected.** The twin can't bound it, because the twin has no a_u. If the split-half excess is about 0.2 (the scale
+of taste β_u reliability in round 6), simulated gains for a similar slope heterogeneity are +0.0002 to +0.0006 global.
+P(pass step 0) about 0.3.
+**Leak.** â_u uses pre-cutoff events and their labels only, plus the scored slate for the slate-mean centring. Val
+labels are only the outcome, cross-fitted by user.
+
+## Q39 [DEAD by diagnostic, discoverer round 11: real = twin at every day lag; drift columns ±0.00001 over the bag] Per-user no-click propensity drift over days
+See the round-11 section, item 3 (`diag/r11_drift.out` parts A, B).
+
+## Q40 [DEAD by diagnostic, discoverer round 11: exposure × log delay ≤ +0.00001 global, within CI spans 0] Eval delay × exposure interaction
+See the round-11 section, item 4 (`diag/r11_drift.out` part C).
+
+**Re-rank of the OPEN items, discoverer round 11.** Track A first: **B1** (warm GBDT + exposure + Q28, no rebuild,
+central +0.00008), then **B2**. For the gate executor:
+1. **Q38**, step 0 (the only untested generator angle left with a plausible ≥ +0.0003);
+2. **Q15** (leak rule pending);
+3. **Q9**, **Q25** (scripts ready);
+4. **Q34**, **Q35**;
+5. Q17/Q24, Q30, Q36, Q37, Q22, Q27, Q7.
+
+Closed in round 11: no-click drift over days, delay × exposure, the nets' epoch count. Slot position was already
+closed in round 4.

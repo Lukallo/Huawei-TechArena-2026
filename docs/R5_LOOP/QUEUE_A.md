@@ -66,3 +66,85 @@ The exposure family and greedy weights read at VAL_DAY=6. See QUEUE.md Q17 and Q
 
 ## From Track B
 GATE EXECUTOR adds items here (≥ +0.0001 residual over the exposure bag), each with a heavy build spec.
+
+### Discoverer round 11 audit (31 Oct 22:00): which pool families still lack the exposure term or Q28 rounds
+
+After k14 the greedy picks only exposure families plus Luka (`logs_r6/gv_w14.log`): tsfx24g 23, mnlx_warm_k14 13,
+L_mnlsf_k20 8, mnlx_tsf_k24 s0+s1 4. Exposure lifted every family it touched by +0.0017 to +0.0028 val
+(GBDT tsf 0.81298 → 0.81485, net tsf k24 0.81286 → 0.81459, net warm k14 0.81091 → 0.81367). So any lineage still
+without it is worth nothing to the blend as it stands. Status of each lineage:
+
+| lineage in the pool | exposure | Q28 rounds | covered by |
+|---|---|---|---|
+| tsf K24 GBDT | yes | yes | tsfx24g (in) |
+| tsf K20 / K16 GBDT, nets | no | no | A3 (driver3: tsfx20g/16g + mnlx_tsf_k20/16) |
+| tsf K24 SLATE=1 | yes | yes | A4 (driver4) |
+| warm MNL nets k12/k14/k16 | k14 only | n/a | A2 + driver8 |
+| **warm GBDT bags k12–k28** (warm_k12 had weight 1) | **no** | **no** | **B1** |
+| **warm BCE net** `bce_warm_k14_seed0` | **no** | n/a | **B2** |
+| tsfs K20/K24 GBDT, mnl_big, mnl_reg_* | no | no | not queued: same lineage as tsf, no cache (see note) |
+| Luka sf/lw (12–17% share) | no | ? | A5 (waiting on Luka) |
+| structural / posterior scorers | they're GBDT and net input columns (postU_*, post6/10, sph_*), not pool members | | Q12/Q35 |
+
+Not queued: (1) **Net epoch count (the nets' Q28).** The exposure nets are flat over epochs 6–8 (mnlx s1 0.81454 /
+0.81457 / 0.81459; warm k14 0.81361 / 0.81371 / 0.81370), and the round-5 reg/EMA nets peak at epoch 7–8 and then
+decline (`logs_pt2/nn_val_reg_*.log`). EPOCHS=8 is already at n*. (2) tsfs / mnl_big / mnl_reg_* with exposure: same
+features as tsf, val ≤ plain tsf, and each needs a 6.6 GB cache. Seeds 2–3 and the s34 GBDT seeds added +0.00000, so
+another copy of the tsf lineage won't add anything.
+
+## B1 [OPEN] Warm GBDT bag with exposure + Q23 + Q28 rounds (`tsfxw14g`), on the existing warm k14 caches
+**Why.** The warm lineage is the one that gained most from exposure on the net side: +0.0028 val, against +0.0017 on
+tsf. It's also the most diverse lineage once exposure is in (13 of 48 greedy weight). Its GBDT twin (`warm_k14` bag,
+0.81059, fixed 1500/1200 rounds) is the last warm family with neither exposure nor Q28 rounds.
+**Expected.** Standalone val about 0.8125–0.8130 (+0.002 over warm_k14, as tsf gained +0.0019). Team held-out
++0.00005 to +0.00012, central +0.00008. It competes for the warm slot with mnlx_warm_k14, but the GBDT and the net
+were complementary on tsf (both kept).
+**Build.** No cache rebuild: val uses `data/pt2wb_` (Xtr present: 1,267,230 × 141, blocks days 1–3, checked;
+Rva == pt2tsx24e_Rva, checked; postU_pclick is col 66, so the backbone init works). Final uses driver7's
+`data/fw14` (K_SVD=14 checked, final_Xtr 2,810,320 rows). `r6_q28_family.py` recomputes the exposure and Q23 columns
+from `r5b_expo.exposure_feats` per cutoff for whatever Rtr it is given, so nothing warm-specific is needed. Driver
+(new `logs_r6/driverB1.sh`; don't edit driver7/8):
+```
+. ./r6_ramgate.sh; L=logs_r6
+G="TAG=wbx14 ETAG=tsfxw14 ARMS=g SEEDS=1,2"
+[ -f data/pt2wbx14g_pva_bag.npy ] || run b1_val $L/b1_val.log 3 $G VAL_DIR=data VAL_PRE=pt2wb_ MODE=val "$PY" -u r6_q28_family.py
+run gv_b1 $L/gv_b1.log 3 VALONLY=1 EXTRA=tsfxw14g:pt2wbx14g:data/l1/tsfxw14g_ev.npy NEW=tsfxw14g \
+    DROP=tsfx24s34g,mnlx_tsf_k24_seed2,mnlx_tsf_k24_seed3 "$PY" -u r6_team_greedy.py
+"$PY" $L/passed.py $L/gv_b1.log || exit 0
+grep -q '^K_SVD=14$' data/fw14/final_meta.txt || exit 1
+[ -f data/l1/tsfxw14g_ev.npy ] || run b1_final $L/b1_final.log 4.5 $G FINAL_DIR=data/fw14 FINAL_K=14 MODE=final "$PY" -u r6_q28_family.py
+```
+Then add `tsfxw14g` to the next combined greedy (driver7's `add` list or the final A-round greedy).
+Before the val run, check two things in `r6_q28_family.py`. (a) Its hard-coded `K = 24` is the **exposure** SVD
+basis, not the cache K, so keep it. (b) The val `pe = pt2tsx24e_pva_bag` comparison is only a printed reference. It
+asserts Rva equality, which holds.
+**RAM.** Val peak about 2.5 GB (Xtr mmap 0.7 GB + LightGBM dataset + 51 columns × 1.27M), gate 3. Final about
+3.5–4 GB (2.81M rows), gate 4.5. About 25 min val, 30 min final at 8 threads.
+**Leak.** Same columns as tsfx24g: impressions with ts < each block's cutoff, plus the scored slate. Nothing new.
+**Rider (optional).** If driver8's warm k16 val cache `data/fw16/v_Xtr.npy` still exists when B1 val passes, run the
+same family with `VAL_DIR=data/fw16 VAL_PRE=v_ TAG=wbx16 ETAG=tsfxw16` *before* driver8 deletes it. warm_k16 is
+0.81120 val, above k14.
+
+## B2 [OPEN] Exposure branch on the warm BCE net (`bcex_warm_k14_seed0`)
+**Why.** `bce_warm_k14_seed0` (0.81106) is the only per-row-loss net in the pool, and it has no exposure term. With
+LOSS=bce, `r6_slatenet_expo.py` adds the exposure MLP to the row logit, so it isn't share-only there. That's harmless:
+Q18 showed the bag's P(any) isn't contaminated by the exposure columns. The value is loss diversity against
+mnlx_warm_k14 (same cache, same exposure file).
+**Expected.** Val about 0.8137; team +0.00003 to +0.00008 (central +0.00004). Cheap, so it's worth one val run.
+**Build.** No rebuild; same files as A2 k14:
+```
+[ -f data/pt2wb_bcex_warm_k14_va_seed0.npy ] || run b2_val $L/b2_val.log 2.5 LOSS=bce SEED=0 TAG=bcex_warm_k14 \
+    CACHE_PRE=pt2wb_ DATA_DIR=data EXPO=r6_expo_warm "$PY" -u r6_slatenet_expo.py val
+run gv_b2 $L/gv_b2.log 3 VALONLY=1 NEW=bcex_warm_k14_seed0 DROP=tsfx24s34g,mnlx_tsf_k24_seed2,mnlx_tsf_k24_seed3 "$PY" -u r6_team_greedy.py
+"$PY" $L/passed.py $L/gv_b2.log || exit 0
+until [ -f data/r6_expo_warm_final_tr.npy ]; do sleep 120; done     # written by driver6
+[ -f data/bcex_warm_k14_ev_seed0.npy ] || run b2_final $L/b2_final.log 4 LOSS=bce SEED=0 TAG=bcex_warm_k14 \
+    FINAL_DIR=data/fw14 FINAL_K=14 DATA_DIR=data EXPO=r6_expo_warm "$PY" -u r6_slatenet_expo.py final
+```
+The greedy glob picks up `pt2wb_bcex_warm_k14_va_seed0.npy` + `bcex_warm_k14_ev_seed0.npy` automatically.
+**RAM.** Val 2.5 GB (measured for the mnlx warm val), final 4 GB. About 6 min val, 15 min final.
+**Leak.** Same exposure file as mnlx_warm_k14. Nothing new.
+
+**Order for Track A:** B1 val first (largest expected gain, no rebuild), then B2 val. Both fit beside one 6.6 GB
+cache rebuild only if free RAM ≥ 4.5 GB. The gate handles that. Then run one combined greedy with every passing
+family. Both B items together: about +0.0001 central, which would take the held-out total to about +0.00027 + A3/A4.
