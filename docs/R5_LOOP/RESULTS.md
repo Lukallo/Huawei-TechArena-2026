@@ -1,5 +1,7 @@
 # Results
 
+> **CANDIDATE CSV (31 Oct 22:34): `submission_r6_w14.csv`.** Board file plus the warm k14 exposure net (`mnlx_warm_k14_seed0`). Held-out team 0.81555 vs 0.81538: **+0.00017**, folds [+0.00016, +0.00021, +0.00023, +0.00009]. Format OK (`logs_r6/fmtcheck.py`). Expected board about 0.8292. Not uploaded.
+
 > **BOARD (31 Oct): `submission_r5b_team_greedy_k24.csv` scored 0.829024** (19th), +0.001391 over 0.827633. The
 > held-out team blend predicted +0.00130, so validation carries over about 1:1 here. Top-15 line 0.830684
 > (MUnemployed): gap **+0.00166**. Round 6 (Track A blender + Track B discovery) starts from this file: team
