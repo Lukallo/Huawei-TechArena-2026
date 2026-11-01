@@ -23,3 +23,4 @@ owns: rglgb rinse (R1-R4), Q49 (BPMF/WALS sibling of rglgb), Q50 (LightGCN), B6/
 2026-11-01 23:08 | box (claude-dev) | E: Fable H4 K14 SVD_ROW=0.5 (r0.5_c0.5) and lw K16-24, all with exposure, as r6_rg pool families | CLAIMED
 2026-11-01 23:08 | box (claude-dev) | B: production LightGBM + exposure with one feature block removed (taste/SVD, exposure, backbone init, rates), 6-8 runs | CLAIMED
 2026-11-01 23:08 | box (claude-dev) | A1/A2/A4: item embedding fine-tunes (outside option over all events; catalogue negatives; within-slate pairwise), Fable H2 pre-test first | CLAIMED
+2026-11-02 00:40 | loop-wasabi | Q35 exposure-aware sphere fit (W1/W2) | DEAD split-half c_AB +0.0008 (bar +0.01), taste-only within +0.00038 [+0.00001,+0.00073] (bar +0.002), light global +0.00014; docs/LOOP_wasabi/RESULTS.md W1
