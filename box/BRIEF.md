@@ -19,26 +19,34 @@ and the top 15 by **private** AUC go on.
   on the same features doesn't give it (ρ 0.978).
 
 ## Setup
-1. Clone github.com/Lukallo/Huawei-TechArena-2026 and check out `claude-dev`. Install `requirements.txt` (numpy,
-   scipy, polars, lightgbm, torch CPU, sklearn, pandas).
-2. Data: `gh release download data-npz-2026-11-01 --repo Lukallo/Huawei-TechArena-2026 && unzip techarena_data_npz.zip` (gives `data/{train,eval,meta}.npz`, 104 MB zip).
-3. Pool: unzip `agent-exchange/2026-11-01_adarsh-to-luka_r6_rg_pool.zip` (on `main`) into `adx/pool_rg/`.
-   `python rgblend.py check` must print val AUC 0.81747.
-4. Production recipe:
-   - Features + LightGBM: `pipeline.py` with flags as in `run_sf.sh`.
-   - VAL_DAY=4 run: `VAL_DAY=4 CACHE_PRE=<tag>_ python pipeline.py val`, giving `data/<tag>_pva_bag.npy` + `_Rva.npy`.
-   - Final: `PRED_OUT=data/l1/<tag>_ev.npy python pipeline.py final`.
-   - MNL nets: `slatenet.py`.
-   - Use only features computed from impressions before each row's cutoff, plus the scored slate. Never a user's
-     own later slates (that is how SLATE `_all` and the old `sphfit` leaked).
+Run `bash box/setup.sh`: venv, packages, data from release `data-npz-2026-11-01`, Adarsh's pool into `adx/pool_rg/`.
+It must end with val 0.81747 and `SETUP_OK`.
 
-## The gate (decides keep/drop)
-- Add the new family's VAL_DAY=4 scores to the r6_rg pool on its 479,090 kept rows (`va_rowidx` = train-row
-  indices; map like `rgblend.py ours()`).
-- Test it at weight 2/4/8 (`rgblend.py add`, extended to the new family) and look at the 4 event-fold deltas.
-- **Keep** at ≥ +0.00005 with ≥ 3/4 folds positive, then build its final.
-- **Candidate CSV** once the cumulative gain is ≥ +0.00015: `rgblend.py write <name> <fam>:<w>`.
-- Also report the standalone AUC and the within-event Spearman vs the pool blend.
+## Production recipe
+- Features + LightGBM: `pipeline.py` with the flags in `run_sf.sh` (our sf recipe).
+  - VAL_DAY=4 run: `VAL_DAY=4 CACHE_X=1 CACHE_PRE=<tag>_ python pipeline.py val`, giving `data/<tag>_pva_bag.npy` +
+    `data/<tag>_Rva.npy`.
+  - Final: `CACHE_X=1 PRED_OUT=data/l1/<tag>_ev.npy python pipeline.py final`, aligned with `data/final_Rev.npy`.
+  - MNL nets: `slatenet.py` (`LOSS=mnl`).
+- **Exposure is mandatory.** Families without it gate negative: our sf K24 alone is 0.81257, −0.00002 to −0.00019,
+  0/4. The exposure columns are Adarsh's `r5b_expo.py` (self-contained). The pattern for adding them to a cached
+  frame and training the bag is `r5b_q11_family.py`, and the MNL version is `r5b_slatenet_expo.py`. Read them with
+  `git show origin/adarsh-p-p-pushed-that:<file>` and copy them into the repo root (team code; never edit his
+  branch).
+- **Train bags for about 440 rounds**, not 1200–1500 (his Q28: +0.00033).
+- **Leak rule:** features use only impressions before each row's cutoff, plus the scored slate. Never use a
+  user's own later slates (that is how SLATE `_all` and the old `sphfit` leaked).
+- Shared caches: a final cache is per K and flags. Give each job its own `CACHE_PRE` / output names, so parallel
+  jobs never overwrite each other's `data/final_*`. Use a separate DATA_DIR or worktree per final if needed.
+
+## The gate (`box/gate.py`)
+- `gate`: the new family's VAL_DAY=4 scores against the pool + `kept.json` at weights 1/2/4/8, with 4 event-fold
+  deltas. It also prints the standalone AUC and the within-event Spearman vs the pool.
+- **Keep** at ≥ +0.00005 with ≥ 3/4 folds positive. Then build the final and run `gate.py keep --w <best>`.
+- **Candidate CSV** once the kept gain is ≥ +0.00015 over 0.81747: run `gate.py write --out box_<name>.csv`, then
+  `gh release upload box-candidates box_<name>.csv --clobber`.
+- Cheap pre-tests first: for embedding ideas, the within-event AUC and Spearman on day-4 first events (Fable H2)
+  before any full pipeline run.
 
 ## Ideas to run in parallel (check `docs/LOOP_CLAIMS.md` on `main` first, and add a claim line)
 | # | Idea | Note |
