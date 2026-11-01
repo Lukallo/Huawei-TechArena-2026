@@ -701,3 +701,9 @@ exposure bag. No final was built.
 - **H4, the delay-72h+ risk check (`logs_r6b/h4_delay.log`, VAL_DAY=2 K14).** Per-cohort intercepts are small. The
   cross-fit global gain is +0.00003 [+0.00000, +0.00006] for a shift and −0.00000 for an affine fit. The largest
   shift is +0.042 z at 72–96 h (t 2.7). No correction is worth applying; the risk to the eval tail is negligible.
+
+## H5 (Fable): per-item utility scale in the sphere fit (`r6b_h5_iscale.py`, `logs_r6b/h5_i*.log`). Borderline, not gated yet
+Within-event val AUC of the structural scorer, VAL_DAY=4 K14: control 0.7942; shrink λ 1 / 3 / 10 / 30 → 0.7947 / 0.7949 /
+0.7951 / **0.7952** (+0.0010 at λ 30; ls sd 0.06). That just meets the +0.0010 within bar, but it is a gain inside one
+component, not on the team. Next: fitted log-scales as a residual column over tsfx24g (probit-rank base, 4 folds). It
+needs an agent to wire it up. Expected team gain at most about +0.0001.
