@@ -1,0 +1,49 @@
+blend global 0.81747 within 0.80516; rows 479090 events 47909 [3s]
+
+(A) blend within AUC | has-click rate | val events | eval events, per delay bin (rows) x h_len bin (cols)
+     h_len:                                     0-0                               1-4                               5-9                             10-19                             20-20
+  delay   0- 12 h  0.5950 0.373     83     56       0.7442 0.596    983    764       0.7898 0.585   2229   1905       0.8150 0.596   4426   3951       0.8355 0.652  10593  11836      
+  delay  12- 24 h  0.5625 0.424    151    104       0.7361 0.594   1846   1396       0.7794 0.597   3488   3086       0.8157 0.630   5510   5297       0.8330 0.662   5713   6874      
+  delay  24- 48 h  0.5348 0.446    168    145       0.7364 0.613   1874   1404       0.7841 0.615   2782   2494       0.8102 0.661   2824   3057       0.8328 0.699   1266   1664      
+  delay  48- 72 h  0.5662 0.487    150     87       0.7368 0.612   1191    961       0.7871 0.617   1446   1387       0.8193 0.666    989   1195       0.8385 0.706    197    284      
+  delay  72- 96 h     nan   nan      0     87          nan   nan      0    748          nan   nan      0    796          nan   nan      0    536          nan   nan      0     69      
+  delay  96-168 h     nan   nan      0    186          nan   nan      0   1189          nan   nan      0    968          nan   nan      0    384          nan   nan      0     29      
+  eval events with delay > 72 h: 4991 (9.4%); of those h_len 0: 5.5%, 1-4: 38.8%, 5-9: 35.3%, 10-19: 18.4%, 20: 2.0%; u_imp=0: 10.8%
+  val  events with delay 48-72 h: 3973; h_len 0: 3.8%, 1-4: 30.0%, 5-9: 36.4%, 10-19: 24.9%, 20: 5.0%; u_imp=0: 15.0%
+  mean u_imp by delay bin, val:  0-12: 124.7 12-24:  64.2 24-48:  38.7 48-72:  27.0
+  mean u_imp by delay bin, eval: 0-12: 217.2 12-24: 112.1 24-48:  67.0 48-72:  47.8 72-96:  37.4 96-168:  28.1
+[3s]
+
+(B) per-cohort within/between scale g_c (probit blend = event mean + g_c * within-centred), grid 0.6..1.5
+  g by h_len bin               held-out -0.00000 folds [0.0, -0.0, -1e-05, 1e-05] (2/4 > 0); picks per fold [[1.35, 1.0, 1.0, 1.0, 1.0], [1.35, 1.0, 1.0, 1.0, 1.0], [1.5, 1.0, 1.0, 1.0, 1.0], [1.1, 1.0, 1.0, 1.0, 1.0]]
+  g by u_imp bin               held-out -0.00003 folds [-0.0, 0.0, -0.0001, 0.0] (2/4 > 0); picks per fold [[1.0, 1.0, 1.0, 1.0, 1.0], [1.0, 1.0, 1.0, 1.0, 1.0], [1.1, 1.0, 1.0, 1.0, 1.0], [1.0, 1.0, 1.0, 1.0, 1.0]]
+  g by delay bin               held-out +0.00000 folds [-0.0, 0.0, 0.0, 0.0] (3/4 > 0); picks per fold [[1.0, 1.0, 1.0, 1.0], [1.0, 1.0, 1.0, 1.0], [1.0, 1.0, 1.0, 1.0], [1.0, 1.0, 1.0, 1.0]]
+  g global (control)           held-out +0.00000 folds [-0.0, 0.0, 0.0, 0.0] (3/4 > 0); picks per fold [[1.0], [1.0], [1.0], [1.0]]
+  in-sample h 1-4 g curve: 0.6:-0.00153 0.7:-0.00081 0.8:-0.00035 0.9:-0.00009 1.0:-0.00000 1.1:-0.00004 1.2:-0.00019 1.35:-0.00056 1.5:-0.00107
+  in-sample new-user g curve: 0.6:-0.00079 0.7:-0.00041 0.8:-0.00017 0.9:-0.00004 1.0:-0.00000 1.1:-0.00003 1.2:-0.00011 1.35:-0.00030 1.5:-0.00055
+[50s]
+
+(C) user has-click propensity from pre-C4 events
+  pre-C4 events 392831, has-click rate 0.6293; users with >= 30 events 1641: observed var of rate 0.02508 vs binomial 0.00573 (ratio 4.38); std of rate 0.1584
+    users with 5-9 events:  14142, var ratio 1.43, mean rate 0.6301
+    users with 10-19 events:   8626, var ratio 1.99, mean rate 0.6297
+    users with 20-29 events:   2247, var ratio 2.89, mean rate 0.6255
+    users with 30-49 events:   1219, var ratio 3.93, mean rate 0.6268
+    users with 50-99 events:    366, var ratio 6.52, mean rate 0.6262
+    users with 100-1000000000 events:     56, var ratio 9.64, mean rate 0.6128
+  split-half correlation of user has-click rate (users with >= 15 events per half, n=1641): 0.6250
+  event has-click AUC of smoothed user rate on val events with u_ev>0 (n=45049): 0.60151; of blend logsumexp 0.67308
+  user has-click rate resid    held-out +0.00000 folds [0.0, 0.0, 0.0, 0.0] (0/4 > 0); picks per fold [[0.0], [0.0], [0.0], [0.0]]
+  same, g by u_imp bin         held-out -0.00001 folds [-2e-05, -0.0, -1e-05, -2e-05] (0/4 > 0); picks per fold [[-0.3, 0.0, 0.05, 0.0], [-0.3, 0.05, 0.0, 0.0], [-0.3, -0.05, 0.05, 0.0], [-0.3, 0.1, 0.0, 0.0]]
+  user log click excess resid  held-out +0.00000 folds [0.0, 0.0, 0.0, 0.0] (0/4 > 0); picks per fold [[0.0], [0.0], [0.0], [0.0]]
+[72s]
+
+(D) item prior (pre-C4 item CTR and log impressions), within-event centred, g_c per h_len cohort
+  item CTR: within AUC all 0.5276, h0 0.5096, h1-4 0.5212, new user 0.5185, h20 0.5303
+  item CTR resid, g by h_len   held-out -0.00006 folds [-0.00016, -3e-05, -6e-05, 2e-05] (1/4 > 0); picks per fold [[-0.3, 0.1, 0.05, 0.0, 0.05], [-0.1, 0.05, 0.1, -0.05, 0.0], [-0.05, 0.0, 0.1, 0.0, -0.05], [-0.1, 0.05, 0.05, -0.05, 0.0]]
+  item CTR resid, global       held-out -0.00002 folds [-9e-05, 0.0, 0.0, 0.0] (0/4 > 0); picks per fold [[0.05], [0.0], [0.0], [0.0]]
+  item log imp: within AUC all 0.5242, h0 0.5432, h1-4 0.5172, new user 0.5177, h20 0.5239
+  item log imp resid, g by h_len held-out -0.00005 folds [-0.00024, -4e-05, -1e-05, 6e-05] (1/4 > 0); picks per fold [[0.2, 0.0, 0.05, 0.05, 0.05], [0.2, 0.05, 0.05, 0.05, 0.0], [0.2, 0.0, 0.05, 0.05, 0.0], [0.2, 0.0, 0.05, 0.05, 0.0]]
+  item log imp resid, global   held-out +0.00000 folds [0.0, 0.0, 0.0, 0.0] (0/4 > 0); picks per fold [[0.0], [0.0], [0.0], [0.0]]
+done [112s]
+fm_peak: Maximum resident set size 0.41 GB, wall 113s, exit 0

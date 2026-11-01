@@ -1,0 +1,44 @@
+blend global 0.81747; event has-click AUC of blend lse 0.67308 [4s]
+
+Part 1: event-level residuals over the probit blend (pool, 4 event folds)
+  has-click rate by h_len bin x delay bin (val):
+    h0: 0-12h 0.373 12-24h 0.424 24-48h 0.446 48-72h 0.487
+    h1: 0-12h 0.596 12-24h 0.594 24-48h 0.613 48-72h 0.612
+    h2: 0-12h 0.585 12-24h 0.597 24-48h 0.615 48-72h 0.617
+    h3: 0-12h 0.596 12-24h 0.630 24-48h 0.661 48-72h 0.666
+    h4: 0-12h 0.652 12-24h 0.662 24-48h 0.699 48-72h 0.706
+  blend lse mean by h_len bin x delay bin (does the blend track it?):
+    h0: 0-12h 2.540 12-24h 2.517 24-48h 2.540 48-72h 2.546
+    h1: 0-12h 2.716 12-24h 2.727 24-48h 2.756 48-72h 2.767
+    h2: 0-12h 2.716 12-24h 2.737 24-48h 2.777 48-72h 2.795
+    h3: 0-12h 2.730 12-24h 2.763 24-48h 2.798 48-72h 2.822
+    h4: 0-12h 2.796 12-24h 2.819 24-48h 2.861 48-72h 2.880
+  h_len bins only                    held-out +0.00000 folds [0.0, 0.0, 0.0, 0.0] (0/4 > 0) g [0.0, 0.0, 0.0, 0.0]; event has-click AUC gain +0.00031
+  h_len + log delay                  held-out +0.00000 folds [0.0, 0.0, 0.0, 0.0] (0/4 > 0) g [0.0, 0.0, 0.0, 0.0]; event has-click AUC gain +0.00021
+  h_len x log delay                  held-out -0.00002 folds [0.0, 0.0, 0.0, -0.0001] (1/4 > 0) g [0.0, 0.1, 0.0, 0.2]; event has-click AUC gain +0.00033
+  h_len + delay + uimp               held-out -0.00000 folds [0.0, -1e-05, 0.0, 0.0] (0/4 > 0) g [0.0, 0.1, 0.0, 0.0]; event has-click AUC gain +0.00021
+  h_len + user rate + uimp           held-out +0.00000 folds [0.0, 0.0, 0.0, 0.0] (0/4 > 0) g [0.0, 0.0, 0.0, 0.0]; event has-click AUC gain +0.00029
+  all (incl. age, interactions)      held-out -0.00000 folds [1e-05, -0.0, 1e-05, -4e-05] (2/4 > 0) g [0.1, 0.1, 0.1, 0.1]; event has-click AUC gain +0.00025
+  history age only                   held-out +0.00000 folds [0.0, 0.0, 0.0, 0.0] (0/4 > 0) g [0.0, 0.0, 0.0, 0.0]; event has-click AUC gain +0.00028
+  noise control (6 cols)             held-out -0.00003 folds [-4e-05, 0.0, -4e-05, -3e-05] (0/4 > 0) g [0.5, 0.0, 0.3, 0.5]; event has-click AUC gain -0.00034
+[48s]
+
+Part 2: far split, cutoff C1 = T0 + 1 d, targets = each user's first event >= C1 (delays to 144 h)
+  target events 52359, delay 0.0-144.0 h, has-click 0.6376
+  has-click rate (events) by h_len bin x delay bin, far split:
+    h0: 0-12h 0.463(123) 12-24h 0.476(254) 24-48h 0.462(262) 48-72h 0.449(185) 72-96h 0.411(151) 96-120h 0.474(114) 120-144h 0.538(106)
+    h1: 0-12h 0.607(1323) 12-24h 0.587(2463) 24-48h 0.611(2323) 48-72h 0.619(1521) 72-96h 0.640(1029) 96-120h 0.647(691) 120-144h 0.637(490)
+    h2: 0-12h 0.611(2753) 12-24h 0.613(4265) 24-48h 0.655(3011) 48-72h 0.652(1399) 72-96h 0.655(746) 96-120h 0.689(421) 120-144h 0.668(241)
+    h3: 0-12h 0.617(4898) 12-24h 0.647(5448) 24-48h 0.677(2439) 48-72h 0.669(726) 72-96h 0.665(272) 96-120h 0.776(107) 120-144h 0.694(49)
+    h4: 0-12h 0.661(9244) 12-24h 0.673(4385) 24-48h 0.693(808) 48-72h 0.697(89) 72-96h 0.750(20) 96-120h 1.000(1) 120-144h 0.500(2)
+  mean u_imp by delay bin, far split: 0-12:31.3 12-24:16.1 24-48:9.6 48-72:6.9 72-96:5.0 96-120:4.6 120-144:4.3
+  share u_imp=0 by delay bin, far split: 0-12:0.19 12-24:0.32 24-48:0.45 48-72:0.54 72-96:0.63 96-120:0.65 120-144:0.67
+  log delay (extrapolated)   h_len + log delay              fit on < 72 h: AUC near 0.5386 | far (72-144 h, n=4440) AUC 0.5504, mean pred 0.6288 vs actual 0.6410; 48-72h pred 0.633/act 0.634 72-96h pred 0.630/act 0.634 96-120h pred 0.629/act 0.656 120-144h pred 0.625/act 0.636
+  log delay (extrapolated)   h_len + delay + uimp + urate   fit on < 72 h: AUC near 0.5753 | far (72-144 h, n=4440) AUC 0.5603, mean pred 0.6342 vs actual 0.6410; 48-72h pred 0.635/act 0.634 72-96h pred 0.636/act 0.634 96-120h pred 0.634/act 0.656 120-144h pred 0.630/act 0.636
+  log delay (extrapolated)   all                            fit on < 72 h: AUC near 0.5770 | far (72-144 h, n=4440) AUC 0.5626, mean pred 0.6267 vs actual 0.6410; 48-72h pred 0.633/act 0.634 72-96h pred 0.631/act 0.634 96-120h pred 0.625/act 0.656 120-144h pred 0.618/act 0.636
+  delay clipped at 72 h      h_len + log delay              fit on < 72 h: AUC near 0.5386 | far (72-144 h, n=4440) AUC 0.5491, mean pred 0.6236 vs actual 0.6410; 48-72h pred 0.633/act 0.634 72-96h pred 0.628/act 0.634 96-120h pred 0.622/act 0.656 120-144h pred 0.615/act 0.636
+  delay clipped at 72 h      h_len + delay + uimp + urate   fit on < 72 h: AUC near 0.5753 | far (72-144 h, n=4440) AUC 0.5607, mean pred 0.6295 vs actual 0.6410; 48-72h pred 0.635/act 0.634 72-96h pred 0.634/act 0.634 96-120h pred 0.628/act 0.656 120-144h pred 0.621/act 0.636
+  delay clipped at 72 h      all                            fit on < 72 h: AUC near 0.5770 | far (72-144 h, n=4440) AUC 0.5630, mean pred 0.6235 vs actual 0.6410; 48-72h pred 0.633/act 0.634 72-96h pred 0.629/act 0.634 96-120h pred 0.621/act 0.656 120-144h pred 0.613/act 0.636
+  no delay feature             h_len + uimp + urate           fit on < 72 h: AUC near 0.5730 | far AUC 0.5604, mean pred 0.6122 vs actual 0.6410
+done [54s]
+fm_peak: Maximum resident set size 0.48 GB, wall 55s, exit 0

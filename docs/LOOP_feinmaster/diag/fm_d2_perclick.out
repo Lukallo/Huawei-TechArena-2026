@@ -1,0 +1,25 @@
+blend global 0.81747 within 0.80516 [3s]
+
+(a) blend within AUC by exact h_len (val events, n):
+    h0:0.559(552) h1:0.723(902) h2:0.718(1435) h3:0.737(1684) h4:0.761(1873) h5:0.771(1970) h6:0.787(2072) h7:0.792(2036) h8:0.783(1922) h9:0.787(1945) h10:0.800(1857) h11:0.804(1696) h12:0.812(1634) h13:0.808(1518) h14:0.807(1347) h15:0.825(1297) h16:0.820(1250) h17:0.823(1135) h18:0.825(1055) h19:0.843(960) h20:0.835(17769)
+    u_imp 0-0: h0:0.533 h1:0.721 h2:0.712 h3:0.718 h4:0.748 h5:0.791 h6:0.813 h7:0.805 h8:0.805 h9:0.741
+    u_imp 1-20: h0:0.599 h1:0.732 h2:0.726 h3:0.736 h4:0.755 h5:0.762 h6:0.774 h7:0.782 h8:0.781 h9:0.783
+    u_imp 21-60: h0:0.759 h1:0.651 h2:0.689 h3:0.764 h4:0.792 h5:0.773 h6:0.796 h7:0.802 h8:0.782 h9:0.791
+    u_imp 61-1000000000: h0:nan h1:nan h2:0.926 h3:0.944 h4:0.556 h5:0.889 h6:0.817 h7:0.774 h8:0.780 h9:0.811
+
+(b) click log: 734748 (user, item) pairs, 52218 users, 49930 items [5s]
+    co-click matrix nnz 15205260 [6s]
+    cohort rows 58940 events 5894 [8s]
+    within AUC on h 1-4: pmi most recent  0.5063   (blend 0.7377)
+    within AUC on h 1-4: pmi_max          0.5155   (blend 0.7377)
+    within AUC on h 1-4: pmi_mean         0.5089   (blend 0.7377)
+    within AUC on h 1-4: logc_cand        0.5233   (blend 0.7377)
+    corr(within-centred pmi_max, within-centred probit blend) on cohort rows 0.086
+
+(c) residual over probit(rank(blend)) on h 1-4 rows (global held-out delta, all pool rows)
+  LightGBM per-click (16 cols)         held-out +0.00000 folds [0.0, 0.0, 0.0, 0.0] (0/4 > 0)
+  LightGBM aggregates only (4 cols)    held-out +0.00000 folds [0.0, 0.0, 0.0, 0.0] (0/4 > 0)
+  logistic pmi recent/max/mean         held-out -0.00001 folds [-1e-05, -2e-05, -0.0, -0.0] (0/4 > 0)
+  noise control (rows permuted)        held-out +0.00000 folds [0.0, 0.0, 0.0, 0.0] (0/4 > 0)
+done [88s]
+fm_peak: Maximum resident set size 0.82 GB, wall 89s, exit 0

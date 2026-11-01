@@ -1,0 +1,39 @@
+blend global 0.81747 [3s]
+
+(1) user choice temperature: blend within AUC by user has-click-rate quintile (users with >= 10 pre-C4 events) x h_len bin
+  rate quintile: n events | mean rate | has-click | within AUC all | h1-4 | h5-9 | h10-19 | h20
+    q0:   2492 | 0.506 | 0.479 | 0.8348 | 1.0000 | 0.7706 | 0.8314 | 0.8374
+    q1:   2530 | 0.587 | 0.557 | 0.8396 | nan | nan | 0.8357 | 0.8399
+    q2:   2515 | 0.635 | 0.629 | 0.8377 | nan | nan | 0.8119 | 0.8392
+    q3:   2460 | 0.678 | 0.709 | 0.8381 | nan | nan | 0.8603 | 0.8377
+    q4:   2492 | 0.738 | 0.761 | 0.8396 | nan | nan | 0.8254 | 0.8397
+  g by user-rate quintile (+1 = <10 ev) held-out -0.00002 folds [-0.0, 0.0, 0.0, -8e-05] (2/4 > 0); picks [[1.0, 1.0, 1.0, 1.0, 1.0, 1.0], [1.0, 1.0, 1.0, 1.0, 1.0, 1.0], [1.0, 1.0, 1.0, 1.0, 1.0, 1.0], [1.0, 1.0, 1.0, 1.0, 1.1, 1.0]]
+    in-sample g = 1 + -0.30 * (logit user rate - mean): -0.00038
+    in-sample g = 1 + -0.15 * (logit user rate - mean): -0.00010
+    in-sample g = 1 + +0.15 * (logit user rate - mean): -0.00008
+    in-sample g = 1 + +0.30 * (logit user rate - mean): -0.00033
+
+(2) h 1-4 events: blend within AUC and has-click by u_imp bin (skips available to the models)
+    u_imp 0-0:  1640 events, within 0.7231, has-click 0.652, mean delay 32.7 h
+    u_imp 1-20:  3253 events, within 0.7397, has-click 0.605, mean delay 31.7 h
+    u_imp 21-60:   967 events, within 0.7601, has-click 0.527, mean delay 29.1 h
+    u_imp 61-150:    33 events, within 0.7607, has-click 0.394, mean delay 26.3 h
+    u_imp 151-1000000000:     1 events, within nan, has-click 0.000, mean delay 10.3 h
+    [h5-9] u_imp 0-0:   753 events, within 0.7963, has-click 0.663
+    [h5-9] u_imp 1-20:  4255 events, within 0.7754, has-click 0.635
+    [h5-9] u_imp 21-60:  4523 events, within 0.7899, has-click 0.574
+    [h5-9] u_imp 61-150:   411 events, within 0.7978, has-click 0.460
+    [h5-9] u_imp 151-1000000000:     3 events, within 1.0000, has-click 0.667
+
+(3) eval-side extrapolation: pool blend log-sum-exp(probit) by delay bin x h_len bin, EVAL scores (label-free)
+  rows: h_len bin; cells: eval lse mean (n) per delay bin; VAL lse mean in brackets for the bins val has
+    h0: 0-12h 2.455(56)[2.540] 12-24h 2.504(104)[2.517] 24-48h 2.513(145)[2.540] 48-72h 2.561(87)[2.546] 72-96h 2.543(87) 96-120h 2.533(66) 120-168h 2.565(120)
+    h1: 0-12h 2.712(764)[2.716] 12-24h 2.727(1396)[2.727] 24-48h 2.746(1404)[2.756] 48-72h 2.751(961)[2.767] 72-96h 2.768(748) 96-120h 2.781(480) 120-168h 2.781(709)
+    h2: 0-12h 2.712(1905)[2.716] 12-24h 2.729(3086)[2.737] 24-48h 2.755(2494)[2.777] 48-72h 2.780(1387)[2.795] 72-96h 2.802(796) 96-120h 2.810(491) 120-168h 2.846(477)
+    h3: 0-12h 2.720(3951)[2.730] 12-24h 2.745(5297)[2.763] 24-48h 2.785(3057)[2.798] 48-72h 2.797(1195)[2.822] 72-96h 2.837(536) 96-120h 2.854(221) 120-168h 2.889(163)
+    h4: 0-12h 2.795(11836)[2.796] 12-24h 2.809(6874)[2.819] 24-48h 2.858(1664)[2.861] 48-72h 2.885(284)[2.880] 72-96h 2.887(69) 96-120h 2.921(15) 120-168h 2.946(14)
+  eval event-mean probit of the blend by delay bin (all h_len): 0-12h -0.077 12-24h -0.020 24-48h +0.056 48-72h +0.103 72-96h +0.151 96-120h +0.176 120-168h +0.208
+  eval within-event spread (std of probit within event) by delay bin: 0-12h 1.007 12-24h 0.947 24-48h 0.878 48-72h 0.819 72-96h 0.771 96-120h 0.744 120-168h 0.692
+  val  within-event spread by delay bin: 0-12h 0.991 12-24h 0.932 24-48h 0.862 48-72h 0.805
+done [20s]
+fm_peak: Maximum resident set size 0.52 GB, wall 21s, exit 0

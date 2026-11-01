@@ -80,3 +80,71 @@ on all five event stats raises has-click AUC from 0.67308 to 0.67538 but that or
 the rank blend beats any explicit factorisation. (iv) Family event-level disagreement is small: event-mean Spearman
 >= 0.887 (rglgb vs the rest), >= 0.93 among the sf/tsf lineage. Consistent with Q41/Q18/Q43. **The between-event side is
 spent at the pool level; the only way to move has-click is better row utilities, i.e. within-slate information (F1).**
+
+<!-- fm-discoverer round 2 (1 Nov 23:35, target: h 1-4 and delay >= 48 h). Diagnostics docs/LOOP_feinmaster/diag/fm_d2_{cohscale,delayhc,usertemp,perclick,hcurve}.py (+ .out),
+     all on the r6_rg pool + train.npz, peaks 0.41-0.82 GB, 20-113 s each. F1 gated -0.00001 (2/4) and F3 item appeal has within AUC 0.50 in every
+     cold cohort, so round 2 probed the remaining estimator-level levers around the blend and the delay channel. Verdict in numbers: F7/F8 are closed;
+     F5 is the one build-shaped item left (low prior); F6 is the leak-free harness Nihal asked for (delay beyond 72 h). -->
+
+## F5 [OPEN] Cohort-matched sphere fit for k <= 4 (per-k concentration and skip weight, item uncertainty), scored on h 1-4 rows only
+**Mechanism.** Every family is fitted on all events, so the per-click weight (beta), the skip weight (alpha = 0.8 in Rocchio), the user
+concentration kappa_u(k) and the no-click level c0 are population compromises dominated by k = 20 users. For k <= 4 the posterior predictive
+depends sharply on these (one click = one vMF sample; a skip set of 9-18 items carries almost as much as the click). `lsphfit.py` already fits
+(beta, alpha, gamma, c0) by an 11-way softmax on pre-cutoff events and `joint_vmf.py` gives the exact E[exp(beta u.v)] under user AND item vMF
+uncertainty; restricting the likelihood to events with h_len <= 4 and letting beta_k, alpha_k, kappa_k vary by exact k in {1,2,3,4} is the
+cohort-specific estimator nobody has built. Ceiling for the cohort: +0.00560 val / +0.00556 eval-weighted (F2).
+**Evidence (numbers).** (i) The cohort is strongly estimator-sensitive to the skip information: blend within AUC for h 1-4 is 0.7231 at
+u_imp = 0, 0.7397 at u_imp 1-20, 0.7601 at u_imp 21-60 (`fm_d2_usertemp.out` (2)). (ii) Blend within by exact k: 0.723 / 0.718 / 0.737 / 0.761 /
+0.771 for k = 1..5 (n 902 / 1,435 / 1,684 / 1,873 / 1,970); the k = 1 -> 2 step is -0.0041 (event-bootstrap SE 0.0147), identical in all ten
+families (`fm_d2_hcurve.out`), so no significant low-k anomaly: the prior is LOW. (iii) Everything cheaper around the blend is zero: per-cohort
+within/between scale -0.00000 (h_len) / -0.00003 (u_imp) / +0.00000 (delay); item prior (pre-C4 item CTR, log impressions) with g per h_len
+-0.00006 / -0.00005; per-click co-click PMI columns (LightGBM residual on cohort rows) +0.00000, but the PMI itself is uninformative (within
+0.506-0.516, co-click matrix 16 clicks per item), so (iii) does not test per-click modelling with real vectors (`fm_d2_cohscale.out` (B),(D);
+`fm_d2_perclick.out`). Expected held-out gain: 0 to +0.0001.
+**Prototype test (< 3 GB, ~15 min, RAM gate 3 GB, measure).** `fm_f5_k4sph.py`: (1) sphere item vectors at C4 from `lsphfit.py` (pre-C4
+events + slate-less history clicks, as B6); (2) refit (beta_k, alpha_k, c0_k) for k = 1..4 on pre-C4 events with h_len = k only (same 11-way
+softmax), plus kappa_u = k * kappa1 and item kappa_v from pre-C4 click counts, scoring with `joint_vmf.log_joint`; (3) score val h 1-4 rows,
+report within AUC by exact k vs the blend's 0.723/0.718/0.737/0.761 and vs the population-fit sphere score on the same rows; (4) residual gate:
+probit(rank(blend)) + g * z, z = within-event-centred specialist score on cohort rows, 0 elsewhere, g on 3 user folds, held-out on the 4th,
+reported as global delta on all pool rows; add the same gate restricted to u_imp = 0 (1,640 events) and u_imp 1-20 (3,253 events).
+**Gate spec.** probit(rank) residual, pass >= +0.00005 with >= 3/4 user folds AND cohort within AUC up by >= 0.005 at some k; then
+`fm_gate.py k4sph:VA:RVA` as a family (z = 0 outside h <= 4, blend rank inside).
+**Build spec.** `data/fm_k4sph_va.npy` / `_ev.npy`; final mode: vectors and per-k parameters fitted on all train events < 27 Jan; eval h <= 4
+events are 12.2% (h 1-4) of eval and 38.8% of the eval events beyond 72 h, so the item lands on the delay cohort too.
+**Leak note.** Vectors and per-k parameters from pre-cutoff events and labels only; val cohort rows' labels never enter the fit; histories used
+only with h_ts < C4 (pool val events are each user's first event in days 4-7, so their histories are entirely pre-C4).
+
+## F6 [OPEN] Far split (cutoff day 1, delays to 144 h): the leak-free harness for anything that touches delay >= 48 h
+**Mechanism.** Eval delays run to 168 h (16.8% of eval events >= 48 h, 9.4% > 72 h), VAL_DAY=4 stops at 72 h. A split with cutoff
+C1 = T0 + 1 d and targets = each user's first event >= C1 (train labels only) holds delays to 144 h with the same selection mechanism
+(first post-cutoff event per user), so any delay-sensitive candidate can be fitted at C1 and read on 72-144 h vs < 72 h.
+**Evidence (numbers, `fm_d2_delayhc.out` Part 2, `fm_d2_usertemp.out` (3)).** 52,359 target events, 4,440 at 72-144 h. The delay effect
+is a selection channel on has-click: at fixed h_len the rate RISES with delay (val h 10-19: 0.596 -> 0.666, h 20: 0.652 -> 0.706 from 0-12 h
+to 48-72 h; the marginal is flat, Q43), and it continues flat-to-rising beyond 72 h (far split h 1-4: 0.619 / 0.640 / 0.647 / 0.637 at
+48-72 / 72-96 / 96-120 / 120-144 h). A logistic on h_len + log delay + u_imp + user rate fitted on < 72 h predicts 0.634 at 72-144 h vs 0.641
+actual (delay clipped at 72 h: 0.630; no delay feature: 0.612), so log-delay extrapolates to within 0.01. The pool's EVAL log-sum-exp rises
+monotonically at fixed h_len to 168 h (h 1-4: 2.751 / 2.768 / 2.781 / 2.781 at 48-72 / 72-96 / 96-120 / 120-168 h) and the eval within-event
+spread falls as on val (1.007 -> 0.692 vs 0.991 -> 0.805), i.e. the current pool extrapolates sanely. Within AUC at fixed h_len is flat in
+delay on val (h 1-4: 0.744 / 0.736 / 0.736 / 0.737), so cohort specialists keyed on h_len (F5) carry to long delays without a delay term.
+Eval's > 72 h events are h 0: 5.5%, h 1-4: 38.8%, h 5-9: 35.3%, h 10-19: 18.4%, h 20: 2.0%, u_imp = 0: 10.8%.
+**Prototype / build spec.** `fm_farsplit.py` writes `data/fm_far_tgt.npy` (target event index into train.npz) and cohort vars at C1 (u_imp,
+h_len, delay). A candidate family is fitted at C1 (its own pipeline, cutoff day 1, targets through day 7) and reported as within AUC per delay
+bin x h_len bin and has-click calibration of its P(any) at 72-144 h vs < 72 h; pass = no bin loses more than its < 72 h sibling's bootstrap SE.
+There is no pool at C1, so this is a robustness gate, not a gain gate; no global delta is claimed.
+**Gate spec.** None on its own. **Leak note.** Train labels only; targets are each user's first event at or after C1; features from events
+strictly before C1 plus the target's own slate and history (h_ts < C1).
+
+## F7 [DEAD: diagnostic, `fm_d2_delayhc.out`, `fm_d2_cohscale.out` (C)] Has-click from the activity/selection channel (delay x h_len, u_imp, user propensity, history age)
+Event-level logistic on top of the blend's log-sum-exp, cross-fit by 4 event folds, added as a probit offset with g on the train folds: h_len
+bins +0.00000; h_len + log delay +0.00000; h_len x log delay -0.00002; + u_imp -0.00000; + user pre-C4 has-click rate +0.00000; history-
+timestamp age +0.00000; all 17 columns -0.00000; noise control -0.00003. The blend's lse already tracks the cell rates (h 1-4: 2.716 -> 2.767
+as the rate goes 0.596 -> 0.612). A user has-click propensity exists and is large (over-dispersion x4.38 for users with >= 30 pre-C4 events,
+split-half r 0.625, has-click AUC 0.602 alone) but its residual is +0.00000: rglgb/the GBDTs carry it. Between-event is spent for these cohorts.
+
+## F8 [DEAD: diagnostic, `fm_d2_cohscale.out` (B),(D), `fm_d2_usertemp.out` (1), `fm_d2_perclick.out`] Cohort-wise re-scaling and re-weighting of the blend
+Per-cohort within/between scale g_c (probit blend = event mean + g_c * within-centred), 4 event folds: by h_len -0.00000, by u_imp -0.00003, by
+delay +0.00000 (every pick g = 1; in-sample h 1-4 curve -0.00009 at 0.9, -0.00004 at 1.1). User choice temperature: within AUC 0.835-0.840
+across has-click-rate quintiles, g by quintile -0.00002, g = 1 + a * logit(rate) -0.00008 to -0.00038. Item prior per h_len cohort: item CTR
+-0.00006, log impressions -0.00005. Per-click co-click PMI (LightGBM residual on h 1-4 rows) +0.00000, noise +0.00000. Together with Q48 and
+F4: the blend's cross-event and cross-cohort coupling is at its optimum; only new row-level information or a cohort-matched model (F5) can move
+h 1-4 or delay >= 48 h.
