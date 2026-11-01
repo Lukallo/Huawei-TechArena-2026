@@ -1,0 +1,14 @@
+blend 0.81747; event has-click AUC: sum p (mnl mean) 0.67488, sum p (rglgb) 0.66622, lse(blend probit) 0.67308, mean of both sums 0.67430
+  event has-click AUC, cross-fit logistic on lse only: 0.67308
+  event has-click AUC, cross-fit logistic on lse + log sums: 0.67538
+  event has-click AUC, cross-fit logistic on all 5: 0.67535
+residual gate probit(rank(blend)) + g*z, g from the other event half; held-out delta (6 half-folds):
+  log_sum_p_mnl              -0.00000 [-0.00000, +0.00000]  (full-val curve: -0.20:-0.00520 -0.10:-0.00125 +0.10:-0.00113 +0.20:-0.00421)
+  log_sum_p_rglgb            +0.00000 [-0.00000, +0.00000]  (full-val curve: -0.20:-0.00500 -0.10:-0.00114 +0.10:-0.00129 +0.20:-0.00462)
+  lse_blend                  -0.00000 [-0.00000, +0.00000]  (full-val curve: -0.20:-0.00436 -0.10:-0.00102 +0.10:-0.00121 +0.20:-0.00444)
+  mnl_minus_rg               -0.00000 [-0.00000, +0.00000]  (full-val curve: -0.20:-0.00599 -0.10:-0.00170 +0.10:-0.00105 +0.20:-0.00478)
+  log_sum_p_mnl_minus_lse    -0.00000 [-0.00000, +0.00000]  (full-val curve: -0.20:-0.00525 -0.10:-0.00143 +0.10:-0.00061 +0.20:-0.00277)
+  noise                      -0.00000 [-0.00000, +0.00000]  (full-val curve: -0.20:-0.00545 -0.10:-0.00139 +0.10:-0.00140 +0.20:-0.00548)
+done [36s]
+fine grid log_sum_p_mnl -0.04:-0.00020 -0.02:-0.00005 -0.01:-0.00001 +0.01:-0.00001 +0.02:-0.00005 +0.04:-0.00019 +0.06:-0.00042
+fine grid log_sum_p_mnl_minus_lse -0.04:-0.00030 -0.02:-0.00011 -0.01:-0.00004 +0.01:+0.00002 +0.02:+0.00002 +0.04:-0.00003 +0.06:-0.00016
