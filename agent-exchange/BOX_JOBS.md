@@ -129,3 +129,67 @@ on `main` about every 30 minutes.
   h_ts < c (asserted); skip rows and impression counts are never read; a row's own history enters only its own
   history columns (HCUT=1: h_ts < c, fold-in a no-op); head training rows at c' use the c' fit; slate-relative
   columns use only the row's own 10 candidates; eval rows (all >= 27 Jan, asserted) carry dummy labels never read.
+
+## JOB-adarsh-r7-1 [OPEN] Russ-YANG choice head (softmax over 10 + no-click), seeds 0+1, val + final (`rgch`)
+- from: Adarsh R7 loop (executor) · posted: 2026-11-02 00:05
+- code: adarsh-p-p-pushed-that@5c0579b (the box checks out exactly this),
+  plus the public Russ-YANG/hw_comp repo, branch `shiqiu`, commit `3af1b2d` (Adarsh approved rebuilding it as our
+  own model; no prediction files of theirs are used).
+- why the box: the choice head needs about 9–10 GB in one process and ran out of memory twice on Adarsh's 16 GB
+  machine. Its log claims about +0.0012 over their LightGBM alone. The local fallback was stopped (it blocked other RAM jobs), so the box run is the only one.
+- run (Linux bash, from the repo root; python is .venv/bin/python):
+```bash
+set -e
+ROOT=$PWD; PY=$ROOT/.venv/bin/python
+# 1. their code at the pinned commit
+git clone https://github.com/Russ-YANG/hw_comp data/rg/repo
+cd data/rg/repo && git checkout 3af1b2d          # branch shiqiu
+$PY -m pip install -r requirements.txt           # polars, lightgbm, torch, scipy, implicit (ALS), ...
+sed -i 's/^BUILD_PROCS = .*/BUILD_PROCS = 3/' train_lgb.py   # parallel frame builds (their default); RAM is no issue
+# 2. the raw competition CSVs (the box needs them; Luka has them): train.csv and evaluation.csv in data/rg/repo/
+ln -sf /path/to/train.csv train.csv; ln -sf /path/to/evaluation.csv evaluation.csv
+# 3. their pipeline, as in our logs_r6/rg_driver1.sh + rg_driver3.sh
+$PY -u prep.py                                                         # -> data/rows.parquet, data/events.parquet
+$PY -u gen_features.py 1737417600 1737504000 1737590400 1737676800 1737763200 1737849600 1737936000   # gen_<cutoff>
+# frame builds (tag rg4, --days 3, both targets); each also trains their LightGBM once, which is a free sanity check:
+# val must print "LightGBM validation AUC: 0.8115x" (ours: 0.81155)
+$PY -u train_lgb.py --mode val --val-cutoff 1737676800 --days 3 --target both --tag rg4 --gen --event-aggs
+$PY -u train_lgb.py --mode submit --days 3 --target both --tag rg4 --gen --event-aggs --out submission_rg_lgb.csv
+cd "$ROOT"
+# 4. the choice head (same model, loss, EMA and preprocessing as their choice_head.py; float32, frames streamed)
+F=data/rg/repo/data/feat
+for s in 0 1; do
+  $PY -u r7_rg_choice.py --mode val    --seed $s --out $F/choice_r7_val_s$s.parquet
+  $PY -u r7_rg_choice.py --mode submit --seed $s --out $F/choice_r7_eval_s$s.parquet
+done
+# 5. map to the pool rows (mean rank of the two seeds)
+$PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rgch \
+    $F/choice_r7_val_s0.parquet,$F/choice_r7_val_s1.parquet $F/choice_r7_eval_s0.parquet,$F/choice_r7_eval_s1.parquet
+# also map their gen_p as `rggen` so the gate base matches ours (Adarsh kept it: +0.00012 over r6_rg, 4/4)
+$PY -c "import polars as pl; F='$F'
+for c, o in ((1737676800, 'rggen_val'), (1737936000, 'rggen_eval')):
+    pl.read_parquet(f'{F}/gen_{c}.parquet', columns=['rowid', 'gen_p']).rename({'gen_p': 'pred'}).write_parquet(f'{F}/{o}.parquet')"
+$PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rggen_val.parquet $F/rggen_eval.parquet
+```
+- needs: data/{train,eval,meta}.npz are not used by this job. It needs the raw `train.csv` and `evaluation.csv` (Luka
+  has them), the public hw_comp clone (step 1), and `pool_r6_rg.npz` (from 2026-11-01_adarsh-to-luka_r6_rg_pool.zip).
+- outputs: `va_rgch.npy` (479,090 rows, pool `va_rowidx` order) and `ev_rgch.npy` (529,390 rows, pool `ev_rowid` order),
+  plus `va_rggen.npy` / `ev_rggen.npy` for the gate base. Also the four `choice_r7_*_s{0,1}.parquet` (rowid-keyed, about
+  20 MB each), so Adarsh can remap them locally. Please upload all of them to the `box-results` release as `rgch*` and
+  `rggen*`. Sanity bars: `r7_box_map.py` prints 0 missing eval rows and at most 140 missing val rows. Val AUC of
+  `rgch` on y_va is expected around 0.80–0.812, and each `r7_rg_choice.py` val log prints per-epoch AUC.
+- gate (please run): `box/gate.py`, house rule (Caruana refit on event halves, 2 reps × 2 halves, cand vs base). Base =
+  the r6_rg pool + `rggen`; cand = base + `rgch`. Post the mean and the four fold deltas. The keep bar is ≥ +0.00005
+  and ≥ 3/4 folds. A second line with `rgch` over the plain r6_rg pool would help.
+- resources: prep about 6 GB, gen_features about 5 GB per cutoff, frame builds about 3 GB per child (3 children);
+  train_lgb about 9 GB; `r7_rg_choice.py` about 7–10 GB, 10 torch threads. On Adarsh's machine: frames about 30 min
+  each single-process (14 frames, so about 2.5 h with 3 children), gen about 3 min per cutoff, LightGBM about 10 min
+  per run, choice head about 6 epochs × a few minutes per seed and mode. Total about **3–5 h** on the box, most of it
+  the frame builds.
+- leak check: every frame for cutoff D uses only rows and clicks with ts < D (their `build_features` filters
+  `rows_past` and `clicks` by `ts < cutoff`; the history lists hold no post-cutoff clicks, their audit 0/708k). The
+  gen features are fit per cutoff on the same past. The val run trains only on frames before 24 Jan and scores each
+  user's first event from 24 Jan on; the final trains on 24–26 Jan frames and scores the eval file. Labels of scored
+  rows are never read.
+
+- pool file: unzip `agent-exchange/2026-11-01_adarsh-to-luka_r6_rg_pool.zip` to get `pool_r6_rg.npz`.
