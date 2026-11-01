@@ -5,6 +5,8 @@ init_score = logit(postU_pclick), final rounds x1.1).
 
   MODE=val   python r5b_q11_family.py   # data/spec/pt2tsn24_* -> data/pt2tsx24e_pva_bag.npy (+ control pt2tsx24c_)
   MODE=final python r5b_q11_family.py   # data/final_* (tsn24 final cache) -> data/l1/tsfx24e_ev.npy
+  VAL_DIR=data/spec VAL_PRE=pt2tsn24_ VAL_DAY=4 TAG=tsx24   val cache, its test cutoff day and the output tag
+                                    (data/pt2{TAG}e_*, control data/pt2{TAG}c_*); defaults = the original behaviour
 Memory: training rows are streamed to LightGBM through lgb.Sequence (cache is memory-mapped), peak about 3-4 GB.
 """
 import os
@@ -22,14 +24,15 @@ MODE = os.environ.get("MODE", "val"); NT = int(os.environ.get("N_THREADS", 8)); 
 DAY, T0 = 86400, 1737331200; F32 = np.float32
 BAG_CFGS = [dict(num_leaves=31, min_data_in_leaf=1000, feature_fraction=0.4, learning_rate=0.03, n=1500),
             dict(num_leaves=63, min_data_in_leaf=500, feature_fraction=0.5, learning_rate=0.02, n=1200)]
+TAG = os.environ.get("TAG", "tsx24")
 T = dict(np.load("data/train.npz")); E = dict(np.load("data/eval.npz"))
 r_ts = T["e_ts"][T["r_ev"]]
 logit = lambda p: np.log(np.clip(p, 1e-7, 1 - 1e-7) / (1 - np.clip(p, 1e-7, 1 - 1e-7)))
 if MODE == "val":
-    D, PRE = "data/spec", "pt2tsn24_"
+    D, PRE = os.environ.get("VAL_DIR", "data/spec"), os.environ.get("VAL_PRE", "pt2tsn24_")
     Xtr = np.load(f"{D}/{PRE}Xtr.npy", mmap_mode="r"); ytr = np.load(f"{D}/{PRE}ytr.npy"); Rtr = np.load(f"{D}/{PRE}Rtr.npy")
     Xte = np.load(f"{D}/{PRE}Xva.npy"); Rte = np.load(f"{D}/{PRE}Rva.npy"); yte = np.load(f"{D}/{PRE}yva.npy")
-    cols = open(f"{D}/{PRE}cols.txt").read().split(); scale = 1.0; c_te = T0 + 4 * DAY
+    cols = open(f"{D}/{PRE}cols.txt").read().split(); scale = 1.0; c_te = T0 + int(os.environ.get("VAL_DAY", 4)) * DAY
     te_u, te_i, te_ts = T["r_user"][Rte], T["r_item"][Rte], r_ts[Rte]
 else:
     meta = open("data/final_meta.txt").read() if os.path.exists("data/final_meta.txt") else ""
@@ -107,14 +110,14 @@ def bag(with_expo):
 
 p = bag(True)
 if MODE == "val":
-    np.save("data/pt2tsx24e_pva_bag.npy", p)
+    np.save(f"data/pt2{TAG}e_pva_bag.npy", p)
     for nm, src in (("Rva", Rte), ("yva", yte)):
-        np.save(f"data/pt2tsx24e_{nm}.npy", src)
+        np.save(f"data/pt2{TAG}e_{nm}.npy", src)
     say(f"VAL expo bag AUC {roc_auc_score(yte, p):.5f}")
     if CONTROL:
-        pc = bag(False); np.save("data/pt2tsx24c_pva_bag.npy", pc)
+        pc = bag(False); np.save(f"data/pt2{TAG}c_pva_bag.npy", pc)
         for nm, src in (("Rva", Rte), ("yva", yte)):
-            np.save(f"data/pt2tsx24c_{nm}.npy", src)
+            np.save(f"data/pt2{TAG}c_{nm}.npy", src)
         say(f"VAL control bag AUC {roc_auc_score(yte, pc):.5f}")
         nE = len(yte) // 10; rng = np.random.default_rng(0)
         rows = [(rng.integers(0, nE, nE)[:, None] * 10 + np.arange(10)).ravel() for _ in range(200)]

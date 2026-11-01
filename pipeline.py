@@ -637,6 +637,9 @@ BB_COL = os.environ.get("BB_COL", "postF_pclick")   # which structural probabili
 STEP = int(float(os.environ.get("STEP_H", 24)) * 3600)  # spacing of training cutoffs
 USE_COCLICK = env_on("COCLICK")  # item-item co-click cosines against the whole <=20-item history (+ decays, slate-relative)
 TARGETS = os.environ.get("TARGETS", "first")  # "all": also train on every later event in [c, c + STEP), not only first ones
+TARGET_END = os.environ.get("TARGET_END", "step")  # Q30 "split": with TARGETS=all the window is [c, end of split), not [c, c + STEP)
+assert TARGET_END in ("step", "split"), f"TARGET_END={TARGET_END!r}: use step (default) or split"
+assert TARGET_END == "step" or TARGETS == "all", "TARGET_END=split needs TARGETS=all"
 FT_EPOCHS = int(os.environ.get("FT_EPOCHS", 8))
 FT_LOGW = float(os.environ.get("FT_LOGW", 0))  # >0: item fine-tune with all-other-clicks context + slate-less clicks (softmax_ft.finetune_log; B6, Luka's sf lineage)
 USE_WARM = env_on("WARM")  # warm-up clicks as extra choice events in the fine-tune, on a sampled slate (issue #23 pt2)
@@ -779,11 +782,13 @@ def first_events(c, end):
 
 def train_events(c, end):
     """Training targets for cutoff c: each user's first event in [c, end) (the eval setup); with TARGETS=all also
-    every other event in [c, min(c + STEP, end)), whose features are still as of c plus their own history."""
+    every other event in [c, min(c + STEP, end)), whose features are still as of c plus their own history.
+    TARGET_END=split (Q30) widens that window to [c, end): same features (as of c + own pre-event history), own label."""
     f = first_events(c, end)
     if TARGETS != "all":
         return f
-    w = np.where((T["e_ts"] >= c) & (T["e_ts"] < min(c + STEP, end)))[0]
+    hi = end if TARGET_END == "split" else min(c + STEP, end)
+    w = np.where((T["e_ts"] >= c) & (T["e_ts"] < hi))[0]
     return np.union1d(f, w)
 
 
@@ -958,7 +963,7 @@ def main(mode):
             # Q31 guard: final-mode scripts assert the K of the shared final cache (it is rebuilt per K)
             flags = " ".join(f"{k}={os.environ[k]}" for k in sorted(os.environ) if k in (
                 "PSKIP", "BACKBONE", "BB_COL", "UCU", "JOINT", "POST_FIT", "POST_ITEM", "POST", "RATES", "NOCAL", "OE",
-                "KAPPA", "SPH", "MF", "FT", "EV", "WARM", "WARM_W", "TARGETS", "SPHFIT"))
+                "KAPPA", "SPH", "MF", "FT", "EV", "WARM", "WARM_W", "TARGETS", "TARGET_END", "SPHFIT"))
             with open(f"{DATA}/final_meta.txt", "w") as f:
                 f.write(f"K_SVD={K_SVD}\n{flags}\n")
             if env_on("CACHE_ONLY"):

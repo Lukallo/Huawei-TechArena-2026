@@ -19,7 +19,7 @@ from Adarsh's queue are in `docs/R5_LOOP/QUEUE.md` (Q35, Q17, Q24, Q30). Read th
 `sph_roc`, `sph_full` and `sph_hist` from the new vectors, as residuals over the local tsfx24g bag (`r6b_gate.py`
 harness, probit(rank) base). **Pass:** ≥ +0.0001 with CI > 0. Heavy build spec in Adarsh's Q35.
 
-## W3 [WAITING on A0] Q17 steps 1–2: the Q11 exposure family at VAL_DAY=6
+## W3 [WAITING on box job: JOB-wasabi-2 draft in BOX_JOB_DRAFTS.md, box/wasabi_job2.sh] Q17 steps 1–2: the Q11 exposure family at VAL_DAY=6
 
 - Needs a day-6 tsf K24 cache (a 6.6 GB build, alone).
 - Report expo vs control at day 6 against day 4's +0.00175.
@@ -29,7 +29,7 @@ harness, probit(rank) base). **Pass:** ≥ +0.0001 with CI > 0. Heavy build spec
 
 **Pass:** day-6 Δ ≥ +0.0002 global and λ_6 ≥ 2·λ_4. Spec in Adarsh's Q24.
 
-## W5 [WAITING on A0] Q30: `TARGET_END=split`
+## W5 [WAITING on box job: JOB-wasabi-1 draft in BOX_JOB_DRAFTS.md, box/wasabi_job1.sh; pipeline.py TARGET_END=split in] Q30: `TARGET_END=split`
 
 - In `pipeline.py` `train_events`: `w = (e_ts >= c) & (e_ts < end)`.
 - Rebuild the tsn24 val cache (6.6 GB, alone).

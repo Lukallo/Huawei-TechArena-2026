@@ -5,6 +5,9 @@
   TAG=tsx24 ETAG=tsfx24                 outputs data/pt2{TAG}{arm}_pva_bag.npy, data/l1/{ETAG}{arm}_ev.npy,
                                         n* in data/r6_{TAG}_nstar.json (r5b's own json for the default TAG)
   ARMS=g   SEEDS=1,2                    arms (q, g) and LightGBM seeds per config
+  VAL_DAY=4                             val mode: the test cutoff day of the val cache (c_te = T0 + VAL_DAY days)
+  NSTAR_FROM=x.json NSTAR_MULT=1.0      val mode (Q30): bag at fixed rounds n*_json x MULT (rounded to 10) instead of
+                                        the fold-chosen n*; held-out lines report both. Needs NMAX >= n* x MULT.
 Defaults reproduce r5b_q28_family.py. Original docstring:
 Q28 + Q31 + Q23 rebuild of the exposure GBDT family (tsf K24 cache + Q11's 38 exposure columns).
 
@@ -47,7 +50,7 @@ if MODE == "val":
     D, PRE = VAL_DIR, VAL_PRE
     Xtr = np.load(f"{D}/{PRE}Xtr.npy", mmap_mode="r"); ytr = np.load(f"{D}/{PRE}ytr.npy"); Rtr = np.load(f"{D}/{PRE}Rtr.npy")
     Xte = np.load(f"{D}/{PRE}Xva.npy"); Rte = np.load(f"{D}/{PRE}Rva.npy"); yte = np.load(f"{D}/{PRE}yva.npy")
-    cols = open(f"{D}/{PRE}cols.txt").read().split(); scale = 1.0; c_te = T0 + 4 * DAY
+    cols = open(f"{D}/{PRE}cols.txt").read().split(); scale = 1.0; c_te = T0 + int(os.environ.get("VAL_DAY", 4)) * DAY
     te_u, te_i, te_ts = T["r_user"][Rte], T["r_item"][Rte], r_ts[Rte]
 else:
     meta = open(f"{FD}/final_meta.txt").read() if os.path.exists(f"{FD}/final_meta.txt") else ""
@@ -177,6 +180,13 @@ ARMS = {a: {"q": nb, "g": len(names)}[a] for a in os.environ.get("ARMS", "q,g").
 OUTV = {a: f"pt2{TAG}{a}" for a in "qg"}; OUTE = {a: f"{ETAG}{a}" for a in "qg"}
 init_te = logit(Xte[:, cb].astype(np.float64))
 nst = json.load(open(NSJ)) if MODE == "final" else {}
+NFIX = {}                                                           # Q30: fixed rounds n*_ref x MULT per arm/config
+if MODE == "val" and os.environ.get("NSTAR_FROM"):
+    _ref, _mu = json.load(open(os.environ["NSTAR_FROM"])), float(os.environ.get("NSTAR_MULT", 1.0))
+    NFIX = {a: {int(ci): int(max(STEP, round(v * _mu / STEP) * STEP)) for ci, v in _ref[a].items()} for a in _ref}
+    for a in NFIX:
+        assert max(NFIX[a].values()) <= NMAX, f"NSTAR_FROM rounds {NFIX[a]} exceed NMAX={NMAX}: raise NMAX"
+    say(f"fixed rounds from {os.environ['NSTAR_FROM']} x {_mu}: {NFIX}")
 if MODE == "val":
     nE = len(yte) // 10; rng = np.random.default_rng(0); folds = []
     for rep in range(2):
@@ -226,18 +236,26 @@ for arm, nf in ARMS.items():
     def bag(ns, mult=1):
         return sum(rankdata(Z[ci, s][min(int(ns[ci] * mult) // STEP - 1, len(GRID) - 1)]) for ci in ns for s in SEEDS)
 
-    ho = {m: [] for m in (1, 2, 3)}; ref = []
+    ho = {m: [] for m in (1, 2, 3)}; ref = []; hof = []
     for k, te in enumerate(folds):
         tr = ~te; ns = nstar(tr)
         for m in (1, 2, 3):
             ho[m].append(roc_auc_score(yte[te], bag(ns, m)[te]))
         ref.append(roc_auc_score(yte[te], pe[te]))
+        if NFIX:
+            hof.append(roc_auc_score(yte[te], bag(NFIX[arm])[te]))
         say(f"  [{arm}] fold {k}: n* {ns}, held-out bag n* {ho[1][-1]:.5f} 2n* {ho[2][-1]:.5f} 3n* {ho[3][-1]:.5f} "
-            f"| production tsfx24e {ref[-1]:.5f}")
+            + (f"fixed {NFIX[arm]} {hof[-1]:.5f} " if NFIX else "") + f"| production tsfx24e {ref[-1]:.5f}")
     d = np.array(ho[1]) - np.array(ref)
+    if NFIX:
+        df = np.array(hof) - np.array(ref)
+        say(f"[{arm}] HELD-OUT bag at fixed {NFIX[arm]}: {np.mean(hof):.5f} vs ref {np.mean(ref):.5f}: {df.mean():+.5f} "
+            f"folds {np.round(df, 5)}")
     say(f"[{arm}] HELD-OUT bag at n*: {np.mean(ho[1]):.5f} (2n* {np.mean(ho[2]):.5f}, 3n* {np.mean(ho[3]):.5f}) vs "
         f"production tsfx24e {np.mean(ref):.5f}: {d.mean():+.5f} folds {np.round(d, 5)}")
     ns = nstar(np.ones(len(yte), bool)); nst[arm] = {str(c): v for c, v in ns.items()}
+    if NFIX:
+        ns = NFIX[arm]; say(f"  [{arm}] saved bag uses the fixed rounds {ns} (NSTAR_FROM), not the full-val n*")
     p = bag(ns); p = p / p.max()
     np.save(f"data/{OUTV[arm]}_pva_bag.npy", p)
     for nm, src in (("Rva", Rte), ("yva", yte)):
