@@ -65,7 +65,8 @@ m = (T["r_click"] == 1) & (T["r_ts"] < c)
 skey = np.unique((T["r_user"][m].astype(np.int64) * NI + T["r_item"][m]) * 100000 + (T["r_ts"][m] // 60) % 100000)
 lkey = (cu * NI + ci) * 100000 + (P.L_ts[pre] // 60) % 100000
 wm = ~np.isin(lkey, skey)
-imp = np.bincount(np.r_[T["r_item"], E["r_item"]], minlength=NI).astype(np.float64)
+# companion rates from impressions before c only (leak fix, as in Adarsh's lsphfit.py; was all train + eval)
+imp = np.bincount(T["r_item"][T["r_ts"] < c], minlength=NI).astype(np.float64)
 w_u, w_i = cu[wm], ci[wm]
 w_c = np.c_[w_i, rng.choice(NI, size=(len(w_i), 9), p=imp / imp.sum())]
 log(f"sphfit c={c} K={P.K_SVD}: train events {len(tr_ev):,}, dev {len(dv_ev):,}, slate-less clicks {len(w_u):,}")

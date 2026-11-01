@@ -1,0 +1,21 @@
+# xfam grid on the K16 sf caches (PRE=s4b16_, FDATA=data_fb16). NAME | switches
+xb16          |
+xb16_nobb     | --no-backbone
+xb16_ntaste   | --drop taste
+xb16_nsvd     | --drop svd
+xb16_nft      | --drop ft
+xb16_nsph     | --drop sph
+xb16_npost    | --drop post
+xb16_npostbb  | --drop post --no-backbone
+xb16_nrates   | --drop rates
+xb16_nhist    | --drop hist
+xb16_nmf      | --drop mf
+xb16_nevrel   | --drop ev,rel
+xb16_first    | --pop first
+xb16_late24   | --pop late24
+xb16_late48   | --pop late48
+xb16_flate24  | --pop firstlate24
+xb16_deep     | --cfgs 3 --seeds 1,2,3
+xb16_shallow  | --cfgs 2 --seeds 1,2,3 --rounds 700
+xb16_r250     | --rounds 250
+xb16_r700     | --rounds 700

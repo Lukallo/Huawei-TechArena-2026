@@ -857,6 +857,8 @@ def main(mode):
         if env_on("CACHE_X"):
             pre = os.environ.get("CACHE_PRE", "")
             np.save(f"{DATA}/{pre}Xva.npy", Xva); np.save(f"{DATA}/{pre}yva.npy", yva); np.save(f"{DATA}/{pre}Rva.npy", rows)
+            if env_on("CACHE_ONLY"):  # caches for box/xfam.py; skip this run's own LightGBM
+                return
         base = starter_scores(end, T, rows)
         log(f"VAL starter-solution AUC: {roc_auc_score(yva, base):.5f}")
         for nm in ("i_ctr", "i_lc_1d", "svd_hq_cos", "svd_uv", "in_hist_cnt", "tr_sum5"):

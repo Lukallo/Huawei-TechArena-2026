@@ -1,0 +1,21 @@
+# xfam grid on the K24 sf caches (PRE=s4b24_, FDATA=data_fb24). NAME | switches
+xb24          |
+xb24_nobb     | --no-backbone
+xb24_ntaste   | --drop taste
+xb24_nsvd     | --drop svd
+xb24_nft      | --drop ft
+xb24_nsph     | --drop sph
+xb24_npost    | --drop post
+xb24_npostbb  | --drop post --no-backbone
+xb24_nrates   | --drop rates
+xb24_nhist    | --drop hist
+xb24_nmf      | --drop mf
+xb24_nevrel   | --drop ev,rel
+xb24_first    | --pop first
+xb24_late24   | --pop late24
+xb24_late48   | --pop late48
+xb24_flate24  | --pop firstlate24
+xb24_deep     | --cfgs 3 --seeds 1,2,3
+xb24_shallow  | --cfgs 2 --seeds 1,2,3 --rounds 700
+xb24_r250     | --rounds 250
+xb24_r700     | --rounds 700

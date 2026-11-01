@@ -18,6 +18,11 @@ and the top 15 by **private** AUC go on.
   difference comes from the item estimator's **data weighting**, e.g. skips and no-click slates. A different learner
   on the same features doesn't give it (ρ 0.978).
 
+## Workflow
+Luka's laptop session writes code and jobs into `box/QUEUE.md`; you run them in order with the drivers in
+`box/drivers/`, update QUEUE.md statuses, and log numbers in RESULTS.md. `git pull --rebase` on claude-dev every
+~30 min for new jobs and code. The ideas table below is background; QUEUE.md is what to run.
+
 ## Setup
 Run `bash box/setup.sh`: venv, packages, data from release `data-npz-2026-11-01`, Adarsh's pool into `adx/pool_rg/`.
 It must end with val 0.81747 and `SETUP_OK`.

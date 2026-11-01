@@ -1,0 +1,40 @@
+# Box queue
+
+Luka's laptop session writes the code and the jobs; the box session runs them, in this order, as nohup drivers
+(`nohup bash <driver> > box/logs/<name>.out 2>&1 &`). Status words: OPEN / RUNNING / DONE / KEPT / DEAD. The box
+updates the status here and logs numbers in RESULTS.md. Jobs without a dependency on each other run at the same time.
+
+## J1 [OPEN] Prep K24 and K16 (fine-tune + leak-free sphere refit), days 1–7
+`KS="24 16" P=14 bash box/drivers/prep.sh`. 14 independent (K, day) jobs, about 4 threads and 3–5 GB each.
+
+## J2 [OPEN] Caches K24 and K16 (after J1)
+`K=24 bash box/drivers/caches.sh` and `K=16 bash box/drivers/caches.sh`, all four builds at once. Each peaks about
+7–10 GB and takes about 1 h. Output: `data/s4b{K}_*` (val) and `data_fb{K}/final_*`.
+Check: `data/s4b24_cols.txt` has `postU_pclick`, and `data_fb24/final_Rev.npy` has 529,390 rows.
+
+## J3 [OPEN] xfam grid on K24 (after J2 K24), then on K16
+`JOBS=box/jobs_k24.txt PRE=s4b24_ FDATA=data_fb24 P=8 THREADS=16 bash box/drivers/xgrid.sh`, then the same with
+`jobs_k16.txt`, `PRE=s4b16_`, `FDATA=data_fb16`. Each line is a val run, then the gate, then a final only if the gate
+passes.
+- `xb24` (no switches) is the reference. It is close to Adarsh's `lsfx24g`, which is already in the pool, so it
+  should FAIL the gate. If it passes clearly, check before trusting the others.
+- After each PASS: `python box/gate.py keep --name N --val data/box/N_va.npy --val-rows data/box/N_Rva.npy --ev
+  data/box/N_ev.npy --ev-rows data/box/N_Rev.npy --w <best w>`. Later passes are then gated against pool + kept.
+  Re-gate earlier PASSes after a keep, because two siblings may overlap.
+- Candidate CSV once kept gain ≥ +0.00015: `python box/gate.py write --out box_<name>.csv`, then
+  `python box/ghrel.py upload box-candidates box_<name>.csv`. Tell Luka.
+
+## J4 [OPEN] Fable H4: K14 with SVD_ROW=0.5 SVD_COL=0.5 (own data folder, since the sphfit file name has no r/c)
+`mkdir data_r05 && ln -s $(realpath data/{train,eval,meta}.npz) data_r05/`, then
+`KS=14 DATA_DIR=data_r05 SVD_ROW=0.5 SVD_COL=0.5 P=7 bash box/drivers/prep.sh`, then
+`K=14 DATA_DIR=data_r05 TAG=r05 SVD_ROW=0.5 SVD_COL=0.5 bash box/drivers/caches.sh`, then an xgrid with
+`VDATA=data_r05 PRE=s4r0514_ FDATA=data_fr0514` on `jobs_k24.txt`, with names changed from `xb24` to `xr14`.
+Expected +0.0001–0.0002 for the reference itself.
+
+## J5 [WAITING on code] Embedding variants A1/A2/A4 (item vectors that learn from skips)
+The script comes from the laptop session (`box/embvar.py` and a `pipeline.py` switch). Instructions will be added here.
+
+## Notes
+- Measure each job type's peak RAM on its first run (`/usr/bin/time -v`) and write it here.
+- If a driver fails, read its log in `box/logs/`, fix what is clearly a path or environment issue, and re-run
+  (done markers skip finished work). For code bugs, note them here and in RESULTS.md, and carry on with other jobs.
