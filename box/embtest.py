@@ -26,7 +26,7 @@ from mf import Adam, _scatter  # noqa: E402
 
 F32 = np.float32; VAR = os.environ.get("VARIANT", "ref"); INIT = os.environ.get("INIT", "svd")
 EP = int(os.environ.get("EP", 0)) or None; LW = os.environ.get("LW"); TAG = os.environ.get("TAG", "")
- NI, NU, T = P.NI, P.NU, P.T
+NI, NU, T = P.NI, P.NU, P.T
 c = int(P.T0 + 4 * P.DAY); K = P.K_SVD; log = P.log
 
 

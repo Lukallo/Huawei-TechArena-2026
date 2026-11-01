@@ -27,3 +27,23 @@ Reference (production log-FT K14 e16 lw0.3): within 0.7907 (Fable: 0.7905). Bar:
 
 All three stay at the SVD init's geometry (rho 0.97-0.98). Follow-up grid running (`box/drivers/emb_grid.sh`):
 random init (40 epochs), 48 epochs, r0.5 c0.5 SVD init, random init without click-log examples.
+
+### A1/A2/A4 decorrelation grid (`box/drivers/emb_grid.sh`)
+| variant | within | rho | | variant | within | rho |
+|---|---|---|---|---|---|---|
+| oo e48 | 0.7875 | 0.942 | | oo rot24 (r0.5c0.5 init) | 0.7904 | 0.953 |
+| pw e48 | 0.7880 | 0.957 | | pw rot24 | 0.7900 | 0.964 |
+| cat e48 | 0.7871 | 0.958 | | cat rot24 | 0.7884 | 0.955 |
+| oo/pw/cat random init 40 ep | 0.568-0.587 | 0.14-0.21 | | random init, no click-log | 0.538-0.541 | 0.06 |
+
+Random inits never learn (the SVD init carries the geometry); longer training trades strength for decorrelation along
+one line. Closest to the bar: oo e48 (0.7875 / 0.942). Follow-up `emb_grid2.sh`: oo with r0.5c0.5 init at 32/48 ep.
+
+## D: neural 11-way choice net on raw IDs (`box/dnet.py`)
+d64, 12 epochs: val AUC 0.540, within-event 0.533 while train loss falls 2.61 -> 1.46: memorises, no transferable
+item geometry (same failure as the random-init fine-tunes above). d128 killed. PARKED: would need an SVD/FT init,
+which brings it back to rho ~0.97.
+
+## Resource note
+At 17:28 the box hit load ~140 (25 sphfit + 3 pipelines + nets + grid). `box/drivers/throttle.sh` now SIGSTOPs the
+non-critical lineages (box/work/paused.txt) and resumes one every 2 min while load < 80.
