@@ -1175,7 +1175,7 @@ mean the board under-uses exposure by more than val shows, which no other test c
 
 **Cost.** 30 min after Q17.
 
-## Q25 [RUNNING (1 Nov, gate executor): val net rerun with DATA_DIR=data CACHE_PRE=spec/pt2tsn24_, logs_r6b/q25_driver1.sh] Generator-exact MNL family: share-only group-posterior branch in the exposure net (IIA confirmed, no nest layer)
+## Q25 [DEAD 1 Nov: standalone 0.81474, team −0.00000 (1/4)] Generator-exact MNL family: share-only group-posterior branch in the exposure net (IIA confirmed, no nest layer)
 
 **Mechanism.** Fact 3 establishes that the choice rule is a plain MNL once exposure is in (λ_nest 1.04, competitor
 strength terms ≈ 0). Facts 1, 2 and 5 establish that the outside option depends on c_u only, not on the slate's

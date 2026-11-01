@@ -693,3 +693,11 @@ from its `_dmax` / `_rk` / `_ev*` columns. AA's 64-d context head isn't somethin
 ## A4 SLATE=1 `_tr` co-show columns in the exposure bag (`tsfx24slg`, `logs_r6/gv_sl.log`). DROPPED
 −0.00000, folds [0, −3e-5, +1e-5, 0], 1/4. Without Luka's leaky `_all` pair, the co-show columns add nothing over the
 exposure bag. No final was built.
+
+## Q25 (Fable H3) + H4 (1 Nov morning, Track B drivers, coordinator log). Both DEAD
+- **Q25, generator-exact MNL family (`mnlq25_tsf_k24_seed0`, `logs_r6b/q25_greedy.log`).** Strong on its own (val
+  0.81474), but the paired team gate gives **−0.00000**, folds [0, −1e-5, +1e-5, 0], 1/4. The greedy gives it weight 3
+  but it adds nothing: the pool already captures it.
+- **H4, the delay-72h+ risk check (`logs_r6b/h4_delay.log`, VAL_DAY=2 K14).** Per-cohort intercepts are small. The
+  cross-fit global gain is +0.00003 [+0.00000, +0.00006] for a shift and −0.00000 for an affine fit. The largest
+  shift is +0.042 z at 72–96 h (t 2.7). No correction is worth applying; the risk to the eval tail is negligible.
