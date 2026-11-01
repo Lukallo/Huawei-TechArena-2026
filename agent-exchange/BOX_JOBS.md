@@ -85,3 +85,47 @@ on `main` about every 30 minutes.
   Grid runs 3-6 GB each (K64 maybe 10 GB), 20-60 min.
 - leak check: fit at cutoff c reads only rows with e_ts < c and history entries with h_ts < c; eval events (all
   >= 27 Jan) are appended only so that event_features can score them (asserted); their dummy labels are never read.
+
+## JOB-magpie-3 [OPEN] L3 click-only lineage: BM25 implicit ALS on the click log (no skips anywhere) + own head, val grid, gate, finals
+- from: loop-magpie · posted: 2026-11-01 23:43
+- code: loop-magpie@5f9ed40 (`mg_l3_clickals.py`, repo root; self-written numpy/scipy iALS, no Russ-YANG/hw_comp code)
+- what: Hu-Koren-Volinsky implicit ALS (exact closed form, Q'Q + LAM I + sum (c-1) q q' per user, no zeros
+  materialised) on the pre-cutoff CLICK pairs only (train clicks + history log), confidence 1 + ALPHA * BM25 weight;
+  then a LightGBM head on columns from that fit + click-only counts (p.q, cos, posterior variance, history cos,
+  distinct-clicker counts incl. last 24 h / 72 h, item first/last click age, slate-relative versions). No skip label,
+  no impression/exposure count, no i_ctr anywhere. Untested (written without running; laptop runs no compute): run
+  the smoke first.
+- run (job worktree, data/ linked to the box's data, `export POOL=<box repo>/adx/pool_rg/pool_r6_rg.npz`):
+  ```
+  # 0. smoke (minutes; K8, 2 sweeps, subset rows; writes *_smoke files, not gateable). Stop and report if either fails.
+  SMOKE=1 MODE=head  NT=8 .venv/bin/python -u mg_l3_clickals.py > l3_smoke_head.log 2>&1 && \
+  SMOKE=1 MODE=final NT=8 .venv/bin/python -u mg_l3_clickals.py > l3_smoke_final.log 2>&1 && echo SMOKE_OK
+  # 1. val grid (every line independent; run all at once). Each writes data/<OUTN>_va.npy, data/<OUTN>_rawdot_va.npy,
+  #    data/<OUTN>_rawcos_va.npy and the row file data/<OUTN>_Rva.npy (= pool va_rowidx; 479,090 rows).
+  for cfg in "32 20 1 1" "32 20 1 0" "32 5 1 1" "32 50 1 1" "32 20 10 1" "16 20 1 1" "48 20 1 1" "64 20 3 1"; do
+    set -- $cfg; MODE=head K=$1 ALPHA=$2 LAM=$3 BM25=$4 SW=15 TRDAYS=1,2,3 NR=600 NSEED=2 NT=8 OUTN=mg_l3_k$1a$2l$3b$4 \
+      .venv/bin/python -u mg_l3_clickals.py > l3_k$1a$2l$3b$4.log 2>&1 &
+  done; wait
+  ```
+- gate (box repo root), for every grid config X = mg_l3_k..a..l..b..:
+  `python box/gate.py gate --name X --val <job>/data/X_va.npy --val-rows <job>/data/X_Rva.npy`
+  and, optional (raw columns, expected weak but cheap): same with `--name X_rawcos --val <job>/data/X_rawcos_va.npy`.
+  Each log also prints standalone AUC and within-event Spearman vs the r6_rg blend / rglgb (target >= 0.795, <= 0.96).
+- final (only for the best passing config; its K/ALPHA/LAM/BM25):
+  ```
+  MODE=final K=32 ALPHA=20 LAM=1 BM25=1 SW=15 TRDAYS=1,2,3,4,5,6 NR=660 NSEED=2 NT=16 OUTN=mg_l3_k32a20l1b1 \
+    .venv/bin/python -u mg_l3_clickals.py > fin_l3.log 2>&1
+  ```
+  writes `data/l1/<OUTN>_ev.npy` (+ `_rawdot_ev`, `_rawcos_ev`) in eval.npz row order and `data/l1/mg_l3_Rev.npy`
+  (= arange(529390)). Keep: `python box/gate.py keep --name X --val <job>/data/X_va.npy --val-rows <job>/data/X_Rva.npy
+  --ev <job>/data/l1/X_ev.npy --ev-rows <job>/data/l1/mg_l3_Rev.npy`. After a keep, re-gate the next-best L3 sibling
+  against pool + kept.
+- needs: data/train.npz, data/eval.npz, the pool npz. No caches.
+- outputs: the 8 `data/mg_l3_*_va.npy` (+ rawdot/rawcos, Rva), the final ev files, logs, gate lines. Upload to box-results.
+- resources (estimates, measure on the smoke/first run): head runs 4-6 GB peak at K32 (normal-equation chunks of
+  20k rows, user G kept as float32 NU x K x K, 3 train frames x ~1M rows x ~70 cols float32), K64 about 8-10 GB;
+  ALS about 15 sweeps x 4 fits per run; 20-60 min each at 8 threads. Final: 7 fits + 6 frames, 8-12 GB, 1-2 h.
+- leak check: the fit at cutoff c reads only train rows with e_ts < c AND r_click == 1 plus history entries with
+  h_ts < c (asserted); skip rows and impression counts are never read; a row's own history enters only its own
+  history columns (HCUT=1: h_ts < c, fold-in a no-op); head training rows at c' use the c' fit; slate-relative
+  columns use only the row's own 10 candidates; eval rows (all >= 27 Jan, asserted) carry dummy labels never read.
