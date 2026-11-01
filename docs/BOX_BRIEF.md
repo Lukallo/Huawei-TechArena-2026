@@ -21,8 +21,7 @@ and the top 15 by **private** AUC go on.
 ## Setup
 1. Clone github.com/Lukallo/Huawei-TechArena-2026 and check out `claude-dev`. Install `requirements.txt` (numpy,
    scipy, polars, lightgbm, torch CPU, sklearn, pandas).
-2. Data: copy Luka's `train.csv` (7.3 GB) and `evaluation.csv` into the repo root, then run `python convert.py` to
-   get `data/{train,eval,meta}.npz`. Or copy those three .npz files from Luka's laptop (430 MB).
+2. Data: `gh release download data-npz-2026-11-01 --repo Lukallo/Huawei-TechArena-2026 && unzip techarena_data_npz.zip` (gives `data/{train,eval,meta}.npz`, 104 MB zip).
 3. Pool: unzip `agent-exchange/2026-11-01_adarsh-to-luka_r6_rg_pool.zip` (on `main`) into `adx/pool_rg/`.
    `python rgblend.py check` must print val AUC 0.81747.
 4. Production recipe:
