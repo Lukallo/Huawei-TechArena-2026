@@ -31,3 +31,5 @@ owns: rglgb rinse (R1-R4), Q49 (BPMF/WALS sibling of rglgb), Q50 (LightGCN), B6/
 2026-11-01 23:43 | loop-magpie | L3 click-only lineage (own BM25 implicit ALS on pre-cutoff clicks, no skip/impression info) as JOB-magpie-3 on the box | CLAIMED
 2026-11-02 00:05 | adarsh-p-p-pushed-that (R7) | R3 Russ-YANG choice head moved to Luka's box as JOB-adarsh-r7-1 (local run stopped) | CLAIMED
 2026-11-01 23:46 | loop-magpie | L2 slate-MNL refinement of L1 signed-ALS factors (no-click utility, Laplace variance) as JOB-magpie-4 on the box | CLAIMED
+2026-11-01 23:55 | loop-magpie | L6 L1 seed/K variance bag (LightGBM + MNL heads) as JOB-magpie-5 on the box | CLAIMED
+2026-11-01 23:55 | loop-magpie | L8 within-slate pairwise-difference factorisation + head as JOB-magpie-6 on the box | CLAIMED
