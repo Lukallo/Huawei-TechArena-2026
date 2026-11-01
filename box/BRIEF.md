@@ -44,7 +44,7 @@ It must end with val 0.81747 and `SETUP_OK`.
   deltas. It also prints the standalone AUC and the within-event Spearman vs the pool.
 - **Keep** at ≥ +0.00005 with ≥ 3/4 folds positive. Then build the final and run `gate.py keep --w <best>`.
 - **Candidate CSV** once the kept gain is ≥ +0.00015 over 0.81747: run `gate.py write --out box_<name>.csv`, then
-  `gh release upload box-candidates box_<name>.csv --clobber`.
+  `python box/ghrel.py upload box-candidates box_<name>.csv`.
 - Cheap pre-tests first: for embedding ideas, the within-event AUC and Spearman on day-4 first events (Fable H2)
   before any full pipeline run.
 
