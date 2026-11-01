@@ -2151,7 +2151,7 @@ uploading only together with others; a single reading below +0.0003 says nothing
 
 ## Q44 [DEAD by diagnostic, discoverer round 12: three trend columns, within AUC 0.500, residual −0.00002 [−0.00006, +0.00003]; eval-file territory for two of them] Time-varying item appeal visible in the target slates
 
-## Q45 [OPEN, discoverer round 12, the one arithmetic route left] Independent lineage at near-parity: the only blend move that could reach +0.0017
+## Q45 [DEAD at step 0, 1 Nov: 3 lineages (raw-sequence MNL net 0.585, kNN/co-occurrence GBDT 0.629, Mult-DAE 0.677) all far below 0.810; held-out team gain +0.00000, 0/4; see RESULTS] (was: discoverer round 12, the one arithmetic route left) Independent lineage at near-parity: the only blend move that could reach +0.0017
 **Mechanism / evidence.** The pool is one lineage (global Spearman ≥ 0.98 for every pair: tsfx24g, mnlx k24, mnlx w14,
 tsf_k24; RESULTS round 12). The calibrated blend-gain model (`r5l_aa_theory.py`, accuracy 0.95 on 14 pairs) gives, for
 a partner at eval Spearman ≈ 0.966: about +0.0006 if it is 0.0018 below us standalone (AA), and about **+0.0020** if

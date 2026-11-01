@@ -632,3 +632,32 @@ needed. Base everywhere: the r6_b rank blend on the 47,909 shared VAL_DAY=4 even
   - tsfx24g vs mnlx_w14: 0.981 (0.955);
   - tsfx24g vs tsf_k24 without exposure: 0.992.
   Everything in the pool is a single lineage, ≥ 0.98.
+
+## Q45 step 0 (1 Nov, Track B executor, Round 6): independent lineage at near parity. DEAD at step 0 (3 lineages)
+
+Scripts: `r6b_q45_seq.py`, `r6b_q45_knn.py`, `r6b_q45_dae.py`, scorer `r6b_q45_score.py`. Logs: `logs_r6b/q45*.log`,
+drivers `logs_r6b/q45_driver{1..5}.sh`. Outputs moved to `data/q45/` (out of the team-greedy glob, so they don't
+leak into Track A's VALONLY runs). VAL_DAY=4, row order `pt2tsx24e_Rva`; leak-safe (pre-cutoff impressions, labels
+and clicks only, plus the scored slate and its own history). Peak RAM ≤ 2.5 GB each, all under `r6_ramgate.sh`.
+
+Within-event Spearman = Pearson of in-slate ranks, pooled. That definition reproduces round 12: mnlx_w14 vs tsfx24g
+0.981 global / 0.955 within; mnlx_k24 0.9926 / 0.977.
+
+| lineage | representation / model | standalone val AUC | vs tsfx24g global / within | vs r6_a1 global / within |
+|---|---|---|---|---|
+| 1 `q45seq` | raw sequence net: slate + 20 history clicks + last 60 impressions (attention), item embeddings from scratch, 11-way MNL, every pre-cut event as-of-event, D=32, 5 ep | 0.5601 (epoch 1 0.601, then falls: train loss 2.07 → 1.02, memorisation) | 0.059 / 0.066 | 0.059 / 0.068 |
+| 1b `q45seqr` | same, regularised (D=16, WD_EMB 0.1, drop 0.3, 3 ep) | 0.5845 | 0.118 / 0.069 | 0.122 / 0.073 |
+| 2 `q45knn` | kNN / co-occurrence: item-item co-click cosine vs own history, user-kNN in exposure and click space, raw counts → LightGBM (2 bags) | 0.6291 | 0.288 / 0.202 | 0.291 / 0.203 |
+| 3 `q45dae` | Mult-DAE (multinomial denoising AE) over the user's pre-cut click set + impression channel, D=128, 50 ep; cross-fitted 7-parameter MNL for P(any) | 0.6765 (AE logit within-event AUC 0.6685) | 0.435 / 0.403 | 0.436 / 0.404 |
+
+Bar: standalone ≥ 0.810 **and** within ≤ 0.95. All three pass the decorrelation half by a wide margin and miss the
+strength half by 0.13 to 0.25. Paired held-out team greedy (`r6_team_greedy.py VALONLY=1 NEW=q45`, the knn bag via EXTRA):
+the greedy gives all four families zero weight. cand − base **+0.00000**, folds [0, 0, 0, 0] (0/4).
+
+**Reading.** The signal is almost all within-event taste: tsfx24g within-event AUC 0.8025, while item CTR alone is
+0.527 and user-level counts ≤ 0.54. Taste needs a denoised low-rank item geometry, and with about 16 clicks per item
+nothing but a factorisation of the click/exposure matrix recovers it. Free embeddings trained on the choice loss
+memorise (lineage 1). Neighbourhood scores are too noisy (kNN within 0.61, the best single column). An AE over
+click sets reaches 0.67 (SGNS in Q14 0.746, ft_hist 0.765). Any model strong enough to clear 0.810 has to estimate
+the same latent taste, and that pushes the within-event Spearman back to ≥ 0.95. The ≤ 0.95 / ≥ 0.810 corner looks
+empty for cheap builds, and HistNet/SASRec/ChoiceNet-free fell short the same way. No B3 item; no candidate.
