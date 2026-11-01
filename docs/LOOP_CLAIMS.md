@@ -10,3 +10,4 @@ owns: rglgb rinse (R1-R4), Q49 (BPMF/WALS sibling of rglgb), Q50 (LightGCN), B6/
 2026-11-01 23:30 | loop-wasabi | Q17 steps 1-2 + Q24 exposure family at eval volume (VAL_DAY=6 cache, residual slope; W3/W4) | CLAIMED
 2026-11-01 23:30 | loop-wasabi | Q30 TARGET_END=split, more training events per cutoff (W5) | CLAIMED
 2026-11-01 22:28 | loop-magpie | L1 signed observed-only ALS (clicks +1, skips -w, no implicit zeros) + own LightGBM/MNL head as a new lineage | CLAIMED
+2026-11-01 22:41 | loop-feinmaster | between-event ranking + weak cohorts (new users, empty history, history 1-4, delay >= 48 h) as r6_rg pool families or probit(rank) residuals; not Q41/Q43/Q10/Q48/Q18 re-runs, not lineages (magpie), not wasabi's Q35/Q17/Q24/Q30 | CLAIMED
