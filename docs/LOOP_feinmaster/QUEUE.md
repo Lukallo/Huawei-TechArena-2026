@@ -5,7 +5,7 @@ Format: `## F<n> [OPEN|RUNNING|DONE|DEAD: reason] title`, then mechanism, eviden
 <!-- fm-discoverer round 1 (1 Nov 23:30). Diagnostics: docs/LOOP_feinmaster/diag/fm_d1_between.py / fm_d1_hasclick.py (+ .out),
      pool-only (data/train.npz not built yet). F1-F3 need data/train.npz: run them once it exists. F4 is closed by diagnostic. -->
 
-## F1 [OPEN] History items as exposure evidence (cold-user exposure profile)
+## F1 [RUNNING: fm-executor 1 Nov 23:16] History items as exposure evidence (cold-user exposure profile)
 **Mechanism.** `r5b_expo.py::exposure_feats` builds the user exposure profile e_u from train impressions before the
 cutoff plus the event's own slate only. The 1-20 `history_item_ids` are items the user was SHOWN (and clicked), mostly in
 the warm-up, and the exposure dims are taste-independent (round 2), so taste selection does not bias their exposure
@@ -34,7 +34,7 @@ first event after it). `data/fm_tsfx24gh_va.npy`, `data/fm_tsfx24gh_ev.npy`. Pea
 the user's first target event's history, so no day-4 label (a day-4 click would appear in the history of a later day-4
 event) enters. Labels are never read; impressions only.
 
-## F2 [RUNNING: fm-executor 1 Nov 23:10] Cohort stake table: what any weak-cohort specialist can be worth (decides F3 and the cohort gates)
+## F2 [DONE: stake table in RESULTS; all cohorts open (d1 new user +0.00233, empty +0.00039, h1-4 +0.00560, delay48 +0.00166); F3 runs] Cohort stake table: what any weak-cohort specialist can be worth (decides F3 and the cohort gates)
 **Mechanism.** Global AUC is a sum over (pos, neg) pairs. A cohort with 1.2% of rows holds about 2.3% of the pairs, so
 even a large within-cohort gain is capped. Compute the cap exactly before anyone builds a specialist.
 **Evidence.** Pool pair decomposition (`fm_d1_between.out`): same-event pairs 0.002% of all pairs (AUC 0.805), pos vs
