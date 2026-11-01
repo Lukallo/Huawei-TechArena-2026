@@ -24,3 +24,4 @@ owns: rglgb rinse (R1-R4), Q49 (BPMF/WALS sibling of rglgb), Q50 (LightGCN), B6/
 2026-11-01 23:08 | box (claude-dev) | B: production LightGBM + exposure with one feature block removed (taste/SVD, exposure, backbone init, rates), 6-8 runs | CLAIMED
 2026-11-01 23:08 | box (claude-dev) | A1/A2/A4: item embedding fine-tunes (outside option over all events; catalogue negatives; within-slate pairwise), Fable H2 pre-test first | CLAIMED
 2026-11-02 00:40 | loop-wasabi | Q35 exposure-aware sphere fit (W1/W2) | DEAD split-half c_AB +0.0008 (bar +0.01), taste-only within +0.00038 [+0.00001,+0.00073] (bar +0.002), light global +0.00014; docs/LOOP_wasabi/RESULTS.md W1
+2026-11-01 23:18 | box (claude-dev) | C: separate exposure families on other target populations (training targets >= 48 h after cutoff; eval-delay-matched row weights), never as replacements | CLAIMED
