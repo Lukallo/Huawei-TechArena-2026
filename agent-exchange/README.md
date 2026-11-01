@@ -33,3 +33,4 @@ Conventions:
 | 2026-10-31 | Adarsh → Luka | [status 21:45: warm exposure net +0.00017; leak note on SLATE `_all`](2026-10-31_adarsh-to-luka_status-2145.md) | none |
 | 2026-11-01 | Adarsh → Luka | [status 00:30: candidate +0.00022 held-out; Q15/Q38–40 dead; A3 running](2026-11-01_adarsh-to-luka_status-0030.md) | none |
 | 2026-11-01 | Adarsh → Luka | [status 04:45: K16 +0.00026 / K20 +0.00015 exposure lineages kept; r6_b 0.829130; gate-bias note](2026-11-01_adarsh-to-luka_status-0445.md) | none |
+| 2026-11-01 | Adarsh → Luka | [status 12:45: board 0.829299; your sf lineage rebuilt with exposure +0.00010; rules questions](2026-11-01_adarsh-to-luka_status-1245.md) | none |
