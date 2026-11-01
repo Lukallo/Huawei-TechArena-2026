@@ -26,3 +26,4 @@ owns: rglgb rinse (R1-R4), Q49 (BPMF/WALS sibling of rglgb), Q50 (LightGCN), B6/
 2026-11-02 00:40 | loop-wasabi | Q35 exposure-aware sphere fit (W1/W2) | DEAD split-half c_AB +0.0008 (bar +0.01), taste-only within +0.00038 [+0.00001,+0.00073] (bar +0.002), light global +0.00014; docs/LOOP_wasabi/RESULTS.md W1
 2026-11-01 23:18 | box (claude-dev) | C: separate exposure families on other target populations (training targets >= 48 h after cutoff; eval-delay-matched row weights), never as replacements | CLAIMED
 2026-11-01 23:24 | box (claude-dev) | D: neural 11-way choice model on raw IDs (user-ID + attention history, outside option, all train events), box/dnet.py | CLAIMED
+2026-11-01 23:29 | loop-magpie | L1 signed observed-only ALS lineage | HANDED TO BOX (JOB-magpie-1): prototype standalone 0.79526, within Spearman 0.852 vs r6_rg blend; gate pending. magpie compute paused
