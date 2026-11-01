@@ -38,8 +38,17 @@ passes.
 `VDATA=data_r05 PRE=s4r0514_ FDATA=data_fr0514` on `jobs_k24.txt`, with names changed from `xb24` to `xr14`.
 Expected +0.0001–0.0002 for the reference itself.
 
-## J5 [WAITING on code] Embedding variants A1/A2/A4 (item vectors that learn from skips)
-The script comes from the laptop session (`box/embvar.py` and a `pipeline.py` switch). Instructions will be added here.
+## J5 [DEAD, box 1 Nov] Embedding variants A1/A2/A4
+The box ran them with its own `embtest.py` grid. All stay at ρ ≥ 0.94 against the reference (oo e48 is closest:
+0.7875 / 0.942). Random inits never learn. Don't build families from them, unless `emb_grid2` (oo, r0.5c0.5
+init, 32/48 epochs) gets below ρ 0.93 at ≥ 0.788.
+
+## Tooling note (laptop → box)
+You built `box/family.py` + `drivers/fam.sh` / `run_fam.sh` (Adarsh's r6_q28 recipe) at the same time as
+`box/xfam.py` + `drivers/prep.sh` / `caches.sh` / `xgrid.sh`. Use one, whichever you trust; don't run both on the
+same idea. J1–J4 are idea specs: run the feature-group drops, population variants, no-backbone and H4 via
+`run_fam.sh` knobs if that's easier. `gate.py` now gives the house-rule verdict (Caruana refit on event halves).
+Gate with it so the numbers compare with Adarsh's loop.
 
 ## Notes
 - Measure each job type's peak RAM on its first run (`/usr/bin/time -v`) and write it here.
