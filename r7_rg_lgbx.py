@@ -27,6 +27,8 @@ ap.add_argument("--val-cutoff", type=int, default=1737676800)
 ap.add_argument("--rounds", type=int, default=1200)
 ap.add_argument("--tag", default="rg4")
 ap.add_argument("--extra", default="")
+ap.add_argument("--userprop", action="store_true")
+ap.add_argument("--histdisp", action="store_true")
 ap.add_argument("--pred-out", default="")
 ap.add_argument("--out", default="")
 a = ap.parse_args()
@@ -56,6 +58,10 @@ def load(s):
         miss = df[x.columns[1]].null_count()
         print(f"  extra {a.extra} {s}: {x.width - 1} cols, missing {miss}", flush=True)
         assert miss == 0, "extra columns do not cover the frame"
+    if a.histdisp:   # same order as train_lgb.main: gen, histdisp, (cos), userprop, event aggs
+        df = T.add_histdisp(df, s[0])
+    if a.userprop:
+        df = T.add_userprop(df)
     return T.add_event_aggs(df)
 
 

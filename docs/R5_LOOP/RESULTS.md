@@ -844,3 +844,16 @@ Scripts: `docs/R5_LOOP/diag/r15_{binorm,segblend,pubcorr}.py`. All under 1.5 GB.
 - **Per-segment blend weight (Q48): DEAD,** −0.00006 to +0.00001; logistic stack −0.00024.
 - **The bar for the next lineage:** 0.8115 standalone at val r ≤ 0.955 vs r6_rg (eval Spearman ≤ ~0.963). Q49 (BPMF /
   factor-diverse rglgb sibling) is the open route that targets the factor stage, where H1's diversity came from.
+
+## R7 R1 (1 Nov 22:46, executor, `logs_r6/r7_driver1.sh`): rg LightGBM seeds 1-3 (`rgsd`). DROPPED
+`r7_rg_lgbx.py` (their train_lgb on the cached rg4 frames, float32, seeds set by the wrapper because their `--params`
+seed is overwritten). Seed AUCs 0.81155 / 0.81160 / 0.81164; 3-seed bag **0.81181** (seed 0 alone 0.81155); within-event
+Spearman vs rglgb 0.988. Paired gate over the rg pool: **+0.00001**, folds [+5e-05, 0, +1e-05, −3e-05], 3/4. The greedy
+just moves rglgb's weight to rgsd (14 + 2 against 16 before): seed noise is already averaged out by the blend. No final.
+
+## R7 R6 (1 Nov 22:56, executor, `logs_r6/r7_driver6.sh`): Russ-YANG `gen_p` as its own family (`rggen`). KEPT
+Their generative choice score from the existing `gen_<cutoff>` parquets (no build). Standalone val AUC 0.79719;
+within-event Spearman vs rglgb 0.902 (val), 0.918 (eval); eval 0 rows missing. Paired gate over the rg pool:
+**+0.00012**, folds [+0.00017, +0.00007, +0.00010, +0.00014], 4/4; greedy weight 4/48 (rglgb 12). Eval file
+`data/rggen_ev.npy`; goes into the combined R7 greedy (`logs_r6/r7_driver5.sh`). The `wals8b_dot` rider (`rgw8`) is
+gated next over rg pool + rggen.

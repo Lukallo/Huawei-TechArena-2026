@@ -274,7 +274,7 @@ it: no `sphfit_c*_k12_prod` exists (7 more fits), and K14 already proxies near z
 # Round 7 (executor, from 1 Nov 21:40): rinse the H1 lineage
 Base pool for every gate = the rg pool (EXTRA/DROP of `logs_r6/rg_driver3.sh` + `rglgb`). Keep at >= +0.00005, 3/4.
 
-## R1 [RUNNING] rg LightGBM seeds 1-3 (`rgsd`), `logs_r6/r7_driver1.sh`
+## R1 [DROPPED: gate +0.00001, 3/4; val bag 0.81181] rg LightGBM seeds 1-3 (`rgsd`), `logs_r6/r7_driver1.sh`
 `r7_rg_lgbx.py` (their train_lgb on the cached rg4 frames; their `--params seed` is overwritten in their loop, so a
 wrapper sets the seed). Frames are streamed into float32 (the first try ran out of memory concatenating them).
 ## R2 [RUNNING] our exposure columns inside rg LightGBM (`rgxe`), `logs_r6/r7_driver2.sh`
@@ -305,7 +305,7 @@ the 10 families the rg greedy picked reproduce its gate exactly: +0.00139, folds
 
 Rough sum of the live items (they overlap): +0.0004 to +0.0008, against the +0.00052 gap.
 
-## R6 [OPEN, do first] Russ-YANG generative choice likelihood `gen_p` as its own family (`rggen`), no build
+## R6 [KEPT: +0.00012 4/4; rgw8 rider gating] (logs_r6/r7_driver6.sh) Russ-YANG generative choice likelihood `gen_p` as its own family (`rggen`), no build
 `gen_features.py` outputs already exist for the val cutoff (`gen_1737676800.parquet`, every row from 24 Jan on, 0
 val rows missing, AUC 0.79714) and for eval (`gen_1737936000.parquet`, 529,390 rows). It is a separate estimator
 (WALS-anchored choice model fit with warm-up clicks) that rglgb uses only as one column of 204; as a family it
@@ -329,14 +329,14 @@ Then add `rggen` (and `rgw8` if it passes) to driver5's combined greedy. Peak 3 
 **Leak.** Same file rglgb already consumes through `--gen`: fit on impressions before each cutoff plus warm-up
 clicks from the history lists (no post-cutoff clicks in any history, their audit 0/708k). rglgb with it carried 1:1.
 
-## R7 [OPEN, at the final combined greedy] probit-z columns + 96 Caruana steps
+## R7 [RUNNING in logs_r6/r7_driver5.sh: r7_team_greedy.py Z=1 STEPS=96 -> submission_r7_allz.csv] probit-z columns + 96 Caruana steps
 Copy `r6_team_greedy.py` to `r7_team_greedy.py` (don't edit drivers or the r6 file). Add env `Z=1`: build
 `Xva`/`Xev` columns as `norm.ppf(rankdata(s)/(len(s)+1))` instead of `rk(s)`. Add env `STEPS` (default 48)
 passed to `caruana`. The output stays `rankdata(Xev @ w)/(n+1)`. Run driver5's combined greedy twice (rank/48 and
 Z=1 STEPS=96) and keep the higher held-out. Measured on the 10 picked families: Z +0.00003 4/4, 96 steps +0.00001 4/4.
 3 GB, about 60 min at 96 steps (twice the 48-step time). Leak: none (blending only).
 
-## R8 [OPEN, after R1 if R1 passes] rg LightGBM with `--userprop --histdisp`, seed 4 (`rgfx`)
+## R8 [QUEUED, logs_r6/r7_driver7.sh; r7_rg_lgbx.py now takes --userprop --histdisp] rg LightGBM with `--userprop --histdisp`, seed 4 (`rgfx`)
 Both flags are computed at load time from files that already exist (`events.parquet`, `din_wals_<cutoff>.npz` for
 every cutoff incl. the final 24–26 Jan and 27 Jan), so no frame rebuild. If `r7_rg_lgbx.py` does not pass these
 flags through, add them by calling `train_lgb.add_userprop` / `add_histdisp(df, cutoff)` on each part after
