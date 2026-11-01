@@ -148,7 +148,7 @@ cheap prototype test, build spec, leak note. The discoverer appends; the gate ex
   `build_ft` / `sphfit` / caches are the production code with the leak-free sphfit fix (companion rates before c only).
   Pool rows and eval rows carry no post-cutoff history (first post-cutoff event per user). No eval labels exist.
 
-## L6 [OPEN, rank 2] L1 variance bag: 8 random-init x 3 K signed-ALS fits per cutoff, columns averaged across fits, bigger LightGBM bag + an 11-way MNL head on the same columns
+## L6 [CODED: mg_l6_bag.py, box job draft JOB-magpie-L6 in JOBS_DRAFT.md] L1 variance bag: 8 random-init x 3 K signed-ALS fits per cutoff, columns averaged across fits, bigger LightGBM bag + an 11-way MNL head on the same columns
 - **Mechanism.** Round 1 measured the L1 raw stage at two inits: random K16 cos 0.7645 at rho 0.786, SVD-init 0.7744 at rho
   0.838. The SVD init buys +0.010 raw at the price of +0.05 rho, i.e. it borrows the team's geometry to cut estimator
   variance. The box can cut that variance instead by averaging: M = 8 random-init fits (seeds 0-7) x K in {16, 24, 32} at
@@ -213,7 +213,7 @@ cheap prototype test, build spec, leak note. The discoverer appends; the gate ex
 - **Leak note.** Identical data rule to L1 (e_ts < c, h_ts < c); the accumulated frame rows are scored, never fitted; eval
   dummy labels never read. Hyperparameters (Lam, mu) are learnt from pre-cutoff cells only.
 
-## L8 [OPEN, rank 4] Pairwise-difference factorisation: squared loss on p_u.(q_click - q_skip) = 1 for every within-slate (click, skip) pair; no absolute targets, user effects cancel
+## L8 [CODED: mg_l8_pairfac.py, box job draft JOB-magpie-L8 in JOBS_DRAFT.md] Pairwise-difference factorisation: squared loss on p_u.(q_click - q_skip) = 1 for every within-slate (click, skip) pair; no absolute targets, user effects cancel
 - **Mechanism.** The AUC lives within slates. For every pre-cutoff clicked slate (about 250k at day 4) form the 9 rows
   d = q_j - q_i (j clicked, i skipped) with target p_u.d = 1 (a Bradley-Terry / RankSVM-style factorisation under squared
   loss). History-log clicks (735k pairs, mostly warm-up, no slate) enter as absolute rows p_u.q = 1 at weight w_h = 0.5 so

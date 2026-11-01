@@ -96,3 +96,122 @@
   history entries with h_ts < c; a scored row adds only its own 10-item slate and its own history with h_ts < c (HCUT=1;
   rep flag from that history); head training rows at c' use the c' fit/refinement; eval events (all >= 27 Jan,
   asserted) are appended only to be scored, their dummy labels never enter a fit or a frame (asserted).
+
+## JOB-magpie-L8 [OPEN] L8 pairwise-difference factorisation (p_u.(q_click - q_skip) + b_j - b_i = 1 on within-slate pairs) + own head, val grid, gate, finals
+- from: loop-magpie · posted: <YYYY-MM-DD HH:MM>
+- code: loop-magpie@<COMMIT> (`mg_l8_pairfac.py`, repo root; self-written numpy/scipy, self-contained copy of L1's
+  signed ALS as the init, does not import mg_l1_sals.py)
+- what: at every cutoff c, squared loss on every pre-cutoff within-slate (clicked j, skipped i) pair:
+  p_u.(q_j - q_i) + (b_j - b_i) = 1 (Bradley-Terry / RankSVM-style factorisation; no absolute targets on slates, so
+  the per-user no-click level and slate-level noise difference away), plus pre-cutoff history-log clicks as weak
+  absolute rows p_u.q_i + b_i = 1 at weight WH (NOCLK=1 arm: no-click slate items at -0.1, weight 0.05). Exact
+  closed-form user step; damped Jacobi item step (each item a closed ridge solve against its partners' current
+  vectors). 25 sweeps from L1's Q (INIT=l1: SVD + 10 signed-ALS sweeps; INIT=rand arm). Then a LightGBM head on columns
+  from that fit as L1 (dot, dot+bias, cos, posterior variance, UCB, margin vs best other slate item, history cos,
+  counts incl. pair win fraction, slate-relative versions). Untested (written without running; laptop runs no
+  compute): run the smoke first. Each head log prints the objective, pair accuracy and Jacobi damping per sweep, and
+  the raw dot+bias on the pool rows (AUC, within-AUC, within Spearman vs blend / rglgb) at init and every 5 sweeps.
+- run (job worktree, data/ linked to the box's data, `export POOL=<box repo>/adx/pool_rg/pool_r6_rg.npz`):
+  ```
+  # 0. smoke (minutes; K8, 2 sweeps, 2 L1-init sweeps, subset rows, 20 rounds; writes *_smoke files, not gateable).
+  #    Stop and report if either fails.
+  SMOKE=1 MODE=head  NT=8 .venv/bin/python -u mg_l8_pairfac.py > l8_smoke_head.log 2>&1 && \
+  SMOKE=1 MODE=final NT=8 .venv/bin/python -u mg_l8_pairfac.py > l8_smoke_final.log 2>&1 && echo SMOKE_OK
+  # 1. val grid (every line independent; run all at once). Each writes data/<OUTN>_va.npy (head), data/<OUTN>_raw_va.npy
+  #    (raw p.q + b) and the row file data/<OUTN>_Rva.npy (= pool va_rowidx; 479,090 rows). cfg = K LAM WH NOCLK INIT
+  for cfg in "16 3 0.5 0 l1" "32 3 0.5 0 l1" "16 10 0.5 0 l1" "16 3 0.2 0 l1" "16 3 1 0 l1" "16 3 0.5 1 l1" "16 3 0.5 0 rand" "32 10 0.5 1 l1"; do
+    set -- $cfg; MODE=head K=$1 LAM=$2 WH=$3 NOCLK=$4 INIT=$5 SW=25 TRDAYS=1,2,3 NR=600 NSEED=2 NT=8 OUTN=mg_l8_k$1l$2h$3n$4$5 \
+      .venv/bin/python -u mg_l8_pairfac.py > l8_k$1l$2h$3n$4$5.log 2>&1 &
+  done; wait
+  ```
+  If a log shows the damping climbing to 0.9 and the objective still rising, rerun that line with DAMP=0.7 (and
+  report it).
+- gate (box repo root), for every grid config X = mg_l8_k..l..h..n..:
+  `python box/gate.py gate --name X --val <job>/data/X_va.npy --val-rows <job>/data/X_Rva.npy`
+  and, optional (raw column, cheap): `python box/gate.py gate --name X_raw --val <job>/data/X_raw_va.npy --val-rows <job>/data/X_Rva.npy`.
+  If an L1 family is already kept, gate against pool + kept. Prototype pass: head >= 0.795 and Spearman vs blend
+  <= 0.96, or held-out >= +0.00005 with >= 3/4 folds.
+- final (only for configs whose gate passes; same K/LAM/WH/NOCLK/INIT as its val line), e.g.:
+  ```
+  MODE=final K=16 LAM=3 WH=0.5 NOCLK=0 INIT=l1 SW=25 TRDAYS=1,2,3,4,5,6 NR=660 NSEED=2 NT=16 OUTN=mg_l8_k16l3h0.5n0l1 \
+    .venv/bin/python -u mg_l8_pairfac.py > fin_l8_k16l3h0.5n0l1.log 2>&1
+  ```
+  writes `data/l1/<OUTN>_ev.npy` (head) and `data/l1/<OUTN>_raw_ev.npy` in eval.npz row order and
+  `data/l1/mg_l8_Rev.npy` (= arange(529390)).
+- keep: `python box/gate.py keep --name X --val <job>/data/X_va.npy --val-rows <job>/data/X_Rva.npy
+  --ev <job>/data/l1/X_ev.npy --ev-rows <job>/data/l1/mg_l8_Rev.npy`. After a keep, re-gate the next-best L8 sibling
+  against pool + kept.
+- needs: data/train.npz, data/eval.npz, the pool npz. No caches.
+- outputs: the 8 `data/mg_l8_*_va.npy` (+ `_raw_va.npy`, `_Rva.npy`), the final ev files, logs, gate lines. Upload to
+  box-results.
+- resources (estimates, measure on the smoke/first run): per fit about 2.3M pairs at day 4 (more at 27 Jan); pair
+  outer products chunked to <= ~320 MB; user/item normal matrices NU x K x K float64 (K32: ~450 MB each); head runs
+  4-7 GB peak at K16, 8-12 GB at K32. One sweep about 2x an L1 sweep; 4 fits x (10 init + 25 sweeps) + 4 frames,
+  30-90 min per head run at 8 threads. Final: 7 fits + 6 frames, 8-14 GB, 1.5-3 h. Smoke: < 3 GB, < 10 min each.
+- leak check: the fit at cutoff c reads only slates (impressions + labels) with e_ts < c (asserted: no eval event can
+  enter) and history entries with h_ts < c; every scored slate (frame events in [c, c + 1 day), pool events >= 24 Jan,
+  eval events >= 27 Jan) has e_ts >= c (asserted), so it contributes no pair and no row, only its 10 candidate items as
+  columns; a row's own history enters only its own history columns (HCUT=1: h_ts < c, fold-in a no-op); head training
+  rows at c' use the c' fit; eval dummy labels are never read.
+
+## JOB-magpie-L6 [OPEN] L6: L1 variance bag (8 random-init seeds x K 16/24/32 signed-ALS fits per cutoff, bag-mean columns + per-fit cos) + LightGBM bag and 11-way MNL heads, gate, finals
+- from: loop-magpie · posted: <YYYY-MM-DD HH:MM>
+- code: loop-magpie@<COMMIT> (`mg_l6_bag.py`, repo root; self-contained copy of L1's fit, does not import mg_l1_sals.py)
+- what: at every cutoff c, 24 independent L1 fits (signed observed-only ridge ALS: clicks +1, skips -0.3 at weight WS,
+  LAM 3, 24 sweeps, RANDOM init; seeds 0-7 x K 16/24/32, WS 0.25 at K16 and 0.1 at K24/32) run in parallel (fork pool,
+  NJOBS processes x FIT_NT BLAS threads). Per fit: p.q, cos, posterior variance q'G^-1 q, |p|, |q| (fit-intrinsic scaling
+  so K's average on one scale), history-mean / max / last-click cos. Columns: mean and sd of each across the 24 fits,
+  the 24 per-fit cos columns, fit-free counts/history/time context, slate-relative versions (about 80 columns). Heads:
+  LightGBM 4 seeds x 900 rounds (lr 0.03, 63 leaves, min_data 300) -> `<OUTN>`; 11-way MNL net (2 x 128 MLP row
+  utility + no-click logit from the slate mean/max, 6 epochs, Adam 1e-3, 2 seeds) -> `<OUTN>mnl`; raw bag-mean cos ->
+  `<OUTN>_rawcos`. Removes L1's estimator variance without borrowing the team's SVD geometry (random init only).
+  Untested (written without running; laptop runs no compute): run the smoke first.
+- run (job worktree, data/ linked to the box's data, `export POOL=<box repo>/adx/pool_rg/pool_r6_rg.npz`):
+  ```
+  # 0. smoke (minutes each; seeds 0,1 x K 8,12, 2 sweeps, 2,000 events per frame / scored set, 20 rounds, 1 MNL epoch;
+  #    writes *_smoke files with NaN outside the subset, not gateable). Stop and report if either fails.
+  SMOKE=1 MODE=head  NJOBS=4 NT=8 .venv/bin/python -u mg_l6_bag.py > l6_smoke_head.log 2>&1 && \
+  SMOKE=1 MODE=final NJOBS=4 NT=8 .venv/bin/python -u mg_l6_bag.py > l6_smoke_final.log 2>&1 && echo SMOKE_OK
+  # 1. val runs (independent; may run together, ~150 GB summed at these NJOBS). Each writes data/<OUTN>_va.npy (LightGBM),
+  #    data/<OUTN>mnl_va.npy (MNL), data/<OUTN>_rawcos_va.npy and data/<OUTN>_Rva.npy (= pool va_rowidx, 479,090 rows).
+  MODE=head TRDAYS=1,2,3 NR=900 NSEED=4 NT=16 NJOBS=24 FIT_NT=2 OUTN=mg_l6 \
+    .venv/bin/python -u mg_l6_bag.py > l6.log 2>&1 &
+  MODE=head KS=16 TRDAYS=1,2,3 NR=900 NSEED=4 NT=16 NJOBS=8 FIT_NT=2 OUTN=mg_l6k16 \
+    .venv/bin/python -u mg_l6_bag.py > l6k16.log 2>&1 &
+  wait
+  ```
+  Each log prints, on the pool rows: raw bag-mean cos/dot, one single fit's cos, the per-K bag cos (bag vs single fit
+  is the point of L6; L1's single SVD-init fit was 0.7744 raw cos), then each head's standalone AUC, within-AUC and within
+  Spearman vs the r6_rg blend / rglgb (prototype pass: >= 0.795 and <= 0.96), and MNL vs LightGBM within Spearman.
+- gate (box repo root), for X in mg_l6, mg_l6mnl, mg_l6k16, mg_l6k16mnl (row file of mg_l6mnl is mg_l6_Rva.npy, of
+  mg_l6k16mnl is mg_l6k16_Rva.npy):
+  `python box/gate.py gate --name X --val <job>/data/X_va.npy --val-rows <job>/data/<OUTN>_Rva.npy`
+  optional (raw, cheap): `--name mg_l6_rawcos --val <job>/data/mg_l6_rawcos_va.npy --val-rows <job>/data/mg_l6_Rva.npy`.
+  If an L1 config is already kept, gate against pool + kept (L6 is L1's lineage and will overlap it). Keep the better of
+  the LightGBM / MNL heads first, then re-gate the other against pool + kept.
+- final (only for configs whose gate passes, >= +0.00005 with >= 3/4 folds; one run writes both heads):
+  ```
+  MODE=final TRDAYS=1,2,3,4,5,6 NR=990 NSEED=4 NT=16 NJOBS=24 FIT_NT=2 OUTN=mg_l6 \
+    .venv/bin/python -u mg_l6_bag.py > fin_l6.log 2>&1
+  MODE=final KS=16 TRDAYS=1,2,3,4,5,6 NR=990 NSEED=4 NT=16 NJOBS=8 FIT_NT=2 OUTN=mg_l6k16 \
+    .venv/bin/python -u mg_l6_bag.py > fin_l6k16.log 2>&1
+  ```
+  writes `data/l1/<OUTN>_ev.npy`, `data/l1/<OUTN>mnl_ev.npy`, `data/l1/<OUTN>_rawcos_ev.npy` (eval.npz row order) and
+  `data/l1/mg_l6_Rev.npy` (= arange(529390)).
+- keep: `python box/gate.py keep --name X --val <job>/data/X_va.npy --val-rows <job>/data/<OUTN>_Rva.npy
+  --ev <job>/data/l1/X_ev.npy --ev-rows <job>/data/l1/mg_l6_Rev.npy` (X = mg_l6 or mg_l6mnl, etc.).
+- needs: data/train.npz, data/eval.npz, the pool npz. No caches.
+- outputs: `data/mg_l6{,mnl,_rawcos}_va.npy`, `data/mg_l6k16{,mnl,_rawcos}_va.npy`, the two `_Rva.npy`, the final ev files
+  + `mg_l6_Rev.npy`, logs, gate lines. Upload to box-results.
+- resources (estimates, measure on the smoke / first run): one fit process 2-4 GB at K32 (dense NU x K^2 normal
+  matrices in float64), less at K16; 24 workers -> about 70-100 GB, plus the main process (per-fit columns of all
+  frames: about 3 GB head / 6 GB final; frame matrices 1 GB head / 2 GB final; MNL tensors 2-3x that) about 10-20 GB.
+  Fit time: an L1 K16 sweep took about 17 s on the laptop, K32 about 4x; 24 sweeps -> about 7-30 min per fit.
+  Head: 4 cutoffs x 24 fits = 96 fits, about 1-1.5 h on 24 x 2 cores, then LightGBM 4 x 900 rounds on ~3M x 80
+  (about 20-40 min on 16 threads) and MNL 2 x 6 epochs (about 20 min). Final: 7 x 24 = 168 fits (2-3 h) + heads on
+  ~6M rows (about 1 h). mg_l6k16 is about a third of the fit cost. Smoke: < 5 GB, < 15 min each.
+- leak check: every fit at cutoff c reads only slates (impressions + labels) with e_ts < c and history entries with
+  h_ts < c (eval rows asserted outside every fit); a scored row adds only its own 10-item slate and its own history with
+  h_ts < c (HCUT=1); head training rows at c' use the c' fits; scaling is fit-intrinsic (no statistics of other scored
+  rows; MNL standardisation from the training frames only); eval events (all >= 27 Jan, asserted) are appended only to
+  be scored, their dummy labels never enter a fit or a frame (asserted).
