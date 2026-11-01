@@ -1,5 +1,7 @@
 # Results
 
+> **CANDIDATE CSV (1 Nov 00:24): `submission_r6_b.csv`, current best.** w14 + B1 warm GBDT exposure bag (`tsfxw14g`). Held-out team 0.81560 vs 0.81538: **+0.00022**, folds [+0.00024, +0.00026, +0.00021, +0.00018], 4/4 positive. Format OK. Expected board about 0.8292–0.8293. Not uploaded.
+
 > **CANDIDATE CSV (31 Oct 22:34): `submission_r6_w14.csv`.** Board file plus the warm k14 exposure net (`mnlx_warm_k14_seed0`). Held-out team 0.81555 vs 0.81538: **+0.00017**, folds [+0.00016, +0.00021, +0.00023, +0.00009]. Format OK (`logs_r6/fmtcheck.py`). Expected board about 0.8292. Not uploaded.
 
 > **BOARD (31 Oct): `submission_r5b_team_greedy_k24.csv` scored 0.829024** (19th), +0.001391 over 0.827633. The
