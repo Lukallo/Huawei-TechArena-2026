@@ -93,6 +93,7 @@ with torch.no_grad():
         us = vu[s0:s0 + 2048]
         lo = torch.log_softmax(m(*bag(X, us), *bag(M, us)), 1).numpy()
         S[s0:s0 + 2048] = np.take_along_axis(lo, cand[s0:s0 + 2048], 1)
+np.save(f"data/q45dae_S_{TAG}_seed{SEED}.npy", S)
 Yv = y.reshape(-1, 10); k = Yv.sum(1) > 0
 pos = (S[k] * Yv[k]).sum(1, keepdims=True)
 print(f"AE logit: within-event AUC {(((S[k] < pos).sum(1) + 0.5 * ((S[k] == pos).sum(1) - 1)) / 9).mean():.4f}, "
@@ -100,22 +101,22 @@ print(f"AE logit: within-event AUC {(((S[k] < pos).sum(1) + 0.5 * ((S[k] == pos)
 # small cross-fitted MNL with a no-click option for the standalone global number
 repc = np.asarray(X[np.repeat(vu, 10), cand.ravel()]).reshape(-1, 10); reps = np.asarray(M[np.repeat(vu, 10), cand.ravel()]).reshape(-1, 10)
 nx = np.asarray(X[vu].sum(1)).ravel(); nm = np.asarray(M[vu].sum(1)).ravel()
-U = torch.tensor(np.stack([S, repc, reps], -1)); V = torch.tensor(np.stack([np.log1p(nx), np.log1p(nm), np.log1p(hl[r_ev[Rva].reshape(-1, 10)[:, 0]])], -1), dtype=torch.float32)
+Sz = (S - S.mean(1, keepdims=True)) / (S.std() + 1e-6)
+U = torch.tensor(np.stack([Sz, repc, reps], -1), dtype=torch.float32); V = torch.tensor(np.stack([np.log1p(nx), np.log1p(nm), np.log1p(hl[r_ev[Rva].reshape(-1, 10)[:, 0]])], -1), dtype=torch.float32)
 tg = torch.tensor(np.where(k, Yv.argmax(1), 10))
 evh = rng.random(len(vu)) < 0.5; P = np.zeros((len(vu), 10), np.float32)
 for f in (evh, ~evh):
     w = torch.zeros(3, requires_grad=True); wn = torch.zeros(4, requires_grad=True)
-    o2 = torch.optim.LBFGS([w, wn], max_iter=200)
+    o2 = torch.optim.Adam([w, wn], lr=0.05)
     fi = torch.from_numpy(f)
 
     def logits(i):
         return torch.cat([(U[i] * w).sum(-1), (V[i] * wn[:3]).sum(-1, keepdim=True) + wn[3]], 1)
 
-    def clo():
-        o2.zero_grad(); l = nn.functional.cross_entropy(logits(fi), tg[fi]); l.backward(); return l
-    o2.step(clo)
+    for _ in range(400):
+        o2.zero_grad(); l = nn.functional.cross_entropy(logits(fi), tg[fi]); l.backward(); o2.step()
     with torch.no_grad():
         P[~f] = torch.softmax(logits(torch.from_numpy(~f)), 1)[:, :10].numpy()
 p = P.ravel(); print(f"q45dae standalone (cross-fitted MNL) global AUC {roc_auc_score(y, p):.5f}", flush=True)
-np.save(f"data/pt2tsx24e_{TAG}_va_seed{SEED}.npy", p); np.save(f"data/q45dae_S_seed{SEED}.npy", S)
+np.save(f"data/pt2tsx24e_{TAG}_va_seed{SEED}.npy", p)
 print(f"saved data/pt2tsx24e_{TAG}_va_seed{SEED}.npy", flush=True)
