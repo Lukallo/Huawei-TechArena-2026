@@ -40,7 +40,8 @@ So the prior for this area is low. The discoverer must find a *new* information 
 **Resume 1 Nov 23:05 (fresh container):** drive.google.com is blocked by the container proxy, so the data came from
 the team release instead: `gh api -H "Accept: application/octet-stream" repos/Lukallo/Huawei-TechArena-2026/releases/assets/699708987`
 (`techarena_data_npz.zip`, sha256 39e42878…5d7f, matches the release digest; `gh release download` fails on GraphQL),
-unzipped in the repo root. Pool from the agent-exchange zip into `/home/user/fm_pool/`. `fm_gate.py --selftest` 0.81747.
+unzipped in the repo root. Since 1 Nov 23:15 the same zip is also committed in `data_parts/` (2 parts):
+`bash data_parts/rejoin.sh` rebuilds `data/` and checks the sha256. Pool from the agent-exchange zip into `/home/user/fm_pool/`. `fm_gate.py --selftest` 0.81747.
 
 ## Roles (coordinator respawns them on the heartbeat, minutes 17, 37, 57; wasabi uses 12/32/52, magpie 7/27/47)
 - **DISCOVERER (Fable subagent, fresh eyes, `fm-discoverer`):** ideas in `QUEUE.md` as `## F<n> [OPEN|RUNNING|DONE|DEAD: why]`
