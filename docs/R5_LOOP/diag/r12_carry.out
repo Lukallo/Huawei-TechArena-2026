@@ -1,0 +1,12 @@
+delay hours: val mean 20.5 q50 15.2 q90 46.0 max 72.0; eval mean 28.7 q50 16.9 q90 70.2 max 167.9
+delay bins <12,12-24,24-48,48-72,72+: val [0.382 0.349 0.186 0.083 0.   ] eval [0.35  0.317 0.166 0.074 0.094]
+h_len bins 0,1-4,5-19,20: val [0.012 0.123 0.495 0.371] eval [0.013 0.122 0.473 0.392]
+u_imp>0: val 0.94 eval 0.973
+eval-mix weights: ESS 45931 of 47909
+tsn(0.827633)    val 0.81421  eval-mix-weighted 0.81835
+k24(0.829024)    val 0.81542  eval-mix-weighted 0.81956
+w14              val 0.81560  eval-mix-weighted 0.81975
+r6_b(0.829130)   val 0.81567  eval-mix-weighted 0.81981
+tsn(0.827633) -> k24(0.829024): val delta +0.00122 (boot SE 0.00012), eval-mix +0.00120, board 0.001391; rank-diff std val 0.0257 eval 0.3806 (ratio 14.81); spearman val 0.99604 eval 0.13106; within-event share of rank change val 0.87 eval 0.93
+k24(0.829024) -> r6_b(0.829130): val delta +0.00025 (boot SE 0.00007), eval-mix +0.00026, board 0.000106; rank-diff std val 0.0128 eval 0.0111 (ratio 0.87); spearman val 0.99902 eval 0.99927; within-event share of rank change val 0.89 eval 0.89
+k24(0.829024) -> w14: val delta +0.00018 (boot SE 0.00006), eval-mix +0.00020, board None; rank-diff std val 0.0107 eval 0.0099 (ratio 0.92); spearman val 0.99931 eval 0.99941; within-event share of rank change val 0.88 eval 0.87

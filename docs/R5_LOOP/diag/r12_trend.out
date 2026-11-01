@@ -1,0 +1,9 @@
+C:\Users\Adarsh Arun\Downloads\Huawei-TechArena-2026\docs\R5_LOOP\diag\r12_trend.py:33: RuntimeWarning: divide by zero encountered in log
+  x_all = np.log((m_all - 1 + 1) / (share * (n - 10) + 1))[vi]          # own appearance removed
+rows 479090: val-slate item count mean 15.8; local count mean 7.04, window rows 228157
+base global 0.81567; within-event AUC of base 0.6919
+x_pre : within AUC alone 0.3884; corr with base (centred) +0.000; residual centred +0.00028 [+0.00019,+0.00036]; +raw +0.00028 [+0.00019,+0.00037]
+x_clk : within AUC alone 0.3969; corr with base (centred) +0.006; residual centred +0.00032 [+0.00023,+0.00041]; +raw +0.00032 [+0.00023,+0.00041]
+x_all : within AUC alone 0.3880; corr with base (centred) -0.001; residual centred +0.00031 [+0.00022,+0.00040]; +raw +0.00032 [+0.00022,+0.00042]
+x_loc : within AUC alone 0.3888; corr with base (centred) -0.003; residual centred +0.00029 [+0.00021,+0.00038]; +raw +0.00029 [+0.00021,+0.00038]
+all   : residual +0.00034 [+0.00025,+0.00044]
