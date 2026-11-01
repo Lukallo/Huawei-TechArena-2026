@@ -661,3 +661,19 @@ memorise (lineage 1). Neighbourhood scores are too noisy (kNN within 0.61, the b
 click sets reaches 0.67 (SGNS in Q14 0.746, ft_hist 0.765). Any model strong enough to clear 0.810 has to estimate
 the same latent taste, and that pushes the within-event Spearman back to ≥ 0.95. The ≤ 0.95 / ≥ 0.810 corner looks
 empty for cheap builds, and HistNet/SASRec/ChoiceNet-free fell short the same way. No B3 item; no candidate.
+
+## Q9 (1 Nov, gate executor, Round 6, `r6b_q9.py` / `logs_r6b/q9.log`): full-slate context over the tsfx24g bag. DEAD
+
+Event mean / std / max over the 10 candidates of 76 varying base columns (26 per-event constants skipped), plus the
+within-slate z-score, as residual columns over the tsfx24g exposure bag (q11 control: global 0.81393, within 0.80177).
+
+| arm | cols | vs q11 | boot 95% | P(>0) | quarters | within |
+|---|---|---|---|---|---|---|
+| ms | 152 | +0.00007 | [−0.00003, +0.00017] | 0.86 | +17, +2, +12, −2 (e-5) | +0.00016 |
+| msx | 228 | +0.00007 | [−0.00004, +0.00018] | 0.85 | +13, +6, +7, +3 | +0.00015 |
+| **full** | 304 | **+0.00004** | **[−0.00011, +0.00016]** | 0.65 | +10, +3, +5, −3 | −0.00002 |
+| z | 76 | **−0.00000** | [−0.00015, +0.00012] | 0.35 | −8, +4, 0, +3 | +0.00018 |
+
+Every CI spans 0 and the best arm is +0.00007, under the +0.0001 bar. The GBDT already gets most of the slate context
+from its `_dmax` / `_rk` / `_ev*` columns. AA's 64-d context head isn't something our pool is missing.
+

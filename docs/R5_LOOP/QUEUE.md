@@ -348,7 +348,7 @@ already have. It earns its place by also deciding how much weight long-delay spe
 
 **Cost.** 1 h, < 2 GB.
 
-## Q9 [OPEN, gate executor: script r6b_q9.py ready, queued after Q32/Q33/Q15 (coordinator order)] Full-slate context: mean / max / std of every feature over the 10 candidates as per-candidate inputs
+## Q9 [DEAD (1 Nov): full +0.00004 [−0.00011, +0.00016], z −0.00000, best arm ms +0.00007 (CI spans 0); RESULTS.md] Full-slate context: mean / max / std of every feature over the 10 candidates as per-candidate inputs
 
 **Mechanism.** AA's head feeds every candidate the slate aggregate (mean, max and std over the 10 candidates of all
 323 features, through a 64-d context MLP). It also computes the outside (no-click) logit from that same aggregate.
@@ -1175,7 +1175,7 @@ mean the board under-uses exposure by more than val shows, which no other test c
 
 **Cost.** 30 min after Q17.
 
-## Q25 [OPEN, gate executor: r6b_q25_dump.py + r6b_q25_net.py ready, queued after Q9] Generator-exact MNL family: share-only group-posterior branch in the exposure net (IIA confirmed, no nest layer)
+## Q25 [RUNNING (1 Nov, gate executor): val net rerun with DATA_DIR=data CACHE_PRE=spec/pt2tsn24_, logs_r6b/q25_driver1.sh] Generator-exact MNL family: share-only group-posterior branch in the exposure net (IIA confirmed, no nest layer)
 
 **Mechanism.** Fact 3 establishes that the choice rule is a plain MNL once exposure is in (λ_nest 1.04, competitor
 strength terms ≈ 0). Facts 1, 2 and 5 establish that the outside option depends on c_u only, not on the slate's
@@ -2176,3 +2176,27 @@ that is about as good and about as different as AA.
 SASRec and SlateNet without features all fell short before. Stay light on the existing pool while Track A runs.
 Train on GPU or CPU under `r6_ramgate.sh`, peak about 3 GB.
 **Leak.** Pre-cutoff impressions and labels plus the scored slate only, as in `r5b_expo.py`.
+
+## Gate executor hand-off (1 Nov ~03:00): Q25 / H4 / H5 queued in nohup drivers behind Track A
+
+All three run in `logs_r6b/` drivers, chained Q25 → H4 → H5. Each Track B job waits for `run_b`, Track A's
+reservation, and free RAM. Read the logs and log the verdicts in RESULTS.md when they finish.
+- **Q25 (Fable H3), RUNNING:** `q25_driver1.sh` → `q25_net2_s0.log`, then `q25_greedy.log`
+  (`VALONLY=1 NEW=mnlq25`). The crash was in the invocation only: `DATA_DIR=data/spec` has no meta.npz. Fixed to
+  `DATA_DIR=data CACHE_PRE=spec/pt2tsn24_`, which is the night_driver3 form. The val file is copied to
+  `data/pt2tsn24_mnlq25_tsf_k24_va_seed0.npy`; `pt2tsn24_Rva` equals `ovn_Rva` (checked). **Pass:** held-out
+  ≥ +0.00005 with ≥ 3/4 folds positive → QUEUE_A `B4`. Final build: the same env with `final`, `DATA_DIR=data`, the
+  K24 `final_meta` guard (`FINAL_K=24`), and `EXPO=data/r6b_q25_expo_`. That needs `r6b_q25_expo_final_{tr,ev}.npy`
+  first (`r6b_q25_dump.py` final mode; check that it exists). Peak RAM about 6.5 GB, like the mnlx K24 final.
+- **H4 (Fable H4), QUEUED:** `h4_driver1.sh` builds the VAL_DAY=2 K14 tsf cache in `data/vd2k14` (hardlinked
+  inputs; single LightGBM; `HEADROOM=0.6`, peak 5.5; it waits until no python process holds ≥ 5 GB). Then
+  `r6b_h4_delay.py` → `h4_delay.log`: delay-cohort α_c (reference 0–24 h) on z = probit(rank(LGB)),
+  cluster-robust SE by event, plus the cross-fitted global ΔAUC. **Rule:** |α| > 3 SE for 72–96 / 96–120 →
+  QUEUE_A `B5`. Apply it as z_ev += α_c/θ1 to eval rows by `hrs_since_cut` cohort, with z = probit(rank(blend)).
+  **Caveat:** VAL_DAY=2 trains only on delays < 24 h, so it extrapolates more than final does (trained to 144 h). A
+  non-zero α here is an upper bound on the eval risk, not a calibrated correction. Cross-check the 48–72 h cohort on
+  VAL_DAY=4 before applying anything.
+- **H5 (Fable H5), QUEUED:** `h5_driver1.sh` runs `r6b_h5_iscale.py` (sphere_fit copy with a per-item log scale,
+  penalty iscale·Σls²/n) at VAL_DAY=4 K14, prod recipe, iscale 0 (control) / 3 / 10 / 30 / 1 → `h5_i*.log`. The
+  "H5 iscale" line has within with and without scales. **Pass:** within − control ≥ +0.0010 → a K14/K24 sphfit
+  rebuild spec (then pipeline SPHFIT_TAG). It writes only `data/h5/`.
