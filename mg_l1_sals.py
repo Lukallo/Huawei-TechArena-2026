@@ -253,3 +253,47 @@ if MODE == "head":
     report(f"L1 head {TAG}", sv)
     OUTN = os.environ.get("OUTN", "mg_l1"); np.save(f"{D}/{OUTN}_va.npy", sv); np.save(f"{D}/mg_l1_Rva.npy", ri)
     log(f"saved data/{OUTN}_va.npy")
+
+if MODE == "final":
+    # Eval scores at the 27 Jan cutoff. The eval events are appended to the train arrays (shared user/item vocab from
+    # convert.py), so fit() and event_features() run unchanged: fit(C7) only reads rows with e_ts < C7 (eval events are
+    # all >= C7, so never in the fit; their r_click is a dummy 0) and history entries with h_ts < C7 (eval users'
+    # pre-cutoff clicks, including warm-up clicks of users with no train rows). Head training frames: days 1..6
+    # (cutoff c, targets in [c, c + 1 day)), the same construction as MODE=head's days 1..3.
+    import lightgbm as lgb
+    C7 = C4 + 3 * 86400
+    ev = np.load(f"{D}/eval.npz", allow_pickle=False)
+    nEt, nRt, nHt = len(e_user), len(r_ev), len(h_item)
+    assert ev["e_ts"].min() >= C7 and e_ts.max() < C7
+    r_ev = np.concatenate([r_ev, ev["r_ev"].astype(np.int64) + nEt]); r_user = np.concatenate([r_user, ev["r_user"]])
+    r_item = np.concatenate([r_item, ev["r_item"]]); r_click = np.concatenate([r_click, np.zeros(len(ev["r_ev"]), r_click.dtype)])
+    e_user = np.concatenate([e_user, ev["e_user"]]); e_ts = np.concatenate([e_ts, ev["e_ts"]])
+    e_tb = np.concatenate([e_tb, ev["e_tb"]]); e_dt = np.concatenate([e_dt, ev["e_dt"]])
+    h_off = np.concatenate([h_off[:-1], ev["h_off"] + nHt]); h_item = np.concatenate([h_item, ev["h_item"]])
+    h_ts = np.concatenate([h_ts, ev["h_ts"]])
+    ev_of_h = np.repeat(np.arange(len(e_user)), np.diff(h_off)).astype(np.int32); hu = e_user[ev_of_h]
+    ord_ev = np.argsort(r_ev, kind="stable"); ev_rows = ord_ev.reshape(-1, 10)
+    assert (ev_rows[nEt:] >= nRt).all() and (e_user[r_ev] == r_user).all()
+    Xs, ys = [], []
+    for d in [int(x) for x in os.environ.get("TRDAYS", "1,2,3,4,5,6").split(",")]:
+        cd = C4 + (d - 4) * 86400
+        Fd = fit(cd)
+        tr_ev = np.where((e_ts >= cd) & (e_ts < min(cd + 86400, C7)))[0]
+        Xd, names, rows_tr = event_features(Fd, tr_ev); del Fd
+        Xs.append(Xd); ys.append(r_click[rows_tr].astype(np.int8)); log(f"frame day {d}: {len(tr_ev)} events")
+    Xtr = np.vstack(Xs); ytr = np.concatenate(ys); del Xs
+    log(f"train rows {len(ytr)} ctr {ytr.mean():.4f}, {len(names)} cols")
+    F7 = fit(C7)
+    Xev, _, rows_ev = event_features(F7, np.arange(nEt, len(e_user))); del F7
+    prm = dict(objective="binary", learning_rate=0.05, num_leaves=63, min_data_in_leaf=200, feature_fraction=0.8,
+               bagging_fraction=0.8, bagging_freq=1, lambda_l2=1.0, verbose=-1, num_threads=int(os.environ.get("NT", 6)))
+    NR = int(os.environ.get("NR", 600)); preds = []
+    for sd in range(int(os.environ.get("NSEED", 1))):
+        prm["seed"] = sd
+        bst = lgb.train(prm, lgb.Dataset(Xtr, ytr, feature_name=names), NR)
+        preds.append(rk(bst.predict(Xev))); log(f"seed {sd} done")
+    pe = np.empty(len(rows_ev)); pe[rows_ev - nRt] = np.mean(preds, 0)    # eval.npz row order
+    assert len(pe) == 529390 and np.isfinite(pe).all()
+    OUTN = os.environ.get("OUTN", "mg_l1"); os.makedirs(f"{D}/l1", exist_ok=True)
+    np.save(f"{D}/l1/{OUTN}_ev.npy", pe); np.save(f"{D}/l1/mg_l1_Rev.npy", np.arange(len(pe)))
+    log(f"saved {D}/l1/{OUTN}_ev.npy (eval.npz row order) + mg_l1_Rev.npy; eval mean rank {pe.mean():.4f}")
