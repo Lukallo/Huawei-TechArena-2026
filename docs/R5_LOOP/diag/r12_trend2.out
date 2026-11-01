@@ -6,3 +6,7 @@ noise : within AUC alone 0.4979; corr with base (centred) +0.001; residual centr
 neglogshare: within AUC alone 0.4758; corr with base (centred) +0.030; residual centred +0.00022 [+0.00013,+0.00032]; +raw +0.00023 [+0.00013,+0.00034]
 x_pre : within AUC alone 0.4995; corr with base (centred) +0.000; residual centred +0.00028 [+0.00019,+0.00036]; +raw +0.00028 [+0.00019,+0.00037]
 x_all : within AUC alone 0.4991; corr with base (centred) -0.001; residual centred +0.00031 [+0.00022,+0.00040]; +raw +0.00032 [+0.00022,+0.00042]
+x_loc : within AUC alone 0.4999; corr with base (centred) -0.003; residual centred +0.00029 [+0.00021,+0.00038]; +raw +0.00029 [+0.00021,+0.00038]
+loc_minus_all: within AUC alone 0.5019; corr with base (centred) -0.003; residual centred +0.00032 [+0.00024,+0.00040]; +raw +0.00032 [+0.00024,+0.00040]
+pre_minus_share: within AUC alone 0.5230; corr with base (centred) -0.028; residual centred +0.00021 [+0.00011,+0.00033]; +raw +0.00023 [+0.00012,+0.00033]
+all   : residual +0.00031 [+0.00022,+0.00042]

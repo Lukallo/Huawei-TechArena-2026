@@ -586,3 +586,49 @@ All ran through `r6_ramgate.sh`, < 2.5 GB, < 6 min. Family audit → QUEUE_A B1 
 - **B1 warm GBDT exposure bag `tsfxw14g` (`logs_r6/gv_b1.log`): KEPT at the lowered gate.** +0.00005, folds [+8e-5,
   +4e-5, −2e-5, +9e-5], 3/4 positive. Standalone val 0.81419. The final is chained in driver9 → `submission_r6_b.csv`.
 - **A2 warm k14 seed 1 (`logs_r6/gv_w14s1.log`): DROPPED.** +0.00000 over seed 0 (2/4).
+
+## Discoverer round 12 (1 Nov): metric, carry-over, calibration, delay, item trend. Nothing ≥ +0.0005; carry-over is noise
+
+Scripts and outputs: `docs/R5_LOOP/diag/r12_{calib,carry,delay,delay2,trend3}.py` (+ `.out`). All < 1 GB, no ramgate
+needed. Base everywhere: the r6_b rank blend on the 47,909 shared VAL_DAY=4 events (global 0.81567).
+
+- **Metric (INSTRUCTIONS.md):** one ROC AUC over all rows of the public set, which is a random **row** subset (~30%).
+  It's not per event. Eval is each user's first event at or after the cutoff, and the eval window runs **7 days**
+  (delay up to 167.9 h).
+- **The 0.48× carry-over is noise, not a val/board mismatch (Q42).** On val, the k24 → r6_b delta is +0.00025, with an
+  event-bootstrap SE of 0.00007 on 47.9k events. Scaled to the public set (~15.9k events), the SE of a board delta is
+  about **0.00012**. The board's +0.000106 is −1.2 SE from expectation. The exposure step (+0.00122 val, SE 0.00012 →
+  board SE about 0.0002) scored +0.00139, which is +0.8 SE. Both are consistent with 1:1. Two more checks:
+  - The eval-cohort-weighted val delta (delay × h_len × u_imp) is +0.00026, the same as the plain one.
+  - The eval rank change k24 → r6_b is 0.87× the size of the val change (std of rank diff 0.0111 vs 0.0128). The
+    within-event share is 0.89 on both.
+  - **Reading:** small Track A additions are worth about their held-out value. Don't halve them. Single board readings
+    of steps under +0.0003 can't be told apart from noise.
+- **Has-click stake (Q41).** Share-only (P(any) constant) costs −0.0151. An oracle has-click indicator gives +0.065.
+  The stake is large, but it isn't learnable from what we have (5b T6, Q18, Q39).
+- **Cross-event recalibration of the blend (Q41): DEAD.** 2-fold by event, 3 repeats, deltas vs base:
+  - isotonic P(any) on S_e: −0.00040;
+  - LightGBM event P(any) on blend stats + 10 context columns: −0.00079 (context only: −0.00077);
+  - 2-parameter a·log S + T·log share: −0.00022;
+  - row-level LightGBM calibrator: −0.00208.
+  The rank blend's cross-event order is already at a local optimum.
+- **Delay cohort (Q43): DEAD.** Eval has 9.4% of its events at > 72 h, which VAL_DAY=4 can't hold.
+  - Has-click is flat in delay (0.620–0.638), and the blend's P(any) tracks it (0.626–0.633). Eval predicted P(any) at
+    > 72 h is 0.638–0.643, in line.
+  - Scaling P(any) for delay ≥ 24 h or ≥ 48 h by ×0.8–1.25: the best is +0.00003.
+  - `final_Xtr` covers hrs_since_cut up to 144 h, so final mode isn't extrapolating.
+  - Within-event AUC falls with delay (0.821 → 0.773), but it's flat at h_len 20 (0.834 → 0.833). That's selection of
+    light users, not taste drift.
+- **Item exposure trend in the target slates (Q44): DEAD.** Three columns, two of them in eval-file territory (other
+  users' label-free target slates): pre-C4 last-24 h share, all-target-slate count, ±12 h local target-slate count.
+  Each has within AUC 0.500 and residual −0.00002 to −0.00003; all together −0.00002 [−0.00006, +0.00003]. The sampler
+  doesn't track a time-varying item appeal.
+- **Pitfall found (applies to any residual gate):** a logit-offset residual on an **in-sample isotonic** calibration of
+  the blend is biased upward. Pure noise scored **+0.00038 [+0.00028, +0.00046]**, because random tie-breaks inside
+  PAV pools beat the rank order there. Use probit(rank) or cross-fitted calibration as the offset (`r12_trend3.py`);
+  with that, noise gives −0.00000.
+- **Family correlation (input to Q45):** global Spearman on val:
+  - tsfx24g vs mnlx_k24: 0.9926 (within-event 0.977);
+  - tsfx24g vs mnlx_w14: 0.981 (0.955);
+  - tsfx24g vs tsf_k24 without exposure: 0.992.
+  Everything in the pool is a single lineage, ≥ 0.98.

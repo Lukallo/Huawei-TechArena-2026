@@ -2140,3 +2140,39 @@ central +0.00008), then **B2**. For the gate executor:
 
 Closed in round 11: no-click drift over days, delay × exposure, the nets' epoch count. Slot position was already
 closed in round 4.
+
+## Q41 [DEAD by diagnostic, discoverer round 12: every recalibration −0.00022 to −0.00208; see RESULTS.md round 12] Post-hoc cross-event recalibration of the blend (isotonic P(any) on S_e, event-level GBDT P(any), share temperature, row-level calibrator)
+
+## Q42 [CLOSED, discoverer round 12: board SE of a step about 0.00012; r6_b at −1.2 SE, exposure at +0.8 SE; eval-mix-weighted val delta = plain] Why r6_b carried 0.48×
+**Consequence for Track A:** judge additions by the 4-fold held-out value at 1:1, not at half. A +0.0002 file is worth
+uploading only together with others; a single reading below +0.0003 says nothing.
+
+## Q43 [DEAD by diagnostic, discoverer round 12: has-click flat in delay, P(any) calibrated, the within-AUC fall is light-user selection] Eval delay > 72 h (9.4% of eval) handling
+
+## Q44 [DEAD by diagnostic, discoverer round 12: three trend columns, within AUC 0.500, residual −0.00002 [−0.00006, +0.00003]; eval-file territory for two of them] Time-varying item appeal visible in the target slates
+
+## Q45 [OPEN, discoverer round 12, the one arithmetic route left] Independent lineage at near-parity: the only blend move that could reach +0.0017
+**Mechanism / evidence.** The pool is one lineage (global Spearman ≥ 0.98 for every pair: tsfx24g, mnlx k24, mnlx w14,
+tsf_k24; RESULTS round 12). The calibrated blend-gain model (`r5l_aa_theory.py`, accuracy 0.95 on 14 pairs) gives, for
+a partner at eval Spearman ≈ 0.966: about +0.0006 if it is 0.0018 below us standalone (AA), and about **+0.0020** if
+it is at parity (AA table, row "parity"). Recalibration, has-click, delay and item trend are now closed (Q41–Q44),
+and within-family residuals keep landing at ≤ +0.0001. So the remaining lever with the right size is a second model
+that is about as good and about as different as AA.
+**Build spec (one lineage, no shared features).**
+- Neural slate-choice model on raw inputs only: user history items and times, the user's full pre-cutoff impression
+  list (exposure, attention-pooled), and the 10 slate items.
+- Learned item embeddings, trained from scratch with a different seed basis than ft/sph.
+- 11-way MNL with an outside option. Targets: every event at cutoffs C1…C6, features as of each cutoff.
+- Do not feed the GBDT cache columns or the ft/sph vectors.
+- AA's design is the template: event-clock decays, co-click profiles. Q14's SGNS is a starting embedding but not the
+  model.
+**Gate.**
+- Step 0 (cheap, about 1 h): VAL_DAY=4, one seed, standalone global ≥ 0.810 **and** within-event Spearman vs tsfx24g
+  ≤ 0.95.
+- Step 1: paired held-out team greedy (`r6_team_greedy.py NEW=`), ≥ +0.0004, 4/4 folds.
+- The theory model predicts the step-1 value from the step-0 pair (standalone gap, within-class r). Run it first and
+  drop the lineage if it predicts < +0.0004.
+**Expected board.** +0.0004 to +0.002, depending on standalone strength. P(step 0 passes) is low, about 0.2: HistNet,
+SASRec and SlateNet without features all fell short before. Stay light on the existing pool while Track A runs.
+Train on GPU or CPU under `r6_ramgate.sh`, peak about 3 GB.
+**Leak.** Pre-cutoff impressions and labels plus the scored slate only, as in `r5b_expo.py`.
