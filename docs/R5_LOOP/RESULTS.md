@@ -792,3 +792,9 @@ No B6 spec. Outputs are in `data/h5/` and `data/q3436/`, outside the team-greedy
 ## B6 K24: Luka's sf lineage with exposure + Q28 rounds (`lsfx24g` + `mnlx_lsf_k24`, `logs_r6/gv_l24.log`). KEPT at val gate
 +0.00010 held-out over the kw pool, folds [+7e-5, +1.1e-4, +8e-5, +1.3e-4], 4/4. The final cache is queued in
 `logs_r6/driverB6.sh` (waiting for RAM behind the H1 frame build). K16 comes after, then `submission_r6_kb6.csv`.
+
+## H1 (Fable): Russ-YANG/hw_comp rebuilt at our VAL_DAY=4 cutoff (`logs_r6/rg_driver1.sh`, `logs_r6/rg_lgb.try1.log`). Interim
+Their LightGBM (WALS/ALS/SVD + generative + event-aggregate features, 204 columns, 3 day + 3 first frames before 24 Jan)
+scores **0.81155** on our exact VAL_DAY=4 rows (479,280), eval-mix reweighted 0.81217. Our best single model is about
+0.8146. The prediction write failed on a full disk (14:01). Caches were freed and it is retraining; then the choice
+head, then `r6_rg_eval.py` (Spearman vs kw) and the paired gates.
