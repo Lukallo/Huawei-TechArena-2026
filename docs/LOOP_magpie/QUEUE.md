@@ -52,7 +52,7 @@ cheap prototype test, build spec, leak note. The discoverer appends; the gate ex
   adds eval.npz history entries with h_ts < 27 Jan to the click log (own pre-cutoff clicks) and the full own history to the
   fold-in. No other user's later slates, no eval labels.
 
-## L2 [OPEN, after L1 step 1] Exact-likelihood refinement of L1: 11-way slate MNL with free users, warm-started, Laplace variance
+## L2 [CODED] Exact-likelihood refinement of L1: 11-way slate MNL with free users, warm-started, Laplace variance
 - **Mechanism.** Take L1's (P, Q) as the warm start (the diagnostic shows cold SGD cannot find the signal) and refine them
   under the generator's likelihood: 11-way softmax over the 10 slate items plus a per-user no-click utility c_u on every
   pre-cutoff slate (clicked AND no-click events), plus a sampled softmax (9 random negatives) for the history-log clicks.
