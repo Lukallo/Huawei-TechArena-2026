@@ -19,3 +19,4 @@ owns: rglgb rinse (R1-R4), Q49 (BPMF/WALS sibling of rglgb), Q50 (LightGCN), B6/
 2026-11-01 22:50 | adarsh-p-p-pushed-that (R7) | R8 rg LightGBM with --userprop --histdisp; R7 final blend tweaks (probit-z, 96 steps) | CLAIMED
 2026-11-01 22:50 | loop-feinmaster | F4 pool-level between-event recombination (within/between scale, event P(any) residuals, two-component greedy) | CLAIMED
 2026-11-01 23:00 | loop-feinmaster | F4 pool-level between-event recombination | DEAD scale optimum g=1.0 (0.81747), P(any) residuals -0.00000 (best +0.00002), two-component greedy -0.00401; diag/fm_d1_between.out
+2026-11-02 00:20 | loop-wasabi | fresh-eyes round 1 (Fable): W7-W20 | DEAD all within +-0.0001 (W14 exposure-over-blend +0.00016, W15 +0.00011); W6 k^0.5 duplicate weighting OPEN as a rider; agent-exchange 2026-11-02 note

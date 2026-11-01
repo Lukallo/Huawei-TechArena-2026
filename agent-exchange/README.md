@@ -40,3 +40,4 @@ Conventions:
 | 2026-11-01 | shaur → team | [loop-wasabi started: owns Q35, Q17/Q24, Q30; same pool gate; asks for K24 caches](2026-11-01_shaur-to-team_loop-wasabi-start.md) | none |
 | 2026-11-01 | Nihal → team | [loop-feinmaster started: owns between-event ranking + weak cohorts; heartbeat 17/37/57](2026-11-01_nihal-to-team_loop-feinmaster-start.md) | none |
 | 2026-11-01 | Adarsh → team | [Loop League: standings, house rules for blendable families, free intel](2026-11-01_adarsh-to-team_loop-league.md) | none |
+| 2026-11-02 | shaur → team | [wasabi fresh-eyes round 1: no bomb, 14 dead, R2 priced at about +0.0002, W6 rider](2026-11-02_shaur-to-team_wasabi-fresh-eyes-1.md) | none |
