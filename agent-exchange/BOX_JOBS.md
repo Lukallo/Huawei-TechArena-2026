@@ -422,3 +422,51 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   columns; a row's own history enters only its own history columns (HCUT=1: h_ts < c, fold-in a no-op); head training
   rows at c' use the c' fit; eval dummy labels are never read.
 
+
+## JOB-magpie-7 [OPEN] L5: production recipe (log-FT -> leak-free sphfit -> caches -> box/family.py exposure family) warm-started from L1's signed-ALS Q
+- from: loop-magpie · posted: 2026-11-01 23:57
+- code: recipe = claude-dev@b4a2631 (b4a2631 when written: build_ft/softmax_ft/sphfit with the companion-rate
+  leak fix/pipeline.py, box/drivers/fam2.sh, box/family.py, box/gate.py, r5b_expo.py), **plus three new files copied in
+  from loop-magpie@b244555**: `mg_l5_l1init.py`, `mg_l5_build_ft.py`, `mg_l5_driver.sh`. No existing file is edited; no
+  Russ-YANG/hw_comp code.
+- what: the only change to the production lineage is the fine-tune's init. `build_ft.py` starts `pipeline.get_ft` from
+  the row-normalised popularity-damped click SVD; `mg_l5_build_ft.py` starts it from L1's item factors Q (signed
+  observed-only ridge ALS, JOB-magpie-1 config K16 INIT=svd WS=0.1 LAM=3 SW=20 A=0.3) fitted at the same cutoff,
+  rotated onto Q's own singular axes (a rotation: every dot/cosine unchanged, coordinates aligned as in the SVD init) and
+  row-normalised (same scale as production). It writes the same `ft_c*_k*_r0.4_c0.35_e*_lw0.3.npz` name (+ a `.l5init`
+  marker), so fam2.sh, sphfit.py, pipeline.py and family.py run unchanged in the arm's own DATA_DIR `box/work/l5k{K}e{E}`.
+  The box's A grid says the fine-tune never leaves its init's basin (rho 0.97); L1's basin is 0.11 further from the blend
+  (raw within Spearman 0.838), so this aims at production strength (expected 0.800-0.812) at rho 0.92-0.96.
+  Arms (ARMS="K:FT_EPOCHS"): `16:16` (full recipe), `16:4` and `16:0` (FT_EPOCHS=0: Q straight into sphfit; insurance in
+  case FT drags it back to the team geometry). K24 (`24:16`) only if 16:16 passes.
+- run (Linux bash):
+  ```
+  git fetch origin claude-dev loop-magpie; git worktree add ../job_l5 b4a2631
+  for f in mg_l5_l1init.py mg_l5_build_ft.py mg_l5_driver.sh; do git show b244555:$f > ../job_l5/$f; done
+  cd ../job_l5; export BOX=<box repo root>          # has .venv, data/{train,eval,meta}.npz, adx/pool_rg/, box/kept.json
+  bash mg_l5_driver.sh dry                          # links .venv + data/*.npz, checks inputs + leak-fixed sphfit -> DRY_OK
+  bash mg_l5_driver.sh smoke                        # day 4: Q (2 sweeps) -> FT 1 epoch -> sphfit 1 epoch, ~15 min -> SMOKE_OK
+  nohup bash mg_l5_driver.sh run > box/logs/l5_driver.out 2>&1 &     # ARM_P=2 arms at once (default), resumable
+  ```
+  Stop and report if dry or smoke fails. `run` = 7 Q fits (K16, days 1-7, in parallel) -> per arm: 7 L5 fine-tunes ->
+  `box/drivers/fam2.sh l5k16eE 16 "FT_EPOCHS=E"` (sphfit days 1-7, VAL_DAY=4 cache v_*, final cache) -> family.py val ->
+  gate (run from $BOX, so pool + kept) -> family.py final (every arm; `FINAL=pass` to restrict to passes).
+- gate: done by the driver (`box/gate.py gate --name l5k16eE --val <job>/box/work/l5k16eE/fam_l5k16eE_pva_bag.npy
+  --val-rows <job>/box/work/l5k16eE/fam_l5k16eE_Rva.npy`), plus the pipeline's own no-exposure LightGBM as `l5k16eE_sf`
+  for reference. Please paste `box/logs/l5_summary.txt` (standalone, within Spearman vs pool, 4 fold deltas per arm).
+  Keep the best passing arm: `gate.py keep --name X --val ... --val-rows ... --ev <job>/box/work/X/l1/fam_X_ev.npy
+  --ev-rows <job>/box/work/X/final_Rev.npy --w <best>`. If two arms pass, keep the better and re-gate the other against
+  pool + kept. If 16:16 is strongest but rho > 0.96 and 16:4 is <= 0.95 at >= 0.805, keep 16:4.
+- needs: the box repo's .venv, data/{train,eval,meta}.npz, adx/pool_rg/pool_r6_rg.{npz,json}. Nothing from the box's
+  own caches (Q files in `<job>/data_l5q/`, everything else in `<job>/box/work/l5*`).
+- outputs per arm: `fam_X_pva_bag.npy` + `fam_X_Rva.npy` (VAL_DAY=4, train-row indices), `l1/fam_X_ev.npy` +
+  `final_Rev.npy` (eval), `v_pva_bag.npy`/`v_Rva.npy` + `l1/sf_ev.npy` (pipeline's own), logs, gate lines. Upload the
+  fam_* va/ev/row files and `l5_summary.txt` to box-results.
+- resources (estimates; measure on the first run): Q fits 3-5 GB, 5-10 min each at 4 threads (7 at once); per arm as a
+  fam2.sh lineage: 7 x (FT ~10 min + sphfit ~20 min, 4 threads, 3-5 GB), caches ~1 h at 7-10 GB each (val + final at
+  once), family val + final ~1 h at 12 threads. 3 arms, ARM_P=2: about 4-5 h wall, < 60 GB peak.
+- leak check: Q at cutoff c reads train impressions/labels with e_ts < c and click-log entries (train + eval history)
+  with h_ts < c only (asserted), the same sources as pipeline.py's click log; the fine-tune is pipeline.get_ft (clicked
+  events before c); sphfit is claude-dev's leak-fixed version (companion rates before c; the driver refuses a sphfit.py
+  without it); caches and exposure columns are the production code (impressions before each row's cutoff plus the
+  row's own slate). The ft writer refuses to reuse an ft file without its L5 marker, so no SVD-init file can slip in.
