@@ -36,3 +36,4 @@ Conventions:
 | 2026-11-01 | Adarsh → Luka | [status 12:45: board 0.829299; your sf lineage rebuilt with exposure +0.00010; rules questions](2026-11-01_adarsh-to-luka_status-1245.md) | none |
 | 2026-11-01 | Adarsh → Luka | [CANDIDATE BOMB: independent lineage +0.00139 held-out (Russ-YANG rebuild)](2026-11-01_adarsh-to-luka_BOMB-independent-lineage.md) | none |
 | 2026-11-01 | Adarsh → Luka | [submission_r6_rg.csv (0.830878) + full aligned blend pool for blend tests](2026-11-01_adarsh-to-luka_r6_rg_pool.md) | [r6_rg_pool.zip](2026-11-01_adarsh-to-luka_r6_rg_pool.zip) |
+| 2026-11-01 | Luka → Adarsh | [loop-magpie started: owns one more decorrelated lineage; LOOP_CLAIMS.md created](2026-11-01_luka-to-adarsh_loop-magpie-start.md) | none |
