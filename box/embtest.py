@@ -24,7 +24,9 @@ sys.argv = sys.argv[:1]
 import pipeline as P  # noqa: E402
 from mf import Adam, _scatter  # noqa: E402
 
-F32 = np.float32; VAR = os.environ.get("VARIANT", "ref"); NI, NU, T = P.NI, P.NU, P.T
+F32 = np.float32; VAR = os.environ.get("VARIANT", "ref"); INIT = os.environ.get("INIT", "svd")
+EP = int(os.environ.get("EP", 0)) or None; LW = os.environ.get("LW"); TAG = os.environ.get("TAG", "")
+ NI, NU, T = P.NI, P.NU, P.T
 c = int(P.T0 + 4 * P.DAY); K = P.K_SVD; log = P.log
 
 
@@ -39,7 +41,7 @@ def svd_init():
     return Ve / (np.linalg.norm(Ve, axis=1, keepdims=True) + 1e-9)
 
 
-def fit_variant(Vn, epochs=P.FT_EPOCHS, batch=20_000, lr=0.003, reg=1e-4, scale=3.0, logw=P.FT_LOGW, seed=0):
+def fit_variant(Vn, epochs=EP or P.FT_EPOCHS, batch=20_000, lr=0.003, reg=1e-4, scale=3.0, logw=float(LW) if LW else P.FT_LOGW, seed=0):
     """softmax_ft.finetune_log with the example population / negatives / loss changed per VARIANT."""
     rng = np.random.default_rng(seed)
     k = np.searchsorted(P.L_ts, c)
@@ -146,7 +148,14 @@ def rho(a, b):
 
 Vn = svd_init()
 Vref, _ = P.get_ft(c, Vn)                                              # production fine-tune (cached per DATA_DIR)
-V = Vref if VAR == "ref" else fit_variant(Vn)
+if INIT == "rand":                                                  # decorrelate: random unit init, same scale
+    Vi = np.random.default_rng(1).standard_normal(Vn.shape).astype(F32); Vi /= np.linalg.norm(Vi, axis=1, keepdims=True)
+elif INIT == "svdrot":                                              # SVD init with a different normalisation (r0.5 c0.5)
+    P.SVD_ROW, P.SVD_COL = 0.5, 0.5; Vi = svd_init()
+else:
+    Vi = Vn
+V = Vref if VAR == "ref" else fit_variant(Vi)
+VAR = VAR + TAG
 np.save(f"{P.DATA}/emb_{VAR}_k{K}.npy", V)
 sc, y = score(sphere8(V)); sr, _ = score(sphere8(Vref))
 res = dict(variant=VAR, K=K, n_events=int(len(y)), within=within(sc, y), within_ref=within(sr, y), rho_vs_ref=rho(sc, sr))
