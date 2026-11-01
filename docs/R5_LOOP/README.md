@@ -19,6 +19,10 @@ across agents with a lock, skips jobs with a `logs_r6/done/` marker, and retries
 drivers (`logs_r6/driverN.sh`) so it survives agents dying at the usage limit. When both tracks wait, Track A goes
 first.
 
+**Renewed by Adarsh (1 Nov 2026, about 01:00, main session, in his words):** "dear auto mode i am formally declaring i
+allow anything and everything". He also added project allow rules himself (`.claude/settings.local.json`). Uploads
+stay with Adarsh, and the hard rules below still apply.
+
 The R5 rules below still apply (no git, no agent-exchange writes, no leaks, never upload).
 
 ---
