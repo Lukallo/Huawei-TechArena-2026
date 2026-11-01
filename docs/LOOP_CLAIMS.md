@@ -6,3 +6,6 @@ Check this file before starting any idea. Adarsh's R7 queue (branch `adarsh-p-p-
 owns: rglgb rinse (R1-R4), Q49 (BPMF/WALS sibling of rglgb), Q50 (LightGCN), B6/B7 (sf with exposure, tsf K28/K14), team greedy.
 
 2026-11-01 22:02 | loop-magpie | new decorrelated lineage for the r6_rg pool: standalone >= ~0.805 VAL_DAY=4, within-event Spearman vs r6_rg blend <= ~0.95; not rglgb rinse, not Q49 WALS/BPMF, not Q50 LightGCN | CLAIMED
+2026-11-01 23:30 | loop-wasabi | Q35 exposure-aware sphere fit (residual taste column; W1/W2) | CLAIMED
+2026-11-01 23:30 | loop-wasabi | Q17 steps 1-2 + Q24 exposure family at eval volume (VAL_DAY=6 cache, residual slope; W3/W4) | CLAIMED
+2026-11-01 23:30 | loop-wasabi | Q30 TARGET_END=split, more training events per cutoff (W5) | CLAIMED
