@@ -48,3 +48,47 @@ bootstrap). Driver `logs_wasabi/driverB1.sh`; logs `logs_wasabi/w1_*.log`. All <
   GBDT already holds the exposure columns. The per-event (Q32) offset is no better than the static one; it fits dev worse
   (1.484 vs 1.450).
 - **Verdict.** W1 is DEAD. W2 is not started.
+
+## W6 (fresh-eyes rider), 2 Nov 00:31, gate executor: duplicate-click weighting k^p in the user context. DEAD
+
+Scripts (repo root): `wasabi_w6_ctx.py` (level a: context reweighting only, item vectors fixed), `wasabi_w6_sphfit.py`
+(copy of `sphere_fit.py` with `DUP_P`: each (u, i) pair clicked k times gets total weight k^p in q_e, in the
+leave-one-out and in the val scorer; skips unchanged), `wasabi_w6_report.py` (paired arms). Driver
+`logs_wasabi/driverB2.sh`; logs `logs_wasabi/w6_*.log`. Peaks ≤ 1.6 GB, about 105 s per fit. VAL_DAY=4, K_SVD=24, warm
+ft `data/ft_c1737676800_k24_r0.4_c0.35_e8_w0.5s1t0.npz` (driver1), prod fit `data/sphfit_c1737676800_k24_prod.npy`.
+Eval: the 30,154 VAL_DAY=4 first events with a click; within over all 10 candidates (and over non-repeat candidates on
+the 26,585 events whose click is non-repeat, same sign and size); 95% CI = paired event bootstrap, B=1000. Queries:
+Rocchio = sphere_fit's scorer (k-weighted click mean − 0.8·ns/(ns+50)·skip mean), Rocchio0 = without skips,
+mean-history = the event's visible last-20 (multiplicity in the window). 19.4% of pre-C4 clicks sit in k>1 pairs.
+
+- **Level (a), item vectors fixed.** Δ vs production k weighting, all candidates:
+
+  | vectors | query | prod (k) | k^0.5 | k^0 |
+  |---|---|---|---|---|
+  | ft warm → 8-sphere | Rocchio | 0.79174 | +0.00042 [−0.00002, +0.00087] | +0.00015 [−0.00044, +0.00078] |
+  | | Rocchio0 | 0.79182 | +0.00057 [+0.00015, +0.00102] | +0.00011 [−0.00050, +0.00073] |
+  | | mean-history | 0.79058 | +0.00028 [−0.00017, +0.00071] | −0.00021 [−0.00083, +0.00038] |
+  | prod sphere fit | Rocchio | 0.79328 | +0.00022 [−0.00017, +0.00061] | −0.00019 [−0.00078, +0.00039] |
+  | | Rocchio0 | 0.79319 | +0.00060 [+0.00015, +0.00101] | +0.00011 [−0.00049, +0.00074] |
+  | | mean-history | 0.79161 | +0.00071 [+0.00028, +0.00114] | +0.00024 [−0.00033, +0.00083] |
+
+  Some queries cleared +0.0005, so level (b) ran.
+- **Level (b), sphere refit with the k^p q_e** (driver1's prod flags: lr 0.001, dev random, patience 3). The p=1 copy
+  reproduces prod exactly (dev 1.47515, Δ 0.00000), so the arms are paired with no fit noise. Dev loss: p=1 1.47515,
+  p=0.5 1.48060, p=0 1.48750 (the down-weighted context explains the logged choices worse). Δ vs prod (k-scored):
+
+  | arm (vectors, scorer p) | Rocchio | Rocchio0 | mean-history |
+  |---|---|---|---|
+  | refit p=0.5, scored p=0.5 | +0.00026 [−0.00016, +0.00070] | +0.00059 [+0.00014, +0.00104] | +0.00077 [+0.00032, +0.00120] |
+  | refit p=0.5, scored p=1 | −0.00003 [−0.00022, +0.00015] | +0.00016 [−0.00003, +0.00035] | +0.00020 [+0.00000, +0.00037] |
+  | prod vectors, scored p=0.5 | +0.00022 [−0.00017, +0.00061] | +0.00060 [+0.00015, +0.00101] | +0.00071 [+0.00028, +0.00114] |
+  | refit p=0, scored p=0 | −0.00027 [−0.00091, +0.00034] | +0.00015 [−0.00049, +0.00083] | +0.00032 [−0.00030, +0.00098] |
+
+- **Reading.** Almost all of the gain sits in the scoring-time context. Refitting the items adds ≤ +0.0001 over just
+  rescoring the prod vectors at k^0.5. On the production Rocchio scorer, the one that has the skip term, the gain is
+  +0.0002 to +0.0003 and its CI covers 0. The skip term evidently soaks up part of what down-weighting fixes. The best
+  number is +0.00077 (mean-history, CI > 0), under the +0.001 bar. k^0 is worse than k^0.5 everywhere: repeat clicks
+  carry some taste signal. These are taste-only within numbers. Global AUC through the GBDT, which already has
+  repeat/count columns, would be smaller still (fe_7: global ≈ 0.6× within).
+- **Verdict.** W6 is DEAD (bar +0.001 within with CI > 0, missed). There is no A2 spec. If a family rebuild happens
+  anyway, the k^0.5 mean-history context is a free, untested +0.0007 within. It is not worth a rebuild on its own.

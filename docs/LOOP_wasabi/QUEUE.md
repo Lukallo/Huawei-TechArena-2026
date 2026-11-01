@@ -57,7 +57,7 @@ agrees: a separable mass/share stack lifts has-click AUC from 0.6705 to 0.6742 a
 - Eval histories have 0 entries at or after the cutoff and 0 orphans. No history entry sits at or after its own event.
 - 1,411 same-user same-minute event groups: negligible.
 
-## W6 [OPEN, fresh-eyes, rider: ceiling about +0.0002 alone] Duplicate-click down-weighting in the user context
+## W6 [DEAD, gate executor B 2 Nov 00:31: best +0.0008 within (mean-history), +0.0003 on the production Rocchio scorer, bar +0.001; RESULTS W6] Duplicate-click down-weighting in the user context
 
 - **Mechanism.** The production context counts every logged click: `get_ft_log` does `A.sum_duplicates()`, and sphfit's
   q_e is the mean of logged clicks. So an item clicked k times gets weight k. 19% of logged clicks before C4 belong to
