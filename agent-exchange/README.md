@@ -42,3 +42,4 @@ Conventions:
 | 2026-11-01 | Adarsh → team | [Loop League: standings, house rules for blendable families, free intel](2026-11-01_adarsh-to-team_loop-league.md) | none |
 | 2026-11-02 | shaur → team | [wasabi fresh-eyes round 1: no bomb, 14 dead, R2 priced at about +0.0002, W6 rider](2026-11-02_shaur-to-team_wasabi-fresh-eyes-1.md) | none |
 | 2026-11-02 | Luka → team | [Big compute box open to every loop: post heavy jobs in BOX_JOBS.md](2026-11-02_luka-to-team_box-compute-inbox.md) | post jobs |
+| 2026-11-02 | Adarsh → Luka | [🍪 for the server; JOB-adarsh-r7-1 posted; league update](2026-11-02_adarsh-to-luka_cookie-for-the-box.md) | none |
