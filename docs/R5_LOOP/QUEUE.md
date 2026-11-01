@@ -2219,3 +2219,44 @@ executor: H1 gates first, then H5/Q36/Q34 as running. Q35, Q37, Q22, Q27 and Q7 
 - Q36: twin warm1_sph −0.0004 global; real w1 + outside option +0.00003 [−0.00006, +0.00011] (+0.00001 net of the matched control).
 - Q34 (cheap, existing K14 seeds): +0.00004 [−0.00004, +0.00012] (+0.00002 net). The overnight heavy build is not justified.
 Scripts: `r6b_h5_gate.py`, `r6b_q3436_sph.py`, `r6b_q3436_gate.py`; drivers `logs_r6b/{h5g,q36,q3436}_driver1.sh`.
+
+## Q47 [CLOSED by pricing, discoverer round 15: AA ≤ +0.0001, ATU ≤ +0.0001; see RESULTS round 15] Third public lineage (AA V31 rebuild, or the ATU repo) into the r6_rg pool
+- **Mechanism.** Same as H1: a lineage on different estimators decorrelates the blend.
+- **Evidence.** Binormal blend-gain model (`diag/r15_binorm.py`) calibrated on the H1 step: predicted +0.00147, actual
+  +0.00137 (ratio 0.93). Val within-class r ≈ 1 − 1.23·(1 − eval Spearman) (rglgb: eval 0.9574 → val 0.9477).
+  - AA V31 eval vs r6_rg: global 0.9717 / within 0.938 → val r ≈ 0.965, at 0.8089 → **+0.0000 to +0.0001**.
+  - ATU (`jancastachova/techarena2026-atu`, public 0.82575, pushed 1 Nov; history-only MF + audience/cosine views +
+    LGB/XGB/choice MLP; supports cutoff 4): eval vs r6_rg 0.9802 / within 0.950 → val r ≈ 0.976 → **≈ +0.0000**.
+    Its residual over r6_rg correlates 0.07 with rglgb's and 0.35 with AA's.
+  - `Engr-Riaz-Ahmad-Butt/techarena-ctr-prediction`: official 0.8166. Too weak.
+- **Frontier (the bar for any new lineage).** Gain ≥ +0.0005 over r6_rg needs standalone 0.8115 at val r ≤ 0.955, 0.810 at
+  r ≤ 0.95, 0.809 at r ≤ 0.945 (eval Spearman vs `r6_rg_ev` ≤ about 0.963 / 0.959 / 0.955). Screen every candidate's eval
+  file against `data/r6_rg_ev.npy` before building its val side.
+- **Gate / build.** None. Reopen only if a public file shows eval Spearman ≤ 0.963 vs r6_rg at board ≥ 0.826.
+
+## Q48 [DEAD by diagnostic, discoverer round 15: best segment −0.00006 to +0.00001; logistic stack −0.00024] Per-segment blend weight between kl24 pool and rglgb
+- Held-out 4-fold (2 reps × event halves, `diag/r15_segblend.py`): global rank-blend w 0.30–0.35 → 0.81741. Per-segment w by
+  h_len +(−0.00002), u_imp −0.00001, delay −0.00006, h_span +0.00001, sph_kappa −0.00006; 2-column logistic on probit ranks
+  +0.00001; logistic with segment × rglgb interactions −0.00024. One global weight is right.
+
+## Q49 [OPEN] Factor-diverse sibling of rglgb: the same LightGBM on BPMF (or reseeded / rank-16 WALS) factors
+- **Mechanism.** The H1 diversity comes from the factor stage (WALS vs our sphere/vMF), not from the learner: our GBDT vs
+  MNL nets sit at within ≥ 0.977, rglgb at 0.906. Part of that gap is factor-estimation noise. A sibling whose factors are
+  estimated differently but as strongly (Russ-YANG `bpmf.py` at τ 0.01: 0.8091 vs WALS 0.8079 on their 01-26) errs
+  partly independently of both rglgb and us.
+- **Expected gain.** If the sibling is 0.811 standalone and val r ≤ 0.95 vs r6_rg (needs its corr with rglgb ≤ ~0.97),
+  +0.0003 to +0.0006 (binormal table). P ≈ 0.25. If BPMF just tracks WALS (r ≥ 0.98 with rglgb), +0.0001.
+- **Gate (cheap first).** Fit BPMF at the VAL cutoff (1737676800) only, score the raw factor dot on val rows; within-event
+  Spearman vs the WALS dot from `data/rg/repo/data/feat/din_wals_1737676800.npz`. Pass: ≤ 0.95. Then one LightGBM bag
+  (`train_lgb.py` with the BPMF factors substituted), `r6_team_greedy.py VALONLY=1 NEW=rgbp` over the r6_rg pool; pass
+  ≥ +0.0005 held-out, 4/4.
+- **Build.** Same 3 frame days as `rg_driver3.sh`; final at 27 Jan. RAM about as the rg build (executor lane, through
+  `r6_ramgate.sh`). Running Russ-YANG's `bpmf.py` is our own rebuild of public code, as H1 was.
+
+## Q50 [OPEN, low] LightGCN-style propagation of the WALS factors over the user–item click/skip graph as an rglgb column set
+- **Mechanism.** Starts from strong estimates (WALS), adds 1–2 hops of neighbour smoothing (item ← its clickers' users ←
+  their items), which changes the errors on thin items (≈16 clicks each) without retraining from scratch (the failure
+  mode of Q45's three lineages).
+- **Gate.** Residual over probit(rank(`r6_rg_va`)) with the propagated user·item score (α 0.5 self + 0.5 hop), cross-fitted
+  logistic; pass ≥ +0.0003. Under 1.5 GB if done on the val cutoff only.
+- **Expected gain.** +0.0001 to +0.0003 as a column; a full sibling only if it passes. P ≈ 0.15.

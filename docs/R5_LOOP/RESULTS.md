@@ -833,3 +833,14 @@ Scripts and outputs are in `docs/R5_LOOP/diag/r14_*.py` (+ `.out`). VAL_DAY=4 th
 - **Transductive refit (idea 3).** Already in production: the exposure SVD includes every user's target slate (x_all).
   Taste factors can't gain from unlabelled slates, because slates are taste-independent (T14, T19; Russ-YANG matching
   AUC 0.508). Closed by argument; no run.
+
+## Discoverer round 15 (1 Nov night): third lineage, other public repos, per-segment blend. No bomb
+
+Scripts: `docs/R5_LOOP/diag/r15_{binorm,segblend,pubcorr}.py`. All under 1.5 GB. Full entries are Q47–Q50 in QUEUE.md.
+- **Blend-gain model calibrated on H1:** binormal on probit ranks predicts +0.00147 for kl24 + rglgb; actual +0.00137 (0.93).
+- **AA rebuild (Q47): ≤ +0.0001.** AA eval vs r6_rg 0.9717 global / 0.938 within → val r ≈ 0.965 at 0.809.
+- **New public repo, ATU (`jancastachova/techarena2026-atu`, public 0.82575):** eval vs r6_rg 0.980 / 0.950 → ≈ +0.0000.
+  Read only; their CSV was used for a correlation check only (not blended, not uploaded). Riaz-Ahmad-Butt repo: 0.8166.
+- **Per-segment blend weight (Q48): DEAD,** −0.00006 to +0.00001; logistic stack −0.00024.
+- **The bar for the next lineage:** 0.8115 standalone at val r ≤ 0.955 vs r6_rg (eval Spearman ≤ ~0.963). Q49 (BPMF /
+  factor-diverse rglgb sibling) is the open route that targets the factor stage, where H1's diversity came from.

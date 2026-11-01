@@ -270,3 +270,18 @@ is at the keep gate. Every input exists: `ft_c*_k{14,28}_r0.4_c0.35_e8_w0.5s1t0.
 for all 7 cutoffs. Copy `logs_r6/driver3.sh` with the loop changed to `28 14` and the DRIVER1 wait removed; nothing
 else changes. RAM and disk as for A3 (val cache 5.5 GB, final 6.6 GB, about 6 GB of disk per K). K12 is not worth
 it: no `sphfit_c*_k12_prod` exists (7 more fits), and K14 already proxies near zero.
+
+# Round 7 (executor, from 1 Nov 21:40): rinse the H1 lineage
+Base pool for every gate = the rg pool (EXTRA/DROP of `logs_r6/rg_driver3.sh` + `rglgb`). Keep at >= +0.00005, 3/4.
+
+## R1 [RUNNING] rg LightGBM seeds 1-3 (`rgsd`), `logs_r6/r7_driver1.sh`
+`r7_rg_lgbx.py` (their train_lgb on the cached rg4 frames; their `--params seed` is overwritten in their loop, so a
+wrapper sets the seed). Frames are streamed into float32 (the first try ran out of memory concatenating them).
+## R2 [RUNNING] our exposure columns inside rg LightGBM (`rgxe`), `logs_r6/r7_driver2.sh`
+`r7_expo_frames.py val|submit`: r5b_expo.exposure_feats per rg4 frame, base = our train rows before the frame cutoff,
+plus the frame's own slates -> `data/rg/repo/data/feat/rgx_*.parquet` (38 `o_ex*` columns). Check: the val frame
+matches `data/r5b_expo_spec_va.npy` exactly (corr 1.0000). Then `r7_rg_lgbx.py --extra rgx --seeds 0`.
+## R3 [RUNNING] rg choice head, seeds 0+1 (`rgch`), `logs_r6/r7_driver3.sh`
+`r7_rg_choice.py`: same Head / loss / EMA / preprocessing as choice_head.py, streamed float32 inputs (expected about
+7 GB, against 10 GB for theirs). Declared 8 GB, HEADROOM 0.6.
+## R4 [WAITING for discoverer spec] rg columns (`wals9_dotavg*`, `wals8b_*`, `gen_p`, `gen_dot`) in our tsfx24g bag
