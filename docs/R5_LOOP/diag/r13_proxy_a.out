@@ -1,0 +1,21 @@
+  syn_tsfx16     val 0.81404
+  syn_mnlx16     val 0.81395
+  syn_tsfx14     val 0.81443
+  syn_tsfx28     val 0.81357
+  syn_wx12g      val 0.81107
+  syn_Lsfx24     val 0.81430
+  syn_Lmnlx24    val 0.81409
+  syn_Lsfx20     val 0.81441
+  syn_Lmnlx20    val 0.81428
+  syn_Lsfx16     val 0.81481
+  syn_Lmnlx16    val 0.81452
+  syn_bcex       val 0.81352
+  syn_bigx       val 0.81317
+  syn_regx       val 0.81444
+  tsfx16g        val 0.81528
+  mnlx_tsf_k16_seed0 val 0.81499
+  L_sf_k16       val 0.81240
+  L_mnlsf_k16    val 0.81253
+  L_sf_k14       val 0.81178
+ARM real K16 (calib)         cand 0.81585 base 0.81574 delta +0.00011 folds [9.0e-05 1.4e-04 4.0e-05 1.7e-04] (4/4) | w {'tsfx24g': 4, 'mnlx_tsf_k20_seed0': 6, 'mnlx_tsf_k24_seed1': 1, 'mnlx_warm_k12_seed0': 6, 'L_sf_k24': 5, 'L_mnlsf_k24': 2, 'tsfx16g': 17, 'mnlx_tsf_k16_seed0': 7}
+ARM syn K16 (calib)          cand 0.81573 base 0.81574 delta -0.00002 folds [-0.e+00  2.e-05 -1.e-04  2.e-05] (2/4) | w {'tsfx24g': 8, 'mnlx_tsf_k20_seed0': 9, 'mnlx_warm_k12_seed0': 6, 'L_sf_k24': 5, 'L_mnlsf_k24': 2, 'tsfxw14g': 6, 'tsfx20g': 5, 'syn_tsfx16': 1, 'syn_mnlx16': 6}

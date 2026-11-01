@@ -1,0 +1,15 @@
+  tsf_k24 vs tsfs_k24  global 0.9995 within 0.9941
+  tsf_k24 vs L_sf_k24  global 0.9926 within 0.9731
+ tsfs_k24 vs L_sf_k24  global 0.9925 within 0.9731
+  tsf_k20 vs L_sf_k20  global 0.9937 within 0.9758
+  tsf_k16 vs L_sf_k16  global 0.9941 within 0.9767
+  tsf_k24 vs tsf_k20   global 0.9935 within 0.9759
+  tsf_k24 vs tsf_k16   global 0.9880 within 0.9648
+  tsf_k24 vs warm_k24  global 0.9941 within 0.9776
+ L_sf_k24 vs warm_k24  global 0.9877 within 0.9640
+ L_sf_k24 vs L_sf_k20  global 0.9932 within 0.9757
+ L_sf_k24 vs L_sf_k16  global 0.9875 within 0.9641
+ warm_k14 vs L_lw_k14  global 0.9928 within 0.9733
+  tsf_k24 vs tsfx24g   global 0.9920 within 0.9703
+  tsfx24g vs tsfx16g   global 0.9930 within 0.9750
+  tsfx16g vs L_sf_k16  global 0.9853 within 0.9566
