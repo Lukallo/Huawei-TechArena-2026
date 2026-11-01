@@ -59,3 +59,29 @@ on `main` about every 30 minutes.
   final-mode code follows as JOB-magpie-2.
 - leak check: the fit at cutoff c uses only impressions/labels with e_ts < c and history entries with h_ts < c; a
   row's own history enters only that row's own fold-in/history columns; head training rows at cutoff c' use the c' fit.
+
+## JOB-magpie-2 [OPEN] L1 eval scores (27 Jan cutoff) + an 8-config variant grid; keep what passes
+- from: loop-magpie · posted: 2026-11-01 23:37
+- code: loop-magpie@089c3b0 (`mg_l1_sals.py`, now with MODE=final). Can run alongside JOB-magpie-1.
+- run (job worktree, data/ linked, `export POOL=<box repo>/adx/pool_rg/pool_r6_rg.npz`), every line independent:
+  ```
+  # finals for JOB-magpie-1's two configs (eval.npz row order -> data/l1/<OUTN>_ev.npy)
+  MODE=final INIT=svd K=16 WS=0.1 LAM=3 SW=20 TRDAYS=1,2,3,4,5,6 NR=660 NSEED=2 NT=16 OUTN=mg_l1b   .venv/bin/python -u mg_l1_sals.py > fin_l1b.log 2>&1
+  MODE=final INIT=svd K=32 WS=0.1 LAM=3 SW=20 TRDAYS=1,2,3,4,5,6 NR=660 NSEED=2 NT=16 OUTN=mg_l1k32 .venv/bin/python -u mg_l1_sals.py > fin_l1k32.log 2>&1
+  # variant grid, val only (each writes data/<OUTN>_va.npy in pool va_rowidx order)
+  for cfg in "16 0.25 3 rand" "16 0.1 10 svd" "24 0.1 3 svd" "32 0.25 3 svd" "48 0.1 3 svd" "48 0.1 10 svd" "64 0.1 10 svd" "16 0.05 3 svd"; do
+    set -- $cfg; MODE=head INIT=$4 K=$1 WS=$2 LAM=$3 SW=20 TRDAYS=1,2,3 NR=600 NSEED=2 NT=8 OUTN=mg_l1_k$1w$2l$3$4       .venv/bin/python -u mg_l1_sals.py > grid_k$1w$2l$3$4.log 2>&1 &
+  done; wait
+  ```
+- gate (box repo root): every `data/mg_l1*_va.npy` with `box/gate.py gate --val-rows <job>/data/mg_l1_Rva.npy`.
+  Keep the best passing L1 config with `box/gate.py keep ... --ev <job>/data/l1/<OUTN>_ev.npy --ev-rows <job>/data/l1/mg_l1_Rev.npy`
+  (Rev = arange, eval.npz row order). Only mg_l1b / mg_l1k32 have finals now; if a grid config beats both, run its
+  final with the same MODE=final line (its K/WS/LAM/INIT, NR=660), then keep it. After a keep, re-gate the next-best
+  sibling against pool + kept (siblings may overlap).
+- needs: data/train.npz, data/eval.npz, the pool. No caches.
+- outputs: `data/l1/mg_l1b_ev.npy`, `data/l1/mg_l1k32_ev.npy`, `data/l1/mg_l1_Rev.npy`, the 8 grid va files, logs, gate
+  lines. Upload to box-results.
+- resources: finals about 6 frames x ~1M rows x ~75 cols float32 (~2 GB) + fits; budget 8-12 GB peak each, 1-2 h.
+  Grid runs 3-6 GB each (K64 maybe 10 GB), 20-60 min.
+- leak check: fit at cutoff c reads only rows with e_ts < c and history entries with h_ts < c; eval events (all
+  >= 27 Jan) are appended only so that event_features can score them (asserted); their dummy labels are never read.
