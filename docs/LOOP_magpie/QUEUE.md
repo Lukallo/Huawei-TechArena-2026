@@ -110,7 +110,7 @@ cheap prototype test, build spec, leak note. The discoverer appends; the gate ex
      Gate for all items: box/gate.py (house rule), outputs as mg_l1_sals.py: data/<OUTN>_va.npy in the pool's va_rowidx
      order (+ data/mg_l1_Rva.npy) and data/l1/<OUTN>_ev.npy in eval.npz row order (+ mg_l1_Rev.npy = arange). -->
 
-## L5 [OPEN, rank 1] Production recipe on L1's geometry: item fine-tune warm-started from the signed-ALS Q, then sphere-8 / vMF / exposure / LightGBM + MNL (the whole team head), in its own data folder
+## L5 [CODED: mg_l5_l1init.py + mg_l5_build_ft.py + mg_l5_driver.sh, box job draft JOB-magpie-L5 in JOBS_DRAFT.md; arms K16 x FT_EPOCHS 16/4/0; head = box/family.py LightGBM exposure family (no MNL nets)] Production recipe on L1's geometry: item fine-tune warm-started from the signed-ALS Q, then sphere-8 / vMF / exposure / LightGBM + MNL (the whole team head), in its own data folder
 - **Mechanism.** The team's strongest machinery is downstream of the item vectors: 10-way softmax fine-tune (`pipeline.get_ft`),
   centre + top-8 PCs + normalise (`sphfit.py`), vMF posterior users, probability-weighted skips, exposure columns, LightGBM
   bag with backbone + Q28 rounds + 11-way MNL nets (`box/family.py` / `box/xfam.py`). All of it takes ONE input: the init
