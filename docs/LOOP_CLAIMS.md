@@ -11,3 +11,9 @@ owns: rglgb rinse (R1-R4), Q49 (BPMF/WALS sibling of rglgb), Q50 (LightGCN), B6/
 2026-11-01 23:30 | loop-wasabi | Q30 TARGET_END=split, more training events per cutoff (W5) | CLAIMED
 2026-11-01 22:28 | loop-magpie | L1 signed observed-only ALS (clicks +1, skips -w, no implicit zeros) + own LightGBM/MNL head as a new lineage | CLAIMED
 2026-11-01 22:41 | loop-feinmaster | between-event ranking + weak cohorts (new users, empty history, history 1-4, delay >= 48 h) as r6_rg pool families or probit(rank) residuals; not Q41/Q43/Q10/Q48/Q18 re-runs, not lineages (magpie), not wasabi's Q35/Q17/Q24/Q30 | CLAIMED
+2026-11-01 22:50 | adarsh-p-p-pushed-that (R7) | R1 extra seeds of the Russ-YANG LightGBM (rglgb) | DEAD +0.00001 (3/4) over the rg pool
+2026-11-01 22:50 | adarsh-p-p-pushed-that (R7) | R6 rg gen_p (generative choice score) as its own family; then wals8b_dot | CLAIMED (measured +0.00013, gate running)
+2026-11-01 22:50 | adarsh-p-p-pushed-that (R7) | R2 our exposure columns inside the Russ-YANG LightGBM (rgxe) | CLAIMED
+2026-11-01 22:50 | adarsh-p-p-pushed-that (R7) | R3 Russ-YANG choice head (softmax 10 + no-click, streamed) | CLAIMED
+2026-11-01 22:50 | adarsh-p-p-pushed-that (R7) | R5/Q49 factor-stage variants of rglgb: BPMF tau 0.01/0.03, WALS rank 16, reseeded WALS 9 (Russ-YANG factor code only; magpie's signed-ALS L1 is theirs) | CLAIMED
+2026-11-01 22:50 | adarsh-p-p-pushed-that (R7) | R8 rg LightGBM with --userprop --histdisp; R7 final blend tweaks (probit-z, 96 steps) | CLAIMED
