@@ -1,5 +1,7 @@
 # Results
 
+> **CANDIDATE CSV (1 Nov 07:48): `submission_r6_kw.csv`, current best.** k pool + warm k12 exposure net. Held-out team **0.81585**: **+0.00048** over the 0.81538 baseline, folds [+0.00049, +0.00055, +0.00047, +0.00041]; +0.00006 over k (4/4); about **+0.00026 over r6_b** (board 0.829130), so the expected board is about 0.8294. Format OK. Not uploaded. Also written: `submission_r6_all.csv` (+0.00041) and `submission_r6_w.csv` (+0.00042), both below kw.
+
 > **CANDIDATE CSV (1 Nov 05:57): `submission_r6_k.csv`, current best.** r6_b pool + A3 K20/K16 exposure lineages (tsfx20g, mnlx_tsf_k20, tsfx16g, mnlx_tsf_k16). Held-out team **0.81579**: **+0.00042** over the 0.81538 board-0.829024 baseline, folds [+0.00044, +0.00048, +0.00042, +0.00033]; **+0.00020 over r6_b** (4/4). Format OK. Expected board about 0.8293 at 1:1 carry-over (about 0.829130 + 0.00020). Not uploaded.
 
 > **BOARD (1 Nov 00:36): `submission_r6_b.csv` scored 0.829130** (21st), +0.000106 against +0.00022 held-out, so about **0.48× carry-over** for these small warm-family additions (the exposure step on 31 Oct carried about 1.07×). Top-15 line 0.830839: gap **+0.00171**. Small blend additions are now worth about half their held-out value on the board, so the gap needs a structural jump, not more families.
