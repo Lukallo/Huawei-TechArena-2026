@@ -94,3 +94,172 @@ cheap prototype test, build spec, leak note. The discoverer appends; the gate ex
 - **Expected.** 0.77-0.79 standalone: below the bar; weak families got zero weight (Q45). It is here as the decorrelation
   floor and because it is cheap (< 10 min, < 1 GB). P(kept) about 0.1.
 - **Leak note.** Pairs from events with e_ts < c and history entries with h_ts < c only.
+
+<!-- magpie-discoverer round 2 (2 Nov 2026, early). No compute on the laptop; everything below is sized for Luka's box
+     (~64 cores, ~400 GB, < ~10 h per job) and posted through agent-exchange/BOX_JOBS.md by the coordinator. Status seen:
+     L1 handed to the box (JOB-magpie-1/2: K16/K32 heads + 8-config grid + finals, gate pending). Box claims (box/QUEUE.md,
+     box/RESULTS.md on claude-dev): A1/A2/A4 fine-tune losses all rho >= 0.94 vs the production geometry ("the SVD init
+     carries the geometry; random inits never learn"), D raw-ID choice net 0.54 (parked), B feature drops, C populations,
+     E K14 SVD_ROW/COL rotations. Adarsh: rglgb rinse, Q49 BPMF/WALS on rglgb's inputs, Q50 LightGCN. wasabi Q35/W6 dead.
+     Two facts drive this round: (i) every strong family's errors are pinned by the geometry it was INITIALISED in, not by
+     its loss or learner (box A grid; team GBDT vs MNL net rho 0.977; rglgb's WALS 0.906); (ii) L1 is the only geometry we
+     own at rho 0.85 (raw cos 0.774 vs the team's sph_full 0.788). So: carry strength INTO L1's geometry (L5), remove its
+     estimator variance (L6, L7), and add sibling estimators on the same observed-only matrix (L8, L9). L2 (exact-likelihood
+     refinement from the L1 warm start) stays the best theory lever; run it on the box at full data (all 7 cutoffs, 16
+     threads, EP 6, 3 GAM values) as soon as JOB-magpie-1's gate is in, rather than as a laptop prototype.
+     Gate for all items: box/gate.py (house rule), outputs as mg_l1_sals.py: data/<OUTN>_va.npy in the pool's va_rowidx
+     order (+ data/mg_l1_Rva.npy) and data/l1/<OUTN>_ev.npy in eval.npz row order (+ mg_l1_Rev.npy = arange). -->
+
+## L5 [OPEN, rank 1] Production recipe on L1's geometry: item fine-tune warm-started from the signed-ALS Q, then sphere-8 / vMF / exposure / LightGBM + MNL (the whole team head), in its own data folder
+- **Mechanism.** The team's strongest machinery is downstream of the item vectors: 10-way softmax fine-tune (`pipeline.get_ft`),
+  centre + top-8 PCs + normalise (`sphfit.py`), vMF posterior users, probability-weighted skips, exposure columns, LightGBM
+  bag with backbone + Q28 rounds + 11-way MNL nets (`box/family.py` / `box/xfam.py`). All of it takes ONE input: the init
+  matrix `Vn` of `build_ft.py` (today the popularity-normalised SVD, `svds(X)` with SVD_ROW 0.4 / SVD_COL 0.35). L5 replaces
+  that init with L1's item factors Q (signed observed-only ALS, K16 or K24, row-normalised) and runs the production recipe
+  unchanged on top. Arms: FT_EPOCHS in {0 (= L1's Q straight into sphfit), 4, 16}; K in {16, 24}.
+- **Why it decorrelates.** The box's A grid shows the fine-tune never leaves its init's basin (every loss variant rho 0.97;
+  a merely ROTATED SVD init, r0.5c0.5, already drops to 0.953). L1's Q is a different basin (raw within-Spearman 0.838 vs the
+  blend, 0.855 vs rglgb): different loss (squared, explicit skips, no implicit zeros), free users, no popularity damping.
+  The production head will pull the family toward the blend (the heads always do: L1's own head went 0.838 -> 0.852), but it
+  starts 0.11 further away than any production sibling, so rho 0.92-0.96 is the plausible range.
+- **Expected.** The production recipe adds about +0.03 over its raw sph_full (0.788 -> 0.8146 for lsfx24g). On L1's raw cos
+  0.774 (FT may lift it to 0.78-0.79, as FT adds +0.055 over svd_uv in the team's own chain) that gives **0.800-0.812**.
+  P(standalone >= 0.805 and rho <= 0.95) about 0.35; if it lands at 0.81 / 0.94 the binormal table says +0.0004 to +0.0007
+  held-out, the largest single prize on this list. Failure mode: FT drags the geometry to the team's (rho > 0.96); the
+  FT_EPOCHS=0 and 4 arms are the insurance (they trade a little strength for staying put).
+- **Implementation sketch (coder).** (1) `mg_l1_sals.py MODE=raw`: add env `CUT` (cutoff, default C4) and write
+  `data_l5/mg_l1_PQ_<TAG>_c<CUT>.npz` (P, Q) for c = day 1..7 (`1737331200 + d*86400`), K=16 and K=24, INIT=svd WS=0.1 LAM=3
+  SW=20 (the JOB-magpie-1 config). 7 x 2 fits, each about 3-5 GB, 5-10 min on 16 threads; all in parallel.
+  (2) `build_ft.py`: if env `FT_INIT_DIR` is set, replace the `svds` block with
+  `Q = np.load(f"{FT_INIT_DIR}/mg_l1_PQ_K{P.K_SVD}_..._c{c}.npz")["Q"]; Vn = Q / (||Q|| + 1e-9)` (K_SVD must equal L1's K;
+  assert shape (50000, K_SVD)). Everything after (`P.get_ft(c, Vn)` -> `ft_c{c}_k{K}_r0.4_c0.35_e{E}_lw0.3.npz`) is unchanged.
+  FT_EPOCHS=0: save `V=Vn, b=0` under the same file name (no fine-tune).
+  (3) Own data folder so no team cache is touched: `mkdir data_l5 && ln -s data/{train,eval,meta}.npz data_l5/`, then
+  `KS=16 DAYS="1 2 3 4 5 6 7" DATA_DIR=data_l5 FT_INIT_DIR=data_l5 FT_EPOCHS=16 P=7 bash box/drivers/prep.sh` (prep.sh
+  passes env through; the sphfit file name has no init tag, hence the separate folder per arm: data_l5_e16, data_l5_e4,
+  data_l5_e0, and data_l5k24_*). (4) `K=16 DATA_DIR=data_l5_e16 TAG=l5e16 bash box/drivers/caches.sh`, then the reference
+  xfam/family config with exposure (the `xb24`-style line of `box/jobs_k24.txt`, K16 names), VAL_DAY=4 val run -> gate ->
+  final. Report per arm: standalone, within rho vs blend / rglgb / L1 head, gate folds. (5) If the FT_EPOCHS=16 arm is the
+  strongest but rho > 0.96 and e4 is <= 0.95 at >= 0.805, keep e4; if two arms pass, keep the better and re-gate the other
+  against pool + kept.
+- **Resources.** Per arm: prep 7 x (FT 10 min + sphfit 20 min, 4 threads, 3-5 GB); caches about 1 h, 7-10 GB; family fit +
+  nets about 1 h, 16 threads. Six arms (3 epochs x 2 K) about 3 h wall on 48 cores, < 60 GB total.
+- **Leak note.** L1's fit at cutoff c reads only impressions/labels with e_ts < c and history entries with h_ts < c (as L1).
+  `build_ft` / `sphfit` / caches are the production code with the leak-free sphfit fix (companion rates before c only).
+  Pool rows and eval rows carry no post-cutoff history (first post-cutoff event per user). No eval labels exist.
+
+## L6 [OPEN, rank 2] L1 variance bag: 8 random-init x 3 K signed-ALS fits per cutoff, columns averaged across fits, bigger LightGBM bag + an 11-way MNL head on the same columns
+- **Mechanism.** Round 1 measured the L1 raw stage at two inits: random K16 cos 0.7645 at rho 0.786, SVD-init 0.7744 at rho
+  0.838. The SVD init buys +0.010 raw at the price of +0.05 rho, i.e. it borrows the team's geometry to cut estimator
+  variance. The box can cut that variance instead by averaging: M = 8 random-init fits (seeds 0-7) x K in {16, 24, 32} at
+  every cutoff, with the dot/cos/posterior-variance/history columns computed per fit and AVERAGED (cos columns directly; dot
+  columns after per-fit standardisation), plus the 8 per-fit `cosf` columns kept as separate inputs so the GBDT can weight
+  them. Head: LightGBM 4 seeds x 900 rounds (lr 0.03, leaves 63, min_data 300) on frames days 1-3 (val) / 1-6 (final), and
+  a second head, an 11-way MNL net (2 x 128 MLP on the standardised columns, slate softmax over the 10 rows + a learned
+  no-click logit from the event-level columns, 6 epochs, Adam 1e-3), written as its own family `mg_l6mnl`.
+- **Why it decorrelates.** Nothing from the team's chain enters (no popularity-normalised SVD, no FT, no sphere). Averaging
+  random local optima removes the part of L1's error that is estimator noise and keeps its systematic difference (squared
+  loss on observed cells, free users). Team evidence for both halves: 4-seed FT averaging +0.0009 val cos; GBDT vs MNL net
+  on identical columns rho 0.977 and both earn blend weight.
+- **Expected.** Raw averaged cos 0.780-0.788 (random-init bag should pass the single SVD-init fit); heads **0.800-0.806**
+  at rho 0.86-0.90 (GBDT) and about 0.80 for the MNL head (rho 0.97 with the GBDT head, 0.88 with the blend). P(held-out
+  >= +0.00005, 3/4) about 0.45 for the pair; expected gain +0.0002 to +0.0005 over pool + whatever L1 config the box keeps.
+  This is the "make L1 stronger while keeping it decorrelated" route.
+- **Implementation sketch.** `mg_l1_sals.py` -> `mg_l6_bag.py`: env `SEEDS=0,1,...,7`, `KS=16,24,32`, INIT=rand, A=0.3,
+  WS in {0.1, 0.25} (one per K: 0.25 for K16, 0.1 for K24/32, from the round-1 grid), LAM=3, SW=24. For each cutoff run
+  `fit()` for all (seed, K) in a process pool (24 fits x ~2-6 min on 4 threads each), store each fit's P, Q, G, b as
+  float32 npz in `data_l6/`. `event_features` per fit with `raw_only`-plus (dotf, cosf, pvar, hmean_cos, hmax_cos, last_cos,
+  qnorm, pnorm) then: mean and std across fits for each (16 columns), the 24 `cosf` per-fit columns, the counts/e_tb/e_dt
+  once, the slate-relative set (dmax/dmean/rk/sm/lse) on the averaged dotf/cosf/pvar. About 110 columns. Frames: day d
+  events (features from the cutoff-d fits) -> LightGBM; val = pool rows from the day-4 fits; final = eval rows from the
+  27 Jan fits (MODE=final construction of mg_l1_sals.py, eval events appended). MNL head in torch CPU on the same matrices
+  (rows grouped by event = `ev_rows`), writes `mg_l6mnl_va.npy` / `_ev.npy`. Outputs as L1 (pool va_rowidx order, eval row
+  order); gate both; keep the better, re-gate the other against pool + kept.
+- **Resources.** 7 cutoffs x 24 fits = 168 fits, about 4 min each on 4 threads -> about 45 min on 64 cores; features
+  7 frames x 24 fits x ~3 min -> about 1.5 h on 32 processes (6 GB each); LightGBM 4 x 900 rounds on 3.4M x 110 (val) /
+  6.4M (final) about 40 min on 32 threads, 12 GB; MNL net about 30 min. Total about 4 h wall, peak < 150 GB summed.
+- **Leak note.** As L1: each fit at cutoff c uses e_ts < c impressions/labels and h_ts < c history only; a row's own history
+  enters only its own columns; frame rows at cutoff c are events in [c, c + 1 day) scored with the c fits; eval dummy labels
+  are never read.
+
+## L7 [OPEN, rank 3] Bayesian signed observed-only MF (Gibbs BPMF on L1's matrix): posterior-mean and exact posterior-variance columns, initialised at L1's ALS solution
+- **Mechanism.** Same observed-cell data as L1 (clicks +1, skips -0.3 at weight 0.1, nothing on unobserved cells), but
+  instead of one ridge point estimate, a Gibbs sampler: p_u ~ N(mu_P, Lam_P^-1), q_i ~ N(mu_Q, Lam_Q^-1) with Normal-Wishart
+  hyperpriors (Salakhutdinov-Mnih BPMF), observation noise sigma^2 fixed at 0.25 (arm: sampled). The per-user conditional is
+  Gaussian with precision Lam_P + sigma^-2 * sum_i w_ui q_i q_i^T: exactly L1's normal matrix `G` with LAM replaced by the
+  sampled Lam_P, plus a Cholesky draw; same for items. 400 sweeps (100 burn-in) starting from L1's ALS (P, Q), so the chain
+  starts in L1's basin. Columns: posterior mean E[p_u.q_i], posterior sd, E[cos], P(p.q > slate max) (Monte-Carlo within-slate
+  win probability, the quantity the AUC is about), plus L1's history/count/slate-relative set computed from the posterior-mean
+  Q-bar; same head as L1.
+- **Why it decorrelates.** It is L1's error structure with the thin-item variance integrated out rather than shrunk by a
+  single ridge: the systematic part (loss, observed-only, free users) stays, so rho vs the blend stays about 0.85-0.9, and
+  it is the natural "strong L1". Why it is not Q49: Q49 is BPMF/WALS on rglgb's inputs (implicit zeros, skip confidences,
+  the 204 Russ-YANG columns); Adarsh's claim line explicitly leaves the signed observed-only matrix to magpie.
+- **Expected.** BPMF over ALS/ridge is worth a few percent of error on sparse explicit data; here raw +0.005 to +0.012 over
+  L1's 0.774, head **0.800-0.810**, rho 0.86-0.90. P(pass) about 0.3. Combined with L6 (an L7 posterior-mean column set
+  inside the L6 head) it is the cheapest route to 0.81 in L1's basin.
+- **Implementation sketch.** `mg_l7_bpmf.py` from `mg_l1_sals.py`: reuse `fit()` to build Wu/WTu/Wi/WTi and the ALS init;
+  loop sweeps: (a) sample Lam_P, mu_P from the Normal-Wishart posterior given P (K x K, trivial), same for Q; (b) user step:
+  `G = Wu @ Z(Q) * sigma^-2 + Lam_P`, `b = WTu @ Q * sigma^-2 + Lam_P mu_P`, mean = solve(G, b), draw = mean + solve(L^T, z)
+  with L = cholesky(G) (numpy batched over 54,456 users, chunked 10k); (c) item step likewise. After burn-in accumulate, for
+  the frame rows of this cutoff (events in [c, c+1 day) for train frames, pool rows for day 4, eval rows for 27 Jan: about
+  1M rows, known in advance), running sums of p.q, (p.q)^2, cos, and the within-slate win indicator; also running means of P
+  and Q. Write `data_l7/mg_l7_c<c>.npz` (sums, P-bar, Q-bar). Then the L1 `event_features` with Q-bar / P-bar for the history
+  columns + the 4 posterior columns + their slate-relative versions; LightGBM as L1 (NR 800, 3 seeds). Outputs as L1.
+  Arms: sigma^2 in {0.25, sampled}, K in {16, 32}.
+- **Resources.** One sweep about an ALS sweep + batched Cholesky: 5-15 s at K16 on 16 threads, about 30 s at K32; 400
+  sweeps = 1-3.5 h per cutoff; 7 cutoffs x 2 K in parallel on 14 x 8 threads, 5-8 GB each. Features + head as L1 (~1 h).
+  Total about 5 h wall.
+- **Leak note.** Identical data rule to L1 (e_ts < c, h_ts < c); the accumulated frame rows are scored, never fitted; eval
+  dummy labels never read. Hyperparameters (Lam, mu) are learnt from pre-cutoff cells only.
+
+## L8 [OPEN, rank 4] Pairwise-difference factorisation: squared loss on p_u.(q_click - q_skip) = 1 for every within-slate (click, skip) pair; no absolute targets, user effects cancel
+- **Mechanism.** The AUC lives within slates. For every pre-cutoff clicked slate (about 250k at day 4) form the 9 rows
+  d = q_j - q_i (j clicked, i skipped) with target p_u.d = 1 (a Bradley-Terry / RankSVM-style factorisation under squared
+  loss). History-log clicks (735k pairs, mostly warm-up, no slate) enter as absolute rows p_u.q = 1 at weight w_h = 0.5 so
+  that block is not lost; no-click slates enter either not at all (arm 0) or as p_u.q_i = -0.1 at weight 0.05 (arm 1).
+  User step: closed form, G_u = sum d d^T + w_h sum q q^T + lam I. Item step: Jacobi with damping 0.5, each item a closed
+  ridge solve with targets residualised on its partner (winner rows: 1 + p.q_loser; loser rows: p.q_winner - 1). 25 sweeps,
+  init from L1's Q (random-init arm too). Head and columns as L1 (plus the per-row "expected margin" p.(q_i - mean_slate q)).
+- **Why it decorrelates.** No absolute targets anywhere: the per-user no-click level c_u and the slate-level noise that L1,
+  WALS and the team's binary labels all absorb into item/user norms are differenced away. rglgb's WALS (implicit zeros) and
+  the team's FT (10-way softmax, no free users) do not use pairwise differences; the box's A4 (within-slate pairwise logistic
+  fine-tune) stayed at rho 0.984 because it was the team's init without free users: here both change. Expected rho vs
+  blend 0.83-0.88, vs L1 raw about 0.9.
+- **Expected.** Raw 0.76-0.78, head **0.795-0.805**, P(pass) 0.25 alone; its best use may be as a column set inside the
+  L6/L9 head (adds the one view the others lack).
+- **Implementation sketch.** `mg_l8_pairs.py` from `mg_l1_sals.py`: build pair arrays from `ev_rows` of pre-cutoff clicked
+  events (winner item, loser item, user); the user normal matrix is `sp.csr((1,(u,pair))) @ [vec(d d^T)]` with d from the
+  current Q, so the same `Wm @ Z` trick as L1 works on the pair list (2.25M pairs x K^2 floats = 2.3 GB at K32 in float32,
+  chunk by 500k pairs). Item step: scatter rows by item (winner and loser lists), `G_i = sum p p^T + lam`, `b_i = sum p * t`
+  with t residualised on the current Q; `np.linalg.solve` batched. 25 sweeps; report raw cos/dot/margin at each 5 sweeps on
+  the pool rows (within-AUC, rho vs blend / rglgb / L1 raw). Then `event_features` with (P, Q) and the L1 head. Outputs as L1.
+- **Resources.** About 2x an L1 fit per sweep (two item lists): 5-10 min per cutoff at K16 on 16 threads; 7 cutoffs x 2 arms
+  in parallel, 4-6 GB each; head as L1. Total < 2 h wall.
+- **Leak note.** Pairs come from slates with e_ts < c only (their own labels are pre-cutoff); history rows h_ts < c; the
+  scored slate contributes only its 10 items as columns, never a pair (no label). Eval dummy labels never read.
+
+## L9 [OPEN, rank 5, after L6-L8 raw numbers] Estimator-diverse column pack ("L1x"): one head over L1 (ridge), L7 (posterior), L8 (pairwise), L3 (click-only iALS, mg_l3_clickals.py), L2 (exact-likelihood refinement) and a soft-impute convex fit of the same signed matrix
+- **Mechanism.** rglgb's strength over our raw-column heads comes from feeding THREE factorisations (WALS, ALS, SVD) and
+  generative choice features to one LightGBM (204 columns). L9 does the same inside L1's basin: for each cutoff, the raw
+  dot/cos/variance/history columns of every observed-only estimator we have, plus a sixth, soft-impute (nuclear-norm
+  regularised completion of the signed observed matrix: iterate Z = SVD_lambda(W*T + (1-W)*Z) with randomized rank-64 SVD,
+  60 iterations; the convex estimator shrinks singular values instead of rows, a different bias from every ALS), each
+  estimator at 1-2 K values; all slate-relative versions; one LightGBM bag (4 seeds, 1200 rounds, lr 0.03) and one MNL net.
+- **Why it decorrelates.** Every input is an observed-only / click-only estimator with free users or no users (L3), none
+  from the team's SVD-FT-sphere chain or from WALS-with-zeros. The GBDT weights the estimators per row (thin items vs heavy
+  users), which is where the single-estimator heads lose to rglgb.
+- **Expected.** +0.003 to +0.008 over the best single L-head -> **0.805-0.812**, rho rising to 0.88-0.92 (a head over more
+  views converges a little toward the blend). P(pass) 0.35 given L6/L7 land at >= 0.80. Gain if kept +0.0003 to +0.0006.
+- **Implementation sketch.** `mg_l9_pack.py`: load the saved (P, Q[, G, b]) npz of each estimator per cutoff (L6 bag means,
+  L7 P-bar/Q-bar + posterior columns, L8, L3's `fit()` output, L2's refined factors, soft-impute `mg_l9_si_c<c>.npz`),
+  run the shared `event_features(raw_only=False)` per estimator with a column prefix, hstack, drop exact duplicates of the
+  count columns, write per-frame float32 matrices to `data_l9/` (about 1M rows x ~350 cols = 1.4 GB per frame). Soft-impute:
+  `scipy.sparse.linalg.svds` or `sklearn.utils.extmath.randomized_svd` rank 64 on the dense-free form (W*T sparse +
+  low-rank Z kept as factors; the product with a test matrix is sparse @ dense + U(V^T X)), lambda in {2, 5}. Heads and
+  outputs as L6. Gate against pool + whatever L-families were kept by then; also gate the pack as a REPLACEMENT for them.
+- **Resources.** Soft-impute 60 x randomized SVD of a 54k x 50k implicit matrix: about 10 s each -> 10 min per cutoff, 6 GB.
+  Features about 2 h on 16 processes (the per-estimator loops), LightGBM 1200 rounds on 3.4M x 350: about 1 h on 32
+  threads, 25 GB; final frames (6.4M rows) about 2 h, 45 GB. Total about 6 h wall.
+- **Leak note.** Inherits each estimator's rule (all pre-cutoff impressions/labels/history only); the pack adds no new data
+  path. Head frames at cutoff c score events in [c, c+1 day) with the c fits; eval dummy labels never read.
