@@ -50,7 +50,7 @@ shares (eval.npz: users absent from train, empty history, h 1-4, delay) so the v
 +0.00010 is closed for specialists; F3 runs only if the empty/new-user ceiling is >= +0.00020.
 **Build spec.** None. **Leak note.** Labels used only to compute oracles on val; nothing is fitted.
 
-## F3 [OPEN] Cold-cohort item appeal: item click share among short-history users as a cohort specialist (conditional on F2)
+## F3 [RUNNING: fm-executor 1 Nov 23:20 (F2 rule: cold ceiling +0.00236 >= +0.00020)] Cold-cohort item appeal: item click share among short-history users as a cohort specialist (conditional on F2)
 **Mechanism.** With users uniform on the 8-sphere, E[taste . item] is the same for every item, so for an empty-history
 user the only item-side differentiation is through the exposure geometry (|f_i| beyond factor 0, the hinge) and item
 uncertainty. The pooled estimate of that is the item's click share in events of users with h_len <= 2 and u_imp <= 10
