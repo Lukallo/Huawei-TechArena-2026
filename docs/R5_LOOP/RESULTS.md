@@ -704,8 +704,87 @@ exposure bag. No final was built.
   cross-fit global gain is +0.00003 [+0.00000, +0.00006] for a shift and −0.00000 for an affine fit. The largest
   shift is +0.042 z at 72–96 h (t 2.7). No correction is worth applying; the risk to the eval tail is negligible.
 
-## H5 (Fable): per-item utility scale in the sphere fit (`r6b_h5_iscale.py`, `logs_r6b/h5_i*.log`). Borderline, not gated yet
+## H5 (Fable): per-item utility scale in the sphere fit (`r6b_h5_iscale.py`, `logs_r6b/h5_i*.log`). Borderline in the scorer; gated 1 Nov: DEAD (see the last section)
 Within-event val AUC of the structural scorer, VAL_DAY=4 K14: control 0.7942; shrink λ 1 / 3 / 10 / 30 → 0.7947 / 0.7949 /
 0.7951 / **0.7952** (+0.0010 at λ 30; ls sd 0.06). That just meets the +0.0010 within bar, but it is a gain inside one
 component, not on the team. Next: fitted log-scales as a residual column over tsfx24g (probit-rank base, 4 folds). It
 needs an agent to wire it up. Expected team gain at most about +0.0001.
+
+## Discoverer round 13 (1 Nov ~11:00): exposure coverage proxy, and how to pick the final file
+
+**Coverage (details in QUEUE_A "round 13 audit").** Every family the kw greedy picks has the exposure term except
+Luka's (share 0.15). A synthetic-exposure proxy (`diag/r13_proxy.py`) under-reads a real family by about +0.0001
+(calibrated on K16). It puts **Luka's sf K24 pair with exposure at +0.00015 (4/4)**, about +0.0002 to +0.0003 real
+→ **B6**, a rebuild on our machine from `origin/claude-dev`. tsf K28 / K14 with exposure: +0.00003 / +0.00001 → B7
+(low). Warm GBDT k12, the BCE net, mnl_big and mnl_reg with exposure, and Luka's plain K14–18 files: ≤ +0.00001
+(dead). Blend-space variants on the kw pool (`diag/r13_blend.py`): probit-z averaging +0.00001 (4/4), 144 Caruana
+steps +0.00000. Luka's lineage is distinct because of its fine-tune (all-click LOO query + log clicks), not its seed
+(`diag/r13_corr.out`: L_sf_k24 vs tsf_k24 within 0.973; pipeline seed alone 0.994).
+
+**Final-file choice (`diag/r13_split.py` / `.out`).** Simulation: 100 random row splits of the 47,909-event val set,
+30% public / 70% private, matching INSTRUCTIONS.md ("split randomly", ROC AUC over all rows, **final ranking = private
+AUC**).
+
+| pair (our candidate files) | rank corr | full-val diff | sd of public diff | sd of (public − private) diff |
+|---|---|---|---|---|
+| kw − k | 0.9998 | +0.00005 | 0.00005 | 0.00007 |
+| kw − w | 0.9996 | +0.00009 | 0.00006 | 0.00008 |
+| kw − r6_b | 0.9990 | +0.00028 | 0.00010 | 0.00014 |
+| kw − r5b k24 (board 0.829024) | 0.9984 | +0.00053 | 0.00012 | 0.00017 |
+| one file, public − private level | | | | 0.0028 |
+
+The sd of a two-file difference grows like about 0.0045·√(1 − ρ). Fable's 0.0013 (`r5_split.py`, c2 vs c3) holds for
+two *unrelated* models (ρ near 0.92). It does not hold for our candidates, which are blends of one pool at ρ ≥ 0.998
+with sd 0.00007 to 0.00017. Recommendation:
+1. **Pick the final file by held-out team score**: the newest candidate CSV with the largest held-out gain whose
+   folds are 4/4 positive, today `submission_r6_kw.csv`. Don't swap it for a sibling with a higher public score: for
+   pairs this close, a public gap below about 2 × 0.0001 is noise, and the private set (70%) is 2.3× less noisy than
+   the public one. Picking the best public score among N near-equal files only fits public noise.
+2. **Use the board as a veto only.** Upload a new candidate. Keep it if its board delta over the previous best is
+   > −2 sd of the public diff (about −0.0002 for a +0.0003 step, −0.0003 for an H1 blend). Drop it only when the board
+   contradicts held-out by more than that.
+3. **H1 or other new-lineage blends** (ρ against kw about 0.99 to 0.995): diff sd is about 0.0003 to 0.0005. Their
+   board reading is noisier, so require held-out ≥ +0.0003 on 4/4 folds before trusting it. Never upload their CSVs
+   as they are.
+4. **Before the 4 Nov deadline, the last upload should be the chosen file.** If the platform lets the team mark the
+   final submission(s), mark the best held-out file, plus the second-best different-lineage blend if two are
+   allowed. If it uses the last or best-public upload, upload the chosen file last. Adarsh should check which rule
+   applies on the team page.
+5. **What the noise means for the top 15.** Our level against another team's has public − private sd about 0.0013
+   (unrelated lineages). So the expected kw board of about 0.8294, 0.0014 under the 15th line, is about 1 sd on the
+   private set, not a fixed deficit. Every real +0.0003 held-out moves the private odds by roughly 8–10 points. This
+   is why B6 and H1 still count, even though no single board reading can confirm a step under +0.0003.
+
+## H5 gate + Q36 + Q34 (1 Nov ~10:25, Track B gate executor). All three DEAD
+
+Base everywhere is probit(rank), per round 12. GBDT frame: `r6b_gate` over the tsfx24g bag with init = probit(rank(bag)).
+On that base the q11 control scores 0.81470 (0.81393 on the logit base). Arms are compared with q11, with a 150-draw
+user bootstrap and 4 user-hash quarters. Bar: ≥ +0.0001 with CI > 0.
+
+- **H5, per-item log-scales at λ 30 (`r6b_h5_gate.py`; logs `logs_r6b/h5_gate_light.log`, `h5_gate_gbdt.log`).**
+  Light frame: a 4-fold-by-user logistic residual over probit(rank(r6_kw)), 479,090 rows, base 0.81595. Raw and centred
+  ls give −0.00000 / −0.00001. Interactions with the blend's centred score: ls·zc −0.00002, expm1(ls)·zc
+  **−0.00003 [−0.00007, −0.00001]**. The null (ls permuted over items) gives +0.00001.
+  GBDT frame:
+  - ls + ls_c: −0.00008 [−0.00017, −0.00000];
+  - adding sph_roc·exp(ls) with its rank and delta: −0.00001 [−0.00009, +0.00008];
+  - null: −0.00008.
+
+  **Reading:** the +0.0010 within gain inside the structural scorer doesn't carry to the team. The scales are about 0.06
+  sd, close to the noise floor, and the pool's multi-K taste columns already absorb the difference.
+- **Q36, warm-up weight 1 with an outside option.**
+  - Twin step (`r7_lab2.py ARM=warm1_sph`, `logs_r6b/q36_twin.log`): global 0.82668 / within 0.81544, against the
+    prod baseline at 0.82709 / 0.81562. That is **−0.0004 global**.
+  - Real data (`r6b_q3436_sph.py`, VAL_DAY=4 K14, production sphere-fit recipe): the control (prod start, the same code)
+    reproduces 0.7942 within. Results: ft `_w1s1t0` start + warm_w 1 → 0.7942 (+0.0000); with an outside option on the
+    warm pseudo-slates (c0 + c1·z_u, z_u = the user's logged has-click logit) → 0.7945 (+0.0003).
+  - Column gate (`r6b_q3436_gate.py`, `logs_r6b/q3436_gate.log`; sph q·v, `_dmax`, `_rk`, no-skip): matched control
+    +0.00002; w1 −0.00002; **w1 + outside +0.00003 [−0.00006, +0.00011]**, quarters [+13, +6, −3, −6] e-5. Net of the
+    control, that is +0.00001.
+- **Q34, cheap version (no new fine-tunes).** The existing day-4 K14 `_w0.5s1t0` seeds 0–3 align at cos 0.997. A
+  Procrustes-aligned 8-sphere average + sphere fit gives within 0.7945 (+0.0003). Column gate: **+0.00004
+  [−0.00004, +0.00012]**, quarters [+2, +10, +6, −4] e-5, so +0.00002 net of the matched control.
+
+  **Reading:** seed noise is about 0 on real data, as on the twin. The overnight K24 heavy build isn't worth its 8–10 h.
+
+No B6 spec. Outputs are in `data/h5/` and `data/q3436/`, outside the team-greedy glob.

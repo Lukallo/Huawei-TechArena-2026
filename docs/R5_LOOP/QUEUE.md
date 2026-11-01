@@ -1939,7 +1939,7 @@ GBDT residual harness as Q32, with the 5 columns plus `_dmax`.
 
 **Cost.** Gate 30 min.
 
-## Q34 [OPEN] Seed-averaged taste vectors as extra GBDT columns (re-flag of round 7: 4-seed ft average + sph = +0.0009 val cos, +0.0004 twin global)
+## Q34 [DEAD 1 Nov: cheap K14 4-seed avg column +0.00004 [−0.00004, +0.00012], +0.00002 net of control; see RESULTS] Seed-averaged taste vectors as extra GBDT columns (re-flag of round 7: 4-seed ft average + sph = +0.0009 val cos, +0.0004 twin global)
 
 **Mechanism.**
 - Round 7 measured fine-tune seed-to-seed cos at 0.9974.
@@ -2005,7 +2005,7 @@ The fine-tunes total about 8–10 h. Run them overnight in a nohup driver.
 
 **Cost.** Gate 1 h at < 3 GB.
 
-## Q36 [OPEN, low] Warm-up pseudo-slates with an outside option at weight 1 (re-flag of 5b T9)
+## Q36 [DEAD 1 Nov: twin −0.0004 global; real w1+outside column +0.00003 [−0.00006, +0.00011]; see RESULTS] Warm-up pseudo-slates with an outside option at weight 1 (re-flag of 5b T9)
 
 **Mechanism.**
 - 5b T9: real warm-up clicks are as informative as logged clicks (N = 3: 0.7489 vs 0.7529).
@@ -2200,3 +2200,22 @@ reservation, and free RAM. Read the logs and log the verdicts in RESULTS.md when
   penalty iscale·Σls²/n) at VAL_DAY=4 K14, prod recipe, iscale 0 (control) / 3 / 10 / 30 / 1 → `h5_i*.log`. The
   "H5 iscale" line has within with and without scales. **Pass:** within − control ≥ +0.0010 → a K14/K24 sphfit
   rebuild spec (then pipeline SPHFIT_TAG). It writes only `data/h5/`.
+
+## Q46 [CLOSED by diagnostic, discoverer round 13: probit-z blend +0.00001 (4/4), 144 Caruana steps +0.00000; see RESULTS round 13] Blend-space change of the kw pool (no new family)
+Probit-of-rank averaging instead of rank averaging, and finer Caruana weights (`docs/R5_LOOP/diag/r13_blend.py`,
+paired held-out folds as `r6_team_greedy.py`). Probit-z is a free +0.00001 rider for the next combined greedy.
+Nothing more.
+
+**Discoverer round 13: no new idea ≥ +0.0005 survived a cheap check.** The largest gap left in the pool is
+Luka's lineage without exposure (QUEUE_A **B6**, proxy +0.00015 → about +0.0002 to +0.0003 real). Every other
+exposure gap proxies at ≤ +0.00003 (B7 and the dead rows in the QUEUE_A round-13 table). Among the open items, only
+H1 (running) still has a ≥ +0.0005 case.
+
+**Re-rank, round 13.** Track A: **B6** (Luka sf K24 with exposure; code port + driver spec ready), then B7. Gate
+executor: H1 gates first, then H5/Q36/Q34 as running. Q35, Q37, Q22, Q27 and Q7 stay low.
+
+## Gate executor (1 Nov ~10:25): H5 / Q36 / Q34 all DEAD at the residual gate (probit-rank base)
+- H5 per-item scales (λ 30): light −0.00003 to +0.00000, GBDT −0.00008 / −0.00001. No B6 spec written.
+- Q36: twin warm1_sph −0.0004 global; real w1 + outside option +0.00003 [−0.00006, +0.00011] (+0.00001 net of the matched control).
+- Q34 (cheap, existing K14 seeds): +0.00004 [−0.00004, +0.00012] (+0.00002 net). The overnight heavy build is not justified.
+Scripts: `r6b_h5_gate.py`, `r6b_q3436_sph.py`, `r6b_q3436_gate.py`; drivers `logs_r6b/{h5g,q36,q3436}_driver1.sh`.

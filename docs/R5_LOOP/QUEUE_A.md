@@ -148,3 +148,125 @@ The greedy glob picks up `pt2wb_bcex_warm_k14_va_seed0.npy` + `bcex_warm_k14_ev_
 **Order for Track A:** B1 val first (largest expected gain, no rebuild), then B2 val. Both fit beside one 6.6 GB
 cache rebuild only if free RAM ≥ 4.5 GB. The gate handles that. Then run one combined greedy with every passing
 family. Both B items together: about +0.0001 central, which would take the held-out total to about +0.00027 + A3/A4.
+
+### Discoverer round 13 audit (1 Nov ~11:00): exposure coverage of the kw pool, with a proxy value for each gap
+
+**Pool (`logs_r6/greedy_kw.log`, 48 steps):** tsfx16g 16, mnlx_tsf_k16 6, tsfx24g 5, mnlx_warm_k12 5, L_mnlsf_k24 5,
+mnlx_tsf_k20 4, tsfx20g 2, L_sf_k24 2, tsfxw14g 1, mnlx_tsf_k24 s0/s1 1+1. Every one of our picked families has the
+exposure term. The only picked families without it are **Luka's (7/48, share 0.15)**.
+
+**Proxy method (`docs/R5_LOOP/diag/r13_proxy.py`, outputs `r13_proxy_{a,b,c}.out`, < 1 GB, no ramgate).** A synthetic
+exposure twin in probit-rank space, z(exposure sibling) + z(target without exposure) − z(our sibling without
+exposure), added to the kw pool; paired held-out greedy (same 2×2 event folds and 48-step Caruana as
+`r6_team_greedy.py`). **Calibration:** on K16, the real pair (tsfx16g + mnlx_tsf_k16) gives +0.00011 (4/4) over the
+kw pool without it, while its synthetic version gives −0.00002 (2/4). The proxy adds noise, so it **under-reads by
+about +0.0001**. Read each proxy as a lower bound.
+
+| gap in the pool | proxy delta over kw | folds | real estimate | item |
+|---|---|---|---|---|
+| **Luka sf K24 GBDT + mnlsf K24 net, with exposure** | **+0.00015** | 4/4 | **+0.0002 to +0.0003** | **B6** |
+| Luka sf K16 pair, with exposure | +0.00008 | 4/4 | +0.0001 to +0.0002 alone; less after K24 | B6 step 2 |
+| Luka sf K20 pair, with exposure | +0.00007 | 4/4 | below K16 | not queued |
+| Luka K24 + K20 + K16 all with exposure | +0.00015 | 4/4 | about K24 alone (K16 takes part of the slot) | |
+| Luka sf/mnlsf K14/K16/K18 without exposure (his val files exist, no eval files) | +0.00000 | 1/4 | 0 | dead |
+| tsf K28 GBDT with exposure | +0.00003 | 4/4 | about +0.0001 | B7 (low) |
+| tsf K14 GBDT with exposure | +0.00001 | 3/4 | ≤ +0.0001 | B7 (low) |
+| warm GBDT k12 with exposure | −0.00001 | 1/4 | ≤ +0.00005 | not queued |
+| bce warm net with exposure | −0.00000 | 1/4 | 0 (the real B2 gate was 0/4 too) | dead |
+| mnl_big / mnl_reg_ema with exposure | +0.00001 / −0.00000 | 3/4 / 1/4 | 0 | dead |
+| mnlx_tsf_k16 seed 1 | not run: extra seeds were 0 (A1, w14s1) | | 0 | dead |
+| blend in probit-z space instead of rank (`r13_blend.py`, no new family) | +0.00001 | 4/4 | +0.00001, free | rider in the next greedy |
+| Caruana 144 steps instead of 48 | +0.00000 | 3/4 | 0 | dead |
+
+**Why Luka's lineage, and not another K (`diag/r13_corr.out`).** At the same K, L_sf_k24 vs tsf_k24 has within-event
+correlation 0.973, as far apart as tsf K24 vs K20 (0.976), and in a different direction from K (L_sf_k24 vs
+warm_k24 0.964). The difference is the fine-tune, not the seed: tsfs_k24 (pipeline seed only) vs tsf_k24 is 0.994.
+Luka's ft (`softmax_ft.finetune_log`, FT_LOGW=0.3, 16 epochs) uses all the user's logged clicks before the cutoff,
+leaving the example's own click out, as the query, plus the slate-less warm-up clicks as extra examples, and his
+`sphfit.py` refits the sphere from those vectors (`_lw`). Ours uses last-20 history plus warm pseudo-slates.
+Exposure lifted every one of our families by +0.0017 to +0.0028 val. In the proxy greedy, his family with exposure
+takes the tsfx24g slot outright (weights 10 + 5; tsfx24g drops to 0).
+
+## B6 [OPEN, highest in round 13] Luka's sf lineage rebuilt on our machine with exposure + Q28 rounds (`lsfx24g` + `mnlx_lsf_k24`), K24 first, then K16
+**Expected.** K24 pair +0.0002 to +0.0003 held-out (proxy +0.00015, 4/4, which under-reads by about +0.0001). K16
+pair after it: +0.00005 to +0.0001 more. **Peak RAM:** ft/sphfit prep about 3–4 GB (unmeasured; gate 4), val cache
+5.5, GBDT val 4, net val 3.5, final cache 6.6 (HEADROOM=1.0), GBDT final 5, net final 4.5. H1 goes first; the gate
+handles that. **Time:** K24 about 6 h end to end (7 ft builds × 10–20 min + 7 sphere fits × 3–5 min, then the
+driver3 chain). **Disk:** about 6 GB per K (val cache about 2 GB, deleted after the gate; final cache 4 GB). 16 GB
+free at 11:00.
+
+**Step 0, the code port (no change in behaviour at default flags).** His code is read-only on `origin/claude-dev`:
+1. `git show origin/claude-dev:softmax_ft.py`, lines 263–312 (`finetune_log`): append them to our `softmax_ft.py`
+   (ours ends at line 262; the shared functions match).
+2. `pipeline.py`: add `FT_LOGW = float(os.environ.get("FT_LOGW", 0))` next to `FT_EPOCHS`, and import
+   `finetune_log` beside `finetune`. At the top of `get_ft`, add `if FT_LOGW > 0:` with his path
+   `f"{DATA}/ft_c{int(c)}_k{K_SVD}_r{SVD_ROW}_c{SVD_COL}_e{FT_EPOCHS}_lw{FT_LOGW:g}.npz"`: load it if it exists,
+   otherwise `return get_ft_log(c, Vn, path)`. Copy `get_ft_log` verbatim from his `pipeline.py` (`git show
+   origin/claude-dev:pipeline.py`, the function after `get_ft`). It uses only `L_u/L_i/L_ts`, `T`, `NU/NI`, `F32`,
+   which our pipeline has. With FT_LOGW unset nothing changes.
+3. `git show origin/claude-dev:sphfit.py > lsphfit.py`. It imports `pipeline as P`, reads `P.FT_LOGW`,
+   `P.L_ts/L_u/L_i`, `P.padded_hist` and `P.SPH_D`, and writes `data/sphfit_c{c}_k{K}_lw.npy`. Check those names
+   resolve (`FT_LOGW=0.3 python -c "import lsphfit"` dies at the missing-ft check if they do).
+4. Leak check: `get_ft_log` takes clicks with `L_ts < c` and slate rows with `e_ts < c` / `r_ts < c`. Clean.
+
+**Driver (`logs_r6/driverB6.sh`, nohup; same shape as driver3; don't edit driver3/7/8):**
+```
+cd "/c/Users/Adarsh Arun/Downloads/Huawei-TechArena-2026" || exit 1
+. ./r6_ramgate.sh; . logs_r6/mkfk.sh; L=logs_r6; R="$PWD"
+LW="FT_LOGW=0.3 FT_EPOCHS=16"
+PRODL="PSKIP=1 BACKBONE=1 BB_COL=postU_pclick UCU=1 JOINT=1 POST_FIT=1 POST_ITEM=1 POST=1 RATES=1 NOCAL=1 OE=1 KAPPA=1 SPH=1 MF=1 FT=1 EV=1 TARGETS=all SPHFIT=1 SPHFIT_TAG=_lw PIPE_SEED=3 $LW N_THREADS=8"
+DR=tsfx24s34g,mnlx_tsf_k24_seed2,mnlx_tsf_k24_seed3,mnlx_warm_k14_seed1,bcex_warm,mnlx_warm_k16
+for k in 24 16; do
+  for d in 1 2 3 4 5 6 7; do c=$((1737331200 + d*86400))
+    [ -f data/ft_c${c}_k${k}_r0.4_c0.35_e16_lw0.3.npz ] || run lft_k${k}_d$d $L/lft_k${k}_d$d.log 4 env K_SVD=$k $LW N_THREADS=8 "$PY" -u build_ft.py $d || exit 1
+    [ -f data/sphfit_c${c}_k${k}_lw.npy ] || run lsph_k${k}_d$d $L/lsph_k${k}_d$d.log 4 env VAL_DAY=$d K_SVD=$k $LW N_THREADS=8 "$PY" -u lsphfit.py || exit 1
+  done
+  D=data/fl$k; mkfk $D $k; mkdir -p $L/run_vl$k $L/run_fl$k     # mkfk globs ft_c*_k$k_* / sphfit_c*_k$k_*, so the _lw files link too
+  G="TAG=lsx$k ETAG=lsfx$k ARMS=g SEEDS=1,2"
+  if [ ! -f data/pt2lsx${k}g_pva_bag.npy ] && [ ! -f $D/v_Xva.npy ]; then
+    run cache_vl$k $L/cache_vl$k.log 5.5 bash -c "cd $L/run_vl$k && env $PRODL K_SVD=$k VAL_DAY=4 CACHE_X=1 CACHE_PRE=v_ DATA_DIR='$R/$D' '$PY' -u '$R/pipeline.py' val" || continue
+  fi
+  "$PY" -c "import numpy as np; assert (np.load('$D/v_Rva.npy')==np.load('data/spec/pt2tsn24_Rva.npy')).all()" || continue
+  EX=r5b_expo
+  if ! "$PY" -c "import numpy as np,sys; sys.exit(0 if (np.load('$D/v_Rtr.npy')==np.load('data/spec/pt2tsn24_Rtr.npy')).all() else 1)"; then
+    EX=r6_expo_l$k; [ -f data/${EX}_spec_tr.npy ] || run expo_l${k}_tr $L/expo_l${k}_tr.log 3 "$PY" -u r6_expo_dump.py ${EX}_spec_tr $D/v_Rtr.npy || continue
+    [ -e data/${EX}_spec_va.npy ] || ln data/r5b_expo_spec_va.npy data/${EX}_spec_va.npy
+  fi
+  [ -f data/pt2lsx${k}g_pva_bag.npy ] || run lq28_k${k}_val $L/lq28_k${k}_val.log 4 $G VAL_DIR=$D VAL_PRE=v_ MODE=val "$PY" -u r6_q28_family.py
+  if [ ! -f data/pt2lsx${k}g_mnlx_lsf_k${k}_va_seed0.npy ]; then
+    run lmnlx${k}_val $L/lmnlx${k}_val.log 3.5 LOSS=mnl SEED=0 TAG=mnlx_lsf_k$k CACHE_PRE=v_ DATA_DIR=$D EXPO=$EX "$PY" -u r6_slatenet_expo.py val && \
+      cp $D/v_mnlx_lsf_k${k}_va_seed0.npy data/pt2lsx${k}g_mnlx_lsf_k${k}_va_seed0.npy
+  fi
+  EXK="tsfxw14g:pt2wbx14g:data/l1/tsfxw14g_ev.npy,tsfx20g:pt2tsx20g:data/l1/tsfx20g_ev.npy,tsfx16g:pt2tsx16g:data/l1/tsfx16g_ev.npy,lsfx${k}g:pt2lsx${k}g:data/l1/lsfx${k}g_ev.npy"
+  run gv_l$k $L/gv_l$k.log 3 VALONLY=1 EXTRA=$EXK NEW=lsfx${k}g,mnlx_lsf_k$k DROP=$DR "$PY" -u r6_team_greedy.py
+  "$PY" $L/passed.py $L/gv_l$k.log || { rm -f $D/v_Xtr.npy; continue; }
+  rm -f $D/v_Xtr.npy
+  [ -f $D/final_meta.txt ] || HEADROOM=1.0 run cache_fl$k $L/cache_fl$k.log 6.6 bash -c "cd $L/run_fl$k && env $PRODL K_SVD=$k CACHE_X=1 CACHE_ONLY=1 DATA_DIR='$R/$D' '$PY' -u '$R/pipeline.py' final" || continue
+  grep -q "^K_SVD=$k\$" $D/final_meta.txt || continue
+  "$PY" -c "import numpy as np; assert (np.load('$D/final_Rev.npy')==np.load('data/final_Rev.npy')).all()" || continue
+  EXF=r5b_expo
+  if ! "$PY" -c "import numpy as np,sys; sys.exit(0 if (np.load('$D/final_Rtr.npy')==np.load('data/final_Rtr.npy')).all() else 1)"; then
+    EXF=r6_expo_l$k; [ -f data/${EXF}_final_tr.npy ] || run expo_l${k}_ftr $L/expo_l${k}_ftr.log 3 "$PY" -u r6_expo_dump.py ${EXF}_final_tr $D/final_Rtr.npy || continue
+    [ -e data/${EXF}_final_ev.npy ] || ln data/r5b_expo_final_ev.npy data/${EXF}_final_ev.npy
+  fi
+  [ -f data/l1/lsfx${k}g_ev.npy ] || run lq28_k${k}_final $L/lq28_k${k}_final.log 5 $G FINAL_DIR=$D FINAL_K=$k MODE=final "$PY" -u r6_q28_family.py
+  [ -f data/mnlx_lsf_k${k}_ev_seed0.npy ] || run lmnlx${k}_final $L/lmnlx${k}_final.log 4.5 LOSS=mnl SEED=0 TAG=mnlx_lsf_k$k \
+      FINAL_DIR=$D FINAL_K=$k DATA_DIR=data EXPO=$EXF "$PY" -u r6_slatenet_expo.py final
+  rm -f $D/final_Xtr.npy
+done
+echo "$(date +%T) DRIVERB6 finished"
+```
+Check before launch: (a) `r6_q28_family.py` finds `postU_pclick` in `$D/v_cols.txt` (SPHFIT_TAG changes values,
+not columns); (b) `build_ft.py` with FT_LOGW set reaches the new `get_ft` branch (its log line prints the old
+filename pattern; the `_lw0.3` file is the one written); (c) TARGETS=all without WARM should give the tsn24 Rtr
+(WARM only changes the ft vectors), and the driver checks this. K16 runs only if K24's gate passes, through
+`continue` on a fail. Then put both into the next combined greedy with the probit-z rider. Keep Luka's own L_*
+files in the pool: the proxy kept L_sf_k24 at weight 0–3 beside the synthetic twin.
+**Leak.** Same exposure columns as tsfx24g. The ft uses clicks before each cutoff only. Nothing from later slates.
+
+## B7 [OPEN, low; only after B6 and H1] tsf K28 and K14 exposure lineages (driver3 with `for k in 28 14`)
+Proxy +0.00003 (K28, 4/4) and +0.00001 (K14, 3/4). With the +0.0001 under-read that is about +0.0001 each, which
+is at the keep gate. Every input exists: `ft_c*_k{14,28}_r0.4_c0.35_e8_w0.5s1t0.npz` and `sphfit_c*_k{14,28}_prod.npy`
+for all 7 cutoffs. Copy `logs_r6/driver3.sh` with the loop changed to `28 14` and the DRIVER1 wait removed; nothing
+else changes. RAM and disk as for A3 (val cache 5.5 GB, final 6.6 GB, about 6 GB of disk per K). K12 is not worth
+it: no `sphfit_c*_k12_prod` exists (7 more fits), and K14 already proxies near zero.
