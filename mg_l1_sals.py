@@ -17,8 +17,8 @@ from sklearn.metrics import roc_auc_score
 D = "data"; C4 = 1737676800; C3 = C4 - 86400
 MODE = os.environ.get("MODE", "raw")
 K = int(os.environ.get("K", 16)); A = float(os.environ.get("A", 0.3)); LAM = float(os.environ.get("LAM", 3.0))
-WS = float(os.environ.get("WS", 0.25)); SW = int(os.environ.get("SW", 20)); BIAS = int(os.environ.get("BIAS", 0)); HCUT = int(os.environ.get("HCUT", 1))
-TAG = os.environ.get("TAG", f"K{K}_A{A}_L{LAM}_W{WS}_B{BIAS}")
+WS = float(os.environ.get("WS", 0.25)); SW = int(os.environ.get("SW", 20)); BIAS = int(os.environ.get("BIAS", 0)); HCUT = int(os.environ.get("HCUT", 1)); INIT = os.environ.get("INIT", "rand")
+TAG = os.environ.get("TAG", f"K{K}_A{A}_L{LAM}_W{WS}_B{BIAS}_{INIT}")
 t0 = time.time()
 z = np.load(f"{D}/train.npz"); PZ = np.load("C:/Users/luka/magpie_pool/pool_r6_rg.npz")
 r_ev, r_user, r_item, r_click = z["r_ev"], z["r_user"], z["r_item"], z["r_click"]
@@ -80,6 +80,10 @@ def fit(cut, seed=0):
 
     # factors: P (NU, K[+1 bias]) , Q (NI, K[+1 bias]); with BIAS, user's last col = b_u multiplies item const 1, etc.
     Q = rng.normal(0, 0.1, (NI, K)); bi = np.zeros(NI); P = np.zeros((NU, K)); bu = np.zeros(NU)
+    if INIT == "svd":  # warm start from the truncated SVD of the signed (w*t) matrix; avoids the zero fixed point at high LAM
+        from scipy.sparse.linalg import svds
+        _, sv, vt = svds(WTu.astype(np.float64), k=K, random_state=seed)
+        Q = vt.T * np.sqrt(sv)[None, :] + rng.normal(0, 1e-3, (NI, K))
     for s in range(SW):
         if BIAS:   # user solve: [p, b_u] against [q, 1], target t - b_i
             Wb = WTu - Wu.multiply(bi[None, :]).tocsr()
