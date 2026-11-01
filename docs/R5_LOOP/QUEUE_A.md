@@ -48,7 +48,7 @@ needs the val Xtr (deleted) and a K20/K16 final cache: built in `data/fk20`, `da
 `data/final_*` stays K24) with `r6_q28_family.py` / `r6_slatenet_expo.py` (FINAL_DIR, FINAL_K). tsn Rtr/Rva are
 identical across K, so the r5b exposure files are reused as they are.
 
-## A4 [RUNNING: driver4, waits for RAM] Luka's SLATE=1 co-show columns inside the exposure bag
+## A4 [DROPPED 1 Nov: −0.00000 (1/4); the `_tr` co-show pair adds nothing] Luka's SLATE=1 co-show columns inside the exposure bag
 `pipeline.py SLATE=1` (`origin/claude-dev` 1287591: pool_cos, cooc_cos) gated +0.00027 on his bag. Merge only those
 feature lines into our `pipeline.py` behind the same flag (check `git show 1287591 -- pipeline.py`; ask the coordinator
 to fetch). Then build a `tsfx24g` variant with SLATE=1.
@@ -57,7 +57,7 @@ later slates. Under our rule (impressions before the cutoff plus the scored slat
 only the `_tr` pair (`T["r_ts"] < c`) may be merged. His +0.00027 includes `_all`, so expect less. 1287591 is
 available locally (no fetch needed).
 
-## A5 [WAITING on Luka] His sf/lw families with exposure
+## A5 [SUPERSEDED by B6: we rebuilt Luka's sf lineage with exposure ourselves] His sf/lw families with exposure
 Asked on `main` (31 Oct). When `luka-to-adarsh` files land in `data/luka_v94`-style layout, add them to `fams` in
 `r5b_team_greedy.py` (lines 66–69). Today they're 12% of the blend with no exposure.
 
@@ -125,7 +125,7 @@ asserts Rva equality, which holds.
 same family with `VAL_DIR=data/fw16 VAL_PRE=v_ TAG=wbx16 ETAG=tsfxw16` *before* driver8 deletes it. warm_k16 is
 0.81120 val, above k14.
 
-## B2 [OPEN] Exposure branch on the warm BCE net (`bcex_warm_k14_seed0`)
+## B2 [DROPPED 31 Oct: +0.00000 (0/4)] Exposure branch on the warm BCE net (`bcex_warm_k14_seed0`)
 **Why.** `bce_warm_k14_seed0` (0.81106) is the only per-row-loss net in the pool, and it has no exposure term. With
 LOSS=bce, `r6_slatenet_expo.py` adds the exposure MLP to the row logit, so it isn't share-only there. That's harmless:
 Q18 showed the bag's P(any) isn't contaminated by the exposure columns. The value is loss diversity against
@@ -187,7 +187,7 @@ leaving the example's own click out, as the query, plus the slate-less warm-up c
 Exposure lifted every one of our families by +0.0017 to +0.0028 val. In the proxy greedy, his family with exposure
 takes the tsfx24g slot outright (weights 10 + 5; tsfx24g drops to 0).
 
-## B6 [OPEN, highest in round 13] Luka's sf lineage rebuilt on our machine with exposure + Q28 rounds (`lsfx24g` + `mnlx_lsf_k24`), K24 first, then K16
+## B6 [K24 KEPT 1 Nov: +0.00013 over kw (4/4), in submission_r6_kl24.csv; K16 DROPPED −0.00001] Luka's sf lineage rebuilt on our machine with exposure + Q28 rounds (`lsfx24g` + `mnlx_lsf_k24`), K24 first, then K16
 **Expected.** K24 pair +0.0002 to +0.0003 held-out (proxy +0.00015, 4/4, which under-reads by about +0.0001). K16
 pair after it: +0.00005 to +0.0001 more. **Peak RAM:** ft/sphfit prep about 3–4 GB (unmeasured; gate 4), val cache
 5.5, GBDT val 4, net val 3.5, final cache 6.6 (HEADROOM=1.0), GBDT final 5, net final 4.5. H1 goes first; the gate

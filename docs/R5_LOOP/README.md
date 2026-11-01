@@ -1,3 +1,38 @@
+## Ledger (kept current by the coordinator; details and numbers in RESULTS.md)
+
+**Board history:** 0.827633 → 0.829024 (exposure term) → 0.829130 (warm k14 exposure net) → 0.829299 (K20/K16
+exposure lineages) → 0.829426 (Luka's sf lineage + exposure) → **0.830878 (`submission_r6_rg.csv`: Russ-YANG LightGBM
+lineage rebuilt by us)**. Carry-over has been 1:1 since round 12.
+
+**In the current board file (r6_rg greedy weights):** rglgb 16, tsfx16g 8, lsfx24g 6, mnlx_tsf_k16 5, mnlx_lsf_k24 4,
+mnlx_tsf_k20 3, tsfx20g 2, mnlx_warm_k12 2, tsfx24g 1, tsfxw14g 1. The aligned pool is on main:
+`agent-exchange/2026-11-01_adarsh-to-luka_r6_rg_pool.zip`.
+
+**Dead (≤ +0.0001; don't redo; numbers in RESULTS / QUEUE):**
+- **Seeds and rounds:** extra seeds of any of our families; extra LightGBM seeds of tsfx24g; K12/K28 variants;
+  hyperparameters.
+- **Blending:** eval-mix weighted greedy, logistic stack, probit-z blend (+0.00003), per-segment blend weights, more
+  greedy steps.
+- **Recalibration:** per-cohort, isotonic P(any), event-level GBDT P(any), share temperature, delay intercepts, and
+  per-evidence-bin.
+- **Training targets:** first-event-only targets, newest-cutoff weighting, rank objectives (lambdarank, xendcg).
+- **History and users:** repeat specialist, hour-decayed and recent-only history, heavy-user mixtures, per-user β,
+  per-user exposure slope (Q38).
+- **Groups and slates:** group-id columns, nested logit, click-reactive profiles (Q32/Q33), slate-context aggregates
+  (Q9), SLATE `_tr` co-show (A4).
+- **Embeddings and scale:** SGNS (Q14), eval-strength item factors (Q15), per-item scale (H5), seed-averaged taste
+  (Q34), warm pseudo-slates at weight 1 (Q36).
+- **Generator models:** generator-exact MNL (Q25, strong alone, adds 0), warm BCE exposure net (B2).
+- **Drift and time:** item drift, saturation and age; no-click day drift (Q39); eval-delay × exposure (Q40);
+  delay-72h+ check (H4); time-of-day.
+- **Self-training:** +0.0001.
+- **Independent lineages from scratch:** sequence net, kNN, DAE (0.56–0.68). AA and ATU rebuilds are too
+  correlated with us.
+- **Outside views:** Sonnet passes 1–3 found nothing new.
+
+**Live (round 7, QUEUE_A "Round 7"):** R6 gen_p family (+0.00013 measured), R2 exposure in their LightGBM, R3
+their choice head, R1 seeds, R5/Q49 factor-variant lineage, R7 blend tweaks.
+
 # Round 6 (from 31 Oct): Track A blender + Track B discovery
 
 **Where we are:** board **0.829024** (19th, `submission_r5b_team_greedy_k24.csv`). Top 15 is 0.830684: gap
