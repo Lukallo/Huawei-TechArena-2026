@@ -1,0 +1,6 @@
+[   3s] loaded {'tsfx24g': 0.81485, 'mnlx_lsf_k24_seed0': 0.81418, 'mnlx_tsf_k16_seed0': 0.81499, 'mnlx_tsf_k20_seed0': 0.81491, 'mnlx_warm_k12_seed0': 0.81186, 'tsfxw14g': 0.81419, 'tsfx20g': 0.81512, 'tsfx16g': 0.81528, 'lsfx24g': 0.8144, 'rglgb': 0.81152}
+[ 235s] A held-out: no-rg 0.81597  rank48 0.81736
+[ 235s] A rank48 with rg vs without (reproduce +0.0014) +0.00139 folds [0.00125 0.00154 0.00115 0.00161] (4/4)
+[ 452s] A probit-z 48 vs rank 48                       +0.00003 folds [3.e-05 3.e-05 2.e-05 5.e-05] (4/4)
+[ 999s] A rank 96 steps vs 48                          +0.00001 folds [1.e-05 1.e-05 1.e-05 1.e-05] (4/4)
+[1136s] A rank 24 steps vs 48                          -0.00001 folds [ 1.e-05 -2.e-05 -5.e-05  1.e-05] (2/4)

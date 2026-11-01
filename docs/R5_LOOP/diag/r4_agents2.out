@@ -1,0 +1,35 @@
+
+=== cutoff day 4: group sizes min/med/max 815/1965/6180
+  items imp [0,20): n    112  cos to own centre 0.390  margin over 2nd 0.113
+  items imp [20,50): n  16667  cos to own centre 0.461  margin over 2nd 0.171
+  items imp [50,100): n  22813  cos to own centre 0.630  margin over 2nd 0.330
+  items imp [100,200): n   8296  cos to own centre 0.837  margin over 2nd 0.559
+  items imp [200,1000000000): n   2112  cos to own centre 0.939  margin over 2nd 0.726
+  fresh rows 315,042. within-event AUC (fresh):
+    e_u . f_i (production form)                                    0.5664
+    e_u . centre[g(i)] (denoised items)                            0.5662
+    log pi_imp(g) / p(g)  (user group impression share)            0.5636
+    log pi_clk(g) / p(g)  (user group click share, shrunk to imp)  0.5677
+    log pi_clk / pi_imp  (click-over-exposure)                     0.5496
+    own-slate count of the group                                   0.5407
+    taste (mean-click 8-sphere)                                    0.7991
+    combos: taste + prod 0.8057 | taste + centre 0.8061 | taste + prod + centre 0.8057
+            taste + prod + l_clk 0.8057 | taste + prod + l_imp + l_clk 0.8057 | taste + prod + l_rel + own 0.8054
+
+=== cutoff day 1: group sizes min/med/max 1118/2374/5213
+  items imp [0,20): n  32492  cos to own centre 0.469  margin over 2nd 0.112
+  items imp [20,50): n  15228  cos to own centre 0.589  margin over 2nd 0.147
+  items imp [50,100): n   2050  cos to own centre 0.792  margin over 2nd 0.185
+  items imp [100,200): n    225  cos to own centre 0.883  margin over 2nd 0.224
+  items imp [200,1000000000): n      5  cos to own centre 0.925  margin over 2nd 0.193
+  fresh rows 217,042. within-event AUC (fresh):
+    e_u . f_i (production form)                                    0.5496
+    e_u . centre[g(i)] (denoised items)                            0.5479
+    log pi_imp(g) / p(g)  (user group impression share)            0.5437
+    log pi_clk(g) / p(g)  (user group click share, shrunk to imp)  0.5542
+    log pi_clk / pi_imp  (click-over-exposure)                     0.5363
+    own-slate count of the group                                   0.5166
+    taste (mean-click 8-sphere)                                    0.7875
+    combos: taste + prod 0.7902 | taste + centre 0.7894 | taste + prod + centre 0.7907
+            taste + prod + l_clk 0.7906 | taste + prod + l_imp + l_clk 0.7907 | taste + prod + l_rel + own 0.7901
+done [98s]

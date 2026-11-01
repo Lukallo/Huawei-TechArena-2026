@@ -1,0 +1,19 @@
+singular values (all train, k=40): [3.122, 1.0, 0.98, 0.951, 0.926, 0.901, 0.87, 0.846, 0.808, 0.738, 0.69, 0.676, 0.671, 0.67, 0.658, 0.654, 0.647, 0.625, 0.621, 0.6, 0.598, 0.594, 0.59, 0.588, 0.583, 0.582, 0.575, 0.574, 0.573, 0.571, 0.56, 0.556, 0.554, 0.55, 0.548, 0.548, 0.547, 0.547, 0.547, 0.547]
+
+[1] k-means on 8000 most-shown items, 19 dims (unit rows): inertia real / Gaussian null, mean cos to centre
+  K= 5: inertia   3586.6 /   6412.6  ratio 0.559  cos-to-centre 0.454 / 0.444  (p10 0.025)
+  K=10: inertia   2038.4 /   5870.3  ratio 0.347  cos-to-centre 0.662 / 0.515  (p10 0.172)
+  K=15: inertia   1055.4 /   5592.4  ratio 0.189  cos-to-centre 0.770 / 0.547  (p10 0.366)
+  K=20: inertia    546.6 /   5397.9  ratio 0.101  cos-to-centre 0.826 / 0.569  (p10 0.599)
+  K=25: inertia    475.9 /   5247.2  ratio 0.091  cos-to-centre 0.834 / 0.585  (p10 0.617)
+  K=30: inertia    442.3 /   5122.5  ratio 0.086  cos-to-centre 0.837 / 0.599  (p10 0.627)
+  K=40: inertia    423.1 /   4933.2  ratio 0.086  cos-to-centre 0.839 / 0.618  (p10 0.628)
+  K=60: inertia    399.2 /   4673.6  ratio 0.085  cos-to-centre 0.840 / 0.644  (p10 0.630)
+  NN cos at rank 1/10/50/200/1000 real: [0.8980000019073486, 0.8859999775886536, 0.871999979019165, 0.8199999928474426, 0.2630000114440918]  null: [0.7929999828338623, 0.6980000138282776, 0.6140000224113464, 0.5109999775886536, 0.3230000138282776]
+
+[2] fresh rows 270,188; e_u cos within 0.5654
+  K=10: group CTR within 0.5309  group impression share 0.5461  group click share 0.5430
+  K=20: group CTR within 0.5340  group impression share 0.5579  group click share 0.5448
+  K=40: group CTR within 0.5288  group impression share 0.5487  group click share 0.5359
+  K=80: group CTR within 0.5186  group impression share 0.5533  group click share 0.5258
+done [82s]

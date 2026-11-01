@@ -1,0 +1,14 @@
+C:\Users\Adarsh Arun\.venvs\techarena\Lib\site-packages\lightgbm\basic.py:2515: UserWarning: Overriding the parameters from Reference Dataset.
+  _log_warning("Overriding the parameters from Reference Dataset.")
+base         best   132 AUC 0.81271  (@0.5x 0.81243 @2x 0.81262) [62s]
+seed2        best   118 AUC 0.81255  (@0.5x 0.81230 @2x 0.81242) [113s]
+leaves7      best   376 AUC 0.81259  (@0.5x 0.81246 @2x 0.81253) [179s]
+leaves15     best   188 AUC 0.81269  (@0.5x 0.81248 @2x 0.81260) [232s]
+leaves127    best    84 AUC 0.81236  (@0.5x 0.81196 @2x 0.81214) [297s]
+md3000       best   132 AUC 0.81266  (@0.5x 0.81243 @2x 0.81257) [360s]
+md200        best   131 AUC 0.81268  (@0.5x 0.81244 @2x 0.81255) [424s]
+ff0.2        best   155 AUC 0.81249  (@0.5x 0.81236 @2x 0.81231) [472s]
+ff0.7        best   117 AUC 0.81258  (@0.5x 0.81235 @2x 0.81247) [545s]
+l2_100       best   150 AUC 0.81269  (@0.5x 0.81243 @2x 0.81257) [617s]
+l2_0         best   105 AUC 0.81258  (@0.5x 0.81220 @2x 0.81249) [669s]
+done

@@ -1,0 +1,9 @@
+train events 686,824; fresh slot share 0.9741  [35s]
+
+day-4 basis (pre-cutoff + val slates) done; val events 47,928  AUC tsf20 0.81308 bag 0.81455  [59s]
+[G] share-only post-hoc terms on the Q11 bag: z = logit(rank) + sum lam_k (x_k - event mean x_k); lam fit on one user half, global AUC on the other
+  l_imp          lam [[0.04], [0.02]]  held-out global dAUC +0.00003 (+0.00001/+0.00006)
+  l_clk          lam [[0.04], [0.02]]  held-out global dAUC +0.00005 (+0.00003/+0.00006)
+  n_same         lam [[0.04], [0.04]]  held-out global dAUC +0.00007 (+0.00009/+0.00005)
+  l_imp+n_same   lam [[0.04, 0.02], [0.0, 0.04]]  held-out global dAUC +0.00004 (+0.00003/+0.00005)
+done

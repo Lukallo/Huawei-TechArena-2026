@@ -1,0 +1,17 @@
+clicked fresh events 26,583  [28s]
+
+utility = taste + expo cos (+ per-group terms)
+  none : held-out within 0.7861 (0.7843/0.7879)
+  int  : held-out within 0.7864 (0.7846/0.7883)
+  full : held-out within 0.7865 (0.7846/0.7883)
+    split-half corr of per-group intercept: +0.196  (sd 0.048)
+    split-half corr of per-group taste slope: +0.714  (sd 0.084)
+    split-half corr of per-group expo slope: +0.288  (sd 0.054)
+
+utility = per-group a*logit(p_tsf20) (+ per-group terms)
+  none : held-out within 0.7883 (0.7871/0.7896)
+  int  : held-out within 0.7887 (0.7878/0.7895)
+  full : held-out within 0.7887 (0.7878/0.7896)
+    split-half corr of per-group intercept: +0.282  (sd 0.050)
+    split-half corr of per-group base slope: +0.121  (sd 0.043)
+done [33s]

@@ -1,0 +1,8 @@
+cutoff day 1: median skips/user 18 | within by skips 1-19, 20-59, 60-119, 120+, all: 0.5402(8539) 0.5441(6073) 0.5622(1268) nan(276) 0.5437(16156)  [12s]
+cutoff day 2: median skips/user 29 | within by skips 1-19, 20-59, 60-119, 120+, all: 0.5482(6090) 0.5582(8010) 0.5663(3284) 0.5726(1355) 0.5574(18739)  [29s]
+cutoff day 3: median skips/user 46 | within by skips 1-19, 20-59, 60-119, 120+, all: 0.5581(4094) 0.5606(7539) 0.5642(4721) 0.5690(2930) 0.5622(19284)  [50s]
+cutoff day 4: median skips/user 59 | within by skips 1-19, 20-59, 60-119, 120+, all: 0.5463(2958) 0.5611(6740) 0.5673(5486) 0.5677(4465) 0.5621(19649)  [73s]
+cutoff day 5: median skips/user 75 | within by skips 1-19, 20-59, 60-119, 120+, all: 0.5593(2328) 0.5734(5894) 0.5687(5828) 0.5676(6067) 0.5687(20117)  [97s]
+cutoff day 6: median skips/user 92 | within by skips 1-19, 20-59, 60-119, 120+, all: 0.5540(1730) 0.5694(4997) 0.5672(5727) 0.5707(7542) 0.5679(19996)  [123s]
+cutoff day 6 (e_u from last 1 day(s) only): median skips/user 18 | within by skips 1-19, 20-59, 60-119, 120+, all: 0.5526(8057) 0.5644(5682) 0.5671(1166) nan(261) 0.5582(15166)  [138s]
+cutoff day 6 (e_u from last 3 day(s) only): median skips/user 46 | within by skips 1-19, 20-59, 60-119, 120+, all: 0.5585(4085) 0.5671(7443) 0.5664(4637) 0.5762(2838) 0.5664(19003)  [158s]

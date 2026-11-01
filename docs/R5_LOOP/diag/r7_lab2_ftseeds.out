@@ -1,0 +1,23 @@
+[     2s] [mem start ftseeds] free 5.93 GB, rss 0.60 GB, peak 0.61 GB
+[   160s] ft seed 1 vs 0: cos 0.9974
+[   160s] ft seed 2 vs 0: cos 0.9974
+[   160s] ft seed 3 vs 0: cos 0.9974
+[   179s] EVAL ft warm seed 1, projected          cos all/seen/val 0.8318/0.8318/0.8733 | global 0.82621 within 0.81460 | +t*pop global 0.82698 | taste-only within 0.80911
+[   197s] EVAL ft warm, 4-seed aligned average, projected cos all/seen/val 0.8326/0.8326/0.8740 | global 0.82650 within 0.81521 | +t*pop global 0.82727 | taste-only within 0.80939
+C:\Users\Adarsh Arun\Downloads\Huawei-TechArena-2026\docs\R5_LOOP\diag\r7_fit.py:148: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at C:\actions-runner\_work\pytorch\pytorch\torch\csrc\autograd\generated\python_variable_methods.cpp:821.)
+  log(f'   ep {ep + 1:2d} dev {dl:.5f} beta {float(self.beta):.2f} gam {float(self.gam):.2f} c0 {float(self.c0):.2f} '
+[   210s]    ep  1 dev 1.58784 beta 4.45 gam 0.39 c0 1.45 c1 0.00 alpha 1.09 ab [0. 0.] 
+[   227s]    ep  2 dev 1.52359 beta 4.88 gam 0.43 c0 1.82 c1 0.00 alpha 1.02 ab [0. 0.] 
+[   244s]    ep  3 dev 1.48684 beta 5.30 gam 0.42 c0 2.10 c1 0.00 alpha 0.97 ab [0. 0.] 
+[   261s]    ep  4 dev 1.46588 beta 5.69 gam 0.39 c0 2.29 c1 0.00 alpha 0.94 ab [0. 0.] 
+[   275s]    ep  5 dev 1.45310 beta 6.06 gam 0.36 c0 2.42 c1 0.00 alpha 0.84 ab [0. 0.] 
+[   289s]    ep  6 dev 1.44506 beta 6.40 gam 0.29 c0 2.52 c1 0.00 alpha 0.78 ab [0. 0.] 
+[   303s]    ep  7 dev 1.44023 beta 6.71 gam 0.23 c0 2.59 c1 0.00 alpha 0.72 ab [0. 0.] 
+[   320s]    ep  8 dev 1.43765 beta 7.01 gam 0.25 c0 2.66 c1 0.00 alpha 0.69 ab [0. 0.] 
+[   334s]    ep  9 dev 1.43697 beta 7.27 gam 0.21 c0 2.72 c1 0.00 alpha 0.65 ab [0. 0.] 
+[   348s]    ep 10 dev 1.43776 beta 7.52 gam 0.13 c0 2.77 c1 0.00 alpha 0.64 ab [0. 0.] 
+[   364s]    ep 11 dev 1.43975 beta 7.75 gam 0.12 c0 2.82 c1 0.00 alpha 0.60 ab [0. 0.] 
+[   381s]    ep 12 dev 1.44260 beta 7.96 gam 0.09 c0 2.87 c1 0.00 alpha 0.56 ab [0. 0.] 
+[   401s] EVAL ft 4-seed average + sph            cos all/seen/val 0.8352/0.8352/0.8762 | global 0.82744 within 0.81592 | +t*pop global 0.82820 | taste-only within 0.81053
+[   401s] [mem end] free 5.41 GB, rss 0.86 GB, peak 1.22 GB

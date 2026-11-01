@@ -1,0 +1,7 @@
+time bucket e_tb: exposure all-ctx 0.5674 vs same-ctx 0.5622 (events 3,981); click-taste all-ctx 0.7988 vs same-ctx 0.7664 (events 3,618); mean share of profile from same ctx: impr 0.37 clicks 0.41
+   all + 0.25 * same-ctx: exposure 0.5676  taste 0.7994
+   all + 0.5 * same-ctx: exposure 0.5669  taste 0.7969
+day type e_dt: exposure all-ctx 0.5653 vs same-ctx 0.5653 (events 14,762); click-taste all-ctx 0.7815 vs same-ctx 0.7815 (events 13,622); mean share of profile from same ctx: impr 1.00 clicks 1.00
+   all + 0.25 * same-ctx: exposure 0.5653  taste 0.7815
+   all + 0.5 * same-ctx: exposure 0.5653  taste 0.7815
+done [54s]

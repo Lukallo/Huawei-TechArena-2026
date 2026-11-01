@@ -1,0 +1,20 @@
+rows by cutoff [     0 332200 318800 290690]
+C:\Users\Adarsh Arun\.venvs\techarena\Lib\site-packages\lightgbm\basic.py:2515: UserWarning: Overriding the parameters from Reference Dataset.
+  _log_warning("Overriding the parameters from Reference Dataset.")
+  cut123     val AUC 0.81249 at 63  rows 941,690 [32s]
+C:\Users\Adarsh Arun\.venvs\techarena\Lib\site-packages\lightgbm\basic.py:2515: UserWarning: Overriding the parameters from Reference Dataset.
+  _log_warning("Overriding the parameters from Reference Dataset.")
+  xent_ctl   val AUC 0.81249 at 63  rows 941,690 [60s]
+C:\Users\Adarsh Arun\.venvs\techarena\Lib\site-packages\lightgbm\basic.py:2515: UserWarning: Overriding the parameters from Reference Dataset.
+  _log_warning("Overriding the parameters from Reference Dataset.")
+  pseudo_self val AUC 0.81261 at 115  rows 1,420,970 [105s]
+C:\Users\Adarsh Arun\.venvs\techarena\Lib\site-packages\lightgbm\basic.py:2515: UserWarning: Overriding the parameters from Reference Dataset.
+  _log_warning("Overriding the parameters from Reference Dataset.")
+  pseudo_full val AUC 0.81270 at 171  rows 1,420,970 [160s]
+C:\Users\Adarsh Arun\.venvs\techarena\Lib\site-packages\lightgbm\basic.py:2515: UserWarning: Overriding the parameters from Reference Dataset.
+  _log_warning("Overriding the parameters from Reference Dataset.")
+  xendcg     val AUC 0.81156 at 317  rows 941,690 [228s]
+  pseudo_self vs xent_ctl +0.00012 [+0.00002, +0.00021]
+  pseudo_full vs xent_ctl +0.00020 [+0.00010, +0.00035]
+  xendcg      vs cut123 -0.00093 [-0.00119, -0.00071]
+done 350.28551387786865

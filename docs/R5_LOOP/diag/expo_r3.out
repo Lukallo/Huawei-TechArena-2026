@@ -1,0 +1,45 @@
+val events 47,928; usable fresh rows 340,099; CTR fresh 0.0569  [4s]
+svd k24 [15s]
+
+[4/5] exposure estimators, within-event AUC on fresh rows
+  skip-mean cos (sampler side)                 within 0.5600
+  all-impression mean cos (production)         within 0.5614
+  click-mean cos (choice side)                 within 0.5564
+  skip-mean + w * click-mean                   within 0.5615  (w +0.60/+1.00)
+  skip-mean, random 50% of skips               within 0.5566
+  skip-mean, f_i from SVD on half the users    within 0.5551  (full-SVD same events 0.5566)
+  skip-mean cos, k=48 (47 dims, equal weight)  within 0.5578  [83s]
+  k24 + w * k48                                within 0.5608  (w +0.30/+0.30)
+
+[3] kernel propensity  log mean_j exp(kappa f_j.f_i)  over the user's skips
+  kappa    3: within 0.5610
+  kappa    8: within 0.5533
+  kappa   20: within 0.5469
+  skip-mean cos + w * KDE(kappa 8)             within 0.5613  (w +0.10/+0.70)
+  skip-mean cos + w * KDE(kappa 20)            within 0.5608  (w +0.10/+0.60)
+[89s]
+
+[2] shown-candidate cos vs random popular items (same users)
+  share of shown fresh items in random-item deciles: 0.058 0.058 0.061 0.066 0.074 0.080 0.091 0.109 0.138 0.265
+  implied filler fraction (min density ratio x10): 0.58
+  per-slate count of items above random 90th pct: [2440, 6160, 8420, 7670, 5380, 2970, 1250, 490, 100, 20, 0]
+
+[1] taste x exposure (fresh rows)
+  taste q0: CTR 0.0050  logit by expo decile -5.65 -5.42 -5.74 -5.54 -5.17 -5.30 -5.13 -5.09 -5.24 -4.97 | lift top-vs-d1-4 logit +0.61 log +0.61
+  taste q1: CTR 0.0148  logit by expo decile -4.39 -4.27 -4.40 -4.32 -4.45 -4.17 -4.20 -4.00 -3.97 -3.99 | lift top-vs-d1-4 logit +0.35 log +0.35
+  taste q2: CTR 0.0327  logit by expo decile -3.70 -3.52 -3.65 -3.63 -3.54 -3.44 -3.36 -3.23 -3.04 -3.03 | lift top-vs-d1-4 logit +0.59 log +0.57
+  taste q3: CTR 0.0668  logit by expo decile -2.86 -2.82 -2.99 -2.85 -2.77 -2.69 -2.67 -2.54 -2.40 -2.09 | lift top-vs-d1-4 logit +0.79 log +0.73
+  taste q4: CTR 0.1653  logit by expo decile -1.91 -1.93 -1.81 -1.81 -1.79 -1.64 -1.65 -1.47 -1.37 -1.04 | lift top-vs-d1-4 logit +0.83 log +0.67
+  taste-only within 0.7993
+  taste + w * skip-mean cos                    within 0.8051  (w +0.20/+0.20)
+  taste + w * KDE8                             within 0.8019  (w +0.20/+0.10)
+  taste + w * hinge(skip-mean cos)             within 0.8053  (w +0.20/+0.20)
+
+[6] taste with exposure-debiased Rocchio (fresh rows)
+  clicks x exp(-1 h), skips x exp(+0 h): taste within 0.7985
+  clicks x exp(-3 h), skips x exp(+0 h): taste within 0.7929
+  clicks x exp(-0 h), skips x exp(+1 h): taste within 0.7994
+  clicks x exp(-0 h), skips x exp(+3 h): taste within 0.7983
+  clicks x exp(-3 h), skips x exp(+3 h): taste within 0.7918
+  clicks x exp(--3 h), skips x exp(+0 h): taste within 0.7906
+done [126s]

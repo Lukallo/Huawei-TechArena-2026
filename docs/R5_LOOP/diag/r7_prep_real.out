@@ -1,0 +1,6 @@
+[     0s] [mem start] free 2.92 GB, rss 0.12 GB, peak 0.12 GB
+[    10s] history length agreement with the simulator Lev: 1.0000 (mean L 17.00 vs 17.00)
+[    11s] saved histories + SVD init
+[    11s] [mem after H] free 1.87 GB, rss 0.34 GB, peak 1.08 GB
+[    28s] saved evaluator features: 47,928 val events, 1 label draws
+[    28s] [mem end] free 1.62 GB, rss 0.50 GB, peak 1.08 GB

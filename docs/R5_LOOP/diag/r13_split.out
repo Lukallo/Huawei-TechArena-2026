@@ -1,0 +1,8 @@
+full val: {'r6_kw': 0.81595, 'r6_k': 0.8159, 'r6_all': 0.8159, 'r6_w': 0.81586, 'r6_b': 0.81567, 'r6_w14': 0.8156, 'r5b_team_greedy_k24': 0.81542}
+single file public-minus-private sd 0.00283
+   r6_kw - r6_k                 full +0.00005 | public diff sd 0.00005 | pub-minus-priv of diff sd 0.00007 | P(public diff < 0) 0.12 | spearman 0.9998
+   r6_kw - r6_all               full +0.00005 | public diff sd 0.00005 | pub-minus-priv of diff sd 0.00007 | P(public diff < 0) 0.11 | spearman 0.9998
+   r6_kw - r6_w                 full +0.00009 | public diff sd 0.00006 | pub-minus-priv of diff sd 0.00008 | P(public diff < 0) 0.05 | spearman 0.9996
+   r6_kw - r6_b                 full +0.00028 | public diff sd 0.00010 | pub-minus-priv of diff sd 0.00014 | P(public diff < 0) 0.00 | spearman 0.9990
+   r6_kw - r5b_team_greedy_k24  full +0.00053 | public diff sd 0.00012 | pub-minus-priv of diff sd 0.00017 | P(public diff < 0) 0.00 | spearman 0.9984
+    r6_b - r5b_team_greedy_k24  full +0.00025 | public diff sd 0.00009 | pub-minus-priv of diff sd 0.00012 | P(public diff < 0) 0.00 | spearman 0.9990

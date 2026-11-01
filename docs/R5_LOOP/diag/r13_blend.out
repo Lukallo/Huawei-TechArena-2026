@@ -1,0 +1,8 @@
+  tsfx16g        val 0.81528
+  mnlx_tsf_k16_seed0 val 0.81499
+  L_sf_k16       val 0.81240
+  L_mnlsf_k16    val 0.81253
+  L_sf_k14       val 0.81178
+BLEND probit-z avg, 48     0.81587 vs rank-48 0.81585 delta +0.00001 folds [1.e-05 2.e-05 1.e-05 1.e-05] (4/4)
+BLEND rank avg, 144        0.81585 vs rank-48 0.81585 delta +0.00000 folds [ 0.  0.  0. -0.] (3/4)
+BLEND probit-z avg, 144    0.81586 vs rank-48 0.81585 delta +0.00001 folds [1.e-05 1.e-05 1.e-05 1.e-05] (4/4)

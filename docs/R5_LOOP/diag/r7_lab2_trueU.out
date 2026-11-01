@@ -1,0 +1,16 @@
+[     2s] [mem start trueU] free 5.98 GB, rss 0.60 GB, peak 0.61 GB
+C:\Users\Adarsh Arun\Downloads\Huawei-TechArena-2026\docs\R5_LOOP\diag\r7_fit.py:148: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at C:\actions-runner\_work\pytorch\pytorch\torch\csrc\autograd\generated\python_variable_methods.cpp:821.)
+  log(f'   ep {ep + 1:2d} dev {dl:.5f} beta {float(self.beta):.2f} gam {float(self.gam):.2f} c0 {float(self.c0):.2f} '
+[     9s]    ep  1 dev 1.49391 beta 4.27 gam -0.01 c0 1.45 c1 0.00 alpha 0.80 ab [0. 0.] 
+[    14s]    ep  2 dev 1.41639 beta 4.50 gam 0.05 c0 1.87 c1 0.00 alpha 0.80 ab [0. 0.] 
+[    19s]    ep  3 dev 1.36450 beta 4.74 gam 0.06 c0 2.23 c1 0.00 alpha 0.80 ab [0. 0.] 
+[    23s]    ep  4 dev 1.33307 beta 4.97 gam 0.08 c0 2.53 c1 0.00 alpha 0.80 ab [0. 0.] 
+[    28s]    ep  5 dev 1.31579 beta 5.20 gam 0.09 c0 2.77 c1 0.00 alpha 0.80 ab [0. 0.] 
+[    33s]    ep  6 dev 1.30758 beta 5.38 gam 0.09 c0 2.97 c1 0.00 alpha 0.80 ab [0. 0.] 
+[    37s]    ep  7 dev 1.30497 beta 5.52 gam 0.08 c0 3.11 c1 0.00 alpha 0.80 ab [0. 0.] 
+[    42s]    ep  8 dev 1.30528 beta 5.70 gam 0.13 c0 3.23 c1 0.00 alpha 0.80 ab [0. 0.] 
+[    47s]    ep  9 dev 1.30765 beta 5.79 gam 0.12 c0 3.31 c1 0.00 alpha 0.80 ab [0. 0.] 
+[    52s]    ep 10 dev 1.31101 beta 5.89 gam 0.09 c0 3.38 c1 0.00 alpha 0.80 ab [0. 0.] 
+[    72s] EVAL ORACLE sph | true users            cos all/seen/val 0.8470/0.8470/0.8870 | global 0.83421 within 0.82298 | +t*pop global 0.83495 | taste-only within 0.81739
+[    72s] [mem end] free 5.57 GB, rss 0.97 GB, peak 1.24 GB

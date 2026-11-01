@@ -1,0 +1,59 @@
+[     4s] events 686,824; mem (3.0218963623046875, 0.230255126953125, 0.9950637817382812)
+[     4s] ===================== real
+D1 real: fresh rows 6,690,665; never-shown CTR 0.0568 (n 6,620,401)
+   shown-before, never clicked: share of fresh rows 0.0103, CTR 0.0539
+   n_prior 1-1: share 0.0097 CTR 0.0545
+   n_prior 2-2: share 0.0005 CTR 0.0437
+   n_prior 3-99: share 0.0001 CTR 0.0461
+   n_prior 1 by hours since last shown: [0,0.017)h n 20 share 0.0000 CTR 0.1500 | [0.017,1)h n 886 share 0.0001 CTR 0.0564 | [1,6)h n 4,233 share 0.0006 CTR 0.0586 | [6,24)h n 12,596 share 0.0019 CTR 0.0561 | [24,72)h n 26,728 share 0.0040 CTR 0.0542 | [72,1e+09)h n 20,363 share 0.0030 CTR 0.0528
+   fresh-flagged but clicked before (beyond visible 20): share 0.0002, CTR 0.2714
+D2 real: r(has_t | has_t-1=1) - r(| =0):
+   gap[0,0.017)h n 4,152 has 0.632 d -0.0279±0.0150
+   gap[0.017,0.25)h n 32,897 has 0.623 d -0.0249±0.0054
+   gap[0.25,2)h n 166,289 has 0.626 d -0.0329±0.0024
+   gap[2,12)h n 266,883 has 0.628 d -0.0527±0.0019
+   gap[12,48)h n 128,837 has 0.632 d -0.0878±0.0028
+   gap[48,1e+09)h n 10,483 has 0.625 d -0.1560±0.0101
+C:\Users\Adarsh Arun\Downloads\Huawei-TechArena-2026\docs\R5_LOOP\diag\r10_gen.py:80: RuntimeWarning: Mean of empty slice
+  d = [r[ok2 & (hp + hp2 == s)].mean() for s in (0, 1, 2)]
+C:\Users\Adarsh Arun\.venvs\techarena\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+   gap<2h, by #clicked of last 2 events 0/1/2: r +0.0363 -0.0082 +nan
+D3 real: group x day chi2 162.0 on 114 df; max |ctr/exp - 1| 0.063
+   lag-1 corr of group residuals across days: -0.043
+D4 real: repeat CTR by lpi quintile 0.2075 0.2710 0.2967 0.3317 0.3586
+   fresh CTR by the same lpi bins       0.0373 0.0526 0.0632 0.0743 0.0890
+D5 real: val has-click by delay 0-6h 0.6197 (n 7943) | 6-12h 0.6311 (n 10379) | 12-24h 0.6284 (n 16718) | 24-48h 0.6377 (n 8915) | 48-72h 0.6272 (n 3973)
+   by gap since previous event 0-1h 0.5882 (n 187) | 1-6h 0.6198 (n 3198) | 6-24h 0.6296 (n 17574) | 24-72h 0.6267 (n 18313) | 72-1e+09h 0.6385 (n 5796) | none 0.6367
+   all events has by gap: [0,0.017) 0.6310 [0.017,0.25) 0.6228 [0.25,2) 0.6265 [2,12) 0.6281 [12,48) 0.6321 [48,1e+09) 0.6318 first 0.6361
+D6 real: has by n repeats 0/1/2/3+: 0.6012 0.7144 0.7713 0.8412
+   has by n shown-before items 0/1/2/3+: 0.6130 0.6839 0.7070 0.7172
+   has by distinct groups <=5/6/7/8+: 0.6631 0.6352 0.6206 0.6074
+[    12s] mem (2.7374725341796875, 0.5375747680664062, 0.9950637817382812)
+[    12s] ===================== twin
+D1 twin: fresh rows 6,690,375; never-shown CTR 0.0567 (n 6,627,335)
+   shown-before, never clicked: share of fresh rows 0.0092, CTR 0.0535
+   n_prior 1-1: share 0.0087 CTR 0.0536
+   n_prior 2-2: share 0.0004 CTR 0.0556
+   n_prior 3-99: share 0.0001 CTR 0.0305
+   n_prior 1 by hours since last shown: [0,0.017)h n 25 share 0.0000 CTR 0.0400 | [0.017,1)h n 819 share 0.0001 CTR 0.0586 | [1,6)h n 3,719 share 0.0006 CTR 0.0549 | [6,24)h n 11,141 share 0.0017 CTR 0.0530 | [24,72)h n 24,063 share 0.0036 CTR 0.0527 | [72,1e+09)h n 18,745 share 0.0028 CTR 0.0547
+   fresh-flagged but clicked before (beyond visible 20): share 0.0002, CTR 0.3513
+D2 twin: r(has_t | has_t-1=1) - r(| =0):
+   gap[0,0.017)h n 4,152 has 0.624 d +0.0043±0.0152
+   gap[0.017,0.25)h n 32,897 has 0.629 d -0.0293±0.0054
+   gap[0.25,2)h n 166,289 has 0.628 d -0.0354±0.0024
+   gap[2,12)h n 266,883 has 0.629 d -0.0532±0.0019
+   gap[12,48)h n 128,837 has 0.632 d -0.0950±0.0028
+   gap[48,1e+09)h n 10,483 has 0.630 d -0.1872±0.0102
+   gap<2h, by #clicked of last 2 events 0/1/2: r +0.0359 -0.0070 +nan
+D3 twin: group x day chi2 104.0 on 114 df; max |ctr/exp - 1| 0.066
+   lag-1 corr of group residuals across days: +0.051
+D4 twin: repeat CTR by lpi quintile 0.2301 0.2615 0.2938 0.3239 0.3682
+   fresh CTR by the same lpi bins       0.0382 0.0491 0.0584 0.0697 0.0873
+D5 twin: val has-click by delay 0-6h 0.6403 (n 7943) | 6-12h 0.6231 (n 10379) | 12-24h 0.6320 (n 16718) | 24-48h 0.6192 (n 8915) | 48-72h 0.6250 (n 3973)
+   by gap since previous event 0-1h 0.7166 (n 187) | 1-6h 0.6429 (n 3198) | 6-24h 0.6263 (n 17574) | 24-72h 0.6287 (n 18313) | 72-1e+09h 0.6304 (n 5796) | none 0.6147
+   all events has by gap: [0,0.017) 0.6240 [0.017,0.25) 0.6293 [0.25,2) 0.6282 [2,12) 0.6288 [12,48) 0.6319 [48,1e+09) 0.6305 first 0.6233
+D6 twin: has by n repeats 0/1/2/3+: 0.5998 0.7176 0.7828 0.8385
+   has by n shown-before items 0/1/2/3+: 0.6101 0.6947 0.7334 0.7572
+   has by distinct groups <=5/6/7/8+: 0.6687 0.6361 0.6209 0.6065
+[    20s] mem (3.4501075744628906, 0.5363273620605469, 1.1876716613769531)

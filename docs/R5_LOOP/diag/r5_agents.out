@@ -1,0 +1,55 @@
+train events 686,824; fresh slot share 0.9741  [32s]
+all-train basis done; labelled items 50,000  [51s]
+
+[A] slot allocation: same-group rate among fresh slot pairs; null = shuffle fresh items within user-day
+  real: events 406,349 fresh slots/ev 9.74  P(same group | pair) 0.1101  distinct groups 6.557  max-mult dist(1..6) [0.0106 0.3709 0.3869 0.1579 0.0528 0.0158]  adjacent-pos same 0.1100  distance-5 same 0.1099
+  null: events 406,349 fresh slots/ev 9.74  P(same group | pair) 0.1105  distinct groups 6.551  max-mult dist(1..6) [0.0104 0.3693 0.3874 0.1586 0.0528 0.0163]  adjacent-pos same 0.1100  distance-5 same 0.1106
+  share of fresh slots from the user's top-1 / top-3 group (all-train pi), by slot position:
+    0:0.223/0.473 1:0.223/0.473 2:0.223/0.473 3:0.223/0.473 4:0.223/0.473 5:0.224/0.474 6:0.224/0.473 7:0.223/0.473 8:0.223/0.473 9:0.224/0.473
+  repeat slots by position: 0.026 0.026 0.026 0.026 0.026 0.026 0.026 0.026 0.026 0.026
+  CTR by position (fresh): 0.0568 0.0570 0.0568 0.0566 0.0570 0.0569 0.0568 0.0570 0.0564 0.0566 [59s]
+
+[B] agent selection rule within group (VAL_DAY=4 first events, fresh slots, all-train groups)
+  slots 325,456
+  taste q.v: shown - group w-mean -0.0008 (se 0.0006, sd 0.352) | shown - group uniform-mean -0.0007 (se 0.0006, sd 0.353) | group w-mean - global +0.0006 (se 0.0000, sd 0.018)
+  exposure e.f: shown - group w-mean +0.0567 (se 0.0002, sd 0.131) | group w-mean - global +0.1357 (se 0.0004, sd 0.255)
+  within-event AUC (fresh, clicked): e.f shown 0.5635 | group part e.m_g 0.5632 | within-group part e.(f-m_g) 0.5142
+                                    taste shown 0.7940 | taste within-group part 0.7938 | taste group part 0.5112  [74s]
+  log within-group impression share of shown item: mean -7.811; within-event AUC of it (fresh) 0.5196
+
+day-4 basis (pre-cutoff + val slates) done; val events 47,928  AUC tsf20 0.81308 bag 0.81455  [93s]
+
+[C] nested logit by group, and same- vs other-group competitors (clicked events, 2 user halves; null = 1 multinomial draw/slate from the base MNL)
+  tsf20 logit p          real  comp-terms b[s,n_same,mean_same,lse_same] [ 1.255e+00  9.500e-02 -1.000e-03 -3.000e-03]  dAUCw +0.00069  dLL/ev +0.00264 | nested lambda 1.097  dAUCw +0.00030  dLL/ev +0.00108
+  tsf20 logit p          null0 comp-terms b[s,n_same,mean_same,lse_same] [ 1.259e+00 -2.600e-02  1.000e-03  7.000e-03]  dAUCw +0.00001  dLL/ev +0.00005 | nested lambda 0.999  dAUCw -0.00001  dLL/ev -0.00000
+  tsf20 logit p          null1 comp-terms b[s,n_same,mean_same,lse_same] [ 1.27  -0.     0.002 -0.002]  dAUCw -0.00012  dLL/ev -0.00011 | nested lambda 1.001  dAUCw -0.00004  dLL/ev -0.00009
+    group share calibration (slot-weighted): n_same=0: obs/pred 0.943 (rows 137011) | n_same=1: obs/pred 1.006 (rows 85252) | n_same=2: obs/pred 1.053 (rows 43122) | n_same=3: obs/pred 1.089 (rows 21196) | n_same=4: obs/pred 1.121 (rows 9195)
+  Q11 bag (logit rank)   real  comp-terms b[s,n_same,mean_same,lse_same] [ 1.121e+00  3.600e-02  1.200e-02 -1.000e-03]  dAUCw +0.00017  dLL/ev +0.00020 | nested lambda 1.036  dAUCw +0.00011  dLL/ev +0.00016
+  Q11 bag (logit rank)   null0 comp-terms b[s,n_same,mean_same,lse_same] [ 1.127  0.003 -0.008 -0.003]  dAUCw -0.00007  dLL/ev -0.00044 | nested lambda 0.991  dAUCw -0.00006  dLL/ev -0.00017
+  Q11 bag (logit rank)   null1 comp-terms b[s,n_same,mean_same,lse_same] [ 1.126 -0.002 -0.029  0.   ]  dAUCw +0.00001  dLL/ev +0.00008 | nested lambda 0.994  dAUCw +0.00005  dLL/ev -0.00001
+    group share calibration (slot-weighted): n_same=0: obs/pred 0.979 (rows 137011) | n_same=1: obs/pred 1.002 (rows 85252) | n_same=2: obs/pred 1.014 (rows 43122) | n_same=3: obs/pred 1.031 (rows 21196) | n_same=4: obs/pred 1.055 (rows 9195)
+  [146s]
+
+[D] user x group affinity in choice beyond exposure (cond. logit on the Q11 bag score; same frame/null)
+  l_imp                        real dAUCw +0.00035 (b [0.025])  null -0.00003
+  l_clk                        real dAUCw +0.00019 (b [0.024])  null +0.00002
+  l_rel                        real dAUCw +0.00007 (b [0.017])  null +0.00008
+  l_imp+l_clk+l_rel+n_same     real dAUCw +0.00019 (b [0.002 0.004 0.005 0.034])  null -0.00006
+
+[E] has-click vs slate group composition (tsf20 sum p; cross-fitted ridge; null any ~ Bern(sum p))
+  real 20 group counts                            corr +0.0111  has-click AUC gain +0.00000
+  real + pi match, distinct, max mult, sum l_clk  corr +0.0163  has-click AUC gain +0.00021
+  real + counts x user top-group flags            corr +0.0123  has-click AUC gain +0.00008
+  null 20 group counts                            corr -0.0057  has-click AUC gain +0.00000
+  null + pi match, distinct, max mult, sum l_clk  corr -0.0091  has-click AUC gain +0.00000
+  null + counts x user top-group flags            corr -0.0086  has-click AUC gain +0.00000
+  per-group slope of has-click residual on group count (real): range -0.0053..+0.0057 sd 0.0033
+
+[F] val (day-4 first events) vs eval slates: group structure (all-train groups; eval items unseen in train = unlabelled)
+  val  (pi from pre-day-4 slates): users  40424 fresh 0.975 unlabelled 0.000 top1 0.204 top3 0.427 mean pi(g) 0.113 P(same|pair) 0.1117
+  eval delay   0- 24h (pi from all train): users  33911 fresh 0.974 unlabelled 0.000 top1 0.202 top3 0.428 mean pi(g) 0.110 P(same|pair) 0.1084
+  eval delay  24- 72h (pi from all train): users  11084 fresh 0.974 unlabelled 0.000 top1 0.197 top3 0.420 mean pi(g) 0.112 P(same|pair) 0.1096
+  eval delay  72-200h (pi from all train): users   3551 fresh 0.974 unlabelled 0.000 top1 0.196 top3 0.413 mean pi(g) 0.115 P(same|pair) 0.1106
+  val  delay   0- 24h: users  31237 fresh 0.975 unlabelled 0.000 top1 0.205 top3 0.428 mean pi(g) 0.112 P(same|pair) 0.1108
+  val  delay  24- 72h: users   9187 fresh 0.975 unlabelled 0.000 top1 0.201 top3 0.423 mean pi(g) 0.116 P(same|pair) 0.1148
+done [152s]

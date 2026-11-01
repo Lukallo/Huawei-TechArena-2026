@@ -1,0 +1,20 @@
+P1 real: h=inf slates: within (fresh) 0.5588
+P1 real: h=30 slates: within (fresh) 0.5590
+P1 real: h=10 slates: within (fresh) 0.5592
+P1 real: h=3 slates: within (fresh) 0.5586
+P1 real: recent(h=10) - all: within of the difference 0.4919; taste-free combo all+0.5*recent 0.5590
+P1 twin: h=inf slates: within (fresh) 0.5591
+P1 twin: h=30 slates: within (fresh) 0.5593
+P1 twin: h=10 slates: within (fresh) 0.5592
+P1 twin: h=3 slates: within (fresh) 0.5571
+P1 twin: recent(h=10) - all: within of the difference 0.4886; taste-free combo all+0.5*recent 0.5594
+[    30s] P1 done
+  P2 cos_h30      theta/a +0.010/+0.031   dWithin +0.00022 [+0.00004, +0.00042]  dGlobal -0.00002 [-0.00006, +0.00002]
+  P2 dcos_h30     theta/a +0.038/-0.010   dWithin +0.00004 [-0.00018, +0.00022]  dGlobal -0.00005 [-0.00010, -0.00001]
+  P2 cos_h10      theta/a +0.012/+0.030   dWithin +0.00025 [+0.00006, +0.00046]  dGlobal -0.00001 [-0.00006, +0.00003]
+  P2 dcos_h10     theta/a +0.037/-0.012   dWithin +0.00006 [-0.00018, +0.00023]  dGlobal -0.00006 [-0.00011, -0.00003]
+  P2 cos_h3       theta/a +0.017/+0.028   dWithin +0.00030 [+0.00010, +0.00051]  dGlobal -0.00001 [-0.00005, +0.00004]
+  P2 dcos_h3      theta/a +0.033/-0.016   dWithin +0.00003 [-0.00020, +0.00021]  dGlobal -0.00007 [-0.00012, -0.00004]
+  P2 grp_recent5  theta/a -0.012/-0.002   dWithin -0.00002 [-0.00011, +0.00006]  dGlobal -0.00001 [-0.00002, +0.00001]
+  P2 dcos all h   theta/a -               dWithin +0.00013 [-0.00012, +0.00032]  dGlobal -0.00006 [-0.00011, -0.00002]
+[   140s] done

@@ -1,0 +1,48 @@
+val events 47,928 rows 479,280; AUC tsf20 0.81308 bag 0.81455  [1s]
+
+[1] item residual split-half (A/B = user halves); real vs y* ~ Bern(p) null
+  real items>= 10/half n= 2926: intercept corr +0.0186 (cov +0.0266 -> sd item logit 0.163) | slope corr -0.0175
+  real items>= 30/half n=   67: intercept corr +0.0054 (cov +0.0031 -> sd item logit 0.056) | slope corr -0.1677
+  null items>= 10/half n= 2926: intercept corr -0.0037 (cov -0.0051 -> sd item logit 0.000) | slope corr -0.0062
+  null items>= 30/half n=   67: intercept corr -0.1887 (cov -0.0946 -> sd item logit 0.000) | slope corr +0.0372
+  item shift ~ log imp, ctr, |v|        R2 -0.0017
+  item shift ~ + 23 exposure factors    R2 -0.0460
+  item shift ~ + 8 taste dims           R2 -0.0725
+[18s]
+
+[2] event has-click residual vs user covariates (cross-fitted ridge; corr of prediction with held-out residual)
+  real activity                                     corr +0.0986  has-click AUC gain +0.00007
+  real activity + e_u (23) + slate expo mean/max    corr +0.0954  has-click AUC gain +0.00024
+  real + slate diversity, taste max/std             corr +0.0964  has-click AUC gain +0.00035
+  null activity                                     corr -0.0036  has-click AUC gain -0.00000
+  null activity + e_u (23) + slate expo mean/max    corr +0.0032  has-click AUC gain -0.00000
+  null + slate diversity, taste max/std             corr +0.0063  has-click AUC gain +0.00000
+  has-click AUC real 0.6695; null 0.6092
+
+[3] label-free per-row features: cross-fitted logistic on [base, s, s - event mean], global AUC gain (2 user halves)
+  base tsf20
+    crowd taste max cos                  gain +0.00002 (+0.00003/+0.00001)  null -0.00000
+    crowd taste mean cos                 gain +0.00006 (+0.00006/+0.00007)  null -0.00001
+    crowd expo mean cos                  gain +0.00046 (+0.00049/+0.00042)  null -0.00000
+    crowd expo max cos                   gain +0.00030 (+0.00024/+0.00036)  null -0.00006
+    expo cos to slate LOO centroid       gain +0.00044 (+0.00047/+0.00042)  null +0.00000
+    taste-sim to slate appeal (nest)     gain +0.00005 (+0.00004/+0.00005)  null -0.00003
+    expo cos e_u (Q11 form)              gain +0.00069 (+0.00049/+0.00089)  null +0.00001
+    all crowding/centroid together       gain +0.00048 (+0.00048/+0.00047)
+  base expo bag
+    crowd taste max cos                  gain +0.00001 (+0.00000/+0.00001)
+    crowd taste mean cos                 gain +0.00006 (+0.00006/+0.00006)
+    crowd expo mean cos                  gain +0.00000 (-0.00000/+0.00001)
+    crowd expo max cos                   gain -0.00000 (-0.00001/-0.00000)
+    expo cos to slate LOO centroid       gain +0.00000 (+0.00000/+0.00000)
+    taste-sim to slate appeal (nest)     gain -0.00016 (-0.00017/-0.00014)
+    expo cos e_u (Q11 form)              gain -0.00004 (-0.00004/-0.00003)
+    all crowding/centroid together       gain -0.00022 (-0.00024/-0.00020)
+
+[d] sparse users: within-event (clicked events) AUC of exposure scores by pre-cutoff impressions
+  imp [0,1): events   1821  history e_u 0.5000  slate LOO centroid 0.5551  Q11 e_u 0.5551  taste 0.7197
+  imp [1,30): events   6186  history e_u 0.5622  slate LOO centroid 0.5557  Q11 e_u 0.5698  taste 0.7593
+  imp [30,100): events  14319  history e_u 0.5744  slate LOO centroid 0.5480  Q11 e_u 0.5763  taste 0.7994
+  imp [100,300): events   6801  history e_u 0.5789  slate LOO centroid 0.5463  Q11 e_u 0.5792  taste 0.8268
+  imp [300,1000000000): events   1027  history e_u 0.5747  slate LOO centroid 0.5411  Q11 e_u 0.5749  taste 0.8275
+done [56s]

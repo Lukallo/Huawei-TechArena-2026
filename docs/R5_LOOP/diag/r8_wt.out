@@ -1,0 +1,12 @@
+train rows 941,690 (30% users); first-event rows 0.404; ctr first 0.0634 other 0.0628  [9s]
+importance weights: ESS frac 0.440, max 10.00
+  uniform                                    val AUC 0.81253 at 73  hl1-4 0.7433  hl20 0.8393  d48+ 0.7855  [40s]
+  nonfirst x0.5                              val AUC 0.81255 at 69  hl1-4 0.7429  hl20 0.8394  d48+ 0.7852  [66s]
+  nonfirst x0.2                              val AUC 0.81235 at 59  hl1-4 0.7421  hl20 0.8391  d48+ 0.7851  [88s]
+  first only                                 val AUC 0.81225 at 59  hl1-4 0.7421  hl20 0.8390  d48+ 0.7857  [110s]
+  importance (h_len x delay x since_last)    val AUC 0.81213 at 63  hl1-4 0.7416  hl20 0.8390  d48+ 0.7847  [132s]
+  nonfirst x0.5                              vs uniform +0.00002 [-0.00010, +0.00012]
+  nonfirst x0.2                              vs uniform -0.00018 [-0.00031, -0.00004]
+  first only                                 vs uniform -0.00029 [-0.00047, -0.00008]
+  importance (h_len x delay x since_last)    vs uniform -0.00040 [-0.00060, -0.00019]
+done 252.37597155570984

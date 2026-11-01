@@ -1,0 +1,70 @@
+=== trueU
+[     2s] [mem start trueU] free 6.28 GB, rss 0.60 GB, peak 0.61 GB
+[    12s]    ep  1 dev 3.11472 beta 3.54 gam 0.75 c0 1.44 c1 0.00 alpha 0.80 ab [0. 0.] 
+[    21s]    ep  2 dev 2.85043 beta 3.11 gam 1.18 c0 1.80 c1 0.00 alpha 0.80 ab [0. 0.] 
+[    29s]    ep  3 dev 2.66107 beta 2.70 gam 1.56 c0 2.02 c1 0.00 alpha 0.80 ab [0. 0.] 
+[    37s]    ep  4 dev 2.51967 beta 2.31 gam 1.88 c0 2.10 c1 0.00 alpha 0.80 ab [0. 0.] 
+[    45s]    ep  5 dev 2.40828 beta 1.95 gam 2.10 c0 2.09 c1 0.00 alpha 0.80 ab [0. 0.] 
+[    52s]    ep  6 dev 2.31887 beta 1.61 gam 2.21 c0 2.06 c1 0.00 alpha 0.80 ab [0. 0.] 
+[    60s]    ep  7 dev 2.24645 beta 1.30 gam 2.23 c0 2.01 c1 0.00 alpha 0.80 ab [0. 0.] 
+[    68s]    ep  8 dev 2.18774 beta 1.01 gam 2.19 c0 1.98 c1 0.00 alpha 0.80 ab [0. 0.] 
+[    75s]    ep  9 dev 2.14061 beta 0.74 gam 2.13 c0 1.94 c1 0.00 alpha 0.80 ab [0. 0.] 
+[    83s]    ep 10 dev 2.10326 beta 0.50 gam 2.07 c0 1.92 c1 0.00 alpha 0.80 ab [0. 0.] 
+[    91s]    ep 11 dev 2.07396 beta 0.28 gam 2.00 c0 1.90 c1 0.00 alpha 0.80 ab [0. 0.] 
+[   100s]    ep 12 dev 2.05110 beta 0.08 gam 1.95 c0 1.89 c1 0.00 alpha 0.80 ab [0. 0.] 
+[   108s]    ep 13 dev 2.03317 beta -0.09 gam 1.91 c0 1.89 c1 0.00 alpha 0.80 ab [0. 0.] 
+[   116s]    ep 14 dev 2.01887 beta -0.25 gam 1.88 c0 1.89 c1 0.00 alpha 0.80 ab [0. 0.] 
+[   124s]    ep 15 dev 2.00712 beta -0.40 gam 1.85 c0 1.89 c1 0.00 alpha 0.80 ab [0. 0.] 
+[   132s]    ep 16 dev 1.99708 beta -0.53 gam 1.83 c0 1.90 c1 0.00 alpha 0.80 ab [0. 0.] 
+[   140s]    ep 17 dev 1.98801 beta -0.65 gam 1.81 c0 1.91 c1 0.00 alpha 0.80 ab [0. 0.] 
+[   148s]    ep 18 dev 1.97939 beta -0.76 gam 1.79 c0 1.91 c1 0.00 alpha 0.80 ab [0. 0.] 
+[   155s]    ep 19 dev 1.97078 beta -0.86 gam 1.77 c0 1.93 c1 0.00 alpha 0.80 ab [0. 0.] 
+[   164s]    ep 20 dev 1.96183 beta -0.97 gam 1.75 c0 1.93 c1 0.00 alpha 0.80 ab [0. 0.] 
+[   172s]    ep 21 dev 1.95229 beta -1.07 gam 1.73 c0 1.95 c1 0.00 alpha 0.80 ab [0. 0.] 
+[   180s]    ep 22 dev 1.94188 beta -1.17 gam 1.71 c0 1.96 c1 0.00 alpha 0.80 ab [0. 0.] 
+[   187s]    ep 23 dev 1.93052 beta -1.27 gam 1.68 c0 1.97 c1 0.00 alpha 0.80 ab [0. 0.] 
+[   195s]    ep 24 dev 1.91803 beta -1.37 gam 1.65 c0 1.98 c1 0.00 alpha 0.80 ab [0. 0.] 
+[   203s]    ep 25 dev 1.90432 beta -1.48 gam 1.62 c0 2.00 c1 0.00 alpha 0.80 ab [0. 0.] 
+[   211s]    ep 26 dev 1.88939 beta -1.60 gam 1.59 c0 2.02 c1 0.00 alpha 0.80 ab [0. 0.] 
+[   219s]    ep 27 dev 1.87322 beta -1.72 gam 1.55 c0 2.04 c1 0.00 alpha 0.80 ab [0. 0.] 
+[   226s]    ep 28 dev 1.85591 beta -1.85 gam 1.51 c0 2.06 c1 0.00 alpha 0.80 ab [0. 0.] 
+[   233s]    ep 29 dev 1.83759 beta -1.98 gam 1.46 c0 2.09 c1 0.00 alpha 0.80 ab [0. 0.] 
+[   241s]    ep 30 dev 1.81834 beta -2.12 gam 1.42 c0 2.12 c1 0.00 alpha 0.80 ab [0. 0.] 
+[   248s]    ep 31 dev 1.79852 beta -2.26 gam 1.37 c0 2.15 c1 0.00 alpha 0.80 ab [0. 0.] 
+[   256s]    ep 32 dev 1.77828 beta -2.40 gam 1.31 c0 2.18 c1 0.00 alpha 0.80 ab [0. 0.] 
+[   264s]    ep 33 dev 1.75789 beta -2.55 gam 1.26 c0 2.22 c1 0.00 alpha 0.80 ab [0. 0.] 
+[   271s]    ep 34 dev 1.73761 beta -2.70 gam 1.21 c0 2.26 c1 0.00 alpha 0.80 ab [0. 0.] 
+[   279s]    ep 35 dev 1.71769 beta -2.86 gam 1.15 c0 2.29 c1 0.00 alpha 0.80 ab [0. 0.] 
+[   287s]    ep 36 dev 1.69833 beta -3.01 gam 1.10 c0 2.34 c1 0.00 alpha 0.80 ab [0. 0.] 
+[   295s]    ep 37 dev 1.67972 beta -3.16 gam 1.04 c0 2.38 c1 0.00 alpha 0.80 ab [0. 0.] 
+[   304s]    ep 38 dev 1.66203 beta -3.32 gam 0.99 c0 2.43 c1 0.00 alpha 0.80 ab [0. 0.] 
+[   312s]    ep 39 dev 1.64534 beta -3.47 gam 0.94 c0 2.48 c1 0.00 alpha 0.80 ab [0. 0.] 
+[   320s]    ep 40 dev 1.62973 beta -3.61 gam 0.89 c0 2.53 c1 0.00 alpha 0.80 ab [0. 0.] 
+Traceback (most recent call last):
+  File "C:\Users\Adarsh Arun\Downloads\Huawei-TechArena-2026\docs\R5_LOOP\diag\r7_lab2.py", line 33, in <module>
+    TR = np.load('data/twin_v3/truth.npz'); sph('ORACLE sph | true users', ufix=TR['U'].astype(np.float32), warm_w=0.5)
+                                            ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Adarsh Arun\Downloads\Huawei-TechArena-2026\docs\R5_LOOP\diag\r7_lab2.py", line 11, in sph
+    sf = SphFit(V0, **o); V = sf.fit(); np.save(f'{TW_DIR}/r7_V_{name}.npy', V)
+                                        ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Adarsh Arun\.venvs\techarena\Lib\site-packages\numpy\lib\_npyio_impl.py", line 568, in save
+    file_ctx = open(file, "wb")
+OSError: [Errno 22] Invalid argument: 'data/twin_v3/r7_V_ORACLE sph | true users.npy'
+=== expo_est
+[     4s] [mem start expo_est] free 3.40 GB, rss 0.60 GB, peak 0.61 GB
+[    31s]    ep  1 dev 1.59428 beta 4.45 gam 0.29 c0 1.46 c1 0.00 alpha 1.09 ab [0.39  0.224] 
+[    53s]    ep  2 dev 1.52859 beta 4.86 gam 0.27 c0 1.87 c1 0.00 alpha 1.04 ab [0.542 0.35 ] 
+[    76s]    ep  3 dev 1.48153 beta 5.26 gam 0.26 c0 2.21 c1 0.00 alpha 1.00 ab [0.588 0.521] 
+[   100s]    ep  4 dev 1.45357 beta 5.65 gam 0.23 c0 2.48 c1 0.00 alpha 0.98 ab [0.62  0.694] 
+[   123s]    ep  5 dev 1.43681 beta 6.02 gam 0.20 c0 2.68 c1 0.00 alpha 0.90 ab [0.647 0.778] 
+[   145s]    ep  6 dev 1.42700 beta 6.36 gam 0.15 c0 2.83 c1 0.00 alpha 0.85 ab [0.669 0.858] 
+[   166s]    ep  7 dev 1.42086 beta 6.69 gam 0.10 c0 2.95 c1 0.00 alpha 0.80 ab [0.681 0.908] 
+[   185s]    ep  8 dev 1.41775 beta 6.99 gam 0.12 c0 3.04 c1 0.00 alpha 0.77 ab [0.693 0.962] 
+[   204s]    ep  9 dev 1.41654 beta 7.27 gam 0.09 c0 3.11 c1 0.00 alpha 0.74 ab [0.702 0.991] 
+[   224s]    ep 10 dev 1.41681 beta 7.53 gam 0.00 c0 3.18 c1 0.00 alpha 0.73 ab [0.71  0.995] 
+[   244s]    ep 11 dev 1.41856 beta 7.77 gam -0.02 c0 3.24 c1 0.00 alpha 0.68 ab [0.718 1.019] 
+[   265s]    ep 12 dev 1.42128 beta 8.00 gam -0.04 c0 3.30 c1 0.00 alpha 0.64 ab [0.727 1.031] 
+[   294s] EVAL sph + exposure term (estimated)    cos all/seen/val 0.8347/0.8347/0.8758 | global 0.82734 within 0.81598 | +t*pop global 0.82810 | taste-only within 0.81042
+[   294s] [mem end] free 3.53 GB, rss 0.83 GB, peak 1.39 GB
+=== shrink
+[     3s] [mem start shrink] free 3.61 GB, rss 0.60 GB, peak 0.61 GB

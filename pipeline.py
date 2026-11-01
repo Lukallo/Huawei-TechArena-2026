@@ -23,7 +23,7 @@ from scipy.sparse.linalg import svds
 from sklearn.metrics import roc_auc_score
 
 from mf import score_mf, train_mf
-from softmax_ft import finetune
+from softmax_ft import finetune, finetune_log
 
 DAY = 86400
 T0 = 1737331200          # 2025-01-20 00:00 UTC
@@ -528,6 +528,34 @@ def build(c, D, evs, with_label):
         sc, dot = score_mf(M, u, it, Hr, use_hist=True)
         F["mf_score"] = sc.astype(F32); F["mf_dot"] = dot.astype(F32); F["mf_bi"] = M["bi"][it, 0]
 
+    if USE_SLATE and USE_FT and USE_SPH:
+        # Luka's SLATE=1 co-show columns (origin/claude-dev 1287591), "_tr" pair only: his "_all" pair also reads the
+        # eval slates and this build's later slates, which our leak rule forbids. pool_cos_tr = candidate vs the mean
+        # sphere vector of everything shown to the user before c; cooc_cos_tr = candidate vs the user's pre-c clicks in
+        # a 16-dim spectral embedding of the item co-show graph of pre-c slates.
+        Vu_ = Vs / (np.linalg.norm(Vs, axis=1, keepdims=True) + 1e-9)
+        mt = T["r_ts"] < c
+        su_s, si_s, se_s = T["r_user"][mt], T["r_item"][mt], T["r_ev"][mt]
+        Pl = np.zeros((NU, Vu_.shape[1]), F32); np.add.at(Pl, su_s, Vu_[si_s])
+        F["pool_cos_tr"] = np.einsum("ij,ij->i", (Pl / (np.linalg.norm(Pl, axis=1, keepdims=True) + 1e-9))[u], Vu_[it])
+        gf = f"{DATA}/slateG_c{int(c)}_tr_n{len(se_s)}.npy"
+        if os.path.exists(gf):
+            G = np.load(gf)
+        else:
+            _, se_s = np.unique(se_s, return_inverse=True)
+            Ms = sp.csr_matrix((np.ones(len(si_s), F32), (se_s, si_s)), shape=(se_s.max() + 1, NI)); Ms.data[:] = 1
+            Cm = (Ms.T @ Ms).tocsr(); Cm.setdiag(0); Cm.eliminate_zeros(); del Ms
+            dg = np.sqrt(np.maximum(np.asarray(Cm.sum(1)).ravel(), 1))
+            _, s_, Vt_ = svds((sp.diags(1 / dg) @ Cm @ sp.diags(1 / dg)).astype(np.float64), k=16, random_state=0)
+            del Cm
+            G = Vt_.T * np.sqrt(s_); G = (G / (np.linalg.norm(G, axis=1, keepdims=True) + 1e-9)).astype(F32)
+            np.save(gf, G)
+        Qg = np.zeros((NU, 16), F32); np.add.at(Qg, lu_, G[li_])
+        F["cooc_cos_tr"] = np.einsum("ij,ij->i", (Qg / (np.linalg.norm(Qg, axis=1, keepdims=True) + 1e-9))[u], G[it])
+        for nm in ("pool_cos_tr", "cooc_cos_tr"):
+            v = F[nm].reshape(-1, 10); F[nm + "_dmax"] = (v - v.max(1, keepdims=True)).ravel()
+        del Pl, Qg
+
     # --- within-event relative features
     names = ["mf_dot", "mf_score"] if USE_MF else []
     names += ["svd_full_cos"] + (["ft_full", "ft_hist", "ft_roc", "svd_roc"] if USE_FT else [])
@@ -587,6 +615,7 @@ USE_MF = os.environ.get("MF", "0") == "1"
 USE_FT = os.environ.get("FT", "0") == "1"
 EV_FEATS = os.environ.get("EV", "0") == "1"
 USE_SPH = os.environ.get("SPH", "0") == "1"
+USE_SLATE = env_on("SLATE")  # Luka's co-show slate columns, "_tr" pair only (see build())
 SPH_D = int(os.environ.get("SPH_D", 8))
 USE_KAPPA = os.environ.get("KAPPA", "0") == "1"
 USE_SPH2 = os.environ.get("SPH2", "0") == "1"
@@ -609,10 +638,13 @@ STEP = int(float(os.environ.get("STEP_H", 24)) * 3600)  # spacing of training cu
 USE_COCLICK = env_on("COCLICK")  # item-item co-click cosines against the whole <=20-item history (+ decays, slate-relative)
 TARGETS = os.environ.get("TARGETS", "first")  # "all": also train on every later event in [c, c + STEP), not only first ones
 FT_EPOCHS = int(os.environ.get("FT_EPOCHS", 8))
+FT_LOGW = float(os.environ.get("FT_LOGW", 0))  # >0: item fine-tune with all-other-clicks context + slate-less clicks (softmax_ft.finetune_log; B6, Luka's sf lineage)
 USE_WARM = env_on("WARM")  # warm-up clicks as extra choice events in the fine-tune, on a sampled slate (issue #23 pt2)
 WARM_W = float(os.environ.get("WARM_W", 1.0))   # loss weight of one warm-up pseudo-event
 WARM_S = int(os.environ.get("WARM_S", 1))        # sampled slates per warm-up click
 WARM_TILT = float(os.environ.get("WARM_TILT", 0.0))
+WARM_EXPO = env_on("WARM_EXPO")  # Q19: warm-up companions from the user's pre-cutoff group mix (r5l_q19_sampler.py)
+WARM_KAPPA = float(os.environ.get("WARM_KAPPA", 0.0))  # within-group exposure tilt of those companions
 USE_SPHFIT = env_on("SPHFIT")  # replace the projected sphere vectors with sphere_fit.py's (issue #23 pt2, Stage 1)
 SPHFIT_TAG = os.environ.get("SPHFIT_TAG", "_prod")
 FT_SEED = int(os.environ.get("FT_SEED", 0))     # fine-tune batch order (and warm-up companion draws); 0 = the cached default  # companions ∝ imp_rate^(1 + tilt * user popularity level)
@@ -656,6 +688,13 @@ def warm_events(c, seed=0):
                     zc = -1.5 + (gi - 0.5) * 0.5
                     w = imp ** (1 + WARM_TILT * zc); w /= w.sum()
                     C[m] = rng.choice(NI, size=(m.sum(), 9), p=w)
+        elif WARM_EXPO:
+            # Q19: the generator's two-level sampler (group g ~ pi_u, then an item by imp rate tilted by
+            # exp(kappa * e_u . f_i)); basis, groups, pi_u and e_u from impressions before c only
+            from r5l_q19_sampler import expo_setup, draw_companions
+            if s == 0:
+                _xs = expo_setup(T, E, c)
+            C = draw_companions(_xs, u[tgt], WARM_KAPPA, rng)
         else:
             C = rng.choice(NI, size=(len(tgt), 9), p=imp / imp.sum())
         cands.append(np.c_[i[tgt], C]); hists.append(H)
@@ -666,7 +705,13 @@ def warm_events(c, seed=0):
 def get_ft(c, Vn):
     """Softmax fine-tuned item vectors (softmax_ft.py) from clicked train events before c, cached."""
     global _ALLH
-    tag = (f"_w{WARM_W:g}s{WARM_S}t{WARM_TILT:g}" if USE_WARM else "") + (f"_seed{FT_SEED}" if FT_SEED else "")
+    if FT_LOGW > 0:   # Luka's lineage (origin/claude-dev); WARM/FT_SEED do not apply to it
+        path = f"{DATA}/ft_c{int(c)}_k{K_SVD}_r{SVD_ROW}_c{SVD_COL}_e{FT_EPOCHS}_lw{FT_LOGW:g}.npz"
+        if os.path.exists(path):
+            z = np.load(path); return z["V"], z["b"]
+        return get_ft_log(c, Vn, path)
+    tag = (f"_w{WARM_W:g}s{WARM_S}t{WARM_TILT:g}" if USE_WARM else "") + (f"x{WARM_KAPPA:g}" if USE_WARM and WARM_EXPO else "") \
+        + (f"_seed{FT_SEED}" if FT_SEED else "")
     path = f"{DATA}/ft_c{int(c)}_k{K_SVD}_r{SVD_ROW}_c{SVD_COL}_e{FT_EPOCHS}{tag}.npz"
     if os.path.exists(path):
         z = np.load(path); return z["V"], z["b"]
@@ -685,6 +730,29 @@ def get_ft(c, Vn):
     np.savez(path, V=V, b=b)
     return V, b
 _ALLH = None
+
+
+def get_ft_log(c, Vn, path):
+    """get_ft() with softmax_ft.finetune_log: context = all other clicks before c, plus the slate-less logged clicks."""
+    import scipy.sparse as sp
+    k = np.searchsorted(L_ts, c)
+    cu, ci = L_u[:k].astype(np.int64), L_i[:k].astype(np.int64)
+    A = sp.csr_matrix((np.ones(k, F32), (cu, ci)), shape=(NU, NI)); A.sum_duplicates()
+    nclk = np.asarray(A.sum(1)).ravel()
+    o = np.argsort(T["r_ev"], kind="stable")
+    items_by_ev = T["r_item"][o].reshape(-1, 10); y_by_ev = T["r_click"][o].reshape(-1, 10)
+    tr = np.where((T["e_ts"] < c) & (y_by_ev.max(1) == 1))[0]
+    tr = tr[nclk[T["e_user"][tr]] >= 2]
+    m = (T["r_click"] == 1) & (T["r_ts"] < c)
+    skey = np.unique((T["r_user"][m].astype(np.int64) * NI + T["r_item"][m]) * 100000 + (T["r_ts"][m] // 60) % 100000)
+    lkey = (cu * NI + ci) * 100000 + (L_ts[:k] // 60) % 100000
+    lm = ~np.isin(lkey, skey) & (nclk[cu] >= 2)
+    imp = np.bincount(T["r_item"][T["r_ts"] < c], minlength=NI).astype(np.float64)
+    log(f"  log-ft c={int(c)}: {len(tr):,} slate examples, {lm.sum():,} click-log examples (weight {FT_LOGW:g})")
+    V, b = finetune_log(Vn, items_by_ev[tr], y_by_ev[tr].argmax(1), T["e_user"][tr], A, cu[lm], ci[lm],
+                        np.cumsum(imp) / imp.sum(), logw=FT_LOGW, epochs=FT_EPOCHS, log=log)
+    np.savez(path, V=V, b=b)
+    return V, b
 
 
 def get_mf(c):
@@ -887,6 +955,12 @@ def main(mode):
         Xev, _, rows, _ = build(CUT, E, np.arange(len(E["e_ts"])), False)
         if env_on("CACHE_X"):
             np.save(f"{DATA}/final_Xev.npy", Xev); np.save(f"{DATA}/final_Rev.npy", rows)
+            # Q31 guard: final-mode scripts assert the K of the shared final cache (it is rebuilt per K)
+            flags = " ".join(f"{k}={os.environ[k]}" for k in sorted(os.environ) if k in (
+                "PSKIP", "BACKBONE", "BB_COL", "UCU", "JOINT", "POST_FIT", "POST_ITEM", "POST", "RATES", "NOCAL", "OE",
+                "KAPPA", "SPH", "MF", "FT", "EV", "WARM", "WARM_W", "TARGETS", "SPHFIT"))
+            with open(f"{DATA}/final_meta.txt", "w") as f:
+                f.write(f"K_SVD={K_SVD}\n{flags}\n")
             if env_on("CACHE_ONLY"):
                 return
         init_ev = backbone(Xev, cols)

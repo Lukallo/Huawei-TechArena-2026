@@ -1,0 +1,6 @@
+svd done [21s]
+base (cross-fit logistic of z0) 0.8160561803359185
+e_u raw (user, cross-event)      -0.00011 [-0.00019, -0.00003] [55s]
+f_i raw (item appeal)            -0.00060 [-0.00078, -0.00037] [78s]
+e_u + f_i + z0                   -0.00046 [-0.00062, -0.00037] [114s]
+null e_u (users permuted)        -0.00015 [-0.00023, -0.00009] [138s]

@@ -48,11 +48,17 @@ def padded(D):
     return H, G
 
 
-def prep(X, stats=None):
-    X = np.sign(X) * np.log1p(np.abs(X))
+def prep(X, stats=None, chunk=400_000):
+    # in place, by row chunks: the final cache (6.6M x 141) can't afford full-size temporaries
+    X = np.asarray(X, np.float32)
+    for i in range(0, len(X), chunk):
+        b = X[i:i + chunk]; np.copyto(b, np.sign(b) * np.log1p(np.abs(b)))
     if stats is None:
-        stats = (X.mean(0), X.std(0) + 1e-6)
-    X = np.clip((X - stats[0]) / stats[1], -5, 5).astype(np.float32)
+        n = len(X); m = sum(X[i:i + chunk].sum(0, dtype=np.float64) for i in range(0, n, chunk)) / n
+        v = sum(((X[i:i + chunk] - m) ** 2).sum(0) for i in range(0, n, chunk)) / n
+        stats = (m.astype(np.float32), (np.sqrt(v) + 1e-6).astype(np.float32))
+    for i in range(0, len(X), chunk):
+        b = X[i:i + chunk]; b -= stats[0]; b /= stats[1]; np.clip(b, -5, 5, out=b)
     return X, stats
 
 
@@ -73,9 +79,10 @@ class SlateNet(nn.Module):
         nn.init.normal_(self.item.weight, std=0.05)
         self.gap = nn.Linear(1, d)
         self.cls = nn.Parameter(torch.zeros(1, 1, d))
-        lay = lambda: nn.TransformerEncoderLayer(d, 4, 4 * d, 0.1, batch_first=True, norm_first=True)
+        dr = float(os.environ.get("DROP", 0.1))
+        lay = lambda: nn.TransformerEncoderLayer(d, 4, 4 * d, dr, batch_first=True, norm_first=True)
         self.hist_enc = nn.TransformerEncoder(lay(), 2)
-        self.feat = nn.Sequential(nn.Linear(nf, 256), nn.GELU(), nn.Dropout(0.1), nn.Linear(256, d))
+        self.feat = nn.Sequential(nn.Linear(nf, 256), nn.GELU(), nn.Dropout(dr), nn.Linear(256, d))
         self.slate_enc = nn.TransformerEncoder(lay(), 2)
         self.head = nn.Sequential(nn.Linear(2 * d + 1, 64), nn.GELU(), nn.Linear(64, 1))
         self.head2 = nn.Sequential(nn.Linear(2 * d, 64), nn.GELU(), nn.Linear(64, 1))
@@ -115,7 +122,13 @@ def train(tr, ytr, va=None, yva=None, epochs=EPOCHS, bs=512):
     emb = [model.item.weight]; rest = [p for n, p in model.named_parameters() if n != "item.weight"]
     JRC = float(os.environ.get("JRC", 0))   # weight of the 11-way slate softmax (10 candidates + no-click)
     noclick = nn.Parameter(torch.tensor([2.0]))
-    opt = torch.optim.AdamW([{"params": rest, "weight_decay": 1e-4}, {"params": emb + [noclick], "weight_decay": 0.0}], lr=1e-3)
+    # regularisation switches (defaults = the original recipe): WD / WD_EMB weight decay on the network / the free item
+    # embeddings, EMA weight averaging (decay per step; the averaged model is what's scored), NOISE Gaussian input noise
+    wd, wd_emb = float(os.environ.get("WD", 1e-4)), float(os.environ.get("WD_EMB", 0.0))
+    opt = torch.optim.AdamW([{"params": rest, "weight_decay": wd}, {"params": emb, "weight_decay": wd_emb},
+                             {"params": [noclick], "weight_decay": 0.0}], lr=1e-3)
+    ema_d, noise = float(os.environ.get("EMA", 0)), float(os.environ.get("NOISE", 0))
+    ema = torch.optim.swa_utils.AveragedModel(model, multi_avg_fn=torch.optim.swa_utils.get_ema_multi_avg_fn(ema_d)) if ema_d > 0 else None
     n = len(tr[0]); steps = epochs * ((n + bs - 1) // bs)
     sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=1e-3, total_steps=steps, pct_start=0.1)
     lossf = nn.BCEWithLogitsLoss()
@@ -126,7 +139,10 @@ def train(tr, ytr, va=None, yva=None, epochs=EPOCHS, bs=512):
         model.train(); t0 = time.time(); perm = torch.randperm(n); tot = 0.0
         for s in range(0, n, bs):
             idx = perm[s:s + bs]
-            logit = model(*[t[idx] for t in tr])
+            bt = [t[idx] for t in tr]
+            if noise > 0:
+                bt[0] = bt[0] + noise * torch.randn_like(bt[0])
+            logit = model(*bt)
             if MNL:
                 yb = yt[idx]
                 target = torch.where(yb.sum(1) > 0, yb.argmax(1), torch.full((len(idx),), 10, dtype=torch.long))
@@ -140,12 +156,14 @@ def train(tr, ytr, va=None, yva=None, epochs=EPOCHS, bs=512):
             opt.zero_grad(); loss.backward()
             nn.utils.clip_grad_norm_(model.parameters(), 1.0)
             opt.step(); sched.step(); tot += loss.item() * len(idx)
+            if ema is not None:
+                ema.update_parameters(model)
         msg = f"epoch {ep+1}/{epochs} loss {tot/n:.5f} ({time.time()-t0:.0f}s)"
         if va is not None:
-            p = predict(model, va); preds.append(p)
+            p = predict(model if ema is None else ema.module, va); preds.append(p)
             msg += f"  val AUC {roc_auc_score(yva, p):.5f}"
         print(msg, flush=True)
-    return model, preds
+    return (model if ema is None else ema.module), preds
 
 
 if __name__ == "__main__":

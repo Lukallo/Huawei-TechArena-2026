@@ -1,0 +1,13 @@
+C:\Users\Adarsh Arun\.venvs\techarena\Lib\site-packages\lightgbm\basic.py:2515: UserWarning: Overriding the parameters from Reference Dataset.
+  _log_warning("Overriding the parameters from Reference Dataset.")
+L0 = T0 -14.00 d; u_exp_clicks factor d_log/d_tr: day1 15.00 day4 4.50 day7 3.00
+drifting columns: ['u_ctr', 'h_pop_mean', 'u_exp_clicks']
+u_exp_clicks medians by block: [0.10923993587493896, 0.21264001727104187, 0.3237382471561432] val 0.186
+base       seed 1: best  132 AUC 0.81271  @300 0.81256 [75s]
+uexp_fix   seed 1: best  125 AUC 0.81263  @300 0.81247 [134s]
+hpop_fix   seed 1: best  176 AUC 0.81271  @300 0.81260 [205s]
+blocknorm  seed 1: best  151 AUC 0.81267  @300 0.81254 [265s]
+base       seed 2: best  130 AUC 0.81256  @300 0.81242 [322s]
+uexp_fix   seed 2: best  119 AUC 0.81254  @300 0.81236 [377s]
+blocknorm  seed 2: best  130 AUC 0.81260  @300 0.81239 [435s]
+done

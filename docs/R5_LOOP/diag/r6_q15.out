@@ -1,0 +1,18 @@
+[     0s] [mem start] free 3.76 GB, rss 0.12 GB, peak 0.12 GB
+[     3s] twin params {'beta': 6.889337745979651, 'a': 0.6328481791163013, 'b': 1.7830095084271855, 'gamma': 0.10817751645739558, 'c0': 4.052760195283104, 'sigma': 0.6403431732223421, 'kappa': 2.0340375574317777, 'alpha0': 31.996827009102805}
+[     7s] val events 47,928
+[     7s] [mem cal real] free 3.68 GB, rss 0.31 GB, peak 1.08 GB
+[     8s]   real: {'odd/even': 0.7458006108898803, 'days0-3/4-6': 0.7338481404658175, 'P(same group|pair)': 0.11094078080357613, 'distinct groups': 6.659954454881867, 'has-click': 0.6290155847786333, 'repeat slots': 0.02585451294654817, 'repeat CTR': 0.29310432211741516, 'fresh CTR': 0.05679181366874593, 'has-click by h_len 0/1-4/5-19/20': [0.4291, 0.582, 0.5998, 0.6449]}
+[     8s] [mem cal twin] free 3.73 GB, rss 0.31 GB, peak 1.08 GB
+[     9s]   twin: {'odd/even': 0.730409215319749, 'days0-3/4-6': 0.7323522040257481, 'P(same group|pair)': 0.10570013489571004, 'distinct groups': 6.720255116184574, 'has-click': 0.628906386497851, 'repeat slots': 0.025896736281783978, 'repeat CTR': 0.29551064009220473, 'fresh CTR': 0.05670638790800217, 'has-click by h_len 0/1-4/5-19/20': [0.5347, 0.6009, 0.6017, 0.6423]}
+[     9s] [mem features real] free 3.91 GB, rss 0.31 GB, peak 1.08 GB
+[    22s]   real: features built
+[    22s] [mem features twin] free 3.81 GB, rss 0.40 GB, peak 1.08 GB
+[    40s]   twin: features built
+[    40s]   real: CTR by decile [0.0443, 0.0454, 0.0469, 0.0499, 0.0505, 0.0528, 0.0573, 0.0631, 0.0726, 0.086]; IIA (0.011251881328779871, 0.014287029307691934); within (0.5588, 0.7798)
+[    41s]   twin: CTR by decile [0.0415, 0.0445, 0.0485, 0.0511, 0.0539, 0.0568, 0.0591, 0.064, 0.07, 0.0823]; IIA (0.03753880843792992, 0.014708131013555448); within (0.5591, 0.7805)
+[    95s] twin estimator            global 0.80924 within 0.79810 has 0.65831
+[   105s] twin Q15 2-fold basis     global 0.80948 within 0.79849 has 0.65844
+[   131s] real estimator            global 0.81019 within 0.79886 has 0.66985
+[   133s] real Q15 2-fold basis     global 0.81033 within 0.79889 has 0.66968
+[   133s] [mem end] free 3.42 GB, rss 0.55 GB, peak 1.12 GB

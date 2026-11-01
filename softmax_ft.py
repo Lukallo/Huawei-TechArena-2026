@@ -260,3 +260,55 @@ def finetune_subspace(V0, cand, click_pos, Hev, d_keep=8, epochs=8, batch=20_000
         extra = eval_fn(V, b) if eval_fn else ""
         log(f"    subspace-ft epoch {ep+1}/{epochs} lam {lam:.2f}: loss {tot/n:.4f} {extra}")
     return V, b
+
+
+def finetune_log(V0, cand, click_pos, s_user, A, l_user, l_item, imp_cdf, logw=0.3, epochs=16, batch=20_000,
+                 lr=0.003, reg=1e-4, scale=3.0, seed=0, log=print):
+    """finetune() with two changes (ft_loo.py; within-event +0.0045 on VAL_DAY=4):
+    - the user query is the mean of ALL the user's logged clicks before the cutoff except this example's own click
+      (A: NU x NI click counts before the cutoff; a history is a set, so later clicks are valid context);
+    - the logged clicks that have no slate (warm-up period, ~58%) are extra examples at weight `logw`, with 9
+      negatives drawn from the impression distribution (imp_cdf)."""
+    rng = np.random.default_rng(seed)
+    V = (V0 * scale).astype(F32).copy()
+    b = np.zeros((V.shape[0], 1), F32)
+    opt = Adam([V, b], lr)
+    NI, d = V.shape
+    nclk = np.asarray(A.sum(1)).ravel().astype(F32)
+    s_item = cand[np.arange(len(cand)), click_pos]
+    ns, nl = len(cand), len(l_item)
+    for ep in range(epochs):
+        kind = np.concatenate([np.zeros(ns, np.int8), np.ones(nl, np.int8)])
+        idx = np.concatenate([np.arange(ns), np.arange(nl)])
+        perm = rng.permutation(len(idx)); kind, idx = kind[perm], idx[perm]
+        tot = 0.0
+        for s in range(0, len(idx), batch):
+            kk, ii = kind[s:s + batch], idx[s:s + batch]
+            si, li = ii[kk == 0], ii[kk == 1]
+            C = np.concatenate([cand[si], np.zeros((len(li), 10), cand.dtype)])
+            pos = np.concatenate([click_pos[si], np.zeros(len(li), np.int64)])
+            if len(li):
+                C[len(si):, 0] = l_item[li]
+                C[len(si):, 1:] = np.minimum(np.searchsorted(imp_cdf, rng.random((len(li), 9))), NI - 1)
+            w = np.concatenate([np.ones(len(si), F32), np.full(len(li), logw, F32)])
+            users = np.concatenate([s_user[si], l_user[li]])
+            excl = np.concatenate([s_item[si], l_item[li]]).astype(np.int64)
+            B = len(users)
+            Ar = A[users]
+            n = np.maximum(nclk[users] - 1, 1)[:, None]
+            q = (np.asarray(Ar @ V, dtype=F32) - V[excl]) / n
+            Vc = V[C]
+            z = np.einsum("bd,bkd->bk", q, Vc) + b[C, 0]
+            z -= z.max(1, keepdims=True)
+            p = np.exp(z); p /= p.sum(1, keepdims=True)
+            tot -= (w * np.log(p[np.arange(B), pos] + 1e-9)).sum()
+            g = p; g[np.arange(B), pos] -= 1; g *= (w / B)[:, None]
+            gq = np.einsum("bk,bkd->bd", g, Vc) / n
+            gV = _scatter(C.ravel(), (g[:, :, None] * q[:, None, :]).reshape(-1, d), NI)
+            gV += np.asarray(Ar.T @ gq, dtype=F32)
+            gV -= _scatter(excl, gq, NI)
+            gV += (reg / B) * V * (np.bincount(C.ravel(), minlength=NI)[:, None] > 0)
+            gb = np.bincount(C.ravel(), weights=g.ravel(), minlength=NI).astype(F32)[:, None]
+            opt.step([gV, gb])
+        log(f"    log-ft epoch {ep+1}/{epochs}: loss {tot/(ns + logw * nl):.4f}")
+    return V, b

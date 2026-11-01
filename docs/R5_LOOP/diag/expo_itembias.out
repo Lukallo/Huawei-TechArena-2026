@@ -1,0 +1,6 @@
+lam 0.0: item-quality within 0.5204 global(fresh) 0.5204 | +exposure: within 0.5458  [30s]
+lam 0.5: item-quality within 0.5187 global(fresh) 0.5188 | +exposure: within 0.5453  [31s]
+lam 1.0: item-quality within 0.5168 global(fresh) 0.5169 | +exposure: within 0.5441  [31s]
+lam 2.0: item-quality within 0.5118 global(fresh) 0.5117 | +exposure: within 0.5406  [32s]
+lam 4.0: item-quality within 0.5000 global(fresh) 0.4996 | +exposure: within 0.5314  [32s]
+corr(item mean exposure-cos of its audience, raw log CTR) +0.140
