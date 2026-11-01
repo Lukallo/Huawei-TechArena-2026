@@ -3,7 +3,7 @@
 Format: `## W<n> [OPEN|RUNNING|DONE|DEAD: reason] title`. Full mechanism and evidence for the items carried over
 from Adarsh's queue are in `docs/R5_LOOP/QUEUE.md` (Q35, Q17, Q24, Q30). Read those sections before starting.
 
-## W1 [RUNNING, gate executor 2 Nov] Q35 gate, steps 1–2: exposure-aware sphere fit at the day-4 cutoff (no bag needed)
+## W1 [DEAD 2 Nov: split-half c_AB +0.0008 max (bar +0.01), taste-only within +0.0003 [−0.0000, +0.0007] (bar +0.002); per-event variant weaker; see RESULTS] Q35 gate, steps 1–2: exposure-aware sphere fit at the day-4 cutoff (no bag needed)
 
 - Port `docs/R5_LOOP/diag/r7_lab2.py ARM=expo_est` to real data in the `docs/R5_LOOP/diag/r7_real_ref.py` frame,
   at the day-4 cutoff.
@@ -14,7 +14,7 @@ from Adarsh's queue are in `docs/R5_LOOP/QUEUE.md` (Q35, Q17, Q24, Q30). Read th
   AUC of the taste-only part on VAL_DAY=4 first events (mean-history and Rocchio queries).
 - **Pass to W2:** c_AB +0.01, or taste-only within +0.002. Cost: about 1 h, < 3 GB.
 
-## W2 [WAITING on W1 pass and A0] Q35 step 3: residual columns over the tsfx24g bag
+## W2 [DEAD: W1 failed its gate (c_AB +0.0008 vs +0.01, within +0.00038 vs +0.002)] Q35 step 3: residual columns over the tsfx24g bag
 
 `sph_roc`, `sph_full` and `sph_hist` from the new vectors, as residuals over the local tsfx24g bag (`r6b_gate.py`
 harness, probit(rank) base). **Pass:** ≥ +0.0001 with CI > 0. Heavy build spec in Adarsh's Q35.
