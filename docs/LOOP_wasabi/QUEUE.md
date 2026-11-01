@@ -3,7 +3,7 @@
 Format: `## W<n> [OPEN|RUNNING|DONE|DEAD: reason] title`. Full mechanism and evidence for the items carried over
 from Adarsh's queue are in `docs/R5_LOOP/QUEUE.md` (Q35, Q17, Q24, Q30). Read those sections before starting.
 
-## W1 [OPEN] Q35 gate, steps 1–2: exposure-aware sphere fit at the day-4 cutoff (no bag needed)
+## W1 [RUNNING, gate executor 2 Nov] Q35 gate, steps 1–2: exposure-aware sphere fit at the day-4 cutoff (no bag needed)
 
 - Port `docs/R5_LOOP/diag/r7_lab2.py ARM=expo_est` to real data in the `docs/R5_LOOP/diag/r7_real_ref.py` frame,
   at the day-4 cutoff.

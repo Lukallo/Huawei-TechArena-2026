@@ -181,7 +181,11 @@ if MODE == "val":
     nE = len(yte) // 10; rng = np.random.default_rng(0); folds = []
     for rep in range(2):
         half = np.repeat(rng.random(nE) < 0.5, 10); folds += [half, ~half]
-    pe = np.load("data/pt2tsx24e_pva_bag.npy"); assert (np.load("data/pt2tsx24e_Rva.npy") == Rte).all()
+    REF = os.environ.get("REF_PRE", "data/pt2tsx24e")   # loop-wasabi: reference for the printed comparisons only
+    if os.path.exists(f"{REF}_pva_bag.npy"):
+        pe = np.load(f"{REF}_pva_bag.npy"); assert (np.load(f"{REF}_Rva.npy") == Rte).all()
+    else:                                                # (no tsfx24e on this machine): the backbone logit instead
+        pe = init_te; say(f"no {REF}_pva_bag.npy: the 'production tsfx24e' columns below are the backbone init")
 for arm, nf in ARMS.items():
     dtr = lgb.Dataset(Seq(Xtr, Ftr, nf), ytr, init_score=init_tr, free_raw_data=True,
                       params={"num_threads": NT, "verbose": -1})
