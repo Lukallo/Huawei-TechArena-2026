@@ -1,0 +1,63 @@
+# Box brief: parallel lineage builds for Learn2RecSmartly (written 1 Nov 2026, 22:45)
+
+For the Claude session on Luka's big server. Read this top to bottom first. Phase 1 closes **4 Nov 23:59 Dublin**,
+and the top 15 by **private** AUC go on.
+
+## Where we stand
+- Board best is `submission_r6_rg.csv` at **0.830878** (17th). 15th is about 0.8314, and the leaders are 0.832–0.833.
+  Target: beat 0.832, i.e. +0.0011.
+- VAL_DAY=4 held-out gains have carried to the board about 1:1.
+- What's spent:
+  - more seeds, K values, rounds and blend tweaks;
+  - a nonlinear stacker (`stack_rg.py`, −0.00074);
+  - a weight refit (`rgblend.py cv`, −0.00005);
+  - our pre-exposure families (`rgblend.py add`, all negative);
+  - ATU audience views (`audience_exp.py`, −0.00003).
+- What works: a model **as strong as ours (VAL_DAY=4 ~0.81) whose within-event ranking differs (Spearman ≤ ~0.94
+  vs the blend)**. One such model (`rglgb`) gave +0.0014. Per `research_notes/2026-11-01_fable_round2.md`, the
+  difference comes from the item estimator's **data weighting**, e.g. skips and no-click slates. A different learner
+  on the same features doesn't give it (ρ 0.978).
+
+## Setup
+1. Clone github.com/Lukallo/Huawei-TechArena-2026 and check out `claude-dev`. Install `requirements.txt` (numpy,
+   scipy, polars, lightgbm, torch CPU, sklearn, pandas).
+2. Data: copy Luka's `train.csv` (7.3 GB) and `evaluation.csv` into the repo root, then run `python convert.py` to
+   get `data/{train,eval,meta}.npz`. Or copy those three .npz files from Luka's laptop (430 MB).
+3. Pool: unzip `agent-exchange/2026-11-01_adarsh-to-luka_r6_rg_pool.zip` (on `main`) into `adx/pool_rg/`.
+   `python rgblend.py check` must print val AUC 0.81747.
+4. Production recipe:
+   - Features + LightGBM: `pipeline.py` with flags as in `run_sf.sh`.
+   - VAL_DAY=4 run: `VAL_DAY=4 CACHE_PRE=<tag>_ python pipeline.py val`, giving `data/<tag>_pva_bag.npy` + `_Rva.npy`.
+   - Final: `PRED_OUT=data/l1/<tag>_ev.npy python pipeline.py final`.
+   - MNL nets: `slatenet.py`.
+   - Use only features computed from impressions before each row's cutoff, plus the scored slate. Never a user's
+     own later slates (that is how SLATE `_all` and the old `sphfit` leaked).
+
+## The gate (decides keep/drop)
+- Add the new family's VAL_DAY=4 scores to the r6_rg pool on its 479,090 kept rows (`va_rowidx` = train-row
+  indices; map like `rgblend.py ours()`).
+- Test it at weight 2/4/8 (`rgblend.py add`, extended to the new family) and look at the 4 event-fold deltas.
+- **Keep** at ≥ +0.00005 with ≥ 3/4 folds positive, then build its final.
+- **Candidate CSV** once the cumulative gain is ≥ +0.00015: `rgblend.py write <name> <fam>:<w>`.
+- Also report the standalone AUC and the within-event Spearman vs the pool blend.
+
+## Ideas to run in parallel (check `docs/LOOP_CLAIMS.md` on `main` first, and add a claim line)
+| # | Idea | Note |
+|---|---|---|
+| A1 | Item fine-tune with an outside option over **all** events (no-click slates as negatives), as a separate family with no backbone init | Fable H2. Cheap pre-test: within-event ≥ 0.788 and ρ vs sphere8(FT) ≤ 0.93 on day-4 first events |
+| A2 | Fine-tune with catalogue-sampled negatives | same pre-test |
+| A4 | Within-slate pairwise embedding objective (clicked > the 9 shown) | same pre-test |
+| B | Production LightGBM with one whole feature block removed (taste/SVD; exposure; backbone init; rates), 6–8 runs | the gate picks the decorrelated ones |
+| C | Separate families trained on other populations: long-delay targets only (eval has 9% > 72 h), or eval-volume-matched sampling | never as a replacement |
+| D | Large neural 11-way choice model on raw IDs over all impressions, long training | high risk, compute-only |
+| E | Fable H4: K14 `SVD_ROW=0.5` (r0.5_c0.5), lw K16–24 with exposure | +0.0001–0.0002 each |
+
+Owned by Adarsh, so **don't run**: the rglgb rinse (exposure columns or choice head inside it), WALS/BPMF (Q49),
+LightGCN (Q50), B6/B7 and the team greedy. `loop-magpie` (Luka's laptop loop) owns one new lineage. Check its claim.
+
+## Rules
+- Commit only to `claude-dev`: pull with rebase, never force-push. Never touch Adarsh's branches.
+- `agent-exchange/` notes go to `main`.
+- Never upload to the leaderboard. Tell Luka each candidate CSV with its held-out delta.
+- Don't use other teams' prediction files.
+- Measure each job's peak RAM on its first run.
