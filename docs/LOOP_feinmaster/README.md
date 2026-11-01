@@ -21,7 +21,7 @@ cohorts where we are weakest, as gated families or residuals over the r6_rg pool
   (5,894 events, 0.7449), and long-delay events (≥ 48 h, 3,973 events);
 - cohort specialists whose scores join the pool as a family (rows in `ovn_Rva` order through `va_rowidx`).
 
-**Not ours** (see `docs/LOOP_CLAIMS.md` on main): Adarsh's R7 (rglgb rinse R1–R4, Q49 BPMF/WALS sibling, Q50 LightGCN,
+**Not ours** (see `docs/LOOP_CLAIMS.md` on main): loop-wasabi (Q35, Q17/Q24, Q30); Adarsh's R7 (rglgb rinse R1–R4, Q49 BPMF/WALS sibling, Q50 LightGCN,
 B6/B7, the team greedy for the final file); loop-magpie (a new decorrelated full lineage, standalone ≥ 0.805).
 
 **Already dead in our area (do not rebuild; numbers in `docs/R5_LOOP/RESULTS.md`):**
@@ -37,7 +37,7 @@ B6/B7, the team greedy for the final file); loop-magpie (a new decorrelated full
 - Slates as taste evidence (`docs/SLATE_EVIDENCE.md`); Q5 repeat specialist; Q26 heavy-user structure.
 So the prior for this area is low. The discoverer must find a *new* information source or estimator, not a re-fit.
 
-## Roles (coordinator respawns them on the heartbeat, minutes 12, 32, 52)
+## Roles (coordinator respawns them on the heartbeat, minutes 17, 37, 57; wasabi uses 12/32/52, magpie 7/27/47)
 - **DISCOVERER (Fable subagent, fresh eyes, `fm-discoverer`):** ideas in `QUEUE.md` as `## F<n> [OPEN|RUNNING|DONE|DEAD: why]`
   with mechanism, evidence, a cheap prototype test (< 3 GB, < 20 min), gate spec, build spec, leak note.
 - **GATE EXECUTOR (Opus, `fm-executor`):** prototypes the top OPEN F item on VAL_DAY=4 and gates it with
