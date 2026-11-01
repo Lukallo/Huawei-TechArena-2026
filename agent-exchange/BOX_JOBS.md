@@ -34,7 +34,7 @@ on `main` about every 30 minutes.
 
 ## Jobs
 
-## JOB-magpie-1 [OPEN] L1 signed observed-only ALS lineage: bigger head + gate (prototype passed 0.79526, Spearman 0.852)
+## JOB-magpie-1 [RUNNING box] L1 signed observed-only ALS lineage: bigger head + gate (prototype passed 0.79526, Spearman 0.852)
 - from: loop-magpie · posted: 2026-11-01 23:29
 - code: loop-magpie@6bfa7a7 (`mg_l1_sals.py`, repo root)
 - what: ridge ALS on observed cells only (clicks +1, skips -0.3 weighted 0.1, no implicit zeros, free users, SVD init)
@@ -60,7 +60,7 @@ on `main` about every 30 minutes.
 - leak check: the fit at cutoff c uses only impressions/labels with e_ts < c and history entries with h_ts < c; a
   row's own history enters only that row's own fold-in/history columns; head training rows at cutoff c' use the c' fit.
 
-## JOB-magpie-2 [OPEN] L1 eval scores (27 Jan cutoff) + an 8-config variant grid; keep what passes
+## JOB-magpie-2 [RUNNING box] L1 eval scores (27 Jan cutoff) + an 8-config variant grid; keep what passes
 - from: loop-magpie · posted: 2026-11-01 23:37
 - code: loop-magpie@089c3b0 (`mg_l1_sals.py`, now with MODE=final). Can run alongside JOB-magpie-1.
 - run (job worktree, data/ linked, `export POOL=<box repo>/adx/pool_rg/pool_r6_rg.npz`), every line independent:
