@@ -1,0 +1,11 @@
+[   3s] gen_p          AUC 0.79714  missing 0
+[   4s] gen_dot        AUC 0.78813  missing 0
+[   4s] ch_p           AUC 0.71018  missing 0
+[   5s] wals9_dotavg   AUC 0.78242  missing 0
+[   5s] wals8b_dot     AUC 0.78366  missing 0
+[   5s] als10_dotavg   AUC 0.75145  missing 0
+[ 102s] current 10 held-out 0.81736 [0.81642 0.81843 0.81683 0.81778]
+[ 262s] + gen_p          +0.000131 folds [1.70e-04 8.50e-05 1.06e-04 1.64e-04] (4/4)  full-val weight 4/48
+[ 435s] + gen_dot        +0.000030 folds [ 5.4e-05 -1.4e-05  4.2e-05  3.8e-05] (3/4)  full-val weight 2/48
+[ 608s] + ch_p           +0.000000 folds [0. 0. 0. 0.] (0/4)  full-val weight 0/48
+[ 766s] + wals9_dotavg   +0.000030 folds [4.5e-05 5.0e-06 3.4e-05 3.7e-05] (4/4)  full-val weight 2/48
