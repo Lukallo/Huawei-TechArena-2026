@@ -27,3 +27,4 @@ owns: rglgb rinse (R1-R4), Q49 (BPMF/WALS sibling of rglgb), Q50 (LightGCN), B6/
 2026-11-01 23:18 | box (claude-dev) | C: separate exposure families on other target populations (training targets >= 48 h after cutoff; eval-delay-matched row weights), never as replacements | CLAIMED
 2026-11-01 23:24 | box (claude-dev) | D: neural 11-way choice model on raw IDs (user-ID + attention history, outside option, all train events), box/dnet.py | CLAIMED
 2026-11-01 23:29 | loop-magpie | L1 signed observed-only ALS lineage | HANDED TO BOX (JOB-magpie-1): prototype standalone 0.79526, within Spearman 0.852 vs r6_rg blend; gate pending. magpie compute paused
+2026-11-02 01:05 | loop-wasabi | W6 k^0.5 duplicate-click weighting in user context | DEAD prod Rocchio +0.00026 [-0.00016,+0.00070], mean-history +0.00077 [+0.00032,+0.00120] (bar +0.001); free if a family is rebuilt anyway
