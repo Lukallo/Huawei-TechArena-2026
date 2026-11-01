@@ -34,7 +34,7 @@ first event after it). `data/fm_tsfx24gh_va.npy`, `data/fm_tsfx24gh_ev.npy`. Pea
 the user's first target event's history, so no day-4 label (a day-4 click would appear in the history of a later day-4
 event) enters. Labels are never read; impressions only.
 
-## F2 [OPEN] Cohort stake table: what any weak-cohort specialist can be worth (decides F3 and the cohort gates)
+## F2 [RUNNING: fm-executor 1 Nov 23:10] Cohort stake table: what any weak-cohort specialist can be worth (decides F3 and the cohort gates)
 **Mechanism.** Global AUC is a sum over (pos, neg) pairs. A cohort with 1.2% of rows holds about 2.3% of the pairs, so
 even a large within-cohort gain is capped. Compute the cap exactly before anyone builds a specialist.
 **Evidence.** Pool pair decomposition (`fm_d1_between.out`): same-event pairs 0.002% of all pairs (AUC 0.805), pos vs
