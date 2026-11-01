@@ -1,5 +1,7 @@
 # Results
 
+> **CANDIDATE BOMB (1 Nov 16:45): Fable H1, the Russ-YANG LightGBM lineage rebuilt on our split (`rglgb`).** Standalone 0.81156; within-event Spearman with kw **0.906** (our families are ≥ 0.95). Paired held-out gate over the kl24 pool: **+0.00139**, folds [+0.00124, +0.00154, +0.00116, +0.0016], 4/4; greedy weight 16 (the largest). +0.00199 over 0.81538. At 1:1 carry, board about 0.8308 (top-15 line 0.830839). The final build is running: `logs_r6/rg_driver3.sh` → `submission_r6_rg.csv`. Our own rebuild of public code; no competitor files used.
+
 > **BOARD (1 Nov 16:11): `submission_r6_kl24.csv` scored 0.829426**, +0.000127 over kw against +0.00013 held-out (exactly 1:1). Top-15 line 0.830839: gap **+0.00141**. Small family additions are now worth about +0.0001 each. The gap needs a structural jump.
 
 > **CANDIDATE CSV (1 Nov 15:53): `submission_r6_kl24.csv`, current best.** kw pool + B6 K24 (Luka's sf lineage with exposure: `lsfx24g`, `mnlx_lsf_k24`). Held-out **+0.00060** over 0.81538, folds [+0.00060, +0.00067, +0.00058, +0.00056]; **+0.00013 over kw** (4/4). Expected board about 0.8294–0.8295. Format OK. Not uploaded.
