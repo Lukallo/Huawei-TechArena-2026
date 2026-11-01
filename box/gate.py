@@ -10,7 +10,7 @@ box (box/kept.json), keep it, and write candidate CSVs. Run from the repo root.
 val files: VAL_DAY=4 scores aligned with --val-rows (train-row indices, default data/s4_Rva.npy).
 ev files: eval scores aligned with --ev-rows (indices into eval rows, default data/final_Rev.npy, as pipeline.py
 final writes them). Several comma-separated ev files (seeds) are rank-averaged.
-Keep bar: delta >= +0.00005 at some weight with >= 3/4 event folds positive. Every gate run appends to box/gate_log.tsv.
+Keep bar (house rule, as Adarsh's r6_team_greedy.py): Caruana refit on event halves, cand - base >= +0.00005 with >= 3/4 > 0. Every gate run appends to box/gate_log.tsv.
 """
 import argparse
 import json
@@ -92,8 +92,29 @@ elif a.cmd == "gate":
         print(f"  w {w:g}: {d:+.5f}  folds {np.round(df, 5)} ({k}/4)")
         if k >= 3 and (best is None or d > best[1]):
             best = (w, d, k)
-    ok = best is not None and best[1] >= 5e-5
-    verdict = f"PASS w={best[0]:g} {best[1]:+.5f} ({best[2]}/4)" if ok else "FAIL"
+    # house rule (Adarsh's r6_team_greedy.py): Caruana 48 steps refit on random event halves, 2 reps x 2 halves,
+    # candidate pool (all families + new) vs base pool, scored on the other half
+    assert (ev_of.reshape(-1, 10) == ev_of.reshape(-1, 10)[:, :1]).all(), "pool val rows are not in events of 10"
+    cols = [s for s, _ in S.values()]
+    Xb = np.column_stack(cols); Xc = np.column_stack(cols + [v])
+
+    def caruana(X, yy, steps=48):
+        cnt = np.zeros(X.shape[1]); cur = np.zeros(len(X))
+        for t in range(steps):
+            j = max(range(X.shape[1]), key=lambda j: roc_auc_score(yy, (cur * t + X[:, j]) / (t + 1)))
+            cnt[j] += 1; cur = (cur * t + X[:, j]) / (t + 1)
+        return cnt
+    rng = np.random.default_rng(0); hd = []; wn = []
+    for rep in range(2):
+        half = np.repeat(rng.random(len(y) // 10) < 0.5, 10)
+        for tr in (half, ~half):
+            te = ~tr; wc = caruana(Xc[tr], y[tr]); wb = caruana(Xb[tr], y[tr])
+            hd.append(roc_auc_score(y[te], Xc[te] @ wc) - roc_auc_score(y[te], Xb[te] @ wb)); wn.append(wc[-1])
+    hd = np.array(hd); hk = int((hd > 0).sum())
+    print(f"  house refit: cand vs base {hd.mean():+.5f} folds {np.round(hd, 5)} ({hk}/4 > 0), new family weight {np.mean(wn):.1f}/48")
+    ok = hd.mean() >= 5e-5 and hk >= 3
+    wbest = best[0] if best else 2
+    verdict = f"PASS house {hd.mean():+.5f} ({hk}/4), fixed-weight w={wbest:g}" if ok else f"FAIL house {hd.mean():+.5f} ({hk}/4)"
     print(f"GATE {a.name}: {verdict}")
     new = not os.path.exists(LOG)
     with open(LOG, "a") as fh:

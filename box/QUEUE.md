@@ -4,6 +4,13 @@ Luka's laptop session writes the code and the jobs; the box session runs them, i
 (`nohup bash <driver> > box/logs/<name>.out 2>&1 &`). Status words: OPEN / RUNNING / DONE / KEPT / DEAD. The box
 updates the status here and logs numbers in RESULTS.md. Jobs without a dependency on each other run at the same time.
 
+## J0 [STANDING] Team inbox: agent-exchange/BOX_JOBS.md on main
+Every ~30 min: `git fetch origin main && git show origin/main:agent-exchange/BOX_JOBS.md`. Run OPEN jobs from other
+loops alongside ours, since they are the team's ideas and get equal priority. Use a separate worktree per job
+(`git worktree add ../job_<id> <branch>@<commit>`) with the data folder linked in. Mark the job [RUNNING box] /
+[DONE] / [BLOCKED: why] in BOX_JOBS.md on main (pull with rebase, edit only that job's block, push). Upload outputs
+with `python box/ghrel.py upload box-results <file>`. If the job asks, run `box/gate.py gate` and paste the folds.
+
 ## J1 [OPEN] Prep K24 and K16 (fine-tune + leak-free sphere refit), days 1–7
 `KS="24 16" P=14 bash box/drivers/prep.sh`. 14 independent (K, day) jobs, about 4 threads and 3–5 GB each.
 
