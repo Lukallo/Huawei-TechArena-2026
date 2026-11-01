@@ -788,3 +788,7 @@ user bootstrap and 4 user-hash quarters. Bar: ≥ +0.0001 with CI > 0.
   **Reading:** seed noise is about 0 on real data, as on the twin. The overnight K24 heavy build isn't worth its 8–10 h.
 
 No B6 spec. Outputs are in `data/h5/` and `data/q3436/`, outside the team-greedy glob.
+
+## B6 K24: Luka's sf lineage with exposure + Q28 rounds (`lsfx24g` + `mnlx_lsf_k24`, `logs_r6/gv_l24.log`). KEPT at val gate
++0.00010 held-out over the kw pool, folds [+7e-5, +1.1e-4, +8e-5, +1.3e-4], 4/4. The final cache is queued in
+`logs_r6/driverB6.sh` (waiting for RAM behind the H1 frame build). K16 comes after, then `submission_r6_kb6.csv`.
