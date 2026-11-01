@@ -11,6 +11,34 @@ loops alongside ours, since they are the team's ideas and get equal priority. Us
 [DONE] / [BLOCKED: why] in BOX_JOBS.md on main (pull with rebase, edit only that job's block, push). Upload outputs
 with `python box/ghrel.py upload box-results <file>`. If the job asks, run `box/gate.py gate` and paste the folds.
 
+## J6 [OPEN, PRIORITY] Rebuild public pipelines as decorrelated lineages (the rglgb route: +0.0014 from a 0.8275 pipeline)
+Approved by Luka (2 Nov): run other teams' public code on our split, as Adarsh did with Russ-YANG. **Never use their
+prediction files. Only our own runs of their code.** Strength ~0.82+ with low within-event Spearman vs the pool is
+what pays.
+- **Raw CSVs first.** Luka downloads `train.csv` / `evaluation.csv` on the box through the portal (signed link valid
+  60 s), into the repo root. Then run `python box/mksplit.py data_v4`. It verifies the row order against
+  data/train.npz and writes `data_v4/`: the train rows before day 4, plus the pool's 479,090 val rows as
+  `evaluation.csv` (`labels.csv` stays hidden from the pipeline).
+- Per repo: `git clone` into `box/ext/<name>` (gitignored). Read the code first (network calls, deletes,
+  subprocesses). Install its requirements into the venv.
+  - **Val run:** point it at `data_v4/` and save its predictions for `data_v4/evaluation.csv`.
+  - **Final run:** on the real files, save its predictions for `evaluation.csv`.
+  - Then `python box/ext2fam.py <name> <val_pred.csv> <eval_pred.csv> [--score-col ...]` and
+    `python box/gate.py gate ...`. Report the standalone AUC, the Spearman and the house verdict.
+  - Change only paths, threads and the cutoff. Don't "improve" their model, so it stays decorrelated.
+- Order (public board in brackets):
+  1. **github.com/jancastachova/techarena2026-atu** (0.8258). History-only MF trained from scratch, audience
+     views, choice head, rank average of LGB/XGB/lambdarank/choice. Their `experiments/RESULTS.md` names the best
+     experiment (exp 40b); rebuild that one.
+  2. **github.com/Engr-Riaz-Ahmad-Butt/techarena-ctr-prediction** (0.8174): exposure-typicality experts plus a
+     logistic stack. See MAC_HANDOFF.md.
+  3. **github.com/Ife-Ojo/Huawei-CTR-Shared-Baseline** (0.8105): LGB/XGB/CatBoost plus a short-history specialist.
+  4. github.com/H1di/Huawei-Hackaton-2026 (no score): CTR counters, MF, item2vec, SASRec stacked into boosting.
+     Only if cheap.
+  Skip Russ-YANG (already in the pool as rglgb) and ACTOR-ALCHEMIST (Spearman 0.966, +0.0005).
+- Also gate each pipeline's **sub-models** as separate families (e.g. ATU's choice model alone, its MF score alone).
+  A single component can be more decorrelated than their blend.
+
 ## J1 [OPEN] Prep K24 and K16 (fine-tune + leak-free sphere refit), days 1–7
 `KS="24 16" P=14 bash box/drivers/prep.sh`. 14 independent (K, day) jobs, about 4 threads and 3–5 GB each.
 
