@@ -1,0 +1,12 @@
+base AUC 0.8160657948856899 [0s]
+val rows 479,090; users with first-event history info 1.000; trunc share 0.280
+event has-click AUC: warm density 0.5613896294383496  train has-click rate 0.5957989407498225  blend sum-rank 0.5604336153685469
+  n_ev[0,1) events   2860: warm 0.5434  train nan
+  n_ev[1,4) events  14580: warm 0.5460  train 0.5740
+  n_ev[4,10) events  17980: warm 0.5686  train 0.6002
+  n_ev[10,999) events  12489: warm 0.5878  train 0.6288
+z+lnev+lhc                               +0.00000 [-0.00002, +0.00002]
+z+lpw+tr+miss                            -0.00000 [-0.00001, +0.00001]
+z+lpw+lpw_tr+tr+miss                     +0.00002 [-0.00000, +0.00004]
+z+lpw+lpw_tr+tr+miss+lnev+lhc            +0.00002 [-0.00001, +0.00005]
+done 51s
