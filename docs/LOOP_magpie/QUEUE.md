@@ -69,7 +69,7 @@ cheap prototype test, build spec, leak note. The discoverer appends; the gate ex
 - **Leak note.** Same data rule as L1; the user's own post-cutoff history is used only through its own fold-in (a few Adam
   steps on that user's vector with items frozen).
 
-## L3 [OPEN, confirm with the coordinator that it does not collide with Adarsh's Q49] Click-only lineage: BM25-weighted implicit ALS with NO skip information anywhere
+## L3 [CODED: mg_l3_clickals.py, box job draft in JOBS_DRAFT.md; Q49 cleared by Adarsh (his Q49 = Russ-YANG factor code only)] Click-only lineage: BM25-weighted implicit ALS with NO skip information anywhere
 - **Mechanism.** The two strong lineages both read the 3.6M skip rows (rglgb as WALS confidences, the team as probability-
   weighted Rocchio skips and the softmax contrast); the skip-induced estimation noise is therefore SHARED. A lineage that
   never sees a skip (factors from the click log only, head columns from clicks and exposure counts only, no i_ctr) is
