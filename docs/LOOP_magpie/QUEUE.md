@@ -14,7 +14,7 @@ cheap prototype test, build spec, leak note. The discoverer appends; the gate ex
      constant). This is the Q45 failure mechanism: the optimiser, not the model class. Every lineage below is closed-form
      or warm-started. -->
 
-## L1 [RUNNING magpie-executor] Signed observed-only ALS lineage: clicks +1 / skips -a on OBSERVED cells, no implicit zeros, own head
+## L1 [HANDED TO BOX 1 Nov 23:35: prototype passed (0.79526, Spearman 0.852); gate + bag as JOB-magpie-1 in agent-exchange/BOX_JOBS.md] Signed observed-only ALS lineage: clicks +1 / skips -a on OBSERVED cells, no implicit zeros, own head
 - **Mechanism.** Explicit-feedback ridge ALS on the (user x item) matrix of observed pre-cutoff cells only: target +1 for
   every click (train clicks + pre-cutoff history-log entries), -a for every skipped impression (a about 0.3, skip weight w_s),
   ridge lambda, rank K, free user vectors solved by ridge (closed form, 16-30 sweeps). Unobserved cells carry no information.

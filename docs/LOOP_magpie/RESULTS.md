@@ -1,7 +1,21 @@
 # loop-magpie results
 
+> **LOOP PAUSED (1 Nov 23:30, Luka): all magpie compute stopped; heavy work goes to the box (claude-dev) via agent-exchange/BOX_JOBS.md on main.** L1 posted as JOB-magpie-1.
+
 Banners (board scores, CANDIDATE CSV, CANDIDATE BOMB) go at the top, newest first. Then one section per tested idea,
 newest last: id, script, standalone VAL_DAY=4 AUC, within-event Spearman vs the r6_rg blend, held-out delta + folds
 from `tools/loop/mg_gate.py`, leak argument, verdict.
 
 Reference: r6_rg pool full-val 0.81747 (board 0.830878); rglgb standalone 0.81152, Spearman vs our pool 0.906.
+
+## L1 (1 Nov, executor): signed observed-only ALS + LightGBM head. PROTOTYPE PASSED; gate not run here (handed to the box)
+
+Script `mg_l1_sals.py` (MODE=raw / head). Raw grid on the 479,090 pool rows (VAL_DAY=4 cutoff):
+- random init K16, a 0.3, lambda 3, w_skip 0.25: cos 0.76842, within Spearman vs blend 0.787 / vs rglgb 0.802;
+- SVD init K16, lambda 3, w_skip 0.1: cos **0.77439** (within-AUC 0.7806), Spearman 0.838 / 0.855; dot 0.75435.
+Head (`l1_head_a`: SVD init K16 w_skip 0.1 lambda 3, train frames days 2-3, LightGBM 400 rounds, 1 seed):
+**standalone 0.79526**, within-AUC 0.7859, within Spearman **0.852 vs the r6_rg blend, 0.869 vs rglgb**. Top gain:
+cosf_sm, cosf_dmean, dot0, cosf_dmax. Output `data/mg_l1_va.npy` (pool va_rowidx order). Passes the prototype bar
+(>= 0.795, Spearman <= 0.96). Paired held-out gate and the bigger head (days 1-3, 600 rounds, 2 seeds; `l1_head_b`)
+were stopped before finishing. Leak: fits at cutoff c use e_ts < c impressions/labels and h_ts < c history only;
+a row's own history enters only its own fold-in/history columns.

@@ -14,13 +14,13 @@ import scipy.sparse as sp
 from scipy.stats import rankdata
 from sklearn.metrics import roc_auc_score
 
-D = "data"; C4 = 1737676800; C3 = C4 - 86400
+D = os.environ.get("DATA_DIR", "data"); C4 = 1737676800; C3 = C4 - 86400
 MODE = os.environ.get("MODE", "raw")
 K = int(os.environ.get("K", 16)); A = float(os.environ.get("A", 0.3)); LAM = float(os.environ.get("LAM", 3.0))
 WS = float(os.environ.get("WS", 0.25)); SW = int(os.environ.get("SW", 20)); BIAS = int(os.environ.get("BIAS", 0)); HCUT = int(os.environ.get("HCUT", 1)); INIT = os.environ.get("INIT", "rand")
 TAG = os.environ.get("TAG", f"K{K}_A{A}_L{LAM}_W{WS}_B{BIAS}_{INIT}")
 t0 = time.time()
-z = np.load(f"{D}/train.npz"); PZ = np.load("C:/Users/luka/magpie_pool/pool_r6_rg.npz")
+z = np.load(f"{D}/train.npz"); PZ = np.load(os.environ.get("POOL", "C:/Users/luka/magpie_pool/pool_r6_rg.npz"))
 r_ev, r_user, r_item, r_click = z["r_ev"], z["r_user"], z["r_item"], z["r_click"]
 e_user, e_ts, e_tb, e_dt, h_off, h_item, h_ts = z["e_user"], z["e_ts"], z["e_tb"], z["e_dt"], z["h_off"], z["h_item"], z["h_ts"]
 NU, NI = 54456, 50000
@@ -218,6 +218,8 @@ if MODE == "raw":
     X, names, rows = event_features(F, pev, raw_only=True)
     for j, n in enumerate(names):
         report(f"{TAG} {n}", to_pool(rows, X[:, j].astype(np.float64)))
+    if os.environ.get("SAVE_PQ"):
+        np.savez(f"{D}/mg_l1_PQ_{TAG}.npz", P=F["P"], Q=F["Q"], bi=F["bi"])
     if os.environ.get("SAVE_RAW"):
         np.save(f"{D}/mg_l1_raw_{TAG}_va.npy", to_pool(rows, X[:, names.index('dotf')].astype(np.float64)))
 
@@ -249,5 +251,5 @@ if MODE == "head":
     log("top gain: " + ", ".join(f"{n} {g:.0f}" for g, n in imp))
     sv = to_pool(rows_va, pv)
     report(f"L1 head {TAG}", sv)
-    np.save(f"{D}/mg_l1_va.npy", sv); np.save(f"{D}/mg_l1_Rva.npy", ri)
-    log("saved data/mg_l1_va.npy, data/mg_l1_Rva.npy")
+    OUTN = os.environ.get("OUTN", "mg_l1"); np.save(f"{D}/{OUTN}_va.npy", sv); np.save(f"{D}/mg_l1_Rva.npy", ri)
+    log(f"saved data/{OUTN}_va.npy")
