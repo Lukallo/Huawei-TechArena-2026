@@ -4,3 +4,23 @@
 [ 452s] A probit-z 48 vs rank 48                       +0.00003 folds [3.e-05 3.e-05 2.e-05 5.e-05] (4/4)
 [ 999s] A rank 96 steps vs 48                          +0.00001 folds [1.e-05 1.e-05 1.e-05 1.e-05] (4/4)
 [1136s] A rank 24 steps vs 48                          -0.00001 folds [ 1.e-05 -2.e-05 -5.e-05  1.e-05] (2/4)
+[1271s] full-val weights {'tsfx24g': np.int64(1), 'mnlx_lsf_k24_seed0': np.int64(4), 'mnlx_tsf_k16_seed0': np.int64(5), 'mnlx_tsf_k20_seed0': np.int64(3), 'mnlx_warm_k12_seed0': np.int64(2), 'tsfxw14g': np.int64(1), 'tsfx20g': np.int64(2), 'tsfx16g': np.int64(8), 'lsfx24g': np.int64(6), 'rglgb': np.int64(16)}
+[1387s] A curve: rank (1-a)*rest + a*rglgb, a=0.20: 0.81725
+[1388s] A curve: rank (1-a)*rest + a*rglgb, a=0.25: 0.81738
+[1388s] A curve: rank (1-a)*rest + a*rglgb, a=0.30: 0.81745
+[1388s] A curve: rank (1-a)*rest + a*rglgb, a=0.33: 0.81746
+[1389s] A curve: rank (1-a)*rest + a*rglgb, a=0.40: 0.81739
+[1389s] A curve: rank (1-a)*rest + a*rglgb, a=0.45: 0.81726
+[1389s] A curve: rank (1-a)*rest + a*rglgb, a=0.50: 0.81706
+[1391s] rg cols ['wals9_dotavg_dev', 'wals8b_dot_dev', 'wals8b_dot', 'wals8b_dotavg_dev', 'wals9_dotavg', 'wals8b_dotavg', 'als10_dotavg_dev', 'wals8b_hdot_dev', 'als10_dotavg', 'ic_all_dev', 'svdi16b_dot', 'ch_p', 'ch_p_dev', 'ui_noclick'] nan share 0.0703
+[1395s] B bases: rglgb 0.81151  r6_rg team 0.81746
+[1456s] B over rglgb: + exposure (R3 standalone)       +0.00122 [+0.00085, +0.00165]
+[1520s] B over rglgb: + permuted exposure (null)       -0.00064 [-0.00080, -0.00044]
+[1579s] B over r6_rg team: + exposure                  -0.00035 [-0.00041, -0.00015]
+[1621s] B over r6_rg team: + rg frame cols (R4 proxy)  -0.00045 [-0.00068, -0.00024]
+[1677s] B over r6_rg team: + permuted exposure (null)  -0.00061 [-0.00075, -0.00050]
+[1930s] C greedy + proxy rglgb+expo vs current 10      +0.00012 folds [1.4e-04 1.2e-04 1.2e-04 9.0e-05] (4/4)
+[2062s]    weights rglgb 6, new 11
+[2200s] C greedy + control rglgb recal vs current 10   +0.00000 folds [0. 0. 0. 0.] (0/4)
+[2270s]    weights rglgb 16, new 0
+[2402s] C greedy + control rglgb+perm expo vs current 10 -0.00000 folds [ 0.e+00  0.e+00 -1.e-05  0.e+00] (0/4)

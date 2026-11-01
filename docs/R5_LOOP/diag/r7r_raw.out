@@ -9,3 +9,7 @@
 [ 435s] + gen_dot        +0.000030 folds [ 5.4e-05 -1.4e-05  4.2e-05  3.8e-05] (3/4)  full-val weight 2/48
 [ 608s] + ch_p           +0.000000 folds [0. 0. 0. 0.] (0/4)  full-val weight 0/48
 [ 766s] + wals9_dotavg   +0.000030 folds [4.5e-05 5.0e-06 3.4e-05 3.7e-05] (4/4)  full-val weight 2/48
+[ 925s] + wals8b_dot     +0.000048 folds [5.3e-05 2.5e-05 6.4e-05 4.9e-05] (4/4)  full-val weight 2/48
+[1090s] + als10_dotavg   -0.000007 folds [ 0.0e+00  0.0e+00  0.0e+00 -2.7e-05] (0/4)  full-val weight 0/48
+[1249s] + all six raw    +0.000124 folds [1.70e-04 8.10e-05 1.06e-04 1.37e-04] (4/4)
+[1249s] done
