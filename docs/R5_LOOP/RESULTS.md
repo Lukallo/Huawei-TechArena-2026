@@ -677,3 +677,11 @@ within-slate z-score, as residual columns over the tsfx24g exposure bag (q11 con
 Every CI spans 0 and the best arm is +0.00007, under the +0.0001 bar. The GBDT already gets most of the slate context
 from its `_dmax` / `_rk` / `_ev*` columns. AA's 64-d context head isn't something our pool is missing.
 
+
+## A3 tsf K20 / K16 exposure lineages (1 Nov, `logs_r6/driver3.sh` via driver7). Both KEPT at val-only gate
+- **K20** (`tsfx20g` bag + `mnlx_tsf_k20` net, `logs_r6/gv_k20.log`): **+0.00015** held-out, folds [+1.8e-4, +1.3e-4,
+  +2.4e-4, +4e-5], 4/4. Finals built (K20 final cache in `data/fk20`, 02:25–03:30).
+- **K16** (`tsfx16g` + `mnlx_tsf_k16`, `logs_r6/gv_k16.log`): **+0.00026**, folds [+2.5e-4, +3.0e-4, +1.6e-4, +3.4e-4], 4/4.
+  The final cache has been building since 04:21.
+- Each was gated against the board-0.829130 pool without the other. driver7's combined greedy (`submission_r6_all.csv`)
+  measures them together after A4.

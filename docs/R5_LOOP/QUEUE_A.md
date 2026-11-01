@@ -38,7 +38,7 @@ rebuilt for those rows (`r6_expo_dump.py`); val rows equal tsn24's. k14 (`pt2wb_
 runs first and is gated val-only; k12/k16 val and every warm final need cache rebuilds (6.6 GB, separate DATA_DIR
 via `logs_r6/mkfk.sh` so `data/final_*` stays K24), only for a val pass.
 
-## A3 [QUEUED in logs_r6/driver7.sh after the warm final (driver3 crashed on a gate race, fixed)] More GBDT lineages with exposure + Q28 rounds (tsf K20, K16), plus Q23 group-share columns
+## A3 [KEPT 1 Nov: K20 +0.00015, K16 +0.00026 held-out (4/4 each); finals via driver7 → submission_r6_all.csv] More GBDT lineages with exposure + Q28 rounds (tsf K20, K16), plus Q23 group-share columns
 Use the `r5b_q11_family.py` exposure columns and the `r5b_q28_family.py` n* rounds on the tsf K20 and K16 caches
 (diversity: `mnl_tsf_k16_seed1` already has weight 3). As a separate arm, add Q23's 13 non-categorical group-share
 columns (`r5l_q23_feats.py`) to `tsfx24g`: +0.00015 residual, which passes the lowered gate.
