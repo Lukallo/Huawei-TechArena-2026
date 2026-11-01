@@ -24,3 +24,5 @@
 [2200s] C greedy + control rglgb recal vs current 10   +0.00000 folds [0. 0. 0. 0.] (0/4)
 [2270s]    weights rglgb 16, new 0
 [2402s] C greedy + control rglgb+perm expo vs current 10 -0.00000 folds [ 0.e+00  0.e+00 -1.e-05  0.e+00] (0/4)
+[2468s]    weights rglgb 16, new 0
+[2468s] done

@@ -285,3 +285,69 @@ matches `data/r5b_expo_spec_va.npy` exactly (corr 1.0000). Then `r7_rg_lgbx.py -
 `r7_rg_choice.py`: same Head / loss / EMA / preprocessing as choice_head.py, streamed float32 inputs (expected about
 7 GB, against 10 GB for theirs). Declared 8 GB, HEADROOM 0.6.
 ## R4 [WAITING for discoverer spec] rg columns (`wals9_dotavg*`, `wals8b_*`, `gen_p`, `gen_dot`) in our tsfx24g bag
+
+## Round 7 (rinse): discoverer ranking, 1 Nov 22:30
+Evidence: `docs/R5_LOOP/diag/r7r_rinse.py` / `.out` and `r7r_raw.py` / `.out` (light, cached val predictions only;
+the 10 families the rg greedy picked reproduce its gate exactly: +0.00139, folds [0.00125 0.00154 0.00115 0.00161]).
+**Gate base for every item = the rg pool**: `EX`/`DR` of `logs_r6/rg_driver3.sh` (incl. `rglgb:pt2rglgb:data/rglgb_ev.npy`),
+`NEW=<item>`. Keep at ≥ +0.00005, 3/4. Ranked by expected gain per hour:
+
+| rank | item | expected gain vs rg pool | evidence | cost |
+|---|---|---|---|---|
+| 1 | **R6 gen_p raw family** (new) | **+0.00013** measured | r7r_raw: +0.000131, 4/4, weight 4/48 | 20 min, 3 GB, 30 MB disk, no build |
+| 2 | R2 rgxe (running) | +0.00010 to +0.00025 | proxy (OOF stack of rglgb + our 38 expo cols) +0.00012 4/4 with weight 11 vs rglgb 6; both controls (recal only, user-permuted expo) +0.00000; standalone +0.00122 vs null −0.00064 | as driver2 |
+| 3 | R3 rgch (running) | +0.0002 to +0.0005 (uncertain) | their log: +0.0012 blended over their LGB at both cutoffs; their simple `ch_p` model adds 0 as a raw family, so all of the value has to come from the MLP head | as driver3 |
+| 4 | R7 probit-z + 96 steps in the final greedy (new) | +0.00003 to +0.00004 | probit-z vs rank +0.00003 4/4; 96 vs 48 steps +0.00001 4/4; 24 steps −0.00001 | 30 min, 3 GB, no build |
+| 5 | R1 rgsd (running) | +0.00003 to +0.00006 | rg-weight curve flat at the optimum (a = 0.25 / 0.30 / 0.33 / 0.40: 0.81738 / 0.81745 / 0.81746 / 0.81739), so seeds only cut noise in a 1/3 share; their log has multi-seed at +0.0001 standalone | as driver1 |
+| 6 | R8 rg variant `--userprop --histdisp`, seed 4 (new) | +0.00002 to +0.00005 | their log: userprop +0.00014, histdisp +0.00008 standalone (absorbed in their blend); it is also one more seed | 15 min val + 15 min final, 7 GB (as R1) |
+| 7 | R4 rg columns in our tsfx24g bag | ≤ +0.00005 beyond R6 | residual over r6_rg with 14 rg frame columns −0.00045 against a null near −0.0006; R6 takes the same information at zero cost and keeps the bags decorrelated | val cache 5.5 GB plus final 6.6 GB, about 6 GB disk: **do it only after R6 and only if there is time** |
+| — | dead or not worth it now | ~0 | `--days 4` (the val frame at 01-20 is empty; their "later cutoffs only" is flat, and final-mode days 4 can't be validated); `--target day` (first-only cost us −0.0003; both is right); SVD/ALS at other ranks (their WALS 9 / ALS 10 are optimal; `als10_dotavg` raw family +0.00000); `--cos` (flat in their log); `ch_p` raw family (+0.00000); AA full source (197 files, a 31-version chain, more than a day of work; Fable's +0.0003 to +0.0007 does not fit before 4 Nov alongside R2/R3) | |
+
+Rough sum of the live items (they overlap): +0.0004 to +0.0008, against the +0.00052 gap.
+
+## R6 [OPEN, do first] Russ-YANG generative choice likelihood `gen_p` as its own family (`rggen`), no build
+`gen_features.py` outputs already exist for the val cutoff (`gen_1737676800.parquet`, every row from 24 Jan on, 0
+val rows missing, AUC 0.79714) and for eval (`gen_1737936000.parquet`, 529,390 rows). It is a separate estimator
+(WALS-anchored choice model fit with warm-up clicks) that rglgb uses only as one column of 204; as a family it
+gets weight 4/48 and **+0.000131 held-out, folds [+0.00017, +0.000085, +0.000106, +0.000164], 4/4**. Rider:
+`wals8b_dot` (raw rg column) +0.000048, 4/4; gate it as a second family after R6 (the six raw columns together scored
++0.000124, i.e. gen_p carries it all; gen_dot +0.00003, wals9_dotavg +0.00003, ch_p and als10 0).
+```
+cd "/c/Users/Adarsh Arun/Downloads/Huawei-TechArena-2026"; L=logs_r6; FEAT=data/rg/repo/data/feat; . ./r6_ramgate.sh
+EX="<EX of rg_driver3.sh>"; DR="<DR of rg_driver3.sh>"
+"$PY" -c "import polars as pl; F='$FEAT'
+for c, o in ((1737676800, 'rggen_val'), (1737936000, 'rggen_eval')):
+    pl.read_parquet(f'{F}/gen_{c}.parquet', columns=['rowid', 'gen_p']).rename({'gen_p': 'pred'}).write_parquet(f'{F}/{o}.parquet')"
+run r7_gen_fam $L/r7_gen_fam.log 3 "$PY" -u r7_rg_fam.py $FEAT/rggen_val.parquet rggen
+run r7_gen_ev  $L/r7_gen_ev.log  2 "$PY" -u r7_rg_ev.py $FEAT/rggen_eval.parquet data/rggen_ev.npy data/rglgb_ev.npy
+run gv_rggen   $L/gv_rggen.log   3 VALONLY=1 NEW=rggen DROP=$DR EXTRA=$EX,rggen:pt2rggen:data/rggen_ev.npy "$PY" -u r6_team_greedy.py
+# rider: same three steps with name rgw8, column wals8b_dot from $FEAT/rg4_1737676800_val_0.parquet and
+# $FEAT/rg4_1737936000_eval_0.parquet (rowid + wals8b_dot -> pred); gate with NEW=rgw8 over rg pool + rggen.
+```
+Then add `rggen` (and `rgw8` if it passes) to driver5's combined greedy. Peak 3 GB (the train.csv rowid scan in
+`r7_rg_fam.py`); 30 MB disk. Check that `r7_gen_ev` reports 0 missing.
+**Leak.** Same file rglgb already consumes through `--gen`: fit on impressions before each cutoff plus warm-up
+clicks from the history lists (no post-cutoff clicks in any history, their audit 0/708k). rglgb with it carried 1:1.
+
+## R7 [OPEN, at the final combined greedy] probit-z columns + 96 Caruana steps
+Copy `r6_team_greedy.py` to `r7_team_greedy.py` (don't edit drivers or the r6 file). Add env `Z=1`: build
+`Xva`/`Xev` columns as `norm.ppf(rankdata(s)/(len(s)+1))` instead of `rk(s)`. Add env `STEPS` (default 48)
+passed to `caruana`. The output stays `rankdata(Xev @ w)/(n+1)`. Run driver5's combined greedy twice (rank/48 and
+Z=1 STEPS=96) and keep the higher held-out. Measured on the 10 picked families: Z +0.00003 4/4, 96 steps +0.00001 4/4.
+3 GB, about 60 min at 96 steps (twice the 48-step time). Leak: none (blending only).
+
+## R8 [OPEN, after R1 if R1 passes] rg LightGBM with `--userprop --histdisp`, seed 4 (`rgfx`)
+Both flags are computed at load time from files that already exist (`events.parquet`, `din_wals_<cutoff>.npz` for
+every cutoff incl. the final 24–26 Jan and 27 Jan), so no frame rebuild. If `r7_rg_lgbx.py` does not pass these
+flags through, add them by calling `train_lgb.add_userprop` / `add_histdisp(df, cutoff)` on each part after
+`add_gen`, the way train_lgb.main does. Val: `r7_rg_lgbx.py --mode val --seeds 4 --userprop --histdisp --pred-out
+$FEAT/val_pred_rg4fx_1737676800.parquet` (7 GB gate, as R1) → `r7_rg_fam.py … rgfx` → gate `NEW=rgfx` over the rg
+pool + rgsd. Final as R1 (`--mode submit`, ~15 min on the cached frames). Disk: 30 MB. Leak: userprop uses warm-up
+history before TRAIN_START plus pre-cutoff events; histdisp uses the cutoff's WALS and the row's own history.
+
+## R4 spec (discoverer): rg columns inside our tsfx24g bag. LOW, after R6
+If there is RAM and time after R2/R3/R6: join `wals9_dotavg, wals9_dotavg_dev, wals8b_dot, wals8b_dot_dev,
+wals8b_dotavg_dev, gen_p, gen_p_dev, gen_dot` (rowid-keyed from the rg4 val/day/first frames and `gen_<cutoff>`
+parquets, mapped to our cache rows with `data/rg/repo/data/rows.parquet` row order = train.npz) into the
+tsfx24g val cache as extra columns, rerun `r6_q28_family.py` val, gate. Proxy says ≤ +0.00005 beyond R6, and it moves
+our bag toward rglgb (lower diversity). Cost: val cache 5.5 GB, final 6.6 GB, about 6 GB of disk (14 GB free now).
