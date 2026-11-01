@@ -12,3 +12,5 @@ __pycache__/
 data_twin*/
 *.pdf
 *.log
+logs_wasabi/
+submission_wasabi_*.csv
