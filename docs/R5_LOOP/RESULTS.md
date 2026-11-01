@@ -804,3 +804,28 @@ Their LightGBM (WALS/ALS/SVD + generative + event-aggregate features, 204 column
 scores **0.81155** on our exact VAL_DAY=4 rows (479,280), eval-mix reweighted 0.81217. Our best single model is about
 0.8146. The prediction write failed on a full disk (14:01). Caches were freed and it is retraining; then the choice
 head, then `r6_rg_eval.py` (Spearman vs kw) and the paired gates.
+
+## Discoverer round 14 (1 Nov evening): target design, final-mode recency, objective, self-training, has-click sources. No bomb
+
+Scripts and outputs are in `docs/R5_LOOP/diag/r14_*.py` (+ `.out`). VAL_DAY=4 throughout.
+- **Training target design (idea 1).** Round 8 (`r8_wt.out`, same 30%-user light frame) already measured it: first-event-only
+  training −0.00029 [−0.00047, −0.00008], eval-mix importance weights −0.00040, non-first ×0.5 +0.00002. Russ-YANG's log
+  says the same (eval-mix weights −0.0009, later cutoffs only: flat). TARGETS=all is the right population. DEAD.
+- **Recent targets (idea 2, `r14_tgt.py`).** Final mode already trains on cutoffs day 1..6 with targets through 27 Jan
+  (`pipeline.py main`). Proxy: dropping the latest cutoff (day 3) −0.00007 [−0.00021, +0.00007]; latest cutoff only
+  −0.00034; latest ×3 weight +0.00000. Recency adds little beyond row count. DEAD.
+- **Cross-event listwise objective (idea 4, `r14_tgt2.py`).** rank_xendcg over random 500-event query groups:
+  0.81156 vs binary 0.81249, **−0.00093** [−0.00119, −0.00071]. Logloss is already the right objective for global AUC. DEAD.
+- **Self-training on the target rows (idea 5, transductive, label-free).** Val rows added with soft labels
+  (cross_entropy objective), same 30%-user frame. Labels from the same model: **+0.00012 [+0.00002, +0.00021]**. Labels
+  from the full-data model: +0.00020, but that is distillation from a stronger model, not information. Lever-sized on a
+  single light model, and likely absorbed by the bag and blend. Not a candidate.
+- **Has-click from warm-up click density (`r14_warmrate.py`).** Warm-up click rate ÷ train event rate (label-free with
+  respect to train labels) has event has-click AUC 0.561 alone (train has-click rate 0.596). As a residual over
+  probit(rank(r6_kl24)): +0.00002 [−0.00001, +0.00005]. DEAD.
+- **Raw exposure coordinates (`r14_eraw.py`; e_u, f_i as LightGBM residual columns, transductive SVD).** e_u
+  −0.00011, against a user-permuted null of −0.00015 (net +0.00004); f_i −0.00060 (overfits). c_u and item appeal don't
+  depend on exposure position. DEAD.
+- **Transductive refit (idea 3).** Already in production: the exposure SVD includes every user's target slate (x_all).
+  Taste factors can't gain from unlabelled slates, because slates are taste-independent (T14, T19; Russ-YANG matching
+  AUC 0.508). Closed by argument; no run.
