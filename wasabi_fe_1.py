@@ -9,8 +9,8 @@ import numpy as np
 
 T0 = 1737331200   # 2025-01-20 00:00 UTC
 CUT = 1737936000  # 2025-01-27 00:00 UTC
-tr = np.load("data/train.npz")
-ev = np.load("data/eval.npz")
+tr = dict(np.load("data/train.npz"))
+ev = dict(np.load("data/eval.npz"))
 r_ev = tr["r_ev"]; r_item = tr["r_item"]; y = tr["r_click"].astype(np.int8)
 nE = tr["e_user"].shape[0]
 print("train events", nE, "rows", r_ev.shape[0])
@@ -36,21 +36,19 @@ print("dup (event,item) pairs:", (c > 1).sum())
 # 3. orphan history clicks
 e_user = tr["e_user"]; e_ts = tr["e_ts"]; h_off = tr["h_off"]; h_item = tr["h_item"]; h_ts = tr["h_ts"]
 clicked_rows = np.flatnonzero(y == 1)
-ck = set(zip(e_user[r_ev[clicked_rows]].tolist(), e_ts[r_ev[clicked_rows]].tolist(), r_item[clicked_rows].tolist()))
-# use last event per user: its history = latest 20 clicks before it
-last = {}
-for e in range(nE):
-    last[e_user[e]] = e
+W0 = T0 - 30 * 86400
+def K(u, ts, it):
+    return (u.astype(np.int64) << 40) | (((ts.astype(np.int64) - W0) // 60) << 16) | it.astype(np.int64)
+ck = np.unique(K(e_user[r_ev[clicked_rows]], e_ts[r_ev[clicked_rows]], r_item[clicked_rows]))
 hist_user = np.repeat(e_user, np.diff(h_off))
 inwin = h_ts >= T0
 print("history entries total", h_ts.size, "in train window", inwin.sum())
-# check uniqueness: sample over all entries in window
-idx = np.flatnonzero(inwin)
-orph = 0
-for k in idx[:: max(1, idx.size // 400000)]:
-    if (int(hist_user[k]), int(h_ts[k]), int(h_item[k])) not in ck:
-        orph += 1
-print("orphans in sampled window entries:", orph, "of", idx[:: max(1, idx.size // 400000)].size)
+hk = K(hist_user[inwin], h_ts[inwin], h_item[inwin])
+print("train-history window entries not matching a train click:", (~np.isin(hk, ck)).sum(), "of", hk.size)
+# same check ignoring item (timestamp + user only)
+ck2 = np.unique(K(e_user[r_ev[clicked_rows]], e_ts[r_ev[clicked_rows]], np.zeros(clicked_rows.size, np.int64)))
+hk2 = K(hist_user[inwin], h_ts[inwin], np.zeros(inwin.sum(), np.int64))
+print("  ... not matching a (user, ts) click event:", (~np.isin(hk2, ck2)).sum())
 # does each train event's history end strictly before e_ts?
 lastts = np.where(np.diff(h_off) > 0, h_ts[np.maximum(h_off[1:] - 1, 0)], -1)
 print("events with history ts >= event ts:", (lastts >= e_ts).sum())
@@ -60,13 +58,8 @@ eh_off = ev["h_off"]; eh_ts = ev["h_ts"]; ee_ts = ev["e_ts"]
 print("eval events", ee_ts.size, "min ts", ee_ts.min() - CUT, "s after cut; hist ts >= CUT:", (eh_ts >= CUT).sum())
 eh_user = np.repeat(ev["e_user"], np.diff(eh_off))
 ein = eh_ts >= T0
-idx = np.flatnonzero(ein)
-orph = 0
-for k in idx:
-    if (int(eh_user[k]), int(eh_ts[k]), int(ev["h_item"][k])) not in ck:
-        orph += 1
-print("eval-history train-window entries:", idx.size, "orphans:", orph)
-
+ek = K(eh_user[ein], eh_ts[ein], ev["h_item"][ein])
+print("eval-history train-window entries:", ein.sum(), "orphans:", (~np.isin(ek, ck)).sum())
 # 5. same-user same-minute events
 k2 = e_user.astype(np.int64) * 10**10 + e_ts
 u2, c2 = np.unique(k2, return_counts=True)

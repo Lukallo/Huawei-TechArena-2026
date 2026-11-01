@@ -20,8 +20,8 @@ from sklearn.metrics import roc_auc_score as AUC
 t0 = time.time()
 T0, DAY = 1737331200, 86400
 C = T0 + 4 * DAY
-T = np.load("data/train.npz")
-P = np.load("data/pool/pool_r6_rg.npz")
+T = dict(np.load("data/train.npz"))
+P = dict(np.load("data/pool/pool_r6_rg.npz"))
 import json
 W = json.load(open("data/pool/pool_r6_rg.json"))["weights"]
 R = P["va_rowidx"]; y = P["y_va"].astype(np.int8)
@@ -74,9 +74,7 @@ n_clk_wu = np.where(hit, wkc[j], 0).astype(float)
 n_tot = n_clk_tr + n_clk_wu
 # in-window: occurrences of the item in the row's own history
 in_win = np.zeros(n)
-uev, inv = np.unique(vev, return_inverse=True)
-for k_ev, e in enumerate(uev):
-    pass
+uev = np.unique(vev)
 hist_len = (h_off[vev + 1] - h_off[vev]).astype(float)
 # vectorised: build (event,item) keys of history entries for val events
 lens = h_off[uev + 1] - h_off[uev]
@@ -105,9 +103,10 @@ lu = e_user[pre_ev]; ol = np.lexsort((e_ts[pre_ev], lu)); lastev = np.full(NU, -
 lastev[lu[ol]] = pre_ev[ol]  # later overwrite -> last
 le = lastev[vu]
 # rows of the last event
-evrow_start = np.searchsorted(r_ev, np.arange(len(e_ts)))  # rows contiguous & sorted by event? check
-sorted_ok = np.all(np.diff(r_ev) >= 0)
-print("rows sorted by event:", sorted_ok)
+rs = np.r_[0, np.flatnonzero(np.diff(r_ev) != 0) + 1]
+evrow_start = np.empty(len(e_ts), np.int64); evrow_start[r_ev[rs]] = rs
+sorted_ok = len(rs) == len(e_ts)
+print("rows contiguous by event:", sorted_ok)
 if sorted_ok:
     lk = []
     for e in np.unique(le[le >= 0]):

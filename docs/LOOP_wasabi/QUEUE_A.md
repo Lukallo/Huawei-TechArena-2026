@@ -27,6 +27,11 @@ commands the driver runs (worked out from the scripts; all through the RAM gate,
 
 Measured peaks (peak working set): _filled in as steps finish_.
 
+**Blocked on RAM (1 Nov 23:40).** The driver is alive but waiting at the gate: free RAM fell from 6.8 to about 3.6 GB
+(Chrome holds 13.8 GB in 141 processes; the only python is another agent's wasabi_fe_1.py at 0.6 GB). The first step
+needs 5.0 GB free (3.5 + 1.5 headroom), the cache step 7.6 GB (6.6 + 1.0). It starts by itself when Chrome frees
+memory; closing Chrome tabs is the only way to unblock it.
+
 Nothing is cached on this machine yet; `data/` holds only `train/eval/meta.npz` and the pool. Every W item needs this
 base. The chain, as Adarsh built it (check each step's script header before running it):
 
