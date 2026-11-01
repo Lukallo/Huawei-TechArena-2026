@@ -1,5 +1,7 @@
 # Results
 
+> **CANDIDATE CSV (1 Nov 15:53): `submission_r6_kl24.csv`, current best.** kw pool + B6 K24 (Luka's sf lineage with exposure: `lsfx24g`, `mnlx_lsf_k24`). Held-out **+0.00060** over 0.81538, folds [+0.00060, +0.00067, +0.00058, +0.00056]; **+0.00013 over kw** (4/4). Expected board about 0.8294–0.8295. Format OK. Not uploaded.
+
 > **BOARD (1 Nov 09:42): `submission_r6_kw.csv` scored 0.829299**, +0.000169 over r6_b, against about +0.00026 held-out (about 0.65× carry, within the ±0.00012 board noise). Top-15 line 0.830839: gap **+0.00154**.
 
 > **CANDIDATE CSV (1 Nov 07:48): `submission_r6_kw.csv`, current best.** k pool + warm k12 exposure net. Held-out team **0.81585**: **+0.00048** over the 0.81538 baseline, folds [+0.00049, +0.00055, +0.00047, +0.00041]; +0.00006 over k (4/4); about **+0.00026 over r6_b** (board 0.829130), so the expected board is about 0.8294. Format OK. Not uploaded. Also written: `submission_r6_all.csv` (+0.00041) and `submission_r6_w.csv` (+0.00042), both below kw.

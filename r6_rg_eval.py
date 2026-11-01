@@ -33,9 +33,11 @@ def to_ours(df, col):
 rk = lambda a: pl.Series(a).rank().to_numpy() / len(a)
 lgb = to_ours(pl.read_parquet(f"{RG}/val_pred_rg4_{VC}.parquet"), "pred")
 ch_files = sorted(glob.glob(f"{RG}/choice_rg4_val_{VC}_*_s*.parquet"))
-ch = np.mean([rk(to_ours(pl.read_parquet(f), "p_choice")) for f in ch_files], 0)
-print(f"choice seeds: {len(ch_files)}; missing rows lgb {np.isnan(lgb).sum()}, choice {np.isnan(ch).sum()}")
-fams = {"lgb": lgb, "ch": ch, "bl": 0.7 * rk(ch) + 0.3 * rk(lgb)}
+fams = {"lgb": lgb}
+if ch_files:   # the choice head can be missing (it needs ~10 GB); then score LightGBM alone
+    ch = np.mean([rk(to_ours(pl.read_parquet(f), "p_choice")) for f in ch_files], 0)
+    fams.update(ch=ch, bl=0.7 * rk(ch) + 0.3 * rk(lgb))
+print(f"choice seeds: {len(ch_files)}; missing rows lgb {np.isnan(lgb).sum()}")
 
 kw = np.load(f"{D}/r6_kw_va.npy")                       # team blend, on the greedy's kept rows
 keep = np.isin(Rva, np.load(f"{D}/luka_v94/data/s4_Rva.npy")) if len(kw) != len(Rva) else np.ones(len(Rva), bool)
