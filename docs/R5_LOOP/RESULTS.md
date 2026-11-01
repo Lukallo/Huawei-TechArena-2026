@@ -687,3 +687,7 @@ from its `_dmax` / `_rk` / `_ev*` columns. AA's 64-d context head isn't somethin
   The final cache has been building since 04:21.
 - Each was gated against the board-0.829130 pool without the other. driver7's combined greedy (`submission_r6_all.csv`)
   measures them together after A4.
+
+## A4 SLATE=1 `_tr` co-show columns in the exposure bag (`tsfx24slg`, `logs_r6/gv_sl.log`). DROPPED
+−0.00000, folds [0, −3e-5, +1e-5, 0], 1/4. Without Luka's leaky `_all` pair, the co-show columns add nothing over the
+exposure bag. No final was built.
