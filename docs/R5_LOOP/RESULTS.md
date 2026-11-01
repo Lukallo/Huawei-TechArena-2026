@@ -1,5 +1,7 @@
 # Results
 
+> **BOARD (1 Nov 16:11): `submission_r6_kl24.csv` scored 0.829426**, +0.000127 over kw against +0.00013 held-out (exactly 1:1). Top-15 line 0.830839: gap **+0.00141**. Small family additions are now worth about +0.0001 each. The gap needs a structural jump.
+
 > **CANDIDATE CSV (1 Nov 15:53): `submission_r6_kl24.csv`, current best.** kw pool + B6 K24 (Luka's sf lineage with exposure: `lsfx24g`, `mnlx_lsf_k24`). Held-out **+0.00060** over 0.81538, folds [+0.00060, +0.00067, +0.00058, +0.00056]; **+0.00013 over kw** (4/4). Expected board about 0.8294–0.8295. Format OK. Not uploaded.
 
 > **BOARD (1 Nov 09:42): `submission_r6_kw.csv` scored 0.829299**, +0.000169 over r6_b, against about +0.00026 held-out (about 0.65× carry, within the ±0.00012 board noise). Top-15 line 0.830839: gap **+0.00154**.
