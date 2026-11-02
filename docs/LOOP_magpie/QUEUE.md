@@ -1372,3 +1372,123 @@ cheap prototype test, build spec, leak note. The discoverer appends; the gate ex
 - **Leak note:** codes fitted on item vectors at cutoff c (themselves fitted before c); rates from rows with e_ts < c.
 - **Overlap:** check box3's G5/G6 definition (research_notes box3_*, box/box3_g5_extra.py) first; if G6 already is
   multi-level, this item is DEAD.
+
+## B9 [OPEN, rank 1; BIGSTEP.md Round 3; ~1.5 h code (own fitter, extend mg_l2's 11-way MNL), ~25 min box; COORDINATE WITH NIHAL before posting (A2 is feinmaster's; this is our own fitter of the same DGP with two more terms, never his code)] Full structural joint MAP: users AND items free on S^7 PLUS the exposure-typicality term and the repeat bonus inside one exact 11-way MNL likelihood with outside option
+- Mechanism. The only above-noise gain of the afternoon was A2 = feinmaster FB2.3, the joint MAP of U and V on S^7 under
+  the exact MNL with a constant outside option and warm-up clicks (beta 14, 2 outer rounds; within 0.7891, Spearman vs
+  blend 0.878, one column net +0.00028 over the refit set, board +0.00023). Its likelihood has NO exposure term, yet the
+  exposure channel is the stack's largest (l15 head +0.0067; hinge in utility, Q11/T20), and no repeat bonus (CTR 0.29
+  on re-shown clicked items). U and V therefore absorb typicality and replay as noise. Q16/T20/T21 fitted the exposure
+  term with taste FIXED; A2 fitted taste with exposure ABSENT; box3 batch 3 partialled exposure out of L1's squared loss
+  as a fixed LS offset (+0.00057 within standalone, the predicted sign: raw cos falls, the combination rises). Nobody
+  has fitted taste and exposure jointly in the exact likelihood on the sphere. FB3.2 (eps mixture) and FB3.3 (free
+  radius) extended A2 and died; this is the third, mechanistically motivated extension.
+- Model. z_ui = beta u.v + w1 ex_cos_ui + w2 relu(ex_cos_ui - t) + gamma rep_ui - c; 11-way MNL with the outside option;
+  warm-up clicks as beta u.v terms exactly as A2; ex_cos = production r5b_expo at the cutoff (impressions < c + own slate,
+  factor 0 dropped), rep_ui = in-history flag/count as of the event (both fixed inputs per cell); alternating blocks:
+  U, V projected gradient on the unit ball (Nesterov, 1/L steps, as mg_l2 / A2), then (beta, w1, w2, t, gamma, c) by a
+  few Newton steps on the full likelihood; init V from the C4 sphfit (`data/sphfit_c1737676800_k24_lw.npy`, as A2),
+  2 outer rounds; t initialised at Q11's hinge location.
+- Pre-test (box2 or box3, ~25 min; A2's fit took 3-5 min at 1.3 GB). Arm J = A2 reproduced with OUR fitter (w1 = w2 =
+  gamma = 0): must reach within 0.7891 +- 0.001 and Spearman >= 0.99 vs `fm_joint_b14_va.npy` (agent-exchange
+  2026-11-02_nihal-to-adarsh_a2-jointmap.zip, pool `va_rowidx` order) BEFORE anything else is read. Arm S = the full
+  model. Report for S: within, AUC, Spearman vs the refit blend and vs J, fitted beta / w1 / w2 / t / gamma / c, and the
+  change of U.V vs J (mean cos of V_S vs V_J). Then the house gate on box2 (JOB-feinmaster-2 machinery:
+  `pool_box_r7joint_refit.zip` + A1 terms + 0.105 cen(J) = the a2 set): (a) cross-fit residual of cen(S) over the a2 set
+  (g on the train half), (b) S REPLACING J in the one-column form (g refit, cross-fit), (c) control = the a2 set itself
+  (+0.00004 artefact). **PASS: (a) >= +0.00010 (4/4) net of the artefact, OR (b) >= +0.00005 (3/4) on the same folds** ->
+  final fit at C7 (all train events + warm-up from train and eval histories strictly before each eval event, ex_cos at C7
+  with eval slates as impressions, as production) -> column `mg_b9_struct_{va,ev}.npy` -> refit + L31 bag candidate on
+  top of the box2 combined file. **DEAD: (a) < +0.00005 and (b) <= 0.**
+- Expected +0.0000..+0.00015; P(PASS) 0.25. If w2 fits at ~0 and gamma at ~0 the arm is a no-op (report and stop).
+- Leak. Val fit: events, impressions and labels with ts < C4 plus history clicks h_ts < T0; every pool row is at/after C4;
+  pool slates and labels never enter the fit. ex_cos uses impressions < c + the row's own slate (label-free, as
+  production). Eval fit: train < C7 + eval histories strictly before each event; eval slates only as impressions in
+  ex_cos; eval labels never. Inside the team rule as written. Val labels only in the gate.
+
+## B8 [OPEN, rank 2; BIGSTEP.md Round 3; ~0.5 h code (per-cell weight hook in mg_l14_sph.py / mg_l1_sals.py, as box4's SKAGG), ~10 min box (box3/box4/box5, any K24 cache)] Attention-weighted skips in the signed-ALS item fit: a skip of an item the user is TYPICALLY shown is a strong negative, a skip of an atypical item is not (weight lift^+a; Fable R4's V3 tested only lift^-1 and lost 0.0064)
+- Mechanism. Utility = beta u.v + hinge(typicality) (Q11/T20). A skip of a typical item (high ex_cos) means the user
+  attended and did not click: real evidence that v is far from u. A skip of an atypical item is explained by the hinge
+  alone and says little about u.v. L1/L14 weight every skip cell the same (WS 0.1, target -ANC 0.3), so 83% of the
+  cells carry a confounded negative signal. Fable R4 V3 re-weighted cells by 1/lift (IPW, the OPPOSITE direction) and
+  lost 0.0064 within at rho 0.895; V4 (c_u-weighted skips) was an L1 sibling at rho 0.976; box3 batch 3 partialled the
+  MEAN shift out (offset) but kept uniform weights; box4 P6 scaled repeated skips (identical, repeats too rare). The
+  information-weight version (skip weight increasing in typicality) has not been run.
+- Pre-test (`mg_b8_attskip.py`, b0 config of mg_l14_sph.py: K24 SPH8 end, ANC 0.3, WSNC 0.1, WS 0.1, LAM 3, svd init,
+  day-4 cutoff; the control must reproduce b0's raw line cosf AUC 0.79263 / within 0.7925 / rho blend 0.8981 exactly).
+  Per-cell skip weight = WS * g_ui / mean(g): arms g = lift^a for a in {0.5, 1, 2}, lift = P(i shown to u)/P(i shown)
+  from the rank-8 impression SVD clipped 0.2-5 (Fable R4 V3 recipe, quantiles 0.64/0.78/0.89/1.04/1.37); arm g =
+  0.5 + 1.5 sigmoid(z(ex_cos_ui)) with the production r5b_expo ex_cos (K24, factor 0 dropped) standardised over cells;
+  negative control a = -1 (must reproduce V3's ~-0.006 within or the harness is wrong); click cells unweighted. Score raw
+  cosf on the 479,090 pool rows: within-event AUC on the 30,145 clicked events, AUC, paired event bootstrap (200 draws)
+  vs the control, Spearman vs b0 cosf and vs the kept l15_l14hg columns. **PASS: within >= +0.0030 over the control
+  (the size R3 1c says is needed for a taste-score gain to reach the GBDT) -> the l15_l14 head (mg_head, JOB-magpie-25
+  recipe + G5) on the new columns, gated REPLACING l15_l14hg (>= +0.00010, 4/4). PARK: +0.0010..+0.0030 (rider for any
+  family rebuilt anyway). DEAD: < +0.0010.**
+- Expected within +0.000..+0.003; P(>= +0.003) 0.2; global if it passes +0.0001..+0.0003. Follow-up only on PASS: the
+  same weight on the production softmax FT's negative terms (weighted softmax), one K24 family vs its control.
+- Leak. Cells with e_ts < c; lift / ex_cos from impressions < c + own slate (label-free); final mode < C7 + eval
+  slates as impressions (as production). Clean.
+
+## B10 [OPEN, rank 3; BIGSTEP.md Round 3; ~1 h code (row weights in the AUC, Caruana and gate), 30-60 min box1 (val files only); aims at the PRIVATE metric] Eval-item-mix weighted selection and refit: val is 2.2x as cold-item-heavy as eval (feinmaster F16), and every gate decision and every Caruana weight was fitted on that mix
+- Mechanism (area b/e, item axis). F16 (agent-exchange 2026-11-02_nihal-to-adarsh_f16-cold-item-mix.md): val rows by
+  the item's pre-cutoff clicks 0 / 1-4 / 5-19 / 20+ = 3.2 / 37.7 / 51.0 / 8.1% vs eval 0.7 / 18.4 / 58.9 / 22.0%;
+  eval/val weights 0.219 / 0.485 / 1.157 / 2.718; the r6_rg blend re-weighted to eval's mix reads 0.82762 vs 0.81747
+  (most of the +0.0134 val -> board offset). Families differ by bin (rglgb 0.718/0.769/0.817/0.836 vs sphere lineage
+  0.727/0.771/0.821/0.844). Q10 and R12 weighted by USER cohorts (delay x h_len x u_imp): dead / same delta; F16 gated
+  only an item-dependent family MIX over A1 (+0.00002, 2/4). Never run: the weighted house gate, the weighted drop-one,
+  the weighted nested Caruana, and B5's re-admission on the weighted metric. The private board is 70% of eval rows,
+  i.e. exactly the weighted metric; public SE 0.00012 cannot confirm it, so the pick must follow L19's nested rule.
+- Pre-test = the item (box1, val files; weights label-free). (a) Row weights from `data/train.npz`: item clicks with
+  e_ts < C4 for the 479,090 pool rows; eval bin shares from `data/eval.npz` items with all train clicks (< C7);
+  w = eval share / val share per bin (expect ~F16). (b) Weighted AUC = weighted Mann-Whitney (pair weight w_pos w_neg via
+  weighted rank sums; must equal the plain AUC at w = 1). (c) L31 machinery (`tools/loop/mg_l31_blendbake.py`, 40 nested
+  outer halves) with weights in BOTH the Caruana fit and the scoring: recipes {unweighted fit, weighted fit} x metrics
+  {unweighted, weighted}, base = the a2 set (refit set + A2 column; add J18 / J20 if kept by then). (d) Drop-one of the
+  kept families on the weighted metric. (e) `mg_b5_readmit.py` on the weighted metric for the near-bar FAIL lines
+  (k24g, k20lw6g, k20r5lw10g, B_*, k14r5g, rgch, atu40_lgb, mg_l14_a0, fm_exporesid, rgxl1, J13 rgx). **PASS: weighted
+  fit >= +0.00010 over the unweighted fit on the WEIGHTED held-out metric (>= 32/40 halves) AND >= -0.00005 on the plain
+  one -> `box_..._evw.csv` via `box/refit_write.py` with weights + L19 paired SE; or any re-admission >= +0.00010 (4/4) on
+  the weighted metric -> its finals. DEAD: both < +0.00005.**
+- Expected +0.0000..+0.00015 on the private board (weights are insensitive to user cohorts, Q10; item bins show larger
+  family differences); P 0.3. Leak: weights use item click counts strictly before each cutoff (eval's from train < C7),
+  no labels of the scored rows; val labels only in the gate/refit as now. Clean.
+
+## B11 [OPEN, rank 4, closes a door; BIGSTEP.md Round 3; ~0.5 h code, 15 min box3/box4] Per-user attention slope: user heterogeneity in the exposure-typicality channel (w_u on the CONTINUOUS hinge), EB-shrunk, as head columns
+- Mechanism. G5/G6's success (user click share over discrete exposure groups, J20 kept-replacing +0.00012) says users
+  differ in HOW they respond to what they are typically shown; the hinge in every head is global. beta_u (taste
+  sharpness) is real (split-half +0.10) but was +0.00002 as a feature (Q26 heavy users +0.00000); the popularity lean
+  (F19) is dead; per-user CTR per group adds 0 over G6 (box3 batch 11). A per-user SLOPE on the continuous typicality
+  has not been estimated: it is the one-parameter parametric reading of G5 that does not need groups.
+- Pre-test. Users with >= 30 pre-C4 rows: per user a 2-coefficient conditional logit over their pre-C4 clicked events
+  (11-way, outside option at the population c) on x1 = production sphere-8 cos (C4 vectors) and x2 = production
+  ex_cos, within-event centred; EB shrinkage of (b_u, w_u) toward the population (tau from between-user variance minus
+  mean squared SE). Gate 0: split-half reliability of w_u (odd/even events): r >= 0.10 and z >= 3 vs a permuted null,
+  else DEAD. Columns on the pool val rows: w_u, w_u x ex_cos_c, w_u x relu(ex_cos_c - t), b_u, b_u x cos_c, n_u;
+  box3's resmine harness (shallow arm, calibrated base) over pool + kept INCLUDING `box2_l15_l14hgxm_va.npy` (G5).
+  **PASS: >= +0.00015 (4/4) -> EXPO_EXTRA columns (box3_g5_extra layout) into the l15_l14hg head, replacement gate
+  >= +0.00010 (4/4). DEAD otherwise.**
+- Expected +0.0000..+0.0001; P 0.15. Leak: pre-cutoff labels/impressions + own slate; final mode pre-C7. Clean.
+
+## Checked for Round 3 and NOT proposed (so nobody re-opens them)
+- Eval-wide item show frequency / the sampler's current item weights: the exposure SVD at eval already holds all
+  529,390 eval impressions (x_all, T21/T23, production), factor 0 (popularity) dropped from ex_cos; the GBDT's i_imp /
+  i_clk / i_ctr count train rows before the cutoff only (pipeline.py 147-150); Q44 measured the all-target-slate count
+  and the +-12 h local target-slate count: within 0.500, residual -0.00002; R14 raw f_i -0.00060; the sampler is static
+  (box4 b1 #2, box3 b4); SLATE_EVIDENCE: eval slates carry no taste. An item's eval show count is its popularity x 1/7 of
+  the train window. DEAD.
+- Within-event row order / slot: clicked row position uniform 0.0993-0.1005 (R3 1d), wasabi audit, box3 b6 #1 (within-
+  minute rank AUC 0.5005). DEAD.
+- Click log as a sequence (inter-click times, sessions): SASRec 0.53 (SignalRank 0.515), Q14 item2vec near miss, wasabi
+  session carry-over dead, T8/F15 gaps, box4 b1 #3; h_since_last_h / h_span_h / h_n_1d / u_since_last_imp_h are in
+  production. DEAD.
+- No-click utility as a function of slate quality: MNL outside option (P(any) = S/(S + e^c)) with IIA confirmed (Q25;
+  T1 competitor coefficient real -0.175 vs twin -0.144, z ~2.4; box4 b2 crowding LR 17.8 = +0.0002 within), F17 event
+  statistics dead, FB2.1 c is a constant (not a user trait), FB2.2 exact user MAP = click mean, B2 STOP. DEAD.
+- Target encoding of (user, item-group): IS G5/G6 (J20 kept-replacing; J21 +0.00002 over J20); transpose G7 and
+  profiles G8 saturated (box3 b10-11); B20 dead (covered by G6). LIVE, not duplicated; B9/B11 are its parametric readings.
+- Already dead this afternoon elsewhere: eps accidental-click mixture (FB3.2), item scale / temperature (FB3.3, box3
+  b5), drift (FB3.1, box4 b1), exact Bayes both sides (FB1), mixture / LDA / spectral exposure (box4 mixexpo), P4
+  history-similarity columns, P6 repeat-skip weights, J19 learner swaps, J17 / box3 b8 more frames, J12-J14 cross-
+  pollination, the scout leads (return-gap shift, P(any) x share, short-history router, Procrustes SVD, webinar
+  features: SCOUT.md verdict).

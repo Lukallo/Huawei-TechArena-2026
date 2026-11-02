@@ -287,3 +287,60 @@ box2/box4 only if B5 lands in the +0.00004..+0.00010 band, B7 only to fill idle 
 position is: the 8-kept bagged refit (box_r7joint_bag.csv) is our file, J12-J14 (cross-pollination with the rg frame)
 are the last +0.0001..+0.0003 candidates, and the remaining hours go to the final-pick protocol (L30), not to a new
 mechanism. The +0.00071 to 15th is 4-6 public SEs; nothing in this round promises it on its own.
+
+---
+
+# Round 3 (2 Nov ~17:45): the dead list is complete; four corners are left, none at +0.003
+
+Board: `box2_r7joint_a2.csv` 0.832010 (team best; refit set + feinmaster A2 joint MAP column, +0.00023 against +0.00028
+predicted), 15th 0.832491 (gap +0.00048 = ~4 public SEs), Latent Space 0.834673. Since round 2: B3 DEAD (+0.00004 net),
+B5 running (JOB-magpie-30, box1), B6/B7 unposted. Read for this round (read-only): BIGSTEP rounds 1-2, RESULTS, QUEUE;
+LOOP_CLAIMS, BOX_JOBS and the 2 Nov agent-exchange notes on main; box/RESULTS, box/QUEUE (J1-J21), box/MESSAGES,
+box/BOX3 and every research_notes/2026-11-02_* file on claude-dev; Adarsh's R5 RESULTS headers; feinmaster's RESULTS
+and QUEUE (F17-F20, FB1-FB3, A2/A3); SCOUT.md.
+
+## 0. What is live now (do not duplicate)
+- **G5/G6 group click share** (box3 batches 7-11): user's pre-cutoff click share of the candidate's exposure group.
+  J20 `l15_l14hg` REPLACING l15_l14hxm PASS +0.00012 (4/4), final built; J21 (G6, multi-resolution + taste groups)
+  +0.00002 over J20, not shipped; box3 is gating G6 inside the production family (~17:55); G7 (transpose) and G8
+  (other user profiles) saturated; B20 dead (covered by G6).
+- **J18 one all-blocks GBDT** (box2): val 0.81678, PASS +0.00010 (4/4) on top of pool + kept, does not replace the pool;
+  final built; Russ-YANG block waits on permissions (J13 on box1: 0.8166 standalone, +0.00002 house, rerun NMAX 1500).
+- J19 learner swaps DEAD; J17 more rg frames DEAD; J12 rgxl1 / J14 rgch DEAD; J15/J16 blocked (outside code).
+- Next combined candidate (box2, Luka 17:40): a2 set + J18 + J20 + any G6 production family, refit + L33 bag.
+- feinmaster: A2/A3 kept (the joint MAP column); FB1-FB3 (exact Bayes, c_u trait, drift, eps mixture, item radius) all
+  dead; loop closed 16:05.
+
+## 1. The round-3 angles, each against the record
+| angle | what the record says | status |
+|---|---|---|
+| eval set used transductively: item show frequency across all eval slates (sampler item weights) | exposure SVD at eval already holds all 529,390 eval impressions (x_all, T21/T23); factor 0 dropped from ex_cos; GBDT i_imp/i_clk/i_ctr = train rows < cutoff (pipeline.py 147-150); Q44: all-target-slate count and +-12 h local count within 0.500, residual -0.00002; R14 f_i -0.00060; sampler static (box4 b1, box3 b4); SLATE_EVIDENCE: eval slates carry no taste | DEAD; rule-wise legal (label-free impressions) and already inside production |
+| row order inside the event | clicked row position uniform 0.0993-0.1005 (R3 1d); within-minute rank AUC 0.5005 (box3 b6); wasabi audit | DEAD |
+| click log as a sequence (time between clicks, sessions) | SASRec 0.53 / SignalRank 0.515; Q14 item2vec near miss; wasabi session carry-over dead; T8/F15 gaps; box4 b1 #3; h_since_last_h, h_span_h, h_n_1d, u_since_last_imp_h in production | DEAD |
+| no-click utility as a function of slate quality | MNL outside option, IIA (Q25; T1 competitor coef real -0.175 vs twin -0.144, z ~2.4; box4 b2 crowding +0.0002 within); F17 slate statistics dead; FB2.1 c constant; FB2.2 exact user MAP = click mean; B2 STOP | DEAD |
+| target encoding of (user, item-group) | = G5/G6 (J20 kept-replacing, J21 not better, G7/G8 saturated, B20 dead) | LIVE |
+| what G5 implies | users differ in their response to what they are typically shown, beyond the global hinge and the continuous ex_cos; the nonparametric line is saturated at G6, the PARAMETRIC readings are untested: inside the exact likelihood (B9) and as a per-user slope (B11) | -> B9, B11 |
+
+## 2. New items (QUEUE.md B8-B11), ranked by expected value x probability
+| rank | item | box | cost | expected | P(pass) | why it is not on the dead list |
+|---|---|---|---|---|---|---|
+| 1 | **B9** full structural joint MAP: U, V free on S^7 + exposure hinge + repeat bonus in one exact 11-way MNL (A2's model, correctly specified) | box2/box3 | 1.5 h code, 25 min | +0.0000..+0.00015 | 0.25 | Q16/T20 fitted exposure with taste fixed; A2 fitted taste without exposure; box3 b3 used a fixed LS offset in L1 (+0.00057 within); FB3.2/3.3 extended A2 in other directions. Needs Nihal's OK (A2 is his; our own fitter) |
+| 2 | **B8** attention-weighted skips in the signed-ALS item fit (skip weight lift^+a; V3 tested lift^-1 only and lost 0.0064) | box3/4/5 | 0.5 h code, 10 min | within +0.000..+0.003 (global +0.0001..+0.0003 on PASS) | 0.2 | V3 = inverse direction; V4 = c_u weights (sibling); b3 = mean offset not weight; P6 = repeat count only |
+| 3 | **B10** eval-item-mix weighted gate, drop-one, nested Caruana and B5 re-admission (F16's 0.219/0.485/1.157/2.718 weights) | box1 | 1 h code, 30-60 min | +0.0000..+0.00015 private | 0.3 | Q10/R12 weighted by USER cohorts; F16 gated only a family mix over A1; the weighted refit and gate were never run; private = eval mix |
+| 4 | **B11** per-user attention slope w_u on the continuous hinge, EB-shrunk, as head columns | box3/4 | 0.5 h code, 15 min | +0.0000..+0.0001 | 0.15 | beta_u was taste sharpness (+0.00002); F19 = popularity lean; G5/G8 = group profiles; the continuous per-user slope is unmeasured |
+
+Pre-tests, pass bars, build sketches and leak lines are in QUEUE.md B8-B11. Leak status: B8, B10, B11 clean (labels and
+impressions before each row's cutoff + own slate; B10's weights are label-free item counts); B9 as A2 (eval slates only
+as impressions in ex_cos, exactly as production), inside the team rule as written. Nothing here is a rule question.
+
+## 3. Honest expectation
+Summed over all four, the expected gain is about +0.0002 held-out, of the same size as the a2 step. The round-3 angles
+Luka listed are all measured null (section 1); the record now covers data/label construction, eval construction,
+history, no-click events, generator structure, global-AUC mechanics, estimator families (squared / logistic / Poisson /
+pairwise / Bayes / mixture / radius), exposure models (SVD / LDA / spectral / bilinear / group shares), selection
+(nested, pooled days, re-seeds) and the public leads (SCOUT.md). Latent Space's +0.0046 remains best explained by a jump
+to components we already hold (BIGSTEP §1). Recommendation: B9 and B8 first (both decide in under 30 min of box time
+once coded; B9 is the one structural object left and sits on the lineage that produced today's only real gain), B10
+alongside on box1 after B5 reports (it changes the pick rule for the private 70%, not the model), B11 only to close the
+door. Keep the combined candidate (a2 + J18 + J20 + G6) and the L19/L30 pick protocol as the main line; none of B8-B11
+is worth delaying an upload for.
