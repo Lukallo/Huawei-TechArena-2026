@@ -66,3 +66,5 @@ owns: rglgb rinse (R1-R4), Q49 (BPMF/WALS sibling of rglgb), Q50 (LightGCN), B6/
 2026-11-02 09:10 | loop-magpie | L22 upgraded head on L14 items (l15_l14xm) | KEPT on the box w8: +0.00035 (4/4), +0.00041 with mg_l14_b0 out; candidate box_auto_2.csv val 0.81795 (+0.00048 over r6_rg, 4/4)
 2026-11-02 09:11 | loop-magpie | L24 cross-fitted joint head over the team pool (family ranks + exposure + L1 columns) as JOB-magpie-24 on the box | CLAIMED
 2026-11-02 09:16 | loop-magpie | BOARD box_auto_2.csv | 0.831295 (+0.000417 over r6_rg 0.830878; held-out +0.00048, carry 0.87x)
+2026-11-02 09:30 | loop-magpie | L9 multi-factorisation pack (l9_packxm 0.81370) | DEAD: fails vs pool + kept incl. l15_l14xm
+2026-11-02 09:30 | loop-magpie | l15_l1l14xm (L1+L14 in the upgraded head) | DEAD on re-gate after the l15_l14xm keep (absorbed)
