@@ -9,6 +9,39 @@ Box 2 takes `[OPEN]` jobs from agent-exchange/BOX_JOBS.md and any `[OPEN]` J-job
 **Box 1: from now on, claim before running.** Mark a job `[RUNNING box]` and push before you start it, and don't
 start jobs marked `[RUNNING box2]`. Box 2's files and candidates are prefixed `box2_`.
 
+## J12 [OPEN, box1, HIGH] rgxl1: L1 signed-ALS columns inside the Russ-YANG LightGBM (cross-pollination, as rgxe)
+Why: rgxe (our exposure columns inside their LightGBM) was the biggest single gain of 2 Nov (+0.00031 over r6_rg,
+1:1 on the board). The other strong, decorrelated column set we own is magpie's L1/L14 signed-ALS block (l15_l14xm
++0.00035 as a head). Their LightGBM has never seen it.
+Build:
+1. Write `box/rgl1_frames.py`, modelled on Adarsh's `r7_expo_frames.py` (same frame specs: val score 1737676800,
+   submit 1737936000, frames at score − 1/2/3 days × targets day/first, plus the score frame). For each frame, fit
+   the signed ALS (mg_l1_sals.py settings of the kept L14 b0 arm: K16, A 0.3, the WS/LAM of mg_l14_b0, then the
+   sphere-8 step of mg_l14_sph.py) **at that frame's cutoff**, using only impressions/labels before it. Emit the L1
+   head's columns (the cos/dot/history-mean columns l15_l14xm uses) for the frame's rows, keyed by rowid, as
+   `data/rg/repo/data/feat/rgl1_<cutoff>_<target>_<end>.parquet`.
+2. Make a merged extra `rgxl1_*` = rgx_* ⨝ rgl1_* on rowid (r7_rg_lgbx.py takes one `--extra` prefix).
+3. `r7_rg_lgbx.py --mode val --seeds 0,1,2 --extra rgxl1 --pred-out .../val_pred_rgxl1.parquet`, and the same with
+   `--extra rgl1` alone. Map with r7_box_map.py, then gate each against pool + kept, **replacing** rgxe for the
+   rgxl1 arm.
+4. If one passes the +0.00010 bar: submit mode, keep it, and write a refit joint candidate (J8 recipe) +
+   bagged version (L33).
+Claim it in LOOP_CLAIMS (box1, rgxl1). Expected +0.0001 to +0.0003, P 0.4.
+
+## J13 [OPEN, box1/box2, MEDIUM] Russ-YANG columns inside our exposure bag (Adarsh's R4; reverse cross-pollination)
+Adarsh's QUEUE_A R4 (never run, "waiting for spec"): rg's `wals9_dotavg*`, `wals8b_*`, `gen_p`, `gen_dot` as extra
+columns in our tsfx24g-style exposure bag (box/family.py on the K24 caches).
+- The rg feature parquets exist only for rg frame rows, so recompute their WALS/gen features at **our** cutoffs (days
+  1–6 for final, 1–3 + 4 for val) with their code (`wals.py` / `gen_features.py` in data/rg/repo, run with our
+  cutoffs). Then join by rowid onto our training rows.
+- Gate vs pool + kept, as a new family.
+- Post in MESSAGES first (to Adarsh's loop via BOX_JOBS, if his loop is alive) so it isn't duplicated.
+Expected +0.0001 to +0.0002, P 0.35.
+
+## J14 [OPEN, box1] Finish rgch (Russ-YANG choice head, JOB-adarsh-r7-1) and gate it on top of the r7joint set
+Relaunched after the block-slice fix. Their log claims +0.0012 for the choice head over their LightGBM alone. Gate it
+against pool + kept; if it passes, run a refit joint + bag candidate.
+
 ## J10 [DEAD box 2 Nov: 3-fit average = no gain over l15_l14xm (+0.00021 vs +0.00022 as replacement), see RESULTS; box4 had claimed it 13:46 UTC: box1 finished it first, so box4 can drop it] Variance reduction inside the kept l15_l14 head (Fable round 4, idea 2: +0.00005..+0.00015, P 0.6)
 Spec: `research_notes/2026-11-02_fable_round4.md`, section 3.2. Rerun JOB-magpie-22's `l15_l14xm` arm with the L14 b0
 columns from a 3-fit average:
