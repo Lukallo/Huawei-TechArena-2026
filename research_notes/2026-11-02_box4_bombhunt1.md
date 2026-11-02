@@ -37,3 +37,15 @@ estimation ones in round 3/4 (more effective clicks per item/user). Next batch (
 do not cover explicitly (slate-composition effects on the clicked share beyond MNL/IIA, i.e. whether the other 9 candidates change
 a candidate's odds beyond their own utilities), and on the click sampler (does the same user re-click the same item within a slate
 sequence beyond static replay).
+
+# Batch 2 (14:15-14:45 UTC): slate context (IIA) and re-clicks beyond the visible 20, both negative
+Harness: r6_rg pool rank-probit blend on its 479,090 val rows (47,909 day-4 first events, 30,145 clicked; within-AUC 0.8052 as
+in round 3), conditional logit (11-way softmax over the 10 rows of clicked events) on the pool score plus one covariate; LR =
+likelihood-ratio statistic vs the pool alone.
+- **Similarity crowding** (day-4 K24 sphere-8 vectors): a candidate's max cos to its 9 slate-mates, mean cos, count with cos > 0.8.
+  beta -0.013 / -0.027 / -0.018 (z-scored), LR 3.1 / 13.3 / 5.6, all three together LR 17.8; best within-AUC 0.8054 (+0.0002).
+  The generator is plain MNL in the slate; the pool's event aggregates carry what little there is. Dead.
+- **Re-clicks beyond the 20-click window**: each user's full pre-cutoff click set rebuilt from all train histories + logged clicks.
+  Candidates that were clicked before but are no longer in the event's visible history: 0.03 % of candidates (CTR 0.236; visible
+  repeats 2.5 %, CTR 0.299; fresh 0.057). Even perfect scoring of that 0.03 % is < +0.0001 global. Dead.
+box4 now returns to executing (QUEUE J17a).
