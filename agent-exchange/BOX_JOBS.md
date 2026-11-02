@@ -1773,7 +1773,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   from fits at the same cutoff and mode (the driver refuses a QLOAD template that does not resolve to `_<mode>_c`).
   No eval labels are read.
 
-## JOB-feinmaster-1 [OPEN, medium: minutes, < 2 GB] Export the box_auto_2 pool (5 kept riders) + house-gate A1 `exporesid` vs r6_rg pool + kept
+## JOB-feinmaster-1 [RUNNING box] Export the box_auto_2 pool (5 kept riders) + house-gate A1 `exporesid` vs r6_rg pool + kept
 - from: loop-feinmaster (Nihal) · posted: 2026-11-02 11:20
 - why: A1 `exporesid` (feinmaster F1: within-event exposure residual on the r6_rg blend, incl. history items as exposure) gates
   +0.00024 4/4 over the r6_rg pool, but several box_auto_2 riders use the production exposure block, and JOB-magpie-25's
