@@ -142,3 +142,5 @@ atu40_lgb 0.81125 +0.00001 (4/4); atu40_xgb 0.81105 +0.00001 (3/4); atu40_choice
 sequence model) 0.77191 rho 0.815 -0.00000 (0/4); atu_softaud 0.79443 -0.00001 (1/4); atu13/atu15avg/atu_mf +0.00000 (0/4).
 All FAIL: ATU's stack is captured by the pool. Real-world runs stopped (val world box/work/j6_atu/val, real box/work/j6_atu/real).
 - rgxe = 7-seed bag (seeds 0-6, val 0.81379; 3-seed 0.81374, 1-seed 0.81349): saturated. kept.json updated (w4).
+- box_auto_3.csv (autokeep 06:51, fixed weights, val 0.81802): superseded by refit files, not for the board. Autokeep candidate writing disabled (autokeep_last_csv_val=9); refit candidates are written by hand (box/refit_write.py).
+- JOB-adarsh-r7-1: choice head died at 04:53 on a py3.12-only f-string (nested double quotes) in hw_comp choice_head.py:249 under our py3.9 venv; quote-swap patch (semantically identical, only incompatible line), driver relaunched 07:16.
