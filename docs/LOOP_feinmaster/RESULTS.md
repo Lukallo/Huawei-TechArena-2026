@@ -129,3 +129,23 @@ empty 0, delay48 5.3. A = extras in the profile sum/count only; B = also in the 
 - Cohorts (discoverer, A1 -> A1 + term): h 1-4 0.74905 -> 0.74917, delay48 0.79189 -> 0.79208, new user / empty unchanged.
 - Leak: label-free (base impressions < C4 with their event times, own slate); g from the discoverer's val cross-fit.
 - **Verdict: DEAD** (+0.00004 over A1, 4/4, < +0.00005). It agrees with the discoverer's diagnostic of +0.000036.
+
+## F5 REAL (2 Nov 08:49-09:55, fm-executor, `fm_f5_real.py`, logs `logs_feinmaster/lft_k24_d4.log`, `lsph_k24_d4.log`, `fm_f5_real.log`, `gate_f5r.log`): per-k sphere fit on lsphfit's vectors. DEAD
+- **Vectors (B6 recipe, docs/R5_LOOP/QUEUE_A.md):** `K_SVD=24 FT_LOGW=0.3 FT_EPOCHS=16 build_ft.py 4` -> `data/ft_c1737676800_k24_r0.4_c0.35_e16_lw0.3.npz`
+  (peak 1.14 GB, 111 s), then `VAL_DAY=4 lsphfit.py` -> `data/sphfit_c1737676800_k24_lw.npy` (10 epochs, early stop; lsphfit within 0.7914 -> 0.7930;
+  beta 7.5, gamma 0.10, alpha 0.70; peak 1.85 GB, 514 s). Scoring/fits as the proxy (`fm_f5_k4sph.py`), vMF beta kept positive.
+- Fits: Rocchio pop beta 9.38 alpha 0.58 gamma -0.27; per-k beta 4.48 / 5.35 / 6.28 / 6.92, alpha 2.07 / 0.82 / 0.59 / 0.93 (k = 1..4): the cohort
+  wants a lower click weight, but this does not change the order. vMF pop lb 1.85, kappa_u = k * e^2.04; per-k fits are noisy (alpha -0.70..0.20).
+- **Within AUC by exact k (k1 / k2 / k3 / k4 / h 1-4):** blend 0.7225 / 0.7184 / 0.7366 / 0.7606 / 0.7377; Rocchio pop 0.7182 / 0.7129 / 0.7188 / 0.7439 /
+  0.7253; **Rocchio per-k 0.7189 / 0.7120 / 0.7188 / 0.7413 / 0.7243**; vMF pop 0.7245; vMF per-k 0.7231. Per-k beats pop by +0.0007 at k = 1 only,
+  and by nothing elsewhere (spec needs +0.005 at some k).
+- **Residual (probit(rank(blend)) + g·z on h 1-4 rows, 0 elsewhere):** 4 user folds: best Rocchio pop on h 1-4 -0.000002 (2/4); per-k -0.000007 (2/4);
+  vMF -0.000004..-0.000009; u_imp = 0 and 1-20 subsets -0.000002..-0.000007; noise -0.000017. F1-style event-half cross-fit: Rocchio pop +0.000004 (4/4),
+  per-k (u_imp 1-20) -0.000003 (0/4), u_imp = 0 -0.000017 (0/4).
+- **fm_gate** of the best OOF: +0.00003 [3e-5 2e-5 4e-5 5e-5] 4/4, i.e. **-0.00001 net of the +0.00004 artefact**. Standalone 0.81747, within Spearman vs blend 0.9998.
+- Cohorts (row/within): h 1-4 0.7487/0.7377 -> 0.7487/0.7383; new user 0.7494/0.7309 -> 0.7494/0.7314; delay48 0.7919/0.7773 -> 0.7920/0.7776; empty unchanged.
+- Peak RAM 1.57 GB, 2,895 s (vMF Nelder-Mead fits ~4-9 min each). Total wall about 66 min including the cache build.
+- **Leak:** FT and sphere vectors from clicks with L_ts < C4 and slate rows with e_ts < C4 (get_ft_log / lsphfit, checked in B6); per-k parameters from
+  pre-C4 events; training-event skips from the user's earlier events only; val histories asserted < C4; val labels only via the cross-fit g.
+- **Verdict: DEAD.** The real sphere vectors read the h 1-4 cohort almost as well as the blend (0.7253 vs 0.7377), but they carry no order the blend
+  lacks, and cohort-matched parameters do not improve that order.
