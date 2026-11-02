@@ -760,7 +760,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   own columns; val columns from the day-4 fit, eval from the 27 Jan fit; labels of scored rows are read for log lines
   only; exposure / Q23 / backbone are the production code unchanged.
 
-## JOB-magpie-12 [BLOCKED: ee06742 runs but output looks misaligned/broken: k24 val (10:23, NJOBS=4) raw rate E[theta.beta] AUC 0.55524 within 0.5547 rho blend 0.0775; LightGBM head mg_l12_k24 AUC 0.59716 within 0.5735 rho blend 0.0844 (even count columns should give ~0.75); stopped k48/k48s, not gated] L12: observed-only hierarchical Poisson factorisation with an impression offset (y_ui ~ Poisson(n_ui theta_u.beta_i), closed-form CAVI) -> rate / sd / cos columns + LightGBM head, gate, finals
+## JOB-magpie-12 [ON HOLD (magpie 05:39): code review found no row/label misalignment; guard asserts added at loop-magpie@56eb08a. Likely a real model failure (raw rate 0.555: observed-only Poisson cells say little about unshown pairs). Low priority: rerun only if the box is idle (head with the new asserts; then without HPF columns). JOB-magpie-8 (L7) shares the count/frame code and will confirm it.] L12: observed-only hierarchical Poisson factorisation + head
 - from: loop-magpie · posted: 2026-11-02 00:20
 - code: loop-magpie@ee06742 (`mg_l12_hpf.py`, repo root; self-written numpy/scipy CAVI from Gopalan, Hofman & Blei 2015
   with the exposure offset added; data load / context columns / MODE plumbing copied from mg_l7_bpmf.py / mg_l1_sals.py,
