@@ -1557,3 +1557,73 @@ exact form (share-only T20); nested logit by item group (box4 b2); IPS anywhere 
 seasonality; semantic-ID codes (G6, B20); sequence transformers; two-tower from random init; history-dropout
 augmentation; adversarial reweighting (adv_val -0.0004); P(any) x share (B2 STOP); a single calibrated model as the
 final file (AUC-neutral; J18 is that line).
+
+## B15+ [OPEN] Single-model pipeline audit (docs/LOOP_magpie/AUDIT.md, 2 Nov ~21:00): the all-blocks model J18 ships an untuned head
+The audit read pipeline.py, box/family.py, box/xfam.py, mg_head.py (J18's trainer) and the drivers end to end. Training
+volume (lcurve +0.00014 per doubling), learner (J19), listwise objectives (r14) and the family round rule (Q28) are
+measured saturated. What is NOT measured: J18 (our strongest single model, 0.81678, in the combo) runs `mg_head.lgb_bag`'s
+L15-head defaults (63 leaves, min_data 300, feature_fraction 0.8, lambda_l2 1, lr 0.03, NO backbone init_score, NR=600
+picked on a 300-step grid on the reported val rows, 4 seeds of one config) on a 318-column frame of which ~40 % are
+`_dmax/_rk/_ev*` twins. Shared inputs for B15-B17: box2's J18 frame (`box/work/k24` caches, `data_l15/l1l14` column
+files, `expo_val.npz`, `expoBg6_val.npz`, `box/drivers/box2_j18_head.sh`); control = J18 as run at NSEED=2; n* always
+nested (chosen on event half A, scored on B, swapped). Leak rule: same rows, columns and labels as J18; nothing new is read.
+
+### B15 [OPEN, rank 1; AUDIT F2/F3/F6; ~0.5 h code, ~45 min box2] J18 head re-spec: the validated production config pair + backbone init + nested n* on J18's own frame
+- Mechanism. The production families (family.py:34-35, pipeline.py:907-910) use (31 leaves, min_data 1000, ff 0.4,
+  lr 0.03) + (63, 500, 0.5, 0.02), lambda_l2 10, init_score = logit(postU_pclick) (family.py:166, 211); J18 never ran
+  with them (mg_head.py:324-345, :24 "no backbone init"). The only sweep on record (r9_hp) was one-at-a-time on a 30 %-user
+  141-column frame with +-0.00015 noise; hpo.py ran once on the stale v4loo cache and its half-split fix was never re-run.
+- Pre-test. Add FF, L2, INIT=1 (init_score from the `postU_pclick` column already in the row), CH=50 AUC grid and FOLD
+  (nested n*) knobs to `mg_head.lgb_bag`. Arms at NSEED=2: (a) control; (b) cfg0 31/1000/0.4/l2 10; (c) cfg1
+  63/500/0.5/lr 0.02/l2 10; (d) = (b) + INIT=1; (e) rank bag of (b)+(c) with INIT=1. ~8-10 min per arm on 96 cores.
+  Rider: J18's val file through `tools/loop/mg_b2_between.py` (lambda scan; expect lambda* = 1.0).
+  **PASS: best arm >= control + 0.0005 at nested n* (paired event bootstrap 200 draws, CI > 0) -> final at n* x 1.42,
+  gate REPLACING box2_j18n6x in the combo at >= +0.00010 (4/4). PARK: +0.0002..+0.0005 -> ship as the J18 twin in J22b's
+  slot instead of a re-seed. DEAD: < +0.0002.**
+- Expected +0.0001..+0.0004 single; P(PASS) 0.2. Leak: none.
+
+### B16 [OPEN, rank 2; AUDIT F5; 0 h code, ~30 min box2, after B15] Redundant-column pruning on the J18 frame
+- Mechanism. pipeline.py:561-579 writes `_dmax` + `_rk` twins for 21 columns and `_evmax/_evlse/_evmean` for 7 (68 of
+  141 cache columns); the exposure block adds 6 x (`_dmax`, `_rk`) + 5 Q23 `_dmax`. `_rk` is a 10-level step function of
+  `_dmax`'s ordering; the three `_ev*` are monotone summaries of one slate vector. With ff 0.8 every tree sees nearly all
+  twins (less bag diversity, split search on duplicates); the production configs at ff 0.4-0.5 are immune (B ablations).
+- Pre-test. LDROP/DROP regex arms on the B15 best config: (a) `_rk$` (27 cols); (b) (a) + `_(evmax|evmean)$` (14, keep
+  `_evlse`); (c) (b) + `exd[0-9]+` (16 raw per-factor exposure products; Q16 metric <= +0.00007); each at ff 0.5 and
+  0.8, NSEED 2, nested n*. **PASS: >= +0.0005 over the B15 best -> adopt. PARK: within +-0.0002 -> adopt the pruned frame
+  (halves J18's 18 GB final RAM). DEAD: < -0.0002 (the twins carry signal; keep them).**
+- Expected +-0.0001 (closes a door); P(PASS) 0.1. Leak: none.
+
+### B17 [OPEN, rank 3; AUDIT F4; ~1 h code, 30-40 min box2] Exact 11-way slate-MNL objective (with outside option) as a LightGBM custom objective on the J18 frame, mixed with binary logloss
+- Mechanism. Listwise losses lost (xendcg -0.00093, lambdarank +0.00004, r14) because global AUC is 99.998 % cross-event
+  pairs (F3 1a) and they drop the P(any) level. The DGP's own likelihood keeps it: p_j = exp(s_j) / (exp(c_e) + sum_k
+  exp(s_k)), c_e = a constant fitted once (or the `u_noclick_util` column), grad_j = p_j - y_j, hess_j = p_j (1 - p_j),
+  mixed (1 - lambda) binary + lambda MNL. The MNL nets on the same frame (mnlx_*, 0.8146) hold 11/48 of the Q28 team
+  greedy next to the binary GBDT (24/48), so this objective decorrelates on this frame; a GBDT carrying it should beat the
+  MLP (J19: GBDT > CatBoost > MLP on these columns). Never tried on a GBDT here.
+- Pre-test. `objective` callable (LightGBM >= 4) on the J18 frame; rows are event-contiguous in the cache (pipeline.build
+  groups by event; assert `ytr.reshape(-1, 10).sum(1) <= 1`); init_score 0 or logit(postU_pclick); nested n*; NSEED 2;
+  arms lambda 1.0 and 0.5. Report standalone, within-event Spearman vs the pool, gate as an ADDITION to pool + kept + J18.
+  **PASS: single >= B15 control + 0.0005, OR (standalone >= 0.8160 AND rho <= 0.95 AND gate >= +0.00010, 4/4) -> final at
+  n* x 1.42, keep. DEAD: standalone < 0.8150 or gate < +0.00005.**
+- Expected +0.0000..+0.0003 single, rho 0.93-0.96; P(pass either bar) 0.25. Leak: the outside option uses the row's own
+  event only; same labels as J18.
+
+### B18 [OPEN, rank 4, idle box only (~1.5 h, not < 60 min); AUDIT F8] Validate the 3-frame -> 6-frame jump: n* scaling and family order at VAL_DAY=6
+- Mechanism. Every weight, gate and n* was fitted on 3-frame models (days 1-3, as-of-C4); the finals train on 6 frames
+  as-of-C7 (2.1x rows). Round rules differ (family.py x1.42, xfam/pipeline x1.1; lcurve says n* ~ x1.26 per doubling ->
+  x1.3 for 2.1x). L33's e_ts cross-fit covers weight drift within the val day, J17 covers frames for rglgb only
+  (+0.00004); no measurement of whether click-volume-sensitive heads (item vectors: +0.009 within per doubling) change
+  the standalone order at C7.
+- Pre-test. fam2.sh K24 with VAL_DAY=6 (~30 min), family.py control (n* at 5 frames vs 460/410 at 3; predicted x1.19),
+  J18 columns at days 1-5 + head (~25 min). Report n*(5)/n*(3) and the standalone order of {tsfx24g recipe, J18,
+  l15_l14hg head if cheap} vs VAL_DAY=4. **Action if n* ratio outside [1.10, 1.45]: set GROW to the measured exponent and
+  rebuild the two heaviest finals (tsfx24g, J18); if a standalone order flips by >= 0.0005: refit Caruana with that
+  family shrunk toward the 5-frame order. Otherwise DEAD (write the number, stop).**
+- Expected board effect +-0.0001; P(action) 0.2. Leak: VAL_DAY=6 labels are train labels; nothing eval.
+
+### Audit: checked and NOT queued (AUDIT.md F1, F3, F7, F9)
+More frames / 12-h cutoffs / day-0 targets (lcurve +0.00014 per doubling, J17, W5, box C); the family round rule (Q28
+n* x 1.42 is on the plateau side); pipeline.py's own stale BAG rounds 1500/1200 x1.1 and best_iter x1.1 (no pool family
+uses that path; hygiene fix only, README still points at it); single-model calibration (binary logloss already targets
+the global ranking; B2); the SLATE `pool_cos_all`/`cooc_cos_all` leak columns (absent from the box caches, which are
+built without SLATE; add an assert in family.py / mg_head.py).
