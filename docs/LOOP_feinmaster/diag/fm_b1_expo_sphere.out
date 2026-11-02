@@ -1,0 +1,25 @@
+[    3s] pool rows 479090 events 47909 click rate pool 0.06292137176730886 train 0.06290155847786333
+[    8s] click log < C4: 824,898 (train-labelled 247,219, warm-up < T0 577,679)
+[    8s] users with >=1 click 52218 median clicks 13.0 items clicks median 12.0 items <5 clicks 4041
+[    8s] mean cos(u_hat, v_shown) +0.0152 vs random items -0.0000; clicked rows +0.3792, non-clicked -0.0093
+   user clicks [1,2): rows    9020 cos shown +0.0227 random -0.0044 within-AUC(u.v) 0.7168
+   user clicks [2,5): rows   49920 cos shown +0.0208 random +0.0033 within-AUC(u.v) 0.7263
+   user clicks [5,10): rows   99450 cos shown +0.0157 random -0.0012 within-AUC(u.v) 0.7735
+   user clicks [10,20): rows  137490 cos shown +0.0153 random -0.0003 within-AUC(u.v) 0.8022
+   user clicks [20,50): rows  172050 cos shown +0.0133 random -0.0000 within-AUC(u.v) 0.8230
+   user clicks [50,1000000): rows    5640 cos shown +0.0011 random +0.0021 within-AUC(u.v) 0.8265
+[   10s] cos(v_expo, v_sphfit) mean +0.1508; impressions/item median 61
+   item clicks [0,2): items    342 cos(v_expo, v_sph) -0.2133 median -0.2492 |S_i|/n 0.174
+   item clicks [2,5): items   3699 cos(v_expo, v_sph) -0.0224 median -0.0297 |S_i|/n 0.165
+   item clicks [5,10): items  13795 cos(v_expo, v_sph) +0.0812 median +0.0952 |S_i|/n 0.150
+   item clicks [10,20): items  19239 cos(v_expo, v_sph) +0.1693 median +0.1961 |S_i|/n 0.127
+   item clicks [20,50): items  11042 cos(v_expo, v_sph) +0.2414 median +0.2767 |S_i|/n 0.097
+   item clicks [50,100): items   1699 cos(v_expo, v_sph) +0.3311 median +0.3719 |S_i|/n 0.069
+   item clicks [100,1000000): items    184 cos(v_expo, v_sph) +0.4888 median +0.5380 |S_i|/n 0.055
+[   11s] cos(user expo profile, u_hat) mean +0.1613
+  noise control                                -0.000016 folds [ 0.e+00  0.e+00  1.e-05 -8.e-05] (2/4 > 0) g [0.0, -0.01, -0.01, -0.015]
+  u_hat . v_sphfit (sanity, in blend)          +0.000002 folds [ 2.e-05  2.e-05 -4.e-05  1.e-05] (3/4 > 0) g [0.015, 0.015, 0.03, 0.02]
+  u_hat . v_expo                               -0.000001 folds [ 3.e-05 -4.e-05 -3.e-05  3.e-05] (2/4 > 0) g [-0.005, -0.015, -0.015, -0.01]
+  expo profile(sphere) . v_sphfit              +0.000014 folds [ 5.e-05 -5.e-05  5.e-05  0.e+00] (3/4 > 0) g [-0.01, -0.02, -0.01, -0.015]
+  expo profile(sphere) . v_expo                -0.000004 folds [ 1.e-05 -5.e-05  1.e-05  1.e-05] (3/4 > 0) g [-0.005, -0.01, -0.005, -0.005]
+  u_hat . v_mix(a=0.5)                         -0.000003 folds [ 2.e-05 -2.e-05 -3.e-05  2.e-05] (2/4 > 0) g [-0.005, -0.015, -0.015, -0.01]
