@@ -122,3 +122,5 @@ owns: rglgb rinse (R1-R4), Q49 (BPMF/WALS sibling of rglgb), Q50 (LightGCN), B6/
 2026-11-02 18:47 | loop-magpie | B11 per-user exposure-hinge slope | PARK/DEAD: +0.00007, per-user part +0.00002 = noise (box4)
 2026-11-02 18:50 | box5 (claude-dev) | JOB-magpie-39 B18 VAL_DAY=6 check of the final-mode round scaling (GROW x1.42) on box5's K24 lineage | DONE: KEEP x1.42 (x1.0..x1.6 within +-0.00002 on day 6), order stable (box5)
 2026-11-02 19:19 | box6 (claude-dev) | JOB-magpie-37 B17 MNL objective in the K24 exposure family | DEAD: m 0.3/0.7/1 = -0.00023/-0.00158/-0.00283 vs m=0 (0/4 each); best house -0.00001
+2026-11-02 23:32 | box2 (claude-dev) | J18 one LightGBM with all column blocks | DONE: val 0.81678 (G6 0.81687), gate +0.00010 (4/4) as addition; in combo6
+2026-11-02 23:32 | box2 (claude-dev) | J20 G5 in the l15_l14h head | DONE: replacing l15_l14hxm +0.00012 (4/4); superseded by J21 (G6) in combo6 (+0.00026 honest vs a2)
