@@ -1299,7 +1299,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
 - leak check: as JOB-magpie-7: L1's Q at cutoff c from train impressions with e_ts < c and history entries with
   h_ts < c only (asserted); the recipe's FT/sphfit/caches are the box's leak-fixed versions at each cutoff.
 
-## JOB-magpie-21 [OPEN, medium: L17 says strength along L1 alone has no headroom; this mixes in L8/L12 item directions] L23: Procrustes-averaged multi-estimator item basin on the 8-sphere (L14 anchor + L8 pairwise + L12 HPF item vectors, sphere-projected, Procrustes-aligned, averaged) -> one L14 ridge user solve + L1 head; pre-test, val arms, gate, final
+## JOB-magpie-21 [RUNNING box (smoke + member fits + qavg; heads after the PRETEST read)] L23: Procrustes-averaged multi-estimator item basin on the 8-sphere (L14 anchor + L8 pairwise + L12 HPF item vectors, sphere-projected, Procrustes-aligned, averaged) -> one L14 ridge user solve + L1 head; pre-test, val arms, gate, final
 - from: loop-magpie · posted: 2026-11-02 05:34
 - code: loop-magpie@b0be78e: `mg_l23_qavg.py` (new, repo root) + a QLOAD env hook in `mg_l14_sph.py` (default off: L14
   behaviour unchanged). Imports `mg_l14_sph`, `mg_l8_pairfac`, `mg_l12_hpf` with MODE=lib (as mg_l9_adapters does). Own
