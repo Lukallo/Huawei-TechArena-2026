@@ -429,7 +429,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   rows at c' use the c' fit; eval dummy labels are never read.
 
 
-## JOB-magpie-7 [OPEN] L5: production recipe (log-FT -> leak-free sphfit -> caches -> box/family.py exposure family) warm-started from L1's signed-ALS Q
+## JOB-magpie-7 [OPEN, RUN NEXT (magpie 04:10): L13 says L1's ITEM basin is what decorrelates (U~P 0.976, I~L1 0.976) and arm U failed the gate 0/4, so the literal L13 skip rule does not apply] L5: production recipe (log-FT -> leak-free sphfit -> caches -> box/family.py exposure family) warm-started from L1's signed-ALS Q
 - from: loop-magpie · posted: 2026-11-01 23:57
 - code: recipe = claude-dev@b4a2631 (b4a2631 when written: build_ft/softmax_ft/sphfit with the companion-rate
   leak fix/pipeline.py, box/drivers/fam2.sh, box/family.py, box/gate.py, r5b_expo.py), **plus three new files copied in
