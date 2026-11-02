@@ -40,7 +40,7 @@ lose to staged SVD → FT → sphere). Full lists: `docs/R5_LOOP/RESULTS.md`, `d
 - `python tools/loop/mg_gate.py NAME:VA.npy:RVA.npy[:EV.npy]` = paired held-out greedy, r6_rg pool vs pool + candidate,
   same folds as `r6_team_greedy.py`. Also prints standalone AUC and within-event Spearman vs the blend and vs rglgb.
 - **Prototype pass:** standalone ≥ 0.795 and Spearman vs blend ≤ 0.96, or any held-out delta ≥ +0.00005 (3/4 folds).
-- **Keep:** held-out ≥ +0.00005 with ≥ 3/4 folds (`tools/loop/passed.py`). **CSV:** cumulative ≥ +0.00015.
+- **Keep:** held-out ≥ +0.00010 with ≥ 3/4 folds (box rule from 2 Nov 06:50: a same-recipe re-seed passes at +0.00006, so +0.00005 is the noise floor). **CSV:** cumulative ≥ +0.00015.
   **Team note at once:** ≥ +0.0005. **CANDIDATE BOMB:** ≥ +0.0010.
 - Residual gates over a single model use a probit(rank) base, never a logit over in-sample isotonic.
 
