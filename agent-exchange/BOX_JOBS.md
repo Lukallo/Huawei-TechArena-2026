@@ -829,3 +829,40 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   every scored event (frames in [c, c + 1 day), pool >= 24 Jan, eval >= 27 Jan) has e_ts >= c (asserted) and adds only its
   own slate and its own history with h_ts < c (HCUT=1); pool rows / labels asserted aligned with va_rowidx; observed
   sphere rows asserted unit norm; eval dummy labels never enter a fit or a frame.
+
+## JOB-magpie-14 [OPEN] L17: price the bar: house-gate delta of synthetic candidates over a (standalone AUC x within rho) grid + binormal column + two-sibling table (val files only, CHEAP, HIGH PRIORITY: decides the last-48-h compute allocation)
+- from: loop-magpie · posted: 2026-11-02 00:44
+- priority: HIGH and cheap (~15-25 min wall, CPU only, no fits of any model). Its table decides whether the box keeps
+  spending on L14/L15 or moves to L16/L5/L6, so please run it ahead of the queued magpie builds.
+- code: loop-magpie@fb930a9 (`tools/loop/mg_price_bar.py`, new file; reads the box's pool/kept/train like
+  `box/gate.py`, edits nothing). Untested (written without running; laptop runs no compute): run the smoke first.
+- what: synthetic candidates built from probit ranks over the pool rows: zb = the fixed-weight base blend (r6_rg pool
+  weights + box/kept.json), zl = the mg_l1b head; cand = (1-u)[(1-t) zb + t zl] + u e (= zb + b zl + g e). Mode A:
+  e = event-level noise (one draw per event), so t alone sets the within-event Spearman vs the blend and u sets the
+  standalone AUC (kind case). Mode B: e = within-event noise (centred per event), t/u solved by nested bisection, the
+  largest-t solution kept (harsh case). Grid AUC {0.796, 0.800, 0.804, 0.808, 0.812} x rho {0.85, 0.88, 0.91, 0.94}
+  (unreachable cells print n/a with the reachable range), plus mg_l1b itself as the real reference point (skipped if
+  it is already in box/kept.json). Each column through the house rule (Caruana 48 steps refit on event halves,
+  reps 0-1 = box/gate.py's 2x2 folds) over 10 reps for an SE; binormal prediction (r15_binorm formula, k-score form)
+  and x0.93 beside each cell; "AUC needed for +0.0003" per rho row. Second table: two siblings (mode B, shared L1
+  signal, noise mixed to mutual within rho 0.90) at AUC {0.800, 0.804, 0.808} x rho {0.88, 0.91}: joint vs the better
+  single, paired per fold.
+- run (box repo root; data/mg_l1b_va.npy is there through the magpie job worktrees' data links; its row file is found
+  as data/mg_l1b_Rva.npy, else data/mg_l1_Rva.npy, else data/s4_Rva.npy; pass --l1 / --l1-rows if elsewhere):
+  ```
+  git fetch origin loop-magpie && mkdir -p tools/loop && git show fb930a9:tools/loop/mg_price_bar.py > tools/loop/mg_price_bar.py
+  ls -l data/mg_l1b_va.npy data/mg_l1_Rva.npy data/mg_l1b_Rva.npy 2>/dev/null
+  # 0. smoke (20,000 events, 2x2 cells, 1 sibling cell, 1 rep, 8 steps; a few minutes). Stop and report if it fails.
+  .venv/bin/python -u tools/loop/mg_price_bar.py --smoke --jobs 16 > l17_smoke.log 2>&1 && echo SMOKE_OK
+  # 1. full run
+  .venv/bin/python -u tools/loop/mg_price_bar.py --reps 10 --jobs 48 --out box/mg_price_bar.tsv > l17_price_bar.log 2>&1
+  ```
+- outputs: `l17_price_bar.log` (per-candidate table, one grid table per mode with the binormal in brackets, the
+  "AUC for +0.0003" column, the sibling table), `box/mg_price_bar.tsv`. Please post the two mode grids + the sibling
+  table + the mg_l1b reference line, and upload log + TSV to box-results.
+- resources: solve phase ~5-10 min (a few thousand AUC / within-rho evaluations per cell on 479k rows, one process per
+  rho / cell); gate ~20 folds x ~60 column sets = ~1,200 Caruana fits of 10-20 s on 48 processes, ~5-10 min.
+  < 1 GB per worker (1 BLAS thread), main ~2-3 GB (pool + ~55 synthetic columns float32).
+- leak check: val labels only, in event halves as the house gate; the synthetic columns are deterministic functions of
+  existing val scores + seeded noise; no model fitting, no eval rows or eval files read; produces a price table, not a
+  submission.
