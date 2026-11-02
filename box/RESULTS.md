@@ -157,6 +157,7 @@ All FAIL: ATU's stack is captured by the pool. Real-world runs stopped (val worl
 - JOB-magpie-29 B1: **DEAD** (event-fold -0.00021 SE 0.00017, user-fold -0.00029; sanity day-3 vectors -0.00347). 12 min, ~3.1 GB per pipeline.
 - JOB-magpie-8 L7 k16f: **BLOCKED** (PRIOR=ridge chains still collapse, ALS init 0.64-0.78 -> running mean 0.55-0.70). Stopped by box2.
 - After rgxe7/l14h files arrived from box1, `gate.py show` on box/kept.json gives **0.81802** (same as box1).
+- Repro of box_r7joint_refit.csv on box2 (`refit_write.py --kept box/final/kept_r7joint_refit.json`): same refit (0.81830 / fixed 0.81798), same row order, Spearman 0.99999999999985; 8,187 of 529,390 values differ by at most 3.8e-6 (7th-decimal rounding, numpy 2.5.4 / scipy 1.18.1 on py3.12), so the md5 differs (d8b384c8). Equivalent, but not byte-identical across machines.
 - Idle, so box2 is building the K24 lineage caches (`box/drivers/fam2.sh k24 24`, box/work/k24) so head jobs can start here without waiting.
 
 ## J10 + L15-head-on-L14-variants (magpie agent, 2 Nov 07:00-08:00): DEAD
