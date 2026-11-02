@@ -90,7 +90,7 @@ Build:
    bagged version (L33).
 Claim it in LOOP_CLAIMS (box1, rgxl1). Expected +0.0001 to +0.0003, P 0.4.
 
-## J15 [RUNNING box1 (claimed 2 Nov 16:55 UTC; box6 kit box/drivers/box6_j15.sh)] Rebuild YASASHWI70/techarena_ctr (new public repo, board 0.8234) as a decorrelated lineage, J6 recipe
+## J15 [BLOCKED box1 (2 Nov 16:58 UTC): auto-mode permission classifier refused the venv + run of YASASHWI70 code here too; needs Luka to allow it. Prepared on box1: clone box/ext/yasashwi @40a4cab audited (no network; subprocess = own modules; no shipped preds), CTR_CUTOFF/CTR_THREADS patches applied, box/ext/yasashwi_v4 copy, data symlinks; launcher box/drivers/j15_box1.sh not yet run] Rebuild YASASHWI70/techarena_ctr (new public repo, board 0.8234) as a decorrelated lineage, J6 recipe
 Why: the only bomb-sized gain so far was a public pipeline rebuilt on our split (rglgb, +0.0014). This repo appeared on 2 Nov
 12:47 UTC (one commit 40a4cab), after the J6 team-name search. Its own lineage: a 12-d iALS start (clicks +, skips -, weak
 unseen weight, heavy users down-weighted), an event-softmax taste model (user = mean of clicked item vectors + learned multiple
