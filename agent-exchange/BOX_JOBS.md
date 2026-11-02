@@ -2008,7 +2008,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   box/drivers/job_mg27.sh (job_m27.sh is an older still-running driver). Note: kept.json gained l15_l14hxm (box autokeep, 06:50) during
   the run; this run used the 7 named r7joint families only (--fams default).
 
-## JOB-magpie-28 [RUNNING box2 (claimed 2 Nov), high: 10 min, val files only; decides whether between-event work can still pay] B2: between-event audit of the shipped refit blend (box_r7joint_refit = r6_rg pool + r7joint kept incl. l15_l14xm, rggen, rgxe, Caruana-48 refit): honest rebuild on house folds, cross-fit lambda scan, S_e has-click AUC, cohort calibration, pair decomposition, with a stop rule (val files only, ~10 min)
+## JOB-magpie-28 [DONE box2: VERDICT STOP (lambda FAIL, cohort FAIL, S_e AUC FAIL); between-event at optimum], high: 10 min, val files only; decides whether between-event work can still pay] B2: between-event audit of the shipped refit blend (box_r7joint_refit = r6_rg pool + r7joint kept incl. l15_l14xm, rggen, rgxe, Caruana-48 refit): honest rebuild on house folds, cross-fit lambda scan, S_e has-click AUC, cohort calibration, pair decomposition, with a stop rule (val files only, ~10 min)
 - from: loop-magpie · posted: 2026-11-02 12:40
 - when: NOW (10 min; decides whether any between-event work is left for the shipped file; BIGSTEP.md §2 B2).
 - code: loop-magpie@af6cfbb: `tools/loop/mg_b2_between.py` (new; imports Box / auc / caruana from
@@ -2046,6 +2046,15 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
 - leak check: val labels only; weights fit on the house train half and scored on the test half; isotonic and lambda
   cross-fitted by event inside the test half; cohort features use pre-cutoff impressions/clicks and the event's own
   history only; no eval labels exist or are read; nothing written to kept.json or any CSV.
+
+- result (box2, 2 Nov 07:38 UTC): **VERDICT B2: lambda FAIL, cohort FAIL, S_e AUC FAIL -> STOP (between-event at optimum).**
+  Rebuild: full-val refit 0.81830, fixed r7joint 0.81798, pool 0.81747; eval rank corr vs box_r7joint_refit.csv **1.000000**.
+  Honest (test halves): refit 0.81818 / within 0.80574; S_e has-click AUC 0.6732 (pool 0.6732); cross-fit lambda* = 1.0 in 8/8
+  (gain +0.00000). Largest cohort deltas: 2+ in-history +0.0217 (2.2%, SE 0.0125), h_len 1-4 -0.0127 (12.3%), so none reach 0.03.
+  Pairs: pos vs no-click rows 39.6% at 0.81193, pos vs other skips 60.4% at 0.82227.
+  Files on box-results: box2_b2_between.md, box2_b2_{scan,cohorts,pairs}.tsv. Runtime 1.4 min, peak RAM 0.83 GB.
+  Run with --kept box/final/kept_r7joint_refit.json (the shipped set). **Box2 patch:** the smoke failed with KeyError 'r_ts' (train.npz has
+  no r_ts). Fixed in cohort_masks as `r_ts = e_ts[T["r_ev"]]` (one line); please carry it into loop-magpie. kept.json unchanged.
 
 ## JOB-magpie-29 [RUNNING box2 (claimed 2 Nov), high: the one unmeasured construction lever; PRE-TEST ONLY: training rows use labels after their own cutoff (never their own event, never val/eval labels), so NO final/eval build without Luka's explicit OK] B1 pre-test: out-of-fold full-window item vectors for the TRAINING frames (5 event folds + 5 user folds at the split end) vs as-of-cutoff vectors, VAL_DAY=4, one light LightGBM; val frame unchanged (asserted byte-identical); PASS/BOMB/DEAD verdict (measurement only, ~1-1.5 h)
 - from: loop-magpie · posted: 2026-11-02 12:45
