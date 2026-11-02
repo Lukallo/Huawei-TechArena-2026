@@ -21,7 +21,7 @@ Gate against pool + kept with `l15_l14xm` taken **out** of the base, since it is
 **Stop** the factor-sibling grid: logistic / residual / IPW / c_u-weighted / EB-prior lineages were all measured at
 or below L1 (Fable round 4, 1a/1c).
 
-## J11 [OPEN] Make the final pick reproducible and honest (Terms: top teams' code is re-run on 5–6 Nov)
+## J11 [DONE box 2 Nov: box/final/MANIFEST.md, repro byte-identical, files r7jr_* on box-results; pick-rule run = JOB-magpie-27 (running)] Make the final pick reproducible and honest (Terms: top teams' code is re-run on 5–6 Nov)
 For `box_r7joint_refit.csv` (board 0.831780) and any later candidate:
 - Write `box/final/MANIFEST.md`: every family's val + eval file, md5, the exact command / commit / script that
   produced it (including Adarsh's rgxe/rggen scripts at adarsh-p-p-pushed-that@6822198 and the public Russ-YANG

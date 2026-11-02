@@ -13,10 +13,13 @@ import pandas as pd
 from sklearn.metrics import roc_auc_score
 
 ap = argparse.ArgumentParser(); ap.add_argument("--out"); ap.add_argument("--steps", type=int, default=48)
+ap.add_argument("--kept", help="alternative kept.json (e.g. a frozen snapshot in box/final/)")
 a = ap.parse_args()
 sys.argv = ["gate.py", "show"]
 spec = importlib.util.spec_from_file_location("G", "box/gate.py"); G = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(G)                                             # runs "show" (prints the fixed-weight blend)
+if a.kept:
+    import json as _j; G.kept = _j.load(open(a.kept))
 Sva = G.pool("va"); names = list(Sva); X = np.column_stack([Sva[n][0] for n in names]); y = G.y
 wfix = np.array([Sva[n][1] for n in names], float)
 
