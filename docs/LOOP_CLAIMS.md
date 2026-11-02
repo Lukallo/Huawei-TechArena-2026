@@ -62,3 +62,4 @@ owns: rglgb rinse (R1-R4), Q49 (BPMF/WALS sibling of rglgb), Q50 (LightGCN), B6/
 2026-11-02 06:11 | loop-magpie | L8 pairwise-difference factorisation | DEAD: 0.726, gates +0.00000
 2026-11-02 06:50 | loop-magpie | L11 L1 columns inside production exposure family | DEAD after l15_l1xm keep: re-gate -0.00001 (1/4, 2/4), absorbed by L15
 2026-11-02 08:15 | loop-wasabi | Q30 TARGET_END=split (W5) | DEAD box JOB-wasabi-1: arm -0.00025 [-0.00040,-0.00010] vs control (4/4 < 0); house gate q30 +0.00002 FAIL (ctl re-seed +0.00006)
+2026-11-02 09:06 | loop-magpie | L25 explicit taste x exposure product columns in the L15 head (arm l15_l1xp) as JOB-magpie-23 on the box | CLAIMED

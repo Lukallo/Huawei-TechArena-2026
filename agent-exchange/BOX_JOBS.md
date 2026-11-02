@@ -1482,3 +1482,64 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   l15_l1l14 final still running (FINAL=pass); re-gate of l15_l1l14xm vs pool + kept incl. l15_l14xm queued.
   Files at box-results: l15_l14{x,m,xm}_va.npy + l15_l14_Rva.npy, l15_l14_nox{x,m,xm}_va.npy + _nox_Rva.npy,
   l15_l1l14{x,m,xm}_va.npy + l15_l1l14_Rva.npy, l15_l14{x,m,xm}_ev.npy + l15_l14_Rev.npy.
+
+## JOB-magpie-23 [OPEN, medium] L25: explicit taste x exposure columns (XPROD=1) in the L15 head on L1's columns, arm `l15_l1xp` (head step only, no col refits); gate vs pool + kept and with l15_l1xm out of the base, final only if it passes
+- from: loop-magpie · posted: 2026-11-02 09:06
+- why: JOB-magpie-15's `l15_l1xm` (kept) needs the exposure block NEXT TO L1's columns (POOL 0.80160 with, 0.79703
+  without), i.e. the GBDT learns taste x exposure interactions with axis-aligned splits. This arm hands the head the
+  interaction forms directly. Expected standalone 0.8020-0.8035; P(>= +0.00010 vs pool + kept) ~0.20; it may REPLACE
+  l15_l1xm, hence the second gate with l15_l1xm dropped. ~1 h val, ~2 h with the final.
+- code: recipe = claude-dev@3f44b13 (r5b_expo.py, box/gate.py), **plus four files copied in from
+  loop-magpie@94e2b2e**: `mg_l1_sals.py`, `mg_l11_family.py` (unused here: both expo caches are reused),
+  `mg_head.py` (+ `xprod_cols`, only active with XPROD=1; defaults unchanged), `mg_l15_driver.sh` (+ arm
+  `l15_l1xp) LIN=l1 XPROD=1`; default ARMS unchanged). No existing file is edited; no external code. Untested on the
+  laptop (no compute there): dry + head smoke first.
+- what: `l15_l1xp` = JOB-magpie-15's `l15_l1` head (TARGETS=all frames on the K24 cache rows + cache exposure columns +
+  production expo block Q11/Q23 + LightGBM 4 x 900 + 11-way MNL, rank-averaged) plus ~98 XPROD columns: for T in
+  `l1_{cosf,dotf,cosf_sm,hmean_cos}` (XPROD_T) and E in `xp_ex_cos, xp_ex1_17, xp_ex_nimp, ui_imp` (XPROD_E; E missing
+  from the frame are skipped, the `XPROD: taste [...] x exposure [...]` log line lists what matched), each standardised by
+  the TRAINING frame's median / IQR: `T*E`, `T-E` and each one's within-event `_dmax` and `_rk` (names
+  `xx_<T>_{mul,sub}_<E>[_dmax|_rk]`), plus raw `xx_l1_cosf_raw_xp_ex_nimp`, `xx_l1_pvar_raw_xp_ex_nimp`. The xx_ columns
+  count as exposure in the SANITY line.
+- needs (all reused, nothing rebuilt): the box K24 caches; **JOB-magpie-15's L1 column files**
+  `../job_l15/data_l15/l1/mg_head_l1_{val,final}_c*.npz` (linked in below; the driver skips existing col files, so no
+  L1 refit); **its exposure caches**: val = `$BOX/box/work/k24/expo_val.npz` (auto-detected), final =
+  `../job_l15/box/work/l15/expo_final.npz` (via EXPO_DIR, as JOB-magpie-22 did).
+- run (Linux bash):
+  ```
+  git fetch origin claude-dev loop-magpie; git worktree add ../job_l25 3f44b13
+  for f in mg_l1_sals.py mg_l11_family.py mg_head.py mg_l15_driver.sh; do git show 94e2b2e:$f > ../job_l25/$f; done
+  cd ../job_l25; export BOX=<box repo root>
+  mkdir -p data_l15; ln -s "$(cd ../job_l15/data_l15/l1 && pwd)" data_l15/l1      # JOB-magpie-15's L1 columns
+  export EXPO_DIR=$(cd ../job_l15/box/work/l15 && pwd)                             # its expo_final.npz
+  export ARMS="l15_l1xp" FINAL_ARMS="l15_l1xp" FINAL=pass ARM_P=1 NT=8 CP=4
+  bash mg_l15_driver.sh dry                     # -> DRY_OK
+  # head smoke with XPROD on the full L1 col files (20 rounds, 1 seed, 1 MNL epoch; a few minutes):
+  VD=$BOX/box/work/k24 VP=v_                    # = the "val cache:" dir and prefix the dry line prints
+  env SMOKE=1 XPROD=1 STEP=head LIN=l1 HMODE=val CACHE="$VD" PRE="$VP" \
+      CD=data_l15/l1 EXPO="$BOX/box/work/k24/expo_val.npz" OUT=box/work/l15 NAME=l15_xp_smoke NT=8 \
+      .venv/bin/python -u mg_head.py > box/logs/l15_xp_smoke.log 2>&1; grep -E "XPROD|frame:|top 30|SANITY|VAL " box/logs/l15_xp_smoke.log
+  nohup bash mg_l15_driver.sh run > box/logs/l15_driver.out 2>&1 &    # resumable; val leg first, final only on a PASS
+  ```
+  Stop and report if the smoke fails or its `XPROD:` line matched no taste or no exposure column. No LEAKTEST run is needed: no column file
+  is refitted (JOB-magpie-15's files passed LEAKTEST) and the XPROD columns are row-local functions of them.
+- gate: done by the driver from $BOX vs pool + kept: `box/gate.py gate --name l15_l1xp{xm,x} --val
+  <job>/box/work/l15/l15_l1xp{xm,x}_va.npy --val-rows <job>/box/work/l15/l15_l1xp_Rva.npy`. **Also gate both with
+  l15_l1xm OUT of the base** (replacement test): the box's drop-one route if there is one, else gate.py from a scratch dir
+  holding links to `adx/` and `box/gate.py` and a COPY of `box/kept.json` without l15_l1xm (never edit the live kept.json
+  while autokeep runs); report l15_l1xm's own drop-one value next to it. The final runs only if a vs-pool+kept gate
+  PASSES (FINAL=pass); if it passes only with l15_l1xm dropped, run the final by hand (`FINAL=all bash mg_l15_driver.sh
+  run`, resumable: the val leg is skipped by its done marker) and flag it as a replacement candidate (the coordinator
+  decides the swap). Keep rule: box rule (>= +0.00010, >= 3/4 folds).
+- please paste: `grep -E "XPROD|top 30 by gain|SANITY|VAL |POOL |Spearman GBDT|Maximum resident" box/work/l15/l15_l1xp_val.log`
+  (**the top-30 gain line first: are `xx_*` columns in the top 20, and which?**), then standalone vs l15_l1xm (0.80160),
+  then both gate outputs with folds, and `box/logs/l15_summary.txt`. SANITY STOP-CHECK -> do not keep.
+- outputs: `box/work/l15/l15_l1xp{x,m,xm}_va.npy` + `l15_l1xp_Rva.npy`, (if final) `box/work/l15/l1/l15_l1xp{x,m,xm}_ev.npy`
+  + `l15_l1xp_Rev.npy`, `l15_l1xp_GATED_{xm,x}`, the val log. Upload va/ev/row files, the log and the summary.
+- resources (estimates): frame grows from 114 to ~212 columns, so head val ~1.8x JOB-magpie-15's (8.2 GB -> ~14 GB,
+  ~70-90 min at NT=8); final 16.0 GB -> ~28 GB, ~1.5 h. No col fits, no expo build. ~1.5 h to the val gates, ~3 h with
+  the final. If RAM is short: `HEAD_ENV="XPROD_E=^(xp_ex_cos|xp_ex1_17)$"` halves the new block (say so in the report).
+- leak check: XPROD columns are products / differences of columns already in the same row (L1 columns: fit at c_d with
+  e_ts < c_d, h_ts < c_d, LEAKTEST-checked in JOB-magpie-15; exposure: impressions before the row's cutoff + own slate),
+  their within-event dmax / rank use the row's own 10-row slate only, and the standardisation constants (median / IQR)
+  come from training-frame rows only (val / eval rows never enter them). No labels in any feature; eval labels never read.
