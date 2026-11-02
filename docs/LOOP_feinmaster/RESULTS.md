@@ -260,3 +260,17 @@ empty 0, delay48 5.3. A = extras in the profile sum/count only; B = also in the 
 - Leak: eval U, V use train events/impressions/labels (all < C7 <= every eval event) plus history clicks strictly before each eval event
   (prediction-time input; the [T0, C7) ones are exactly the labelled train clicks, deduped); eval slates and eval labels never enter the
   fit; val labels used only in the gates. Verdict: **A2 KEPT** (both CSVs).
+
+## fm-bomb-3 iteration 3 (2 Nov 15:25-16:05, Fable, `diag/fm_b3_struct.py`, driver `driver_b3x1.sh`; QUEUE FB3.1-FB3.3): no bomb, all DEAD
+Gated over A1 and over A1 + joint14 (`data/fm_a1joint14_va.npy`); noise -0.000022. Peaks 1.00-1.20 GB, 4-8 min each.
+- FB3.1 taste drift (refit one side on days 0-1 vs 2-3): cross-half cos time split = random halves (items 0.795 vs 0.802 at 20-40 clicks,
+  users 0.815 vs 0.816 at 16+); any drift <= ~0.006 cos.
+- FB3.2 accidental-click mixture likelihood: eps 0.1 within 0.7856 (joint14 0.7891), -0.000002 over A1+joint14; eps 0.25 -0.000005.
+- FB3.3 free item radius (temperature): norms run to the cap (global beta ~40), within 0.7837, -0.000004; item norm column -0.000009.
+- Reading: the static uniform single-vector MNL on S^7 is correctly specified; the gap to the oracle is data volume. Leak: fit ts < C4 (+ history < T0).
+
+## Bomb protocol close (2 Nov 16:05, coordinator)
+- Three iterations done (FB1 replica estimator headroom <= 0.0005; FB2 joint MAP = A2, +0.00032 over A1 one column / +0.00022 family;
+  FB3 specification checks null). No CANDIDATE BOMB. Loop result: A1 + A2 (`submission_feinmaster_a1joint14.csv` r6_rg base,
+  `submission_feinmaster_a1boxjoint14.csv` box base), team note on main eaba298.
+- Open for the team: A2 over the current team best (box_r7joint_refit, board 0.831780) is untested here (its val scores are on the box).

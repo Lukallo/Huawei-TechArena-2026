@@ -400,3 +400,28 @@ With users uniform on the sphere there is no item appeal beyond what the MNL ite
 - Gate spec: `fm_d3_common.Gate.one(cen(u.v))` over A1, then `tools/loop/fm_gate.py` as a pool family (val va_joint, ev_joint). Accept at >= +0.00015 4/4.
 - Build spec: (1) refit at the final cutoff C = T0 + 7 days with all train events and the warm-up clicks from train and eval histories, at beta 9 and 14, 2 outer rounds. (2) Use u.v as a pool family (val from the C4 fit, eval from the C fit), and as LightGBM features (u.v, rank within slate, |U|, |V|). (3) Try a vMF prior / early stopping on V: within AUC peaks at outer round 1-2 and degrades after that.
 - Leak note: the val fit uses events and clicks with ts < C4 only (pool rows are at or after C4). The eval fit uses everything before C plus the eval histories (clicks strictly before each eval event). No eval labels are used.
+
+## FB3.1 [DEAD: time-split agreement == random-split agreement; later half +0.0022 within on val vs random +/-0.0003] taste drift of items/users
+**Mechanism.** If item or user vectors drift in the simulator, a recency-aware joint fit would beat the static one. Untested on the item side.
+**Evidence (`fm_b3_struct.py drift`, `fm_b3_drift.out`, peak 1.00 GB, 477 s).** One side held at joint b14. The other side was refitted
+(exact MNL, no warm-up) on days 0-1 vs days 2-3 and on random event halves. Mean cos(A,B) for items, time vs random, by click bins:
+0.3998/0.4015, 0.6278/0.6332, 0.7953/0.8022, 0.8887/0.8944. For users: 0.3915/0.3933, 0.6120/0.6112, 0.8148/0.8155. Val within for V
+fitted on days 2-3 vs days 0-1 is +0.0022 (random halves -0.0003); for U it is +0.0029 (random -0.0024). Any item drift is at most about
+0.006 cos per 2 days, too small to reach +0.001 (consistent with F9/F13 at +0.00004). Gate spec: none. Build spec: none.
+Leak note: only events with ts < C4, scored on pool rows at or after C4.
+
+## FB3.2 [DEAD: -0.000002 / -0.000005 over A1+joint14] accidental-click mixture likelihood (robust joint MAP)
+**Mechanism.** If a fraction eps of clicks were taste-blind, a robust likelihood (1-eps) MNL + eps a/10 would discount outlier clicks
+when estimating U and V. The within order for fixed vectors does not change, so any gain must come from better vectors.
+**Evidence (`fm_b3_mix10.out`, `fm_b3_mix25.out`, peak 1.20 GB, about 250 s each).** The fit is warm-started from joint b14 with 2
+outer blocks. With eps 0.1: within 0.7856 (joint b14 0.7891), +0.000219 4/4 over A1, -0.000002 over A1+joint14, Spearman vs blend 0.903.
+With eps 0.25: within 0.7845, -0.000005 over A1+joint14. Noise control -0.000022. Val within-loglik prefers larger eps and smaller beta,
+but that reflects plug-in overconfidence from estimation noise, not a mixture DGP: refitting with eps lowers within AUC.
+Leak note: same as FB3.1.
+
+## FB3.3 [DEAD: item norm alone -0.000009, free-radius fit -0.000004 over A1+joint14] item temperature / item scale
+**Mechanism.** If items had different taste strength (|v| not equal to 1, a multiplicative appeal), a joint MAP with a free radius would
+recover it. This differs from the dead additive item appeal (F3/F20).
+**Evidence (`fm_b3_rad20.out`, peak 1.07 GB, 278 s).** Radius capped at 3 with prior 0.5*20*(|v|-1)^2. All norms move to about 3
+(q05 2.10), which acts as a global beta of about 40. Within 0.7837 (worse than 0.7891), -0.000004 over A1+joint14. The per-item norm
+as a column gives -0.000009 (3/4, noise level). No item-scale structure was found. Leak note: same as FB3.1.
