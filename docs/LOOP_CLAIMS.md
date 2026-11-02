@@ -48,3 +48,6 @@ owns: rglgb rinse (R1-R4), Q49 (BPMF/WALS sibling of rglgb), Q50 (LightGCN), B6/
 2026-11-02 03:35 | loop-magpie | L19 final-pick protocol for the private board (paired 30/70 bootstrap SE, winner's curse, written rule) as JOB-magpie-18 | CLAIMED
 2026-11-02 03:35 | loop-magpie | L20 rank-average of magpie siblings into one candidate as JOB-magpie-19 (low) | CLAIMED
 2026-11-02 04:10 | loop-magpie | L13 decision run (prod items + L1 user, arm U) | DEAD as a family: head 0.80580, rho 0.920, gate +0.00000 (0/4); finding: item basin sets decorrelation (U~P 0.976, I~L1 0.976) -> L5 (JOB-magpie-7) should run
+2026-11-02 05:10 | loop-magpie | L14 L1-sphere (mg_l14_b0, K24 end + split no-click skips) | KEPT on the box at w=4: house +0.00005 (4/4), pool val 0.81759 -> 0.81765; candidate box_mg_l14_b0.csv +0.00018 over r6_rg (with mg_l1b + k20r5lw6g)
+2026-11-02 05:10 | loop-magpie | L2 slate-MNL refinement of L1 | DEAD: heads 0.776-0.796, all gates +0.00000 (0/4)
+2026-11-02 05:10 | loop-magpie | L3 click-only iALS | DEAD: heads 0.73-0.74, gates 0/4
