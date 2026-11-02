@@ -55,7 +55,7 @@ Build (no external code; all team scripts):
 Claim in LOOP_CLAIMS (main).
 
 
-## J17 [RUNNING box1 (claimed 2 Nov 14:50 UTC, J17a + J17b; box4 design: clean test at --val-cutoff 1737849600, days 3 vs 5 standalone, then submit --days 5 only if clear)] More training frames for the Russ-YANG lineage (data-efficiency lever)
+## J17 [DEAD box1 2 Nov: clean test at val-cutoff day 6 (box4 design), plain rglgb --days 3 0.83352 vs --days 5 0.83356 (eval-mix 0.82507 vs 0.82513): +0.00004 = noise; submit not built] More training frames for the Russ-YANG lineage (data-efficiency lever)
 Why: Fable r3 measured our within-event ranking as data-limited (+0.009 within per doubling of item clicks). rglgb
 and rgxe train their LightGBM on only `--days 3` (3 day + 3 first frames before the score cutoff). More frames =
 more target rows for their head, and the day-1/2 frames carry the most new rows. Never tried.

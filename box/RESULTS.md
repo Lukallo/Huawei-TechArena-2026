@@ -229,3 +229,4 @@ Host isutilitydal1401a (96 cores, 251 GB). Setup OK: pool-only val 0.81747, kept
   **J19a DEAD**: linear leaves = +0.00004 standalone over the same-frame control (noise) and the same within-event ranking
   (rho 0.954 both). They converge in ~350 rounds instead of 600, but one member (lambda 1, cfg1 seed2) blew up to 0.783 at
   600 rounds (unstable; n* selection avoided it). J19b (CatBoost) running; depth 6 single members 0.81414/0.81421 (below LightGBM).
+- J17 (box1): rglgb at --val-cutoff 1737849600 (day-6 first events), --days 3 0.83352 vs --days 5 0.83356 (eval-mix 0.82507 vs 0.82513): +0.00004, noise. DEAD; more frames do not help the rg LightGBM.
