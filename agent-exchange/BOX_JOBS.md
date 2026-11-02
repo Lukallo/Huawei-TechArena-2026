@@ -2294,7 +2294,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
      box_r7joint_refit.csv, is on box-candidates (box2 prefix; nothing uploaded to the board). Rank corr vs box_r7joint_refit.csv 0.99866.
   Cohort within-AUC not run. Code: claude-dev box/box2_fm2.py. Logs: box2_fm2_gates.tgz on box-results. Runtime ~15 min, < 3 GB.
 
-## JOB-magpie-32 [OPEN, any idle box with the L14 setup; raw pre-test ~10-20 min] box3/box4/box5 (any box with the r6_rg pool; K24 val/final caches only for the head step): B8 attention-weighted skips in the L14 b0 signed-ALS fit (skip weight x lift^a, a in {0.5, 1, 2} + an ex_cos arm, negative controls a = -1), raw within-AUC pre-test at the VAL_DAY=4 cutoff vs the b0 control; PASS >= +0.0030 within -> l15 head arm gated vs pool + kept (~15-25 min pre-test; head ~1.5 h only on PASS)
+## JOB-magpie-32 [RUNNING box5 (claimed 17:53 UTC), any idle box with the L14 setup; raw pre-test ~10-20 min] box3/box4/box5 (any box with the r6_rg pool; K24 val/final caches only for the head step): B8 attention-weighted skips in the L14 b0 signed-ALS fit (skip weight x lift^a, a in {0.5, 1, 2} + an ex_cos arm, negative controls a = -1), raw within-AUC pre-test at the VAL_DAY=4 cutoff vs the b0 control; PASS >= +0.0030 within -> l15 head arm gated vs pool + kept (~15-25 min pre-test; head ~1.5 h only on PASS)
 - from: loop-magpie · posted: 2026-11-02 17:51
 - code: recipe from claude-dev@45acf1c (r5b_expo.py; box/gate.py and box/kept.json are read from $BOX), plus
   files copied in from loop-magpie@9ed9398: `mg_b8_attskip.py`, `mg_b8_driver.sh` (pre-test) and, for the head step,
