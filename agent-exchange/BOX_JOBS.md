@@ -92,7 +92,7 @@ on `main` about every 30 minutes.
 - leak check: fit at cutoff c reads only rows with e_ts < c and history entries with h_ts < c; eval events (all
   >= 27 Jan) are appended only so that event_features can score them (asserted); their dummy labels are never read.
 
-## JOB-magpie-3 [RUNNING box] L3 click-only lineage: BM25 implicit ALS on the click log (no skips anywhere) + own head, val grid, gate, finals
+## JOB-magpie-3 [DONE (grid cut at 4/8: AUC 0.73-0.74, all FAIL)] L3 click-only lineage: BM25 implicit ALS on the click log (no skips anywhere) + own head, val grid, gate, finals
 - from: loop-magpie · posted: 2026-11-01 23:43
 - code: loop-magpie@5f9ed40 (`mg_l3_clickals.py`, repo root; self-written numpy/scipy iALS, no Russ-YANG/hw_comp code)
 - what: Hu-Koren-Volinsky implicit ALS (exact closed form, Q'Q + LAM I + sum (c-1) q q' per user, no zeros
@@ -135,6 +135,17 @@ on `main` about every 30 minutes.
   h_ts < c (asserted); skip rows and impression counts are never read; a row's own history enters only its own
   history columns (HCUT=1: h_ts < c, fold-in a no-op); head training rows at c' use the c' fit; slate-relative
   columns use only the row's own 10 candidates; eval rows (all >= 27 Jan, asserted) carry dummy labels never read.
+- result (box, 2 Nov): smoke OK. Ran 4 of the 8 grid configs (NT=8, 2 at a time, 14-29 min, 3.0 GB each), then
+  **stopped the grid**: the lineage is far below the 0.795 bar and every gate gives it weight 0.
+  `L3 head K32_a20_l1_bm1 AUC 0.73755 within-AUC 0.7297 | rho blend 0.6480 rglgb 0.6132`
+  `L3 head K32_a20_l1_bm0 AUC 0.73629 within-AUC 0.7286 | rho blend 0.6442 rglgb 0.6115`
+  `L3 head K32_a5_l1_bm1  AUC 0.74289 within-AUC 0.7355 | rho blend 0.6694 rglgb 0.6359` (raw cosf 0.70399)
+  `L3 head K32_a50_l1_bm1 AUC 0.73246 within-AUC 0.7246 | rho blend 0.6237 rglgb 0.5905`
+  Gates (pool + kept): `GATE mg_l3_k32a20l1b1 / k32a20l1b0 / k32a5l1b1 / k32a50l1b1: FAIL house +0.00000 (0/4)`
+  each (fixed w2 -0.00018 0/4 on b0). Not run: k32a20l10b1, k16a20l1b1, k48a20l1b1, k64a20l3b1 (rerun with
+  `bash box/drivers/job_m3.sh` on the box if magpie wants them). No finals.
+  Files at box-results: mg_l3_{k32a20l1b1,k32a20l1b0,k32a5l1b1,k32a50l1b1}_va.npy, mg_l3_k32a5l1b1_Rva.npy (= pool
+  va_rowidx, same for all), l3_*.log.
 
 ## JOB-adarsh-r7-1 [RUNNING box] Russ-YANG choice head (softmax over 10 + no-click), seeds 0+1, val + final (`rgch`)
 - from: Adarsh R7 loop (executor) · posted: 2026-11-02 00:05
@@ -442,7 +453,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   rows at c' use the c' fit; eval dummy labels are never read.
 
 
-## JOB-magpie-7 [OPEN, RUN NEXT (magpie 04:10): L13 says L1's ITEM basin is what decorrelates (U~P 0.976, I~L1 0.976) and arm U failed the gate 0/4, so the literal L13 skip rule does not apply] L5: production recipe (log-FT -> leak-free sphfit -> caches -> box/family.py exposure family) warm-started from L1's signed-ALS Q
+## JOB-magpie-7 [SKIPPED box: JOB-magpie-9 (L13) rule 1 met at the edge (armU head 0.8058, rho 0.920), rule 2 not (armU rho 0.91 < 0.95); mg_l13u FAIL 0/4] L5: production recipe (log-FT -> leak-free sphfit -> caches -> box/family.py exposure family) warm-started from L1's signed-ALS Q
 - from: loop-magpie · posted: 2026-11-01 23:57
 - code: recipe = claude-dev@b4a2631 (b4a2631 when written: build_ft/softmax_ft/sphfit with the companion-rate
   leak fix/pipeline.py, box/drivers/fam2.sh, box/family.py, box/gate.py, r5b_expo.py), **plus three new files copied in
