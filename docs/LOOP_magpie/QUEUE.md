@@ -864,3 +864,142 @@ cheap prototype test, build spec, leak note. The discoverer appends; the gate ex
   asserted rules); the projection, Procrustes rotation and average are functions of those fits only (no labels, no later
   slates); the user solve and head are L14's (a scored row adds only its own slate and its own pre-cutoff history, HCUT=1);
   eval dummy labels never enter a fit or a frame.
+
+## L24 [OPEN, rank 1; discoverer R7, 2 Nov; ~1.5 h code, < 1 h box] Cross-fitted JOINT head over the team pool: the pool families' probit ranks + the production exposure block + L1's columns in one small LightGBM (+ MNL) fitted on the val rows INSIDE the gate's own train halves; the "interaction over the rank blend" test, with the W0 artefact subtracted
+- **Question it answers.** L15 says the only magpie gain above the noise floor is an INTERACTION (L1's decorrelated taste
+  signal next to the exposure channel in one model). The team blend is a rank average with one weight per family: linear in
+  probit ranks, no family x exposure or family x taste terms. Two team facts say exposure signal survives on top of the blend
+  anyway: wasabi W14 (raw exposure columns over the r6_rg blend +0.00016) and feinmaster A1 `expo_resid` (a LINEAR two-column
+  exposure residual on probit(blend): +0.00024 held-out 4/4, +0.00020 net of the W0 artefact). L24 asks whether a tree head
+  over [family probits | exposure block | L1 columns] captures more than a linear residual: e.g. trust rglgb more where the
+  user's exposure profile is thin (new user, own slate only), trust the production families where `ex_nimp` is large, trust
+  L1 (`l1_cosf_sm`, `l1_pvar`) where the user has many observed cells and the exposure cosine disagrees with the taste
+  cosine. The dead "learned L2 stackers (<= rank average)" were stackers over SCORES only; this one adds the two label-free
+  column blocks that carry the interaction, which no score stacker had.
+- **Mechanism (one small model, no refits).** Rows = the 479,090 pool rows (47,909 events). Features (~160): probit ranks of
+  the 10 r6_rg families and the 4 kept box families (`box_pool.npz` on box-results / `box/kept.json`), their event mean and
+  within-event centred versions (A1's `cen`: the between-event level stays in the model explicitly), the production exposure
+  block for the pool rows (cache XCOLS 7 columns + `expo_val.npz` 38 Q11 columns, both row-aligned with the cache Rva, which
+  covers every pool row: `mg_head.run_head` already does this join), and L1's ~75 columns from JOB-magpie-15's
+  `data_l15/l1/mg_head_l1_val_c4.npz` (rows = Rva). Model: LightGBM binary, 31 leaves, min_data 500, lr 0.03, 300 rounds,
+  feature_fraction 0.7, 2 seeds; MNL arm = `mg_head.mnl_head` on the same matrix (3 epochs); `xm` = probit-rank average.
+  Fitted ONLY inside each gate train half (below), so no val label is ever used on the rows it scores.
+- **Honest gate (the whole point; a plain `gate.py gate` on an out-of-fold file would leak).** The box house rule refits
+  Caruana on random event halves (`box/gate.py`: rng seed 0, 2 reps x 2 halves) and its fixed-weight folds are the hash folds
+  `(ev * 2654435761 % 2^32) % 4`. A stacker cross-fitted on the hash folds puts labels of test-half events into the model that
+  scores other test-half events (through its parameters), so L24 reimplements the house loop: for each (rep, half): fit the
+  stacker on the TRAIN half's events; its train-half predictions for the Caruana refit come from an inner 2-fold cross-fit
+  inside the train half (so the weight is not fitted on in-sample stacker scores); predict the TEST half with the model fitted
+  on the whole train half; Caruana (48 steps) base vs base + candidate on the train half, score the test half. Report mean
+  delta, 4 folds, candidate steps/48; then the hash-fold fixed-weight line with the stacker cross-fitted over the 4 hash folds
+  (clean for fixed w). Subtract the W0 artefact measured the same way (the fixed-weight r6_rg blend as a candidate gave
+  +0.00004 in feinmaster's gate; print our own). Also gate the stacker with A1's two columns added to the base (if Nihal's
+  `fm_exporesid_va.npy` is on the box) so the overlap with his family is known before the 3 Nov greedy. Keep bar +0.00010 net.
+- **Expected.** Standalone 0.8178-0.8182 (the blend is 0.81773 with kept); within rho vs blend ~0.99 (it IS the blend plus a
+  correction). Held-out vs pool + kept: **+0.00010 to +0.00030** before the artefact, +0.00006 to +0.00026 net; overlap with A1
+  likely 50-70%, so vs pool + kept + A1: +0.00003 to +0.00015. **P(>= +0.00010 net vs pool + kept) 0.40**; P(>= +0.00010 with A1
+  in the base) 0.2. Downside: a rank-0.99 candidate can take a large Caruana weight and shrink the others (as A1 did, 46/48):
+  the eval mapping check (Spearman vs the blend's eval ranks > 0.99) and the fold table decide, not the full-val Caruana.
+- **Coder sketch (new `tools/loop/mg_l24_stack.py`, ~250 lines, 1.5 h; runs from the box repo root like mg_gate_nested.py).**
+  (1) Load the pool (`adx/pool_rg/pool_r6_rg.npz`) + `box/kept.json` families exactly as box/gate.py (`pool("va")`, `blend`),
+  `y_va`, `va_rowidx`, `r_ev` of the pool rows; probit = `norm.ppf(rk)`; `cen` per event; event mean. (2) Join the exposure
+  columns: `v_Rva.npy` / `v_Xva.npy` / `v_cols.txt` (XCOLS regex as mg_head) + `expo_val.npz["Ate"]` (rows = Rva) via
+  `searchsorted` on Rva, assert every pool row found; L1 columns from the c4 col file the same way (names prefixed `l1_`;
+  `LDROP` default `^l1_(e_tb|e_dt|u_clk|u_skip)$`, counts that the pool already encodes). (3) `house(rep, half)` as box/gate.py
+  lines 107-114 but with `cand_train = inner_cv(train_half)`, `cand_test = fit(train_half).predict(test_half)`; LightGBM
+  params above, `mnl_head` copied from mg_head (it is a module that runs at import; copy the 50 lines or guard with
+  `if STEP ...`). (4) Lines: `L24 house: cand vs base +0.000xx folds [...] (k/4), steps n/48`, `L24 fixed w: ...`, `W0
+  artefact: ...`, `net: ...`, standalone AUC, within rho vs blend / rglgb. (5) `--final`: fit on all pool rows (val labels are
+  train labels for the 27 Jan model), features for eval rows = pool `ev_<fam>` probits (pool ev order -> eval.npz order via
+  `ev_rowid`, as mg_gate.py) + `final_Rev`-aligned XCOLS from `final_Xev.npy` + `expo_final.npz["Ate"]` + L1
+  `mg_head_l1_final_c7.npz`; write `box/work/l24/l24{x,m,xm}_va.npy` + `l24_Rva.npy` (pool va_rowidx order) and
+  `l24{x,m,xm}_ev.npy` + `l24_Rev.npy`; `gate.py keep` only with the L24 house numbers quoted, never from a plain `gate` line.
+  Smoke: `--smoke` = 1 rep, 50 rounds, no MNL.
+- **Box resources.** Val: 4 house fits + 4 inner fits + 4 hash-fold fits of LightGBM on <= 240k rows x 160 columns: ~2 min each
+  at 16 threads; MNL 3 epochs on 24k slates ~3 min each; whole run **< 1 h, < 6 GB**. Final < 10 min. Needs JOB-magpie-15's
+  worktree (`../job_l15/data_l15/l1/mg_head_l1_{val_c4,final_c7}.npz`, `box/work/l15/expo_{val,final}.npz` or
+  `box/work/k24/expo_*.npz`), the K24 caches, `box_pool.npz`/kept.json, torch.
+- **Leak note.** Features are label-free (exposure block: impressions before each row's cutoff + own slate; L1 c4 columns:
+  the C4 fit, e_ts < C4 / h_ts < C4) or the pool's own val predictions (models trained before C4). Val LABELS train the
+  stacker only on events outside the half / fold being scored (asserted: no scored event id in the training set of the model
+  that scores it); the full-val fit is used for EVAL rows only, where val labels are legitimate training data (all < 27 Jan).
+  No eval labels anywhere. The gate artefact (W0 fitted on full val) is reported and subtracted, as feinmaster does.
+
+## L25 [OPEN, rank 2; discoverer R7, 2 Nov; ~0.5 h code, ~2 h box] Explicit cross-basis taste x exposure columns in the L15 head (head step only, no refits): products, differences and within-event forms of L1's taste columns with the production exposure columns, as `XPROD=1` in mg_head.run_head; arm `l15_l1xp` vs the kept `l15_l1xm`
+- **Mechanism.** L15's gain needs the exposure block NEXT TO L1's columns (0.80160 with, 0.79703 without; gate +0.00016 vs
+  -0.00000), so the GBDT is learning taste x exposure interactions with axis-aligned splits, which approximate products and
+  differences of two columns badly (many leaves per interaction, min_data 300 starves them). Give the head the forms directly:
+  for T in {`l1_cosf`, `l1_dotf`, `l1_cosf_sm`, `l1_hmean_cos`} and E in {`xp_ex_cos`, `xp_ex1_17`, `ex_cos` cache column
+  if present, `ui_imp`}: `T*E`, `T-E` after per-column robust standardisation on the training frame (median/IQR, train rows
+  only), and the within-event dmax / rank of `T*E` and `T-E`; plus `l1_cosf * log1p(xp_ex_nimp)` and `l1_pvar * xp_ex_nimp`
+  (how much the exposure count should discount an uncertain taste estimate). ~40 columns. Nobody has tested explicit
+  taste x exposure products in any head (Q16's learned bilinear metric was exposure x exposure, DEAD; Q35 was a residual
+  taste COLUMN, not a product).
+- **Why it may add and why it may not.** It adds if the interaction is a smooth function the trees undersell (then the
+  product columns take gain from `xp_ex_cos` / `l1_cosf_sm` in the top-20 list and standalone rises). It does not add if the
+  interaction is already saturated (0.80156 GBDT vs 0.80081 MNL, rho 0.962: the two heads agree, which suggests the function
+  is mostly learned). Expected standalone **0.8020-0.8035** (+0.0005 to +0.002 over 0.80160), rho 0.88 unchanged; vs pool +
+  kept (l15_l1xm in the base, so this is a REPLACEMENT test: also gate with l15_l1xm dropped): **+0.00000 to +0.00010**
+  with it in, +0.00016 to +0.00026 with it out. **P(>= +0.00010 vs pool + kept) 0.20**; P(beats l15_l1xm as the basin's
+  representative by >= +0.00005) 0.4.
+- **Coder sketch (mg_head.py, ~40 lines, 0.5 h).** In `run_head` after `FN = lnames + xnames + enames`: if `XPROD`, select T
+  by regex `XPROD_T` (default `^l1_(cosf|dotf|cosf_sm|hmean_cos)$`) and E by `XPROD_E` (default `^(xp_ex_cos|xp_ex1_17|
+  xp_ex_nimp|ui_imp)$`), standardise each with train-frame median / IQR (NaN-safe), append `T*E`, `T-E`, and for each the
+  `_dmax` and `_rk` over the 10 rows (`reshape(-1, 10)`, both train and test are whole events, asserted already); names
+  `xx_<T>_<op>_<E>...`; add them to `EXPO_NAMES` so the SANITY line reports their best rank too. New arm in mg_l15_driver.sh
+  `l15_l1xp) echo "LIN=l1 XPROD=1"` (reuses JOB-magpie-15's L1 column files and expo caches: `STEP=head` only). Gate `xm`
+  and `x` vs pool + kept and with `l15_l1xm` dropped (scratch kept.json copy, as JOB-magpie-22 describes). Read first: top-30
+  gain list (are `xx_*` columns in the top 20?), then standalone, then the gate.
+- **Box resources.** Head val ~55 min 8 GB (as JOB-magpie-15), final ~55 min 16 GB; no col fits. **~2 h wall with the final.**
+- **Leak note.** Products of columns that are each leak-free (L1 columns: fit at c_d with e_ts < c_d, h_ts < c_d; exposure:
+  impressions before the row's cutoff + own slate); standardisation constants from training rows only; within-event forms
+  use the row's own slate only. No labels in any feature.
+
+## L26 [OPEN, rank 3; discoverer R7, 2 Nov; ~1 h code, ~2.5 h box] Exposure computed in L1's OWN item space, inside the L15 head: the user's impression-mean vector e_u (over observed cells, clicked or not) in the signed-ALS basis next to the signed user p_u; `(p_u - e_u).q_i` = taste beyond what the user is shown; the user's own shown-item z-score of the taste score
+- **Mechanism.** The production exposure block lives in the SVD-of-impressions basis; L1's taste lives in the signed-ALS
+  basis; the head can only relate them through splits. In ONE basis the comparison is exact: e_u = mean of Q over the
+  user's pre-cutoff observed items (positives AND skips of the signed matrix, label-free as a set) plus the own slate; p_u is
+  the signed ridge solution on the same cells. Columns per row: `ex_dot = e_u.q_i`, `ex_cos`, their `_dmax` / `_rk`,
+  `gap = (p_u - e_u).q_i` (+ `_dmax`, `_sm`), `gap_cos`, `zshown = (p_u.q_i - mean_j p_u.q_j) / sd_j` over j in the user's
+  observed items (how unusual this item's taste score is against what the recommender has been showing her), `n_obs`.
+  In the simulator the recommender shows what IT believes the user likes (e_u = its belief in our basis); the click reveals
+  the true utility; p_u - e_u is the direction the recommender under-serves, and its projection on the slate items is a
+  within-event signal the exposure block cannot express (different basis) and the production family does not have.
+- **Why it may fail (say it up front).** L13: the user rule barely matters (U~P 0.976), and wasabi Q35 (an exposure-aware
+  residual taste column in the production sphere) died at taste-only within +0.00038. L26 differs in two ways: the columns
+  sit next to the exposure block in the L15 head (the only place a magpie gain has appeared) and the gap is a per-item
+  projection, not a user-level residual. Still the prior is weak: the SVD-impression exposure block already carries most of
+  "what she is shown".
+- **Expected.** Standalone **0.8020-0.8040** (+0.0005 to +0.0025 over 0.80160), rho 0.87-0.88 (slightly lower: the gap column
+  is anti-correlated with exposure). Vs pool + kept with l15_l1xm in: +0.00000 to +0.00012; with it out: +0.00016 to
+  +0.00028. **P(>= +0.00010 vs pool + kept) 0.20**; P(replaces l15_l1xm) 0.35. Run only if L25's `xx_*` columns reach the gain
+  top 20 (evidence that explicit interaction forms are undersold) or if the box is idle.
+- **Coder sketch (~1 h).** `mg_l1_sals.py`: env `EXL1=1` adds to `fit()` the per-user observed-item sets it already has
+  (`pos`, `skp` as user*NI+item codes: `U_obs = np.r_[pos, skp] // NI`, `I_obs = ... % NI`), `Eu = bincount-mean of Q[I_obs]
+  by U_obs` (zero for users with no cells), `mu_u, sd_u` of `(P[u] * Q[I_obs]).sum(1)` per user, `n_obs`; `event_features`
+  adds the own slate to e_u ((n*Eu[u] + sum_slate Q) / (n + 10)), then the columns above with the `_dmax/_dmean/_rk/_sm`
+  loop extended to `ex_dot`, `gap`. Adapter: `mg_head.L1.cfg()` must include EXL1 (one token) so the col files are not
+  confused with JOB-magpie-15's. Driver arm `l15_l1ex) echo "LIN=l1ex"` with `lin_cfg l1ex = "$L1CFG EXL1=1"` and column
+  dir `data_l15/l1ex` (col fits rerun: 4 val + 7 final). LEAKTEST covers it (the smoke randomises post-cutoff cells; e_u
+  must not move). Gate as L25 (vs pool + kept and with l15_l1xm dropped).
+- **Box resources.** Col fits 11 x ~25 min, 3 GB each, CP=7 -> ~1 h; head val 55 min 8 GB; final 55 min 16 GB. **~2.5 h.**
+- **Leak note.** e_u, mu_u, sd_u use only cells of the c_d fit (e_ts < c_d) plus the row's own slate; no labels enter e_u
+  (the observed SET is label-free; p_u uses pre-cutoff labels as L1 does); no user's later slates; eval dummy labels never
+  read; later-first frame rows take the c_d fit as the cache does.
+
+## L27 [OPEN, rank 4, NEEDS ADARSH'S OK before posting; discoverer R7, 2 Nov; ~0.5 h code once his factor files exist] rglgb's WALS user / item factors as a column block inside OUR L15 head (L1 columns + WALS columns + exposure block in one model), not inside rglgb
+- **Mechanism and why it is priced LOW.** The second decorrelated signal the team has is rglgb's WALS-with-zeros factors
+  (Spearman 0.906). The prompt-level idea "WALS x exposure in one head" is already Adarsh's R2 (`rgxe`: our exposure
+  columns inside the Russ-YANG LightGBM, kept in r7_all). What R2 does not hold is WALS x L1 x exposure in one head. L13 /
+  L17 price "more taste strength in a basin the pool already holds" at ~+0.00000, and a joint Caruana over all magpie
+  siblings put weight only on the L1 x exposure signal (L10). So the expected marginal of adding WALS columns to the L15
+  head is **+0.00000 to +0.00008** over pool + kept + rgxe; P(>= +0.00010) 0.10. The cheap proxy that needs no OK is in
+  L24: rglgb's SCORE (and rgxe's, if its val file is on the box) as a stacker column next to exposure and L1 captures
+  "rglgb x exposure x taste" on the val rows. Post L27 only if L24 shows rglgb's probit taking interaction gain (rglgb
+  columns in the stacker's top 10 with exposure/L1 columns) and Adarsh agrees to export per-cutoff WALS P/Q files.
+- **Coder sketch (if approved).** Adapter class `RG(ModuleAdapter)` in mg_l9_adapters.py reading his per-cutoff factor npz
+  (days 1-3 + c4 for val, 1-6 + c7 for final; he owns the fits, we only read files) and emitting `rg_dot`, `rg_cos`, their
+  `_dmax/_rk/_sm`, `rg_pnorm`; composite lineage `l1rg` through the existing pack (`lin_parts l1rg = "l1 rg"`). Head and
+  gate as L22. **Box:** head only, ~2 h with the final, if the factor files exist.
+- **Leak note.** His fits at c_d must use e_ts < c_d only (his R-series claims this; the smoke's LEAKTEST would assert it on
+  our side only if the fit runs in-process, which it would not: state this limitation in the job).
