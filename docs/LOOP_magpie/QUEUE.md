@@ -263,3 +263,163 @@ cheap prototype test, build spec, leak note. The discoverer appends; the gate ex
   threads, 25 GB; final frames (6.4M rows) about 2 h, 45 GB. Total about 6 h wall.
 - **Leak note.** Inherits each estimator's rule (all pre-cutoff impressions/labels/history only); the pack adds no new data
   path. Head frames at cutoff c score events in [c, c+1 day) with the c fits; eval dummy labels never read.
+
+<!-- magpie-discoverer round 3 (2 Nov 2026, early). No compute on the laptop; read-only review of origin/main
+     agent-exchange/BOX_JOBS.md (JOB-magpie-1..6 posted; magpie-1/2 RUNNING; JOB-adarsh-r7-1 rgch choice head; JOB-wasabi-1/2),
+     docs/LOOP_CLAIMS.md, origin/claude-dev box/RESULTS.md + box/QUEUE.md (A1/A2/A4 rho >= 0.94 dead, D parked, J1-J4 production
+     grids K24/K16/r05) and research_notes/2026-11-02_literature_scan.md (the box session's own list: EASE+skips with
+     box/easetest.py, graph-filter CF, choice-set IPW, CDM, ExpoMF, P(any) x share, generator checks). Not proposed below
+     because someone else holds them: EASE / RP3beta / graph filters / ExpoMF / IPW / CDM (box scan), P(any) x share (box
+     scan + feinmaster F4 dead + Q41 dead), rglgb rinses and the rgch head (Adarsh), populations and feature drops (box B/C),
+     cold cohorts (feinmaster F1/F3/F5), VAL_DAY=6 exposure and TARGET_END (wasabi).
+     Two facts drive this round. (i) About 30 magpie candidate score files will land on the box within a day (L1 K16/K32 +
+     8-config grid, L2 a/b/c/k32, L3 x8, L6 x6, L8 x8): at the house gate's noise (hd.mean over 4 half-evaluations; a null
+     candidate scatters about +-0.00005..0.0001) the best of 30 nulls clears the +0.00005 bar by chance. The box makes an
+     honest (nested, many-rep, joint) selection cheap: L10. (ii) Fable's round-2 notes (claude-dev research_notes/2026-11-01)
+     measured that within-event disagreement between families is a USER-evidence phenomenon (msd of in-slate rank 1.4 at
+     u_imp 0 vs 0.7 at u_imp 30+; thin items matter less), and L1's own numbers agree: random-init items rho 0.786 vs SVD-init
+     items rho 0.838, i.e. the free ridge user, not the item basin, buys most of L1's distance from the blend. L13 tests that
+     directly and decides whether L5 (3 h) is worth running; L11 is the cheapest way to turn L1's distance into blend gain
+     (as a column block, the route rglgb itself took to 0.8115); L12 is the one estimator class nobody holds (observed-only
+     non-negative Poisson rate factorisation). All four are < 1 h of coding and < 4 h of box time. -->
+
+## L10 [OPEN, rank 1] Honest selection over the magpie sibling pool: nested many-rep house gate + one joint Caruana over all L-candidates (wraps box/gate.py; minutes on the box)
+- **Mechanism.** Three additions to `box/gate.py`'s house rule (Caruana 48 steps refit on random event halves, 2 reps x 2
+  halves, cand vs base), each a few lines: (a) `--reps R` (default 20): more random event halves, parallel over reps
+  (`multiprocessing`, one rep per process); report mean, SE across the 2R half-evaluations and the fraction > 0, so a +0.00005
+  verdict comes with an SE instead of a 3/4 count. (b) `nested`: outer loop over R event halves; on the TRAIN half run the
+  ordinary one-at-a-time gate for every candidate in a list file (`--cands cands.txt`, lines `name path rows`) using inner
+  halves drawn inside the train half; select the best passing candidate (or, mode `greedy`, add candidates one by one while
+  the inner delta stays >= +0.00005); then refit Caruana on the train half for base and base+selected and score the TEST half.
+  Report the outer delta (honest) next to the inner delta (optimistic) and their difference = the selection optimism for this
+  candidate set. (c) `joint`: Caruana over pool + ALL candidates at once vs pool, on the same outer halves; report each
+  candidate's mean step count (which L-variants the greedy actually uses when it may take any) and the joint delta. The
+  48-step Caruana is itself a regulariser, so the joint number is the realistic value of keeping several siblings.
+- **Why it matters for the goal.** The qualification gap is +0.0006 and the team's gains per family are now +0.0001-0.0002,
+  the size of the gate's noise. With ~30 siblings, the one-at-a-time "keep the best passing, re-gate the next against pool +
+  kept" procedure (JOB-magpie-2's instruction) has an expected false-keep of about one SE (+0.0001) and carries nothing to
+  the board; the joint Caruana can also show that two L-variants (e.g. an L1 head and an L8 head at rho 0.9 with each other)
+  are worth more together than the best alone, which the sequential rule under-weights. This item does not add a family; it
+  decides which of L1-L9's outputs go into the CSV and with what weight, and it gives every other magpie item an SE.
+- **Expected.** Selection optimism for 30 candidates about +0.00008 to +0.00015 (max of ~30 draws at SE 0.00005-0.0001);
+  the honest delta of the best L-family 0.5-0.7x the optimistic one. P(it changes which file is kept or its weight) about 0.6;
+  P(the joint set beats the best single by >= +0.00005) about 0.3.
+- **Implementation sketch (coder, < 1 h).** New file `box/gate_nested.py` importing the data-loading part of `box/gate.py`
+  (pool `Z`, `W`, `kept`, `y`, `ev_of`, `load_va`, `caruana`) or copying it; inputs: the pool npz (`va_<fam>`, `y_va`,
+  `va_rowidx`), `box/kept.json`, and a cands file listing `data/<OUTN>_va.npy` + `data/mg_l1_Rva.npy` (all magpie outputs
+  share that row file; L3/L6/L8 write their own `_Rva.npy` with identical content). Halves = `np.repeat(rng.random(n_ev) <
+  0.5, 10)` as in gate.py (rows are in events of 10). Run the inner gate on `tr` rows only (inner halves from `rng` seeded
+  by rep). Output a table: candidate, alone AUC, rho_within vs pool, inner delta (mean, SE), outer delta (mean, SE), joint
+  step share. Append to `box/gate_log.tsv` with verdict `NESTED`. Cost: one Caruana = 48 x (n_fam) AUCs on ~240k rows
+  (~20-40 s single-thread); nested with 30 candidates and R=20: 20 x (30 x 4 + 4) Caruanas ~ 2,500 x 30 s = 20 CPU-h, i.e.
+  about 25 min on 48 cores; `reps` and `joint` are minutes. Use `rankdata`-based AUC (`sklearn.roc_auc_score` is fine) and
+  float32 matrices; RAM < 4 GB per process.
+- **Resources.** 48 processes x 2-4 GB, 30-45 min wall for the nested run over 30 candidates; re-run after each new batch
+  of outputs lands (L2, L3, L6, L8). No new data, no finals needed (val files only; the keep step still uses the ev files).
+- **Optional step (needs coordination, not magpie's code):** a second-opinion gate at VAL_DAY=5 or 6 needs the whole r6_rg
+  pool rebuilt at that cutoff, which means Adarsh's families and the rglgb pipeline (Russ-YANG code: already approved for
+  Adarsh's rebuild, but a new use of it needs Luka's say-so). Only worth it if L10 shows the day-4 verdicts are within 1 SE.
+- **Leak note.** Val labels only, in event halves, as the house rule already does; no eval labels exist; the nested
+  procedure removes the selection leak (choosing a candidate on the same halves it is scored on). Outputs are verdicts and
+  weights, not scores.
+
+## L11 [OPEN, rank 2] L1's signed-ALS column block INSIDE the production exposure GBDT (box/xfam.py `--extra`): the rglgb route, turning L1's rho-0.85 distance into a stronger production sibling
+- **Mechanism.** rglgb beat our raw-column heads by feeding one LightGBM three factorisations (WALS, ALS, SVD) at once; the
+  team's production GBDT sees one basin (SVD -> FT -> sphere -> vMF). L11 appends L1's per-row columns (dot0, cosf, pvar,
+  hmean_cos, hmax_cos, last_cos, qnorm, pnorm and their slate-relative dmax/dmean/rk/sm/lse versions, about 20 columns, from
+  `mg_l1_sals.py event_features(raw_only=False)` minus the counts the cache already has) to the production cache columns
+  and trains the standard xfam/Q28 exposure bag (`xb24` reference line of `box/jobs_k24.txt`) with them. Arms: K16 single
+  fit (JOB-magpie-1's config) and, once L6 lands, the L6 bag-mean columns; `--no-backbone` as a second arm because the
+  backbone init (logit postU_pclick) ties the fit to the production geometry.
+- **Why it decorrelates (and why it is not a rinse).** Q34 (4-seed averaged taste column, +0.00004) added a column at rho
+  0.99 with what the GBDT had; L1's columns are at rho 0.84 with the blend (raw cos) and 0.85 after a head, the same distance
+  rglgb's WALS columns have from ours. The GBDT can learn where to trust them (thin histories, where families disagree most),
+  which a rank blend of two finished families cannot. The result stays a production sibling (rho 0.97-0.98 with lsfx24g),
+  so the gain comes as a REPLACEMENT of lsfx24g/tsfx24g in the pool or as an extra family, both gated by L10.
+- **Expected.** Standalone +0.0005 to +0.0015 over the xb24 reference (0.8146 -> 0.815-0.816); held-out over the r6_rg pool
+  +0.00005 to +0.0002. P(>= +0.0001 held-out, 3/4) about 0.35. Cheapest +0.0001 on this list: every input exists on the box
+  (J2 caches `data/s4b24_*` + `data_fb24/final_*`, L1 fits from JOB-magpie-1/2).
+- **Implementation sketch (coder, < 1 h).** (1) `mg_l1_sals.py`: env `SAVE_COLS=dir`: in MODE=head, after `event_features`
+  for each TRDAYS frame d, save `dir/mg_l1cols_c<d>.npz` with `rows` (train-row indices of the frame, the `Xrows` already
+  built), `X` (float32, the non-count columns), `names`; for the val rows save `mg_l1cols_va.npz` keyed by `ri` (pool
+  va_rowidx); in MODE=final save `mg_l1cols_ev.npz` keyed by eval row index (arange). Day-d frame rows are events in
+  [c_d, c_d + 1 day) scored with the c_d fit, which is exactly xfam's block d (`blk` from the cache's `Rtr` time order:
+  `assert (ets >= T0 + blk*DAY).all()`), so the join is by train-row index. (2) `box/xfam.py --extra dir`: for each block
+  d, `np.load(f"{dir}/mg_l1cols_c{d}.npz")`, `pos = searchsorted(rows_sorted, Rtr[blk == d])`, assert found (every cache
+  training row is a day-d event; if the L1 frame used TARGETS=all it covers them), hstack onto `Xtr[:, keep]`; same for
+  Xva (join on `Rva` = pool va_rowidx; the cache's own Rva order differs from the pool's, so join by index, never by
+  position) and for `final_Xev` (join on `final_Rev`). Column names appended to `cols` so `--drop` regexes still work.
+  (3) Run: `python box/xfam.py --name xb24_l1 --mode val --data data --pre s4b24_ --extra data_l11` then the same with
+  `--no-backbone`, then `box/gate.py gate` (and L10). Final with `--mode final --extra data_l11` only on a pass. Sanity:
+  the LightGBM gain table must show L1 columns in the top 30 (if they rank below 60th the join is wrong or the columns
+  are redundant; stop).
+- **Resources.** L1 frames days 1-6 + val + eval with SAVE_COLS: one MODE=head run (TRDAYS=1,2,3, ~5 GB, 25 min) plus one
+  MODE=final run (TRDAYS=1..6, ~10 GB, 1.5 h), both already scheduled in JOB-magpie-1/2 (re-run with the env set, or add
+  the env to those jobs). xfam val bag ~7 GB, 16 threads, 40 min; final ~10 GB, 1 h. Total < 3 h wall.
+- **Leak note.** The L1 columns for a row at block d come from the cutoff-d fit (e_ts < c_d impressions/labels, h_ts < c_d
+  history) plus the row's own history and slate; identical to the cache's rule. Val columns from the day-4 fit, eval from the
+  27 Jan fit; no eval labels read; the production exposure columns keep their own rule (impressions < c plus the scored slate).
+
+## L13 [OPEN, rank 3, decision item for L5] Where does L1's decorrelation live: production sphere-8 items with L1's signed-ridge USERS (and the dual: L1's items with the Rocchio user). Two closed-form fits, no learning, decides whether L5 (3 h) runs
+- **Mechanism.** Arm U (users): take the production item vectors at each cutoff (`data/sphfit_c<c>_k24_prod.npy`, 50,000 x 8
+  unit vectors, built by box J1/prep.sh) as a FIXED Q and run only L1's user step once: p_u = (sum_i w_ui q_i q_i^T + lam I)^-1
+  sum_i w_ui t_ui q_i with t = +1 for pre-cutoff clicks (train rows + history log), t = -0.3 at weight 0.1 for skips, lam 3;
+  fold-in of the row's own history as in L1. Then L1's `event_features` and LightGBM head unchanged (K=8). Arm I (items):
+  L1's SVD-init K16 Q with the team's user rule (mean of clicked q minus 0.8 x shrunk mean of skipped q, Rocchio), raw cos
+  only. Report for both: raw within-AUC, within rho vs the blend / rglgb / L1 raw; for arm U also the head's standalone and rho.
+- **Why.** L1 differs from the team in two places at once (item basin, user estimator). Round-1 numbers (random items 0.786
+  vs SVD-init items 0.838 rho) and Fable's finding that family disagreement is user-evidence-driven both say the ridge user
+  does most of the work. If arm U lands at rho <= 0.92 with standalone >= 0.80, the ridge user on the production geometry
+  is itself a lineage at production-grade items (expected to beat L1's 0.795 because the items are the team's best), and
+  L5 (production FT/sphere on L1's items) is pointless; if arm U is at rho >= 0.95 and arm I at <= 0.90, the basin matters
+  and L5 goes to the top. The Rocchio mean ignores redundancy among a user's items (five near-identical clicks count five
+  times); ridge discounts it through G_u, so the two user rules differ most for repetitive heavy users and for users with
+  mixed click/skip evidence, a different axis from the item-side one.
+- **Expected.** Arm U raw within 0.78-0.80 (production items are 0.79 raw), rho 0.90-0.95; head 0.800-0.812 at rho 0.92-0.96.
+  P(arm U passes the prototype bar as a family) about 0.25; P(the pair of numbers changes the L5 decision) about 0.7.
+- **Implementation sketch (coder, < 1 h).** `mg_l1_sals.py`: env `QFIX=path_template` (e.g. `data/sphfit_c{c}_k24_prod.npy`);
+  in `fit(cut)`, if set: `Q = np.load(QFIX.format(c=cut)).astype(float32)`; assert shape (50000, 8); set K = 8; skip the SVD
+  init and run the user solve once (the existing `solve(Wu, WTu, Q, NU)`), no item sweeps; return the same (P, Q, G, b) tuple
+  so `event_features`, MODE=head and MODE=final work unchanged. Env `UROC=1` (arm I): after the normal L1 fit, replace P by
+  the Rocchio rule computed from the same click/skip lists (`Wu @ Q` with +1 / -0.8-shrunk weights, row-normalised) and
+  print the raw report only. Keep the sphfit day numbering in mind: cutoff c = T0 + d*86400, the file name uses c (check
+  `box/drivers/prep.sh`). Outputs as L1: `data/mg_l13u_va.npy` (pool va_rowidx order) + `data/mg_l1_Rva.npy`, final
+  `data/l1/mg_l13u_ev.npy` (eval row order).
+- **Resources.** User solve at K=8: one chunked batched 8x8 solve over 54,456 users, seconds; features + head as L1 (~5 GB,
+  30 min val, 1.5 h final). Needs the sphfit files for days 1-7 (box J1 output; if only K16 exists use `_k16_prod`).
+- **Leak note.** As L1 (e_ts < c, h_ts < c); the production sphfit at cutoff c is the leak-fixed one (companion rates before
+  c only); the row's own history enters only its own fold-in column. No eval labels.
+
+## L12 [OPEN, rank 4] Observed-only non-negative Poisson RATE factorisation (HPF with an impression offset): clicks_ui ~ Poisson(n_ui * theta_u . beta_i), closed-form CAVI, own head
+- **Mechanism.** Gamma-Poisson factorisation (Gopalan, Hofman, Blei 2015) with the exposure count as an offset: for every
+  observed pre-cutoff (user, item) cell, y_ui = number of clicks, n_ui = number of impressions (+ history-log clicks counted
+  as one shown-and-clicked exposure each), rate theta_u . beta_i with theta_uk ~ Gamma(a, xi_u) (xi_u a per-user activity
+  scale) and beta_ik ~ Gamma(c, eta_i) (eta_i a per-item popularity scale). Cells with n_ui = 0 contribute nothing (observed-
+  only, like L1), skips are exact zero counts at known exposure (not a -0.3 target), and all factors are non-negative, so
+  the geometry is a cone of "interest topics", not a sphere or a signed Euclidean space. Coordinate-ascent updates are closed
+  form over the nonzero cells only (phi_uik proportional to exp(E log theta_uk + E log beta_ik); Gamma shape/rate updates
+  with the offset sum n_ui E[beta_i] in the rate), 60 iterations, K in {24, 48}, no SGD (the Q45/box-D optimiser failure does
+  not apply). Columns: E[theta_u . beta_i] (expected CTR), its posterior sd (Gamma variance propagated), log-rate, E[cos] of
+  the normalised factors, history-mean/max cos, the L1 count set and slate-relative versions; head as L1.
+- **Why it decorrelates.** No family uses a count/rate likelihood or non-negativity: WALS/ALS/SVD/L1/L8 are squared-loss
+  signed or implicit; FT/L2/MNL nets are softmax; L7 is Gaussian-Bayesian. Popularity enters as a separate scalar (eta_i),
+  not as a damped singular value, so thin items are shrunk toward their own CTR rather than toward the popular basis; light
+  users are shrunk by xi_u toward the prior, a different shrinkage path from the vMF posterior. Adjacent to the box scan's
+  item 5 (ExpoMF: Gaussian MF with a latent Bernoulli exposure; a deconfounder via Poisson factorisation of the IMPRESSION
+  matrix): L12 instead models the click RATE given known exposure. If the box takes ExpoMF, L12 should still run (different
+  likelihood), but tell them.
+- **Expected.** Raw 0.73-0.76 (the iALS/svd_uv class; Fable's 6-sweep iALS K10 was 0.68-0.70 within, and the team's SVD 0.70),
+  head 0.790-0.802, rho 0.84-0.90. P(prototype pass) about 0.2; its likelier use is as a column set in L9/L11.
+- **Implementation sketch (coder, < 1 h).** `mg_l12_hpf.py` from the `mg_l1_sals.py` skeleton (same data load, `ev_rows`,
+  `event_features`, head, MODE=head/final, outputs): build per cutoff the cell lists from `r_user/r_item/r_click` with
+  `e_ts[r_ev] < c` (aggregate duplicates by `np.unique` on `u*NI+i`: y = clicks, n = impressions) plus history pairs
+  (`h_ts < c`: y += 1, n += 1). CAVI in numpy: for the nonzero-y cells compute `phi` (cells x K, 735k x 48 float32 = 140 MB);
+  Gamma params: `shp_theta[u,k] = a + sum_i y_ui phi_uik`, `rte_theta[u,k] = E[xi_u] + sum_i n_ui E[beta_ik]` (the offset
+  sum is a sparse matmul `Ncsr @ Ebeta`), symmetric for items, xi/eta updates as in HPF; 60 iterations, print raw within-AUC
+  and rho on the pool rows every 10. Hyperparameters a = c = 0.3, a' = c' = 0.3 (HPF defaults). Return (P = E[theta],
+  Q = E[beta], plus the Gamma shapes/rates for the sd column) in L1's tuple shape so `event_features` works with a flag that
+  swaps p.q for the rate columns. Outputs `data/mg_l12_va.npy` + `data/mg_l1_Rva.npy`, `data/l1/mg_l12_ev.npy`.
+- **Resources.** Per cutoff: 60 iterations x (sparse matmuls on 4.4M cells + 735k x K phi) ~ 1-2 min at K48, < 4 GB;
+  7 cutoffs in parallel; features + head as L1 (~5 GB, 30 min val, 1.5 h final). Total < 2.5 h wall.
+- **Leak note.** Cells from impressions/labels with e_ts < c and history entries with h_ts < c only; the row's own history
+  enters only its own fold-in (one user update with items fixed); eval dummy labels never read.
