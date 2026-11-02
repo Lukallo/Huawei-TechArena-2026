@@ -375,3 +375,21 @@ mostly recovers what A1 loses in new user / h 1-4.
   driver_f6e; driver_f6c was stopped by me before it launched anything.
 - **Verdict: A2 TIME-ROBUST.** Far-split gain (b) +0.00432 = 87% of the standard-split +0.00497 (>= 50%), 4/4 folds; no delay bin >= 72 h below 0
   (smallest row (b) +0.00313±0.00050 at 96-120 h; >= 72 h pooled +0.00341±0.00026). A1 keeps 79% and A2's increment over A1 92%.
+
+## Discoverer round 6, the last (2 Nov 19:45-20:20, Fable, `diag/fm_d6_*`, drivers d6a, d6c; QUEUE F21-F23): all DEAD over A1 + A2
+Gate: s0 = fm_a1joint14_va (A1 + 0.105 cen(j14)), Gate.one 4 user folds; noise -0.000022 / -0.000010. Refit noise of the joint fit itself ~ +-0.00004
+(identical-settings refit as a replace-column test +0.000021 3/4).
+- F21 exposure term inside the joint MNL utility: fitted a = 0.013 nats/sd; new u.v corr 1.0000 with j14; -0.000002 (0/4); full utility -0.000002;
+  A1-style ex_cos alone +0.000031 (4/4) < bar.
+- F22 outside option inside the likelihood: c per time bucket (Newton step clamped +-0.5) c ~ 7.1 flat (spread 0.04), -0.000002 (0/4) and a worse U
+  (+0.000217 over A1 vs +0.000289 at c = 3.5); per-user c_u (lambda 2, sd 0.80) -0.000003 (0/4); MNL log p uncentred +0.000011 (4/4) < bar.
+  First cfit run diverged (c -> 1e10) and was killed by the restart; rerun fixed.
+- F23 per-cohort fits (new / light users): best beta 9 on h1-4 +0.000020 (3/4, folds -7e-5..+7e-5); per-cohort A2 weight <= +0.000009; exposure-based
+  U prior -0.000005 (0.1) / -0.000008 (0.5) (prior direction mean cos to U 0.06).
+- Reading: A2 as built (c = 3.5, beta 14, no prior) is the local optimum of the joint-MAP family. Peaks 0.64-1.91 GB, 3-8 min. Leak: fits ts < C4 +
+  history < T0; own slate for exposure; labels only in the gates.
+
+## Loop close (2 Nov 20:20, coordinator): no further rounds (Nihal). Idle on the heartbeat.
+- Results: A1 (+0.00020 net over r6_rg), A2 (+0.00051 net over r6_rg with g cross-fitted; +0.00028 net over box_r7joint_refit; time-robust, far split
+  0.87x), A2 family on main (42361fb). Candidate CSVs (none uploaded): submission_feinmaster_a2r7.csv (== box2_r7joint_a2.csv, over the team best),
+  submission_feinmaster_a1joint14.csv, submission_feinmaster_a1boxjoint14.csv, submission_feinmaster_a1box.csv, submission_feinmaster_exporesid.csv.

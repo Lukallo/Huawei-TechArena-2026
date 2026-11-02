@@ -1,0 +1,25 @@
+[    2s] cuser2: events < C4 392,831, warm-up keys 577,679
+[    4s]    c_u: mean 4.323 sd 0.898, sd over users with >= 5 events 0.953
+[   30s] outer 0 after U: loglik 4125941
+[   59s] outer 0 after V: loglik 4261142
+[   60s]    c_u: mean 4.199 sd 0.814, sd over users with >= 5 events 0.883
+[   89s] outer 1 after U: loglik 4273742
+[  123s] outer 1 after V: loglik 4285054
+[  124s]    c_u: mean 4.175 sd 0.796, sd over users with >= 5 events 0.867
+   cuser2 dir within 0.7902 global 0.7911 | corr vs j14 0.9980 within-rho vs j14 0.9980
+[  125s] wrote data/fm_d6_cuser2_va.npy (pool row order)
+over A1 (A2 reference: j14 +0.000289):
+  j14 (A2 column) over A1                      +0.000289 folds [0.00035 0.00029 0.00021 0.00031] (4/4 > 0) g [0.1, 0.105, 0.11, 0.105]
+  cuser2 dir u.v over A1                       +0.000274 folds [0.00032 0.00028 0.00018 0.00032] (4/4 > 0) g [0.1, 0.105, 0.11, 0.105]
+over A1 + A2 (s0 = fm_a1joint14_va):
+  noise control                                -0.000022 folds [ 0.e+00  0.e+00  1.e-05 -1.e-04] (2/4 > 0) g [0.0, -0.01, -0.01, -0.02]
+  cuser2 dir u.v over A1+A2                    -0.000003 folds [-0.e+00  0.e+00 -1.e-05 -0.e+00] (0/4 > 0) g [-0.005, 0.0, 0.005, -0.005]
+  cuser2 replace: cen(new) - cen(j14)          -0.000002 folds [ 2.e-05 -1.e-05  2.e-05 -4.e-05] (2/4 > 0) g [-0.005, -0.01, -0.005, -0.01]
+  cuser2 (for cohorts)                         -0.000003 folds [-0.e+00  0.e+00 -1.e-05 -0.e+00] (0/4 > 0) g [-0.005, 0.0, 0.005, -0.005]
+   cohort     events        A1+A2 AUC     A1+A2 within         +new AUC      +new within
+   all         47909          0.81796          0.80592          0.81795          0.80593
+   new_user     2860          0.75008          0.73269          0.75007          0.73275
+   empty         552          0.58491          0.57019          0.58498          0.56927
+   h1_4         5894          0.74916          0.73848          0.74915          0.73858
+   delay48      3973          0.79240          0.77867          0.79241          0.77867
+fm_peak: Maximum resident set size 1.28 GB, wall 234s, exit 0

@@ -67,7 +67,7 @@ if MODE == "expo":
     del M, Mn; say(f"exposure coords done; train x sd {xe.std():.4f}")
 if MODE in ("cfit", "cuser"):
     grp = torch.from_numpy((T["e_tb"][pe].astype(np.int64) * 2 + T["e_dt"][pe]) if MODE == "cfit" else eu_np)
-    ng = 8 if MODE == "cfit" else NU; d = torch.zeros(ng); LAMc = 0.0 if MODE == "cfit" else (ARG if ARG is not None else 2.0)
+    ng = 8 if MODE == "cfit" else NU; d = torch.zeros(ng); LAMc = 1.0 if MODE == "cfit" else (ARG if ARG is not None else 2.0)
 if MODE == "prior":
     LAM = ARG if ARG is not None else 0.5
     Vs = V / V.norm(dim=1, keepdim=True)
@@ -98,14 +98,11 @@ def fit_a():
 
 def fit_c():
     global cvec, d
-    for _ in range(6):
+    for _ in range(15):   # damped Newton (|step| <= 0.5): a full step from p0 ~ 0 overshoots and diverges
         z, lse, p = probs(U, V); p0 = torch.exp(cvec - lse)
         g = torch.zeros(ng).index_add_(0, grp, (1 - anyc) - p0) - LAMc * d
         h = torch.zeros(ng).index_add_(0, grp, p0 * (1 - p0)) + LAMc + 1e-6
-        if MODE == "cfit":   # common c free: d unpenalised per group
-            d = d + g / h
-        else:
-            d = d + g / h
+        d = d + torch.clamp(g / h, -0.5, 0.5)
         cvec = 3.5 + d[grp]
     if MODE == "cfit": say(f"   c by tb*2+dt: {np.round((3.5 + d).numpy(), 3)}")
     else: say(f"   c_u: mean {float(d.mean()) + 3.5:.3f} sd {float(d.std()):.3f}, sd over users with >= 5 events {float(d[nev >= 5].std()):.3f}")

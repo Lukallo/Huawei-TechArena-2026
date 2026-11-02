@@ -425,3 +425,33 @@ recover it. This differs from the dead additive item appeal (F3/F20).
 **Evidence (`fm_b3_rad20.out`, peak 1.07 GB, 278 s).** Radius capped at 3 with prior 0.5*20*(|v|-1)^2. All norms move to about 3
 (q05 2.10), which acts as a global beta of about 40. Within 0.7837 (worse than 0.7891), -0.000004 over A1+joint14. The per-item norm
 as a column gives -0.000009 (3/4, noise level). No item-scale structure was found. Leak note: same as FB3.1.
+
+## F21 [DEAD: -0.000002 (0/4) over A1+A2; jointly fitted exposure coefficient a = 0.013 per sd, new u.v corr 1.0000 with j14] Exposure term inside the joint MNL utility (fm-discoverer round 6)
+**Mechanism.** A1's exposure signal moves into the likelihood. The utility is z = 14 u.v + a x_ui, where x = A1's ex_cos (SVD of impressions < C4, k 24, pw 0.5; user profile = mean item exposure coordinates). The coefficient a is fitted by Newton jointly with U and V. Warm-up clicks get + a x. The hope was that taste net of exposure, or the joint full utility, beats A1 + A2 added afterwards.
+**Evidence (`diag/fm_d6_joint.py expo`, `fm_d6_expo.out`; peak 1.91 GB, 378 s; same code path as A2, beta 14, OUTER 2, sphfit start).** a converges to 0.0127 nats per unit-sd x, so exposure carries almost no click information once taste is free. The new u.v has within 0.7891 and corr 1.0000 with j14. Over A1 it gives +0.000290, against j14's +0.000289. Over A1+A2 (s0 = `data/fm_a1joint14_va.npy`): new u.v -0.000002 (0/4); full utility 14 u.v + a x -0.000002 (0/4); replace column cen(new) - cen(j14) +0.000038 (3/4). That last number is inside the numeric-jitter floor: the same column for an identical refit (`fm_d6_base.out`) reads +0.000021 (3/4). Noise controls -0.000022 / -0.000010. The A1-style ex_cos column alone still reads +0.000031 (4/4) over A1+A2, which is below the bar.
+**Gate/build spec:** none. **Leak:** impressions, slates and labels with ts < C4, history clicks < T0, own slate for target x; labels only in the gates.
+
+## F22 [DEAD: c by time bucket -0.000002 (0/4), per-user c_u -0.000003 (0/4), MNL log p uncentred +0.000011 (4/4) < +0.00005] Outside option inside the joint likelihood (fitted c, per-cohort / per-user c, MNL probability as score)
+**Mechanism.** The constant c = 3.5 is replaced inside the joint fit by c fitted per (time_bucket, day_type), or by c_u per user (Gaussian prior lambda 2). The joint fit's own P(click | slate) is also tried as a global (uncentred) column.
+**Evidence (`fm_d6_joint.py cfit` / `cuser 2`, `fm_d6_cfit.out` / `fm_d6_cuser2.out`, peaks 1.26 / 1.28 GB, 210 / 234 s; `fm_d6_cheap.py`, `fm_d6_cheap.out`, 0.64 GB).**
+- The first cfit run diverged: a full Newton step from p0 ~ 0 reached c ~ 1e10. It was rerun with steps clamped to +-0.5 and a lambda 1 prior.
+- Fitted c is 7.08-7.12, flat across the 4 time buckets (spread 0.04). Days 0-3 are all weekdays, so day_type cells are empty. U is worse: +0.000217 over A1 against +0.000289 for c = 3.5. The fixed lower c acts as a useful regulariser. Over A1+A2 it gives -0.000002 (0/4).
+- c_u has sd 0.80 (0.87 for users with 5+ events), mean 4.2. Over A1 +0.000274; over A1+A2 -0.000003 (0/4).
+- Cheap columns from the cached b14 fit: uncentred MNL log p +0.000009 / +0.000010 / +0.000011 (4/4) at c 2.5 / 3.5 / 4.5; event P(any) between-only <= +0.000003 (2/4); event max z -0.000004.
+**Gate/build spec:** none. **Leak:** as F21.
+
+## F23 [DEAD: best beta 9 on h1-4 +0.000020 (3/4, folds -7e-5..+7e-5); exposure-based U prior -0.000005 / -0.000008] Per-cohort joint fits for new / light users (cohort beta, cohort weight, shrinkage of U toward an exposure prior)
+**Mechanism.** (a) Light cohorts use a different joint beta (4 or 9) instead of 14, or get their own A2 weight. (b) A Gaussian prior on U toward the impression-Rocchio direction m_u (mean V over the user's slate items < C4), with strength 14^2 LAM. It matters only where the likelihood curvature is small (light users).
+**Evidence (`fm_d6_cheap.out`; `fm_d6_joint.py prior 0.5 / 0.1`, `fm_d6_prior{0.5,0.1}.out`, 1.25-1.28 GB, 186-245 s).**
+- (a), over A1+A2:
+  - beta 9 instead of 14: on h1-4 +0.000020 (3/4); on light (h<=4 or new) +0.000018 (3/4); on new -0.000002; on empty -0.000004; on delay48 -0.000009.
+  - beta 4 on light: +0.000007.
+  - extra A2 weight: on h1-4 +0.000009 (2/4); on new -0.000004; on empty +0.000002; on light -0.000001.
+- (b) The exposure prior carries no taste. Mean cos(U14, m_u) = 0.061; m_u's own column has within AUC 0.5355 and gives -0.000012 (0/4) over A1+A2. LAM 0.5 destroys U (+0.000004 over A1). LAM 0.1 gives within 0.7821, +0.000169 over A1 and -0.000005 (1/4) over A1+A2.
+- New users (u_imp = 0) have no pre-C4 slates, so no exposure prior exists for them.
+**Gate/build spec:** none. **Leak:** as F21.
+
+**Round 6 verdict (fm-discoverer, 2 Nov 20:20):**
+- Nothing joint-MAP-adjacent reaches +0.00005 over A1+A2. Every refit variant's u.v lands within the jitter floor of j14 (+-0.00004; identical-refit replace +0.000021).
+- Exposure is not a click term given taste (a = 0.013). The outside option is flat in time and its MLE level hurts U. Light-cohort beta or prior changes are at noise.
+- A2 (constant c = 3.5, beta 14, ball, no prior) is the local optimum of this family.
