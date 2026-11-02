@@ -132,3 +132,10 @@ JOB-17 (L18 kept audit, box/l18_kept_audit.md): drop-one l15_l14xm +0.00058 (40/
 public / 0.00010 private); picking the best of k near-equal uploads by public score inflates +0.00006..+0.00017 -> pick by
 honest val, keep one 4 Nov slot for the final paired check. JOB-25 L28 l15_l14hxm 0.81393, rho 0.935: house +0.00005 (4/4) vs
 pool+kept, +0.00026 with l15_l14xm out: to be added as a rider (refit splits weight); L29 l15_l14c0xm FAIL.
+
+## J6 ATU: DEAD (2 Nov 06:00)
+Full exp-40 chain rebuilt on our split (12 sequence seeds, all SET40 views; their day-3 ES AUCs match their docs: lgb 0.82807,
+xgb 0.82812, choice ~0.8278). Vs pool + kept (house): atu40 (rank-mean of members) 0.81187 rho 0.943 +0.00000 (2/4);
+atu40_lgb 0.81125 +0.00001 (4/4); atu40_xgb 0.81105 +0.00001 (3/4); atu40_choice 0.81129 +0.00000 (2/4); atu_seq (12-seed
+sequence model) 0.77191 rho 0.815 -0.00000 (0/4); atu_softaud 0.79443 -0.00001 (1/4); atu13/atu15avg/atu_mf +0.00000 (0/4).
+All FAIL: ATU's stack is captured by the pool. Real-world runs stopped (val world box/work/j6_atu/val, real box/work/j6_atu/real).
