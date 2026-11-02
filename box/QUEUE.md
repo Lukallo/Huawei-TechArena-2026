@@ -50,7 +50,7 @@ Use Q28-style early-stopped rounds and a 2–4 seed bag. Report its standalone v
 ≥ 0.8175 (the pool's level). Then gate it against pool + kept as an addition and as a replacement for the whole
 pool. This differs from magpie's L24 (a joint head over family *ranks*): here the raw columns go into one model.
 
-## J26 [OPEN → box4 first, then box5/box6 for other K, HIGH] All-blocks MNL net: G6 MNL exposure net + L14 b0 columns (+ rg columns when J25's land)
+## J26 [RUNNING box4: K24 arms a+b (claimed 3 Nov 23:43 UTC); box5/box6 other K after, HIGH] All-blocks MNL net: G6 MNL exposure net + L14 b0 columns (+ rg columns when J25's land)
 Why: the cross-pollination map (laptop, 3 Nov 00:05). G6 inside the MNL exposure net passed on every K (+0.00010 to
 +0.00016). The signed-ALS L14 block has never been inside an MNL net, and it is our most decorrelated block (rho 0.85
 alone). This is the MNL counterpart of J18.
