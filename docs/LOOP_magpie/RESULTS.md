@@ -69,3 +69,18 @@ raw too. Refining L1 under the exact choice likelihood adds nothing the pool lac
 
 ## L3 click-only iALS (JOB-magpie-3 DONE, grid cut at 4/8) — DEAD
 Heads 0.732-0.743, rho 0.62-0.67: far below the bar; gates 0/4 (fixed w2 -0.00018). Skip info is essential.
+
+## L15 upgraded head on L1 (JOB-magpie-15, gate_log 11-01 23:07 box time) — PASS +0.00015
+`l15_l1xm` (L1 columns + production exposure block on the K24 cache rows, TARGETS=all frames, LightGBM 4x900 + 11-way MNL
+rank-avg): standalone **0.80160**, rho 0.878 vs blend; **gate PASS +0.00015 (4/4)**, fixed w=4 (base pool + mg_l1b +
+k20r5lw6g, val 0.81759). Controls: l15_l1_noxxm 0.79703 -0.00000 (2/4), l15_l1_noxx 0.79593 -0.00000 (2/4) -> the gain
+needs the EXPOSURE block next to L1's columns (L1 x exposure interaction), not just the bigger head. Final pending.
+
+## L6 bag of L1 fits (JOB-magpie-5 DONE) — DEAD
+Bag raises raw cos 0.768 -> 0.785; heads mg_l6 0.80194 / mg_l6mnl 0.80227 (rho 0.884-0.888); gates -0.00001..-0.00002.
+Variance reduction along L1's direction adds nothing once mg_l1b/mg_l14_b0 are kept.
+
+## L17 price the bar (JOB-magpie-14 DONE)
+With mg_l1b in the base, synthetic "blend + L1 direction + noise" candidates give +0.00000 at EVERY reachable
+(AUC 0.796-0.812, rho 0.88-0.94) cell; siblings joint -0.00001. Headroom is in NEW directions, not strength along L1.
+Calibration: mg_l14_b0 0.806 @ 0.909 -> +0.00005; l15_l1xm 0.8016 @ 0.880 -> +0.00015 (new direction: L1 x exposure).
