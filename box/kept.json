@@ -54,5 +54,13 @@
   "ev": "../jobs/j8/out_j8/ev_rgxe7.npy",
   "ev_rows": "../jobs/j8/out_j8/pool_Rev.npy",
   "w": 4.0
+ },
+ {
+  "name": "l15_l14hxm",
+  "val": "../jobs/m25/box/work/l15/l15_l14hxm_va.npy",
+  "val_rows": "../jobs/m25/box/work/l15/l15_l14h_Rva.npy",
+  "ev": "../jobs/m25/box/work/l15/l1/l15_l14hxm_ev.npy",
+  "ev_rows": "../jobs/m25/box/work/l15/l15_l14h_Rev.npy",
+  "w": 4.0
  }
 ]

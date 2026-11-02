@@ -154,3 +154,4 @@ time	name	val	alone	rho_within	pool_val	verdict
 11-02 06:01	l15_l14hx	/home/dcvetkovic/work/nesto/jobs/m25/box/work/l15/l15_l14hx_va.npy	0.81280	0.950	0.81798	FAIL house -0.00000 (1/4)
 11-02 06:02	l15_l1xpxm	/home/dcvetkovic/work/nesto/jobs/m23/box/work/l15/l15_l1xpxm_va.npy	0.80140	0.893	0.81798	FAIL house +0.00000 (2/4)
 11-02 06:09	l15_l1xpx	/home/dcvetkovic/work/nesto/jobs/m23/box/work/l15/l15_l1xpx_va.npy	0.80040	0.889	0.81798	FAIL house -0.00001 (1/4)
+11-02 06:49	l15_l14xm	/home/dcvetkovic/work/nesto/jobs/m27a0/box/work/l15/l15_l14xm_va.npy	0.81304	0.948	0.81798	FAIL house -0.00000 (0/4)
