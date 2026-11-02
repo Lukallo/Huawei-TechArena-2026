@@ -1,6 +1,6 @@
 # Phase 1 leaderboard (semi-live)
 
-Fetched 2026-11-02 18:03 UTC. 70 teams. Changes since the previous fetch are marked.
+Fetched 2026-11-02 18:18 UTC. 70 teams. Changes since the previous fetch are marked.
 
 **Learn2RecSmartly: #18 at 0.832010.** #15 is 0.832491, so we are below the line by 0.000481.
 
@@ -15,8 +15,8 @@ Fetched 2026-11-02 18:03 UTC. 70 teams. Changes since the previous fetch are mar
 | 7 | What?! | 0.833077 |  |
 | 8 | Slopify⁶⁷ | 0.833052 |  |
 | 9 | prjkt-avengers | 0.833023 |  |
-| 10 | free lunch | 0.832977 |  |
-| 11 | access-1 | 0.832949 |  |
+| 10 | access-1 | 0.833008 | +0.000059 |
+| 11 | free lunch | 0.832977 |  |
 | 12 | P3 Labs | 0.832744 |  |
 | 13 | Rererererecommendation | 0.832727 |  |
 | 14 | YLZ | 0.832576 |  |
@@ -45,20 +45,20 @@ Fetched 2026-11-02 18:03 UTC. 70 teams. Changes since the previous fetch are mar
 | 37 | 404 Found | 0.826942 |  |
 | 38 | the recommenders | 0.826069 |  |
 | 39 | ClickBait | 0.826030 |  |
-| 40 | Elevated | 0.825771 | +0.000052 |
+| 40 | Elevated | 0.825771 |  |
 | 41 | HackBots | 0.825658 |  |
 | 42 | SignalRank – Lean Sequential Recommender | 0.825657 |  |
 | 43 | VNAI | 0.825489 |  |
 | 44 | MCMF | 0.824783 |  |
 | 45 | BotProof Rec | 0.824635 |  |
-| 46 | Warriors | 0.823680 |  |
-| 47 | SmartRec | 0.823422 |  |
-| 48 | NextClick AI | 0.823268 |  |
-| 49 | Git happens | 0.822934 |  |
-| 50 | Six Six Six | 0.822039 |  |
-| 51 | LocalPulse | 0.821705 |  |
-| 52 | ChaiScript | 0.819799 |  |
-| 53 | Orbit | 0.819654 |  |
+| 46 | Orbit | 0.824300 | +0.004646 |
+| 47 | Warriors | 0.823680 |  |
+| 48 | SmartRec | 0.823422 |  |
+| 49 | NextClick AI | 0.823268 |  |
+| 50 | Git happens | 0.822934 |  |
+| 51 | Six Six Six | 0.822039 |  |
+| 52 | LocalPulse | 0.821705 |  |
+| 53 | ChaiScript | 0.819799 |  |
 | 54 | UCD Hack Club | 0.819557 |  |
 | 55 | Ctrl + Predict | 0.819061 |  |
 | 56 | SPB | 0.816858 |  |
