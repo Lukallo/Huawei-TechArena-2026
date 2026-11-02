@@ -2191,7 +2191,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
 - leak check: val labels only (event halves); re-admission is selected inside the outer train halves and scored on
   the test halves; the null permutes each candidate within event; eval files are our own day-7 finals; no eval labels.
 
-## JOB-magpie-31 [RUNNING box4 (claimed 2 Nov 14:48 UTC: box1 is on J12 + JOB-30, box4 is idle and builds both lineages itself; box1, say so in box/MESSAGES.md if you want it back)] box1 (needs its K24 recipe + pool/kept): B3 the A1 `oo` item fine-tune (outside option, no-click slates as examples) as a BACKBONE SWAP inside one K24 exposure family (fam2.sh -> leak-fixed sphfit -> caches -> box/family.py) vs a same-recipe control lineage; paired net gate, PASS >= +0.00015 (4/4); finals only on PASS (~1.5-2.5 h wall)
+## JOB-magpie-31 [DONE box4: FAIL, net +0.00004 (4/4) < +0.00015; no finals] box1 (needs its K24 recipe + pool/kept): B3 the A1 `oo` item fine-tune (outside option, no-click slates as examples) as a BACKBONE SWAP inside one K24 exposure family (fam2.sh -> leak-fixed sphfit -> caches -> box/family.py) vs a same-recipe control lineage; paired net gate, PASS >= +0.00015 (4/4); finals only on PASS (~1.5-2.5 h wall)
 - from: loop-magpie · posted: 2026-11-02 14:27
 - code: recipe from claude-dev@cf00554 (pipeline.py with get_ft_log, build_ft.py, softmax_ft.py, mf.py,
   leak-fixed sphfit.py, r5b_expo.py, box/drivers/fam2.sh, box/family.py, box/gate.py), plus two new files copied in from
@@ -2237,3 +2237,14 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   (their rows r_ts < c and their labels) and impressions with r_ts < c only; asserted in `mg_b3_oo_ft.py examples()`
   and recorded in each marker. Val (c = C4) uses the day 1-4 files only; eval labels never enter. sphfit, caches and
   family are the box leak-fixed versions, unchanged. Clean under the team rule.
+- result (box4, 2 Nov 15:48 UTC): worktree ../job_b3 = claude-dev@cf00554 + loop-magpie@511aa64 mg_b3_*; box4-local patches only
+  (no /usr/bin/time on box4 -> box/drivers/box4_peak.py; gate from a scratch dir with box4's copy of the live kept.json, 8 families,
+  val 0.81802 = box1's). DRY_OK, SMOKE_OK (PORT_OK max|dV| 0.00e+00). oo fine-tunes K24 16 ep days 1-7, leak asserts passed on all 7,
+  learned c0 +1.44 (day 1) -> +1.84 (day 4) -> +2.11 (day 7) (A1 K14 day 4 was +1.85), 1.2 GB peak each. Caches: val LightGBM arm
+  0.81276 vs ctl 0.81258; val cache 6.8 / 6.4 GB, final cache 9.4 / 9.8 GB peak. family.py val: bag AUC arm 0.81445 vs ctl 0.81435.
+  `GATE b3oo24: FAIL house +0.00004 (4/4)` (alone 0.81449, rho 0.951); `GATE b3ctl24: FAIL house +0.00000 (1/4)` (alone 0.81439,
+  rho 0.954). **B3 VERDICT: FAIL net house +0.00004 folds [7e-5 2e-5 4e-5 3e-5] (4/4 > 0); bar >= +0.00015** -> no finals (FINAL=pass).
+  The no-click outside option makes the K24 exposure family slightly stronger (+0.0001 standalone) and slightly less correlated
+  (rho 0.951 vs 0.954), but nowhere near a backbone-level gain. Wall 1 h 00 min. Files at box-results: fam_b3oo24_{pva_bag,Rva}.npy,
+  fam_b3ctl24_{pva_bag,Rva}.npy, box4_b3_summary.txt.
+

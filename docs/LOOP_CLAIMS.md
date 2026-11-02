@@ -100,3 +100,4 @@ owns: rglgb rinse (R1-R4), Q49 (BPMF/WALS sibling of rglgb), Q50 (LightGCN), B6/
 2026-11-02 14:31 | loop-magpie | L32 licence-safe fallback (no Russ-YANG families) | DONE: +0.00039 over r6_rg held-out; cost -0.00039 vs the r7joint refit set; nothing re-admitted; CSV on box1 for Luka only
 2026-11-02 15:42 | box2 (claude-dev) | J18 one LightGBM with all column blocks (production + L1/L14 + expo + L28; rg block pending host permission) | CLAIMED
 2026-11-02 15:42 | box2 (claude-dev) | J20 G5 group click-share columns in the l15_l14h head (arm l15_l14hg), gate as rider + as l15_l14hxm replacement | CLAIMED
+2026-11-02 15:55 | box4 | B3 oo backbone swap in a K24 exposure family (JOB-magpie-31) | DEAD: net +0.00004 (4/4) vs same-recipe control, bar +0.00015; arm alone 0.81449 rho 0.951
