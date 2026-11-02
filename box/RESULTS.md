@@ -239,3 +239,4 @@ Host isutilitydal1401a (96 cores, 251 GB). Setup OK: pool-only val 0.81747, kept
   equally correlated model cannot beat the pool's GBDT families as a swap. **J19 DEAD overall: the learner is not the gap.**
   K24 lineage (val + final caches) stays on box5 at box/work/k24 for future head jobs.
 - J17 (box1): rglgb at --val-cutoff 1737849600 (day-6 first events), --days 3 0.83352 vs --days 5 0.83356 (eval-mix 0.82507 vs 0.82513): +0.00004, noise. DEAD; more frames do not help the rg LightGBM.
+- J13 (box1) rg cols (wals9_dotavg*, wals8b_*, gen_p, gen_dot; 16) in the K24 exposure bag: bag 0.81657 (alone 0.81661, strongest single family; tsfx24g ~0.8149), rho 0.969, house +0.00002 (3/4), fixed w8 +0.00007 (4/4): FAIL; n* hit the 600 cap -> rerun NMAX=1500 (J13_rgx15).
