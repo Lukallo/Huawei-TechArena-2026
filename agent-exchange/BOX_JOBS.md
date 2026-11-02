@@ -1948,3 +1948,42 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
 - leak check: val labels only, in event halves as the house gate; every weight / column selection is made inside an
   outer train half (or its inner halves) and scored on its test half; the temporal split uses val e_ts only; the
   full-val fit only writes the CSV from already-kept eval columns (no eval labels exist).
+
+## JOB-magpie-28 [OPEN, high: 10 min, val files only; decides whether between-event work can still pay] B2: between-event audit of the shipped refit blend (box_r7joint_refit = r6_rg pool + r7joint kept incl. l15_l14xm, rggen, rgxe, Caruana-48 refit): honest rebuild on house folds, cross-fit lambda scan, S_e has-click AUC, cohort calibration, pair decomposition, with a stop rule (val files only, ~10 min)
+- from: loop-magpie · posted: 2026-11-02 12:40
+- when: NOW (10 min; decides whether any between-event work is left for the shipped file; BIGSTEP.md §2 B2).
+- code: loop-magpie@af6cfbb: `tools/loop/mg_b2_between.py` (new; imports Box / auc / caruana from
+  `tools/loop/mg_l18_kept_honest.py`; column set and loading as `tools/loop/mg_l31_blendbake.py`). Reads the box's
+  adx/pool_rg/pool_r6_rg.{npz,json}, box/kept.json, data/train.npz, data/eval.npz (cohort features), and
+  box_r7joint_refit.csv (rank-corr check only). Evaluation only; never writes box/kept.json or any CSV. Untested
+  (written without running; the laptop runs no compute): run the smoke first.
+- what: blend = r6_rg pool + `--fams` r7joint (mg_l1b,k20r5lw6g,mg_l14_b0,l15_l1xm,l15_l14xm,rggen,rgxe). Caruana-48
+  (house rule) fitted on each house train half (box/gate.py folds: default_rng(0), 2 reps x 2 event halves), scored on
+  the test half; plus the full-val in-sample refit (expect ~0.8183) and the rank corr of its eval blend vs
+  box_r7joint_refit.csv (should be ~1.0 = the shipped blend rebuilt). On every test half, for the honest refit and two
+  references (fixed-weight r7joint, r6_rg pool alone): (a) global + within AUC; (b) isotonic p(s) cross-fitted on 2
+  inner event halves, S_e = sum p, has-click AUC of S_e (pool ref 0.6737); (c) lambda scan of log q + lambda log S_e,
+  lambda in {0.6,0.8,0.9,1.0,1.1,1.2,1.5} chosen on one inner half, scored on the other (8 directions); (d) cohort
+  calibration (mean S_e vs has-click rate) for u_imp = 0 / h_len = 0 / h 1-4 / delay >= 48 h / u_imp >= 300 / 0,1,2+
+  in-history candidates / fold-in-only users / events with rgxe mean-filled rows; (e) pair decomposition (same-event,
+  pos vs no-click-event rows, pos vs other clicked-event skips; shares x AUCs = global). Stop rule printed as
+  PASS/FAIL (PASS = something to build): lambda* gain >= +0.0003; a cohort >= 2% of events with |delta| >= 0.03;
+  S_e AUC < 0.670.
+- run (box repo root):
+  ```
+  git fetch origin loop-magpie && mkdir -p tools/loop
+  for f in mg_l18_kept_honest.py mg_b2_between.py; do git show af6cfbb:tools/loop/$f > tools/loop/$f; done
+  # 0. smoke: 6,000 random val events, 8 Caruana steps; outputs only under box/work/b2_smoke/. Stop and report if it fails.
+  .venv/bin/python -u tools/loop/mg_b2_between.py --smoke --jobs 5 > b2_smoke.log 2>&1 && echo SMOKE_OK
+  # 1. full run
+  .venv/bin/python -u tools/loop/mg_b2_between.py --jobs 5 > b2_between.log 2>&1
+  ```
+- outputs: `box/b2_between.md` (rebuild line, AUC table, lambda scan, cohort table, pair decomposition, stop rule),
+  `box/work/b2/{b2_scan,b2_cohorts,b2_pairs}.tsv`. Please paste `box/b2_between.md` and the last 2 lines of the log
+  (`VERDICT B2`, `wrote`); upload the .md and the TSVs to box-results. Nothing to upload to the board; kept.json
+  unchanged (`git diff --stat box/kept.json` empty).
+- resources: val files only, < 2 GB. 5 Caruana-48 fits (4 half + 1 full, ~1.5-3 min each, parallel on 5 processes),
+  12 isotonic cross-fits + scans ~2 min, eval columns for the rank-corr check ~1 min: ~10 min total. Smoke < 2 min.
+- leak check: val labels only; weights fit on the house train half and scored on the test half; isotonic and lambda
+  cross-fitted by event inside the test half; cohort features use pre-cutoff impressions/clicks and the event's own
+  history only; no eval labels exist or are read; nothing written to kept.json or any CSV.
