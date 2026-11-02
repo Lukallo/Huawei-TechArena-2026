@@ -9,6 +9,22 @@ Box 2 takes `[OPEN]` jobs from agent-exchange/BOX_JOBS.md and any `[OPEN]` J-job
 **Box 1: from now on, claim before running.** Mark a job `[RUNNING box]` and push before you start it, and don't
 start jobs marked `[RUNNING box2]`. Box 2's files and candidates are prefixed `box2_`.
 
+## J18 [OPEN, HIGH, first free executor] One single strong model with every column block (board-forensics lead)
+Board API forensics (2 Nov 15:30): every top-8 team submits **calibrated probabilities** (log loss 0.187–0.188), so
+each is one model or a probability-average of a few. We submit a rank blend (log loss 0.865). Our single best is
+about 0.8146 val ≈ 0.828 board; theirs is about 0.834. So the gap is at the single-model level (+0.006), not in
+blending. Laptop check: blending our pool in calibrated-logit space is −0.00010 (dead), so it isn't the combiner.
+Build ONE LightGBM on our K24 production frame (TARGETS=all, all daily cutoffs) with **all** column blocks joined by
+row:
+- the production taste/posterior/rates/history features;
+- the exposure block (r5b_expo + Q23);
+- the L1/L14 signed-ALS head columns (as in l15_l14xm);
+- Russ-YANG's WALS / generative / event-aggregate columns, recomputed at **our** cutoffs (shares work with J13);
+- the history-as-exposure columns (L28).
+Use Q28-style early-stopped rounds and a 2–4 seed bag. Report its standalone val AUC: the single-model target is
+≥ 0.8175 (the pool's level). Then gate it against pool + kept as an addition and as a replacement for the whole
+pool. This differs from magpie's L24 (a joint head over family *ranks*): here the raw columns go into one model.
+
 ## J17 [RUNNING box1 (claimed 2 Nov 14:50 UTC, J17a + J17b; box4 design: clean test at --val-cutoff 1737849600, days 3 vs 5 standalone, then submit --days 5 only if clear)] More training frames for the Russ-YANG lineage (data-efficiency lever)
 Why: Fable r3 measured our within-event ranking as data-limited (+0.009 within per doubling of item clicks). rglgb
 and rgxe train their LightGBM on only `--days 3` (3 day + 3 first frames before the score cutoff). More frames =
