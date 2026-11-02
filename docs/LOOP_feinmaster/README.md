@@ -51,6 +51,17 @@ unzipped in the repo root. Since 1 Nov 23:15 the same zip is also committed in `
 - **BUILDER (Opus, `fm-builder`):** spawned when `QUEUE_A.md` has an OPEN item; builds val + final eval scores,
   gates, writes `submission_feinmaster_*.csv`.
 
+## Fresh-eyes bomb protocol (Nihal, 2 Nov 2026: "If after a few rounds agents are losing hope, introduce a fresh-eyes fable discovery subagent ... at most three iterations, while the subagent assumes it is its only try to find a bomb")
+- **Trigger:** two consecutive discoverer rounds end with no OPEN item that clears the gate, or with an "area spent" verdict.
+  Round 4 already gave "area spent", so if round 5 does the same, the trigger fires.
+- **What it is:** a Fable subagent (`model: fable`), name `fm-bomb-<n>`, n = 1..3, briefed from BRIEFS.md "FRESH-EYES BOMB".
+  Per `docs/LOOP_PLAYBOOK.md` §9, it gets **only** the task, the scores, what is built and what is dead. It never gets the
+  team's plans, queues or next steps.
+- **Iterations:** at most **3**, each a fresh spawn told that this is its only try. Iteration n+1 starts only after
+  iteration n's ideas are gated (or killed by its own diagnostics), and it gets iteration n's dead ideas appended to the
+  dead list. Stop early when a CANDIDATE BOMB (held-out >= +0.0010 over A1, >= 3/4 folds) is gated.
+- Its ideas go to QUEUE.md as `## FB<n>.<k>`. The executor gates them like F items, and a pass goes to the builder.
+
 ## Gates
 - One split: **VAL_DAY=4**, rows aligned to the team's `ovn_Rva` order via the pool's `va_rowidx` (479,090 rows).
 - `python3 tools/loop/fm_gate.py NAME:VA.npy:RVA.npy[:EV.npy]`: paired held-out greedy, r6_rg pool vs pool +

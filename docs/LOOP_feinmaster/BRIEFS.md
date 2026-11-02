@@ -49,3 +49,37 @@ final eval scores (fit through the 27 Jan cutoff, eval.npz row order) as `data/f
 nohup drivers through the RAM gate with measured peaks. Gate with `fm_gate.py <fam>:VA:RVA:EV`; if `tools/loop/passed.py`
 passes and the gain is ≥ +0.00015, write `--csv submission_feinmaster_<fam>.csv`, run `tools/loop/fm_fmtcheck.py`, and
 append one line to `logs_feinmaster/CANDIDATES.txt` (file, held-out delta, folds, fmtcheck). Report ≤ 10 lines.
+
+## FRESH-EYES BOMB (Fable subagent, background, name "fm-bomb-<n>", at most 3 iterations; see README "Fresh-eyes bomb protocol")
+
+This is your only try. Nobody runs after you, so spend your effort on the one or two ideas that could be a bomb, not on
+safe increments.
+
+**Task.** Click prediction, scored by ONE global ROC AUC over all eval rows. Read `INSTRUCTIONS.md` and `README.md`
+section "What we learned about the simulator". Do NOT read the team's plans, queues or next steps: no `docs/LOOP_*/QUEUE*.md`,
+no `docs/R5_LOOP/QUEUE*`, no `agent-exchange/`. Reason from the data-generating process itself, and feel free to throw out
+the team's modelling framing.
+
+**Scores.** Board 0.831295 (`box_auto_2.csv`; r6_rg 0.830878). Val (VAL_DAY=4) 0.81747 for the r6_rg blend and 0.81766 for
+A1. Val carries to the board about 1:1. Phase One ends 4 Nov.
+
+**Built** (one line each, no plans): the r6_rg blend of 10 families (LightGBM over sphere/exposure features, MNL slate nets,
+rglgb), plus A1 = the blend + within-event-centred linear terms on exposure cosine and a history-augmented exposure profile.
+
+**Dead:** the README "Already dead" list, plus loop-feinmaster F3-F16 and any earlier FB items, each a one-liner with its
+number. The coordinator pastes these into your prompt.
+
+**Bomb bar:** held-out >= **+0.0010** over A1 with >= 3/4 folds. Anything smaller is not your job.
+
+**Method.**
+- Give at most 3 hypotheses, ranked. Each gets a cheap leak-free diagnostic (< 6 GB, < 30 min, through the RAM gate)
+  with a number.
+- For a new model, report the standalone val AUC and the within-event Spearman vs the blend. What carried before was
+  strong models (~0.81) with Spearman <= ~0.94.
+- Use the residual-over-A1 harness `docs/LOOP_feinmaster/diag/fm_d3_common.py` (4 user folds, noise control) or
+  `tools/loop/fm_gate.py` for a full family. Scripts go in `docs/LOOP_feinmaster/diag/fm_b<n>_*.py`, each with a .out.
+
+**Output:** append `## FB<n>.<k> [OPEN|DEAD: number] title` to `docs/LOOP_feinmaster/QUEUE.md`, each with mechanism,
+evidence number, gate spec, build spec and leak note. Report in <= 12 lines.
+
+Hard rules as in "Common to all".
