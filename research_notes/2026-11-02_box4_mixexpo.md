@@ -21,3 +21,24 @@ group share 0.32, quantiles 0.2/0.3/0.5, 0 % single-group); LDA topics and spect
 impression generator has no discrete ~20-group mixture to recover; exposure is a continuous low-rank structure, which is what the
 SVD already models. Per the laptop's rule (go to PLMIX / EM mixture-of-PL only if a cheap arm is clearly better): **DEAD, not built
 into the head.**
+
+# P4 (laptop / Perplexity): per-history-item similarity columns, screen vs the pool: DEAD
+Script `box/box4_p4hist.py` (44 s). Sphere-8 vectors (box4 K24 sphfit, day-4 cutoff), each val event's own history. Conditional
+logit over the 10 rows of the 30,145 clicked val events: pool rank-probit blend + one z-scored column (pool alone within 0.8052).
+
+| column | own within | beta | LR | pool + column within |
+|---|---|---|---|---|
+| max cos to a history item | 0.7441 | -0.009 | 0.5 | 0.8051 |
+| mean of top-3 cos | 0.7717 | +0.006 | 0.1 | 0.8052 |
+| cos to last 1 / mean last 3 / last 5 | 0.6903 / 0.7496 / 0.7685 | -0.020 / +0.002 / +0.009 | 5.5 / 0.0 / 0.5 | 0.8051-0.8053 |
+| count cos > 0.5 / > 0.7 | 0.7353 / 0.6538 | -0.045 / -0.047 | 29.9 / 68.2 | 0.8051 / 0.8054 |
+| mean-profile cos (reference) | 0.7913 | +0.068 | 12.6 | 0.8051 |
+| all 8 together | | | 107.8 | 0.8051 |
+
+Nothing moves the pool's within-AUC by more than +0.0002; the significant LRs are small negative corrections on similarity counts
+that the pool's heads already absorb. The kept l15_l14 head also carries hmean_cos / hmax_cos / last_cos in L14 space. Not built.
+
+# P6: signed ALS with per-(user,item) repeat-skip weight (running)
+`SKAGG=log1p` added to box4's worktree copy of mg_l14_sph.py (../box4_j10, not on any branch): duplicate skip pairs get weight
+mean(w) x log1p(n)/log 2, so a single skip keeps b0's weight and only repeated non-click showings are up-weighted. Arms on the b0
+config (K24 SPH8 end, ANC 0.3, WSNC 0.1, WS 0.1, LAM 3): SKAGG mean (= b0, control) / sum / log1p; raw cos within + rho first.
