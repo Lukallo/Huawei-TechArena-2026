@@ -1,6 +1,6 @@
 # Phase 1 leaderboard (semi-live)
 
-Fetched 2026-11-02 16:15 UTC. 70 teams. Changes since the previous fetch are marked.
+Fetched 2026-11-02 16:30 UTC. 70 teams. Changes since the previous fetch are marked.
 
 **Learn2RecSmartly: #18 at 0.831782.** #15 is 0.832491, so we are below the line by 0.000709.
 
@@ -48,7 +48,7 @@ Fetched 2026-11-02 16:15 UTC. 70 teams. Changes since the previous fetch are mar
 | 40 | Elevated | 0.825719 |  |
 | 41 | HackBots | 0.825658 |  |
 | 42 | SignalRank – Lean Sequential Recommender | 0.825657 |  |
-| 43 | VNAI | 0.825206 |  |
+| 43 | VNAI | 0.825489 | +0.000283 |
 | 44 | MCMF | 0.824783 |  |
 | 45 | BotProof Rec | 0.824635 |  |
 | 46 | Warriors | 0.823680 |  |
@@ -58,19 +58,19 @@ Fetched 2026-11-02 16:15 UTC. 70 teams. Changes since the previous fetch are mar
 | 50 | Six Six Six | 0.822039 |  |
 | 51 | LocalPulse | 0.821705 |  |
 | 52 | ChaiScript | 0.819799 |  |
-| 53 | Orbit | 0.819654 | +0.002258 |
+| 53 | Orbit | 0.819654 |  |
 | 54 | UCD Hack Club | 0.819557 |  |
 | 55 | Ctrl + Predict | 0.819061 |  |
-| 56 | UOG | 0.816850 |  |
-| 57 | Algorithmic Frontier: Generative Sequential Recommendation | 0.816794 |  |
-| 58 | giv us j*b | 0.815077 |  |
-| 59 | UnevenGradient | 0.811629 |  |
-| 60 | Huawei TUDers | 0.810459 |  |
-| 61 | limerick_legends | 0.808849 |  |
-| 62 | this is our awesome project | 0.808665 |  |
-| 63 | ANAtropy | 0.806421 |  |
-| 64 | GCDstud | 0.805514 |  |
-| 65 | SPB | 0.805496 |  |
+| 56 | SPB | 0.816858 | +0.011362 |
+| 57 | UOG | 0.816850 |  |
+| 58 | Algorithmic Frontier: Generative Sequential Recommendation | 0.816794 |  |
+| 59 | giv us j*b | 0.815077 |  |
+| 60 | UnevenGradient | 0.811629 |  |
+| 61 | Huawei TUDers | 0.810459 |  |
+| 62 | limerick_legends | 0.808849 |  |
+| 63 | this is our awesome project | 0.808665 |  |
+| 64 | ANAtropy | 0.806421 |  |
+| 65 | GCDstud | 0.805514 |  |
 | 66 | Overfitters | 0.793370 |  |
 | 67 | DCU_IT | 0.790647 |  |
 | 68 | EVA-1 | 0.787601 |  |
