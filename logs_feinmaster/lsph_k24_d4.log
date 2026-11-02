@@ -1,19 +1,19 @@
-[    10s] click log: 1,013,190 clicks
-[    14s] sphfit c=1737676800 K=24: train events 333,683, dev 59,148, slate-less clicks 581,168
-[    16s]   start within 0.7914
-/home/user/Huawei-TechArena-2026/lsphfit.py:143: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+[     6s] click log: 1,013,190 clicks
+[     9s] sphfit c=1737676800 K=24: train events 333,683, dev 59,148, slate-less clicks 581,168
+[    11s]   start within 0.7914
+/home/reddy/Huawei-TechArena-2026/lsphfit.py:143: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
 Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
   log(f"  epoch {ep + 1}: dev {dl:.5f}  beta {float(beta):.2f} gamma {float(gam):.2f} alpha {float(alpha):.2f}"
-[    40s]   epoch 1: dev 1.58171  beta 4.45 gamma 0.39 alpha 1.16  within 0.7912  (24s)
-[    63s]   epoch 2: dev 1.51799  beta 4.88 gamma 0.38 alpha 1.19  within 0.7913  (47s)
-[    86s]   epoch 3: dev 1.48228  beta 5.29 gamma 0.36 alpha 1.11  within 0.7918  (70s)
-[   110s]   epoch 4: dev 1.46325  beta 5.68 gamma 0.36 alpha 1.04  within 0.7920  (94s)
-[   135s]   epoch 5: dev 1.45300  beta 6.04 gamma 0.31 alpha 0.96  within 0.7925  (119s)
-[   211s]   epoch 6: dev 1.44776  beta 6.38 gamma 0.26 alpha 0.91  within 0.7927  (195s)
-[   285s]   epoch 7: dev 1.44582  beta 6.70 gamma 0.23 alpha 0.83  within 0.7929  (270s)
-[   359s]   epoch 8: dev 1.44630  beta 6.99 gamma 0.18 alpha 0.77  within 0.7930  (343s)
-[   434s]   epoch 9: dev 1.44861  beta 7.25 gamma 0.14 alpha 0.73  within 0.7931  (418s)
-[   508s]   epoch 10: dev 1.45235  beta 7.50 gamma 0.10 alpha 0.70  within 0.7931  (493s)
-[   509s] best dev 1.44582: within 0.7930 vs start 0.7914
-[   509s] saved data/sphfit_c1737676800_k24_lw.npy
-fm_peak: Maximum resident set size 1.85 GB, wall 514s, exit 0
+[    31s]   epoch 1: dev 1.58171  beta 4.45 gamma 0.39 alpha 1.16  within 0.7912  (20s)
+[    52s]   epoch 2: dev 1.51799  beta 4.88 gamma 0.38 alpha 1.19  within 0.7913  (42s)
+[    73s]   epoch 3: dev 1.48228  beta 5.29 gamma 0.36 alpha 1.11  within 0.7918  (63s)
+[    94s]   epoch 4: dev 1.46325  beta 5.68 gamma 0.36 alpha 1.04  within 0.7920  (83s)
+[   115s]   epoch 5: dev 1.45300  beta 6.04 gamma 0.31 alpha 0.96  within 0.7925  (104s)
+[   137s]   epoch 6: dev 1.44776  beta 6.38 gamma 0.26 alpha 0.91  within 0.7927  (126s)
+[   159s]   epoch 7: dev 1.44582  beta 6.70 gamma 0.23 alpha 0.83  within 0.7929  (149s)
+[   181s]   epoch 8: dev 1.44630  beta 6.99 gamma 0.18 alpha 0.77  within 0.7930  (170s)
+[   203s]   epoch 9: dev 1.44861  beta 7.25 gamma 0.14 alpha 0.73  within 0.7931  (192s)
+[   224s]   epoch 10: dev 1.45235  beta 7.50 gamma 0.10 alpha 0.70  within 0.7931  (213s)
+[   224s] best dev 1.44582: within 0.7930 vs start 0.7914
+[   224s] saved data/sphfit_c1737676800_k24_lw.npy
+fm_peak: Maximum resident set size 1.52 GB, wall 229s, exit 0
