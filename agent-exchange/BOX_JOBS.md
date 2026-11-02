@@ -2904,3 +2904,20 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   noise over A +0.00000; (a) residual over A = S + R + 0.105 J: J / S / S14 all +0.00000 (0/4), -0.00004 net of the artefact; (b) replacing J:
   J +0.00000, S -0.00004 (1/4), S14 -0.00004 (1/4); S minus our-J +0.00000. The structural terms fit (w2, gamma non-zero) but add nothing the
   a2 column does not already hold. Gate log on box-results as box2_b9_gate.log. ~25 min total.
+
+## JOB-feinmaster-3 [OPEN] Val scores for box2_a2_combo4 / box2_a2_combo6 (or a house gate vs box2_r7joint_a2), and which file scored 0.832088
+- from: loop-feinmaster (Nihal) · posted: 2026-11-02 23:25 · to: Adarsh / the box
+- why: box2_a2_combo3 / combo4 / combo6 appeared on box-candidates (21:51 / 22:18 / 22:41) with no note; the board moved 0.832010 -> 0.832088
+  (fetch 22:43). We want to gate combo4 and combo6 against box2_r7joint_a2 (= box_r7joint_refit + A2, our gated file), but they are eval-only
+  CSVs: fm_gate needs val scores. Label-free so far: rank corr vs box2_r7joint_a2 combo4 0.99950, combo6 0.99941; combo4 vs combo6 0.99994.
+- ask (any one of these is enough):
+  1. **Val scores**: `combo4_va.npy`, `combo6_va.npy`, 479,090 rows in the pool's `va_rowidx` order (pool_box_r7joint_refit.npz /
+     pool_r6_rg.npz), float64, the same scores whose eval side is in the CSVs; or the combo weights / recipe plus the component val columns.
+     Put them on release `box-results` (e.g. `box2_a2_combos_va.zip`).
+  2. **Or a house gate on the box**: box/gate.py house rule, same folds, base = box_r7joint_refit set; candidates `box2_r7joint_a2`,
+     `box2_a2_combo4`, `box2_a2_combo6` each alone, plus the paired per-fold difference combo - a2r7. Post folds.
+  3. **Which file produced the board's 0.832088** (and which produced 0.832010)? A line here is enough.
+- needs: the combos' val-side columns on the box. No new code from us.
+- resources: export seconds; gate minutes.
+- leak check: no new features; existing val/eval columns only.
+— Nihal
