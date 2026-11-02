@@ -1,6 +1,6 @@
 # Phase 1 leaderboard (semi-live)
 
-Fetched 2026-11-02 12:38 UTC. 70 teams. Changes since the previous fetch are marked.
+Fetched 2026-11-02 12:53 UTC. 70 teams. Changes since the previous fetch are marked.
 
 **Learn2RecSmartly: #18 at 0.831780.** #15 is 0.832291, so we are below the line by 0.000511.
 
@@ -14,10 +14,10 @@ Fetched 2026-11-02 12:38 UTC. 70 teams. Changes since the previous fetch are mar
 | 6 | Team Signal | 0.833103 |  |
 | 7 | What?! | 0.833077 |  |
 | 8 | Slopify⁶⁷ | 0.833052 |  |
-| 9 | prjkt-avengers | 0.833013 | +0.000290 |
+| 9 | prjkt-avengers | 0.833013 |  |
 | 10 | free lunch | 0.832977 |  |
 | 11 | P3 Labs | 0.832744 |  |
-| 12 | Rererererecommendation | 0.832727 | +0.001180 |
+| 12 | Rererererecommendation | 0.832727 |  |
 | 13 | YLZ | 0.832576 |  |
 | 14 | Nova | 0.832491 |  |
 | 15 ✂ | PROMETHEUS | 0.832291 |  |
@@ -27,8 +27,8 @@ Fetched 2026-11-02 12:38 UTC. 70 teams. Changes since the previous fetch are mar
 | 19 | Epsilon | 0.831467 |  |
 | 20 | SSS | 0.831130 |  |
 | 21 | MUnemployed | 0.830839 |  |
-| 22 | ⚡THUNDERSTORM~Boom⚡Ka⚡Ka | 0.830479 |  |
-| 23 | Vitality | 0.830449 |  |
+| 22 | Vitality | 0.830536 | +0.000087 |
+| 23 | ⚡THUNDERSTORM~Boom⚡Ka⚡Ka | 0.830479 |  |
 | 24 | Triple T | 0.830441 |  |
 | 25 | Success | 0.829594 |  |
 | 26 | Rustaceans | 0.829556 |  |
