@@ -5,7 +5,7 @@ knobs for idea B. Feature-building code is r6_q28_family.py's, unchanged (import
 
   MODE=val   DIR=box/work/k24 NAME=k24g python box/family.py   # -> DIR/fam_NAME_pva_bag.npy, DIR/fam_NAME_Rva.npy
   MODE=final DIR=box/work/k24 NAME=k24g python box/family.py   # -> DIR/l1/fam_NAME_ev.npy (rows DIR/final_Rev.npy)
-Knobs: LINTREE=<lambda> (J19a linear-leaf GBDT); ROWSEL=delay48|evalw (idea C row populations); DROP=<regex>  drop base columns whose name matches (re.search); NOEXPO=1 no exposure/Q23 columns;
+Knobs: EXTRA=<prefix> (J13: DIR/<prefix>_{val,final}.npz extra columns); LINTREE=<lambda> (J19a linear-leaf GBDT); ROWSEL=delay48|evalw (idea C row populations); DROP=<regex>  drop base columns whose name matches (re.search); NOEXPO=1 no exposure/Q23 columns;
        NOQ23=1 only the Q11 exposure columns; NOINIT=1 no backbone init_score; SEEDS=1,2; NMAX=600; N_THREADS.
 Exposure features are cached per DIR and mode in DIR/expo_{mode}.npz (they don't depend on the knobs).
 """
@@ -155,6 +155,11 @@ while _held is None:
         time.sleep(20)
 say(f"training slot acquired ({_SL} box-wide)")
 nf = 0 if NOEXPO else (len(names) - len(GC) if NOQ23 else len(names))
+EXTRA = os.environ.get("EXTRA", "")                                  # J13: DIR/<EXTRA>_{mode}.npz columns after the exposure block
+if EXTRA:
+    _x = np.load(f"{DIR}/{EXTRA}_{MODE}.npz"); assert len(_x["Ftr"]) == len(Ftr) and len(_x["Ate"]) == len(Ate)
+    Ftr = np.hstack([Ftr[:, :nf], _x["Ftr"]]); Ate = np.hstack([Ate[:, :nf], _x["Ate"]]); nf += _x["Ftr"].shape[1]
+    say(f"  extra {EXTRA}: {_x['Ftr'].shape[1]} columns {list(_x['names'])}")
 init_tr = np.zeros(len(Rtr))
 if not NOINIT:
     for s in range(0, len(Rtr), 500000):
