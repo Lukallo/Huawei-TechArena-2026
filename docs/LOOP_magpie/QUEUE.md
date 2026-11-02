@@ -1526,7 +1526,7 @@ all three: labels and impressions < the row's cutoff + the row's own slate; eval
 - Expected +0.0000..+0.0004 global; P(PASS) 0.25. Leak: identical inputs to r5b_expo (final mode < C7 + all eval slates
   as label-free impressions). Clean, inside the team rule as written.
 
-### B13 [OPEN, rank 2; PANEL §8/§1; ~0.5 h code, 10 min box] Per-user re-click propensity (gamma_u) and its interaction with a repeat candidate, as head / J18 columns
+### B13 [CODED (mg_b13_reclick.py + mg_b13_driver.sh; job block JOB-magpie-B13 in JOBS_DRAFT.md; pre-test = box3 resmine harness, shallow; build = box3_famx FEXTRA on one K24 family), rank 2; PANEL §8/§1; ~0.5 h code, 10 min box] Per-user re-click propensity (gamma_u) and its interaction with a repeat candidate, as head / J18 columns
 - Mechanism. Events with an in-history candidate are 23 % of val events (has-click 0.716/0.789 vs 0.602); repeat rows
   CTR 0.299 vs 0.057. Production has the PAIR (`ui_imp`, `in_hist_cnt/rank/age`) and the SLATE (`n_rep`, `n_seen`)
   but not the USER's own tendency to re-click. Repeat work so far (RL §3 repeat forms, R5 Q5 specialist, box4 P6) never
