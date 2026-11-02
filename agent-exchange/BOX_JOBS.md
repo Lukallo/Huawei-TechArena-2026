@@ -408,7 +408,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   Files at box-results: mg_l6{,mnl,_rawcos}_va.npy, mg_l6k16{,mnl,_rawcos}_va.npy, mg_l6_Rva.npy, mg_l6k16_Rva.npy,
   l6.log, l6k16.log.
 
-## JOB-magpie-6 [RUNNING box] L8 pairwise-difference factorisation (p_u.(q_click - q_skip) + b_j - b_i = 1 on within-slate pairs) + own head, val grid, gate, finals
+## JOB-magpie-6 [DONE (grid cut at 3/8: AUC 0.715-0.727, all FAIL)] L8 pairwise-difference factorisation (p_u.(q_click - q_skip) + b_j - b_i = 1 on within-slate pairs) + own head, val grid, gate, finals
 - from: loop-magpie · posted: 2026-11-01 23:55
 - code: loop-magpie@7c857c9 (`mg_l8_pairfac.py`, repo root; self-written numpy/scipy, self-contained copy of L1's
   signed ALS as the init, does not import mg_l1_sals.py)
@@ -464,6 +464,14 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   eval events >= 27 Jan) has e_ts >= c (asserted), so it contributes no pair and no row, only its 10 candidate items as
   columns; a row's own history enters only its own history columns (HCUT=1: h_ts < c, fold-in a no-op); head training
   rows at c' use the c' fit; eval dummy labels are never read.
+- result (box, 2 Nov): smoke OK. Ran 3 of 8 configs (NT=8, 2 at a time), then stopped the grid (lineage far below the
+  0.795 bar, like L3):
+  `L8 head K16_l3_wh0.5_n0_l1  AUC 0.72616 within-AUC 0.7148 | rho blend 0.5928 rglgb 0.5888` (29:35, 3.1 GB)
+  `L8 head K16_l10_wh0.5_n0_l1 AUC 0.72660 within-AUC 0.7144 | rho blend 0.5935 rglgb 0.5843` (24:51, 3.2 GB)
+  `L8 head K32_l3_wh0.5_n0_l1  AUC 0.71539 within-AUC 0.7038 | rho blend 0.5538 rglgb 0.5478` (1:13:37, 4.1 GB)
+  Gates (pool + kept): `GATE mg_l8_k16l3h0.5n0l1: FAIL house +0.00000 (2/4)`, `GATE mg_l8_k16l10h0.5n0l1: FAIL
+  house +0.00000 (2/4)`, `GATE mg_l8_k32l3h0.5n0l1: FAIL house +0.00000 (2/4)`. No finals.
+  Files at box-results: mg_l8_{k16l3h0.5n0l1,k16l10h0.5n0l1,k32l3h0.5n0l1}_{va,raw_va,Rva}.npy + l8_*.log.
 
 
 ## JOB-magpie-7 [SKIPPED box: JOB-magpie-9 (L13) rule 1 met at the edge (armU head 0.8058, rho 0.920), rule 2 not (armU rho 0.91 < 0.95); mg_l13u FAIL 0/4] L5: production recipe (log-FT -> leak-free sphfit -> caches -> box/family.py exposure family) warm-started from L1's signed-ALS Q
