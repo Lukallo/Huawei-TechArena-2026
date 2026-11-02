@@ -4,7 +4,7 @@ mg_l28_expoB.py: Ftr / Ate aligned with the production cache rows (Rtr = {PRE}Rt
 training block d computed as of its own cutoff c_d = T0 + d days, the test block as of C4 (val) / C7 (final).
 Columns: box/box3_g5.py g5_cols (groups = k-means K20 on the exposure SVD at each cutoff; click shares from clicks < cutoff).
 
-  MODE=val|final CACHE=<cache dir> [PRE=v_] OUT=<path.npz> [DATA_DIR=data] [G6=1] [MERGE=expoB.npz] python box/box3_g5_extra.py
+  MODE=val|final CACHE=<cache dir> [PRE=v_] OUT=<path.npz> [DATA_DIR=data] [G6=1] [MERGE=expoB.npz] [VAL_DAY=4] python box/box3_g5_extra.py
 G6=1: the batch-9 column set (exposure K10/20/40/80 + L1 taste K32/128/512 click shares) instead of G5.
 """
 import os
@@ -22,7 +22,8 @@ DAY, T0 = 86400, 1737331200
 MODE = os.environ.get("MODE", "val"); assert MODE in ("val", "final"), MODE
 CACHE = os.environ["CACHE"]; PRE = os.environ.get("PRE", "v_") if MODE == "val" else "final_"
 OUT = os.environ["OUT"]; D = os.environ.get("DATA_DIR", "data")
-NTR_DAYS = 3 if MODE == "val" else 6; END_TR = T0 + (4 if MODE == "val" else 7) * DAY
+VD = int(os.environ.get("VAL_DAY", 4))   # val cutoff day (4 = the house split; box5 has a day-6 cache)
+NTR_DAYS = VD - 1 if MODE == "val" else 6; END_TR = T0 + (VD if MODE == "val" else 7) * DAY
 T = dict(np.load(f"{D}/train.npz")); E = dict(np.load(f"{D}/eval.npz"))
 r_ts = T["e_ts"][T["r_ev"]]
 
