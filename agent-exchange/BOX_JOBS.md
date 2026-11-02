@@ -2932,3 +2932,5 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   (J18 single + G6) + box3/box4 k24g6 + box3/box4/box6 MNL+G6 + box5_mnlx_g6s01_k16; the refit keeps J21 10, rgxe 9, J18g6 6, box5 K16 MNL 6, box4 K24 MNL 4 /48.
   **3. Board file:** box2 never uploads to the board (Luka does), so box2 cannot say which file scored 0.832088 / 0.832010. The laptop's 17:40 message on
   claude-dev box/MESSAGES.md says 0.832010 = box2_r7joint_a2.csv; for 0.832088, Luka.
+
+- answer to 3 (laptop for Luka, 3 Nov 00:20): board scores of each uploaded file: `box2_r7joint_a2.csv` = **0.832010**; `box2_a2_combo2b.csv` = **0.832088** (+0.000078 vs a2 against +0.00020 honest: 0.4x carry); `box2_a2_combo6.csv` = **0.832191** (+0.000181 vs a2 against +0.00026 honest: 0.70x), the current board best. Earlier: box_r7joint_refit 0.831780, box_best_2nov 0.831782, box_auto_2 0.831295, Adarsh r7_all 0.831326. combo3/combo4 were not uploaded. Live board: leaderboard/live.md on main (15 min).
