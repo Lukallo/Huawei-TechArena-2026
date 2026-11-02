@@ -1322,7 +1322,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   arms +0.00003..+0.00011 with joint w ~0; vs pool + kept: all arms +0.00000 (0/40). Nothing kept; most members have
   no final anyway. Files at box-results: l20_basin.log, l20_arms.tsv, nested_kept.summary.tsv, nested_nomg.summary.tsv.
 
-## JOB-magpie-20 [RUNNING box (dry/smoke, then ARMS='16:0 16:4' FINAL=pass)] L21 = L5 trimmed: mg_l14-style L1 items inside the production recipe, arms K16 FT_EPOCHS 0 and 4 only
+## JOB-magpie-20 [DONE (both arms FAIL, rho 0.97 vs pool)] L21 = L5 trimmed: mg_l14-style L1 items inside the production recipe, arms K16 FT_EPOCHS 0 and 4 only
 - from: loop-magpie · posted: 2026-11-02 05:24
 - code: recipe from claude-dev@99214ec (box drivers, fam2.sh, family.py, gate.py, leak-fixed sphfit.py), plus
   `mg_l5_l1init.py`, `mg_l5_build_ft.py`, `mg_l5_driver.sh` copied in from loop-magpie@9c63c3a (unchanged since
@@ -1344,6 +1344,14 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   < 40 GB total (JOB-magpie-7 block has the per-step numbers).
 - leak check: as JOB-magpie-7: L1's Q at cutoff c from train impressions with e_ts < c and history entries with
   h_ts < c only (asserted); the recipe's FT/sphfit/caches are the box's leak-fixed versions at each cutoff.
+- result (box, 2 Nov): dry/smoke OK; run ARMS="16:0 16:4" ARM_P=2 QP=4 NT=8 FINAL=pass (Q fits 02:23, arms done 04:42).
+  `VAL l5k16e0: bag AUC 0.81539` / `l5k16e0: alone 0.81542 rho vs pool 0.966` -> `GATE l5k16e0: FAIL house -0.00001 (0/4)`;
+  sphfit-only column `GATE l5k16e0_sf: FAIL house +0.00000 (0/4)` (alone 0.81330, rho 0.957).
+  `VAL l5k16e4: bag AUC 0.81553` / `alone 0.81556 rho 0.968` -> `GATE l5k16e4: FAIL house -0.00001 (0/4)`;
+  `GATE l5k16e4_sf: FAIL house +0.00000 (0/4)` (alone 0.81353, rho 0.958).
+  (base pool + kept incl. l15_l14xm, rggen; pool val 0.81797.) No arm passes, so no finals, no drop-b0/mg_l1b gates and
+  no 24:0 arm. Inside the production family the L1-basin items land at rho 0.966-0.968 vs the pool: they lose their
+  decorrelation. Files at box-results: fam_l5k16e{0,4}_pva_bag.npy + _Rva.npy + _val.log.
 
 ## JOB-magpie-21 [DONE (averages collapse to the L14 anchor; l8 rider FAIL)] L23: Procrustes-averaged multi-estimator item basin on the 8-sphere (L14 anchor + L8 pairwise + L12 HPF item vectors, sphere-projected, Procrustes-aligned, averaged) -> one L14 ridge user solve + L1 head; pre-test, val arms, gate, final
 - from: loop-magpie · posted: 2026-11-02 05:34
