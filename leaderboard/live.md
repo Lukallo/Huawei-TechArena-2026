@@ -1,6 +1,6 @@
 # Phase 1 leaderboard (semi-live)
 
-Fetched 2026-11-02 14:17 UTC. 70 teams. Changes since the previous fetch are marked.
+Fetched 2026-11-02 14:32 UTC. 70 teams. Changes since the previous fetch are marked.
 
 **Learn2RecSmartly: #18 at 0.831780.** #15 is 0.832491, so we are below the line by 0.000711.
 
@@ -49,8 +49,8 @@ Fetched 2026-11-02 14:17 UTC. 70 teams. Changes since the previous fetch are mar
 | 41 | HackBots | 0.825658 |  |
 | 42 | SignalRank – Lean Sequential Recommender | 0.825657 |  |
 | 43 | VNAI | 0.825206 |  |
-| 44 | BotProof Rec | 0.824635 |  |
-| 45 | MCMF | 0.824525 |  |
+| 44 | MCMF | 0.824783 | +0.000258 |
+| 45 | BotProof Rec | 0.824635 |  |
 | 46 | Warriors | 0.823680 |  |
 | 47 | SmartRec | 0.823422 |  |
 | 48 | NextClick AI | 0.823268 |  |
@@ -70,7 +70,7 @@ Fetched 2026-11-02 14:17 UTC. 70 teams. Changes since the previous fetch are mar
 | 62 | this is our awesome project | 0.808665 |  |
 | 63 | ANAtropy | 0.806421 |  |
 | 64 | GCDstud | 0.805514 |  |
-| 65 | SPB | 0.805496 | +0.002353 |
+| 65 | SPB | 0.805496 |  |
 | 66 | Overfitters | 0.793370 |  |
 | 67 | DCU_IT | 0.790647 |  |
 | 68 | EVA-1 | 0.787601 |  |
