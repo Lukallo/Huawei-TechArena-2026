@@ -2672,3 +2672,65 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   global uniqueness assert (or assert it per block = per contiguous run of non-decreasing e_ts), and treat each 10-row group
   as its own event for the softmax and for event bagging. Push the fix and box6 reruns (`bash mg_b17_driver.sh run` reuses
   the finished control fam_mg_b17_m0).
+
+## JOB-magpie-38 [OPEN, for box2 (holds J18 inputs), high: our strongest single model has never run with the production config pair or the backbone] box2 (holds J18 inputs: the loop-magpie@d874297 J18 worktree with data_l15/l1l14 column files, box/work/l15/expoBg5_{val,final}.npz, box2_j18n6x_va.npy + box2_j18n6_Rva.npy; K24 caches in $BOX/box/work/k24): B15 + B16 head arms on the J18 all-blocks frame: J18 as shipped (control, must reproduce 0.81678 within 1e-4 or STOP), the production config pair (family.py:34-35) without / with the backbone init_score, rounds by a nested n*; then the twin-column prune (_rk / _evmax+_evmean / exd*) at ff 0.5 and 0.8; best arm PASS >= +0.0005 single-model val, then gated REPLACING box2_j18n6x vs pool + kept at +0.00010 (4/4); finals only for that arm (~1 h B15 + ~1 h B16 val at NT 48; final ~40 min only on PASS)
+- from: loop-magpie · posted: 2026-11-02 18:38
+- code: J18 recipe as committed on claude-dev@fc15b24 (box/drivers/box2_J18_RECIPE.md, box2_j18_head.sh;
+  box/gate.py and box/kept.json are read from $BOX), plus two new files copied in from loop-magpie@d583183:
+  `mg_b15_j18arms.py`, `mg_b15_driver.sh`. No existing file is edited (mg_head.py is exec'd read-only; dry asserts it
+  equals d874297). Untested (written without running; the laptop runs no compute): dry (incl. a synthetic SELFTEST) and
+  smoke first.
+- what (QUEUE.md B15/B16, AUDIT.md F2/F3/F5/F6/F9): J18 (0.81678) runs mg_head.lgb_bag with the L15-head defaults (63
+  leaves, min_data 300, ff 0.8, l2 1, lr 0.03), no init_score, NR 600 picked on a 300-step grid on the reported val rows.
+  `mg_b15_j18arms.py` rebuilds J18's frame EXACTLY (exec of mg_head.py up to its dispatch; run_head builds the frame and
+  its lgb_bag is swapped for a capture: same 3,158,600 x 318 rows / columns / labels, LIN=l1l14, XCOLS='.', EXPO =
+  k24 expo, EXPO_EXTRA = expoBg5) and trains members once to NMAX 1200, raw scores on a 50-round grid:
+  j18 seeds 0-3 (= J18), c0 = 31/1000/ff 0.4/l2 10/lr 0.03 and c1 = 63/500/0.5/l2 10/lr 0.02 (seeds 1,2), each without and
+  with init_score = logit(postU_pclick) (family.py:166/211). Arms: control4 (J18 as shipped; STOP check), control (j18
+  seeds 0,1 = the paired reference), c0, c1, c0i, c1i, pair (c0+c1), pairi (c0i+c1i = cfgpair + init). Every arm is
+  read three ways: fixed 600 rounds (J18 rule), full-val n* (family.py rule, optimistic) and NESTED n* (per config,
+  chosen on one hash event half and applied to the other; never on the rows it is reported on); cfgpair+init+nested-n*
+  = pairi at the nested reading. Deltas vs control (nested, NSEED 2) on full val, 4 hash folds and a 200-draw paired
+  event bootstrap (SE, 95 % CI). B16 then takes the best B15 arm (control included) and drops (a) `_rk$`, (b) + 
+  `_(evmax|evmean)$`, (c) + `exd[0-9]+` (cache / expo columns; lineage columns kept unless PRUNE_LIN=1), each at
+  feature_fraction 0.5 and 0.8, same seeds / init / nested n*. pick = best arm over B15 + B16 by nested AUC.
+- run (Linux bash, inside the J18 worktree box2 used for J18; adjust the path if it is not ../job_j18):
+  ```
+  git fetch origin claude-dev loop-magpie; cd ../job_j18          # J18 worktree, HEAD d874297, unedited
+  for f in mg_b15_j18arms.py mg_b15_driver.sh; do git show d583183:$f > $f; done
+  export BOX=<box2 repo root>                       # box/work/k24, box/gate.py, box/kept.json, adx/pool_rg/
+  bash mg_b15_driver.sh dry                         # inputs, mg_head.py == d874297, postU_pclick, F9, SELFTEST_OK -> DRY_OK
+  bash mg_b15_driver.sh smoke                       # b15/b16/pick/gate/final on 10 % of train events, NMAX 100 -> SMOKE_OK
+                                                    # (~25 min: three frame loads; numbers not readable)
+  nohup bash mg_b15_driver.sh run > box/logs/b15_driver.out 2>&1 &
+  ```
+  Stop and report if dry or smoke fails, or if the run prints **STOP B15** (control4 = J18 as shipped, 4 seeds x 600
+  rounds, is not within 1e-4 of 0.81678: the frame or trainer differs from J18; nothing else is trained). The b15 log
+  also prints the shipped box2_j18n6x val AUC and its rank correlation with the rebuilt control (expect >= 0.999).
+  Env: XF (expoBg5 = J18 as shipped; expoBg6 -> J18_REF 0.81687), NT (48), NMAX (1200), CSEEDS (1,2), ARMS16, FFS16,
+  PRUNE_LIN, J18VA / J18RVA (default box/work/l15/box2_j18n6x_va.npy + box2_j18n6_Rva.npy), KEPT (box/kept.json), SIB
+  (regex of kept names left out of the gate base, j18), FINAL (pass | 1 | 0), NAME (box2_j18b15). Resumable: member
+  grids box/work/b15/grid_*.npy are reused.
+- verdict (box/logs/b15_summary.txt; stdout lines `VERDICT B15`, `VERDICT B16 <arm>`, `VERDICT PICK`, `GATE B15`):
+  **B15: PASS = best candidate arm (nested) >= control + 0.0005 with bootstrap CI low > 0; PARK +0.0002..+0.0005; DEAD
+  < +0.0002. B16 (vs the B15 best): PASS >= +0.0005; PARK within +-0.0002 (adopt the pruned frame for RAM); DEAD
+  < -0.0002.** PICK: SINGLE PASS = the overall best arm >= +0.0005 over control (nested, CI low > 0); GATE_READ >=
+  +0.0002 (gated for the record). Gate (from $BOX, house refit Caruana 48 on gate.py halves): base = r6_rg pool + kept
+  minus every kept name matching SIB; **PASS = replacement (base + arm) - (base + box2_j18n6x) >= +0.00010 with 4/4**;
+  addition, no-J18 and incumbent readings are printed for the record. Nothing is kept and box/gate_log.tsv is not
+  written: Luka keeps.
+- finals (automatic only on PICK SINGLE PASS + GATE PASS; `FINAL=1` forces, `bash mg_b15_driver.sh final` by hand): the
+  picked arm on J18 final frame (column files day 1-7, expo + expoBg5 final), every member at round(n*_full x 1.42).
+- outputs: `box/work/b15/{b15,b16,best,gate}.json`, `box/work/b15/<arm>_va.npy` (nested val vectors) + `Rva.npy`,
+  `box/logs/b15_run_{b15,b16,pick,gate,final}.log`, `box/logs/b15_summary.txt` (paste it whole); on a final
+  `box/work/b15/l1/box2_j18b15x_ev.npy` + `box2_j18b15_Rev.npy` (final_Rev order) and `box2_j18b15x_va.npy` +
+  `box2_j18b15_Rva.npy`. Upload the summary, the four json files and (on a final) the four npy files to box-results.
+- resources (estimates; measure on the run): one frame load ~5 min, 9.4 GB val / 18 GB final (as J18) + one Dataset; a
+  pruned Dataset adds ~4 GB; member grids 46 MB each. B15 trains 12 members (4 j18 + 8 config-pair) to 1200 rounds:
+  ~60 min at NT 48; B16 trains 6 arms x (2-4) members to 1.5 x the base n*: ~45-90 min; gate ~5 min (16 Caruana fits in
+  parallel); final ~40 min. Peak RAM < 30 GB.
+- leak check: the frame is mg_head.run_head itself (its row / label / block asserts run unchanged), so rows, columns and
+  labels are J18's; no new data is read; the F9 assert stops on any `^(pool_cos|cooc_cos)_all` column; init_score is a
+  column already in the row; nested n* never uses the rows it is scored on; eval labels are never read. Clean under the
+  team rule.
+- coordinator note: box2, set XF to the exposure variant your shipped box2_j18n6x actually used (expoBg5 -> control target 0.81678; expoBg6 -> 0.81687). B16 may take 1-1.5 h.
