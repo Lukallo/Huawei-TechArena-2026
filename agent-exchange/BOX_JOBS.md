@@ -1867,13 +1867,13 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   (c) l15_l14h not kept (JOB-magpie-25 still running): no (c).
   Control: the r6_rg blend itself as candidate: house +0.00001 (3/4), so A1 nets about +0.00004 over the blend control.
 
-## JOB-magpie-26 [BLOCKED: val row-file lookup skips every l15_*x/xm/m + l9_*x/xm candidate (data/s4_Rva.npy does not exist on the box), high: licence-safe fallback ready before the final pick; FOR LUKA'S DECISION ONLY, never autokeep/upload] L32: licence-safe fallback FOR LUKA'S DECISION ONLY: r6_rg pool minus Russ-YANG-derived columns (rglgb, tsfx24g) + kept minus {rgxe, rggen}, honest Caruana refit, nested greedy re-admission over every gate_log val file, box_norg_LUKA_DECISION_ONLY.csv (NOT for autokeep, NOT uploaded by the box)
+## JOB-magpie-26 [OPEN: fixed at loop-magpie@bd69d86 (13:31): resolve_rows now maps l15_*x/m/xm and l9_*x/xm to <N>_Rva.npy; FOR LUKA'S DECISION ONLY, never autokeep/upload] L32: licence-safe fallback FOR LUKA'S DECISION ONLY: r6_rg pool minus Russ-YANG-derived columns (rglgb, tsfx24g) + kept minus {rgxe, rggen}, honest Caruana refit, nested greedy re-admission over every gate_log val file, box_norg_LUKA_DECISION_ONLY.csv (NOT for autokeep, NOT uploaded by the box)
 - from: loop-magpie · posted: 2026-11-02 11:29
 - why: the licence answer for rglgb / rgxe / rggen is open and Phase One ends in ~1.5 days; if it goes against us on
   4 Nov there is no time to build. L19 measured norg_fixed -0.00015 vs pool + kept; a refit (basin families take
   rglgb's weight) and re-admitting families absorbed while rglgb / rgxe were present (l11_bb, l15_l1l14xm, l9_packxm,
   l15_l1m, ...) should shrink it. Deliverable: the honest licence cost vs the r7joint refit set and one ready CSV.
-- code: loop-magpie@d6fee15: `tools/loop/mg_l32_norg.py` (new; imports loaders / Caruana from
+- code: loop-magpie@bd69d86: `tools/loop/mg_l32_norg.py` (new; imports loaders / Caruana from
   `tools/loop/mg_l18_kept_honest.py`, runs `tools/loop/mg_gate_nested.py` as a subprocess). Weights only, no model
   fitting. **Only reads box/kept.json** (asserted: no output path equals it); never writes box/gate_log.tsv (the nested
   run gets no --gate-log). Untested (laptop runs no compute): run the smoke first.
