@@ -1,6 +1,6 @@
 # Phase 1 leaderboard (semi-live)
 
-Fetched 2026-11-02 18:18 UTC. 70 teams. Changes since the previous fetch are marked.
+Fetched 2026-11-02 18:48 UTC. 70 teams. Changes since the previous fetch are marked.
 
 **Learn2RecSmartly: #18 at 0.832010.** #15 is 0.832491, so we are below the line by 0.000481.
 
@@ -15,7 +15,7 @@ Fetched 2026-11-02 18:18 UTC. 70 teams. Changes since the previous fetch are mar
 | 7 | What?! | 0.833077 |  |
 | 8 | Slopify⁶⁷ | 0.833052 |  |
 | 9 | prjkt-avengers | 0.833023 |  |
-| 10 | access-1 | 0.833008 | +0.000059 |
+| 10 | access-1 | 0.833008 |  |
 | 11 | free lunch | 0.832977 |  |
 | 12 | P3 Labs | 0.832744 |  |
 | 13 | Rererererecommendation | 0.832727 |  |
@@ -33,7 +33,7 @@ Fetched 2026-11-02 18:18 UTC. 70 teams. Changes since the previous fetch are mar
 | 25 | Beyond Baseline | 0.830333 |  |
 | 26 | Success | 0.829594 |  |
 | 27 | Rustaceans | 0.829556 |  |
-| 28 | Recommended For You | 0.829274 |  |
+| 28 | Recommended For You | 0.829278 | +0.000004 |
 | 29 | Yeepee | 0.829117 |  |
 | 30 | Tensor Titans | 0.828987 |  |
 | 31 | MYS | 0.828894 |  |
@@ -51,7 +51,7 @@ Fetched 2026-11-02 18:18 UTC. 70 teams. Changes since the previous fetch are mar
 | 43 | VNAI | 0.825489 |  |
 | 44 | MCMF | 0.824783 |  |
 | 45 | BotProof Rec | 0.824635 |  |
-| 46 | Orbit | 0.824300 | +0.004646 |
+| 46 | Orbit | 0.824300 |  |
 | 47 | Warriors | 0.823680 |  |
 | 48 | SmartRec | 0.823422 |  |
 | 49 | NextClick AI | 0.823268 |  |
@@ -59,9 +59,9 @@ Fetched 2026-11-02 18:18 UTC. 70 teams. Changes since the previous fetch are mar
 | 51 | Six Six Six | 0.822039 |  |
 | 52 | LocalPulse | 0.821705 |  |
 | 53 | ChaiScript | 0.819799 |  |
-| 54 | UCD Hack Club | 0.819557 |  |
-| 55 | Ctrl + Predict | 0.819061 |  |
-| 56 | SPB | 0.816858 |  |
+| 54 | SPB | 0.819759 | +0.002901 |
+| 55 | UCD Hack Club | 0.819557 |  |
+| 56 | Ctrl + Predict | 0.819061 |  |
 | 57 | UOG | 0.816850 |  |
 | 58 | Algorithmic Frontier: Generative Sequential Recommendation | 0.816794 |  |
 | 59 | giv us j*b | 0.815077 |  |
