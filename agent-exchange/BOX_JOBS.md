@@ -2414,7 +2414,21 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   >= C4; eval side all train rows < C7), never a label of a scored row and no eval labels; val labels only in the
   fits and gates as now; all selection inside outer train halves, scored on the test halves. Clean.
 
-## JOB-magpie-34 [RUNNING box5 (claimed 18:15 UTC), any idle box with box3's K24 setup; pre-test ~10 min] box3/box4/box5 (any box with the r6_rg pool, box/kept.json and a K24 val/final cache): B13 per-user re-click propensity gamma_u as a user trait (shrunk pre-cutoff re-click CTR, fresh CTR, lift, history duplicate fraction) x the candidate in-history flag / age, as a 13-column block; pre-test = box3 resmine residual over pool + kept (shallow), PASS >= +0.00010 (4/4) -> FEXTRA block on one K24 exposure family (box3_famx.py) gated vs pool + kept (~10 min pre-test; family ~1-1.5 h only on PASS)
+## JOB-magpie-34 [DONE box5: VERDICT B13 DEAD (X - calib -0.00008, 0/4; no family)], any idle box with box3's K24 setup; pre-test ~10 min] box3/box4/box5 (any box with the r6_rg pool, box/kept.json and a K24 val/final cache): B13 per-user re-click propensity gamma_u as a user trait (shrunk pre-cutoff re-click CTR, fresh CTR, lift, history duplicate fraction) x the candidate in-history flag / age, as a 13-column block; pre-test = box3 resmine residual over pool + kept (shallow), PASS >= +0.00010 (4/4) -> FEXTRA block on one K24 exposure family (box3_famx.py) gated vs pool + kept (~10 min pre-test; family ~1-1.5 h only on PASS)
+- result (box5, 2 Nov 18:25 UTC; box repo claude-dev + loop-magpie@37d495e mg_b13_{reclick.py,driver.sh} at the repo root;
+  only local patch: /usr/bin/time -> box/drivers/box4_peak.py; NAME=box5_b13_k24 CTL=box5_b13_ctl NT=24, DIR=box5's own K24).
+  DRY_OK, SMOKE_OK, **LEAKTEST OK**. Pre-test on 479,090 pool rows (base = pool + 8 kept, 0.81802):
+  | arm | AUC | folds |
+  |---|---|---|
+  | base | 0.81802 | 0.81444 0.81980 0.82103 0.81683 |
+  | calib | 0.81800 | 0.81443 0.81980 0.82104 0.81681 |
+  | X (B13) | 0.81792 | 0.81438 0.81970 0.82099 0.81671 |
+  | P (pair ctx) | 0.81798 | 0.81441 0.81977 0.82103 0.81679 |
+  | PX | 0.81792 | 0.81439 0.81968 0.82100 0.81672 |
+  X - calib **-0.00008** (folds -5e-5 -1e-4 -6e-5 -1e-4, 0/4), P - calib -0.00002, PX - P -0.00006. **VERDICT B13: DEAD**, no
+  family built. Data: repeat rows 2.59 % of train, repeat CTR 0.293 vs fresh 0.057 (the signal is real but already in the
+  blend's in-history columns). Top gains b13_u_hdup 0.14, b13_u_rep_lift 0.12, b13_exp_logit 0.09. Peak 1.9 GB, ~5 min.
+  Log: box-results `box5_b13_pretest.log`.
 - from: loop-magpie · posted: 2026-11-02 18:10
 - code: box repo at claude-dev@92cb9dd (box/family.py, box/box3_famx.py, box/gate.py, box/kept.json read
   as they are), plus from loop-magpie@37d495e: `mg_b13_reclick.py` (new) and `mg_b13_driver.sh` (new), copied to the box
