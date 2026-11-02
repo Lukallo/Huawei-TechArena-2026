@@ -5,7 +5,7 @@ knobs for idea B. Feature-building code is r6_q28_family.py's, unchanged (import
 
   MODE=val   DIR=box/work/k24 NAME=k24g python box/family.py   # -> DIR/fam_NAME_pva_bag.npy, DIR/fam_NAME_Rva.npy
   MODE=final DIR=box/work/k24 NAME=k24g python box/family.py   # -> DIR/l1/fam_NAME_ev.npy (rows DIR/final_Rev.npy)
-Knobs: ROWSEL=delay48|evalw (idea C row populations); DROP=<regex>  drop base columns whose name matches (re.search); NOEXPO=1 no exposure/Q23 columns;
+Knobs: LINTREE=<lambda> (J19a linear-leaf GBDT); ROWSEL=delay48|evalw (idea C row populations); DROP=<regex>  drop base columns whose name matches (re.search); NOEXPO=1 no exposure/Q23 columns;
        NOQ23=1 only the Q11 exposure columns; NOINIT=1 no backbone init_score; SEEDS=1,2; NMAX=600; N_THREADS.
 Exposure features are cached per DIR and mode in DIR/expo_{mode}.npz (they don't depend on the knobs).
 """
@@ -29,7 +29,7 @@ t0 = time.time(); say = lambda *x: print(f"[{time.time() - t0:6.0f}s]", *x, flus
 MODE = os.environ.get("MODE", "val"); NT = int(os.environ.get("N_THREADS", 8))
 DIR, NAME = os.environ["DIR"], os.environ["NAME"]
 DROP = os.environ.get("DROP", ""); NOEXPO = int(os.environ.get("NOEXPO", 0)); NOQ23 = int(os.environ.get("NOQ23", 0))
-NOINIT = int(os.environ.get("NOINIT", 0))
+NOINIT = int(os.environ.get("NOINIT", 0)); LINTREE = os.environ.get("LINTREE", "")  # J19a: linear_lambda for linear_tree=True
 DAY, T0 = 86400, 1737331200; F32 = np.float32; K = 24
 BAG_CFGS = [dict(num_leaves=31, min_data_in_leaf=1000, feature_fraction=0.4, learning_rate=0.03),
             dict(num_leaves=63, min_data_in_leaf=500, feature_fraction=0.5, learning_rate=0.02)]
@@ -203,8 +203,8 @@ class Seq(lgb.Sequence):
 NMAX, STEP, GROW = int(os.environ.get("NMAX", 600)), 10, 1.42
 GRID = np.arange(STEP, NMAX + 1, STEP)
 nst = json.load(open(NSJ)) if MODE == "final" else {}
-dtr = lgb.Dataset(Seq(Xtr, Ftr, nf), ytr[rows], weight=wts, init_score=None if NOINIT else init_tr[rows], free_raw_data=True,
-                  params={"num_threads": NT, "verbose": -1})
+dtr = lgb.Dataset(Seq(Xtr, Ftr, nf), ytr[rows], weight=wts, init_score=None if NOINIT else init_tr[rows], free_raw_data=not LINTREE,
+                  params={"num_threads": NT, "verbose": -1, **({"linear_tree": True} if LINTREE else {})})
 dtr.construct()
 XT = np.hstack([Xte[:, keep], Ate[:, :nf]])
 Z = {}
@@ -212,6 +212,8 @@ for ci, cf in enumerate(BAG_CFGS):
     for seed in SEEDS:
         prm = dict(objective="binary", bagging_fraction=0.8, bagging_freq=1, lambda_l2=10, verbose=-1,
                    num_threads=NT, seed=seed, **cf)
+        if LINTREE:
+            prm.update(linear_tree=True, linear_lambda=float(LINTREE))
         if MODE == "val":
             mdl = lgb.train(prm, dtr, NMAX)
             zz = np.zeros((len(GRID), len(XT)), F32); acc = init_te.copy()
