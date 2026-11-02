@@ -36,7 +36,7 @@ Use Q28-style early-stopped rounds and a 2–4 seed bag. Report its standalone v
 ≥ 0.8175 (the pool's level). Then gate it against pool + kept as an addition and as a replacement for the whole
 pool. This differs from magpie's L24 (a joint head over family *ranks*): here the raw columns go into one model.
 
-## J22 [OPEN → box6, HIGH] A second all-blocks single model: J18 on K20 (+ a K24 re-seed), for the combo
+## J22 [RUNNING box6 (claimed 2 Nov 17:44 UTC), HIGH] A second all-blocks single model: J18 on K20 (+ a K24 re-seed), for the combo
 Why: J18 (one LightGBM with every block) is our strongest single model (0.81682, PASS +0.00010). Leaders ship strong
 single models, and a second one at a different K is about as strong and slightly decorrelated, the cheapest way to
 add more of what works. Our code only (no external repos), so box6 can run it.
