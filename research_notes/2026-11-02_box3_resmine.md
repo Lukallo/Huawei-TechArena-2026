@@ -140,3 +140,40 @@ measured axis. Its suggested uses of idle boxes (low variance): (a) re-validate 
 VAL_DAY=5/6 (closer to eval volume; W3 checked only the exposure family), (b) final-mode seed bags of the heaviest heads
 (l15_l14xm, tsfx24g, mnlx nets), gated as replacements, (c) run the paired 30/70 final-pick bootstrap (L19 recipe) on
 box_r7joint_bag vs _refit2 vs the L32 licence-safe fallback.
+
+# box3 batch 7: three laptop pre-tests (outside-model ideas) — `box/box3_laptop3.py`
+
+**A. Repeat-masked L1/L14 (Gemini #2): no-op by construction.** Before C4 there are 824,898 unique (user, item, ts) clicks and
+734,748 unique (user, item) cells: 90,150 repeat clicks (10.9 %). L1/L14 positives are already the unique cells
+(`np.unique(user*NI + item)` in mg_l1_sals.py), so a repeat mask removes 0 cells; every pair keeps its first click. The idea only
+bites in the production FT (per-event softmax, where a repeat-click event is a training example), which this box doesn't run.
+
+**C. Click-model shape (SARDINE check): smooth logistic, no threshold.** Clicked val events (301k rows), L1 cos raw and
+partialled on exposure, 30 quantile bins: click rate 0.017 -> 0.42, local logit slope flat at ~4.5 over the top 80 % of the
+range (1-2 in the bottom decile, where the rate floors at 0.017). Row-level log-lik: logistic -84,781 (slope 4.52) vs the best
+single step -88,485; partialled: -85,291 vs -88,848. Nothing like sigmoid(100(s-0.65)); ranking is not a sign-near-threshold
+problem.
+
+**B. G4 group satiation / G5 group deficit** (Q23 groups, k-means K20 on exposure dims 1-19, 8,000 most-shown items), as a
+cross-fitted residual over the kept blend (resmine harness, vs calibrated base 0.81800). Standalone within: g4_hrs (recency of
+a click in the group) 0.5692, g5_clk (user's click share of the group) 0.5739, g5_imp 0.5616, g5_def 0.4474.
+
+| arm | vs calib | folds |
+|---|---|---|
+| G4 (hours since the last group click, group clicks in 24/72 h) | -0.00002 | 2/4 |
+| G5 (impression share, click share, deficit, ranks/gaps) | **+0.00021** | 4/4 |
+| G4+G5 | +0.00021 | 4/4 |
+| G4+G5 shallow (7 leaves) | **+0.00028** | 4/4 (+0.00026..+0.00033) |
+
+The first residual arm today that beats the base (every batch-1/2 arm was negative). Robustness checks below.
+
+**G5 robustness** (shallow arm, vs calib; all 4/4 folds positive): K20 seeds 0/1/2 +0.00028/+0.00026/+0.00018; K40 +0.00021;
+K10 +0.00010. Ablation (K20 seed 1): click share only (g5_clk, g_nclk, rank, gap) **+0.00024**; impression share only +0.00005;
+deficit only +0.00004. So the signal is the user's **click distribution over the discrete exposure groups** (a group-level
+taste/attention profile from all pre-cutoff clicks, smoothed). Differs from Q23 (impression shares = typicality), Q32/Q33
+(grp5 / recent-click group, recency-weighted, near miss +0.0001 over one bag) and L28 (continuous history-exposure cos, kept
+in l15_l14hxm, which is inside the base here). Caveat: a residual cross-fitted on val itself; columns inside a head trained
+on frames usually carry less. **Job J20** puts it through the house gate inside the kept l15_l14 head.
+Tools: `box/box3_g5.py` (as-of-cutoff columns; self-check reproduces within 0.5739), `box/box3_g5_extra.py` (EXPO_EXTRA npz
+in mg_l28_expoB.py's layout, MERGE= to append to the L28 expoB file; tested on a stand-in cache, test block identical to the
+direct val columns).

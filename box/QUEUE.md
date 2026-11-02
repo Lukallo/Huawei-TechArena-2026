@@ -36,6 +36,25 @@ Use Q28-style early-stopped rounds and a 2–4 seed bag. Report its standalone v
 ≥ 0.8175 (the pool's level). Then gate it against pool + kept as an addition and as a replacement for the whole
 pool. This differs from magpie's L24 (a joint head over family *ranks*): here the raw columns go into one model.
 
+## J20 [OPEN, MEDIUM, box1 (has the K24 caches + JOB-magpie-25's expoB and L14 column files) or any box with them; written by box3 2 Nov] G5 group click-share columns in the kept l15_l14h head
+Why: the only box3 pre-test today that beats the kept blend. User's pre-cutoff CLICK share of the candidate's exposure group
+(Q23-style k-means K20 groups) as a cross-fitted residual over pool + kept (val 0.81802): +0.00018..+0.00028, 4/4 folds in
+every K20/K40 variant; click-share columns alone +0.00024 (research_notes/2026-11-02_box3_resmine.md, batch 7). Not Q23
+(impression shares), not Q32/Q33 grp5 (recency profiles, near miss), not L28 (continuous; it is in the base). Head-trained
+columns usually carry less than a val residual, so P(pass the +0.00010 bar) about 0.35.
+Build (no external code; all team scripts):
+1. In the JOB-magpie-25 worktree, for MODE in val final: `MODE=$m CACHE=<the K24 cache dir the L28 job used> [PRE=v_]
+   MERGE=<its expoB_$m.npz> OUT=<W>/expoBg5_$m.npz python <repo>/box/box3_g5_extra.py` (box3_g5.py next to it; DATA_DIR if
+   not ./data). About 30 s per block, < 4 GB. It asserts the rows equal the expoB file's (= cache rows).
+2. Arm `l15_l14hg` = JOB-magpie-25's `l15_l14h` arm (same L14 b0 columns, NSEED=6 MNL_SEEDS=3, GBDT+MNL `xm` output) with
+   EXPO_EXTRA pointing at expoBg5_{mode}.npz instead of expoB_{mode}.npz. Simplest: copy the expoBg5 files over expoB paths
+   in a fresh job dir (never overwrite the kept run's files), or add an EXPOB_FILE override to the driver.
+3. Gate `l15_l14hgxm` vs pool + kept (a) as a rider, (b) REPLACING l15_l14hxm (build a kept json without it). Report both,
+   plus the head's gain ranks for the g5_* columns (mg_head logs EXTRA_NAMES ranks).
+4. If either passes +0.00010 (>= 3/4): final for that arm, `gate.py keep`, refit joint candidate + bagged (J8/L33 recipe).
+Claim in LOOP_CLAIMS (main).
+
+
 ## J17 [RUNNING box1 (claimed 2 Nov 14:50 UTC, J17a + J17b; box4 design: clean test at --val-cutoff 1737849600, days 3 vs 5 standalone, then submit --days 5 only if clear)] More training frames for the Russ-YANG lineage (data-efficiency lever)
 Why: Fable r3 measured our within-event ranking as data-limited (+0.009 within per doubling of item clicks). rglgb
 and rgxe train their LightGBM on only `--days 3` (3 day + 3 first frames before the score cutoff). More frames =
