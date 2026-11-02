@@ -4,6 +4,9 @@ Banners (newest first): BOARD lines, `CANDIDATE CSV` lines, `CANDIDATE BOMB` lin
 newest last: id, script, standalone AUC, Spearman vs blend / rglgb, held-out delta + folds, cohort breakdown, peak RAM,
 leak argument, verdict.
 
+> **TEAM NOTE (2 Nov 16:00, coordinator):** A2 a1joint14 +0.00056 4/4 over r6_rg (>= +0.0005 bar; +0.00052 net; g in-sample, no-g family +0.00042 net)
+> posted to main eaba298: `agent-exchange/2026-11-02_nihal-to-adarsh_a2-jointmap.{md,zip}` (46 MB: joint/combos va+ev, both CSVs). Not uploaded.
+
 > **CANDIDATE CSV (2 Nov 13:45, coordinator, A1 over box_auto_2):** `submission_feinmaster_a1box.csv` = probit(rank(box_auto_2 blend, json weights)) + A1's two
 > fixed terms (no fit). Residual gate over the box blend **+0.000192 [0.00015 0.00032 0.00019 0.00010] 4/4**; fm_gate with box pool as base +0.00007 4/4,
 > control -0.00002 -> **net +0.00009 4/4**. Val 0.81795 -> 0.81815. fmtcheck OK; not uploaded (Nihal uploads).

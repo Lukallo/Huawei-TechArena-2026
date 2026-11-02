@@ -1,0 +1,2 @@
+[    4s] joint b14 baseline within 0.7891; a-rate 0.629
+  noise control over A1+joint14                -0.000022 folds [ 0.e+00  0.e+00  1.e-05 -1.e-04] (2/4 > 0) g [0.0, -0.01, -0.01, -0.02]
