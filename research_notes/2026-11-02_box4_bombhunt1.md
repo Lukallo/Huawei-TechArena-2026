@@ -1,4 +1,4 @@
-# box4 bomb hunt, batch 1 (2 Nov 2026, 14:05-14:40 UTC): five data-construction checks, all negative
+# box4 bomb hunt, batch 1 (2 Nov 2026, 14:02-14:09 UTC): five data-construction checks, all negative
 
 Box4 (96 cores) took the box3 research role at the laptop's request. Each check ran in under 3 minutes on `data/train.npz` /
 `data/eval.npz` (scripts below were run from the box4 scratchpad; they are short and are reproduced here as recipes). Item vectors
