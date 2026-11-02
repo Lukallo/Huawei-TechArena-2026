@@ -308,3 +308,19 @@ Own caches: K24 (box/drivers/box6_fam2.sh k24 24; val 6.1 GB / final 9.3 GB peak
   eval). Val 10 min / 3.6 GB per seed, final 19 min / 6.3 GB; G6 blocks 4.0 / 6.0 GB. box-results:
   box6_mnlx_g6k20s23_{va,Rva,ev,Rev}.npy (Rva = K20 v_Rva train-row ids, 479,280; Rev = final_Rev, 529,390). Not kept (combo input;
   Luka / box2 decide).
+- **J23 (G6 MNL exposure nets, box3_mnlx.py = r5b_slatenet_expo.py unchanged, exposure branch = expo 51 + G6 35 cols, rows
+  asserted; box/drivers/box5_j23.sh) on box5's K16 / K20 lineages, seeds 0,1: ALL PASS.**
+
+  | arm | alone | rho within vs pool | house refit | weight /48 |
+  |---|---|---|---|---|
+  | box5_mnlx_g6_k16_s0 | 0.81530 | 0.952 | +0.00016 (4/4) PASS | 12.0 |
+  | box5_mnlx_g6_k16_s1 | 0.81518 | 0.952 | +0.00011 (4/4) PASS | 10.5 |
+  | **box5_mnlx_g6s01_k16** (2-seed rank avg) | 0.81535 | 0.953 | **+0.00015 (4/4) PASS** | 12.5 |
+  | box5_mnlx_g6_k20_s0 | 0.81503 | 0.951 | +0.00012 (4/4) PASS | 10.2 |
+  | box5_mnlx_g6_k20_s1 | 0.81490 | 0.951 | +0.00010 (4/4) PASS | 8.8 |
+  | **box5_mnlx_g6s01_k20** (2-seed rank avg) | 0.81509 | 0.952 | **+0.00011 (4/4) PASS** | 10.2 |
+
+  Seed corr 0.998 (val and eval) on both lineages. Val net 8 epochs ~11 min, 3.6 GB; final net ~20 min, 6.3 GB; all 8 nets in
+  parallel at 12 threads: 33 min wall + gates. Files on box-results `box5_mnlx_g6s01_{k16,k20}_{va,Rva,ev,Rev}.npy` (Rva =
+  v_Rva 479,280; Rev = final_Rev 529,390, checked). box2's combo6 (box2_a2_combo6.csv, honest +0.00026 vs a2) keeps
+  box5_mnlx_g6s01_k16 at refit weight 6/48; K20 MNLs (box5's, box6's) were duplicates there.
