@@ -2615,7 +2615,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   own slate only (the fit's own user vectors are never used for features). Labels are read for metrics and log lines
   only. Final mode: train rows < C7 + eval slates as label-free impressions, as production. Clean under the team rule.
 
-## JOB-magpie-37 [RUNNING box6 (claimed 2 Nov 18:34 UTC); any idle box with the K24 caches; the one objective never tried on a GBDT] any box with the r6_rg pool, box/kept.json and a K24 val/final cache (box/work/k24 with v_* + final_* + expo_{val,final}.npz): B17 exact 11-way slate-MNL objective (outside no-click option) mixed with binary log loss (m in 0.3 / 0.7 / 1) as a LightGBM custom objective inside the production exposure family (box/family.py recipe), paired val vs m=0 (= box/family.py unchanged), best arm gated vs pool + kept; PASS >= +0.00010 with 4/4 (~1-1.5 h val with 4 families in parallel; finals ~1 h only on PASS)
+## JOB-magpie-37 [BLOCKED box6 (2 Nov 18:38 UTC): run fails in all 3 arms at mg_b17_mnlobj.py:115 "an event id appears in two 10-row blocks"; box6 keeps the claim, control m=0 val running and is reused on rerun; fix below] any box with the r6_rg pool, box/kept.json and a K24 val/final cache (box/work/k24 with v_* + final_* + expo_{val,final}.npz): B17 exact 11-way slate-MNL objective (outside no-click option) mixed with binary log loss (m in 0.3 / 0.7 / 1) as a LightGBM custom objective inside the production exposure family (box/family.py recipe), paired val vs m=0 (= box/family.py unchanged), best arm gated vs pool + kept; PASS >= +0.00010 with 4/4 (~1-1.5 h val with 4 families in parallel; finals ~1 h only on PASS)
 - from: loop-magpie · posted: 2026-11-02 18:33
 - code: box repo at claude-dev@a2f6569 (box/family.py, r5b_expo.py, box/gate.py, box/kept.json read as they
   are), plus from loop-magpie@9111b61: `mg_b17_mnlobj.py` (new) and `mg_b17_driver.sh` (new), copied to the box repo
@@ -2663,3 +2663,12 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
 - leak check: same rows, columns and labels as the production K24 family (the cache and expo npz are read, nothing new
   is built); the outside option uses only the row own event (a global constant fitted on training scores); val labels
   are read for n*, metrics and the gate only, exactly as family.py. Clean under the team rule.
+
+- **box6 2 Nov 18:38 UTC: BLOCKED at run (dry DRY_OK, smoke SMOKE_OK).** All 3 arms die in FamObjective.__init__ (line 115):
+  `assert len(np.unique(E[:, 0])) == len(E)`. The production K24 val frame (TARGETS=all) has 3 cutoff blocks (1,112,660 /
+  1,068,770 / 977,170 rows = 111,266 / 106,877 / 97,717 events); event ids are unique WITHIN each block but 21,543 of 315,860
+  10-row groups repeat an event across blocks (315,860 groups, 294,317 unique ids). That is legitimate (the same later event
+  is a target in several frames), and the smoke missed it because its 3k events are all in block 1. Suggested fix: drop the
+  global uniqueness assert (or assert it per block = per contiguous run of non-decreasing e_ts), and treat each 10-row group
+  as its own event for the softmax and for event bagging. Push the fix and box6 reruns (`bash mg_b17_driver.sh run` reuses
+  the finished control fam_mg_b17_m0).
