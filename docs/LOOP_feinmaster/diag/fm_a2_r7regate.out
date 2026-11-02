@@ -1,0 +1,15 @@
+[    2s] weights {'tsfx24g': 4, 'mnlx_lsf_k24_seed0': 4, 'mnlx_tsf_k16_seed0': 3, 'mnlx_tsf_k20_seed0': 4, 'mnlx_warm_k12_seed0': 1, 'tsfx16g': 4, 'k20r5lw6g': 6, 'l15_l1xm': 1, 'l15_l14xm': 10, 'rggen': 3, 'rgxe': 8}
+[    2s] val AUC refit blend 0.81830  +R 0.81830  +R+0.105J 0.81856
+[    2s] within: blend 0.80582  +R+0.105J 0.80614
+  A1 terms fixed over refit                    +0.000001 folds [-4.0e-05  1.3e-04  0.0e+00 -9.0e-05] (2/4 > 0)
+  A2 fixed (R + 0.105 J) over refit            +0.000259 folds [0.00029 0.00035 0.00019 0.00021] (4/4 > 0)
+  J g cross-fit over refit + R (honest)        +0.000257 folds [0.00032 0.00022 0.00018 0.00029] (4/4 > 0) g [0.095, 0.1, 0.105, 0.095]
+  noise control                                -0.000016 folds [ 0.e+00  0.e+00  1.e-05 -8.e-05] (2/4 > 0) g [0.0, -0.01, -0.01, -0.015]
+  cohort     events        refit AUC     refit within     refit+A2 AUC  refit+A2 within
+  all         47909          0.81830          0.80582          0.81856          0.80614
+  new_user     2860          0.74954          0.73098          0.74999          0.73092
+  empty         552          0.57358          0.55510          0.57898          0.56699
+  h1_4         5894          0.74959          0.73752          0.74977          0.73723
+  delay48      3973          0.79202          0.77706          0.79237          0.77773
+[   27s] wrote data/fm_{a2r7,a1r7,r7blend,j14cen}_{va,ev}.npy (ev in eval.npz order)
+fm_peak: Maximum resident set size 0.51 GB, wall 28s, exit 0
