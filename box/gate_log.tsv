@@ -87,3 +87,7 @@ time	name	val	alone	rho_within	pool_val	verdict
 11-01 23:40	l11_bb_re	../jobs/m11/box/work/l11/fam_l11_bb_pva_bag.npy	0.81559	0.968	0.81765	PASS house +0.00006 (4/4), fixed-weight w=8
 11-01 23:41	l11_nobb_re	../jobs/m11/box/work/l11/fam_l11_nobb_pva_bag.npy	0.81557	0.968	0.81765	PASS house +0.00007 (4/4), fixed-weight w=4
 11-02 00:00	mg_l8_k16l10h0.5n0l1	../jobs/m6/data/mg_l8_k16l10h0.5n0l1_va.npy	0.72660	0.597	0.81765	FAIL house +0.00000 (2/4)
+11-02 00:16	mg_l8_k32l3h0.5n0l1	../jobs/m6/data/mg_l8_k32l3h0.5n0l1_va.npy	0.71539	0.557	0.81765	FAIL house +0.00000 (2/4)
+11-02 00:18	l11_nobb_re2	../jobs/m11/box/work/l11/fam_l11_nobb_pva_bag.npy	0.81557	0.969	0.81773	FAIL house -0.00001 (1/4)
+11-02 00:18	l11_bb_re2	../jobs/m11/box/work/l11/fam_l11_bb_pva_bag.npy	0.81559	0.969	0.81773	FAIL house -0.00001 (2/4)
+11-02 00:34	wasabi_tsfx24g_ctl	/home/dcvetkovic/work/nesto/jobs/wasabi-1/box_out/wasabi_job1/va_wasabi_tsfx24g_ctl.npy	0.81501	0.961	0.81773	PASS house +0.00006 (4/4), fixed-weight w=8

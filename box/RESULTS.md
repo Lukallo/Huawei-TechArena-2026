@@ -101,3 +101,11 @@ adarsh-r7-1, wasabi-1/2 via agents; ATU stage 2 resumed.
   atu15avg 0.79929, rho 0.896, FAIL (0/4). Val run 1h45, 3.1 GB per process.
 - Stage 2 (exp 40 full chain: lgb/xgb/choice over SET40 views): val caches done except the 12-seed sequence model;
   val ensemble ETA ~01:00, real world ~07:00-09:00 Nov 2. atu_mf (their MF alone) gating.
+
+## Noise-floor note (2 Nov 00:34)
+wasabi_tsfx24g_ctl (JOB-wasabi-1 control: a same-recipe rebuild of the pool member tsfx24g) gates **PASS house
++0.00006 (4/4)** vs pool + kept. So a re-seed of an existing family clears the +0.00005 bar: passes at +0.00005..+0.00008
+(mg_l1b, k20r5lw6g, mg_l14_b0) may be partly seed-averaging, not new signal. l15_l1xm (+0.00016) is clearly above it.
+After the l15_l1xm keep: l11_nobb_re2 -0.00001 (1/4), l11_bb_re2 -0.00001 (2/4): absorbed.
+CANDIDATE box_auto_1.csv (= box_l15_l1xm.csv, md5-identical; written by autokeep and the magpie agent at 00:09):
+val 0.81773, +0.00026 over r6_rg, folds +0.00017/+0.00030/+0.00031/+0.00025 (4/4), rank corr 0.9990.
