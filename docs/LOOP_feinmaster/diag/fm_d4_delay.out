@@ -1,0 +1,64 @@
+[   27s] svd + ex_cos
+A1 AUC 0.81766 within 0.80540; blend 0.81747 within 0.80516; A1 residual sd 0.0363, corr(resid, 0.03 zx) 0.835
+
+(1) within-event AUC of ex_cos_old by delay bin x h_len bin (val); A1 - blend within AUC by delay bin
+  h0-0: 0-12h:0.5341 12-24h:0.5226 24-48h:0.5230 48-72h:0.5647  (events 552)
+  h1-4: 0-12h:0.5734 12-24h:0.5713 24-48h:0.5654 48-72h:0.5681  (events 5,894)
+  h5-19: 0-12h:0.5751 12-24h:0.5647 24-48h:0.5659 48-72h:0.5692  (events 23,694)
+  h20-20: 0-12h:0.5735 12-24h:0.5722 24-48h:0.5625 48-72h:0.5651  (events 17,769)
+  all  : 0-12h:0.5740 12-24h:0.5678 24-48h:0.5647 48-72h:0.5685
+  new users: 0-12h:0.5286 12-24h:0.5532 24-48h:0.5629 48-72h:0.5491
+  A1 - blend within AUC: 0-12h:+0.00047 12-24h:+0.00016 24-48h:+0.00016 48-72h:-0.00027
+  A1 - blend row AUC inside the bin: 0-12h:+0.00023 12-24h:+0.00018 24-48h:+0.00019 48-72h:-0.00000
+  in-sample optimal g of cen(ex_cos) over probit(blend), by delay bin (row AUC inside the bin): 0-12h:g=0.045 12-24h:g=0.030 24-48h:g=0.015 48-72h:g=0.005
+  same by h_len bin: h0-0:g=0.000 h1-4:g=0.010 h5-19:g=0.030 h20-20:g=0.035
+  same by u_imp bin: u0-0:g=0.005 u1-20:g=0.020 u21-60:g=0.030 u61-1000000:g=0.040
+
+(2) delay-dependent gains over A1 (4 user folds)
+  control: noise                               -0.000016 folds [ 0.e+00  0.e+00  1.e-05 -8.e-05] (2/4 > 0) g [0.0, -0.01, -0.01, -0.015] | rho vs cen(ex_cos) -0.001
+  cen(ex_cos) x zc(log delay)                  +0.000002 folds [ 1.e-05 -2.e-05  1.e-05  0.e+00] (3/4 > 0) g [-0.005, -0.01, -0.005, -0.005] | rho vs cen(ex_cos) +0.035
+  cen(ex_cos) x zc(delay >= 48 h)              -0.000020 folds [-4.e-05  0.e+00  0.e+00 -4.e-05] (0/4 > 0) g [-0.01, 0.0, 0.0, -0.01] | rho vs cen(ex_cos) -0.738
+  A1 residual x zc(log delay)                  -0.000004 folds [-0.e+00 -1.e-05  0.e+00  0.e+00] (0/4 > 0) g [-0.005, -0.005, 0.0, 0.0] | rho vs cen(ex_cos) +0.013
+  A1 residual x zc(log1p u_imp)                -0.000007 folds [ 0.e+00 -3.e-05  0.e+00  0.e+00] (0/4 > 0) g [0.0, 0.005, 0.0, 0.0] | rho vs cen(ex_cos) +0.196
+  A1 residual x zc(log1p h_len)                -0.000004 folds [ 0.e+00  0.e+00  0.e+00 -2.e-05] (0/4 > 0) g [0.0, 0.0, 0.0, 0.005] | rho vs cen(ex_cos) +0.204
+  A1 residual x zc(log delay) x zc(log1p u_imp) -0.000004 folds [ 0.e+00  0.e+00  0.e+00 -2.e-05] (1/4 > 0) g [-0.005, 0.0, 0.0, -0.005] | rho vs cen(ex_cos) -0.303
+  control: A1 residual itself (already in A1)  -0.000010 folds [ 0.e+00 -3.e-05  0.e+00 -2.e-05] (0/4 > 0) g [0.0, -0.005, 0.0, 0.005] | rho vs cen(ex_cos) +0.835
+
+(3) eval vs val by delay bin (pool scores, no labels)
+  eval blend term check: corr(pbe, evblend file) 1.000000
+  val    0- 12h n= 18314 mean -0.058 max +1.671 wsd 0.991 rho(rg,sph) 0.913 resid wsd 0.0349 new 0.027 h0 0.005 h1-4 0.054
+  val   12- 24h n= 16708 mean -0.001 max +1.628 wsd 0.932 rho(rg,sph) 0.906 resid wsd 0.0353 new 0.054 h0 0.009 h1-4 0.110
+/home/user/Huawei-TechArena-2026/docs/LOOP_feinmaster/diag/fm_d4_delay.py:104: ConstantInputWarning: An input array is constant; the correlation coefficient is not defined.
+  rho = np.nanmean([spearmanr(rg[i], sh[i])[0] for i in range(0, ne, max(1, ne // 3000))])
+  val   24- 48h n=  8914 mean +0.071 max +1.583 wsd 0.862 rho(rg,sph) 0.894 resid wsd 0.0353 new 0.098 h0 0.019 h1-4 0.210
+  val   48- 72h n=  3973 mean +0.115 max +1.541 wsd 0.805 rho(rg,sph) 0.882 resid wsd 0.0351 new 0.150 h0 0.038 h1-4 0.300
+  eval   0- 12h n= 18512 mean -0.077 max +1.695 wsd 1.007 rho(rg,sph) 0.928 resid wsd 0.0346 new 0.008 h0 0.003 h1-4 0.041
+  eval  12- 24h n= 16757 mean -0.020 max +1.644 wsd 0.947 rho(rg,sph) 0.921 resid wsd 0.0356 new 0.015 h0 0.006 h1-4 0.083
+  eval  24- 48h n=  8764 mean +0.056 max +1.589 wsd 0.878 rho(rg,sph) 0.910 resid wsd 0.0366 new 0.035 h0 0.017 h1-4 0.160
+  eval  48- 72h n=  3914 mean +0.103 max +1.541 wsd 0.819 rho(rg,sph) 0.901 resid wsd 0.0367 new 0.052 h0 0.022 h1-4 0.246
+  eval  72- 96h n=  2236 mean +0.151 max +1.503 wsd 0.771 rho(rg,sph) 0.889 resid wsd 0.0372 new 0.082 h0 0.039 h1-4 0.335
+  eval  96-120h n=  1273 mean +0.176 max +1.476 wsd 0.744 rho(rg,sph) 0.880 resid wsd 0.0368 new 0.092 h0 0.052 h1-4 0.377
+  eval 120-144h n=   898 mean +0.211 max +1.422 wsd 0.688 rho(rg,sph) 0.866 resid wsd 0.0366 new 0.163 h0 0.080 h1-4 0.474
+  eval 144-169h n=   585 mean +0.202 max +1.453 wsd 0.697 rho(rg,sph) 0.865 resid wsd 0.0373 new 0.161 h0 0.082 h1-4 0.484
+  event mean probit(blend) by h_len bin, val 0-72 h | eval 0-168 h:
+    h0-0: val 0-12:+0.230 12-24:+0.207 24-48:+0.230 48-72:+0.235 | eval 0-12:+0.145 12-24:+0.192 24-48:+0.200 48-72:+0.250 72-96:+0.231 96-120:+0.221 120-144:+0.253 144-169:+0.258
+    h1-4: val 0-12:+0.163 12-24:+0.165 24-48:+0.191 48-72:+0.206 | eval 0-12:+0.175 12-24:+0.187 24-48:+0.204 48-72:+0.218 72-96:+0.239 96-120:+0.254 120-144:+0.258 144-169:+0.239
+    h5-19: val 0-12:-0.030 12-24:+0.004 24-48:+0.048 48-72:+0.072 | eval 0-12:-0.033 12-24:-0.005 24-48:+0.043 48-72:+0.064 72-96:+0.102 96-120:+0.123 120-144:+0.155 144-169:+0.151
+    h20-20: val 0-12:-0.099 12-24:-0.068 24-48:-0.023 48-72:+0.011 | eval 0-12:-0.117 12-24:-0.083 24-48:-0.038 48-72:+0.028 72-96:+0.034 96-120:+0.045 120-144:+0.094 144-169:+0.126
+  A1 residual sd (within) by h_len bin, val | eval:
+    h0-0: val 0-12:0.0259 12-24:0.0263 24-48:0.0278 48-72:0.0260 | eval 0-12:0.0260 12-24:0.0262 24-48:0.0256 48-72:0.0260 72-96:0.0258 96-120:0.0270 120-144:0.0245 144-169:0.0275
+    h1-4: val 0-12:0.0342 12-24:0.0341 24-48:0.0345 48-72:0.0345 | eval 0-12:0.0359 12-24:0.0365 24-48:0.0368 48-72:0.0368 72-96:0.0369 96-120:0.0374 120-144:0.0373 144-169:0.0380
+    h5-19: val 0-12:0.0354 12-24:0.0357 24-48:0.0358 48-72:0.0359 | eval 0-12:0.0366 12-24:0.0367 24-48:0.0373 48-72:0.0371 72-96:0.0383 96-120:0.0374 120-144:0.0380 144-169:0.0385
+    h20-20: val 0-12:0.0347 12-24:0.0353 24-48:0.0354 48-72:0.0355 | eval 0-12:0.0335 12-24:0.0342 24-48:0.0351 48-72:0.0354 72-96:0.0358 96-120:0.0304 120-144:0.0369 144-169:0.0381
+
+summary (held-out delta over A1, 4 user folds):
+  +0.000002 (3/4) ex_cos x log delay
+  -0.000004 (0/4) A1 resid x log delay
+  -0.000004 (0/4) A1 resid x log hlen
+  -0.000004 (1/4) A1 resid x log delay x log uimp
+  -0.000007 (0/4) A1 resid x log uimp
+  -0.000010 (0/4) control: A1 resid
+  -0.000016 (2/4) noise
+  -0.000020 (0/4) ex_cos x delay>=48
+[  160s] done
+fm_peak: Maximum resident set size 1.07 GB, wall 162s, exit 0

@@ -208,3 +208,78 @@ over-scores already-clicked items, 2.5% of rows), shown-never-clicked -0.000007.
 minus ex_cos -0.000020, skipped-exposure -0.000002, clicked-minus-skipped direction -0.000014: the recommender does not steer exposure toward what
 the user clicked beyond what the flat profile already holds. Controls: item CTR -0.000016, taste cos(v_i, clicked mean) -0.000011 (the pool
 carries it). 1.60 GB, 350 s.
+
+<!-- fm-discoverer round 4 (2 Nov 10:00-10:20, target: a NEW information source, or proof the area is spent; val -> eval mismatches).
+     Diagnostics docs/LOOP_feinmaster/diag/fm_d4_{struct,delay,far,evalmix,items,itemblend}.py (+ .out), all over A1 (data/fm_exporesid_va.npy) with
+     the fm_d3_common harness (4 user folds, noise -0.000016), peaks 0.34-1.09 GB, 8-360 s each. 46 columns tested; the only one above noise is a
+     re-read of the dead F9 recency term under eval cohort weights (F13). Verdict: THE AREA IS SPENT within the claim; A1 is the loop's result, and it
+     carries to eval's mix (+0.000171 to +0.000184 eval-weighted vs +0.000193 val; its information source is flat in delay to 144 h on the far split). -->
+
+## F13 [OPEN, low priority: coordinator decision, not a gate pass] F9 recency term re-read under the eval cohort mix (+0.000052 4/4 eval-weighted vs +0.000036 val)
+**Mechanism.** The recency-weighted exposure profile (F9, `data/fm_d3_geom2_best_va.npy` = A1 + 0.015-0.02 cen(cos_rec96 - ex_cos_old)) gains at
+long delays (F9: 48-72 h +0.00010 in-sample, 0-12 h +0.00002). Eval holds 2.03x val's share of delay >= 48 h events and 9.4% beyond 72 h, so the
+val gate under-weights exactly the cells where this term acts. Re-weighting val events to the eval cell mix (delay bin x h_len bin x new-user;
+39 cells, all present on val; weights 0.81-1.16 for 80% of events, max 2.79) is a leak-free re-reading of the same OOF.
+**Evidence (`fm_d4_evalmix.out`).** F9 increment over A1 on the same 4 user folds: unweighted **+0.000036 [8e-5 4e-5 -1e-5 3e-5] (3/4)**; eval
+cohort weights **+0.000052 [1.1e-4 3e-5 1e-5 6e-5] (4/4)**; eval cohort x item-evidence weights **+0.000049 [9e-5 0 1e-5 9e-5] (4/4)**. A1 itself:
++0.000193 -> +0.000178 (cohort) / +0.000171 (cohort x item) / +0.000184 (item only), all 4/4, i.e. A1 carries to the eval mix at 0.89-0.95x.
+A1 + F9 together vs the blend: +0.000229 -> +0.000230 / +0.000219 (4/4). Caveat: the far split (`fm_d4_far.out`) shows the flat profile does
+NOT go stale beyond 72 h (ex_cos old within AUC at C2 by delay 0.564/0.564/0.557/0.563/0.557/0.555 to 120 h; B variant 0.581/0.585/0.576/
+0.579/0.588/0.590), so the long-delay gain of the recency term is not a staleness correction and need not grow beyond 72 h. Expected net held-out
+gain on eval: +0.00004 to +0.00005, i.e. at the keep bar and far below the +0.00015 a new CSV needs on its own.
+**Prototype test.** Done (the OOF exists). Nothing further to compute on val; the loop's gate (`fm_gate.py`, unweighted) already read +0.00004 (F9).
+**Gate spec.** None that passes under the loop's rules; this item exists so the coordinator can decide whether an eval-weighted reading counts.
+If yes: add G3 = 0.015 cen(cos_rec96 - ex_cos_old) (age from the cutoff) as a third fixed term to `fm_a1_exporesid.py` in the SAME file as A1
+(no separate CSV), re-run the eval build + `fm_gate.py --csv`; expected total +0.00024 -> +0.00028 gross on val.
+**Build spec.** As F9's build spec (OLD factors, base impressions only, age from the cutoff; peak ~1.9 GB val, ~2.2 GB eval).
+**Leak note.** Label-free term; g fixed from the val cross-fit; the eval weights use eval's label-free cell shares only (delay, h_len, u_imp,
+pre-cutoff item click counts); no eval labels.
+
+## F14 [DEAD: diagnostic `fm_d4_far.out`, `fm_d4_delay.out`] The eval delay shift (to 168 h) as a val -> eval mismatch for the blend or A1
+**Far split (F6 harness realised for A1's information source; cutoffs C1 and C2, targets = each user's first event >= C, delays to 144 / 120 h,
+train labels only):** within-event AUC of ex_cos old by delay bin, C1: 0.548/0.547/0.546/0.543/0.537/0.541/0.527 (0-12 ... 120-144 h; 11,674 ...
+565 click events); C2: 0.564/0.564/0.557/0.563/0.557/0.555; history-augmented B: C1 0.575/0.578/0.586/0.569/0.574/0.590/0.569, C2 0.581/0.585/
+0.576/0.579/0.588/0.590. At fixed u_imp > 0 (the staleness test proper) C2: 0.567/0.566/0.561/0.579/0.559/0.574. Flat within bootstrap noise
+(SE 0.01-0.02 in the far bins): the exposure profile built before the cutoff is NOT stale at 72-144 h, so A1 carries to eval's far events.
+**Val, delay-dependent gains over A1 (4 user folds):** cen(ex_cos) x zc(log delay) +0.000002 (3/4); x (delay >= 48 h) -0.000020 (0/4); A1 residual
+x zc(log delay) -0.000004; x zc(log1p u_imp) -0.000007; x zc(log1p h_len) -0.000004; triple -0.000004. The in-sample optimal g of cen(ex_cos) does
+fall with delay (0.045 / 0.030 / 0.015 / 0.005 for 0-12 / 12-24 / 24-48 / 48-72 h; by u_imp 0.005 / 0.020 / 0.030 / 0.040 for 0 / 1-20 / 21-60 /
+61+) and A1 - blend within AUC by delay is +0.00047 / +0.00016 / +0.00016 / -0.00027, but the optimum is flat enough that no held-out interaction
+reads above noise; ex_cos's own within AUC is flat in delay on val (0.574 / 0.568 / 0.565 / 0.569).
+**Eval vs val by delay bin (pool scores mapped through rowid, no labels):** the event mean of probit(blend) at fixed h_len continues val's trend
+smoothly to 168 h (h 1-4: val +0.163 ... +0.206 at 0-72 h, eval +0.175 ... +0.258 at 0-144 h; h 20: val -0.099 ... +0.011, eval -0.117 ... +0.126);
+within-event sd falls smoothly (val 0.991 -> 0.805; eval 1.007 -> 0.688 at 120-144 h); within-event Spearman rglgb vs the sphere sub-blend falls
+smoothly (val 0.913 -> 0.882; eval 0.928 -> 0.865); the A1 residual's within sd is flat (0.0346-0.0373). Nothing breaks beyond 72 h; there is no
+delay correction to build. Together with Q43 / F7 / F8: the delay channel is closed on both sides of 72 h.
+
+## F15 [DEAD: diagnostic `fm_d4_struct.out`] Session / activity channel and new-user history timing over A1
+**Structure (label-free):** no duplicate items inside any slate (0 / 686,824 train, 0 / 52,939 eval); 1,411 user-minutes with 2-3 events; events per
+user-day mean 2.79 (p99 14); inter-event gaps median 3.85 h, 20.8% < 1 h. **Big raw effects, all already in the pool:** pre-C4 has-click rate by
+gap since the user's previous event (h 10-19: 0.584 at < 10 min, 0.563 at 10-60 min, 0.608 at 6-24 h, 0.666 at 48-96 h; first train event of the
+user 0.641) and by previous-event-clicked (h 1-4: 0.512 vs 0.603; h 20: 0.592 vs 0.672; val u_imp > 0: 0.571 vs 0.662). **Over A1 (event-level
+columns, 4 user folds; event-level noise -0.000003):** log gap since the last pre-C4 event -0.000001; log pre-C4 idle -0.000013; previous event
+clicked -0.000005 (u_imp > 0: -0.000008); clicked x log gap -0.000003; idle < 1 h -0.000004; log delay -0.000002. **New users (u_imp = 0 with
+history, 2,535 events):** history click density -0.000005, age of the last history click +0.000002, history span -0.000002, h_len +0.000002.
+**Within-event history recency (taste SVD k = 9 on pre-C4 clicks + warm-up history):** cos to the last-1 / last-3 history clicks minus the all-
+history mean +0.000002 / -0.000001 (new users +0.000003 / +0.000006), recency-weighted (tau 7 d) minus flat -0.000003: no taste drift inside the
+history either (README: user taste does not drift). rglgb and the GBDT families carry the whole activity channel; F7's conclusion holds over A1.
+
+## F16 [DEAD as a gated item; cross-loop NOTE for the final-file greedy] Item-evidence mismatch val -> eval: val is 2.2x as cold-item-heavy as eval
+**Finding (`fm_d4_items.out`, label-free counts + pre-cutoff labels):** all 50,000 items exist from day 0 (49,996 first shown on day 0; no item cold
+start), but the ITEM CLICK EVIDENCE at the cutoff differs: rows whose item has < 5 pre-cutoff clicks are **40.9% of val rows (4-day base) vs 19.1% of
+eval rows (7-day base)**, flat in delay on both; 0 clicks: 3.2% vs 0.7%; 20+ clicks: 8.1% vs 22.0%; items with 200+ pre-cutoff impressions 15.2% vs
+35.8%. Row AUC of the blend by item click bin: 0 clicks 0.751, 1-4 0.797, 5-19 0.828, 20-99 0.842 (A1 +0.0008 / +0.0002 / +0.0002 / +0.0001). So
+the val gate (and the full-val Caruana weights of the team file) weight cold-item rows 2.2x what eval holds; eval-weighted (event x item cells) the
+blend reads 0.8276 vs 0.8175 unweighted, consistent with the board being above val.
+**Over A1 (`fm_d4_itemblend.out`, 4 user folds):** item-evidence-dependent family mix cen(probit rglgb - probit sphere) x cold item (< 5 clicks)
+**+0.000021 [6e-5 -5e-5 8e-5 -1e-5] (2/4)**, x zc(log1p item clicks) -0.000001, x warm -0.000001, the plain difference +0.000009 (3/4, the blend is
+at its optimum), x zc(log1p u_imp) -0.000015, x zc(log1p h_len) -0.000014; cen(ex_cos) x cold -0.000006, x warm -0.000014, x log clicks -0.000002;
+A1 residual x log clicks +0.000002; item prior control -0.000029. In-sample optimal g of cen(ex_cos) by item bin 0.100 / 0.015 / 0.035 / 0.035
+(0 / 1-4 / 5-19 / 20+ clicks): the exposure term matters most for never-clicked items, which eval has 0.22x as often. Within-event AUC on events
+whose clicked item has 0 / 1-4 / 5-19 / 20+ clicks: blend 0.726 / 0.774 / 0.822 / 0.845, rglgb 0.718 / 0.769 / 0.817 / 0.836, sphere 0.727 / 0.771 /
+0.821 / 0.844: rglgb loses most on cold items, the sphere lineage is the better cold-item model, but the held-out item-dependent mix is 2/4.
+**Not ours to build:** the team greedy for the final file (Adarsh). Proposal for the coordinator to pass on: re-run the full-val Caruana of the r6_rg
+pool (+ exporesid) with row weights = eval share / val share of the item pre-cutoff click bin (0.219 / 0.485 / 1.157 / 2.718 for 0 / 1-4 / 5-19 /
+20+; `fm_d4_evalmix.py` has the code) and compare the weight vectors; if the sphere-lineage weights fall and rglgb's rises, the current file is
+tuned for a cold-item mix eval does not have. A1 is robust to this (+0.000184 item-weighted, 4/4). **Leak note.** Item click counts strictly before
+the cutoff; the weights use eval's label-free item exposure/click-history only.

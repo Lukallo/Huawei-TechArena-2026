@@ -1,0 +1,65 @@
+cells 39; weight quantiles 10/50/90/max [0.81 0.99 1.16 2.79]; eval cells unseen on val: [] (eval share 0.0000)
+eval-weighted val cohort shares: new user 0.0274 (eval 0.0274), delay >= 48 h 0.1682 (eval 0.1682), h 1-4 0.1221 (eval 0.1221)
+
+base blend: AUC 0.81747, eval-weighted 0.81845; A1 0.81766 / 0.81863
+deltas vs the blend, 4 user folds: unweighted | eval-weighted
+  A1 exporesid (fixed g)               +0.000193 [0.00014 0.00033 0.00019 0.00011] | +0.000178 [0.0002  0.00023 0.00014 0.00014] (4/4)
+  F9 recency OOF (A1 + rec96)          +0.000229 [0.00022 0.00037 0.00018 0.00014] | +0.000230 [0.0003  0.00026 0.00015 0.0002 ] (4/4)
+  F1 old-level only (g1 cen(ex_cos))   +0.000126 [1.3e-04 2.0e-04 7.0e-05 1.0e-04] | +0.000118 [1.7e-04 1.3e-04 5.0e-05 1.2e-04] (4/4)
+  rglgb alone                          -0.005957 [-0.00563 -0.00681 -0.00596 -0.00542] | -0.005763 [-0.00539 -0.00656 -0.00576 -0.00534] (0/4)
+  blend without rglgb                  -0.001435 [-0.00165 -0.00093 -0.00145 -0.0017 ] | -0.001540 [-0.00178 -0.00107 -0.00156 -0.00175] (0/4)
+  F9 increment over A1                 +0.000036 [ 8.e-05  4.e-05 -1.e-05  3.e-05] | +0.000052 [1.1e-04 3.0e-05 1.0e-05 6.0e-05] (4/4)
+
+item-bin row weights (eval share / val share, clicks 0 / 1-4 / 5-19 / 20+): [0.219 0.485 1.157 2.73 ]
+base blend eval-weighted (event x item) 0.82762; A1 0.82779
+deltas vs the blend, 4 user folds, event x item eval weights:
+  A1 exporesid (fixed g)               +0.000171 [0.00013 0.00023 0.00017 0.00016] (4/4)
+  F9 recency OOF (A1 + rec96)          +0.000219 [0.00023 0.00023 0.00018 0.00024] (4/4)
+  F1 old-level only (g1 cen(ex_cos))   +0.000147 [1.7e-04 1.8e-04 9.0e-05 1.5e-04] (4/4)
+  rglgb alone                          -0.005702 [-0.00531 -0.00612 -0.00609 -0.00529] (0/4)
+  blend without rglgb                  -0.001385 [-0.00163 -0.00114 -0.00118 -0.0016 ] (0/4)
+  F9 increment over A1                 +0.000049 [9.e-05 0.e+00 1.e-05 9.e-05] (4/4)
+  A1, item weights only                +0.000184 [7.0e-05 3.4e-04 2.1e-04 1.2e-04] (4/4)
+
+cell table (delay bin, h_len bin, new): val share | eval share | within AUC blend -> A1 | row AUC inside cell blend -> A1 | click events
+  0-12   h0      old  val 0.0007 eval 0.0007 within 0.6296 -> 0.6667 (+0.0370) row 0.5755 -> 0.6025  clicks 12
+  0-12   h0      new  val 0.0011 eval 0.0003 within 0.5731 -> 0.5789 (+0.0058) row 0.5714 -> 0.5868  clicks 19
+  0-12   h1-4    old  val 0.0151 eval 0.0128 within 0.7560 -> 0.7528 (-0.0033) row 0.7606 -> 0.7618  clicks 409
+  0-12   h1-4    new  val 0.0054 eval 0.0017 within 0.7169 -> 0.7156 (-0.0013) row 0.7297 -> 0.7293  clicks 177
+  0-12   h5-9    old  val 0.0434 eval 0.0353 within 0.7907 -> 0.7920 (+0.0013) row 0.8015 -> 0.8014  clicks 1204
+  0-12   h5-9    new  val 0.0031 eval 0.0007 within 0.7789 -> 0.7822 (+0.0033) row 0.7885 -> 0.7874  clicks 100
+  0-12   h10-19  old  val 0.0919 eval 0.0745 within 0.8149 -> 0.8151 (+0.0002) row 0.8257 -> 0.8258  clicks 2624
+  0-12   h10-19  new  val 0.0005 eval 0.0001  (val events 25)
+  0-12   h20     old  val 0.2210 eval 0.2236 within 0.8355 -> 0.8361 (+0.0006) row 0.8453 -> 0.8456  clicks 6904
+  0-12   h20     new  val 0.0001 eval 0.0000  (val events 3)
+  12-24  h0      old  val 0.0014 eval 0.0013 within 0.5926 -> 0.5972 (+0.0046) row 0.5780 -> 0.5747  clicks 24
+  12-24  h0      new  val 0.0018 eval 0.0007 within 0.5444 -> 0.5583 (+0.0139) row 0.5847 -> 0.5857  clicks 40
+  12-24  h1-4    old  val 0.0282 eval 0.0231 within 0.7365 -> 0.7369 (+0.0004) row 0.7469 -> 0.7468  clicks 775
+  12-24  h1-4    new  val 0.0104 eval 0.0033 within 0.7353 -> 0.7329 (-0.0024) row 0.7458 -> 0.7461  clicks 322
+  12-24  h5-9    old  val 0.0675 eval 0.0575 within 0.7793 -> 0.7781 (-0.0013) row 0.7870 -> 0.7869  clicks 1917
+  12-24  h5-9    new  val 0.0053 eval 0.0008 within 0.7805 -> 0.7798 (-0.0007) row 0.7880 -> 0.7872  clicks 166
+  12-24  h10-19  old  val 0.1136 eval 0.1000 within 0.8158 -> 0.8169 (+0.0011) row 0.8231 -> 0.8234  clicks 3432
+  12-24  h10-19  new  val 0.0014 eval 0.0000 within 0.8148 -> 0.8254 (+0.0106) row 0.8180 -> 0.8226  clicks 42
+  12-24  h20     old  val 0.1192 eval 0.1298 within 0.8330 -> 0.8329 (-0.0001) row 0.8418 -> 0.8419  clicks 3784
+  12-24  h20     new  val 0.0000 eval 0.0000  (val events 1)
+  24-48  h0      old  val 0.0015 eval 0.0016 within 0.5278 -> 0.5370 (+0.0093) row 0.5260 -> 0.5278  clicks 24
+  24-48  h0      new  val 0.0020 eval 0.0011 within 0.5381 -> 0.5338 (-0.0044) row 0.5313 -> 0.5229  clicks 51
+  24-48  h1-4    old  val 0.0284 eval 0.0228 within 0.7479 -> 0.7470 (-0.0009) row 0.7558 -> 0.7561  clicks 819
+  24-48  h1-4    new  val 0.0107 eval 0.0037 within 0.7079 -> 0.7085 (+0.0007) row 0.7216 -> 0.7238  clicks 329
+  24-48  h5-9    old  val 0.0534 eval 0.0461 within 0.7825 -> 0.7828 (+0.0004) row 0.7938 -> 0.7939  clicks 1558
+  24-48  h5-9    new  val 0.0047 eval 0.0010 within 0.8012 -> 0.8034 (+0.0022) row 0.8128 -> 0.8142  clicks 152
+  24-48  h10-19  old  val 0.0583 eval 0.0576 within 0.8099 -> 0.8105 (+0.0006) row 0.8222 -> 0.8222  clicks 1842
+  24-48  h10-19  new  val 0.0007 eval 0.0001 within 0.8356 -> 0.8356 (+0.0000) row 0.8338 -> 0.8371  clicks 25
+  24-48  h20     old  val 0.0264 eval 0.0314 within 0.8335 -> 0.8328 (-0.0006) row 0.8423 -> 0.8423  clicks 884
+  24-48  h20     new  val 0.0000 eval 0.0000  (val events 1)
+  48+    h0      old  val 0.0012 eval 0.0034 within 0.7053 -> 0.7101 (+0.0048) row 0.6876 -> 0.6991  clicks 23
+  48+    h0      new  val 0.0019 eval 0.0034 within 0.5022 -> 0.5200 (+0.0178) row 0.5120 -> 0.5140  clicks 50
+  48+    h1-4    old  val 0.0172 eval 0.0458 within 0.7391 -> 0.7388 (-0.0002) row 0.7533 -> 0.7535  clicks 488
+  48+    h1-4    new  val 0.0077 eval 0.0089 within 0.7321 -> 0.7308 (-0.0014) row 0.7466 -> 0.7459  clicks 241
+  48+    h5-9    old  val 0.0277 eval 0.0579 within 0.7818 -> 0.7808 (-0.0010) row 0.7934 -> 0.7932  clicks 811
+  48+    h5-9    new  val 0.0025 eval 0.0016 within 0.8409 -> 0.8354 (-0.0055) row 0.8466 -> 0.8460  clicks 81
+  48+    h10-19  old  val 0.0204 eval 0.0399 within 0.8201 -> 0.8201 (+0.0000) row 0.8292 -> 0.8293  clicks 651
+  48+    h10-19  new  val 0.0003 eval 0.0001  (val events 13)
+  48+    h20     old  val 0.0041 eval 0.0072 within 0.8385 -> 0.8385 (+0.0000) row 0.8498 -> 0.8493  clicks 139
+[    9s] done
+fm_peak: Maximum resident set size 0.45 GB, wall 11s, exit 0

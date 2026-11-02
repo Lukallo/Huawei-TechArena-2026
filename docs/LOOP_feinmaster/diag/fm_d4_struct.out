@@ -35,3 +35,59 @@ A1 AUC 0.81766 within 0.80540
   f"{lo:g}-{hi:g}h:{hc_t[has_prev & (idle_t >= lo) & (idle_t < hi)].mean():.3f}({(has_prev & (idle_t >= lo) & (idle_t < hi)).sum()})" for lo, hi in GB[2:]))
   val has-click rate by pre-C4 idle bin (u_imp > 0): 1-6h:0.626(15689) 6-24h:0.629(11565) 24-48h:0.630(7649) 48-96h:0.636(4735) 96-1e+09h:nan(0)
   val has-click rate by previous-event-clicked (u_imp > 0): no 0.571(16446) yes 0.662(28603)
+  log gap since last pre-C4 event              -0.000001 folds [-0. -0. -0.  0.] (0/4 > 0) g [0.005, 0.005, 0.005, 0.0]
+  log gap since last pre-C4 event [u_imp > 0 only] -0.000001 folds [ 0. -0. -0.  0.] (1/4 > 0) g [0.005, 0.005, 0.005, 0.0]
+  log pre-C4 idle (gap - delay)                -0.000013 folds [-1.e-05  0.e+00 -2.e-05 -2.e-05] (0/4 > 0) g [0.005, 0.0, 0.005, -0.005]
+  log pre-C4 idle (gap - delay) [u_imp > 0 only] -0.000009 folds [ 0.e+00  0.e+00 -2.e-05 -2.e-05] (0/4 > 0) g [0.0, 0.0, 0.005, -0.005]
+  prev event clicked flag                      -0.000005 folds [ 0.e+00  0.e+00  0.e+00 -2.e-05] (0/4 > 0) g [0.0, 0.0, 0.0, 0.005]
+  prev event clicked flag [u_imp > 0 only]     -0.000008 folds [ 0.e+00  1.e-05  0.e+00 -4.e-05] (2/4 > 0) g [0.005, 0.005, 0.0, 0.01]
+  prev event clicked x log gap                 -0.000003 folds [ 0.e+00  0.e+00  0.e+00 -1.e-05] (0/4 > 0) g [0.0, 0.0, 0.0, 0.005]
+  prev event clicked x log gap [u_imp > 0 only] -0.000005 folds [ 0.e+00  1.e-05  0.e+00 -3.e-05] (2/4 > 0) g [0.005, 0.005, 0.0, 0.01]
+  idle < 1 h (mid-session at cutoff)           -0.000004 folds [-1.e-05  0.e+00  0.e+00  0.e+00] (0/4 > 0) g [-0.005, 0.0, 0.0, 0.0]
+  idle < 1 h (mid-session at cutoff) [u_imp > 0 only] -0.000004 folds [-1.e-05  0.e+00  0.e+00  0.e+00] (0/4 > 0) g [-0.005, 0.0, 0.0, 0.0]
+  log delay                                    -0.000002 folds [ 0. -0.  0. -0.] (0/4 > 0) g [0.0, 0.005, 0.0, 0.005]
+  log delay [u_imp > 0 only]                   +0.000002 folds [ 0. -0.  0.  0.] (3/4 > 0) g [0.005, 0.005, 0.005, 0.005]
+
+(4) new users (u_imp = 0, h_len > 0): history-timestamp columns (event-level) and history recency (within)
+  new-user events with history 2,535
+  nu: log history click density (clicks/day of span) -0.000005 folds [ 0.e+00  0.e+00  0.e+00 -2.e-05] (1/4 > 0) g [0.0, 0.01, 0.0, 0.025]
+  nu: log age of last history click (h)        +0.000002 folds [-0.e+00  0.e+00  1.e-05  0.e+00] (3/4 > 0) g [0.03, 0.025, 0.015, 0.025]
+  nu: log history span (d)                     -0.000002 folds [ 0.e+00  0.e+00  0.e+00 -2.e-05] (3/4 > 0) g [-0.01, -0.015, -0.005, -0.025]
+  nu: h_len                                    +0.000002 folds [ 0.e+00  1.e-05 -0.e+00  0.e+00] (3/4 > 0) g [-0.02, -0.015, -0.025, -0.02]
+[  261s] taste svd
+  taste cos last-1 minus all-history           +0.000002 folds [-1.e-05 -1.e-05  1.e-05  2.e-05] (2/4 > 0) g [-0.01, -0.01, -0.005, -0.005]
+  taste cos last-1 minus all-history [new users] +0.000003 folds [ 2.e-05  1.e-05 -2.e-05 -0.e+00] (2/4 > 0) g [0.005, 0.005, 0.01, 0.005]
+  taste cos last-3 minus all-history           -0.000001 folds [ 0. -0. -0. -0.] (0/4 > 0) g [0.0, 0.005, 0.005, 0.005]
+  taste cos last-3 minus all-history [new users] +0.000006 folds [ 1.e-05  1.e-05 -0.e+00  0.e+00] (3/4 > 0) g [0.005, 0.005, 0.01, 0.005]
+  control: taste cos all-history               -0.000012 folds [ 0.e+00 -1.e-05 -1.e-05 -2.e-05] (0/4 > 0) g [0.0, 0.005, 0.005, -0.005]
+  control: taste cos all-history [new users]   -0.000001 folds [-3.e-05  0.e+00  1.e-05  1.e-05] (3/4 > 0) g [-0.01, -0.005, -0.005, -0.005]
+  taste cos recency-weighted (tau 7 d) minus all -0.000003 folds [-1.e-05  0.e+00  0.e+00 -1.e-05] (0/4 > 0) g [-0.005, 0.0, 0.0, -0.005]
+
+summary (held-out delta over A1, 4 user folds):
+  +0.000006 (3/4) taste cos last-3 minus all-history [new users]
+  +0.000003 (2/4) taste cos last-1 minus all-history [new users]
+  +0.000002 (3/4) nu: log age of last history click (h)
+  +0.000002 (3/4) log delay [u_imp>0]
+  +0.000002 (3/4) nu: h_len
+  +0.000002 (2/4) taste cos last-1 minus all-history
+  -0.000001 (3/4) control: taste cos all-history [new users]
+  -0.000001 (0/4) taste cos last-3 minus all-history
+  -0.000001 (1/4) log gap since last pre-C4 event [u_imp>0]
+  -0.000001 (0/4) log gap since last pre-C4 event
+  -0.000002 (3/4) nu: log history span (d)
+  -0.000002 (0/4) log delay
+  -0.000003 (1/4) noise (event)
+  -0.000003 (0/4) prev event clicked x log gap
+  -0.000003 (0/4) taste cos recency-weighted (7 d) minus all
+  -0.000004 (0/4) idle < 1 h (mid-session at cutoff) [u_imp>0]
+  -0.000004 (0/4) idle < 1 h (mid-session at cutoff)
+  -0.000005 (2/4) prev event clicked x log gap [u_imp>0]
+  -0.000005 (1/4) nu: log history click density (clicks/day of span)
+  -0.000005 (0/4) prev event clicked flag
+  -0.000008 (2/4) prev event clicked flag [u_imp>0]
+  -0.000009 (0/4) log pre-C4 idle (gap - delay) [u_imp>0]
+  -0.000012 (0/4) control: taste cos all-history
+  -0.000013 (0/4) log pre-C4 idle (gap - delay)
+  -0.000016 (2/4) noise (within)
+[  359s] done
+fm_peak: Maximum resident set size 0.69 GB, wall 361s, exit 0

@@ -1,0 +1,24 @@
+items with a train impression 50,000 / 50,000; history-only items (warm-up clicks, never shown in train) 0
+  first-impression day of train items: d0:49,996 d1:4 d2:0 d3:0 d4:0 d5:0 d6:0
+  impressions per item quantiles 10/50/90: [ 61. 107. 244.]
+
+(1) cold items at prediction time
+  val rows: item 0 pre-C4 impressions 0.0000, 0 pre-C4 clicks 0.0322, 0 clicks incl. warm-up history 0.0005
+  eval rows: item 0 train impressions 0.0000, 0 train clicks 0.0070, 0 clicks incl. warm-up history 0.0002
+  val  share of rows with item < 5 pre-cutoff clicks by delay bin: 0-12h:0.410 12-24h:0.409 24-48h:0.408 48-72h:0.410
+  eval share of rows with item < 5 pre-cutoff clicks by delay bin: 0-12h:0.189 12-24h:0.191 24-48h:0.191 48-72h:0.189 72-96h:0.191 96-120h:0.185 120-169h:0.192
+
+(2) val: blend / A1 on rows by item pre-C4 click count
+  clicks   0-0          rows 0.0322 (eval 0.0070) row AUC blend 0.7514 A1 0.7522; CTR 0.0502
+  clicks   1-4          rows 0.3771 (eval 0.1828) row AUC blend 0.7972 A1 0.7974; CTR 0.0569
+  clicks   5-19         rows 0.5101 (eval 0.5899) row AUC blend 0.8278 A1 0.8280; CTR 0.0667
+  clicks  20-99         rows 0.0807 (eval 0.2193) row AUC blend 0.8422 A1 0.8423; CTR 0.0724
+
+(3) eval vs val: row share by item pre-cutoff click bin, and by pre-cutoff impression bin
+  imps   0-0          val 0.0000 eval 0.0000
+  imps   1-9          val 0.0000 eval 0.0000
+  imps  10-49         val 0.1735 eval 0.0106
+  imps  50-199        val 0.6748 eval 0.6311
+  imps 200-1000000000 val 0.1517 eval 0.3583
+[    6s] done
+fm_peak: Maximum resident set size 0.61 GB, wall 8s, exit 0

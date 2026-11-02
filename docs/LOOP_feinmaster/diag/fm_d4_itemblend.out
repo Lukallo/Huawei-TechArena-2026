@@ -1,0 +1,36 @@
+val rows: item < 5 pre-C4 clicks 0.409, >= 20 0.081
+[   21s] svd
+in-sample optimal g of cen(ex_cos) over probit(blend) by item click bin (row AUC inside the bin): 0-0:g=0.100 1-4:g=0.015 5-19:g=0.035 20-1000000000:g=0.035
+within-event AUC of ex_cos / blend / A1 on events whose clicked item is in the bin (clicked-row item bin):
+  clicked item 0-0 clicks: events 774 ex_cos 0.5421 blend 0.7262 A1 0.7277 rglgb 0.7175 sphere 0.7271
+  clicked item 1-4 clicks: events 10,277 ex_cos 0.5417 blend 0.7738 A1 0.7736 rglgb 0.7692 sphere 0.7712
+  clicked item 5-19 clicks: events 16,297 ex_cos 0.5812 blend 0.8219 A1 0.8222 rglgb 0.8166 sphere 0.8209
+  clicked item 20-1000000000 clicks: events 2,797 ex_cos 0.6122 blend 0.8447 A1 0.8458 rglgb 0.8359 sphere 0.8440
+  control: noise                               -0.000016 folds [ 0.e+00  0.e+00  1.e-05 -8.e-05] (2/4 > 0) g [0.0, -0.01, -0.01, -0.015] | rho vs cen(ex_cos) -0.001
+  control: cen(probit rglgb - probit sphere)   +0.000009 folds [ 4.e-05 -8.e-05  3.e-05  4.e-05] (3/4 > 0) g [0.01, 0.02, 0.01, 0.01] | rho vs cen(ex_cos) -0.324
+  (rg - sph) x zc(log1p item clicks)           -0.000001 folds [ 2.e-05  0.e+00  1.e-05 -3.e-05] (3/4 > 0) g [-0.005, -0.005, -0.005, -0.01] | rho vs cen(ex_cos) -0.031
+  (rg - sph) x cold item (< 5)                 +0.000021 folds [ 6.e-05 -5.e-05  8.e-05 -1.e-05] (2/4 > 0) g [0.015, 0.02, 0.01, 0.02] | rho vs cen(ex_cos) -0.175
+  (rg - sph) x warm item (>= 20)               -0.000001 folds [ 0.e+00  0.e+00  0.e+00 -1.e-05] (0/4 > 0) g [0.0, 0.0, 0.0, 0.005] | rho vs cen(ex_cos) -0.070
+  cen(ex_cos) x zc(log1p item clicks)          -0.000002 folds [-0.e+00  0.e+00 -1.e-05  0.e+00] (0/4 > 0) g [-0.005, 0.0, -0.005, 0.0] | rho vs cen(ex_cos) +0.133
+  cen(ex_cos) x cold item                      -0.000006 folds [ 0.e+00 -4.e-05  1.e-05  1.e-05] (2/4 > 0) g [0.0, -0.01, -0.005, -0.005] | rho vs cen(ex_cos) +0.589
+  cen(ex_cos) x warm item                      -0.000014 folds [-2.e-05 -3.e-05  0.e+00 -1.e-05] (0/4 > 0) g [0.005, -0.005, 0.0, 0.005] | rho vs cen(ex_cos) +0.235
+  A1 residual x zc(log1p item clicks)          +0.000002 folds [ 1.e-05  0.e+00 -2.e-05  1.e-05] (3/4 > 0) g [-0.005, -0.005, -0.01, -0.005] | rho vs cen(ex_cos) +0.149
+  control: log1p item clicks (item prior, in the pool) -0.000029 folds [-0.00012  0.       0.       0.     ] (1/4 > 0) g [0.015, 0.005, 0.0, 0.0] | rho vs cen(ex_cos) +0.058
+  (rg - sph) x zc(log1p u_imp)                 -0.000015 folds [ 0.e+00  0.e+00 -6.e-05 -0.e+00] (0/4 > 0) g [0.0, 0.0, 0.01, 0.005] | rho vs cen(ex_cos) -0.014
+  (rg - sph) x zc(log1p h_len)                 -0.000014 folds [ 0.e+00 -0.e+00 -5.e-05  0.e+00] (0/4 > 0) g [0.0, 0.005, 0.01, 0.0] | rho vs cen(ex_cos) -0.019
+
+summary (held-out delta over A1, 4 user folds):
+  +0.000021 (2/4) rg - sph x cold
+  +0.000009 (3/4) rg - sph
+  +0.000002 (3/4) A1 resid x log clicks
+  -0.000001 (3/4) rg - sph x log clicks
+  -0.000001 (0/4) rg - sph x warm
+  -0.000002 (0/4) ex_cos x log clicks
+  -0.000006 (2/4) ex_cos x cold
+  -0.000014 (0/4) sph - rg x log hlen
+  -0.000014 (0/4) ex_cos x warm
+  -0.000015 (0/4) sph - rg x log uimp
+  -0.000016 (2/4) noise
+  -0.000029 (1/4) log clicks
+[  193s] done
+fm_peak: Maximum resident set size 1.09 GB, wall 194s, exit 0
