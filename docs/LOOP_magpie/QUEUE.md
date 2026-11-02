@@ -1460,7 +1460,7 @@ cheap prototype test, build spec, leak note. The discoverer appends; the gate ex
   mg_gate_nested / mg_l18_kept_honest / mg_l31_blendbake / mg_b5_readmit (shared `wauc_cols` = weighted Mann-Whitney,
   = sklearn sample_weight, = plain AUC at w = 1); mg_b5_readmit also got `--only-cands` and writes `cands_full.tsv`.
 
-## B11 [OPEN, rank 4, closes a door; BIGSTEP.md Round 3; ~0.5 h code, 15 min box3/box4] Per-user attention slope: user heterogeneity in the exposure-typicality channel (w_u on the CONTINUOUS hinge), EB-shrunk, as head columns
+## B11 [CODED: mg_b11_slope.py + mg_b11_driver.sh, JOBS_DRAFT.md JOB-magpie-B11; rank 4, closes a door; BIGSTEP.md Round 3; ~0.5 h code, 15 min box3/box4] Per-user attention slope: user heterogeneity in the exposure-typicality channel (w_u on the CONTINUOUS hinge), EB-shrunk, as head columns
 - Mechanism. G5/G6's success (user click share over discrete exposure groups, J20 kept-replacing +0.00012) says users
   differ in HOW they respond to what they are typically shown; the hinge in every head is global. beta_u (taste
   sharpness) is real (split-half +0.10) but was +0.00002 as a feature (Q26 heavy users +0.00000); the popularity lean

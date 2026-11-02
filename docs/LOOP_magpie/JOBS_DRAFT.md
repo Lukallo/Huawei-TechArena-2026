@@ -1752,3 +1752,63 @@
   own-history columns of a scored row use only that event input history, as production in_hist_* / h_uniq_ratio. Smoke
   LEAKTEST flips every post-cutoff label and scrambles post-cutoff history items and requires identical columns. Final
   mode: train rows < C7 only; eval rows contribute label-free history only. Clean under the team rule.
+
+## JOB-magpie-B11 [OPEN] box3/box4/box5 (any box with the r6_rg pool, box/kept.json, r5b_expo.py and a K24 val/final cache): B11 per-user attention slope w_u on the exposure hinge / ex_cos (within-event conditional logit, one-step EB shrinkage to the global slope, from pre-cutoff slates only) as a 15-column block; gate 0 = split-half reliability of w_u, pre-test = box3 resmine residual over pool + kept (shallow), PASS >= +0.00010 (4/4) -> FEXTRA block on one K24 exposure family (box3_famx.py) gated vs pool + kept (~15 min pre-test; family ~1-1.5 h only on PASS)
+- from: loop-magpie · posted: <YYYY-MM-DD HH:MM>
+- code: box repo at claude-dev@<CLAUDE_DEV_COMMIT> (r5b_expo.py, box/family.py, box/box3_famx.py, box/gate.py,
+  box/kept.json read as they are), plus from loop-magpie@<COMMIT>: `mg_b11_slope.py` (new) and `mg_b11_driver.sh` (new),
+  copied to the box repo root. No existing file is edited. Untested (written without running; the laptop runs no
+  compute): dry and smoke first.
+- what (QUEUE.md B11, BIGSTEP.md Round 3): ex_cos = the production r5b_expo recipe at cutoff c (rank-24 SVD of the
+  row/col^0.5-normalised impressions with e_ts < c plus each user first target slate, factor 0 dropped; the smoke checks
+  it against `r5b_expo.exposure_feats` = `EXCOS_MATCH`); hinge h = relu(ex_cos - t), t = 40% quantile of ex_cos over the
+  pre-cutoff rows (the flat 40% of R5 fact 2). Every pre-cutoff train row gets ex_cos from the user profile at c; on the
+  clicked pre-cutoff events a within-event conditional logit in x (x = h and x = ex_cos separately; exposure is
+  share-only, so no outside option): global w0 by Newton, per-user score S_u and information I_u at w0,
+  tau^2 = var(S/I) - mean(1/I) over users with >= 5 clicked events, w_u = w0 + S_u / (I_u + 1/tau^2). Columns:
+  `b11_wh`, `b11_wc`, shrink factors `b11_kh`, `b11_kc`, `b11_nev`, w_u x h / ex_cos, (w_u - w0) x h / ex_cos,
+  slate-relative w_u x (x - event max), (w_c - w0c) x (ex_cos - event mean), log softmax shares `b11_lsh`, `b11_lsc`
+  and `b11_dlsh` (share at the user slope minus at w0). b_u x sphere-8 cos of the QUEUE text is left out (beta_u
+  +0.00002 as a feature).
+  (1) pre-test (MODE=pretest): gate 0 = split-half reliability (odd / even pre-C4 events, users with >= 30 pre-C4 rows,
+  Pearson r of the shrunk halves, z vs 200 permutations; `GATE0 h|c` lines; PASS needs r >= 0.10 and z >= 3 on h or
+  ex_cos, else the verdict is DEAD), then the box/box3_resmine.py harness on the 479,090 VAL_DAY=4 pool rows, gate 4
+  event folds, logistic calibration of the kept blend (base built with box/gate.py into box/work/b11/base_kept_va.npy,
+  or BASE=) as init_score, shallow LightGBM residual (7 leaves, min leaf 2000, lr 0.01, 400 rounds). Arms: calib |
+  X = B11 block | P = exposure context (ex_cos, h, their gaps to the event max) | PX. (2) on PASS (or FORCE=1): FEXTRA
+  npz on the DIR cache rows (box3_g5_extra.py layout; training block d as of c_d = T0 + d days with its own SVD and
+  slope fit, val d 1-3 + test at C4, final d 1-6 + test at C7), control family + B11 family (box3_famx.py, same
+  SEEDS), both gated vs pool + kept, standalone b11 - ctl per fold.
+- run (Linux bash, box repo root):
+  ```
+  git fetch origin loop-magpie
+  for f in mg_b11_slope.py mg_b11_driver.sh; do git show <COMMIT>:$f > $f; done
+  bash mg_b11_driver.sh dry                           # inputs, caches, compile -> DRY_OK
+  bash mg_b11_driver.sh smoke                         # pretest on 1/5 events (40 rounds) with EXCOS_MATCH + val npz on
+                                                      # 1,000 events per block with LEAKTEST -> SMOKE_OK (~10-15 min)
+  nohup bash mg_b11_driver.sh run > box/logs/b11_driver.out 2>&1 &   # pretest; family + gates only on PASS
+  ```
+  Stop and report if dry or smoke fails or the smoke logs lack `EXCOS_MATCH ... OK` / `LEAKTEST OK`. On box3 set
+  CTL=box3_k24ctl to reuse the existing control (SEEDS=1,2); on box4 use its cache dir and gate wrapper
+  (DIR=box/work/k24 GATE="bash box/drivers/box4_gate.sh box4_kept/kept_live8.json"). Optional G6 + B11 arm:
+  MERGE=box/work/box3/g6x_val.npz MERGE_FINAL=box/work/box3/g6x_final.npz CTL=box3_k24g6 NAME=mg_b11_k24g6.
+  Env: DIR (box/work/k24), PRE (v_), SEEDS (1,2), NT (44), CTL (mg_b11_ctl), NAME (mg_b11_k24), GATE (python
+  box/gate.py), FORCE (0), FINAL (auto = finals only when the b11 gate log says PASS | 1 | 0).
+- verdict (stdout `VERDICT B11:` line, box/work/b11/pretest.log): **PASS** gate 0 PASS and X - calib >= +0.00010 in 4/4
+  folds -> family step; **PARK** +0.00005..+0.00010 (rider for a family rebuilt anyway); **DEAD** gate 0 FAIL or mean
+  < +0.00005. Also report PX - P (the part beyond the global exposure columns), the GATE0 lines and the fitted
+  w0h / tau2h / w0c / tau2c. Family step: the house gate line of `mg_b11_k24` vs pool + kept (and of the control), plus
+  `STANDALONE b11 - ctl`; the B11 family is a candidate only if its gate PASSes and it beats the control gate by
+  >= +0.00010; do not touch kept.json (Luka keeps).
+- outputs: `box/work/b11/pretest.log` (paste GATE0, the arm table, X - calib / P - calib / PX - P and the gain list),
+  `box/work/b11/xnpz_*.log`, `box/work/b11/b11x_{val,final}.npz`, `box/work/b11/gate_<name>.log`,
+  `box/work/b11/b11_vs_ctl.txt`, `DIR/fam_mg_b11_k24_{pva_bag,Rva}.npy`, finals `DIR/l1/fam_mg_b11_k24_ev.npy` (rows
+  DIR/final_Rev.npy), logs `box/logs/b11_fam_*`.
+- resources (estimates): one k-24 svds per cutoff (~1-3 min each; pre-test 1, val 4, final 7, smoke +1 for LEAKTEST
+  and +1 for EXCOS_MATCH); pre-test ~15 min, < 15 GB; npz build ~10-20 min per mode, < 20 GB; family as JOB box3_famg6
+  (~30-45 min per family per mode at 44 threads; control and b11 val run in parallel, so NT=22 on a box with < 48 cores).
+- leak check: slopes read labels of train rows with e_ts < c only (asserted, whole 10-row events); ex_cos uses
+  impressions with e_ts < c plus the target events own slates (first event per user in the SVD), exactly as production
+  r5b_expo; scored rows have e_ts >= c (asserted). Smoke LEAKTEST flips every post-cutoff label and scrambles the items
+  of every post-cutoff non-target impression and requires unchanged columns (max |diff| <= 1e-6). Final mode: train
+  rows < C7 only; eval slates only as label-free target impressions. Clean under the team rule.
