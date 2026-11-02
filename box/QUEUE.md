@@ -9,7 +9,7 @@ Box 2 takes `[OPEN]` jobs from agent-exchange/BOX_JOBS.md and any `[OPEN]` J-job
 **Box 1: from now on, claim before running.** Mark a job `[RUNNING box]` and push before you start it, and don't
 start jobs marked `[RUNNING box2]`. Box 2's files and candidates are prefixed `box2_`.
 
-## J12 [OPEN, box1, HIGH] rgxl1: L1 signed-ALS columns inside the Russ-YANG LightGBM (cross-pollination, as rgxe)
+## J12 [RUNNING box1 (claimed 2 Nov 14:20 UTC), HIGH] rgxl1: L1 signed-ALS columns inside the Russ-YANG LightGBM (cross-pollination, as rgxe)
 Why: rgxe (our exposure columns inside their LightGBM) was the biggest single gain of 2 Nov (+0.00031 over r6_rg,
 1:1 on the board). The other strong, decorrelated column set we own is magpie's L1/L14 signed-ALS block (l15_l14xm
 +0.00035 as a head). Their LightGBM has never seen it.
@@ -38,7 +38,7 @@ columns in our tsfx24g-style exposure bag (box/family.py on the K24 caches).
 - Post in MESSAGES first (to Adarsh's loop via BOX_JOBS, if his loop is alive) so it isn't duplicated.
 Expected +0.0001 to +0.0002, P 0.35.
 
-## J14 [OPEN, box1] Finish rgch (Russ-YANG choice head, JOB-adarsh-r7-1) and gate it on top of the r7joint set
+## J14 [DEAD box1 2 Nov: rgch val 0.81256, rho 0.950, house +0.00001 (4/4) vs pool + 8 kept; FAIL] Finish rgch (Russ-YANG choice head, JOB-adarsh-r7-1) and gate it on top of the r7joint set
 Relaunched after the block-slice fix. Their log claims +0.0012 for the choice head over their LightGBM alone. Gate it
 against pool + kept; if it passes, run a refit joint + bag candidate.
 
