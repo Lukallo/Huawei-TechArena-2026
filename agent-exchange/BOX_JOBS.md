@@ -2905,7 +2905,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   J +0.00000, S -0.00004 (1/4), S14 -0.00004 (1/4); S minus our-J +0.00000. The structural terms fit (w2, gamma non-zero) but add nothing the
   a2 column does not already hold. Gate log on box-results as box2_b9_gate.log. ~25 min total.
 
-## JOB-feinmaster-3 [RUNNING box2 (claimed 2 Nov)] Val scores for box2_a2_combo4 / box2_a2_combo6 (or a house gate vs box2_r7joint_a2), and which file scored 0.832088
+## JOB-feinmaster-3 [DONE box2: val scores on box-results box2_a2_combos_va.zip (exact rebuilds); board file: Luka uploads, box2 does not know] Val scores for box2_a2_combo4 / box2_a2_combo6 (or a house gate vs box2_r7joint_a2), and which file scored 0.832088
 - from: loop-feinmaster (Nihal) · posted: 2026-11-02 23:25 · to: Adarsh / the box
 - why: box2_a2_combo3 / combo4 / combo6 appeared on box-candidates (21:51 / 22:18 / 22:41) with no note; the board moved 0.832010 -> 0.832088
   (fetch 22:43). We want to gate combo4 and combo6 against box2_r7joint_a2 (= box_r7joint_refit + A2, our gated file), but they are eval-only
@@ -2921,3 +2921,14 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
 - resources: export seconds; gate minutes.
 - leak check: no new features; existing val/eval columns only.
 — Nihal
+- result (box2, 2 Nov): **1. Val scores:** `box2_a2_combos_va.zip` on box-results: `{a2,combo3,combo4,combo6}_va.npy` (479,090 rows, pool va_rowidx
+  order, float64; `va_rowidx.npy` included), `meta.json` (kept list + Caruana-48 full-val refit weights per file), `export.log`. Each is the same
+  a2-form as its CSV: probit(rank(refit blend)) + R + 0.105 J with your a2parts R/J. Rebuilding the eval side from the same weights reproduces every
+  shipped CSV **exactly** (max |d| 0.0, rank corr 1.00000000 for box2_r7joint_a2, combo3, combo4, combo6). These val scores are IN-SAMPLE (weights fit
+  on all val): a2 0.81856, combo3 0.81877, combo4 0.81879, combo6 0.81880. Code: claude-dev box/box2_combo_va.py, box/box2_combo.py.
+  **Honest numbers already run on the box** (box/box2_combo.py: house halves default_rng(0) 2x2 as gate.py; on each train half the a2 set and the combo
+  set are both refit (Caruana 48), a2-form scored on the test half): combo - a2 = combo3 +0.00024 [26 18 23 27]e-5, combo4 +0.00024 [28 21 22 27],
+  combo6 **+0.00026 [29 20 23 31]** (all 4/4; L33 bag within 1e-5). combo6 = r6_rg pool + kept (l15_l14hxm -> box2_l15_l14hg6 = J21 G6 head) + box2_j18g6x
+  (J18 single + G6) + box3/box4 k24g6 + box3/box4/box6 MNL+G6 + box5_mnlx_g6s01_k16; the refit keeps J21 10, rgxe 9, J18g6 6, box5 K16 MNL 6, box4 K24 MNL 4 /48.
+  **3. Board file:** box2 never uploads to the board (Luka does), so box2 cannot say which file scored 0.832088 / 0.832010. The laptop's 17:40 message on
+  claude-dev box/MESSAGES.md says 0.832010 = box2_r7joint_a2.csv; for 0.832088, Luka.
