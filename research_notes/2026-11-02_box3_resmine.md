@@ -229,3 +229,18 @@ ue20 0.5388, ut10 0.6221 (a weak taste proxy). Residual over pool + kept:
 | G6 + ue + ut | +0.00036 | +0.00036 |
 
 The signal is the user-side click profile over item groups (G5/G6), not item-side segment CTRs. The G line ends at G6 (J21).
+
+# box3 batch 11: more user-side profiles over item partitions, on top of G6: NOTHING beyond G6
+
+`box/box3_g8.py` (3.5 min, 2.8 GB). Standalone within: popularity-decile click share 0.5435, popularity gap 0.5334, per-user
+CTR in the candidate's taste cluster (tq32) 0.5836, per-user CTR in its exposure group (eq20) 0.5304. Residual over pool + kept:
+
+| arm | R250 | R500 |
+|---|---|---|
+| G6 (reference) | +0.00035 | +0.00035 |
+| G6 + popularity profile (decile share, gap to the user's mean clicked popularity, z, ranks) | +0.00037 | +0.00037 |
+| G6 + per-user CTR in taste clusters K32/128 (uses skips) | +0.00035 | +0.00035 |
+| G6 + per-user CTR in exposure groups K20/40 | +0.00034 | +0.00032 |
+| G6 + all three | +0.00034 | +0.00032 |
+
+Saturated: G6 is the block to ship (J21).
