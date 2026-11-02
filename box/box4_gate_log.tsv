@@ -1,1 +1,4 @@
 11-02 07:53	box4_ref_l15_l14xm	/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/box4_kept/r7jr_l15_l14xm_val.npy	0.81336	0.942	0.81779	PASS house +0.00021 (4/4), fixed-weight w=8
+11-02 09:47	b3ctl24	/home/dcvetkovic/work/perftest/job_b3/box/work/b3ctl24/fam_b3ctl24_pva_bag.npy	0.81439	0.954	0.81802	FAIL house +0.00000 (1/4)
+11-02 09:48	b3oo24	/home/dcvetkovic/work/perftest/job_b3/box/work/b3oo24/fam_b3oo24_pva_bag.npy	0.81449	0.951	0.81802	FAIL house +0.00004 (4/4)
+11-02 11:56	box4_k24g6	/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/box/work/k24/fam_box4_k24g6_pva_bag.npy	0.81465	0.953	0.81802	FAIL house +0.00005 (4/4)
