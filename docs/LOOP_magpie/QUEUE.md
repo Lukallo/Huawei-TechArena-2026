@@ -1254,3 +1254,44 @@ cheap prototype test, build spec, leak note. The discoverer appends; the gate ex
   exists.
 - **Leak note.** Val labels only; the temporal split uses e_ts of val events (no eval labels); nothing is written to
   kept.json or any CSV; it reads the two existing candidate files' val blends only.
+
+<!-- magpie-discoverer BIG-STEP round (2 Nov 2026 ~13:00). Full text, already-tried list and pre-test specs:
+     docs/LOOP_magpie/BIGSTEP.md. No compute run here. Verdict: no single +0.003 change is visible in the data (all six of
+     Luka's areas measured null; real = twin segment by segment; twin leaves 0.09 global of pure estimation variance). The
+     two unmeasured places are B1 and B2; B3/B4 are small and only for idle box time. -->
+
+## B1 [OPEN, rank 1; BIGSTEP.md §2 B1; needs Luka's OK on the training-row leak line before any FINAL] Train/serve quality alignment: OOF full-window item vectors (5 event folds, fitted on all clicks before the split end) for the TRAINING frames; eval/val frame unchanged
+- Mechanism: frames at c = day 1..6 use vectors fitted on 62k..370k clicks, eval uses 432k + histories; the GBDT learns
+  taste trust at a lower SNR than it meets at eval. Expected +0.0003..+0.0015 val (P(>= +0.001) 0.2).
+- Pre-test (< 30 min box after ~1.5 h code): VAL_DAY=4, `K_SVD=14 FT=1 SPH=1 KAPPA=1 POST=1 POST_ITEM=1 POST_FIT=1 PSKIP=1
+  UCU=1 RATES=1 NOCAL=1 OE=1 EV=1 BAG=0`, control (as-of-c `ft_c{day1,2,3}` files) vs arm (`FT_OOF=mg_oof`: 5 files
+  `mg_oof{f}_c1737676800_k14_...npz` from `build_ft.py 4` with fold f = r_ev % 5 removed from the click log and the slate
+  examples; `pipeline.build` splits evs by fold and recomputes sphere/Rocchio/posterior per fold). Paired event
+  bootstrap, 200 draws. PASS >= +0.0005 (SE ~0.0002); BOMB >= +0.0015; DEAD <= +0.0002.
+- Build if PASS: 5 OOF fits at C7 (train labels + train/eval histories), frames days 1-6 per fold, eval frame all-data
+  C7 vectors, sphfit per fold, box/family.py exposure recipe as new family `oofx24g`, gate vs pool + kept with a
+  same-recipe control. Then a user-fold OOF arm to bound the repeat-asymmetry (if user-fold << event-fold: DEAD).
+- Leak: training rows use labels after their own cutoff but before the split end (never the row's own event, never
+  val/eval labels); competition-legal, crosses the team's self-imposed rule for training rows only; val stays honest.
+
+## B2 [OPEN, rank 2, 10 min, val files only; BIGSTEP.md §2 B2] Between-event audit of the shipped refit blend (box_r7joint_refit) with a stop rule
+- Rebuild s = refit blend on the 479,090 pool rows (box/refit_write.py weights). (a) global and within AUC; (b) 2-fold
+  cross-fitted isotonic p, S_e = sum p per event, has-click event AUC of S_e (pool 0.6737); (c) lambda scan of
+  log q + lambda log S_e, lambda in {0.6..1.5} chosen on one event half, scored on the other; (d) cohort calibration
+  (mean S_e vs realised has-click rate) for u_imp = 0 / h_len = 0 / h 1-4 / delay >= 48 h / u_imp >= 300 / 0,1,2+
+  in-history candidates / fold-in-scored rows; (e) pair-type decomposition.
+- PASS (something to build): cross-fit lambda* gain >= +0.0003, or a cohort >= 2% of events with |mean S_e - rate| >=
+  0.03, or S_e has-click AUC < 0.670. Expected: lambda* = 1.0 +- 0.1, |delta| < 0.015, AUC 0.675-0.680 -> write the
+  number next to the file, stop between-event work (feinmaster's area is spent; the only outside c_u evidence, warm-up
+  click density, was +0.00002 in R5 r14).
+- Leak: val labels only, cross-fit by event; nothing written to kept.json or a CSV.
+
+## B3 [OPEN, rank 3, small, ~1 h box, idle time only; BIGSTEP.md §2 B3] No-click slates as negatives in the production fine-tune (box A1 `oo`: +0.0010 within, rho 0.972) as a BACKBONE SWAP inside one K24 exposure family, never gated this way
+- `box/drivers/fam.sh` K24 with the `oo` fine-tune in place of `get_ft` (same SVD init/epochs, learned c0 as in
+  box/embtest.py) -> box/family.py -> box/gate.py vs pool + kept, next to the same-recipe control (plain K24 rebuild
+  gates at +0.00006 = noise floor). PASS: >= +0.00015 (4/4) net of the control. Expected +0.0000..+0.0004. Leak: clean.
+
+## B4 [OPEN, rank 4, small, 10 min; confirm with Adarsh first (his Q7 is OPEN, not in the LOOP_CLAIMS owned list); BIGSTEP.md §2 B4] Heteroscedastic users in the item fit: each user's softmax examples weighted by clip(beta_u / mean, 0.5, 2)
+- `splithalf.py` at the day-4 cutoff, K14, with vs without the weights (beta_u from events < c). PASS: c_AB +0.010,
+  then within AUC on the 30,157 clicked day-4 first events >= +0.002 before any family. Expected +0.002..+0.005 c_AB
+  (fail), P(pass) 0.2. Leak: clean.
