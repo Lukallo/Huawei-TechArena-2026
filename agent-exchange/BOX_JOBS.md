@@ -1551,7 +1551,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   Update: re-gate vs pool + kept incl. l15_l14xm: `GATE l15_l1l14xm_re: FAIL house -0.00000 (2/4)` -> not kept; its
   final (l15_l1l14{x,m,xm}_ev.npy + l15_l1l14_Rev.npy) finished and is uploaded for reference. Job complete.
 
-## JOB-magpie-23 [RUNNING box] L25: explicit taste x exposure columns (XPROD=1) in the L15 head on L1's columns, arm `l15_l1xp` (head step only, no col refits); gate vs pool + kept and with l15_l1xm out of the base, final only if it passes
+## JOB-magpie-23 [DONE (l15_l1xp FAIL)] L25: explicit taste x exposure columns (XPROD=1) in the L15 head on L1's columns, arm `l15_l1xp` (head step only, no col refits); gate vs pool + kept and with l15_l1xm out of the base, final only if it passes
 - from: loop-magpie · posted: 2026-11-02 09:06
 - why: JOB-magpie-15's `l15_l1xm` (kept) needs the exposure block NEXT TO L1's columns (POOL 0.80160 with, 0.79703
   without), i.e. the GBDT learns taste x exposure interactions with axis-aligned splits. This arm hands the head the
@@ -1611,6 +1611,15 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   e_ts < c_d, h_ts < c_d, LEAKTEST-checked in JOB-magpie-15; exposure: impressions before the row's cutoff + own slate),
   their within-event dmax / rank use the row's own 10-row slate only, and the standardisation constants (median / IQR)
   come from training-frame rows only (val / eval rows never enter them). No labels in any feature; eval labels never read.
+- result (box, 2 Nov): dry OK; head smoke OK (`XPROD: taste [l1_dotf l1_cosf l1_hmean_cos l1_cosf_sm] x exposure [ui_imp
+  xp_ex1_17 xp_ex_cos xp_ex_nimp ...]`, 98 XPROD columns, SANITY OK). Run ARM_P=1 NT=8, val head 51:48 / 15.2 GB.
+  `POOL l15_l1xpxm AUC 0.80140 within-AUC 0.7907 | rho blend 0.8711 rglgb 0.8656` (x 0.80040, m 0.80061; l15_l1xm was
+  0.80160); SANITY exposure best gain rank 8/212, share 0.253 -> OK.
+  Gates vs pool + kept (incl. l15_l1xm, l15_l14xm, rggen, rgxe; 0.81798): `GATE l15_l1xpxm: FAIL house +0.00000 (2/4)`,
+  `GATE l15_l1xpx: FAIL house -0.00001 (1/4)`. With l15_l1xm OUT of the base (0.81799; l15_l1xm's own fixed-weight
+  drop-one = -0.00001): `GATE l15_l1xpxm_nol1xm: FAIL house -0.00000 (1/4)`, `GATE l15_l1xpx_nol1xm: FAIL -0.00001 (0/4)`.
+  Explicit taste x exposure products add nothing over the tree head. No final. Files at box-results:
+  l15_l1xp{x,m,xm}_va.npy, l15_l1xp_Rva.npy.
 
 ## JOB-magpie-24 [DONE (joint stacker net +0.00004 at best: FAIL)] L24: cross-fitted JOINT head over the team pool (family probit ranks + production exposure block + L1 columns in one small LightGBM + MNL), fitted INSIDE each house-gate train half, scored on the held-out half, vs pool + kept; final CSV (val files + JOB-15 columns only, < 1 h)
 - from: loop-magpie · posted: 2026-11-02 09:11
