@@ -260,3 +260,15 @@ production single model by +0.00035, the same size as the val-residual pre-test,
 family it is under the +0.00010 team bar (and the base lacks J20's G5 head, which overlaps). Use: G6 belongs in single
 models (J18 swap expoBg5 -> expoBg6) and heads (J21), not as another family. Finals for both arms are built
 (box/work/k24/l1/fam_box3_k24{ctl,g6}_ev.npy) in case a refit wants them.
+
+# box3 batch 13: group-level recency on top of G6: +0.00005 at most, closes the G line
+
+`box/box3_g9.py` (3.5 min). Exposure-group (K20/K40) share of the user's last 1/3/5/10 clicks + "candidate is in the last
+click's group". Standalone within rises with k (last1 0.536 -> last10 0.573; all-clicks G5 0.574), so it is a noisier
+all-clicks share, not a recency effect (agrees with Q8/Q33). Residual over pool + kept: alone +0.00028 (overlaps G6);
+G6 + recency +0.00040 / +0.00038 vs G6 +0.00035 (per fold +0.0001/0/+0.00005/+0.00004). Inside a head even G6 over G5 shrank
+to +0.00002 (J21, box2), so this would vanish. Not a job.
+
+**Calibration of the residual harness:** G6's val-residual gain (+0.00035) carried 1:1 into a production single model
+(batch 12, +0.00035 bag val), and G5's into a head as a replacement (+0.00012 house, J20). Increments of <= +0.0001 at the
+residual level have not survived a head.
