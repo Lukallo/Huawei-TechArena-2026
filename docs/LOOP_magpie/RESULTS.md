@@ -49,3 +49,23 @@ raw U -0.00002. DEAD as a family (it is the production basin with a different us
 Consequence (coordinator, overriding the literal L13 rule the box applied): rule 1 assumed arm U would be a lineage; it
 carries zero weight, so the real reading is rule 2's: L1's item basin is what decorrelates -> **JOB-magpie-7 (L5:
 production recipe on L1's items) should RUN**, as should L14 (L1 items on the sphere) and L15 (better head on L1 items).
+
+> **CANDIDATE CSV (box, 2 Nov ~05:00): `box_mg_l14_b0.csv`** at release box-candidates: val **0.81765**, **+0.00018 over
+> r6_rg 0.81747** (cumulative: mg_l1b w2 + box k20r5lw6g + mg_l14_b0 w4), rank corr vs r6_rg 0.9995. Not uploaded.
+
+## L14 L1-sphere (JOB-magpie-13 DONE) — KEPT mg_l14_b0
+Heads: a0 (K16 end) 0.80587 rho 0.909; a3 0.80538; **b0 (K24 end, ANC 0.3, WSNC 0.1) 0.80614, rho 0.909 vs blend, 0.918
+vs rglgb, 0.882 vs L1**; b3 0.80533; c0 (K8 every) 0.80138 rho 0.889; c3 0.78291; d 0.80410. W0>0 hurts every arm.
+Gate (pool + mg_l1b + k20r5lw6g, val 0.81759): **b0 PASS +0.00005 (4/4)** [4e-5 5e-5 7e-5 5e-5], w4 +0.00007 (4/4);
+a0 +0.00004 (4/4) near miss (re-gate vs pool+kept running); others fail. Final b0 1 h / 5.4 GB.
+**KEPT mg_l14_b0 w=4: pool val 0.81759 -> 0.81765**, folds [8e-5 5e-5 9e-5 4e-5].
+Reading: the sphere projection lifts L1 from 0.796 to 0.806 standalone and moves rho 0.854 -> 0.909; worth about the same
+small gain as L1 itself. Strength now at production level (~0.806); the lever left is L1 items INSIDE the production
+recipe (L5) or a better head (L15).
+
+## L2 slate-MNL refinement (JOB-magpie-4 DONE) — DEAD
+Heads 0.79032 (a), 0.79636 (b, with L1 columns), 0.79100 (c), 0.77609 (K32); rho 0.78-0.86; all gates +0.00000 (0/4),
+raw too. Refining L1 under the exact choice likelihood adds nothing the pool lacks.
+
+## L3 click-only iALS (JOB-magpie-3 DONE, grid cut at 4/8) — DEAD
+Heads 0.732-0.743, rho 0.62-0.67: far below the bar; gates 0/4 (fixed w2 -0.00018). Skip info is essential.
