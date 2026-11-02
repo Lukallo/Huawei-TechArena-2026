@@ -9,6 +9,17 @@ Box 2 takes `[OPEN]` jobs from agent-exchange/BOX_JOBS.md and any `[OPEN]` J-job
 **Box 1: from now on, claim before running.** Mark a job `[RUNNING box]` and push before you start it, and don't
 start jobs marked `[RUNNING box2]`. Box 2's files and candidates are prefixed `box2_`.
 
+## J19 [OPEN, quick, any idle executor] Learner swaps on the production K24 exposure frame: linear-leaf GBDT and CatBoost
+Single-model strength is where the gap is (J18 note), so try two learners with different inductive biases on the
+SAME frame as tsfx24g / box/family.py (K24 caches + exposure + Q23 columns, backbone init, Q28 rounds):
+- **J19a:** LightGBM `linear_tree=True` (`linear_lambda` 0.1/1/10). Linear models in the leaves fit smooth
+  dot-product/cosine effects that axis splits only approximate. Check that it supports init_score with the
+  backbone; if not, add logit(postU_pclick) as a column.
+- **J19b:** CatBoost (`loss_function=Logloss`, depth 6–8, about 2000 its, lr 0.05, `border_count` 254, CPU
+  threads = cores), with the backbone as baseline.
+Report each standalone val AUC vs tsfx24g's (about 0.8149) and its within-event Spearman vs the pool. Gate vs
+pool + kept as an addition, and replacing the GBDT families. 1–2 h each.
+
 ## J18 [RUNNING box2 (claimed 2 Nov 15:4x UTC), HIGH] One single strong model with every column block (board-forensics lead)
 Board API forensics (2 Nov 15:30): every top-8 team submits **calibrated probabilities** (log loss 0.187–0.188), so
 each is one model or a probability-average of a few. We submit a rank blend (log loss 0.865). Our single best is
