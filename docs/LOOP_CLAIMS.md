@@ -1,0 +1,124 @@
+# Loop claims (append only)
+
+One line per claim, newest last: `YYYY-MM-DD HH:MM | loop-<name> | <idea> | CLAIMED`, then a second line when it ends:
+`... | <idea> | KEPT|DEAD <held-out delta, folds, file>`. Pull first, append only, push; retry on conflict.
+Check this file before starting any idea. Adarsh's R7 queue (branch `adarsh-p-p-pushed-that`, docs/R5_LOOP/QUEUE*.md)
+owns: rglgb rinse (R1-R4), Q49 (BPMF/WALS sibling of rglgb), Q50 (LightGCN), B6/B7 (sf with exposure, tsf K28/K14), team greedy.
+
+2026-11-01 22:02 | loop-magpie | new decorrelated lineage for the r6_rg pool: standalone >= ~0.805 VAL_DAY=4, within-event Spearman vs r6_rg blend <= ~0.95; not rglgb rinse, not Q49 WALS/BPMF, not Q50 LightGCN | CLAIMED
+2026-11-01 23:30 | loop-wasabi | Q35 exposure-aware sphere fit (residual taste column; W1/W2) | CLAIMED
+2026-11-01 23:30 | loop-wasabi | Q17 steps 1-2 + Q24 exposure family at eval volume (VAL_DAY=6 cache, residual slope; W3/W4) | CLAIMED
+2026-11-01 23:30 | loop-wasabi | Q30 TARGET_END=split, more training events per cutoff (W5) | CLAIMED
+2026-11-01 22:28 | loop-magpie | L1 signed observed-only ALS (clicks +1, skips -w, no implicit zeros) + own LightGBM/MNL head as a new lineage | CLAIMED
+2026-11-01 22:41 | loop-feinmaster | between-event ranking + weak cohorts (new users, empty history, history 1-4, delay >= 48 h) as r6_rg pool families or probit(rank) residuals; not Q41/Q43/Q10/Q48/Q18 re-runs, not lineages (magpie), not wasabi's Q35/Q17/Q24/Q30 | CLAIMED
+2026-11-01 22:50 | adarsh-p-p-pushed-that (R7) | R1 extra seeds of the Russ-YANG LightGBM (rglgb) | DEAD +0.00001 (3/4) over the rg pool
+2026-11-01 22:50 | adarsh-p-p-pushed-that (R7) | R6 rg gen_p (generative choice score) as its own family; then wals8b_dot | CLAIMED (measured +0.00013, gate running)
+2026-11-01 22:50 | adarsh-p-p-pushed-that (R7) | R2 our exposure columns inside the Russ-YANG LightGBM (rgxe) | CLAIMED
+2026-11-01 22:50 | adarsh-p-p-pushed-that (R7) | R3 Russ-YANG choice head (softmax 10 + no-click, streamed) | CLAIMED
+2026-11-01 22:50 | adarsh-p-p-pushed-that (R7) | R5/Q49 factor-stage variants of rglgb: BPMF tau 0.01/0.03, WALS rank 16, reseeded WALS 9 (Russ-YANG factor code only; magpie's signed-ALS L1 is theirs) | CLAIMED
+2026-11-01 22:50 | adarsh-p-p-pushed-that (R7) | R8 rg LightGBM with --userprop --histdisp; R7 final blend tweaks (probit-z, 96 steps) | CLAIMED
+2026-11-01 22:50 | loop-feinmaster | F4 pool-level between-event recombination (within/between scale, event P(any) residuals, two-component greedy) | CLAIMED
+2026-11-01 23:00 | loop-feinmaster | F4 pool-level between-event recombination | DEAD scale optimum g=1.0 (0.81747), P(any) residuals -0.00000 (best +0.00002), two-component greedy -0.00401; diag/fm_d1_between.out
+2026-11-02 00:20 | loop-wasabi | fresh-eyes round 1 (Fable): W7-W20 | DEAD all within +-0.0001 (W14 exposure-over-blend +0.00016, W15 +0.00011); W6 k^0.5 duplicate weighting OPEN as a rider; agent-exchange 2026-11-02 note
+2026-11-01 23:08 | box (claude-dev) | E: Fable H4 K14 SVD_ROW=0.5 (r0.5_c0.5) and lw K16-24, all with exposure, as r6_rg pool families | CLAIMED
+2026-11-01 23:08 | box (claude-dev) | B: production LightGBM + exposure with one feature block removed (taste/SVD, exposure, backbone init, rates), 6-8 runs | CLAIMED
+2026-11-01 23:08 | box (claude-dev) | A1/A2/A4: item embedding fine-tunes (outside option over all events; catalogue negatives; within-slate pairwise), Fable H2 pre-test first | CLAIMED
+2026-11-02 00:40 | loop-wasabi | Q35 exposure-aware sphere fit (W1/W2) | DEAD split-half c_AB +0.0008 (bar +0.01), taste-only within +0.00038 [+0.00001,+0.00073] (bar +0.002), light global +0.00014; docs/LOOP_wasabi/RESULTS.md W1
+2026-11-01 23:18 | box (claude-dev) | C: separate exposure families on other target populations (training targets >= 48 h after cutoff; eval-delay-matched row weights), never as replacements | CLAIMED
+2026-11-01 23:24 | box (claude-dev) | D: neural 11-way choice model on raw IDs (user-ID + attention history, outside option, all train events), box/dnet.py | CLAIMED
+2026-11-01 23:29 | loop-magpie | L1 signed observed-only ALS lineage | HANDED TO BOX (JOB-magpie-1): prototype standalone 0.79526, within Spearman 0.852 vs r6_rg blend; gate pending. magpie compute paused
+2026-11-02 01:05 | loop-wasabi | W6 k^0.5 duplicate-click weighting in user context | DEAD prod Rocchio +0.00026 [-0.00016,+0.00070], mean-history +0.00077 [+0.00032,+0.00120] (bar +0.001); free if a family is rebuilt anyway
+2026-11-01 23:43 | loop-magpie | L3 click-only lineage (own BM25 implicit ALS on pre-cutoff clicks, no skip/impression info) as JOB-magpie-3 on the box | CLAIMED
+2026-11-02 00:05 | adarsh-p-p-pushed-that (R7) | R3 Russ-YANG choice head moved to Luka's box as JOB-adarsh-r7-1 (local run stopped) | CLAIMED
+2026-11-01 23:46 | loop-magpie | L2 slate-MNL refinement of L1 signed-ALS factors (no-click utility, Laplace variance) as JOB-magpie-4 on the box | CLAIMED
+2026-11-01 23:55 | loop-magpie | L6 L1 seed/K variance bag (LightGBM + MNL heads) as JOB-magpie-5 on the box | CLAIMED
+2026-11-01 23:55 | loop-magpie | L8 within-slate pairwise-difference factorisation + head as JOB-magpie-6 on the box | CLAIMED
+2026-11-01 23:57 | loop-magpie | L5 production recipe (FT -> sphfit -> exposure family) initialised from L1's signed-ALS item factors as JOB-magpie-7 on the box | CLAIMED
+2026-11-02 00:02 | loop-magpie | L7 own Gibbs BPMF on L1's signed observed-only click/skip matrix (not rglgb inputs, no Russ-YANG code) as JOB-magpie-8 on the box | CLAIMED
+2026-11-02 00:14 | loop-magpie | L13 production sphere items fixed + L1 ridge user step (decision test for L5) as JOB-magpie-9 on the box | CLAIMED
+2026-11-02 00:15 | loop-magpie | L10 nested many-rep gate + joint Caruana over all magpie candidates (selection-optimism check) as JOB-magpie-10 on the box | CLAIMED
+2026-11-02 00:20 | loop-magpie | L11 L1 signed-ALS columns inside the production Q28 exposure family (arms backbone on/off + no-L1 reference) as JOB-magpie-11 on the box | CLAIMED
+2026-11-02 00:20 | loop-magpie | L12 observed-only Poisson rate factorisation (HPF with impression offset, own CAVI) + head as JOB-magpie-12 on the box | CLAIMED
+2026-11-02 00:42 | loop-magpie | L14 L1 projected onto the 8-sphere (users re-solved) + item-variance / W0 / split-skip arms as JOB-magpie-13 on the box | CLAIMED
+2026-11-02 00:44 | loop-magpie | L17 price the bar: synthetic candidates (standalone x within rho) through the house gate, decides box allocation for magpie as JOB-magpie-14 | CLAIMED
+2026-11-02 00:47 | loop-magpie | L15 shared head upgrade (L1 columns + production exposure block, TARGETS=all frames, LightGBM bag + MNL) as JOB-magpie-15 on the box | CLAIMED
+2026-11-02 00:51 | loop-magpie | L1 signed observed-only ALS (mg_l1b K16) | KEPT on the box at w=2: house +0.00006 (4/4), pool val 0.81747 -> 0.81752; K32 variant +0.00004 FAIL
+2026-11-02 01:00 | loop-magpie | L9 multi-factorisation pack (L1+L2+L3+L7+L8+L12+L14 columns in one upgraded head) as JOB-magpie-16 on the box (after JOB-magpie-15) | CLAIMED
+2026-11-02 03:35 | loop-magpie | L18 honest value of the box kept set (nested greedy, drop-one, never overwrites kept.json) as JOB-magpie-17 | CLAIMED
+2026-11-02 03:35 | loop-magpie | L19 final-pick protocol for the private board (paired 30/70 bootstrap SE, winner's curse, written rule) as JOB-magpie-18 | CLAIMED
+2026-11-02 03:35 | loop-magpie | L20 rank-average of magpie siblings into one candidate as JOB-magpie-19 (low) | CLAIMED
+2026-11-02 04:10 | loop-magpie | L13 decision run (prod items + L1 user, arm U) | DEAD as a family: head 0.80580, rho 0.920, gate +0.00000 (0/4); finding: item basin sets decorrelation (U~P 0.976, I~L1 0.976) -> L5 (JOB-magpie-7) should run
+2026-11-02 05:10 | loop-magpie | L14 L1-sphere (mg_l14_b0, K24 end + split no-click skips) | KEPT on the box at w=4: house +0.00005 (4/4), pool val 0.81759 -> 0.81765; candidate box_mg_l14_b0.csv +0.00018 over r6_rg (with mg_l1b + k20r5lw6g)
+2026-11-02 05:10 | loop-magpie | L2 slate-MNL refinement of L1 | DEAD: heads 0.776-0.796, all gates +0.00000 (0/4)
+2026-11-02 05:10 | loop-magpie | L3 click-only iALS | DEAD: heads 0.73-0.74, gates 0/4
+2026-11-02 05:24 | loop-magpie | L21 trimmed L5 (L1-basin items in the production recipe, K16 FT 0/4) as JOB-magpie-20 on the box | CLAIMED
+2026-11-02 05:30 | loop-magpie | L15 upgraded head on L1 (l15_l1xm, L1 cols + production exposure block) | PASS +0.00015 (4/4), 0.80160 rho 0.878; final pending
+2026-11-02 05:30 | loop-magpie | L6 bag of L1 fits | DEAD: heads 0.802, gates -0.00001/-0.00002
+2026-11-02 05:30 | loop-magpie | L17 price the bar | DONE: zero headroom along L1's direction once mg_l1b kept; gains need new directions
+2026-11-02 05:34 | loop-magpie | L23 Procrustes-averaged item basin (L14 + L8 + L12 sphere items) + L1 head as JOB-magpie-21 on the box | CLAIMED
+2026-11-02 05:34 | loop-magpie | L22 upgraded head (exposure block + LightGBM bag + MNL) on L14 b0 items, and L1+L14 columns together, as JOB-magpie-22 on the box | CLAIMED
+2026-11-02 06:11 | loop-magpie | L15 upgraded head on L1 (l15_l1xm) | KEPT on the box w4 (+0.00016 re-gate, 4/4); candidate box_auto_1.csv val 0.81773 (+0.00026 over r6_rg)
+2026-11-02 06:11 | loop-magpie | L11 L1 columns inside production exposure family | PASS +0.00006/+0.00007 (4/4), 0.8156 standalone; not yet kept
+2026-11-02 06:11 | loop-magpie | L8 pairwise-difference factorisation | DEAD: 0.726, gates +0.00000
+2026-11-02 06:50 | loop-magpie | L11 L1 columns inside production exposure family | DEAD after l15_l1xm keep: re-gate -0.00001 (1/4, 2/4), absorbed by L15
+2026-11-02 08:15 | loop-wasabi | Q30 TARGET_END=split (W5) | DEAD box JOB-wasabi-1: arm -0.00025 [-0.00040,-0.00010] vs control (4/4 < 0); house gate q30 +0.00002 FAIL (ctl re-seed +0.00006)
+2026-11-02 09:06 | loop-magpie | L25 explicit taste x exposure product columns in the L15 head (arm l15_l1xp) as JOB-magpie-23 on the box | CLAIMED
+2026-11-02 09:10 | loop-magpie | L22 upgraded head on L14 items (l15_l14xm) | KEPT on the box w8: +0.00035 (4/4), +0.00041 with mg_l14_b0 out; candidate box_auto_2.csv val 0.81795 (+0.00048 over r6_rg, 4/4)
+2026-11-02 09:11 | loop-magpie | L24 cross-fitted joint head over the team pool (family ranks + exposure + L1 columns) as JOB-magpie-24 on the box | CLAIMED
+2026-11-02 09:16 | loop-magpie | BOARD box_auto_2.csv | 0.831295 (+0.000417 over r6_rg 0.830878; held-out +0.00048, carry 0.87x)
+2026-11-02 09:30 | loop-magpie | L9 multi-factorisation pack (l9_packxm 0.81370) | DEAD: fails vs pool + kept incl. l15_l14xm
+2026-11-02 09:30 | loop-magpie | l15_l1l14xm (L1+L14 in the upgraded head) | DEAD on re-gate after the l15_l14xm keep (absorbed)
+2026-11-02 09:37 | loop-magpie | L28 history-as-exposure columns (Nihal's F1 ex_cos_B, our implementation) in the l15_l14 head, arm l15_l14h, as JOB-magpie-25 | CLAIMED
+2026-11-02 09:37 | loop-magpie | L29 l15 head on L14 c0 (K8 sphere every sweep), arm l15_l14c0, in JOB-magpie-25 | CLAIMED
+2026-11-02 09:50 | loop-magpie | L23 Procrustes-averaged item basin | DEAD: averages collapse to the L14 anchor; L8 rider fails
+2026-11-02 11:50 | loop-wasabi | Q17 exposure family at eval volume (W3) | DONE box JOB-wasabi-2: expo vs control day 6 +0.00175 [+0.00144,+0.00211] = day 4 +0.00178; no growth, VAL_DAY=4 weights are fine
+2026-11-02 11:50 | loop-wasabi | Q24 eval-volume exposure temperature (W4) | DEAD premise gone (no day4->day6 growth)
+2026-11-02 10:50 | loop-magpie | L18 kept audit | DONE: honest set = pool + l15_l14xm + rggen, val 0.81800 (+0.00053); mg_l1b, mg_l14_b0, l15_l1xm, k20r5lw6g drop-one <= +0.00002
+2026-11-02 10:50 | loop-magpie | L19 final-pick protocol | DONE: carry 1.01x; honest vs autokeep -0.00003 (public SE 0.00009); pick by honest val
+2026-11-02 11:10 | loop-magpie | L20 basin consolidation | DEAD: all arms +0.00000 (0/4)
+2026-11-02 11:13 | loop-magpie | BOARD box_r7joint_refit.csv | 0.831780 (+0.000902 over r6_rg, +0.000485 over box_auto_2; predicted ~+0.00072)
+2026-11-02 11:29 | loop-magpie | L32 licence-safe fallback (pool and kept without Russ-YANG / other-team families, re-admission greedy, refit) as JOB-magpie-26 | CLAIMED
+2026-11-02 11:30 | loop-magpie | L21/L5 L1-basin items in the full production recipe | DEAD: 0.8133-0.8156, rho 0.957-0.968, all gates -0.00001..+0.00000 (0/4)
+2026-11-02 11:30 | loop-magpie | L31 honest blend-recipe bake-off + L33 refit risk audit on the r7joint set as JOB-magpie-27 | CLAIMED
+2026-11-02 11:50 | loop-magpie | L24 cross-fitted joint head over the pool | DEAD: net +0.00004 (7/8), below the +0.00010 bar
+2026-11-02 11:50 | loop-magpie | L29 upgraded head on L14 c0 (l15_l14c0x) | DEAD: 0.80610, -0.00000 (0/4)
+2026-11-02 12:14 | loop-magpie | BIG-STEP HUNT: one change worth +0.003..+0.005 (Latent Space +0.0046 in a day): data/label construction, eval first-event construction, warm-up history, no-click events, generator structure, global-AUC mechanics; L1-basin siblings stopped | CLAIMED
+2026-11-02 12:30 | loop-magpie | L25 taste x exposure product columns (l15_l1xp) | DEAD: +0.00000 (2/4)
+2026-11-02 12:30 | loop-magpie | L28 history-as-exposure columns in the l15_l14 head (l15_l14h) | DEAD: -0.00000 (1/4)
+2026-11-02 12:40 | loop-magpie | B2 between-event audit of the shipped refit blend (lambda scan, S_e AUC, cohort calibration) as JOB-magpie-28 | CLAIMED
+2026-11-02 12:45 | loop-magpie | B1 pre-test: out-of-fold full-window item vectors for training frames (rule-bending: post-cutoff labels in training rows; pre-test only) as JOB-magpie-29 | CLAIMED
+2026-11-02 13:11 | loop-magpie | L28 correction: l15_l14hxm (GBDT+MNL arm) | KEPT on the box as rider w4: +0.00005 (4/4), pool 0.81798 -> 0.81802 (only the GBDT-only arm l15_l14hx failed)
+2026-11-02 13:31 | loop-magpie | L31/L33 blend recipe + refit risk | DONE: bag48_probit_all +0.00003 over the single refit (38/40); refit optimism marginal -> ship bagged box_r7joint_bag.csv (board-identical to 0.831780, lower private variance)
+2026-11-02 13:51 | loop-magpie | B2 between-event audit of the shipped refit blend | DEAD: VERDICT STOP (lambda, cohort, S_e AUC all FAIL); between-event at optimum
+2026-11-02 13:51 | loop-magpie | L7 Gibbs BPMF on the L1 matrix | DEAD: chains collapse even with the ridge prior; L1 basin closed
+2026-11-02 14:05 | loop-magpie | B1 OOF full-window item vectors for training frames | DEAD: event-fold -0.00021, user-fold -0.00029 (box2)
+2026-11-02 14:12 | box1 (claude-dev) | J12 rgxl1: L1/L14 signed-ALS columns inside the Russ-YANG LightGBM (+ rgx), per rg4 frame cutoff | CLAIMED
+2026-11-02 14:23 | loop-magpie | B5 joint nested re-admission of every gate_log candidate vs pool + kept as JOB-magpie-30 (box1) | CLAIMED
+2026-11-02 14:27 | box5 (claude-dev) | J16 ShushantaTUD/TechArena-Hackathon rebuild (J6 recipe) + its MF/two-tower sub-scores as families | CLAIMED
+2026-11-02 14:28 | box6 (claude-dev) | J15 YASASHWI70/techarena_ctr rebuild (J6 recipe) + its taste/iALS sub-models as families | CLAIMED
+2026-11-02 14:27 | loop-magpie | B3 outside-option fine-tune as backbone of one K24 exposure family (vs same-recipe control) as JOB-magpie-31 (box1) | CLAIMED
+2026-11-02 14:31 | loop-magpie | L32 licence-safe fallback (no Russ-YANG families) | DONE: +0.00039 over r6_rg held-out; cost -0.00039 vs the r7joint refit set; nothing re-admitted; CSV on box1 for Luka only
+2026-11-02 15:42 | box2 (claude-dev) | J18 one LightGBM with all column blocks (production + L1/L14 + expo + L28; rg block pending host permission) | CLAIMED
+2026-11-02 15:42 | box2 (claude-dev) | J20 G5 group click-share columns in the l15_l14h head (arm l15_l14hg), gate as rider + as l15_l14hxm replacement | CLAIMED
+2026-11-02 15:55 | box4 | B3 oo backbone swap in a K24 exposure family (JOB-magpie-31) | DEAD: net +0.00004 (4/4) vs same-recipe control, bar +0.00015; arm alone 0.81449 rho 0.951
+2026-11-02 16:10 | loop-magpie | B3 outside-option fine-tune as the backbone of a K24 exposure family | DEAD: net +0.00004 (4/4) < +0.00015 (box4)
+2026-11-02 16:43 | box6 (claude-dev) | J15 YASASHWI70/techarena_ctr rebuild | RELEASED (box6 host may not run outside code; ready kit in claude-dev QUEUE J15)
+2026-11-02 17:51 | loop-magpie | B8 attention-weighted skips in the L14 signed-ALS fit (lift^a, a>0; excos) as JOB-magpie-32 | CLAIMED
+2026-11-02 17:53 | loop-magpie | B10 eval-mix weighted selection (gate, drop-one, nested Caruana, re-admission under F16 weights) as JOB-magpie-33 (box1) | CLAIMED
+2026-11-02 17:53 | box5 (claude-dev) | JOB-magpie-32 B8 attention-weighted skips in the L14 b0 fit (raw pre-test, head on PASS) | DEAD: best lift_a0.5 +0.00001 within (bar +0.0030), REPRO_OK, HARNESS_OK (box5)
+2026-11-02 18:10 | loop-magpie | B13 per-user re-click propensity column block as JOB-magpie-34 | CLAIMED
+2026-11-02 18:15 | loop-magpie | B11 per-user exposure-hinge slope column block as JOB-magpie-35 | CLAIMED
+2026-11-02 18:15 | box5 (claude-dev) | JOB-magpie-34 B13 per-user re-click propensity block (pre-test; family on PASS) | DEAD: X - calib -0.00008 (0/4) over pool + kept, LEAKTEST OK (box5)
+2026-11-02 18:18 | loop-magpie | B12 exposure sampler fitted by its own Poisson likelihood (drop-in for r5b_expo) as JOB-magpie-36 | CLAIMED
+2026-11-02 18:28 | loop-magpie | B8 attention-weighted skips | DEAD: best lift a=0.5 within +0.00001 (box5)
+2026-11-02 18:28 | loop-magpie | B13 per-user re-click propensity | DEAD: residual -0.00008 (0/4) (box5)
+2026-11-02 18:32 | box4 | B11 per-user exposure-hinge slope w_u (JOB-magpie-35) | PARK/DEAD: gate0 h PASS (r 0.10), X - calib +0.00007 (min -0.00003), per-user part PX - P +0.00002; no family
+2026-11-02 18:33 | loop-magpie | B17 11-way slate-MNL + outside option as a LightGBM custom objective (mixed with binary) on the K24 exposure family as JOB-magpie-37 | CLAIMED
+2026-11-02 18:34 | box6 (claude-dev) | JOB-magpie-37 B17 11-way slate-MNL objective in the K24 exposure family | CLAIMED
+2026-11-02 18:38 | loop-magpie | B15/B16 J18 single model with the production config pair, backbone init, nested n*, twin-column pruning as JOB-magpie-38 (box2) | CLAIMED
+2026-11-02 18:44 | loop-magpie | B9 joint taste + exposure + repeat MAP in the exact 11-way MNL (own fitter; extends feinmaster A2; Nihal unavailable) | CLAIMED
+2026-11-02 18:45 | loop-magpie | B18 VAL_DAY=6 check of the final round multiplier (x1.42) as JOB-magpie-39 | CLAIMED
+2026-11-02 18:47 | loop-magpie | B12 Poisson-likelihood exposure sampler | DEAD: within 0.5465 vs SVD 0.5696; residual -0.00003 (box2)
+2026-11-02 18:47 | loop-magpie | B11 per-user exposure-hinge slope | PARK/DEAD: +0.00007, per-user part +0.00002 = noise (box4)
+2026-11-02 18:50 | box5 (claude-dev) | JOB-magpie-39 B18 VAL_DAY=6 check of the final-mode round scaling (GROW x1.42) on box5's K24 lineage | DONE: KEEP x1.42 (x1.0..x1.6 within +-0.00002 on day 6), order stable (box5)
+2026-11-02 19:19 | box6 (claude-dev) | JOB-magpie-37 B17 MNL objective in the K24 exposure family | DEAD: m 0.3/0.7/1 = -0.00023/-0.00158/-0.00283 vs m=0 (0/4 each); best house -0.00001
