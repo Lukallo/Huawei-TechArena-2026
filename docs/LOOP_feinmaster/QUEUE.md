@@ -155,7 +155,7 @@ h 1-4 or delay >= 48 h.
      Verdict in numbers: 38 columns tested; the only direction above noise is the RECENCY-weighted exposure profile (F9, +0.000036, below the +0.00005 bar);
      exposure geometry beyond the cosine (F10), slate composition (F11) and time / trend / repeat / label-split context (F12) are closed. -->
 
-## F9 [RUNNING: fm-executor 2 Nov 09:35, one fm_gate run; low prior: diagnostic +0.000036 (3/4) from C4, +0.000034 (4/4) from the event time, below the +0.00005 bar; one fm_gate run only] Recency-weighted exposure profile as a third fixed term over A1
+## F9 [DEAD: fm_gate +0.00029 gross includes A1 (+0.00024 same folds); increment over A1 +0.00004 4/4 < +0.00005; no A2] Recency-weighted exposure profile as a third fixed term over A1
 **Mechanism.** A1's profile e_u is the flat mean of the item exposure factors over every base impression. If the recommender's exposure state drifts
 (its candidate pool for a user moves with its own feedback), the impressions nearest to the target event carry more of the exposure direction the
 target slate was drawn from, and the cosine to a recency-weighted profile e_u(tau) = sum w_t f_i / sum w_t, w_t = exp(-age/tau), should order the

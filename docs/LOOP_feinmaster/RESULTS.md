@@ -117,3 +117,15 @@ empty 0, delay48 5.3. A = extras in the profile sum/count only; B = also in the 
 - **Leak:** labels never read for features; base impressions < cutoff (C4 val, C7 eval = all train), own slate, history entries h_ts < T0
   (given at prediction time; [T0, C) entries checked to be base impressions already; none >= C). g1/g2 fixed from F1's cross-fit on val. No eval labels.
 - **Verdict: KEPT** (+0.00024 4/4, net +0.00020).
+
+## F9 (2 Nov 09:36, fm-executor, discoverer OOF `data/fm_d3_geom2_best_va.npy`, log `logs_feinmaster/gate_d3rec.log`): recency-weighted exposure profile as a third term over A1. DEAD
+- The one fm_gate run: d3rec (= A1 + 0.015-0.02 * cen(cos_rec96 - ex_cos_old)) **+0.00029 [0.00027 0.00024 0.00029 0.00035] 4/4**, standalone 0.81770,
+  within Spearman vs blend 0.9921, vs rglgb 0.9394. Peak 0.57 GB, 240 s.
+- That gross includes A1 itself (the gate base is the plain r6_rg pool). A1 on the same folds (`gate_exporesid.log`): +0.00024 [0.00022 0.00022 0.00024 0.00029].
+  **Increment of the recency term over A1: +0.00004, folds [+5e-5 +1e-5 +5e-5 +6e-5] (4/4)** (fold AUCs 0.81669/0.81867/0.81712/0.81813 vs
+  0.81664/0.81866/0.81707/0.81807; the +0.00004 artefact cancels in this difference). The "gross >= +0.00009" bar is met only by
+  counting A1; against A1 it is below the +0.00005 keep bar, and far below the +0.00015 a CSV over the current A1 file needs. So A2 is not
+  opened and no eval was built.
+- Cohorts (discoverer, A1 -> A1 + term): h 1-4 0.74905 -> 0.74917, delay48 0.79189 -> 0.79208, new user / empty unchanged.
+- Leak: label-free (base impressions < C4 with their event times, own slate); g from the discoverer's val cross-fit.
+- **Verdict: DEAD** (+0.00004 over A1, 4/4, < +0.00005). It agrees with the discoverer's diagnostic of +0.000036.
