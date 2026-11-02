@@ -28,7 +28,7 @@ Build:
    bagged version (L33).
 Claim it in LOOP_CLAIMS (box1, rgxl1). Expected +0.0001 to +0.0003, P 0.4.
 
-## J13 [OPEN, box1/box2, MEDIUM] Russ-YANG columns inside our exposure bag (Adarsh's R4; reverse cross-pollination)
+## J13 [RUNNING box2 (claimed 2 Nov), MEDIUM] Russ-YANG columns inside our exposure bag (Adarsh's R4; reverse cross-pollination)
 Adarsh's QUEUE_A R4 (never run, "waiting for spec"): rg's `wals9_dotavg*`, `wals8b_*`, `gen_p`, `gen_dot` as extra
 columns in our tsfx24g-style exposure bag (box/family.py on the K24 caches).
 - The rg feature parquets exist only for rg frame rows, so recompute their WALS/gen features at **our** cutoffs (days
