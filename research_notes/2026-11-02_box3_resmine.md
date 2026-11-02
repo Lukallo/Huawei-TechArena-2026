@@ -272,3 +272,13 @@ to +0.00002 (J21, box2), so this would vanish. Not a job.
 **Calibration of the residual harness:** G6's val-residual gain (+0.00035) carried 1:1 into a production single model
 (batch 12, +0.00035 bag val), and G5's into a head as a replacement (+0.00012 house, J20). Increments of <= +0.0001 at the
 residual level have not survived a head.
+
+# box3 batch 14: user x exposure-group affinity as a choice residual: NEGATIVE
+
+Idea: G5's click share mixes taste with a user x group affinity; isolate the affinity as sum(y - p) over the user's
+impressions in each group, p from a taste-only softmax (unit L1 cos, MLE beta), shrunk (kappa 5/20), K20/K40.
+- In-sample (`box/box3_g10.py`, L1 at C4, residuals on all pre-C4 clicked events): beta hits the grid edge (14) because the
+  clicks are already in the vectors; affinity alone +0.00006/+0.00001, G6 + affinity +0.00036 (G6 +0.00035).
+- Out-of-sample (`box/box3_g10o.py`, L1 at C2, residuals on clicked events in [C2, C4), beta 6.5): alone +0.00005 (3/4) /
+  +0.00002; G6 + affinity +0.00034 / +0.00032, i.e. -0.00001..-0.00003 vs G6.
+G5/G6's gain is not a measurable affinity beyond taste; it acts as an absolute click profile the head combines with the rest.
