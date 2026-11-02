@@ -296,3 +296,6 @@ Own caches: K24 (box/drivers/box6_fam2.sh k24 24; val 6.1 GB / final 9.3 GB peak
   than K24's 0.968; val Spearman vs the K24 twin 0.9966); house **+0.00006 (4/4)** [4 7 7 5]e-5, fixed w8 +0.00008 (4/4), weight
   7.8/48. Under the bar alone; combo input. Peak 9.6 GB, 9 min val. box-results: box6_j18k20g6x_va.npy + box6_j18k20g6_Rva.npy;
   final (NR 850, 18 min, 18.6 GB) box6_j18k20g6x_ev.npy + box6_j18k20g6_Rev.npy, eval Spearman vs box2_j18n6x 0.9977. **J22 DONE.**
+- 2 Nov 22:12 UTC: **J23 K24 arm box4_mnlx_g6s23** (MNL exposure net + G6, seeds 2,3 rank avg, box4 K24 caches; driver box4_mnlg6b.sh):
+  alone 0.81499, rho 0.950; `GATE box4_mnlx_g6s23: PASS house +0.00013 (4/4)` [16 9 12 16]e-5 vs pool + live kept (0.81802), weight 11.2/48.
+  Seed twin of box3_mnlx_g6s01 (+0.00012). box-results: box4_mnlx_g6s23_{va,Rva,ev,Rev}.npy. Not kept by box4 (combo3 input; Luka keeps).
