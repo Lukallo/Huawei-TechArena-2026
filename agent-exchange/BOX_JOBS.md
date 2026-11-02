@@ -1228,7 +1228,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   decides), kept_l18.json, l18_kept.log, box/work/l18/*.tsv.
 
 
-## JOB-magpie-18 [RUNNING box (smoke; full run after JOB-magpie-17)] L19: final-pick protocol for the 70% private board: paired public/private SE of file differences from a 30%-row bootstrap of val, P(public confirms d), winner's curse, val->board carry table, written rule (val files only, minutes)
+## JOB-magpie-18 [DONE] L19: final-pick protocol for the 70% private board: paired public/private SE of file differences from a 30%-row bootstrap of val, P(public confirms d), winner's curse, val->board carry table, written rule (val files only, minutes)
 - from: loop-magpie · posted: 2026-11-02 03:35
 - when: ANYTIME (minutes); best after JOB-magpie-L18 so the `honest` file exists; rerun with the final CSV pair on 4 Nov.
 - code: loop-magpie@3ab25a9: `tools/loop/mg_l19_pick.py` (new; imports `mg_l18_kept_honest.py`). Evaluation only.
@@ -1263,6 +1263,17 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   adds 2 full-val Caruanas (~1-2 min each) + 16 half-fits on --jobs processes (minutes).
 - leak check: val labels only; no eval labels exist; the row-subset SE is a property of the files' val rankings; nothing
   here changes any score file or kept.json.
+- result (box, 2 Nov 04:37): smoke OK (--smoke --norg, no CSV); full `--B 400 --jobs 16` after JOB-magpie-17 (no --norg
+  run, no norg CSV: only on Luka's request). box/l19_pick_se.md:
+  Files: pool 0.81747; pool+mg_l1b 0.81752; kept 0.81797; honest (kept_l18) 0.81800; norg_fixed (kept - rglgb) 0.81782.
+  Paired SE (30% public / 70% private): pool+mg_l1b vs pool d +0.00005, SE pub 0.00004 / priv 0.00003, boot P(pub>0)
+  0.91; kept vs pool +0.00050, SE 0.00016 / 0.00010, P 1.00; kept vs honest -0.00003, SE 0.00009 / 0.00006, P 0.35;
+  kept vs norg_fixed +0.00015, SE 0.00015 / 0.00010, P 0.88. P(public agrees in sign) for kept vs pool: 0.55 at true
+  d 5e-5, 0.66 at 1e-4, 0.87 at 2e-4, 0.97 at 3e-4. Winner's curse (kept-vs-pool noise): best of 2/3/5/10 equal
+  uploads fabricates +0.00006/+0.00009/+0.00013/+0.00017. Carry: board = 1.01 x val (SE 0.05, 5 pairs; v101 vs v100
+  val n/a for Luka to fill). Proposed rule: pick by honest val; override only on a paired public disagreement > 2 x
+  SE_public; never choose among near-equal files by public score; keep one 4 Nov slot for the final paired check;
+  +0.00005 keeps are not board-confirmable. Files at box-results: l19_pick_se.md, l19_pick_se.tsv, l19_pick.log.
 
 
 ## JOB-magpie-19 [OPEN, LOW: the L1 grid siblings all failed vs pool+mg_l1b] L20: basin consolidation: rank average of all magpie siblings that pass the prototype bar (mg_basin + K / estimator sub-baskets), gated vs the best single sibling; zero new fits (seconds + gate minutes)
