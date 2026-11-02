@@ -60,3 +60,20 @@ its cache files are complete and writes the lineage markers. `box/family.py` now
 training slots (flock in box/work/.slots) so ~21 queued families don't all train at once.
 - **KEPT mg_l1b w=2** (final ../jobs/m2/data/l1/mg_l1b_ev.npy): pool val 0.81747 -> 0.81752, folds [-3e-5 +8e-5 +4e-5 +9e-5].
 - mg_l1k32 (K32): standalone 0.79021, Spearman 0.834; house +0.00004 (4/4) FAIL (bar +0.00005).
+
+## J6 Engr-Riaz (box/drivers/j6_riaz.sh): DEAD
+Full 0.8174 stack (V20 trees on an 18 GB cache -> torch DIN chain -> ALS correction -> logistic head) not rebuildable
+within "paths/threads/cutoff" (audit-JSON gated stages, hard-coded row counts). Ran the self-contained experts with
+their frozen settings (val 25 min, final 38 min, peak 1.9 GB):
+| family | alone | Spearman vs pool | house |
+|---|---|---|---|
+| riaz_e3 (exposure-typicality expert) | 0.5549 | 0.118 | FAIL +0.00000 (0/4) |
+| riaz_bag1 (seq bag) | 0.7610 | 0.737 | FAIL +0.00000 (0/4) |
+| riaz_c1 (MF choice) | 0.7484 | 0.670 | FAIL -0.00000 (2/4) |
+| riaz_c2uv | 0.7424 | 0.749 | FAIL -0.00000 (2/4) |
+Decorrelated but far too weak (Caruana weight 0/48). Files data/box/riaz_*_{va,ev}.npy.
+
+## E (Fable H4) first gates
+- **k20r5lw6g** (K20, r0.5 c0.5, FT_LOGW 0.6): alone 0.81496, Spearman 0.960, **PASS house +0.00008 (4/4)**, fixed w=8. Final running; autokeep will re-gate + keep.
+- k16r5c35g: alone 0.81441, Spearman 0.962, FAIL house -0.00000 (2/4).
+- J6 H1di: h1di_mf alone 0.5276, FAIL (0/4).
