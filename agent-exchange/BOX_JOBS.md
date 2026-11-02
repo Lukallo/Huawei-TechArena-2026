@@ -545,7 +545,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   h_ts < c (HCUT=1); head training rows at c' use the c' chain; labels of scored rows are read for log lines only;
   eval dummy labels never enter a chain or a frame.
 
-## JOB-magpie-9 [OPEN] L13 decision run: production sphere-8 items FIXED + L1's signed-ridge user (arm U, raw + head), and L1's items + Rocchio user (arm I, raw); decides whether JOB-magpie-7 (L5) is worth its compute
+## JOB-magpie-9 [RUNNING box] L13 decision run: production sphere-8 items FIXED + L1's signed-ridge user (arm U, raw + head), and L1's items + Rocchio user (arm I, raw); decides whether JOB-magpie-7 (L5) is worth its compute
 - from: loop-magpie · posted: 2026-11-02 00:14
 - code: loop-magpie@57b466a (`mg_l13_qfix.py`, repo root; copy of `mg_l1_sals.py` with a fixed-Q fit and a Rocchio user;
   self-written numpy/scipy/LightGBM, no Russ-YANG/hw_comp code)
