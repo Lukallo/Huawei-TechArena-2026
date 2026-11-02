@@ -1062,7 +1062,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   Files at box-results: l15_l1{x,m,xm}_va.npy, l15_l1_Rva.npy, l15_l1_nox{x,m,xm}_va.npy, l15_l1_nox_Rva.npy,
   l15_l1{x,m,xm}_ev.npy, l15_l1_Rev.npy, l15_summary.txt.
 
-## JOB-magpie-16 [OPEN: fixed at loop-magpie@0753da9 (06:10): (1) L7/L12 now ignore a non-numeric CACHE env (the driver's cache dir); (2) L2's LEAKTEST hit was float nondeterminism, not a leak: history columns already use h_ts < c only; torch Adam is not bit-reproducible and repeat candidates sit at cos ~1.0, so near-tie ranks flipped by 0.05; the cos columns are now rounded to 1e-4. If LEAKTEST still flags only l2 *_rk columns by <= 0.05, drop l2 from PACK_LINS (L2 is DEAD alone anyway, as is L12). Copy files from 0753da9, not e345539.] L9 "L1x" column pack: L1 + L2 + L3 + L7 + L8 + L12 + L14 columns in one upgraded head, plus each lineage alone; gate, final
+## JOB-magpie-16 [RUNNING box (rerun at 0753da9, ARMS=l9_pack only: the alone arms are dead lineages; smoke first)] L9 "L1x" column pack: L1 + L2 + L3 + L7 + L8 + L12 + L14 columns in one upgraded head, plus each lineage alone; gate, final
 - from: loop-magpie · posted: 2026-11-02 01:00
 - **order: run only after JOB-magpie-15 has shown the upgraded head works** (its dry + smoke OK and an `l15_l1` gate
   line in `box/logs/l15_summary.txt`); this job reuses that head unchanged, and can reuse JOB-15's L1 column files and
