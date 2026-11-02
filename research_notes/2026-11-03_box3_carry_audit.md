@@ -5,7 +5,7 @@ combo6 0.70x). (1) Public-board noise, or optimistic combo refits? (2) Which fil
 
 Inputs: box2's val sides of the a2-form files (`box2_a2_combos_va.zip` on box-results: a2 / combo3 / combo4 / combo6, pool
 va_rowidx order, weights = the shipped full-val Caruana refits, eval sides reproduced exactly by box2). combo2b's val side
-was not exported (asked box2); its SE is taken from combo3 (same family set minus one member). Board diffs vs a2 (laptop
+was exported later by box2 (box2_combo2b_va.npy, 23:54); its own SE equals the combo3 proxy used first (0.00008). Board diffs vs a2 (laptop
 00:20): combo2b +0.000078, combo6 +0.000181. Honest nested gains (box2_combo.py, house halves, Caruana refit inside each
 train half): combo2b +0.00020, combo3 +0.00024, combo4 +0.00024, combo6 +0.00026 (all 4/4).
 Scripts: `box/box3_carry.py` (part A), `box/box3_carry_b.py` (part B). 15 s each on 80 cores.
@@ -17,6 +17,7 @@ L19 (`SD / sqrt(1-f) * sqrt(n_sub / N_board)`, N_public 158,817, N_private 370,5
 
 | pair | full-val delta (in-sample weights) | SE public | SE private | SE(public - private) |
 |---|---|---|---|---|
+| combo2b - a2 | +0.00017 | 0.00008 | 0.00005 | 0.00010 |
 | combo3 - a2 | +0.00021 | 0.00008 | 0.00006 | 0.00010 |
 | combo4 - a2 | +0.00023 | 0.00009 | 0.00006 | 0.00010 |
 | combo6 - a2 | +0.00024 | 0.00010 | 0.00006 | 0.00011 |
@@ -28,7 +29,7 @@ uncertain ones, so a 30 % sample moves the difference by +-0.0001.
 | file | honest val gain | public gain | public - honest | in SE_public |
 |---|---|---|---|---|
 | combo6 | +0.00026 | +0.000181 | -0.00008 | -0.8 |
-| combo2b | +0.00020 | +0.000078 | -0.00012 | about -1.4 (combo3 SE) |
+| combo2b | +0.00020 | +0.000078 | -0.00012 | -1.5 (own SE, box2's export 23:54) |
 
 Both are inside the noise. A "carry ratio" of a +0.0002 gain is a ratio of two noisy numbers: with SE_public 0.0001 its 68 %
 band is roughly 0.5x-1.5x, so 0.4x and 0.70x say nothing about the refits by themselves. The earlier 1.0x carries were larger
