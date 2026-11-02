@@ -2293,3 +2293,61 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   3. (a) at g 0.105 nets +0.00028 over the control (bar +0.00015), so **`box2_r7joint_a2.csv`** = rank(S_ev + R_ev + 0.105 J_ev)/(n+1), rowid order of
      box_r7joint_refit.csv, is on box-candidates (box2 prefix; nothing uploaded to the board). Rank corr vs box_r7joint_refit.csv 0.99866.
   Cohort within-AUC not run. Code: claude-dev box/box2_fm2.py. Logs: box2_fm2_gates.tgz on box-results. Runtime ~15 min, < 3 GB.
+
+## JOB-magpie-32 [OPEN, any idle box with the L14 setup; raw pre-test ~10-20 min] box3/box4/box5 (any box with the r6_rg pool; K24 val/final caches only for the head step): B8 attention-weighted skips in the L14 b0 signed-ALS fit (skip weight x lift^a, a in {0.5, 1, 2} + an ex_cos arm, negative controls a = -1), raw within-AUC pre-test at the VAL_DAY=4 cutoff vs the b0 control; PASS >= +0.0030 within -> l15 head arm gated vs pool + kept (~15-25 min pre-test; head ~1.5 h only on PASS)
+- from: loop-magpie · posted: 2026-11-02 17:51
+- code: recipe from claude-dev@45acf1c (r5b_expo.py; box/gate.py and box/kept.json are read from $BOX), plus
+  files copied in from loop-magpie@9ed9398: `mg_b8_attskip.py`, `mg_b8_driver.sh` (pre-test) and, for the head step,
+  `mg_l1_sals.py mg_l11_family.py mg_head.py mg_l15_driver.sh mg_l9_adapters.py` (+ `mg_l28_expoB.py` only if
+  HEAD_ARM=b8_l14h). No existing file is edited. Untested (written without running; the laptop runs no compute): dry and
+  smoke first.
+- what (QUEUE.md B8, BIGSTEP.md Round 3): `mg_b8_attskip.py` = mg_l14_sph.py verbatim (defaults = L14 b0: K=24 SPH=8
+  SPH_MODE=end ANC 0.3 WSNC 0.1 WS 0.1 A 0.3 LAM 3 SW 20 svd init) with one change in fit(): every skip cell weight x
+  g_ui / mean(g), g from the impressions of slates with e_ts < cut only (asserted, label-free). Arms (one day-4 fit each,
+  MODE=raw): `ctl` (SKIPW=none = b0 exactly), `lift_a0.5 / lift_a1 / lift_a2` (g = lift^a, lift = P(i shown to u) /
+  P(i shown) from the rank-8 SVD of the binary pre-cutoff impression matrix, clipped 0.2-5: Fable R4 V3 recipe),
+  `excos_a1` (g = 0.5 + 1.5 sigmoid(z(ex_cos)), r5b_expo ex_cos on the pre-cutoff impressions, factor 0 dropped),
+  negative controls `lift_am1` (a = -1, skips only) and `liftpos_am1` (a = -1 on skips AND clicks = V3 replica, which
+  lost 0.0064 within). Click cells are unweighted except in liftpos. Then MODE=cmp on the 479,090 pool rows: AUC,
+  within-AUC (30,145 clicked events), delta within vs ctl with a paired event bootstrap (200 draws), within Spearman vs
+  ctl / r6_rg blend / the kept l15_l14hg val file (auto-found under $BOX, or HGREF + HGREF_ROWS).
+- run (Linux bash):
+  ```
+  git fetch origin claude-dev loop-magpie; git worktree add ../job_b8 45acf1c
+  for f in mg_b8_attskip.py mg_b8_driver.sh mg_l1_sals.py mg_l11_family.py mg_head.py mg_l15_driver.sh mg_l9_adapters.py; do
+    git show 9ed9398:$f > ../job_b8/$f; done
+  cd ../job_b8; export BOX=<box repo root>          # .venv, data/{train,eval,meta}.npz, adx/pool_rg/, box/kept.json
+  bash mg_b8_driver.sh dry                          # inputs, compile, arm table, l15_l14hg reference -> DRY_OK
+  bash mg_b8_driver.sh smoke                        # SMOKE=1 (SW 2, 2,000 events) ctl / lift_a1 / excos_a1 / liftpos_am1
+                                                    # + cmp on the smoke files -> SMOKE_OK (REPRO_MISMATCH is expected here)
+  SMOKE_HEAD=1 bash mg_b8_driver.sh smoke           # optional, needs the K24 val cache: also the l15 smoke (LEAKTEST) on
+                                                    # the b8 L14 columns (lift a1)
+  nohup bash mg_b8_driver.sh run > box/logs/b8_driver.out 2>&1 &     # 7 arms, P=4 at once, resumable; head only on PASS
+  ```
+  Stop and report if dry or smoke fails, or if the run prints **REPRO_MISMATCH** (the control must reproduce b0 raw
+  cosf AUC 0.79263 / within 0.7925 / rho blend 0.8981: else the harness is not b0 and the arms are not readable) or
+  **HARNESS_WARN** for liftpos_am1 (the V3 replica must come out negative, ~-0.006).
+  Env: P (arms at once, 4), FIT_NT (BLAS threads per arm, 8), HEAD (auto = on PASS | 1 | 0), HEAD_ARM (b8_l14 | b8_l14h),
+  EXPO_DIR / FINAL (passed to the l15 driver), ARMS / NEG (arm table).
+- verdict (stdout `VERDICT B8:` line, box/logs/b8_summary.txt): best non-negative-control arm **PASS >= +0.0030 within**
+  over ctl -> head step; **PARK +0.0010..+0.0030** (rider for a family rebuilt anyway; no head); **DEAD < +0.0010**.
+- head step (automatic on PASS; or `B8_BEST=<arm> bash mg_b8_driver.sh head`): the driver builds `b8head/` (links to
+  the job files, mg_l14_sph.py := a copy of mg_b8_attskip.py, a copy of mg_l15_driver.sh with arms `b8_l14` (LIN=l14)
+  and `b8_l14h` (+ L28 expoB) added by sed, checked) and runs the L15 head (TARGETS=all frames on the K24 cache rows +
+  cache exposure columns + production exposure block + LightGBM 4 x 900 + 11-way MNL) on the best arm L14 columns
+  (L14CFG = b0 + that arm SKIPW / SKIPA, CDR=data_b8). The l15 driver gates `b8_l14{xm,x}` vs pool + kept
+  (`box/gate.py gate`, appended to box/gate_log.tsv) and builds finals for a PASS (FINAL=pass). **Also gate the passing
+  arm with l15_l14hg OUT of the base** (spec: the B8 column replaces l15_l14hg if >= +0.00010, 4/4), using the box usual
+  leave-one-out gate; report both; do not touch kept.json (Luka keeps).
+- outputs: `data/b8_<arm>_rawcos_va.npy` (pool va_rowidx order), `box/work/b8/raw_<arm>.log` (B8 cut lines: lift /
+  ex_cos quantiles vs Fable 0.64/0.78/0.89/1.04/1.37, weight multiplier quantiles), `box/work/b8/cmp.log`,
+  `box/logs/b8_summary.txt` (paste it whole); on the head step `b8head/box/work/l15/b8_l14{xm,x}_va.npy`, `b8_l14_Rva.npy`,
+  GATED files, `b8head/box/logs/l15_summary_data_b8.txt`, finals `b8head/box/work/l15/l1/b8_l14xm_ev.npy` + `b8_l14_Rev.npy`.
+- resources (estimates): one K24 SW 20 fit + one rank-8 (or rank-24) SVD per arm, ~5-10 min and ~8-12 GB each; 7 arms at
+  P=4 x 8 threads ~20-25 min wall, < 50 GB peak; cmp < 2 min. Head step (PASS only): 4 + 7 L14 column fits + the l15 head
+  as JOB-magpie-22 (~1.5 h).
+- leak check: each fit at cutoff c reads only slates with e_ts < c and history with h_ts < c (mg_l14_sph asserts); the
+  B8 weights use only the impressions (user, item) of those pre-cutoff slates, never a label (asserted e_ts < c in
+  cell_weights); scored events have e_ts >= c (asserted). Final fits (head step) exclude eval rows (asserted); the
+  exposure weights there use pre-cutoff train impressions only (stricter than r5b_expo, which also adds the target
+  slates). mg_head LEAKTEST covers the head columns. Clean under the team rule.
