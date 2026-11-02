@@ -1243,3 +1243,106 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   < 40 GB total (JOB-magpie-7 block has the per-step numbers).
 - leak check: as JOB-magpie-7: L1's Q at cutoff c from train impressions with e_ts < c and history entries with
   h_ts < c only (asserted); the recipe's FT/sphfit/caches are the box's leak-fixed versions at each cutoff.
+
+## JOB-magpie-21 [OPEN, medium: L17 says strength along L1 alone has no headroom; this mixes in L8/L12 item directions] L23: Procrustes-averaged multi-estimator item basin on the 8-sphere (L14 anchor + L8 pairwise + L12 HPF item vectors, sphere-projected, Procrustes-aligned, averaged) -> one L14 ridge user solve + L1 head; pre-test, val arms, gate, final
+- from: loop-magpie · posted: 2026-11-02 05:34
+- code: loop-magpie@b0be78e: `mg_l23_qavg.py` (new, repo root) + a QLOAD env hook in `mg_l14_sph.py` (default off: L14
+  behaviour unchanged). Imports `mg_l14_sph`, `mg_l8_pairfac`, `mg_l12_hpf` with MODE=lib (as mg_l9_adapters does). Own
+  numpy/scipy, no external code. Untested (written without running; laptop runs no compute): run the smoke first.
+- what: at every cutoff, item vectors from three estimators: L14 b0 (K24 signed ALS -> sphere-8, = the kept mg_l14_b0's
+  items, the ANCHOR), L8 (pairwise click-minus-skip factorisation, K16) and L12 (HPF K24, log of the item shape ls).
+  L8 / L12 are projected like L14 (centre on observed items, top-8 PCs, unit norm), rotated onto L14's axes by orthogonal
+  Procrustes over shared items, then averaged (w1 equal, w2 weights = raw within-AUC - 0.75; w1x / w2x without L12),
+  renormalised. mg_l14_sph.py then runs with K=8 and QLOAD: it skips its own sweeps, loads those items, re-solves L14's
+  ridge users against them, and the L1 head runs unchanged. The pre-test (day 4, before any head) prints the alignment cos
+  for each member; the raw within-AUC through the L14 user solve and the within rho vs blend / rglgb / mg_l14_b0 raw for
+  each member and each average; and the RULE lines. A member enters only with within-AUC >= 0.775 and alignment cos in
+  [0.6, 0.97]. L8 / L12 alone through the same path = the sphere riders.
+- run (job worktree, data/ linked to the box's data, `export POOL=<box repo>/adx/pool_rg/pool_r6_rg.npz`;
+  `export L14RAW=<JOB-magpie-13 worktree>/data/mg_l14_b0_rawcos_va.npy` (report only); `export
+  L12_CACHE_DIR=<JOB-magpie-12 worktree>/data/mg_l12_cache` if it exists (L12 fits reused per cutoff and mode; check with
+  `CC_LINS=l12 L12_CACHE_DIR=... .venv/bin/python mg_l9_adapters.py cachecheck`), else leave unset (own CAVI fits)):
+  ```
+  # 0. smoke (whole chain on the members' smoke settings: L14 SW 2, L8 K8 SW 2, L12 K8 6 iters; 2,000 events; *_smoke
+  #    files, not gateable). Run line by line; stop and report at the first failure.
+  for m in l14 l8 l12; do SMOKE=1 STEP=qfit QMODE=val MEM=$m FIT_NT=4 .venv/bin/python -u mg_l23_qavg.py > l23_smoke_qv_$m.log 2>&1 & done; wait
+  grep -L QFIT_OK l23_smoke_qv_*.log      # must print nothing
+  SMOKE=1 STEP=qavg QMODE=val .venv/bin/python -u mg_l23_qavg.py > l23_smoke_qavg_val.log 2>&1
+  SMOKE=1 MODE=head INIT=svd K=8 SPH=8 SPH_MODE=end ANC=0.3 WSNC=0.1 WS=0.1 W0=0 LAM=3 NT=8 OUTN=mg_l23_w1 \
+    QLOAD='data/mg_l23q/mg_l23_Q8_w1_val_c{c}_smoke.npy' .venv/bin/python -u mg_l14_sph.py > l23_smoke_head.log 2>&1
+  for m in l14 l8 l12; do SMOKE=1 STEP=qfit QMODE=final MEM=$m DAYS=6,7 FIT_NT=4 .venv/bin/python -u mg_l23_qavg.py > l23_smoke_qf_$m.log 2>&1 & done; wait
+  grep -L QFIT_OK l23_smoke_qf_*.log      # must print nothing
+  SMOKE=1 STEP=qavg QMODE=final DAYS=6,7 ARMS=w1 .venv/bin/python -u mg_l23_qavg.py > l23_smoke_qavg_final.log 2>&1
+  SMOKE=1 MODE=final INIT=svd K=8 SPH=8 SPH_MODE=end ANC=0.3 WSNC=0.1 WS=0.1 W0=0 LAM=3 NT=8 OUTN=mg_l23_w1 \
+    QLOAD='data/mg_l23q/mg_l23_Q8_w1_final_c{c}_smoke.npy' .venv/bin/python -u mg_l14_sph.py > l23_smoke_final.log 2>&1 && echo SMOKE_OK
+  # (if the smoke qavg logs "w1: anchor only", the smoke heads still run: the file is the anchor's items)
+  # 1. val member fits: 3 members x days 1-4 = 12 independent processes, 8 at a time
+  for m in l14 l8 l12; do for d in 1 2 3 4; do echo "$m $d"; done; done | xargs -P 8 -L 1 sh -c \
+    'STEP=qfit QMODE=val MEM=$0 DAYS=$1 FIT_NT=2 .venv/bin/python -u mg_l23_qavg.py > l23_qv_$0_d$1.log 2>&1'
+  grep -L QFIT_OK l23_qv_*.log            # must print nothing
+  # 2. align + average + day-4 PRE-TEST (writes data/mg_l23q/mg_l23_Q8_<arm>_val_c<cut>.npy, mg_l23_qavg_val.json)
+  STEP=qavg QMODE=val FIT_NT=8 .venv/bin/python -u mg_l23_qavg.py > l23_qavg_val.log 2>&1
+  grep -E "ALIGN .*day 4|PRETEST|RULE|AVG_VS_BEST|ARM |QAVG_OK" l23_qavg_val.log
+  # 3. val heads: every arm in the QAVG_OK "heads to run" list (qavg leaves out "anchor only" arms and arms identical to
+  #    another) + the member-alone riders l8 / l12. All in parallel.
+  for a in w1 w2 w1x w2x l8 l12; do
+    grep "QAVG_OK val" l23_qavg_val.log | grep -q "'$a'" || continue
+    MODE=head INIT=svd K=8 SPH=8 SPH_MODE=end ANC=0.3 WSNC=0.1 WS=0.1 W0=0 LAM=3 TRDAYS=1,2,3 NR=600 NSEED=2 NT=8 FIT_NT=2 \
+      L1REF=$L14RAW OUTN=mg_l23_$a QLOAD="data/mg_l23q/mg_l23_Q8_${a}_val_c{c}.npy" \
+      .venv/bin/python -u mg_l14_sph.py > l23_$a.log 2>&1 &
+  done; wait
+  ```
+  (`L1REF` only adds a "vs L1" rho column to the report lines; here it points at b0's raw cos.) Report the ALIGN (day 4),
+  PRETEST, RULE, AVG_VS_BEST lines and every `L14 head mg_l23_<arm>` line. Expected: w1 / w2 head 0.809-0.814, rho blend
+  0.91-0.93 (b0: 0.80614, rho 0.909). Read AVG_VS_BEST before spending the heads: if every average's raw within-AUC is
+  below the l14 anchor's (PRETEST l14, ~0.7925 = b0 raw), run only the l8 / l12 riders and report. Sanity: PRETEST l14
+  rho vs b0raw should be ~1.0 (same items, same user solve).
+- gate (box repo root), for X in each mg_l23_<arm> that has a val file:
+  `python box/gate.py gate --name X --val <job>/data/X_va.npy --val-rows <job>/data/mg_l1_Rva.npy` (base = pool + kept,
+  which includes mg_l14_b0). As a b0 replacement (base = pool + kept with b0 removed, the best arm vs b0, paired):
+  ```
+  mkdir -p box/work/l23 && .venv/bin/python -c "import json; k=json.load(open('box/kept.json')); json.dump([f for f in k if f['name']!='mg_l14_b0'], open('box/work/l23/kept_nob0.json','w'), indent=1)"
+  .venv/bin/python -u tools/loop/mg_gate_nested.py --kept box/work/l23/kept_nob0.json --reps 20 --jobs 32 \
+    --cand mg_l14_b0=../jobs/m13/data/mg_l14_b0_va.npy@../jobs/m13/data/mg_l1_Rva.npy \
+    --cand mg_l23_<best>=<job>/data/mg_l23_<best>_va.npy@<job>/data/mg_l1_Rva.npy \
+    --out box/work/l23/nested_nob0.tsv > l23_nested_nob0.log 2>&1
+  ```
+  (fetch `tools/loop/mg_gate_nested.py` from loop-magpie@b0be78e as in JOB-magpie-L20 if the box lacks it). House pass:
+  held-out >= +0.00005 with >= 3/4 folds vs pool + kept. The best passing arm has the highest held-out delta among the
+  passing arms. If no arm passes vs pool + kept but one beats b0 in the no-b0 run (paired > 0 at >= 2 SE), report it as
+  b0's replacement candidate and do not keep both (L18 / coordinator decide).
+- final (best passing arm only; X = its arm name, e.g. w1):
+  ```
+  for m in l14 l8 l12; do for d in 1 2 3 4 5 6 7; do echo "$m $d"; done; done | xargs -P 8 -L 1 sh -c \
+    'STEP=qfit QMODE=final MEM=$0 DAYS=$1 FIT_NT=2 .venv/bin/python -u mg_l23_qavg.py > l23_qf_$0_d$1.log 2>&1'
+  grep -L QFIT_OK l23_qf_*.log            # must print nothing
+  STEP=qavg QMODE=final ARMS=X .venv/bin/python -u mg_l23_qavg.py > l23_qavg_final.log 2>&1
+  MODE=final INIT=svd K=8 SPH=8 SPH_MODE=end ANC=0.3 WSNC=0.1 WS=0.1 W0=0 LAM=3 TRDAYS=1,2,3,4,5,6 NR=660 NSEED=2 \
+    NT=16 FIT_NT=4 OUTN=mg_l23_X QLOAD='data/mg_l23q/mg_l23_Q8_X_final_c{c}.npy' \
+    .venv/bin/python -u mg_l14_sph.py > fin_l23_X.log 2>&1
+  ```
+  The final qavg uses the members and weights in `mg_l23_qavg_val.json` (no labels). It writes
+  `data/l1/mg_l23_X_ev.npy` (eval.npz row order) + `data/l1/mg_l1_Rev.npy`. The final member fits are separate from the
+  val ones: final fits also contain the eval users' pre-cutoff history, as in every MODE=final, and the hook asserts the
+  file's mode.
+- keep: `python box/gate.py keep --name mg_l23_X --val <job>/data/mg_l23_X_va.npy --val-rows <job>/data/mg_l1_Rva.npy
+  --ev <job>/data/l1/mg_l23_X_ev.npy --ev-rows <job>/data/l1/mg_l1_Rev.npy` (only on a pass vs pool + kept). After a keep,
+  re-gate the next-best L23 arm / the l8 / l12 riders against pool + kept.
+- needs: data/train.npz, data/eval.npz, the pool npz; optional L14RAW (mg_l14_b0_rawcos_va.npy) and L12_CACHE_DIR.
+- outputs: `data/mg_l23q/` (member P8 files, arm Q8 files per cutoff and mode, `mg_l23_qavg_val.json`),
+  `data/mg_l23_<arm>_va.npy` (+ `_rawcos_va.npy`, `_rawdot_va.npy`, `_Rva.npy`), `data/mg_l1_Rva.npy`, final
+  `data/l1/mg_l23_X_ev.npy` + `mg_l1_Rev.npy`, logs, gate lines. Upload the va / ev files, the json and logs to box-results.
+- resources (estimates; measure on the smoke): qfit per (member, day) 3-4 GB; L14 / L8 10-20 min, L12 CAVI 20-40 min
+  (0 with the cache). Val: 12 fits, 8 at a time, ~45-60 min wall, < 32 GB. qavg val: one L14 data load + ~7 user solves
+  at K=8, ~4-6 GB, 15-25 min. Heads: up to 6 at K=8, 3-4 GB and 15-20 min each, in parallel (< 25 GB). Final: 21 fits
+  (~1-1.5 h wall at 8 parallel, < 32 GB), a minutes-long qavg, then a head (~1 h, 6-8 GB). Smoke < 4 GB per process,
+  ~15-25 min in total (full-data fits at smoke sweep counts).
+- leak check: every member fit at cutoff c reads only slates with e_ts < c and history with h_ts < c, checked by each
+  member's own asserts (L14 / L12: no eval row and no scored slate inside a fit; L8: no eval event in the pair build).
+  qfit adds two more asserts: every event scored at c (frames [c, c+1 day), pool >= 24 Jan, eval >= 27 Jan) has
+  e_ts >= c, and in final mode the appended eval rows are never inside a fit. Projection, Procrustes rotation and the
+  average at c use only the c fits (no labels). The head is L14's: a scored row adds only its own slate and its own
+  pre-cutoff history (HCUT=1), and head rows at c' use the c' items. The mode check stops val files from entering a
+  final head (and the reverse). Day-4 pool labels set the w2 weights and the member rule: three numbers chosen on
+  VAL_DAY=4, the same as picking an arm by its gate. Eval dummy labels never enter a fit or a frame.
+
