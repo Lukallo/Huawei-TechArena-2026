@@ -323,7 +323,7 @@ cheap prototype test, build spec, leak note. The discoverer appends; the gate ex
   procedure removes the selection leak (choosing a candidate on the same halves it is scored on). Outputs are verdicts and
   weights, not scores.
 
-## L11 [OPEN, rank 2] L1's signed-ALS column block INSIDE the production exposure GBDT (box/xfam.py `--extra`): the rglgb route, turning L1's rho-0.85 distance into a stronger production sibling
+## L11 [CODED 2 Nov: mg_l11_cols.py + mg_l11_family.py + mg_l11_driver.sh, job draft JOB-magpie-L11 in JOBS_DRAFT.md; untested, smoke first] L1's signed-ALS column block INSIDE the production exposure GBDT (box/xfam.py `--extra`): the rglgb route, turning L1's rho-0.85 distance into a stronger production sibling
 - **Mechanism.** rglgb beat our raw-column heads by feeding one LightGBM three factorisations (WALS, ALS, SVD) at once; the
   team's production GBDT sees one basin (SVD -> FT -> sphere -> vMF). L11 appends L1's per-row columns (dot0, cosf, pvar,
   hmean_cos, hmax_cos, last_cos, qnorm, pnorm and their slate-relative dmax/dmean/rk/sm/lse versions, about 20 columns, from
@@ -359,6 +359,18 @@ cheap prototype test, build spec, leak note. The discoverer appends; the gate ex
 - **Leak note.** The L1 columns for a row at block d come from the cutoff-d fit (e_ts < c_d impressions/labels, h_ts < c_d
   history) plus the row's own history and slate; identical to the cache's rule. Val columns from the day-4 fit, eval from the
   27 Jan fit; no eval labels read; the production exposure columns keep their own rule (impressions < c plus the scored slate).
+- **As coded (2 Nov, coder L11; differs from the sketch).** No existing file edited: no SAVE_COLS in mg_l1_sals.py and no
+  `--extra` in box/xfam.py. `mg_l11_cols.py` imports mg_l1_sals.py unchanged as a library (MODE=lib) and, one process per
+  cutoff, scores EXACTLY the cache rows of that cutoff's block. The sketch's premise was wrong: the cache's training block d
+  is `pipeline.train_events(c_d)` with TARGETS=all = all events in [c_d, c_d+1 day) PLUS each user's first event in
+  [c_d+1 day, end), so L1's own head frames do not cover it; the new script scores the block's own events with the c_d fit.
+  Blocks are recovered as xfam/family do and asserted (3 val / 6 final, c_d <= e_ts < end, whole 10-row events, every row
+  joined). Trainer = `mg_l11_family.py`, a copy of claude-dev box/family.py (the production Q28 recipe the box runs on its
+  fam2.sh lineages: Q11 + Q23 exposure, backbone, n* grid, x1.42 final) plus the L1 block (41 `l1_*` columns: dotf, cosf,
+  pvar, dot_ucb, norms, history cosines, their slate-relative dmax/dmean/rk/sm/lse; counts/context and no-op fold-in
+  duplicates dropped) joined by row index, a gain-rank SANITY line, outputs in the job's own dir. Arms l11_bb / l11_nobb /
+  l11_ref (no L1 block, same run = the reference). Val columns use train data only (as mg_l1_sals head); final appends eval
+  as mg_l1_sals final. The L6 bag-mean arm is not coded.
 
 ## L13 [CODED, rank 3, decision item for L5] Where does L1's decorrelation live: production sphere-8 items with L1's signed-ridge USERS (and the dual: L1's items with the Rocchio user). Two closed-form fits, no learning, decides whether L5 (3 h) runs
 - **Mechanism.** Arm U (users): take the production item vectors at each cutoff (`data/sphfit_c<c>_k24_prod.npy`, 50,000 x 8
