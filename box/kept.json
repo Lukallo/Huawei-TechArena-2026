@@ -14,5 +14,13 @@
   "ev": "box/work/k20r5lw6/l1/fam_k20r5lw6g_ev.npy",
   "ev_rows": "box/work/k20r5lw6/final_Rev.npy",
   "w": 8.0
+ },
+ {
+  "name": "mg_l14_b0",
+  "val": "../jobs/m13/data/mg_l14_b0_va.npy",
+  "val_rows": "../jobs/m13/data/mg_l1_Rva.npy",
+  "ev": "../jobs/m13/data/l1/mg_l14_b0_ev.npy",
+  "ev_rows": "../jobs/m13/data/l1/mg_l1_Rev.npy",
+  "w": 4.0
  }
 ]
