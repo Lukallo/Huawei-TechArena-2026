@@ -36,6 +36,17 @@ Use Q28-style early-stopped rounds and a 2–4 seed bag. Report its standalone v
 ≥ 0.8175 (the pool's level). Then gate it against pool + kept as an addition and as a replacement for the whole
 pool. This differs from magpie's L24 (a joint head over family *ranks*): here the raw columns go into one model.
 
+## J21 [OPEN, MEDIUM, box2 after J20 (same inputs) or any box with K24 caches + expoB + L14 b0 cols; written by box3 2 Nov] G6 arm of J20: richer group click-share block in the l15_l14h head
+Why: J20 (G5 in the head) PASSED replacing l15_l14hxm (+0.00012, 4/4, box2). Batch 9 (research_notes/2026-11-02_box3_resmine.md)
+extends G5 as a val residual over pool + kept: exposure groups at K10/20/40/80 + taste groups (k-means on unit L1 item vectors,
+K32/128/512) = +0.00035 (4/4) vs +0.00023 for G5's click part. So expect about +0.0001 over the J20 arm; P(beats J20) ~0.4.
+Build: as J20, but build the extra file with G6=1:
+  `G6=1 MODE=$m CACHE=<K24 cache> [PRE=v_] MERGE=<expoB_$m.npz> OUT=<W>/expoBg6_$m.npz python box/box3_g5_extra.py`
+  (35 columns; it runs one L1 fit per block cutoff, about 1 min each, ~4 GB; needs `git fetch origin loop-magpie` for
+  mg_l1_sals.py). Arm `l15_l14hg6` = the J20 arm with this EXPO_EXTRA. Gate replacing l15_l14hg (or l15_l14hxm if J20 isn't
+  kept yet) and as a rider. If it beats the J20 arm by >= +0.00005 (3/4), ship it instead; final + keep + refit candidate.
+Also worth a rider in J18's one model (swap expoBg5 for expoBg6).
+
 ## J20 [RUNNING box2 (claimed 2 Nov; inputs from box2 J18 build: own K24 caches, expoB, L14 b0 cols), MEDIUM; written by box3 2 Nov] G5 group click-share columns in the kept l15_l14h head
 Why: the only box3 pre-test today that beats the kept blend. User's pre-cutoff CLICK share of the candidate's exposure group
 (Q23-style k-means K20 groups) as a cross-fitted residual over pool + kept (val 0.81802): +0.00018..+0.00028, 4/4 folds in
