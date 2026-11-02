@@ -52,3 +52,6 @@ owns: rglgb rinse (R1-R4), Q49 (BPMF/WALS sibling of rglgb), Q50 (LightGCN), B6/
 2026-11-02 05:10 | loop-magpie | L2 slate-MNL refinement of L1 | DEAD: heads 0.776-0.796, all gates +0.00000 (0/4)
 2026-11-02 05:10 | loop-magpie | L3 click-only iALS | DEAD: heads 0.73-0.74, gates 0/4
 2026-11-02 05:24 | loop-magpie | L21 trimmed L5 (L1-basin items in the production recipe, K16 FT 0/4) as JOB-magpie-20 on the box | CLAIMED
+2026-11-02 05:30 | loop-magpie | L15 upgraded head on L1 (l15_l1xm, L1 cols + production exposure block) | PASS +0.00015 (4/4), 0.80160 rho 0.878; final pending
+2026-11-02 05:30 | loop-magpie | L6 bag of L1 fits | DEAD: heads 0.802, gates -0.00001/-0.00002
+2026-11-02 05:30 | loop-magpie | L17 price the bar | DONE: zero headroom along L1's direction once mg_l1b kept; gains need new directions
