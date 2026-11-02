@@ -73,3 +73,5 @@ owns: rglgb rinse (R1-R4), Q49 (BPMF/WALS sibling of rglgb), Q50 (LightGCN), B6/
 2026-11-02 09:50 | loop-magpie | L23 Procrustes-averaged item basin | DEAD: averages collapse to the L14 anchor; L8 rider fails
 2026-11-02 11:50 | loop-wasabi | Q17 exposure family at eval volume (W3) | DONE box JOB-wasabi-2: expo vs control day 6 +0.00175 [+0.00144,+0.00211] = day 4 +0.00178; no growth, VAL_DAY=4 weights are fine
 2026-11-02 11:50 | loop-wasabi | Q24 eval-volume exposure temperature (W4) | DEAD premise gone (no day4->day6 growth)
+2026-11-02 10:50 | loop-magpie | L18 kept audit | DONE: honest set = pool + l15_l14xm + rggen, val 0.81800 (+0.00053); mg_l1b, mg_l14_b0, l15_l1xm, k20r5lw6g drop-one <= +0.00002
+2026-11-02 10:50 | loop-magpie | L19 final-pick protocol | DONE: carry 1.01x; honest vs autokeep -0.00003 (public SE 0.00009); pick by honest val
