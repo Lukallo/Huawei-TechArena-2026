@@ -206,3 +206,7 @@ net +0.00004 (4/4) vs same-recipe control, below the +0.00015 bar; no finals.
 
 > **BOARD (2 Nov 17:40, laptop): `box2_r7joint_a2.csv` = 0.832010**, +0.00023 over 0.831780 (predicted +0.00028, carry 0.82x). Team best.
 > 15th 0.832491 (gap -0.00048). Live on the boxes: G5/G6 group click-share columns (box3), J18 single all-blocks model, J19-J21.
+
+## B8 (JOB-32) and B13 (JOB-34) — DEAD (box5)
+B8 attention-weighted skips: best lift a=0.5 within +0.00001; no head arm. B13 per-user re-click propensity: residual -0.00008 (0/4).
+B11 (JOB-35) unblocked at a354823 (event-contiguity assert).
