@@ -1,13 +1,13 @@
 # Phase 1 leaderboard (semi-live)
 
-Fetched 2026-11-02 15:45 UTC. 70 teams. Changes since the previous fetch are marked.
+Fetched 2026-11-02 16:00 UTC. 70 teams. Changes since the previous fetch are marked.
 
 **Learn2RecSmartly: #18 at 0.831782.** #15 is 0.832491, so we are below the line by 0.000709.
 
 | # | Team | Score | Change |
 |---|---|---|---|
 | 1 | Latent Space | 0.834673 |  |
-| 2 | NextToken | 0.834362 | +0.000154 |
+| 2 | NextToken | 0.834362 |  |
 | 3 | Cybots | 0.834153 |  |
 | 4 | CSDT | 0.833477 |  |
 | 5 | Technological University Dublin | 0.833180 |  |
@@ -23,7 +23,7 @@ Fetched 2026-11-02 15:45 UTC. 70 teams. Changes since the previous fetch are mar
 | 15 ✂ | Nova | 0.832491 |  |
 | 16 | PROMETHEUS | 0.832291 |  |
 | 17 | The Dark Triad | 0.832073 |  |
-| 18 | **Learn2RecSmartly** | 0.831782 | +0.000002 |
+| 18 | **Learn2RecSmartly** | 0.831782 |  |
 | 19 | Epsilon | 0.831467 |  |
 | 20 | SSS | 0.831130 |  |
 | 21 | MUnemployed | 0.830839 |  |
@@ -37,7 +37,7 @@ Fetched 2026-11-02 15:45 UTC. 70 teams. Changes since the previous fetch are mar
 | 29 | Beyond Baseline | 0.829095 |  |
 | 30 | Tensor Titans | 0.828987 |  |
 | 31 | MYS | 0.828894 |  |
-| 32 | SAFA | 0.828265 |  |
+| 32 | SAFA | 0.828500 | +0.000235 |
 | 33 | M-IRE | 0.827868 |  |
 | 34 | HalluciNation | 0.827483 |  |
 | 35 | Conversion | 0.827458 |  |
