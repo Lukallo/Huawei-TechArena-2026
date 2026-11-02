@@ -129,3 +129,6 @@ Lesson: the gain comes from L1-basin items x the production exposure block in on
 ## L9 pack (JOB-magpie-16 DONE) and l15_l1l14xm re-gate — DEAD (absorbed by l15_l14xm)
 l9_packxm (L1+L2+L3+L8+L14 columns + exposure in one upgraded head): 0.81370 standalone, FAIL vs pool + kept incl. l15_l14xm.
 l15_l1l14xm FAIL on re-gate after the l15_l14xm keep. More factorisations in the same head add nothing beyond L14 x exposure.
+
+## L23 averaged item basin (JOB-magpie-21 DONE) — DEAD
+Procrustes averages of L14 + L8 + L12 sphere items collapse to the L14 anchor (L8/L12 items too weak to move it); the L8 rider fails the gate. The l15_l23 rider in JOB-magpie-25 is therefore moot.
