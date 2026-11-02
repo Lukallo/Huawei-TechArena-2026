@@ -587,7 +587,7 @@ cheap prototype test, build spec, leak note. The discoverer appends; the gate ex
 - **Leak note.** Fits at cutoff c use train impressions/labels with e_ts < c and click-log entries with h_ts < c; the
   zeros are the absence of such data, not later data; downstream is the L5 pipeline's leak-fixed production code.
 
-## L17 [OPEN, rank 4; minutes on the box, decides how long to keep pushing L14/L15] Price the bar for the magpie basin: held-out house-gate delta as a function of (standalone, within rho) for synthetic candidates built in L1's direction, next to the binormal prediction
+## L17 [CODED, rank 4: tools/loop/mg_price_bar.py, job block JOB-magpie-L17 in JOBS_DRAFT.md; untested, smoke first; minutes on the box, decides how long to keep pushing L14/L15] Price the bar for the magpie basin: held-out house-gate delta as a function of (standalone, within rho) for synthetic candidates built in L1's direction, next to the binormal prediction
 - **Mechanism.** We know two points: 0.796 at rho 0.85 -> +0.00006 and 0.8115 at rho 0.906 -> +0.0014 (and the round-15
   binormal model, calibrated on rglgb at 0.93 of actual). The allocation question for the last 48 h is what standalone an
   L-family needs at rho 0.87-0.92 for +0.0003, and whether two siblings at rho 0.90 with each other beat the best one.
