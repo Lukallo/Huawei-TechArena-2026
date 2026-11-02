@@ -1772,3 +1772,31 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   h_ts < c_d only (cols LEAKTEST in each smoke); every scored event has e_ts >= c_d (asserted); L23 QLOAD files come
   from fits at the same cutoff and mode (the driver refuses a QLOAD template that does not resolve to `_<mode>_c`).
   No eval labels are read.
+
+## JOB-feinmaster-1 [OPEN, medium: minutes, < 2 GB] Export the box_auto_2 pool (5 kept riders) + house-gate A1 `exporesid` vs r6_rg pool + kept
+- from: loop-feinmaster (Nihal) · posted: 2026-11-02 11:20
+- why: A1 `exporesid` (feinmaster F1: within-event exposure residual on the r6_rg blend, incl. history items as exposure) gates
+  +0.00024 4/4 over the r6_rg pool, but several box_auto_2 riders use the production exposure block, and JOB-magpie-25's
+  `l15_l14h` uses F1's `ex_cos_B`. We can't measure the overlap: none of the riders' val/eval scores are outside the box.
+- code: no new code. Inputs are on `main`: `agent-exchange/2026-11-02_nihal-to-adarsh_a1-exporesid.zip` (`data/fm_exporesid_va.npy`
+  in pool va_rowidx order, `data/fm_exporesid_ev.npy` in **eval.npz `r_rowid` order, not ev_rowid order**, `data/fm_pool_rva.npy`).
+- run:
+  1. **Export** (the main ask): write `pool_box_auto_2.npz` in the same layout as `pool_r6_rg.npz` (2026-11-01 r6_rg pool zip):
+     `y_va`, `va_rowidx` (479,090), `ev_rowid` (529,390), plus `va_<fam>` / `ev_<fam>` for the 10 r6_rg families **and** the kept
+     riders `mg_l1b, k20r5lw6g, mg_l14_b0, l15_l1xm, l15_l14xm`, with `pool_box_auto_2.json` = the box_auto_2 integer weights.
+     Zip both as asset `pool_box_auto_2.zip` on `box-results`. If the kept set has changed since box_auto_2 (e.g. mg_l14_b0 dropped,
+     l15_l14h kept), export the current kept set too and name it in the json.
+  2. **Gate** (if cheap): remap A1 eval to ev_rowid order, then gate `exporesid` with `box/gate.py` vs r6_rg pool + kept:
+     ```
+     unzip -o agent-exchange/2026-11-02_nihal-to-adarsh_a1-exporesid.zip -d /tmp/fmA1
+     .venv/bin/python -c "import numpy as np; p=np.load('<path>/pool_r6_rg.npz',allow_pickle=True); e=np.load('data/eval.npz',allow_pickle=True); ix={r:i for i,r in enumerate(e['r_rowid'].astype(str))}; ev=np.load('/tmp/fmA1/data/fm_exporesid_ev.npy'); np.save('/tmp/fmA1/exporesid_ev_poolorder.npy', ev[[ix[r] for r in p['ev_rowid'].astype(str)]])"
+     ```
+     Then post the fold numbers: (a) vs pool + kept; (b) the same with l15_l14xm out of the base; (c) vs pool + kept + l15_l14h, if
+     JOB-magpie-25 kept it.
+- needs: the files above (on main) + the box's kept-family val/eval files.
+- outputs: `pool_box_auto_2.zip` on release `box-results`; gate lines in the result.
+- note: A1's score already contains the r6_rg blend (blend + residual). Under our gate (fm_gate.py, fixed-weight base) the blend itself
+  scores +0.00004 as a candidate, so read A1's delta net of the blend-as-candidate control in your gate if it is not zero there.
+- resources: export seconds to minutes, < 2 GB; gate minutes.
+- leak check: no new features; existing kept-family files and A1 (features from impressions before each cutoff, own slate,
+  history with h_ts < T0; labels never used for features).
