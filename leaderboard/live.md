@@ -1,6 +1,6 @@
 # Phase 1 leaderboard (semi-live)
 
-Fetched 2026-11-02 17:48 UTC. 70 teams. Changes since the previous fetch are marked.
+Fetched 2026-11-02 18:03 UTC. 70 teams. Changes since the previous fetch are marked.
 
 **Learn2RecSmartly: #18 at 0.832010.** #15 is 0.832491, so we are below the line by 0.000481.
 
@@ -30,7 +30,7 @@ Fetched 2026-11-02 17:48 UTC. 70 teams. Changes since the previous fetch are mar
 | 22 | Vitality | 0.830536 |  |
 | 23 | ⚡THUNDERSTORM~Boom⚡Ka⚡Ka | 0.830479 |  |
 | 24 | Triple T | 0.830441 |  |
-| 25 | Beyond Baseline | 0.830333 | +0.001238 |
+| 25 | Beyond Baseline | 0.830333 |  |
 | 26 | Success | 0.829594 |  |
 | 27 | Rustaceans | 0.829556 |  |
 | 28 | Recommended For You | 0.829274 |  |
@@ -45,7 +45,7 @@ Fetched 2026-11-02 17:48 UTC. 70 teams. Changes since the previous fetch are mar
 | 37 | 404 Found | 0.826942 |  |
 | 38 | the recommenders | 0.826069 |  |
 | 39 | ClickBait | 0.826030 |  |
-| 40 | Elevated | 0.825719 |  |
+| 40 | Elevated | 0.825771 | +0.000052 |
 | 41 | HackBots | 0.825658 |  |
 | 42 | SignalRank – Lean Sequential Recommender | 0.825657 |  |
 | 43 | VNAI | 0.825489 |  |
