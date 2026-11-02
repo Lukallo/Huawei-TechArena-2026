@@ -1129,7 +1129,7 @@ cheap prototype test, build spec, leak note. The discoverer appends; the gate ex
 - **Leak note.** Reads val labels only inside L19's bootstrap and the house folds; eval files are compared with each other
   and with the r6_rg CSV (no eval labels exist); writes only under box/work/l19 and box/work/l30, never kept.json.
 
-## L31 [OPEN, rank 1; discoverer R9, 2 Nov; ~1 h code, ~30-40 min box] Honest blend-method bake-off for the final file: bagged + shrunk Caruana (steps 48/96/192, rank vs probit, all-kept vs stability-selected columns), every arm scored on the SAME nested outer test halves, then one command writes `box_r7joint_bag.csv` with the winning recipe
+## L31 [CODED: tools/loop/mg_l31_blendbake.py (covers L33 too), box job draft JOB-magpie-L31 in JOBS_DRAFT.md; rank 1; discoverer R9, 2 Nov] Honest blend-method bake-off for the final file: bagged + shrunk Caruana (steps 48/96/192, rank vs probit, all-kept vs stability-selected columns), every arm scored on the SAME nested outer test halves, then one command writes `box_r7joint_bag.csv` with the winning recipe
 - **Why now.** The refit alone carried +0.0002..+0.0005 on the board (box_r7joint_refit 0.831780). Where it came from is
   visible in the weights: fixed weights gave rglgb 16/80 and rgxe 4/80; the refit gave rgxe 8/48 and rglgb 0 (rgxe is
   rglgb + our exposure columns, so a strict superset). The gate's fixed weights can only ADD a family, never shrink an
@@ -1220,7 +1220,7 @@ cheap prototype test, build spec, leak note. The discoverer appends; the gate ex
   families (no eval labels, no Russ-YANG code or columns in the strict file). Decision file for Luka; never uploaded or
   kept by an agent.
 
-## L33 [OPEN, rank 3 (rider on L31's fits if box time is short); discoverer R9, 2 Nov; ~0.5 h code, ~10 min box] Private-board risk audit of the refit: optimism (in-sample 0.81830 vs nested held-out), decomposition into the rglgb->rgxe swap vs the rest, early/late temporal cross-fit of the weights, and the L19 paired SE of refit vs fixed; a written fall-back rule (single refit -> bagged/shrunk weights) if any check fails
+## L33 [CODED: riders inside tools/loop/mg_l31_blendbake.py (same fold cache), job JOB-magpie-L31; rank 3; discoverer R9, 2 Nov] Private-board risk audit of the refit: optimism (in-sample 0.81830 vs nested held-out), decomposition into the rglgb->rgxe swap vs the rest, early/late temporal cross-fit of the weights, and the L19 paired SE of refit vs fixed; a written fall-back rule (single refit -> bagged/shrunk weights) if any check fails
 - **Why now.** The refit's gain is the largest single step we have shipped on weights alone; the board confirmed it
   once (carry ~1.25x, inside one board SE). What is NOT known: how much of in-sample 0.81830 is selection optimism
   (fixed 0.81798 + held-out +0.00021 = ~0.81819 honest, so ~+0.00011 of the in-sample figure is air; this should be
