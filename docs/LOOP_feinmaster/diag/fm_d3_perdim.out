@@ -14,3 +14,7 @@ IRLS with the A1 probit score as a FREE column (a), candidate columns L2 lam 100
   [rec96(tgt) - flat, flat]                    -0.000161 folds [-1.4e-04 -3.0e-05 -2.6e-04 -2.2e-04] (0/4 > 0) a 0.279 |w|max 0.0117
   exd1..23                                     -0.000379 folds [-5.8e-04 -8.0e-05 -4.8e-04 -3.7e-04] (0/4 > 0) a 0.278 |w|max 0.0073
   exd1..23 + rec96(tgt) - flat                 -0.000346 folds [-5.3e-04 -6.0e-05 -4.5e-04 -3.5e-04] (0/4 > 0) a 0.278 |w|max 0.0075
+  per-dim hinges +/- (46)                      -0.000766 folds [-0.00102 -0.00028 -0.001   -0.00076] (0/4 > 0) a 0.279 |w|max 0.0134
+  exd1..23, lam 1000                           -0.000372 folds [-5.7e-04 -8.0e-05 -4.7e-04 -3.7e-04] (0/4 > 0) a 0.279 |w|max 0.0072
+[  124s] done
+fm_peak: Maximum resident set size 1.70 GB, wall 126s, exit 0
