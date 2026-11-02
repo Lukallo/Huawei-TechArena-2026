@@ -768,7 +768,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   fold-in); head training rows at c' use the c' fit; labels of scored rows are read for log lines only; eval dummy labels
   never enter a fit or a frame.
 
-## JOB-magpie-13 [OPEN] L14 L1-sphere: L1's signed-ALS items denoised onto the 8-dim unit sphere (PCA-8 after the sweeps, or spherical ALS every sweep), ridge users re-solved on the sphere items, L1 head unchanged + item-variance / weak-zero / split-skip riders; val arms, gate, finals
+## JOB-magpie-13 [RUNNING box] L14 L1-sphere: L1's signed-ALS items denoised onto the 8-dim unit sphere (PCA-8 after the sweeps, or spherical ALS every sweep), ridge users re-solved on the sphere items, L1 head unchanged + item-variance / weak-zero / split-skip riders; val arms, gate, finals
 - from: loop-magpie · posted: 2026-11-02 00:42
 - code: loop-magpie@36b10b9 (`mg_l14_sph.py`, repo root; copy of `mg_l1_sals.py` with the L14 changes behind env
   switches, nothing imported, no external code)
