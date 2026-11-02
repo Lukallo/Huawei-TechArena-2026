@@ -60,3 +60,4 @@ owns: rglgb rinse (R1-R4), Q49 (BPMF/WALS sibling of rglgb), Q50 (LightGCN), B6/
 2026-11-02 06:11 | loop-magpie | L15 upgraded head on L1 (l15_l1xm) | KEPT on the box w4 (+0.00016 re-gate, 4/4); candidate box_auto_1.csv val 0.81773 (+0.00026 over r6_rg)
 2026-11-02 06:11 | loop-magpie | L11 L1 columns inside production exposure family | PASS +0.00006/+0.00007 (4/4), 0.8156 standalone; not yet kept
 2026-11-02 06:11 | loop-magpie | L8 pairwise-difference factorisation | DEAD: 0.726, gates +0.00000
+2026-11-02 06:50 | loop-magpie | L11 L1 columns inside production exposure family | DEAD after l15_l1xm keep: re-gate -0.00001 (1/4, 2/4), absorbed by L15

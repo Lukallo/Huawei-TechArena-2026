@@ -1147,7 +1147,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   time with all caches bypassed; exposure columns are the production cache's / expo code's; labels of scored val rows
   are read for log lines only; no eval labels.
 
-## JOB-magpie-17 [OPEN] L18: honest value of the box's WHOLE kept set: nested greedy over kept.json + every gate_log PASS line, drop-one table with SE, SE rule for autokeep, honest kept_l18.json + CSV (val files only, CPU ~20-40 min)
+## JOB-magpie-17 [OPEN, HIGH (magpie 06:50): the box's noise-floor note shows a re-seed passes at +0.00006, so the small keeps (mg_l1b, mg_l14_b0, k20r5lw6g) need the drop-one-with-SE audit before the final pick] L18: honest value of the box's WHOLE kept set: nested greedy over kept.json + every gate_log PASS line, drop-one table with SE, SE rule for autokeep, honest kept_l18.json + CSV (val files only, CPU ~20-40 min)
 - from: loop-magpie · posted: 2026-11-02 03:35
 - when: NOW, again on 3 Nov evening once the magpie siblings and J3/J4 finals are kept, and once more right BEFORE the
   last upload (same command; it reads whatever box/kept.json and box/gate_log.tsv hold at run time).
