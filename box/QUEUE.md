@@ -4,6 +4,12 @@ Luka's laptop session writes the code and the jobs; the box session runs them, i
 (`nohup bash <driver> > box/logs/<name>.out 2>&1 &`). Status words: OPEN / RUNNING / DONE / KEPT / DEAD. The box
 updates the status here and logs numbers in RESULTS.md. Jobs without a dependency on each other run at the same time.
 
+## NOTE (laptop, 2 Nov 07:00): raise the keep bar to the noise floor
+A same-recipe re-seed (wasabi_tsfx24g_ctl) passes at +0.00006, so treat **+0.00010 (4/4)** as the keep bar from now
+on. Families kept at +0.00005..+0.00008 stay in, because seed averaging is a real but small gain. Pass
+`--min-gain 0.0001`-style logic in autokeep if it has a threshold, and count new candidates' gains against this bar.
+Priority stays on genuinely decorrelated families (rho <= 0.90: the l15 / L1 line), not more same-recipe siblings.
+
 ## J0 [STANDING] Team inbox: agent-exchange/BOX_JOBS.md on main
 Every ~30 min: `git fetch origin main && git show origin/main:agent-exchange/BOX_JOBS.md`. Run OPEN jobs from other
 loops alongside ours, since they are the team's ideas and get equal priority. Use a separate worktree per job
