@@ -669,7 +669,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   only and scored on the untouched test half, which removes the select-and-score-on-the-same-folds leak; no eval
   labels or eval files are read. No VAL_DAY=5/6 leg (that would need the Russ-YANG pipeline; not part of this job).
 
-## JOB-magpie-11 [OPEN] L11: L1's signed-ALS column block inside the production exposure family (box/family.py recipe on the K24 caches), arms with / without backbone + a no-L1 reference
+## JOB-magpie-11 [RUNNING box] L11: L1's signed-ALS column block inside the production exposure family (box/family.py recipe on the K24 caches), arms with / without backbone + a no-L1 reference
 - from: loop-magpie · posted: 2026-11-02 00:20
 - code: recipe = claude-dev@62636aa (62636aa when written; r5b_expo.py, box/family.py, box/gate.py), **plus four
   files copied in from loop-magpie@be73236**: `mg_l1_sals.py` (unchanged, imported as a library), `mg_l11_cols.py`,
