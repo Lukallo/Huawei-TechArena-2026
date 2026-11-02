@@ -125,3 +125,17 @@ time	name	val	alone	rho_within	pool_val	verdict
 11-02 02:01	l15_l1m	/home/dcvetkovic/work/nesto/jobs/m15/box/work/l15/l15_l1m_va.npy	0.80085	0.887	0.81773	NESTED single -0.00001 SE 0.00000 (11/40), selP 0/20, joint w 2.1
 11-02 02:01	mg_l14_c0	/home/dcvetkovic/work/nesto/jobs/m13/data/mg_l14_c0_va.npy	0.80138	0.895	0.81773	NESTED single -0.00001 SE 0.00000 (4/40), selP 0/20, joint w 0.5
 11-02 02:02	l15_l1l14x	/home/dcvetkovic/work/nesto/jobs/m22/box/work/l15/l15_l1l14x_va.npy	0.81277	0.943	0.81773	PASS house +0.00026 (4/4), fixed-weight w=8
+11-02 03:00	l9_packxm	/home/dcvetkovic/work/nesto/jobs/m16/box/work/l9/l9_packxm_va.npy	0.81370	0.946	0.81773	PASS house +0.00017 (4/4), fixed-weight w=8
+11-02 03:07	l15_l1l14xm_re	../jobs/m22/box/work/l15/l15_l1l14xm_va.npy	0.81339	0.950	0.81795	FAIL house -0.00000 (2/4)
+11-02 03:09	rggen	../jobs/j8/out_j8/va_rggen.npy	0.79711	0.880	0.81795	PASS house +0.00006 (4/4), fixed-weight w=2
+11-02 03:09	l9_packx	/home/dcvetkovic/work/nesto/jobs/m16/box/work/l9/l9_packx_va.npy	0.81312	0.951	0.81795	FAIL house -0.00001 (0/4)
+11-02 03:21	l9_packxm_re	../jobs/m16/box/work/l9/l9_packxm_va.npy	0.81370	0.952	0.81797	FAIL house -0.00001 (2/4)
+11-02 03:26	rgxe	../jobs/j8/out_j8/va_rgxe.npy	0.81349	0.952	0.81797	PASS house +0.00006 (4/4), fixed-weight w=4
+11-02 03:48	mg_l23_l8	../jobs/m21/data/mg_l23_l8_va.npy	0.75611	0.708	0.81797	FAIL house +0.00000 (0/4)
+11-02 04:36	l5k16e0	/home/dcvetkovic/work/nesto/jobs/m20/box/work/l5k16e0/fam_l5k16e0_pva_bag.npy	0.81542	0.966	0.81797	FAIL house -0.00001 (0/4)
+11-02 04:36	l5k16e4	/home/dcvetkovic/work/nesto/jobs/m20/box/work/l5k16e4/fam_l5k16e4_pva_bag.npy	0.81556	0.968	0.81797	FAIL house -0.00001 (0/4)
+11-02 04:41	l5k16e0_sf	/home/dcvetkovic/work/nesto/jobs/m20/box/work/l5k16e0/v_pva_bag.npy	0.81330	0.957	0.81797	FAIL house +0.00000 (0/4)
+11-02 04:42	l5k16e4_sf	/home/dcvetkovic/work/nesto/jobs/m20/box/work/l5k16e4/v_pva_bag.npy	0.81353	0.958	0.81797	FAIL house +0.00000 (0/4)
+11-02 04:48	mg_basin	box/work/l20/mg_basin_va.npy	0.80566	0.922	0.81797	FAIL house +0.00000 (0/4)
+11-02 04:56	mg_basin_w	box/work/l20/mg_basin_w_va.npy	0.80752	0.931	0.81797	FAIL house +0.00000 (0/4)
+11-02 05:06	mg_basin_k	box/work/l20/mg_basin_k_va.npy	0.79777	0.884	0.81797	FAIL house +0.00000 (0/4)

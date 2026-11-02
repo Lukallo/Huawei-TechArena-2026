@@ -1,5 +1,7 @@
 # Box results
 
+CANDIDATE box_r7joint_refit.csv (J8, 2 Nov 05:10): r6_rg pool + kept [mg_l1b, k20r5lw6g, mg_l14_b0, l15_l1xm, l15_l14xm, rggen, rgxe], Caruana-48 weights refit on full val (rgxe 8, l15_l14xm 10, rglgb 0, ...); held-out refit vs fixed-weight blend +0.00021 (4/4: +2.9e-4 +2.3e-4 +2.6e-4 +6e-5); in-sample val 0.81830; rank corr vs r6_rg 0.9971.
+CANDIDATE box_r7joint.csv (J8, 2 Nov 05:00): same families, gate.py fixed weights (rggen w2, rgxe w4): val 0.81798 = +0.00051 over r6_rg, folds [0.81441 0.81975 0.82095 0.81681] = [+0.00039 +0.00059 +0.00065 +0.00037] (4/4); rank corr 0.9980.
 CANDIDATE box_mg_l14_b0.csv (1 Nov 23:05): pool + mg_l1b w2 + k20r5lw6g w8 + mg_l14_b0 w4, val 0.81765 = +0.00018 over r6_rg (0.81747), folds [0.81420 0.81931 0.82052 0.81660] vs [0.81402 0.81916 0.82030 0.81644] = [+0.00018 +0.00015 +0.00022 +0.00016] (4/4); rank corr vs r6_rg 0.9995. Exported in box_pool.npz (J7).
 
 CANDIDATE box_auto_1.csv (autokeep 11-02 00:09): pool ['tsfx24g', 'mnlx_lsf_k24_seed0', 'mnlx_tsf_k16_seed0', 'mnlx_tsf_k20_seed0', 'mnlx_warm_k12_seed0', 'tsfxw14g', 'tsfx20g', 'tsfx16g', 'lsfx24g', 'rglgb'] + kept ['mg_l1b:2.0', 'k20r5lw6g:8.0', 'mg_l14_b0:4.0', 'l15_l1xm:4.0']: val 0.81773 folds [0.81419 0.81946 0.82061 0.81669]
@@ -111,3 +113,13 @@ wasabi_tsfx24g_ctl (JOB-wasabi-1 control: a same-recipe rebuild of the pool memb
 After the l15_l1xm keep: l11_nobb_re2 -0.00001 (1/4), l11_bb_re2 -0.00001 (2/4): absorbed.
 CANDIDATE box_auto_1.csv (= box_l15_l1xm.csv, md5-identical; written by autokeep and the magpie agent at 00:09):
 val 0.81773, +0.00026 over r6_rg, folds +0.00017/+0.00030/+0.00031/+0.00025 (4/4), rank corr 0.9990.
+
+## J8 (Adarsh's rggen + rgxe rebuilt from adarsh-p-p-pushed-that@6822198 on JOB-adarsh-r7-1's rg4 frames; box/drivers/j8.sh)
+- rggen: alone 0.79711, rho 0.880, house +0.00006 (4/4); KEPT w=2 (fixed-weight +0.00002).
+- rgxe (r7_expo_frames + r7_rg_lgbx seed 0, --extra rgx): val 0.81349 (eval-mix 0.81411; rglgb w/o exposure 0.81165), 70 of
+  479,090 pool val rows missing in his val frame (mean-filled as r7_box_map does); rho 0.952; house +0.00006 (4/4); KEPT w=4
+  (fixed-weight +0.00001). Against r6_rg alone Adarsh measured +0.00031: our kept exposure/L1 riders already carry most of it.
+- Refit (box/refit_write.py, Caruana 48 on full val): held-out +0.00021 over the fixed-weight blend (4/4); rgxe takes
+  rglgb's weight (rgxe 8/48, rglgb 0). Files: box_r7joint.csv (fixed), box_r7joint_refit.csv (refit).
+- rgxe seeds 1 + 2 running (box/drivers/j8_seeds.sh) to bag into rgxe.
+## JOB-feinmaster-1: pool_box_auto_2.zip (box_auto_2 pool + current kept incl. rggen) uploaded to box-results; A1 gate running.

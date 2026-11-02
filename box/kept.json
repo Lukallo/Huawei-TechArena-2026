@@ -38,5 +38,21 @@
   "ev": "../jobs/m22/box/work/l15/l1/l15_l14xm_ev.npy",
   "ev_rows": "../jobs/m22/box/work/l15/l15_l14_Rev.npy",
   "w": 8.0
+ },
+ {
+  "name": "rggen",
+  "val": "../jobs/j8/out_j8/va_rggen.npy",
+  "val_rows": "../jobs/j8/out_j8/pool_Rva.npy",
+  "ev": "../jobs/j8/out_j8/ev_rggen.npy",
+  "ev_rows": "../jobs/j8/out_j8/pool_Rev.npy",
+  "w": 2.0
+ },
+ {
+  "name": "rgxe",
+  "val": "../jobs/j8/out_j8/va_rgxe.npy",
+  "val_rows": "../jobs/j8/out_j8/pool_Rva.npy",
+  "ev": "../jobs/j8/out_j8/ev_rgxe.npy",
+  "ev_rows": "../jobs/j8/out_j8/pool_Rev.npy",
+  "w": 4.0
  }
 ]
