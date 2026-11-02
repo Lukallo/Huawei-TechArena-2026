@@ -611,3 +611,123 @@ cheap prototype test, build spec, leak note. The discoverer appends; the gate ex
 - **Box resources.** Val files only; 20 cells x 10 reps x one Caruana (20-40 s) on 48 cores: about 10 min, < 4 GB per
   process. No finals, no new data.
 - **Leak note.** Val labels only, in event halves, as the house gate already does; produces verdicts, not scores.
+
+<!-- magpie-discoverer round 5 (2 Nov 2026, midday). Read-only: origin/main agent-exchange/BOX_JOBS.md (JOB-magpie-1 DONE,
+     2 RUNNING, 3-16 OPEN; adarsh-r7-1; wasabi-1/2), docs/LOOP_CLAIMS.md, origin/claude-dev box/RESULTS.md, box/kept.json
+     (mg_l1b w=2; k20r5lw6g passed +0.00008 and will be autokept), box/gate_log.tsv, box/drivers/autokeep.sh, the 2 Nov
+     agent-exchange notes (wasabi fresh-eyes 1, cookie, box inbox). Angle this round: not another lineage (L14/L15/L5/L6/L9
+     already raise strength in L1's basin) but the last-two-days questions: what the private board (70% of eval rows,
+     random row split, INSTRUCTIONS.md) will see of what we keep, and which cheap blend-level moves nobody owns.
+     Checked and NOT proposed: eval-covariate re-weighting of the gate (Adarsh Q42: eval-mix-weighted delta = plain; the
+     VAL_DAY=4 split is first-event-per-user over days 4-6, repeat rows 2.5% vs eval 3.3%, Q5), per-cohort weights
+     (feinmaster F8 dead, Q48 dead), blend-space changes (Q46/Q29 dead), P(any) x share (F4/Q41 dead), eval-slate item
+     appeal (Q44 dead), delay handling (Q43 dead), day-6 second-opinion gates (wasabi Q17 / L10 optional). The two facts
+     behind L18-L20: (i) the house gate's bar (+0.00005, >= 3/4 of 4 half-evaluations) sits at about one SE of a null
+     candidate, and by 4 Nov the box will have gated 40-60 families (J3/J4 production knobs, J6, 30 magpie siblings),
+     autokeeping every PASS one at a time; (ii) a public-board reading is paired: two files that share 99% of their
+     ranking differ on the public 30% with an SE far below the +-0.00012 of an absolute score, so the board CAN confirm
+     the kept set as a whole, but only if we know that paired SE. -->
+
+## L18 [OPEN, rank 1] Honest value of the box's WHOLE kept set before the final pick: nested gate over kept.json + every PASS line, drop-one table, an SE rule for autokeep, and bagged Caruana weights for the box CSV
+- **Mechanism.** `box/drivers/autokeep.sh` keeps every family whose re-gate passes the house rule (mean of 4 half-evaluations
+  >= +0.00005, >= 3/4 > 0) and writes `box_auto_<n>.csv` once the kept gain reaches +0.00015. The 4 half-evaluations have an
+  SE of about 0.00004-0.00006 for a null candidate (L10 analysis; mg_l1b's own folds span -3e-5..+9e-5), so the bar is about
+  1 SE: roughly one null in six passes. With 40-60 families gated by 4 Nov, 5-10 null keeps are expected, each adding about
+  +0.00006 of optimistic val and nothing private, while each extra column spreads the 48 Caruana steps thinner. L10 asks
+  this question for the magpie siblings only; L18 asks it for everything the box keeps, with the pieces L10 already has:
+  (a) `tools/loop/mg_gate_nested.py --no-kept --cands kept_all.txt --reps 20 --nested-mode greedy --greedy-max 12`: base =
+  the r6_rg pool alone, candidates = every kept.json family plus every `PASS` line of `box/gate_log.tsv` not yet kept; the
+  nested-greedy outer delta is the honest value of "autokeep as a procedure", next to the sum of the one-at-a-time deltas
+  (optimistic) and the joint Caruana over all of them. (b) Drop-one: for each kept family f, `--kept kept_minus_f.json
+  --cand f=VA@ROWS --no-joint --reps 20` gives f's marginal value against the OTHER kept families with an SE (the autokeep
+  re-gate did this on 4 halves, in arrival order, so later siblings were judged against earlier ones but not the reverse).
+  (c) The rule: a family stays only if its drop-one mean >= +0.00005 AND >= 2 SE (reps=20 gives SE ~0.00002); report the
+  kept set under the current rule and under this one, and the full-val AUC and 4-fold numbers of both CSVs. (d) Rider,
+  optional: bagged Caruana weights for `box/gate.py write`: average the per-fold step counts (`steps_of` already exists) over
+  the 20 train halves instead of one full-val fit; compare on the outer test halves (fit-on-train vs bag-of-inner-halves),
+  since the full-val weights cannot be scored in-sample. Caruana's own paper used bagged selection for exactly this variance.
+- **Expected effect.** Honest value of the kept set = 0.5-0.8x the sum of the autokeep deltas (if the kept set says +0.0003
+  on val, expect +0.00015-0.00025 honest); 1-3 kept families with a drop-one value inside +-1 SE. P(the rule changes the
+  kept set or a weight) 0.6; P(the honest CSV beats the autokeep CSV on the outer halves by >= +0.00003) 0.35; the bagged
+  weights: +-0.00002 expected, variance item (P(measurable) 0.3). The deliverable is the number Luka compares with the board.
+- **Coder sketch (30 min, shell + 20 lines of Python; no new estimator).** `tools/loop/mg_l18_kept_audit.sh` in the box repo
+  root: 1. a Python here-doc reads `box/kept.json` and `box/gate_log.tsv` (PASS rows; val path in column 3, rows file =
+  same dir `fam_<N>_Rva.npy` for box families, `mg_l1_Rva.npy` for magpie files), writes `box/work/l18/kept_all.txt`
+  (`name va rows`) and one `kept_minus_<f>.json` per kept family. 2. nested-greedy run (a). 3. loop over (b). 4. a Python
+  tail that parses `box/gate_nested*.tsv` into one table: family, alone, rho, autokeep delta (from gate_log), drop-one mean
+  +- SE, joint steps/48, verdict under rule (c); writes `box/l18_kept_audit.md`. 5. `box/gate.py write --out
+  box_l18_honest.csv` after writing `box/kept_l18.json` (a copy of kept.json without the dropped families; do NOT overwrite
+  kept.json: autokeep owns it; Luka decides which file to upload). (d) is a `--bag-weights` flag in mg_gate_nested.py:
+  in `run`, for each outer rep also compute weights as the mean step count over 8 inner halves and score the test half.
+- **Box resources.** Val files only. Nested-greedy with ~15 candidates, 20 reps: 20 x (15 x 4 + 12) Caruanas of 15-30 s =
+  ~12 CPU-h, 15-20 min on 48 cores; drop-one 15 x 20 x 2 Caruanas = ~5 CPU-h. < 2 GB per worker. Re-run once on 3 Nov
+  evening with the final kept set (the magpie siblings and J3/J4 finals land by then) and once more before the last upload.
+- **Leak note.** Val labels only, in event halves, as the house gate; selection is made inside the outer train half and
+  scored on its test half, so the optimism this measures is the selection leak itself. Outputs: verdicts, weights and one
+  CSV from already-kept finals; no eval labels exist. Uses only box code (claude-dev, Luka's) and Adarsh's exported pool.
+
+## L19 [OPEN, rank 2] Final-pick protocol for the 70% private board: the PAIRED public-board SE from a 30%-row bootstrap of val, P(public confirms a true delta) table, and a written rule for the last uploads (incl. an rglgb-free fallback file)
+- **Mechanism.** INSTRUCTIONS.md: eval rows are split at random into public (30%, 158,817 rows) and private (70%); the
+  final rank is the private AUC. Public and private are disjoint draws of the same distribution, so the public delta of a
+  file over the incumbent is an unbiased, independent estimate of its private delta, and the question is only its noise.
+  The absolute public SE is ~0.00012 (Q42), but the DIFFERENCE between two files is paired: both are scored on the same rows
+  and labels, and only the pairs whose order flips contribute noise. For two files at within-event Spearman 0.99+ that SE
+  should be several times smaller than 0.00012; val can measure it exactly. Draw B=400 random 30% row subsets of the
+  479,090 pool rows (rows, not events: the split is by row), compute AUC_sub(file A) - AUC_sub(file B) for the pairs that
+  matter (r6_rg pool vs pool + mg_l1b; pool vs pool + all kept; the autokeep CSV vs the L18 honest CSV; two L1 siblings),
+  and report the SD = the paired public SE, the private SE (70% subsets, ~0.65x), and for true deltas d in {0.00005,
+  0.0001, 0.0002, 0.0003, 0.0006}: P(public difference > 0) and P(the public ORDER of two files of equal true value
+  flips). Also the winner's-curse column: expected public gain of the best of n equal files (n = 2, 3, 5, 10) = SE_paired
+  x E[max of n normals], i.e. how much public "gain" picking the best upload fabricates. Second part, from the files Luka
+  already has: val delta vs board delta for every paired upload since v94 (v94/v96h/v97 order, v100 +0.00052 on +0.00061
+  val, v101 -0.00016 on a val-rejected add, r6 steps) as a carry table with its scatter, to state the val-to-private carry
+  with an error bar instead of "about 1:1".
+- **Expected effect.** Paired public SE about 0.00003-0.00005 for files sharing 95%+ of their rows' ranking (vs 0.00012
+  absolute), so a kept-set gain of +0.0002 IS confirmable by one paired upload at 4-6 SE, while +0.00005 single-family
+  keeps are not (1-2 SE), and the best of 5 equal uploads fabricates about +0.00005 of public score. P(the protocol
+  changes which file is designated final vs "best public number") 0.5. Written rule to propose to Luka (coordinator
+  decides; Adarsh's team greedy makes the file, this only picks among files): designate by honest val (L18) unless the
+  paired public reading disagrees by > 2 SE_paired; never pick among > 2 near-equal files by public score alone; keep one
+  upload slot on 4 Nov for the final file's paired check against the incumbent. Rider (Luka's decision, not a job): write
+  `box_norg.csv` = Caruana over the pool WITHOUT rglgb + kept (`box/gate.py write` with a `--drop rglgb` flag, 3 lines) and
+  report its val, because Russ-YANG/hw_comp has no licence and the Terms require declared, licensed third-party code at the
+  5-6 Nov reproducibility check (memory note 1 Nov); the team should know what the licence-safe file scores before 4 Nov.
+- **Coder sketch (30 min; `tools/loop/mg_pick_se.py`, box repo root).** Inputs: pool npz + json, `box/kept.json`, optional
+  extra val files (`--cand NAME=VA@ROWS`). Build the rank-blend columns as `box/gate.py pool("va")/blend()` does, for the
+  file list `--files` (pairs given as `A,B`). `rng.random(n) < 0.3` row masks x B; AUC via `rankdata` on the subset (n ~144k,
+  ~0.1 s each): 400 x 6 pairs x 2 files = minutes single-core; `--jobs`. Output `box/l19_pick_se.md`: per pair the full-val
+  delta, SE_30, SE_70, P(sign agrees) at each d (normal approximation with the measured SE), the winner's-curse row, and the
+  carry table typed in from the board history (a small dict in the script; Luka supplies any value not in README/memory).
+- **Box resources.** Minutes, < 3 GB. Val files only. Re-run with the final CSV pair on 4 Nov (seconds).
+- **Leak note.** No eval labels exist; the public board is read only through Luka's uploads (10/day). The row-subset SE is
+  a property of the files' val rankings, not of eval; nothing here changes any score file.
+
+## L20 [OPEN, rank 3] Basin consolidation: the equal-weight rank average of all magpie siblings that pass the prototype bar as ONE candidate (`mg_basin`), gated against the best single sibling and L10's joint set; zero new fits
+- **Mechanism.** By 3 Nov the box holds 20-30 magpie val/final pairs in L1's basin (mg_l1b K16, K24, K32, the JOB-magpie-2
+  grid, L6 bag heads, L14 arms, L8/L2/L12 heads, L15's upgraded head), each at standalone 0.785-0.80 and rho 0.83-0.88 vs
+  the blend but rho ~0.9-0.95 with EACH OTHER. The sequential autokeep gives the first one w=2 and judges the rest against
+  it; most then fail at +0.00000-0.00004 (mg_l1k32 already did at +0.00004) although the basin as a whole carries more
+  signal than its best member: averaging siblings with mutual rho 0.9 cuts their head/fit noise (L6's premise at the column
+  level, here at the score level, for free). `mg_basin` = rank average over the pool rows of every magpie val file with
+  standalone >= 0.785 and rho vs blend <= 0.90 (optionally weighted by (standalone - 0.78)); its eval twin = the same
+  average of the `_ev.npy` files (box/gate.py keep already rank-averages comma-separated ev files). Gate `mg_basin` vs the
+  pool (+ non-magpie kept), vs pool + mg_l1b (does the basin beat its best member), and read L10's joint-Caruana steps for
+  the same files as the comparison. Also two sub-baskets as arms: K-average (L1 K16+K24+K32 only) and estimator-average
+  (L1 + L8 + L12 + L14 best arms), to see whether K or estimator diversity is what the average buys.
+- **Expected effect.** Standalone of the basin average +0.003-0.006 over the best member (seed/K averaging of heads is
+  worth that much in the production recipe: +0.0003 global per Q34-type column, +0.003 cos for vector bagging); house delta
+  of mg_basin vs pool +0.00008-0.00015 against mg_l1b's +0.00006; vs pool + mg_l1b +0.00002-0.00006. P(mg_basin beats the
+  best single sibling by >= +0.00003 on the house gate) 0.5; P(it passes the keep bar in place of mg_l1b) 0.6. Worth doing
+  only because it is free; if L17's table says the basin needs >= 0.81 to matter, this is still the cheapest way to +0.004.
+- **Coder sketch (20 min; `tools/loop/mg_l20_basin.py`, box repo root).** Read `box/gate_log.tsv` for magpie rows
+  (`mg_` prefix) with alone >= 0.785 and rho <= 0.90; for each, load VA via its row file (same resolution as
+  mg_gate_nested.resolve_rows) and align to va_rowidx; `rankdata` each, average, write `data/mg_basin_va.npy` +
+  `data/mg_basin_Rva.npy` (= va_rowidx) and, where the `_ev.npy` twin exists in `data/l1/` of the job worktree, the
+  rank-averaged `data/l1/mg_basin_ev.npy` in eval.npz row order (`mg_l1_Rev.npy`); print the member list and the alone /
+  rho of the average. Then `box/gate.py gate --name mg_basin ...`, and `tools/loop/mg_gate_nested.py --cand
+  mg_basin=... --cand mg_l1b=... --reps 20` for the SE and the joint. If it passes and beats mg_l1b: `box/gate.py keep
+  --name mg_basin` with mg_l1b removed from kept.json (the box's call; L18's drop-one table shows whether both belong).
+- **Box resources.** Seconds for the average, two gate runs (minutes). Members without finals are used in the val average
+  only if their final is queued (JOB-magpie-2 rule: run the MODE=final line for any grid member that joins the basin).
+- **Leak note.** A rank average of existing leak-free score files; each member's leak argument stands (fit at cutoff c reads
+  e_ts < c, h_ts < c; eval scores from the 27 Jan cutoff). No labels used except in the gate.
