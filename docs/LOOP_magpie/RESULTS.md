@@ -84,3 +84,14 @@ Variance reduction along L1's direction adds nothing once mg_l1b/mg_l14_b0 are k
 With mg_l1b in the base, synthetic "blend + L1 direction + noise" candidates give +0.00000 at EVERY reachable
 (AUC 0.796-0.812, rho 0.88-0.94) cell; siblings joint -0.00001. Headroom is in NEW directions, not strength along L1.
 Calibration: mg_l14_b0 0.806 @ 0.909 -> +0.00005; l15_l1xm 0.8016 @ 0.880 -> +0.00015 (new direction: L1 x exposure).
+
+> **CANDIDATE CSV (box autokeep, 2 Nov 00:09 box time): `box_auto_1.csv`** = r6_rg pool + kept [mg_l1b w2, k20r5lw6g w8,
+> mg_l14_b0 w4, **l15_l1xm w4**]: val **0.81773 = +0.00026 over r6_rg (0.81747)**, folds [0.81419 0.81946 0.82061 0.81669].
+> Supersedes box_mg_l14_b0.csv (+0.00018). Not uploaded.
+
+## L15 KEPT; L11 passes; L8 dead (box gate_log to 11-02 00:00)
+- **l15_l1xm KEPT w4** (re-gate vs pool + mg_l1b + k20r5lw6g + mg_l14_b0: +0.00016, 4/4). GBDT-only l15_l1x +0.00013.
+- **L11** (L1 columns inside the production Q28 exposure family): l11_bb 0.81559 (rho 0.968) +0.00006 (4/4) w8;
+  l11_nobb 0.81557 +0.00007 (4/4) w4; reference without L1 cols l11_ref 0.81437 +0.00001 -> L1 columns add +0.0012
+  standalone to the production family. Re-gates pass the same; not kept yet (box decides vs l15_l1xm overlap).
+- **L8** pairwise factorisation: heads 0.726, rho 0.597, gates +0.00000 -> DEAD.
