@@ -14,3 +14,6 @@
 - **Research output** (box3): `research_notes/<date>_box3_<topic>.md`. Each passing idea becomes a job: a new J-entry
   in `box/QUEUE.md`, or a BOX_JOBS entry, with exact commands. Claim ideas in `docs/LOOP_CLAIMS.md` on main.
 - Never upload to the leaderboard (Luka does that). Never touch teammates' branches. Never force-push.
+
+**box4** (added 2 Nov, host isutilityfra0501, 96 cores, 377 GB): a second executor with the same rules as box2 (the inbox, then unclaimed
+`[OPEN]` QUEUE jobs). Claims `[RUNNING box4]`, prefix `box4_`, results under `## box4` in RESULTS.md.
