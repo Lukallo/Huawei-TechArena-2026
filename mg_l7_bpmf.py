@@ -63,6 +63,13 @@ SEED = int(E("SEED", 0))
 SIG2 = E("SIG2", "0.25"); SAMPLE_ALPHA = SIG2 == "sample"
 ALPHA0 = 4.0 if SAMPLE_ALPHA else 1.0 / float(SIG2)
 B0 = float(E("B0", 2.0)); GA0 = float(E("GA0", 1.0)); GB0 = float(E("GB0", 1.0))
+# PRIOR=ridge (default since the K16 box run): mu = 0, Lam = alpha * LAM * I fixed, i.e. the chain samples the posterior whose
+# mode is exactly L1's ridge-ALS solution. PRIOR=nw = the original learnt Normal-Wishart hyperprior. Under nw the box run
+# collapsed: Lam is estimated from a factor population dominated by ridge-shrunk near-zero cold rows, so the effective ridge
+# Lam / alpha lands far above L1's collapse threshold (L1 LAM=10 -> raw dot AUC 0.539 / within 0.536, LAM=30 -> 0.531;
+# logs_magpie/l1_*_K16_W0.1_L10|L30.log), and shrinkage feeds back (smaller factors -> larger Lam): pm_dot 0.53238 / 0.5366.
+PRIOR = E("PRIOR", "ridge"); assert PRIOR in ("ridge", "nw"), PRIOR
+QCHK = int(E("QCHK", 0 if SMOKE else 1))      # end-of-chain collapse guard on labelled non-val cutoffs (within-AUC floor)
 CHB = int(E("CHB", 10000)); LOGE = int(E("LOGE", 1 if SMOKE else 25))
 assert 0 <= BURN < SWEEPS and THIN >= 1 and ALPHA0 > 0 and K >= 2
 NS_EXP = len(range(BURN, SWEEPS, THIN)); assert NS_EXP >= 1
@@ -74,7 +81,7 @@ TRDAYS = [int(x) for x in E("TRDAYS", _trd).split(",")]
 NJOBS = int(E("NJOBS", len(TRDAYS) + 1))
 _CACHE_ENV = str(E("CACHE", 0 if SMOKE else 1)); CACHE = int(_CACHE_ENV) if _CACHE_ENV.isdigit() else (0 if SMOKE else 1)   # drivers may pass CACHE=<dir> (mg_l9): treat as default
 OUTN = E("OUTN", "mg_l7") + ("_smoke" if SMOKE else "")
-TAG = (f"K{K}_A{A}_WS{WS}_L{LAM}_{INIT}{ALS_SW}_s2{SIG2}_b{B0}_sw{SWEEPS}b{BURN}t{THIN}_sd{SEED}_{MODE}"
+TAG = (f"K{K}_A{A}_WS{WS}_L{LAM}_{INIT}{ALS_SW}_s2{SIG2}_b{B0}_pr{PRIOR}_sw{SWEEPS}b{BURN}t{THIN}_sd{SEED}_{MODE}"
        + ("_smoke" if SMOKE else ""))
 CH = 20000                                     # events per feature chunk
 ROWC = ["pm_dot", "psd", "pm_cos", "pwin", "prk"]
@@ -86,7 +93,7 @@ def log(*a):
 
 
 log(f"L7 MODE {MODE} SMOKE {SMOKE} K {K} A {A} WS {WS} LAM {LAM} INIT {INIT} ALS_SW {ALS_SW} | SWEEPS {SWEEPS} BURN {BURN} "
-    f"THIN {THIN} ({NS_EXP} samples) SIG2 {SIG2} B0 {B0} SEED {SEED} | TRDAYS {TRDAYS} NR {NR} NSEED {NSEED} LR {LR} | "
+    f"THIN {THIN} ({NS_EXP} samples) SIG2 {SIG2} B0 {B0} PRIOR {PRIOR} QCHK {QCHK} SEED {SEED} | TRDAYS {TRDAYS} NR {NR} NSEED {NSEED} LR {LR} | "
     f"NJOBS {NJOBS} FIT_NT {FIT_NT} NT {NT} CACHE {CACHE} OUTN {OUTN}")
 
 # ---------------------------------------------------------------- data (as mg_l6_bag.py)
@@ -266,6 +273,9 @@ def chain(task):
     path = f"{D}/mg_l7_cache/c{cut}_{TAG}_n{len(evs)}.npz"
     if CACHE and os.path.exists(path):
         R = dict(np.load(path)); assert len(R["pm_dot"]) == 10 * len(evs)
+        # the cache must be this cutoff's chain on exactly these scored events in this order (row accumulators are
+        # stored in ev_rows[evs].ravel() order; a same-length file for a different order would silently misalign)
+        assert "cut" in R and int(R["cut"]) == cut and np.array_equal(R["evs"], np.asarray(evs)), f"stale cache {path}"
         print(f"  chain cut {cut}: loaded {path}", flush=True)
         return cut, R
     t1 = time.time()
@@ -274,21 +284,25 @@ def chain(task):
     M = build(cut)
     P, Q = als_init(M, rng)
     rows = ev_rows[evs].ravel(); ur = np.repeat(e_user[evs], 10); ir = r_item[rows]
+    assert np.array_equal(ur, r_user[rows]) and np.array_equal(r_ev[rows], np.repeat(np.asarray(evs), 10)), "scored rows misaligned"
     yr = r_click[rows].astype(np.int8) if cut < C7 else np.zeros(len(rows), np.int8)   # logging only, never fitted
     actU = np.diff(M["Wu"].indptr) > 0; actI = np.diff(M["Wi"].indptr) > 0
     nobs = len(M["U"]); sw_tot = float(M["Wt"].sum())
-    s0, _, _, _ = slate_stats(P, Q, ur, ir)
+    s0, _, _, _ = slate_stats(P, Q, ur, ir); auc0 = within_auc(s0, yr)
     print(f"  chain cut {cut}: obs {nobs} (pos {M['npos']}, skip {M['nskp']}), active users {actU.sum()} items {actI.sum()}, "
-          f"ALS init wRMSE {np.sqrt(resid_ss(M, P, Q) / sw_tot):.4f} within-AUC {within_auc(s0, yr):.4f}, "
+          f"ALS init wRMSE {np.sqrt(resid_ss(M, P, Q) / sw_tot):.4f} within-AUC {auc0:.4f}, "
           f"{len(evs)} events scored [{time.time()-t0:.0f}s]", flush=True)
     acc = {n: np.zeros(len(rows)) for n in ["s", "s2", "cos", "win", "prk"]}
     Ps = np.zeros((NU, K)); Qs = np.zeros((NI, K)); Pss = np.zeros(NU); Qss = np.zeros(NI)
     ns = 0; alpha = ALPHA0; asum = 0.0
     for sw in range(SWEEPS):
-        muQ, LamQ = nw_sample(Q[actI], rng)
-        muP, LamP = nw_sample(P[actU], rng)
         if SAMPLE_ALPHA:
             alpha = rng.gamma(GA0 + 0.5 * nobs, 1.0 / (GB0 + 0.5 * resid_ss(M, P, Q)))
+        if PRIOR == "nw":
+            muQ, LamQ = nw_sample(Q[actI], rng)
+            muP, LamP = nw_sample(P[actU], rng)
+        else:   # fixed ridge prior: G_u = alpha (LAM I + sum w q q'), the posterior mode is L1's ALS solution
+            muP = muQ = np.zeros(K); LamP = LamQ = alpha * LAM * np.eye(K)
         P = cond_draw(M["Wu"], M["WTu"], Q, NU, LamP, muP, alpha, rng)
         Q = cond_draw(M["Wi"], M["WTi"], P, NI, LamQ, muQ, alpha, rng)
         assert np.isfinite(P).all() and np.isfinite(Q).all(), (cut, sw)
@@ -299,6 +313,7 @@ def chain(task):
         if sw % LOGE == 0 or sw == SWEEPS - 1:
             s, _, _, _ = slate_stats(P, Q, ur, ir)
             txt = (f"  chain cut {cut} sweep {sw}: alpha {alpha:.3f} wRMSE {np.sqrt(resid_ss(M, P, Q) / sw_tot):.4f} "
+                   f"eff. ridge P {np.trace(LamP) / K / alpha:.2f} Q {np.trace(LamQ) / K / alpha:.2f} (L1 LAM {LAM}; >=10 collapsed in L1) "
                    f"prior sd P {np.sqrt(np.trace(np.linalg.inv(LamP)) / K):.4f} Q {np.sqrt(np.trace(np.linalg.inv(LamQ)) / K):.4f} "
                    f"|mu_P| {np.linalg.norm(muP):.3f} |mu_Q| {np.linalg.norm(muQ):.3f} | sample within-AUC {within_auc(s, yr):.4f}")
             if ns:
@@ -312,11 +327,17 @@ def chain(task):
     Pb = Ps / ns; Qb = Qs / ns
     R.update(Pbar=Pb.astype(np.float32), Qbar=Qb.astype(np.float32),
              pvtr=np.maximum(Pss / ns - (Pb * Pb).sum(1), 0).astype(np.float32),
-             qvtr=np.maximum(Qss / ns - (Qb * Qb).sum(1), 0).astype(np.float32), alpha_mean=np.float64(asum / ns))
+             qvtr=np.maximum(Qss / ns - (Qb * Qb).sum(1), 0).astype(np.float32), alpha_mean=np.float64(asum / ns),
+             cut=np.int64(cut), evs=np.asarray(evs, np.int64))
     for n in ROWC:
         assert R[n].shape == (len(rows),) and np.isfinite(R[n]).all(), (n, cut)
+    aucpm = within_auc(pm, yr)
     print(f"  chain cut {cut} done: {ns} samples, mean alpha {asum / ns:.3f}, posterior-mean within-AUC "
-          f"{within_auc(pm, yr):.4f}, mean psd {R['psd'].mean():.4f}, {time.time() - t1:.0f}s [{time.time()-t0:.0f}s]", flush=True)
+          f"{aucpm:.4f} (ALS init {auc0:.4f}), mean psd {R['psd'].mean():.4f}, {time.time() - t1:.0f}s [{time.time()-t0:.0f}s]", flush=True)
+    # collapse guard, only on labelled cutoffs whose scored rows are head TRAINING rows (never the val pool / eval rows)
+    if QCHK and MODE in ("head", "final") and cut < C7 and not (MODE == "head" and cut >= C4):   # not under mg_l9 (lib, LEAKTEST)
+        assert aucpm > 0.6 and aucpm > auc0 - 0.05, (f"chain cut {cut} collapsed: posterior-mean within-AUC {aucpm:.4f} vs "
+                                                      f"ALS init {auc0:.4f} (PRIOR {PRIOR}; QCHK=0 to override)")
     if CACHE:
         os.makedirs(f"{D}/mg_l7_cache", exist_ok=True); np.savez(path, **R)
     return cut, R
@@ -334,6 +355,8 @@ def run_chains(evs_by_cut):
             for c, R in pool.imap_unordered(chain, tasks, chunksize=1):
                 res[c] = R
     assert len(res) == len(tasks)
+    for c, evs in tasks:    # each returned chain carries its own cutoff and scored-event list
+        assert int(res[c]["cut"]) == c and np.array_equal(res[c]["evs"], np.asarray(evs)), f"chain result mismatch at {c}"
     return res
 
 
@@ -433,6 +456,12 @@ def frame(cut, evs, res):
     assert X.shape == (len(rows), len(names)) and len(set(names)) == len(names)
     bad = [n for j, n in enumerate(names) if not np.isfinite(X[:, j]).all()]
     assert not bad, f"non-finite columns {bad}"
+    # alignment: X row k = row rows[k] of event evs[k // 10]; P-bar.Q-bar recomputed with independent (r_user, r_item) indexing
+    assert int(R["cut"]) == cut and np.array_equal(R["evs"], np.asarray(evs)), "chain of another cutoff / event list"
+    assert (r_ev[rows].reshape(nE, 10) == np.asarray(evs)[:, None]).all(), "frame rows not in ev_rows[evs] order"
+    smp = np.random.default_rng(cut).choice(len(rows), min(len(rows), 1000), replace=False)
+    dd = (Pb[r_user[rows[smp]]] * Qb[r_item[rows[smp]]]).sum(1)
+    assert np.allclose(X[smp, names.index("dotbar")], dd, rtol=1e-3, atol=1e-5), "dotbar misaligned"
     log(f"frame cut {cut}: {nE} events, {X.shape[1]} cols, chain mean alpha {float(R['alpha_mean']):.3f}")
     return X, names, rows
 
@@ -477,10 +506,16 @@ if MODE == "head":
         Xs.append(Xd); ys.append(r_click[rows_tr].astype(np.int8)); del Xd
     Xtr = np.vstack(Xs); ytr = np.concatenate(ys); del Xs
     log(f"train rows {len(ytr)} ctr {ytr.mean():.4f}, {len(names)} cols")
+    Pb4, Qb4 = res[C4]["Pbar"].astype(np.float64), res[C4]["Qbar"].astype(np.float64)   # kept past frame()'s pop
     Xva, nva, rows_va = frame(C4, pev_s, res)
     assert nva == names and not res, "train / val column mismatch or unused chains"
     yva = r_click[rows_va]
     rawpm = to_pool(rows_va, Xva[:, names.index("pm_dot")].astype(np.float64))
+    # pool-order check: 1,000 pool rows, P-bar.Q-bar straight from the day-4 factors at (r_user[ri], r_item[ri])
+    ps = np.where(np.isfinite(rawpm))[0]; ps = np.random.default_rng(4).choice(ps, min(len(ps), 1000), replace=False)
+    dbp = to_pool(rows_va, Xva[:, names.index("dotbar")].astype(np.float64))[ps]
+    assert np.allclose(dbp, (Pb4[r_user[ri[ps]]] * Qb4[r_item[ri[ps]]]).sum(1), rtol=1e-3, atol=1e-5), "pool dotbar misaligned"
+    del Pb4, Qb4
     report("raw pm_dot (posterior mean)", rawpm)
     for n in ["pm_cos", "pwin", "prk", "pucb", "dotbar", "cosbar", "psd"]:
         report(f"raw {n}", to_pool(rows_va, Xva[:, names.index(n)].astype(np.float64)), rawpm)

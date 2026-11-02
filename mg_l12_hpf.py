@@ -73,6 +73,7 @@ HC = float(E("HC", 0.3)); HCP = float(E("HCP", 0.3)); HDP = float(E("HDP", 1.0))
 INITN = float(E("INITN", 0.01)); SEED = int(E("SEED", 0))
 HDUP = E("HDUP", "max"); assert HDUP in ("max", "add"), HDUP
 CHC = int(E("CHC", 1_000_000))                 # cells per phi chunk
+QCHK = int(E("QCHK", 0 if SMOKE else 1))      # end-of-fit quality guard on labelled non-val cutoffs (within-AUC floor)
 LOGE = int(E("LOGE", 1 if SMOKE else 10))
 assert K >= 2 and ITERS >= 1 and min(HA, HAP, HBP, HC, HCP, HDP) > 0 and INITN >= 0
 NT = int(E("NT", 16))
@@ -216,6 +217,11 @@ def fit(task):
     path = f"{D}/mg_l12_cache/c{cut}_{TAG}.npz"
     if CACHE and os.path.exists(path):
         R = dict(np.load(path)); assert R["gs"].shape == (NU, K) and R["ls"].shape == (NI, K)
+        # the cache must be THIS cutoff's fit: its cells must be exactly the cells build() makes at this cutoff now
+        Mc = build(cut, evs)
+        assert ("cut" not in R or int(R["cut"]) == cut) and np.array_equal(R["Uc"], Mc["U"]) and \
+            np.array_equal(R["Ic"], Mc["I"]) and np.allclose(R["Nc"], Mc["N"]) and np.allclose(R["Yc"], Mc["Y"]), f"stale cache {path}"
+        R["cut"] = np.int64(cut)
         print(f"  fit cut {cut}: loaded {path}", flush=True)
         return cut, R
     t1 = time.time()
@@ -229,6 +235,7 @@ def fit(task):
     Au = sp.csr_matrix((np.ones(ny), (Uy, np.arange(ny))), shape=(NU, ny))   # sum over a user's clicked cells
     Ai = sp.csr_matrix((np.ones(ny), (Iy, np.arange(ny))), shape=(NI, ny))
     rows = ev_rows[evs].ravel(); ur = np.repeat(e_user[evs], 10); ir = r_item[rows]
+    assert np.array_equal(ur, r_user[rows]), "scored rows misaligned"
     yr = r_click[rows].astype(np.int8) if cut < C7 else np.zeros(len(rows), np.int8)   # logging only, never fitted
     print(f"  fit cut {cut}: train rows {M['n_rows']} -> {M['n_tcells']} slate cells; history {M['n_hraw']} entries, "
           f"{M['n_hdist']} distinct, {M['n_hpairs']} pairs, {M['n_extra']:.0f} extra clicks ({HDUP}); cells {len(U)} "
@@ -267,12 +274,21 @@ def fit(task):
             ll = float((Y[nz] * np.log(Nn[nz] * mu[nz] + 1e-300)).sum() - (Nn * mu).sum())
             sr = rowdot(Et, ur, Eb, ir)
             assert abs(float(W.sum()) - float(Yy.sum())) < 1e-3 * max(1.0, float(Yy.sum())), "phi does not sum to y"
-            print(f"  fit cut {cut} iter {it}: Poisson ll/cell {ll / len(U):.5f} | sum mu*n {float((Nn * mu).sum()):.0f} "
+            aucr = within_auc(sr, yr)
+            # prior share of the theta / beta Gamma rates (E[xi] / gr, E[eta] / lr) over rows with clicks: near 1 means the
+            # hierarchical rate prior, not the data, sets the factors (topic signal washed out -> popularity-only rate)
+            au = np.diff(Au.indptr) > 0; ai = np.diff(Ai.indptr) > 0
+            psu = float(np.median((ks / kr)[au] / gr[au].mean(1))); psi = float(np.median((ts / tr)[ai] / lr[ai].mean(1)))
+            print(f"  fit cut {cut} iter {it}: Poisson ll/cell {ll / len(U):.5f} | prior rate share users {psu:.3f} items {psi:.3f} "
+                  f"| sum mu*n {float((Nn * mu).sum()):.0f} "
                   f"vs sum y {Y.sum():.0f} | E[xi] {float(np.median(ks / kr)):.3g} E[eta] {float(np.median(ts / tr)):.3g} | "
-                  f"scored within-AUC rate {within_auc(sr, yr):.4f} [{time.time()-t0:.0f}s]", flush=True)
+                  f"scored within-AUC rate {aucr:.4f} [{time.time()-t0:.0f}s]", flush=True)
+    # quality guard, only on labelled cutoffs whose scored rows are head TRAINING rows (never the val pool / eval rows)
+    if QCHK and MODE in ("head", "final") and cut < C7 and not (MODE == "head" and cut >= C4):   # not under mg_l9 (lib, LEAKTEST)
+        assert aucr > 0.6, f"fit cut {cut}: scored within-AUC of the rate {aucr:.4f} <= 0.6 (QCHK=0 to override)"
     R = dict(gs=gs.astype(np.float32), gr=gr.astype(np.float32), ls=ls.astype(np.float32), lr=lr.astype(np.float32),
              Exi=(ks / kr).astype(np.float32), Eeta=(ts / tr).astype(np.float32), Uc=U, Ic=I,
-             Yc=Y.astype(np.float32), Nc=Nn.astype(np.float32))
+             Yc=Y.astype(np.float32), Nc=Nn.astype(np.float32), cut=np.int64(cut))
     print(f"  fit cut {cut} done: {ITERS} iterations, {time.time() - t1:.0f}s [{time.time()-t0:.0f}s]", flush=True)
     if CACHE:
         os.makedirs(f"{D}/mg_l12_cache", exist_ok=True); np.savez(path, **R)
@@ -291,6 +307,8 @@ def run_fits(evs_by_cut):
             for c, R in pool.imap_unordered(fit, tasks, chunksize=1):
                 res[c] = R
     assert len(res) == len(tasks)
+    for c, _ in tasks:      # each returned fit carries its own cutoff
+        assert int(res[c]["cut"]) == c, f"fit result mismatch at {c}"
     return res
 
 
@@ -427,6 +445,11 @@ def frame(cut, evs, res):
     xn, xy = X[smp, names.index("cell_n")], X[smp, names.index("cell_y")]
     assert (xn >= n_dir - 1e-3).all() and np.allclose(xn - n_dir, xy - y_dir, atol=1e-3), "cell_n/cell_y misaligned"
     assert np.allclose(X[smp, names.index("i_rimp")], np.bincount(r_item[pre], minlength=NI)[r_item[rows[smp]]]), "i_rimp misaligned"
+    # the rate column recomputed from this cutoff's factors with independent (r_user, r_item) indexing
+    assert "cut" not in R or int(R["cut"]) == cut, "fit of another cutoff"
+    s1 = smp[:1000]
+    rr = ((R["gs"] / R["gr"]).astype(np.float64)[r_user[rows[s1]]] * (R["ls"] / R["lr"]).astype(np.float64)[r_item[rows[s1]]]).sum(1)
+    assert np.allclose(X[s1, names.index("rate")], rr, rtol=1e-3, atol=1e-7), "rate misaligned"
     log(f"frame cut {cut}: {nE} events, {X.shape[1]} cols")
     return X, names, rows
 
@@ -472,10 +495,15 @@ if MODE == "head":
         Xs.append(Xd); ys.append(r_click[rows_tr].astype(np.int8)); del Xd
     Xtr = np.vstack(Xs); ytr = np.concatenate(ys); del Xs
     log(f"train rows {len(ytr)} ctr {ytr.mean():.4f}, {len(names)} cols")
+    R4 = res[C4]; Et4 = (R4["gs"] / R4["gr"]).astype(np.float64); Eb4 = (R4["ls"] / R4["lr"]).astype(np.float64); del R4
     Xva, nva, rows_va = frame(C4, pev_s, res)
     assert nva == names and not res, "train / val column mismatch or unused fits"
     yva = r_click[rows_va]
     rawrate = to_pool(rows_va, Xva[:, names.index("rate")].astype(np.float64))
+    # pool-order check: 1,000 pool rows, E[theta].E[beta] straight from the day-4 factors at (r_user[ri], r_item[ri])
+    ps = np.where(np.isfinite(rawrate))[0]; ps = np.random.default_rng(4).choice(ps, min(len(ps), 1000), replace=False)
+    assert np.allclose(rawrate[ps], (Et4[r_user[ri[ps]]] * Eb4[r_item[ri[ps]]]).sum(1), rtol=1e-3, atol=1e-7), "pool rate misaligned"
+    del Et4, Eb4
     report("raw rate E[theta.beta]", rawrate)
     for n in ["glrate", "cos", "l1cos", "ucb", "pz", "rsd"]:
         report(f"raw {n}", to_pool(rows_va, Xva[:, names.index(n)].astype(np.float64)), rawrate)
