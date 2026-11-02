@@ -180,3 +180,5 @@ time	name	val	alone	rho_within	pool_val	verdict
 11-02 10:45	box5_k24cat	box/work/k24/fam_box5_k24cat_pva_bag.npy	0.81432	0.953	0.81802	FAIL house -0.00000 (0/4)
 11-02 10:53	J13_rgx	box/work/k24/fam_J13_rgx_pva_bag.npy	0.81661	0.969	0.81802	FAIL house +0.00002 (3/4)
 11-02 11:23	box2_l15_l14hg6xm	/home/dcvetkovic/work/perftest/job_j18/box/work/l15/l15_l14hg6xm_va.npy	0.81426	0.954	0.81802	PASS house +0.00009 (4/4), fixed-weight w=8
+11-02 11:30	J13_rgx15	box/work/k24/fam_J13_rgx15_pva_bag.npy	0.81664	0.969	0.81802	FAIL house +0.00002 (3/4)
+>>>>>>> ab185b8 (box1: J13 dead)
