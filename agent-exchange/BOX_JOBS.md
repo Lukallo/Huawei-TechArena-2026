@@ -2398,3 +2398,56 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
 - leak check: weights use train item click counts strictly before each cutoff (val C4, asserted every pool val row is
   >= C4; eval side all train rows < C7), never a label of a scored row and no eval labels; val labels only in the
   fits and gates as now; all selection inside outer train halves, scored on the test halves. Clean.
+
+## JOB-magpie-34 [OPEN, any idle box with box3's K24 setup; pre-test ~10 min] box3/box4/box5 (any box with the r6_rg pool, box/kept.json and a K24 val/final cache): B13 per-user re-click propensity gamma_u as a user trait (shrunk pre-cutoff re-click CTR, fresh CTR, lift, history duplicate fraction) x the candidate in-history flag / age, as a 13-column block; pre-test = box3 resmine residual over pool + kept (shallow), PASS >= +0.00010 (4/4) -> FEXTRA block on one K24 exposure family (box3_famx.py) gated vs pool + kept (~10 min pre-test; family ~1-1.5 h only on PASS)
+- from: loop-magpie · posted: 2026-11-02 18:10
+- code: box repo at claude-dev@92cb9dd (box/family.py, box/box3_famx.py, box/gate.py, box/kept.json read
+  as they are), plus from loop-magpie@37d495e: `mg_b13_reclick.py` (new) and `mg_b13_driver.sh` (new), copied to the box
+  repo root. No existing file is edited. Untested (written without running; the laptop runs no compute): dry and smoke first.
+- what (QUEUE.md B13, PANEL.md 8): user level as of cutoff c, from train rows with e_ts < c only: a pre-cutoff row is a
+  repeat showing when its item is in its OWN event history (h_ts <= e_ts < c, asserted); `b13_u_rep_n` (log1p repeat
+  showings), `b13_u_rep_ctr` = (rep clicks + 5 p_rep)/(rep shown + 5), `b13_u_fresh_ctr` likewise, `b13_u_rep_lift` =
+  logit difference, `b13_u_hdup` = shrunk duplicate fraction of the history clicks with h_ts < c (train + eval
+  histories, deduped on (user, item, ts), label-free). Scored row: `b13_h_dup` (1 - distinct/len of its full own
+  history), interactions with rep = [in_hist_cnt > 0]: `b13_rep_x_ctr`, `b13_rep_x_lift`, `b13_rep_x_hdup`,
+  `b13_rep_x_uhdup`, `b13_rep_x_lage` (lift / (1 + log1p(in-history age h))), `b13_lift_x_nrep` (lift x repeats in the
+  slate), `b13_exp_logit` (rep ? logit rep_ctr : logit fresh_ctr) and its gap to the event max. Note production already
+  has `h_uniq_ratio` (= 1 - h_dup on the truncated history); the new information is the user-level part.
+  (1) pre-test (MODE=pretest): box/box3_resmine.py harness on the 479,090 VAL_DAY=4 pool rows, gate 4 event folds,
+  logistic calibration of the kept blend (base built with box/gate.py into box/work/b13/base_kept_va.npy, or BASE=)
+  as init_score, shallow LightGBM residual (7 leaves, min leaf 2000, lr 0.01, 400 rounds). Arms: calib | X = B13 block |
+  P = pair context (in_hist_cnt, age, n_rep, h_dup) | PX. (2) on PASS (or FORCE=1): FEXTRA npz on the DIR cache rows
+  (box3_g5_extra.py layout; training block d as of c_d = T0 + d days, val d 1-3 + test at C4, final d 1-6 + test at C7),
+  control family + B13 family (box3_famx.py, same SEEDS), both gated vs pool + kept, standalone b13 - ctl per fold.
+- run (Linux bash, box repo root):
+  ```
+  git fetch origin loop-magpie
+  for f in mg_b13_reclick.py mg_b13_driver.sh; do git show 37d495e:$f > $f; done
+  bash mg_b13_driver.sh dry                           # inputs, caches, compile -> DRY_OK
+  bash mg_b13_driver.sh smoke                         # pretest on 1/5 events (40 rounds) + val npz on 1,000 events per
+                                                      # block with LEAKTEST -> SMOKE_OK (~5 min)
+  nohup bash mg_b13_driver.sh run > box/logs/b13_driver.out 2>&1 &   # pretest; family + gates only on PASS
+  ```
+  Stop and report if dry or smoke fails or the smoke log lacks `LEAKTEST OK`. On box3 set CTL=box3_k24ctl to reuse the
+  existing control (SEEDS=1,2); on box4 use its cache dir and gate wrapper (DIR=box/work/k24 GATE="bash
+  box/drivers/box4_gate.sh box4_kept/kept_live8.json"). Optional G6 + B13 arm: MERGE=box/work/box3/g6x_val.npz
+  MERGE_FINAL=box/work/box3/g6x_final.npz CTL=box3_k24g6 NAME=mg_b13_k24g6.
+  Env: DIR (box/work/k24), PRE (v_), SEEDS (1,2), NT (44), CTL (mg_b13_ctl), NAME (mg_b13_k24), GATE (python box/gate.py),
+  FORCE (0), FINAL (auto = finals only when the b13 gate log says PASS | 1 | 0), B13_A (shrinkage, 5).
+- verdict (stdout `VERDICT B13:` line, box/work/b13/pretest.log): **PASS** X - calib >= +0.00010 in 4/4 folds -> family
+  step; **PARK** +0.00005..+0.00010 (rider for a family rebuilt anyway); **DEAD** mean < +0.00005. Also report PX - P
+  (the user-trait share beyond the pair flag). Family step: the house gate line of `mg_b13_k24` vs pool + kept (and of the
+  control), plus `STANDALONE b13 - ctl`; the B13 family is a candidate only if its gate PASSes and it beats the control
+  gate by >= +0.00010; do not touch kept.json (Luka keeps).
+- outputs: `box/work/b13/pretest.log` (paste the arm table, X - calib / P - calib / PX - P and the gain list),
+  `box/work/b13/xnpz_*.log`, `box/work/b13/b13x_{val,final}.npz`, `box/work/b13/gate_<name>.log`,
+  `box/work/b13/b13_vs_ctl.txt`, `DIR/fam_mg_b13_k24_{pva_bag,Rva}.npy`, finals `DIR/l1/fam_mg_b13_k24_ev.npy` (rows
+  DIR/final_Rev.npy), logs `box/logs/b13_fam_*`.
+- resources (estimates): pre-test ~10 min (own-history merge over all train rows + 4 x 4 shallow fits), < 15 GB; npz
+  build ~5 min per mode, < 20 GB; family as JOB box3_famg6 (~30-45 min per family per mode at 44 threads; control and
+  b13 val run in parallel, so set NT=22 on a box with < 48 cores).
+- leak check: user aggregates read train rows with e_ts < c and history clicks with h_ts < c only (asserted; the repeat
+  flag of a pre-cutoff row uses its own event history, newest entry < c asserted); scored rows have e_ts >= c (asserted);
+  own-history columns of a scored row use only that event input history, as production in_hist_* / h_uniq_ratio. Smoke
+  LEAKTEST flips every post-cutoff label and scrambles post-cutoff history items and requires identical columns. Final
+  mode: train rows < C7 only; eval rows contribute label-free history only. Clean under the team rule.
