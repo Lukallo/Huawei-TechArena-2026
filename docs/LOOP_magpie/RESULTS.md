@@ -95,3 +95,10 @@ Calibration: mg_l14_b0 0.806 @ 0.909 -> +0.00005; l15_l1xm 0.8016 @ 0.880 -> +0.
   l11_nobb 0.81557 +0.00007 (4/4) w4; reference without L1 cols l11_ref 0.81437 +0.00001 -> L1 columns add +0.0012
   standalone to the production family. Re-gates pass the same; not kept yet (box decides vs l15_l1xm overlap).
 - **L8** pairwise factorisation: heads 0.726, rho 0.597, gates +0.00000 -> DEAD.
+
+## Noise floor (box note, 2 Nov 00:34) — keeps at +0.00005..+0.00008 may be seed-averaging
+A same-recipe rebuild of pool member tsfx24g passes the house gate at +0.00006 (4/4). So mg_l1b (+0.00006), mg_l14_b0
+(+0.00005) and the box's k20r5lw6g may partly be seed-averaging rather than new signal; l15_l1xm (+0.00016) is clearly
+above. L11 re-gated after the l15_l1xm keep: -0.00001 (1/4 and 2/4) -> absorbed by L15 (same L1 x exposure signal); DEAD.
+box_auto_1.csv folds vs r6_rg: +0.00017/+0.00030/+0.00031/+0.00025 (4/4), rank corr 0.9990.
+Action: JOB-magpie-17 (L18 honest kept-set audit, drop-one with SE) raised to HIGH: it decides which small keeps stay.
