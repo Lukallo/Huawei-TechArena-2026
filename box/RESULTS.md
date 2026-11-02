@@ -171,7 +171,17 @@ The L14 basin is covered by b0 + the l15_l14hxm rider.
 - `box/rgl1_frames.py`: the kept l15_l14xm arm's L14 b0 columns (mg_l14_sph via JOB-magpie-22's mg_head adapter, K24 SPH8 end
   W0 0 ANC .3 WSNC .1, 69 l14_* cols) fitted at each rg4 frame's own cutoff, keyed by rowid -> `rgl1_<c>_<t>_<end>.parquet`;
   `merge` writes rgxl1 = rgx ⨝ rgl1. Frames = cache blocks (day1 111,266 ev, day2 106,877, day3 97,717; val 47,928 ev /
-  479,280 rows). Driver box/drivers/j12.sh. Results below when the val gates are in.
+  479,280 rows; per-frame cosf sanity AUC 0.72-0.82). Driver box/drivers/j12.sh, LightGBM box/drivers/j12_lgbx.sh
+  (r7_rg_lgbx.py seeds 0,1,2, 312 features with rgxl1). Frame build ~2-3 min per cutoff, 8 in parallel.
+- val: rgxl1 seeds 0.81486 / 0.81487 / -, bag **0.81513** (rgxe seed 0 was 0.81349); rgl1 seeds 0.81279 / 0.81274, bag
+  0.81299. Mapped with r7_box_map.py (70 pool rows mean-filled) to ../jobs/j8/out_j12val/va_{rgxl1,rgl1}.npy.
+- gates (pool + kept = mg_l1b, k20r5lw6g, mg_l14_b0, l15_l1xm, l15_l14xm, rggen, rgxe, l15_l14hxm; 0.81802):
+  `GATE rgxl1_norgxe` (rgxe REPLACED, base 0.81802 without rgxe): **PASS house +0.00005 (3/4)**, folds [-0 9e-5 7e-5 5e-5],
+  weight 9.2/48, fixed w4 +0.00001 (3/4) -> below the +0.00010 bar.
+  `GATE rgxl1` (added on top, rgxe in): FAIL house -0.00001 (2/4). `GATE rgl1`: FAIL house -0.00000 (0/4), rho 0.956.
+  Verdict: no keep. The L14 block lifts their LightGBM +0.0016 standalone (0.81513 vs rgxe 0.81349) but the kept
+  l15_l14xm / l15_l14hxm already carry that signal. Submit-mode runs (same seeds) were started speculatively and land in
+  data/rg/repo/data/feat/j12_{rgxl1,rgl1}_eval.parquet.
 
 ## box4
 - 2 Nov setup (host isutilityfra0501, 96 cores, 377 GB; venv python3.9 like box1): pool-only val 0.81747 (folds 0.81402 0.81916 0.8203 0.81644), SETUP_OK; raw CSVs fetched.

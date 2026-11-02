@@ -25,7 +25,7 @@ Frame builds need about 9–10 GB per process; run them in parallel across frame
 (`BUILD_PROCS`). Use the Russ-YANG clone at commit 3af1b2d and Adarsh's r7 scripts at
 adarsh-p-p-pushed-that@6822198, exactly as JOB-adarsh-r7-1 / J8. Expected +0.0001 to +0.0003, P 0.35.
 
-## J12 [RUNNING box1 (claimed 2 Nov 14:20 UTC; magpie agent: box/rgl1_frames.py written, L14 b0 K24 columns per rg4 frame building, val + submit), HIGH] rgxl1: L1 signed-ALS columns inside the Russ-YANG LightGBM (cross-pollination, as rgxe)
+## J12 [DONE box1 2 Nov: rgxl1 replacing rgxe +0.00005 (3/4), rgxl1 on top -0.00001, rgl1 -0.00000: below the +0.00010 bar, not kept; see RESULTS] rgxl1: L1 signed-ALS columns inside the Russ-YANG LightGBM (cross-pollination, as rgxe)
 Why: rgxe (our exposure columns inside their LightGBM) was the biggest single gain of 2 Nov (+0.00031 over r6_rg,
 1:1 on the board). The other strong, decorrelated column set we own is magpie's L1/L14 signed-ALS block (l15_l14xm
 +0.00035 as a head). Their LightGBM has never seen it.
