@@ -92,3 +92,4 @@ owns: rglgb rinse (R1-R4), Q49 (BPMF/WALS sibling of rglgb), Q50 (LightGCN), B6/
 2026-11-02 13:51 | loop-magpie | B2 between-event audit of the shipped refit blend | DEAD: VERDICT STOP (lambda, cohort, S_e AUC all FAIL); between-event at optimum
 2026-11-02 13:51 | loop-magpie | L7 Gibbs BPMF on the L1 matrix | DEAD: chains collapse even with the ridge prior; L1 basin closed
 2026-11-02 14:05 | loop-magpie | B1 OOF full-window item vectors for training frames | DEAD: event-fold -0.00021, user-fold -0.00029 (box2)
+2026-11-02 14:12 | box1 (claude-dev) | J12 rgxl1: L1/L14 signed-ALS columns inside the Russ-YANG LightGBM (+ rgx), per rg4 frame cutoff | CLAIMED
