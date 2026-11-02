@@ -23,3 +23,6 @@
   expo profile(sphere) . v_sphfit              +0.000014 folds [ 5.e-05 -5.e-05  5.e-05  0.e+00] (3/4 > 0) g [-0.01, -0.02, -0.01, -0.015]
   expo profile(sphere) . v_expo                -0.000004 folds [ 1.e-05 -5.e-05  1.e-05  1.e-05] (3/4 > 0) g [-0.005, -0.01, -0.005, -0.005]
   u_hat . v_mix(a=0.5)                         -0.000003 folds [ 2.e-05 -2.e-05 -3.e-05  2.e-05] (2/4 > 0) g [-0.005, -0.015, -0.015, -0.01]
+  u_hat . v_mix(a=2.0)                         -0.000001 folds [ 0. -0. -0.  0.] (1/4 > 0) g [0.0, -0.005, -0.005, -0.005]
+  multi [uvx, ev, evx]                         -0.002817 folds [-0.00188 -0.0036  -0.00294 -0.00285] (0/4 > 0) |w|max 0.130
+fm_peak: Maximum resident set size 1.05 GB, wall 109s, exit 0

@@ -1,0 +1,17 @@
+[    9s] within-AUC(u.v) all 0.7930502570907282 blend 0.8051565581172482 A1 0.805399826763237
+  user>= 0 item>= 0: events  30145  beta_hat 3.39
+  user>=10 item>= 0: events  20353  beta_hat 3.76
+  user>=20 item>= 0: events  11715  beta_hat 3.94
+  user>=20 item>=20: events   6067  beta_hat 4.38
+  user>=30 item>=30: events   1367  beta_hat 4.52
+  user>=30 item>=50: events    511  beta_hat 4.69
+  has-click rate by max cos decile: [0.441, 0.527, 0.579, 0.618, 0.627, 0.653, 0.679, 0.698, 0.712, 0.758]
+  replica beta 3.0: no-click util +2.23  ORACLE global AUC 0.7611 within 0.7610  click rate 0.0630 has-click 0.630
+  replica beta 4.0: no-click util +2.54  ORACLE global AUC 0.8179 within 0.8185  click rate 0.0629 has-click 0.629
+  replica beta 5.0: no-click util +2.89  ORACLE global AUC 0.8603 within 0.8608  click rate 0.0629 has-click 0.629
+  replica beta 6.0: no-click util +3.29  ORACLE global AUC 0.8891 within 0.8898  click rate 0.0628 has-click 0.628
+  replica beta 8.0: no-click util +4.13  ORACLE global AUC 0.9271 within 0.9281  click rate 0.0631 has-click 0.631
+  replica beta 5.0: K=13 user clicks, M=None item clicks (weighted-mean plug-in): global 0.8098 within 0.8097
+  replica beta 5.0: K=30 user clicks, M=None item clicks (weighted-mean plug-in): global 0.8351 within 0.8349
+  replica beta 5.0: K=None user clicks, M=12 item clicks (weighted-mean plug-in): global 0.7423 within 0.7419
+fm_peak: Maximum resident set size 13.32 GB, wall 179s, exit -9

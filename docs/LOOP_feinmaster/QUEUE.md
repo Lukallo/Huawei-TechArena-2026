@@ -2,6 +2,35 @@
 
 Format: `## F<n> [OPEN|RUNNING|DONE|DEAD: reason] title`, then mechanism, evidence, prototype test, gate spec, build spec, leak note.
 
+## >>> RESTART HERE (cloud checkpoint 2 Nov 11:15 UTC; cloud session "Resume loop-feinmaster 2" archived after this push) <<<
+**Interrupted when the container was archived (restart these in the local session):**
+1. **fm-bomb-1 (fresh-eyes bomb protocol, iteration 1 of 3) was mid-run.** Restart it as iteration 1 (it did not finish, so
+   it doesn't count): brief = BRIEFS.md "FRESH-EYES BOMB", plus the dead list as given at spawn (README dead list + F3-F20 one-liners).
+   Its partial work is committed in `docs/LOOP_feinmaster/diag/fm_b1_*`. Hand the restarted agent these numbers so it doesn't redo them:
+   - `fm_b1_expo_sphere` (H1, exposure geometry x sphere taste over A1): all at noise. u_hat.v_expo -0.000001 (2/4); expo
+     profile(sphere).v_sphfit +0.000014 (3/4); noise -0.000016.
+   - `fm_b1_ceiling` (replica ceiling): the oracle global AUC on an S^7 MNL replica is 0.818 at beta 4, 0.860 at beta 5. Plug-in
+     estimates are 0.810 with K=13 user clicks, 0.835 with K=30, and 0.742 with M=12 item clicks. **This run was OOM-killed at 13.32 GB
+     (exit -9), above the 13 GB cap.** Rerun it with fewer replica events.
+   - `fm_b1_bayes_replica` (H2b: exact Bayes posterior predictive vs plug-in on the replica, beta 5) was RUNNING with no result yet.
+     Rerun it.
+2. **Box job `JOB-feinmaster-1`** (BOX_JOBS.md on main, posted 1dfaea8). Ask: export `pool_box_auto_2.zip` (r6_rg + the 5 kept
+   riders, va/ev aligned like pool_r6_rg.npz) to release `box-results`, plus a house gate of A1 exporesid vs pool + kept. When it lands,
+   re-gate A1 locally with POOL pointed at the new pool (`fm_d3_common.Gate`, s0 = box blend + A1's two fixed terms).
+**Not running, nothing to restart:** F5 (real) DEAD, discoverer rounds 1-5 done (area spent, F17-F20 DEAD), A1 KEPT.
+
+**Local setup (score files and caches are gitignored and were lost with the container):**
+- Data: `bash data_parts/rejoin.sh` (sha256-checked) rebuilds `data/{train,eval,meta}.npz`.
+- Pool: unzip `agent-exchange/2026-11-01_adarsh-to-luka_r6_rg_pool.zip` (main) to the path in `tools/loop/fm_gate.py` POOL
+  (default `/home/user/fm_pool/`; set the env var POOL on another machine).
+- A1: `agent-exchange/2026-11-02_nihal-to-adarsh_a1-exporesid.zip` (main) holds `data/fm_exporesid_va.npy`, `_ev.npy`
+  (eval.npz order), `data/fm_pool_rva.npy` and the CSV. Unzip it at the repo root.
+- Everything else (`data/fm_*` caches, F1/F5 caches, the lsphfit cache) is rebuilt by its driver in `logs_feinmaster/driver*.sh`.
+  Done markers were in `logs_feinmaster/done/` (gitignored, so on a fresh machine every driver reruns).
+- Hard-coded paths: `/home/user/Huawei-TechArena-2026` and `/home/user/fm_pool` appear in the drivers, BRIEFS.md and some diag
+  scripts. Fix them for the local machine. RAM cap: `tools/loop/fm_ramgate.sh` (13 GB for a 15 GB box). Set it for local RAM.
+- Python: numpy, scipy, polars, lightgbm, scikit-learn, torch (torch only for lsphfit/F5).
+
 <!-- fm-discoverer round 1 (1 Nov 23:30). Diagnostics: docs/LOOP_feinmaster/diag/fm_d1_between.py / fm_d1_hasclick.py (+ .out),
      pool-only (data/train.npz not built yet). F1-F3 need data/train.npz: run them once it exists. F4 is closed by diagnostic. -->
 
