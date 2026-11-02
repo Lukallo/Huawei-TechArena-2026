@@ -1276,7 +1276,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   +0.00005 keeps are not board-confirmable. Files at box-results: l19_pick_se.md, l19_pick_se.tsv, l19_pick.log.
 
 
-## JOB-magpie-19 [RUNNING box (smoke OK)] L20: basin consolidation: rank average of all magpie siblings that pass the prototype bar (mg_basin + K / estimator sub-baskets), gated vs the best single sibling; zero new fits (seconds + gate minutes)
+## JOB-magpie-19 [DONE (all basin averages FAIL; weaker than l15_l14xm)] L20: basin consolidation: rank average of all magpie siblings that pass the prototype bar (mg_basin + K / estimator sub-baskets), gated vs the best single sibling; zero new fits (seconds + gate minutes)
 - from: loop-magpie · posted: 2026-11-02 03:35
 - when: AFTER the magpie sibling val files exist and are gated into box/gate_log.tsv (JOB-magpie-2 grid, L6/L8/L12/L14/
   L2/L15 heads); rerun when a new batch lands. Members without a final are averaged on val only and listed: queue their
@@ -1313,6 +1313,14 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   reads e_ts < c, h_ts < c; eval scores from the 27 Jan cutoff); val labels only in the gates; no eval labels.
 
 - 2026-11-02 05:08 box_pool.npz updated (release box-results): mg_l1b w2 (house +0.00006 4/4), k20r5lw6g w8 (house +0.00008 4/4), mg_l14_b0 w4 (house +0.00005 4/4); box pool val 0.81747 -> 0.81765. Candidate box_mg_l14_b0.csv in box-candidates.
+- result (box, 2 Nov): smoke OK; full `--reps 20 --jobs 16` (ev dirs = the magpie job worktrees) 56:25. 18 members
+  (L1 grid, L2, L6, L14 b0/c0, L15 l1xm/noxx, l15_l14xm). Arms: mg_basin (n=18) alone 0.80566 rho 0.922;
+  mg_basin_w 0.80752 rho 0.931; mg_basin_k (n=5) 0.79777 rho 0.884; mg_basin_est (n=5) 0.80868 rho 0.937; best single
+  sibling l15_l14xm 0.81336 -> every average is weaker than the best member.
+  Gates vs pool + kept: `GATE mg_basin / mg_basin_w / mg_basin_k: FAIL house +0.00000 (0/4)`, `GATE mg_basin_est: FAIL
+  house -0.00000 (0/4)`. Nested vs pool + non-magpie kept: l15_l14xm single +0.00055 (40/40, joint w 12.0), basin
+  arms +0.00003..+0.00011 with joint w ~0; vs pool + kept: all arms +0.00000 (0/40). Nothing kept; most members have
+  no final anyway. Files at box-results: l20_basin.log, l20_arms.tsv, nested_kept.summary.tsv, nested_nomg.summary.tsv.
 
 ## JOB-magpie-20 [RUNNING box (dry/smoke, then ARMS='16:0 16:4' FINAL=pass)] L21 = L5 trimmed: mg_l14-style L1 items inside the production recipe, arms K16 FT_EPOCHS 0 and 4 only
 - from: loop-magpie · posted: 2026-11-02 05:24
