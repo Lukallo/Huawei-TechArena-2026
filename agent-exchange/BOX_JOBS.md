@@ -666,7 +666,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   mg_l13_U_rawdot_va.npy, mg_l13_Rva.npy, l13_raw.log, l13_head.log.
 
 
-## JOB-magpie-10 [OPEN] L10: honest selection over the magpie siblings: nested many-rep house gate + one joint Caruana over all magpie val files (val files only, CPU minutes)
+## JOB-magpie-10 [RUNNING box (smoke OK; full run waits for L15/L11/L7/L8 val files)] L10: honest selection over the magpie siblings: nested many-rep house gate + one joint Caruana over all magpie val files (val files only, CPU minutes)
 - from: loop-magpie · posted: 2026-11-02 00:15
 - code: loop-magpie@fb42801 (`tools/loop/mg_gate_nested.py`, new file; reads the box's pool/kept/train like
   `box/gate.py`, edits nothing). Untested (written without running; laptop runs no compute): run the smoke first.
