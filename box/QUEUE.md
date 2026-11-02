@@ -36,6 +36,11 @@ what pays.
   3. **github.com/Ife-Ojo/Huawei-CTR-Shared-Baseline** (0.8105): LGB/XGB/CatBoost plus a short-history specialist.
   4. github.com/H1di/Huawei-Hackaton-2026 (no score): CTR counters, MF, item2vec, SASRec stacked into boosting.
      Only if cheap.
+  5. github.com/ShushantaTUD/TechArena-Hackathon (no score; single commit 21 Oct): `train_lgbm_mf_history.py`
+     (self-contained, about 800 lines, streams the CSVs; LightGBM on CTR stats + history + MF/two-tower features).
+     Low priority. Run it only when the box has idle cores; the MF/two-tower sub-scores may decorrelate.
+  Team-name search (2 Nov): no public repo for any board team from Cybots down to Triple T. SignalRank (0.8257)
+  is notes only, with private code. viktoriiabielhrad1 and abraham0-alt are scaffolds with no model.
   Skip Russ-YANG (already in the pool as rglgb) and ACTOR-ALCHEMIST (Spearman 0.966, +0.0005).
 - Also gate each pipeline's **sub-models** as separate families (e.g. ATU's choice model alone, its MF score alone).
   A single component can be more decorrelated than their blend.
