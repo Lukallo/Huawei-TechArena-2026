@@ -962,7 +962,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   l15_l1xm 0.8016 @ rho 0.880 -> +0.00016 (JOB-magpie-15).
   Files at box-results: l17_price_bar.log, mg_price_bar.tsv.
 
-## JOB-magpie-15 [RUNNING box] L15: head upgrade pack (mg_head.py) for the magpie L-heads, first arm L1: TARGETS=all frames on the K24 cache rows + production exposure block + LightGBM 4 x 900 + 11-way MNL, rank-averaged; gate, final
+## JOB-magpie-15 [DONE] L15: head upgrade pack (mg_head.py) for the magpie L-heads, first arm L1: TARGETS=all frames on the K24 cache rows + production exposure block + LightGBM 4 x 900 + 11-way MNL, rank-averaged; gate, final
 - from: loop-magpie · posted: 2026-11-02 00:47
 - code: recipe = claude-dev@3ebbae3 (r5b_expo.py, box/gate.py), **plus four files copied in from
   loop-magpie@d585652**: `mg_l1_sals.py` (unchanged, imported as a library with MODE=lib), `mg_l11_family.py` (only its
@@ -1027,6 +1027,21 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   as the cache's own columns; later-first frame events have e_ts < 24 Jan (val) / < 27 Jan (final) and take the c_d fit;
   exposure columns are the production cache's / production expo code's (impressions before the row's cutoff plus its
   own slate); labels of scored val rows are read for log lines only; no eval labels.
+- result (box, 2 Nov): dry/smoke OK (LEAKTEST_OK all days; exposure gain rank 12/114). Run CP=4 NT=8 ARM_P=2,
+  FINAL=pass; reused box/work/k24/expo_val.npz, built expo_final.npz (box/work/l15, also used by JOB-magpie-11).
+  `VAL l15_l1x AUC 0.80019 / l15_l1m 0.80081 / l15_l1xm 0.80156` (GBDT vs MNL within rho 0.9623);
+  `POOL l15_l1xm AUC 0.80160 within-AUC 0.7912 rho blend 0.8727 rglgb 0.8684`; SANITY exposure gain rank 10/114,
+  share 0.141 -> OK. No-exposure arm: `POOL l15_l1_noxxm AUC 0.79703 within-AUC 0.7880 rho blend 0.8619` (exposure
+  block = +0.0046 AUC; mg_l1b was 0.79559). Val head 55 min, 8.2 GB; final head 53:57, 16.0 GB.
+  Gates: `GATE l15_l1xm: PASS house +0.00015 (4/4), fixed-weight w=4`, `GATE l15_l1x: PASS house +0.00013 (4/4)`,
+  `GATE l15_l1_noxxm: FAIL -0.00000 (2/4)`, `GATE l15_l1_noxx: FAIL -0.00000 (2/4)`; re-gate vs pool + kept incl.
+  mg_l14_b0 (pool val 0.81765): `GATE l15_l1xm_re: PASS house +0.00016 (4/4), fixed-weight w=4` (house folds
+  [2.0e-4 1.1e-4 1.8e-4 1.4e-4], weight 4.2/48; w4 +0.00008 3/4).
+  **KEPT l15_l1xm w=4: pool val 0.81765 -> 0.81773, folds [-1e-5 1.5e-4 9e-5 9e-5].** Candidate box_l15_l1xm.csv
+  (= autokeep's box_auto_1.csv) val 0.81773, +0.00026 vs r6_rg 0.81747, per fold [+0.00017 +0.00030 +0.00031 +0.00025].
+  box_pool.npz updated: mg_l1b, k20r5lw6g, mg_l14_b0, l15_l1xm (house deltas +0.00006, -, +0.00005, +0.00016).
+  Files at box-results: l15_l1{x,m,xm}_va.npy, l15_l1_Rva.npy, l15_l1_nox{x,m,xm}_va.npy, l15_l1_nox_Rva.npy,
+  l15_l1{x,m,xm}_ev.npy, l15_l1_Rev.npy, l15_summary.txt.
 
 ## JOB-magpie-16 [OPEN: fixed at loop-magpie@0753da9 (06:10): (1) L7/L12 now ignore a non-numeric CACHE env (the driver's cache dir); (2) L2's LEAKTEST hit was float nondeterminism, not a leak: history columns already use h_ts < c only; torch Adam is not bit-reproducible and repeat candidates sit at cos ~1.0, so near-tie ranks flipped by 0.05; the cos columns are now rounded to 1e-4. If LEAKTEST still flags only l2 *_rk columns by <= 0.05, drop l2 from PACK_LINS (L2 is DEAD alone anyway, as is L12). Copy files from 0753da9, not e345539.] L9 "L1x" column pack: L1 + L2 + L3 + L7 + L8 + L12 + L14 columns in one upgraded head, plus each lineage alone; gate, final
 - from: loop-magpie · posted: 2026-11-02 01:00
