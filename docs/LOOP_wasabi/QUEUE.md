@@ -19,13 +19,13 @@ from Adarsh's queue are in `docs/R5_LOOP/QUEUE.md` (Q35, Q17, Q24, Q30). Read th
 `sph_roc`, `sph_full` and `sph_hist` from the new vectors, as residuals over the local tsfx24g bag (`r6b_gate.py`
 harness, probit(rank) base). **Pass:** ≥ +0.0001 with CI > 0. Heavy build spec in Adarsh's Q35.
 
-## W3 [WAITING on box job: JOB-wasabi-2 draft in BOX_JOB_DRAFTS.md, box/wasabi_job2.sh] Q17 steps 1–2: the Q11 exposure family at VAL_DAY=6
+## W3 [DONE 2 Nov (box JOB-wasabi-2): expo vs control day 6 +0.00175 [+0.00144,+0.00211] = day 4 +0.00178; no growth at eval volume] Q17 steps 1–2: the Q11 exposure family at VAL_DAY=6
 
 - Needs a day-6 tsf K24 cache (a 6.6 GB build, alone).
 - Report expo vs control at day 6 against day 4's +0.00175.
 - Step 3 (the volume-weighted greedy) is already DEAD: see `docs/R5_LOOP/RESULTS.md` A6. Don't redo it.
 
-## W4 [WAITING on W3] Q24: residual exposure slope at day 4 vs day 6, extrapolated to eval
+## W4 [DEAD: premise gone, W3 shows no exposure-gain growth from day 4 to day 6] Q24: residual exposure slope at day 4 vs day 6, extrapolated to eval
 
 **Pass:** day-6 Δ ≥ +0.0002 global and λ_6 ≥ 2·λ_4. Spec in Adarsh's Q24.
 

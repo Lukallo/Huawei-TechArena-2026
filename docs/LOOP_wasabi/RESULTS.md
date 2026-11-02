@@ -107,3 +107,16 @@ TARGET_END=split (train rows ×1.861, rounds ×1.364).
   q30 +0.00002 FAIL.
 - **Verdict:** DEAD. The extra (event, cutoff) pairs behave like re-snapshots (PT §18), not new events. No
   JOB-wasabi-3.
+
+## W3 (Q17 steps 1-2) and W4 (Q24), 2 Nov 11:50, box JOB-wasabi-2. W3 DONE (decision), W4 DEAD
+
+Box run: 6 h 15 min (the box was oversubscribed); peak 8.4 GB for the day-6 cache.
+- **Day 6:** Q11 exposure bag 0.83567 vs control 0.83391 = **+0.00175 [+0.00144, +0.00211]**.
+- **Day 4, same-box reference** (on JOB-wasabi-1's control cache): 0.81477 vs 0.81299 = **+0.00178 [+0.00141,
+  +0.00208]**. Adarsh's day-4 number was +0.00175.
+- **Reading:** the exposure family's edge is flat between day 4 and day 6, so it doesn't grow with impression volume.
+  The VAL_DAY=4 greedy weights don't under-weight exposure for the eval, which confirms A6's volume-weighted greedy
+  null.
+- **W4 (Q24) DEAD:** its pass needed λ_6 ≥ 2·λ_4, a growing exposure effect, and W3 shows none.
+
+**loop-wasabi queue is now empty:** W1/W2 dead, W5 dead, W6 dead, W3 done (null), W4 dead, W7-W20 dead (fresh eyes).
