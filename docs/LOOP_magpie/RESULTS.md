@@ -210,3 +210,11 @@ net +0.00004 (4/4) vs same-recipe control, below the +0.00015 bar; no finals.
 ## B8 (JOB-32) and B13 (JOB-34) — DEAD (box5)
 B8 attention-weighted skips: best lift a=0.5 within +0.00001; no head arm. B13 per-user re-click propensity: residual -0.00008 (0/4).
 B11 (JOB-35) unblocked at a354823 (event-contiguity assert).
+
+## Batch close-out (box results to 3 Nov ~00:10)
+- B5 full re-admission (JOB-30, box1): DEAD.
+- B17 slate-MNL GBDT objective (JOB-37, box6): DEAD, every mix worse than binary on 4/4 (m 0.3 -0.00023, 0.7 -0.00158, 1 -0.00283).
+- B15 J18 with the production config pair (JOB-38, box2): PARK, +0.00028 nested single-model but replacement gate +0.00001 (3/4); B16 twin-column pruning -0.00005..-0.00014.
+- B18 round multiplier (JOB-39, box5): KEEP x1.42 (best x1.6 +0.00001); family order stable day 4 vs day 6.
+- B9 joint taste+exposure+repeat MAP (JOB-40, box2): DEAD, A2 reproduced exactly but every extension +0.00000 / -0.00004.
+- B10 eval-mix selection (JOB-33): still open. L-line stopped (Luka 3 Nov); single task = combo6 error audit.
