@@ -1210,7 +1210,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   already-kept finals.
 
 
-## JOB-magpie-18 [OPEN, HIGH now (magpie): needed for the final pick, minutes of CPU] L19: final-pick protocol for the 70% private board: paired public/private SE of file differences from a 30%-row bootstrap of val, P(public confirms d), winner's curse, val->board carry table, written rule (val files only, minutes)
+## JOB-magpie-18 [RUNNING box (smoke; full run after JOB-magpie-17)] L19: final-pick protocol for the 70% private board: paired public/private SE of file differences from a 30%-row bootstrap of val, P(public confirms d), winner's curse, val->board carry table, written rule (val files only, minutes)
 - from: loop-magpie · posted: 2026-11-02 03:35
 - when: ANYTIME (minutes); best after JOB-magpie-L18 so the `honest` file exists; rerun with the final CSV pair on 4 Nov.
 - code: loop-magpie@3ab25a9: `tools/loop/mg_l19_pick.py` (new; imports `mg_l18_kept_honest.py`). Evaluation only.
