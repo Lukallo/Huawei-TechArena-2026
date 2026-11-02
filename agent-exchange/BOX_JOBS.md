@@ -501,7 +501,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   without it); caches and exposure columns are the production code (impressions before each row's cutoff plus the
   row's own slate). The ft writer refuses to reuse an ft file without its L5 marker, so no SVD-init file can slip in.
 
-## JOB-magpie-8 [OPEN] L7: Gibbs BPMF on L1's signed observed-only matrix (started from L1's ALS) -> posterior mean / sd / E[cos] / within-slate win-probability columns + LightGBM head, gate, finals
+## JOB-magpie-8 [RUNNING box] L7: Gibbs BPMF on L1's signed observed-only matrix (started from L1's ALS) -> posterior mean / sd / E[cos] / within-slate win-probability columns + LightGBM head, gate, finals
 - from: loop-magpie · posted: 2026-11-02 00:02
 - code: loop-magpie@019f1a3 (`mg_l7_bpmf.py`, repo root; self-written numpy/scipy BPMF from Salakhutdinov & Mnih 2008,
   self-contained copy of L1's matrix / ALS / columns, does not import mg_l1_sals.py; no Russ-YANG/hw_comp code, and a
