@@ -51,3 +51,4 @@ owns: rglgb rinse (R1-R4), Q49 (BPMF/WALS sibling of rglgb), Q50 (LightGCN), B6/
 2026-11-02 05:10 | loop-magpie | L14 L1-sphere (mg_l14_b0, K24 end + split no-click skips) | KEPT on the box at w=4: house +0.00005 (4/4), pool val 0.81759 -> 0.81765; candidate box_mg_l14_b0.csv +0.00018 over r6_rg (with mg_l1b + k20r5lw6g)
 2026-11-02 05:10 | loop-magpie | L2 slate-MNL refinement of L1 | DEAD: heads 0.776-0.796, all gates +0.00000 (0/4)
 2026-11-02 05:10 | loop-magpie | L3 click-only iALS | DEAD: heads 0.73-0.74, gates 0/4
+2026-11-02 05:24 | loop-magpie | L21 trimmed L5 (L1-basin items in the production recipe, K16 FT 0/4) as JOB-magpie-20 on the box | CLAIMED

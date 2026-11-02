@@ -1220,3 +1220,26 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   reads e_ts < c, h_ts < c; eval scores from the 27 Jan cutoff); val labels only in the gates; no eval labels.
 
 - 2026-11-02 05:08 box_pool.npz updated (release box-results): mg_l1b w2 (house +0.00006 4/4), k20r5lw6g w8 (house +0.00008 4/4), mg_l14_b0 w4 (house +0.00005 4/4); box pool val 0.81747 -> 0.81765. Candidate box_mg_l14_b0.csv in box-candidates.
+
+## JOB-magpie-20 [OPEN, priority: high — the round-6 top bet] L21 = L5 trimmed: mg_l14-style L1 items inside the production recipe, arms K16 FT_EPOCHS 0 and 4 only
+- from: loop-magpie · posted: 2026-11-02 05:24
+- code: recipe from claude-dev@99214ec (box drivers, fam2.sh, family.py, gate.py, leak-fixed sphfit.py), plus
+  `mg_l5_l1init.py`, `mg_l5_build_ft.py`, `mg_l5_driver.sh` copied in from loop-magpie@9c63c3a (unchanged since
+  JOB-magpie-7 @b244555), exactly as JOB-magpie-7 describes.
+- why now (replaces the skipped JOB-magpie-7): L13 + L14 showed the ITEM vectors set the decorrelation (user rule
+  irrelevant) and that L1's items projected onto the 8-sphere are production-grade (mg_l14_b0 0.806, rho 0.909, KEPT).
+  Every 0.80-0.806 family with the light L1 head has been worth <= +0.00006, so the lever is the HEAD: production
+  recipe ~0.8146 vs L1 head 0.806 on comparable items. With FT_EPOCHS=0 the production sphfit (centre, top-8, unit norm)
+  is L14's end projection, so arm 16:0 is literally "L1-basin items inside the production exposure family".
+- run (job worktree = claude-dev@99214ec with the three mg_l5_* files copied in):
+  ```
+  bash mg_l5_driver.sh dry && bash mg_l5_driver.sh smoke
+  ARMS="16:0 16:4" ARM_P=2 FINAL=pass bash mg_l5_driver.sh run      # optional third arm if 16:0 passes: ARMS="24:0"
+  ```
+- gate: the driver gates each arm from the box root against pool + kept. Please ALSO gate the passing arm with
+  mg_l14_b0 and mg_l1b left out of the base (it may replace them; report both numbers).
+- expect (round-6 estimate): 0.811-0.815 standalone, within rho 0.92-0.95, held-out +0.0001 to +0.0004 vs pool + kept.
+- resources: Q fits days 1-7 (~5 min each, parallel), 2 arms of FT + sphfit + val/final caches + family; ~2.5-3 h,
+  < 40 GB total (JOB-magpie-7 block has the per-step numbers).
+- leak check: as JOB-magpie-7: L1's Q at cutoff c from train impressions with e_ts < c and history entries with
+  h_ts < c only (asserted); the recipe's FT/sphfit/caches are the box's leak-fixed versions at each cutoff.
