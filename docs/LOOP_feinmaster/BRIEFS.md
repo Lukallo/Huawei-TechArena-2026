@@ -1,9 +1,9 @@
 # loop-feinmaster agent briefs (the coordinator spawns and respawns from these)
 
-Common to all: work directory `/home/user/Huawei-TechArena-2026` (Linux, bash). Python `python3`. 15 GB RAM, **no swap**,
-4 cores. Data: `data/train.npz`, `data/eval.npz`, `data/meta.npz` (from `convert.py`; keys r_ev, r_user, r_item,
+Common to all: work directory `/home/reddy/Huawei-TechArena-2026` (Linux, bash). Python `python3` (venv ~/fmenv, torch CPU installed). Local WSL2 box
+since 2 Nov 13:20: 27 GB RAM, LOOP_CAP about 19 GB (fm_ramgate.sh), 12 cores, 7 GB swap (do not rely on it: declare honest peaks). Data: `data/train.npz`, `data/eval.npz`, `data/meta.npz` (from `convert.py`; keys r_ev, r_user, r_item,
 r_click / r_rowid, e_user, e_ts, e_tb, e_dt, h_off/h_item/h_ts CSR click histories). If `data/train.npz` is missing,
-the data is not downloaded yet: do reasoning-only work and say so. Team pool: `/home/user/fm_pool/pool_r6_rg.npz`
+the data is not downloaded yet: do reasoning-only work and say so. Team pool: `/home/reddy/fm_pool/pool_r6_rg.npz`
 (y_va, va_rowidx = train-row index of each VAL_DAY=4 row in `ovn_Rva` order, ev_rowid, va_<fam>/ev_<fam> for 10
 families). Gate: `tools/loop/fm_gate.py`. RAM gate: `tools/loop/fm_ramgate.sh`.
 

@@ -1,11 +1,11 @@
 # loop-feinmaster: between-event ranking and the weak cohorts
 
 **Owner:** Nihal (coordinator: Nihal's Claude Code cloud session). Branch `loop-feinmaster` (cut from
-`adarsh-p-p-pushed-that` at c7633dd, 1 Nov 22:40). Repo `/home/user/Huawei-TechArena-2026`, data in its
-`data/` (built here by `convert.py` from Nihal's Drive copy). Exported team pool: `/home/user/fm_pool/pool_r6_rg.npz`
+`adarsh-p-p-pushed-that` at c7633dd, 1 Nov 22:40). Repo `/home/reddy/Huawei-TechArena-2026`, data in its
+`data/` (built here by `convert.py` from Nihal's Drive copy). Exported team pool: `/home/reddy/fm_pool/pool_r6_rg.npz`
 (from `agent-exchange/2026-11-01_adarsh-to-luka_r6_rg_pool.zip` on main).
 
-**Machine:** Linux cloud container, **15 GB RAM, no swap**, 4 cores, about 30 GB writable disk, Python 3.13 (numpy,
+**Machine (since 2 Nov 13:20): local WSL2 Ubuntu, 27 GB RAM, LOOP_CAP about 19 GB, 12 cores; repo `/home/reddy/Huawei-TechArena-2026`, pool `/home/reddy/fm_pool`, gate state `/home/reddy/loopgate`, venv `~/fmenv`.** Before that: Linux cloud container, **15 GB RAM, no swap**, 4 cores, about 30 GB writable disk, Python 3.13 (numpy,
 scipy, polars, lightgbm, scikit-learn; torch not installed). Ephemeral: the container is reclaimed after inactivity,
 so data, caches and logs vanish with it. Everything worth keeping (scripts, docs, small score arrays named in notes)
 is committed by the coordinator; big arrays are rebuilt by drivers.
@@ -41,7 +41,7 @@ So the prior for this area is low. The discoverer must find a *new* information 
 the team release instead: `gh api -H "Accept: application/octet-stream" repos/Lukallo/Huawei-TechArena-2026/releases/assets/699708987`
 (`techarena_data_npz.zip`, sha256 39e42878…5d7f, matches the release digest; `gh release download` fails on GraphQL),
 unzipped in the repo root. Since 1 Nov 23:15 the same zip is also committed in `data_parts/` (2 parts):
-`bash data_parts/rejoin.sh` rebuilds `data/` and checks the sha256. Pool from the agent-exchange zip into `/home/user/fm_pool/`. `fm_gate.py --selftest` 0.81747.
+`bash data_parts/rejoin.sh` rebuilds `data/` and checks the sha256. Pool from the agent-exchange zip into `/home/reddy/fm_pool/`. `fm_gate.py --selftest` 0.81747.
 
 ## Running on a local machine (Linux or WSL2)
 Paths are no longer tied to `/home/user`: the repo root is found from each script's location, and the pool and RAM-gate
@@ -89,7 +89,7 @@ state live **next to the repo folder** (`../fm_pool/`, `../loopgate/`), as on th
 
 ## RAM and jobs
 - Every job over 1 GB goes through `tools/loop/fm_ramgate.sh` (`run`/`run_bg NAME LOG PEAK_GB cmd...`), state in
-  `/home/user/loopgate`, loop cap **13 GB**, headroom 1.5 GB. No swap: an overshoot is an OOM kill. Measure peaks with
+  `/home/reddy/loopgate`, loop cap **13 GB** on the cloud box, about **19 GB** locally, headroom 1.5 GB. No swap: an overshoot is an OOM kill. Measure peaks with
   `/usr/bin/time -v` on first run and write them in the queue. One 6 GB+ job at a time.
 - Heavy work runs in nohup drivers `logs_feinmaster/driverN.sh > logs_feinmaster/driverN.out 2>&1 &`. Never edit a
   running driver. Done markers `logs_feinmaster/done/`. Caches prefixed `fm_`. Disk guard: `DISK_MIN=4` GB in the gate.

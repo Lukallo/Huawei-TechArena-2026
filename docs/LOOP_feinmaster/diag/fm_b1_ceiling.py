@@ -89,5 +89,5 @@ for beta in (3.0, 4.0, 5.0, 6.0, 8.0):
     print(f"  replica beta {beta:.1f}: no-click util {b0:+.2f}  ORACLE global AUC {g:.4f} within {w:.4f}  click rate {cr:.4f} has-click {hr:.3f}")
 B = 5.0
 for K, M in ((13, None), (30, None), (None, 12), (None, 30), (13, 12), (30, 30)):
-    b0, g, w, cr, hr = replica(B, nE=60000, K=K, M=M)
+    b0, g, w, cr, hr = replica(B, nE=int(_os.environ.get("NE_PLUG", "60000")), K=K, M=M)  # local rerun: NE_PLUG=15000 (60000 OOM at 13.32 GB on M=30)
     print(f"  replica beta {B}: K={K} user clicks, M={M} item clicks (weighted-mean plug-in): global {g:.4f} within {w:.4f}")

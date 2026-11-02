@@ -7,7 +7,7 @@ compare directly with his. The pool comes from his export (agent-exchange 2026-1
     VA.npy  validation scores (any VAL_DAY=4 row order); RVA.npy the train-row index of each of those rows
             (e.g. data/s4_Rva.npy). Rows are aligned to the pool by train-row index; every pool row must be covered.
     EV.npy  eval scores in eval.npz row order (data/final_Rev / r_rowid order, as pipeline.py final writes them).
-  Env: POOL (default $FM_POOL_DIR/pool_r6_rg.npz, FM_POOL_DIR default: fm_pool/ next to the repo folder), FAST=1 (24 Caruana steps instead of 48).
+  Env: POOL_W (json with "weights": base families of POOL, default the 10 r6_rg families), POOL (default $FM_POOL_DIR/pool_r6_rg.npz, FM_POOL_DIR default: fm_pool/ next to the repo folder), FAST=1 (24 Caruana steps instead of 48).
 Prints, per candidate: standalone AUC, within-event Spearman vs the r6_rg blend and vs rglgb, and the line
   cand vs base +0.000xx folds [...] (k/4 > 0)     <- tools/loop/passed.py parses this
 With --csv: full-val Caruana on pool + candidates, writes the eval CSV (rank-normalised, strictly inside (0,1)).
@@ -29,6 +29,8 @@ z = np.load(POOL, allow_pickle=False)
 y = z["y_va"].astype(np.int8); ri = z["va_rowidx"]; ev_rid = z["ev_rowid"]
 W0 = {'tsfx24g': 1, 'mnlx_lsf_k24_seed0': 4, 'mnlx_tsf_k16_seed0': 5, 'mnlx_tsf_k20_seed0': 3, 'mnlx_warm_k12_seed0': 2,
       'tsfxw14g': 1, 'tsfx20g': 2, 'tsfx16g': 8, 'lsfx24g': 6, 'rglgb': 16}
+if os.environ.get("POOL_W"):  # e.g. pool_box_auto_2.json: base families + fixed weights of another exported pool
+    import json; W0 = json.load(open(os.environ["POOL_W"]))["weights"]
 rk = lambda v: rankdata(v) / len(v)
 names = list(W0)
 Xva = [rk(z[f"va_{n}"]) for n in names]; Xev = [rk(z[f"ev_{n}"]) for n in names]

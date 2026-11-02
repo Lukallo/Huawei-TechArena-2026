@@ -22,12 +22,12 @@ Format: `## F<n> [OPEN|RUNNING|DONE|DEAD: reason] title`, then mechanism, eviden
 **Local setup (score files and caches are gitignored and were lost with the container):**
 - Data: `bash data_parts/rejoin.sh` (sha256-checked) rebuilds `data/{train,eval,meta}.npz`.
 - Pool: unzip `agent-exchange/2026-11-01_adarsh-to-luka_r6_rg_pool.zip` (main) to the path in `tools/loop/fm_gate.py` POOL
-  (default `/home/user/fm_pool/`; set the env var POOL on another machine).
+  (default `/home/reddy/fm_pool/`; set the env var POOL on another machine).
 - A1: `agent-exchange/2026-11-02_nihal-to-adarsh_a1-exporesid.zip` (main) holds `data/fm_exporesid_va.npy`, `_ev.npy`
   (eval.npz order), `data/fm_pool_rva.npy` and the CSV. Unzip it at the repo root.
 - Everything else (`data/fm_*` caches, F1/F5 caches, the lsphfit cache) is rebuilt by its driver in `logs_feinmaster/driver*.sh`.
   Done markers were in `logs_feinmaster/done/` (gitignored, so on a fresh machine every driver reruns).
-- Hard-coded paths: `/home/user/Huawei-TechArena-2026` and `/home/user/fm_pool` appear in the drivers, BRIEFS.md and some diag
+- Hard-coded paths: `/home/reddy/Huawei-TechArena-2026` and `/home/reddy/fm_pool` appear in the drivers, BRIEFS.md and some diag
   scripts. Fix them for the local machine. RAM cap: `tools/loop/fm_ramgate.sh` (13 GB for a 15 GB box). Set it for local RAM.
 - Python: numpy, scipy, polars, lightgbm, scikit-learn, torch (torch only for lsphfit/F5).
 
@@ -314,7 +314,7 @@ tuned for a cold-item mix eval does not have. A1 is robust to this (+0.000184 it
 the cutoff; the weights use eval's label-free item exposure/click-history only.
 
 <!-- fm-discoverer round 5 (2 Nov 10:30-10:55). Job 1: overlap check of A1 against the box_auto_2 riders (mg_l1b, k20r5lw6g, mg_l14_b0,
-     l15_l1xm, l15_l14xm): their VAL_DAY=4 scores exist NOWHERE readable without git (grep of the whole working tree, /home/user/fm_pool, /home/user/dl,
+     l15_l1xm, l15_l14xm): their VAL_DAY=4 scores exist NOWHERE readable without git (grep of the whole working tree, /home/reddy/fm_pool, /home/user/dl,
      every zip in agent-exchange/ and candidates_feinmaster/, and a filesystem-wide name search: zero hits; the newest exchange zip is the r6_rg pool of
      1 Nov). Files needed from the coordinator: one zip like 2026-11-01_adarsh-to-luka_r6_rg_pool.zip for the box pool, i.e. pool_box_auto_2.npz with
      va_<fam> (479,090 rows in ovn_Rva order, same va_rowidx) and ev_<fam> (529,390, same ev_rowid) for the five riders plus pool_box_auto_2.json with
