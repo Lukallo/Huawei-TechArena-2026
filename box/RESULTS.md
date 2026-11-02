@@ -246,3 +246,15 @@ Host isutilitydal1401a (96 cores, 251 GB). Setup OK: pool-only val 0.81747, kept
 - 2 Nov 18:07 UTC: **box4_k24g6** (G6 production family for box2's combo2; box3_famx.py FEXTRA=box4_g6x, SEEDS=5,6, box4 K24 caches):
   bag val 0.81461, alone 0.81465, rho 0.953; `GATE box4_k24g6: FAIL house +0.00005 (4/4)` [6 3 7 4]e-5 vs pool + live kept (0.81802),
   weight 6.8/48. Combo input, not a standalone keep. box-results: box4_k24g6_{va,Rva,ev,Rev}.npy. Peak 12.5 / 7.3 GB, 21 min wall.
+
+## box6
+Host isutilitydal1401b (96 cores, 251 GB). Pool-only val 0.81747 and kept 0.81802 verified (kept files mirrored from box-results).
+Own caches: K24 (box/drivers/box6_fam2.sh k24 24; val 6.1 GB / final 9.3 GB peak, ~50 min) + expo val/final (2.9 / 4.7 GB); K20 building.
+- J15 (YASASHWI70 rebuild): prepared (code audited, 2 env patches, data_v4, box/drivers/box6_j15.sh), then RELEASED: this host's Claude
+  permissions refuse outside code (box1 the same). Waits for Luka.
+- **J22b** `box6_j18k24g6x` = box2's J18 recipe (box/drivers/box2_J18_RECIPE.md, loop-magpie@d874297: LIN=l1l14, XCOLS='.', expo +
+  expoB + G6, MNL=0) on box6's own K24 caches, **seeds 11,12,13** (NSEED 3, NR 600): alone **0.81682** (box2's G6 twin 0.81687,
+  G5 0.81678), within-event Spearman vs pool 0.968; house **+0.00009 (4/4)** [11 8 10 8]e-5, fixed w8 +0.00010 (4/4), family
+  weight 10.5/48. Just under the +0.00010 keep bar as an addition; meant as a re-seeded twin for box2's combo. Peak 9.6 GB, 11 min
+  val (G6 block 4.2 GB, 7 min). Val on box-results: box6_j18k24g6x_va.npy + box6_j18k24g6_Rva.npy. Final (NR 850) building.
+  Column-driver reference heads on the same K24 caches (not new families): l15_l14hxm 0.81360, l15_l1l14xm 0.81337.
