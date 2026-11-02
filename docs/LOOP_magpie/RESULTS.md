@@ -109,3 +109,16 @@ nested best-any outer -0.00001 (optimism +0.00002); nested greedy picks nothing;
 27) -0.00002. Joint Caruana weight goes mostly to l15_l1m / l11_nobb / l11_bb (same L1 x exposure signal as the kept
 l15_l1xm). Reading: the kept set already holds everything magpie has produced so far; new value must come from
 JOB-magpie-22 (L15 head on L14 items, landed after this run), JOB-magpie-20 (L5 trimmed) or JOB-magpie-16 (L9 pack).
+
+> **CANDIDATE CSV (box autokeep, 2 Nov 03:00 box time): `box_auto_2.csv`** = r6_rg pool + kept [mg_l1b w2, k20r5lw6g w8,
+> mg_l14_b0 w4, l15_l1xm w4, **l15_l14xm w8**]: val **0.81795 = +0.00048 over r6_rg (0.81747)**, per fold
+> [+0.00038 +0.00053 +0.00061 +0.00039] (4/4). Supersedes box_auto_1.csv (+0.00026). Not uploaded.
+
+## L22 upgraded head on L14 items (JOB-magpie-22 DONE) — KEPT l15_l14xm, biggest magpie gain
+`l15_l14xm` 0.81336, rho 0.931 vs blend (x 0.81245, m 0.81253); `l15_l1l14xm` 0.81339 (rho 0.932); no-exposure control
+0.80665 (exposure block = +0.0067; mg_l14_b0 alone was 0.80614). Gates vs pool + kept (0.81773): **l15_l14xm +0.00035
+(4/4)**, l15_l14x +0.00024, l15_l1l14xm +0.00030, l15_l1l14x +0.00026, nox arms -0.00000 (0/4).
+mg_l14_b0 OUT of the base: l15_l14xm **+0.00041 (4/4)**; mg_l14_b0's own drop-one value +0.00003 (below the noise floor).
+**KEPT l15_l14xm w=8: pool 0.81773 -> 0.81795.** Coordinator recommendation: swap mg_l14_b0 out (it is subsumed).
+Lesson: the gain comes from L1-basin items x the production exposure block in one head; the item basin's strength
+(L14's sphere) now matters because the head can use it.
