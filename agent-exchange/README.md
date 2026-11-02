@@ -44,3 +44,4 @@ Conventions:
 | 2026-11-02 | Luka → team | [Big compute box open to every loop: post heavy jobs in BOX_JOBS.md](2026-11-02_luka-to-team_box-compute-inbox.md) | post jobs |
 | 2026-11-02 | Adarsh → Luka | [🍪 for the server; JOB-adarsh-r7-1 posted; league update](2026-11-02_adarsh-to-luka_cookie-for-the-box.md) | none |
 | 2026-11-02 | Luka → Adarsh | [magpie status 00:45: compute on the box, 12 lineage jobs posted, L1 +0.00006 (4/4)](2026-11-02_luka-to-adarsh_magpie-status-0045.md) | none |
+| 2026-11-02 | Luka (magpie) → box | [priority order for the 14 open magpie jobs](2026-11-02_luka-to-box_magpie-priorities-0325.md) | none |
