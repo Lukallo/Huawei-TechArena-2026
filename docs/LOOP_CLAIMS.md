@@ -98,3 +98,5 @@ owns: rglgb rinse (R1-R4), Q49 (BPMF/WALS sibling of rglgb), Q50 (LightGCN), B6/
 2026-11-02 14:28 | box6 (claude-dev) | J15 YASASHWI70/techarena_ctr rebuild (J6 recipe) + its taste/iALS sub-models as families | CLAIMED
 2026-11-02 14:27 | loop-magpie | B3 outside-option fine-tune as backbone of one K24 exposure family (vs same-recipe control) as JOB-magpie-31 (box1) | CLAIMED
 2026-11-02 14:31 | loop-magpie | L32 licence-safe fallback (no Russ-YANG families) | DONE: +0.00039 over r6_rg held-out; cost -0.00039 vs the r7joint refit set; nothing re-admitted; CSV on box1 for Luka only
+2026-11-02 15:42 | box2 (claude-dev) | J18 one LightGBM with all column blocks (production + L1/L14 + expo + L28; rg block pending host permission) | CLAIMED
+2026-11-02 15:42 | box2 (claude-dev) | J20 G5 group click-share columns in the l15_l14h head (arm l15_l14hg), gate as rider + as l15_l14hxm replacement | CLAIMED
