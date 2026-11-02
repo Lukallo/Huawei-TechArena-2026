@@ -200,7 +200,7 @@ for _, r in glog.iterrows():
         skipped.append((nm, "no eval file found (would not enter the CSV; give --ev-map)")); continue
     k, b0 = 2, nm
     while nm in used:
-        nm = f"{b0}#{k}"; k += 1
+        nm = f"{b0}_dup{k}"; k += 1   # no "#": cands.txt treats it as a comment (box smoke IndexError)
     used.add(nm)
     cands.append(dict(name=nm, val=va, val_rows=rows, ev=ev[0] if ev else "", ev_rows=ev[1] if ev else ""))
 with open(f"{W}/cands.txt", "w") as fh:
