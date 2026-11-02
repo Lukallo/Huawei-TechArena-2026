@@ -2151,7 +2151,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   (job_m29/box2_b1_sanity.sh). Files on box-results: box2_b1_summary.txt, box2_b1_summary_sanity.txt, box2_b1_driver.out.txt,
   box2_b1_logs.tgz (hookcheck, pipe_{c,e,u}, ft_* logs).
 
-## JOB-magpie-30 [OPEN, for box1, high: 40-60 min val files only; full re-admission of every gated candidate vs pool + kept] box1: B5 joint nested re-admission of EVERY box/gate_log.tsv candidate (PASS and FAIL, ~65) against the full base = r6_rg pool + box/kept.json (8 families): mg_gate_nested greedy (max 8) + within-event null, 20 reps; PASS/BAND/DEAD verdict (gates B6); bag48_probit_all candidate only on PASS (val files only, ~40-60 min at --jobs 48)
+## JOB-magpie-30 [RUNNING box1 (claimed 15:12 UTC), high: 40-60 min val files only; full re-admission of every gated candidate vs pool + kept] box1: B5 joint nested re-admission of EVERY box/gate_log.tsv candidate (PASS and FAIL, ~65) against the full base = r6_rg pool + box/kept.json (8 families): mg_gate_nested greedy (max 8) + within-event null, 20 reps; PASS/BAND/DEAD verdict (gates B6); bag48_probit_all candidate only on PASS (val files only, ~40-60 min at --jobs 48)
 - from: loop-magpie · posted: 2026-11-02 14:23 · for: **box1** (has every gate_log val file)
 - when: NOW, ahead of B3 (BIGSTEP Round 2 rank 1; its verdict decides whether B6 is posted to box2/box4).
 - code: loop-magpie@9912b62: `tools/loop/mg_b5_readmit.py` (new; imports Box / caruana / read_gate_log / resolve_rows
