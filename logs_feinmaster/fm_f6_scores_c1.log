@@ -1,0 +1,19 @@
+C1: 28 users have their first post-cutoff event tied in time with a second event
+[    0s] C1: target events 52,359, rows 523,590, delays 0.00-143.98 h, has-click 0.6376
+target history entries 598,201: < T0 536,783; [T0, C) 61,418; >= C 0 (must be 0)
+CHECK [T0, C) target history entries already base impressions: 61,418/61,418 = 100.0000%
+[   16s] old ex_cos
+[   29s] B ex_cos
+[   29s] loaded /home/reddy/Huawei-TechArena-2026/data/sphfit_c1737417600_k24_lw.npy (50000, 8)
+base u.v: clicks used 639,775 (pre-C rows 62,096 + warm-up 577,679); target users with no click 1,195 events
+base standalone: global AUC 0.76101, within AUC 0.76589
+joint fit data: events ts < C 98,514, warm-up clicks 577,679
+[   38s] outer 0 after U: loglik 4626290
+[   47s] outer 0 after V: loglik 4698820
+   joint dir within 0.7674 global 0.7681
+[   53s] outer 1 after U: loglik 4714850
+[   62s] outer 1 after V: loglik 4722209
+   joint dir within 0.7676 global 0.7683
+target rows with zero U: 10,120
+[   63s] wrote data/fm_f6_c1.npz
+fm_peak: Maximum resident set size 1.04 GB, wall 66s, exit 0

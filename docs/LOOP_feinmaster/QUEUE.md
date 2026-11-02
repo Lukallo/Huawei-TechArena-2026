@@ -143,7 +143,7 @@ events are 12.2% (h 1-4) of eval and 38.8% of the eval events beyond 72 h, so th
 **Leak note.** Vectors and per-k parameters from pre-cutoff events and labels only; val cohort rows' labels never enter the fit; histories used
 only with h_ts < C4 (pool val events are each user's first event in days 4-7, so their histories are entirely pre-C4).
 
-## F6 [OPEN] Far split (cutoff day 1, delays to 144 h): the leak-free harness for anything that touches delay >= 48 h
+## F6 [DONE (fm-executor 18:40): A2 TIME-ROBUST: far-split gain (b) +0.00432 4/4 = 0.87x standard +0.00497; >= 72 h +0.00341±0.00026, no far bin < 0; A1 0.79x; RESULTS "F6 far split for A1 / A2"] Far split (cutoff day 1, delays to 144 h): the leak-free harness for anything that touches delay >= 48 h
 **Mechanism.** Eval delays run to 168 h (16.8% of eval events >= 48 h, 9.4% > 72 h), VAL_DAY=4 stops at 72 h. A split with cutoff
 C1 = T0 + 1 d and targets = each user's first event >= C1 (train labels only) holds delays to 144 h with the same selection mechanism
 (first post-cutoff event per user), so any delay-sensitive candidate can be fitted at C1 and read on 72-144 h vs < 72 h.

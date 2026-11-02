@@ -1,0 +1,25 @@
+C4: 31 users have their first post-cutoff event tied in time with a second event
+C4 CHECK target events 47,928 vs pool events 47,909: common 47,909, only mine 19, only pool 0
+C4 CHECK row sets equal: False
+C4: restricting to the pool's 47,909 events (dropping 19 of mine) in pool row order
+C4: using pool row order (va_rowidx); y_va == train r_click on those rows
+[    1s] C4: target events 47,909, rows 479,090, delays 0.00-71.98 h, has-click 0.6292
+target history entries 632,517: < T0 409,720; [T0, C) 222,797; >= C 0 (must be 0)
+CHECK [T0, C) target history entries already base impressions: 222,797/222,797 = 100.0000%
+[   35s] old ex_cos
+[   49s] B ex_cos
+C4 CHECK A1 terms reproduce data/fm_exporesid_va.npy: max abs diff 1.60e-08
+[   51s] loaded /home/reddy/Huawei-TechArena-2026/data/sphfit_c1737676800_k24_lw.npy (50000, 8)
+base u.v: clicks used 824,898 (pre-C rows 247,219 + warm-up 577,679); target users with no click 552 events
+base standalone: global AUC 0.78756, within AUC 0.79306
+joint fit data: events ts < C 392,831, warm-up clicks 577,679
+[   96s] outer 0 after U: loglik 3416327
+[  152s] outer 0 after V: loglik 3567756
+   joint dir within 0.7902 global 0.7911
+[  224s] outer 1 after U: loglik 3599281
+[  280s] outer 1 after V: loglik 3611690
+   joint dir within 0.7891 global 0.7902
+target rows with zero U: 3,250
+C4 CHECK j14 vs data/fm_joint_b14_va.npy: corr 1.00000000, max abs diff 2.51e-05, within AUC 0.78912 vs 0.78912
+[  280s] wrote data/fm_f6_c4.npz
+fm_peak: Maximum resident set size 1.50 GB, wall 285s, exit 0

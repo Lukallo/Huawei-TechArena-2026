@@ -324,3 +324,54 @@ mostly recovers what A1 loses in new user / h 1-4.
   (pool_r6_rg order), RECIPE.txt, SHA256SUMS. Recipe: s = probit(rank(base blend)) + a2terms. Checks: a2terms event means <= 1.2e-8;
   probit(rank(r7joint refit)) + va_a2terms == fm_a2r7_va (max |d| 8.9e-16). README row on main.
 - Next (Nihal 2 Nov): F6 far split for A1/A2 (fm-executor, running), then one discoverer round 6 limited to joint-MAP-adjacent ideas; no further rounds.
+
+## F6 far split for A1 / A2 (2 Nov 17:37-18:40, fm-executor; `fm_f6_scores.py`, `fm_f6_gate.py`; drivers `driver_f6a.sh` (C1 log-FT + lsphfit), `driver_f6e.sh` (scores C4, C1, gate); logs `logs_feinmaster/f6_lft_k24_d1.log`, `f6_lsph_k24_d1.log`, `fm_f6_scores_c{4,1}.log`, `fm_f6_gate.log` = `diag/fm_f6_gate.out`): A2 TIME-ROBUST
+- **Design.** Same code at both cutoffs. Targets = each user's first train event with e_ts >= C (C1 = T0 + 1 d: 52,359 events, delays 0-144 h;
+  C4: 47,928 events). Base = probit(rank(u.v)), v = lsphfit sphere vectors fitted at that cutoff (`data/sphfit_c1737417600_k24_lw.npy` new,
+  K_SVD 24, FT_LOGW 0.3, FT_EPOCHS 16; C4 file reused), u = mean of v over the user's clicks before C + warm-up clicks h_ts < T0.
+  A1 = base + 0.03 cen(ex_cos old) + 0.02 cen(B - old); A2 = A1 + 0.105 cen(j14), j14 = joint MAP beta 14 OUTER 2 refitted on events ts < C +
+  warm-up clicks from the sphfit-at-C start. No coefficient refitted at either cutoff.
+- **Checks at C4.** My target rule gives 47,928 events, the pool 47,909: all 47,909 pool events are mine; the 19 extra are users whose first
+  post-C4 event is tied in time with a second event (31 tied users in all; the pool keeps 12 of them, with the lower event index as here, and drops 19 by a
+  rule I could not identify). C4 is therefore read on the pool rows in `va_rowidx` order (same folds as earlier gates); C1 keeps its 28 tied users
+  (lower index). A1 terms reproduce `data/fm_exporesid_va.npy` (max abs diff 1.6e-8); j14 reproduces `data/fm_joint_b14_va.npy` (corr 1.00000000,
+  max abs diff 2.5e-5, within 0.78912 both). [T0, C) target history entries already base impressions: 100% at both cutoffs (61,418 at C1).
+- **Base standalone (global / within):** C4 0.78756 / 0.79306; C1 0.76101 / 0.76589 (C1 sphfit sees 62k pre-cutoff clicks + 578k warm-up clicks;
+  1,195 C1 target events have no click at all and score u.v = 0). j14 alone: C4 0.79015 / 0.78912, C1 0.76831 / 0.76765.
+- **Gates (fm_d3_common.Gate folds, 4 user folds, gains in AUC over the u.v base; NOTE: the base is a single sphere model, about 0.03 below the pool blend,
+  so absolute gains are about 10x the pool gains; the ratio is the quantity of interest):**
+  | gate | C4 standard | C1 far | C1/C4 |
+  |---|---|---|---|
+  | (a) A1 fixed over base | +0.002084 [2016 2211 2067 2043]e-6 4/4 | +0.001656 [1652 1557 1793 1622]e-6 4/4 | 0.79 |
+  | (b) A2 fixed over base | +0.004969 [4939 5016 5036 4886]e-6 4/4 | +0.004320 [4348 4170 4478 4283]e-6 4/4 | **0.87** |
+  | (b-a) A2 fixed over A1 | +0.002885 [2923 2805 2969 2843]e-6 4/4 | +0.002664 [2696 2613 2685 2661]e-6 4/4 | 0.92 |
+  | (c) cen(j14) g cross-fit over A1 | +0.006292 4/4, g 0.32 (grid edge) | +0.006030 4/4, g 0.32 (grid edge) | 0.96 |
+  | (d) noise over A1 | -0.000019 (2/4) | -0.000013 (0/4) | - |
+  (c)'s g sits at the Gate grid's upper edge (0.30 + 0.02) at both cutoffs: over this weaker base j14 wants a larger weight than 0.105, so (c) is a lower bound.
+- **Far split by delay (within AUC ± bootstrap SE, 200 event resamples; n = 1-click events), base / A1 / A2:** 0-12 h (11,674) 0.7862 / 0.7879 / 0.7886;
+  12-24 (10,657) 0.7720 / 0.7743 / 0.7752; 24-48 (5,722) 0.7531 / 0.7555 / 0.7556; 48-72 (2,484) 0.7382 / 0.7402 / 0.7410; 72-96 (1,406) 0.7200±0.0070 /
+  0.7224 / 0.7224; 96-120 (875) 0.7037±0.0104 / 0.7054 / 0.7068; 120-144 (565) 0.6923±0.0114 / 0.7007 / 0.7029. Paired within gain A2 - base: +0.00239±0.00040,
+  +0.00316±0.00048, +0.00249±0.00075, +0.00273±0.00125, +0.00237±0.00199, +0.00305±0.00259, +0.01052±0.00492 (all > 0). The base itself loses 0.094 within AUC
+  from 0-12 h to 120-144 h (vectors fitted at C age); A1 / A2 gains do not.
+- **Gain (b) by delay, row AUC (A2 - base) ± bootstrap SE:** 0-12 h +0.00456±0.00012, 12-24 +0.00427±0.00012, 24-48 +0.00435±0.00016, 48-72 +0.00369±0.00023,
+  72-96 +0.00346±0.00034, 96-120 +0.00313±0.00050, 120-144 +0.00385±0.00079; **< 72 h +0.00438±0.00007, >= 72 h +0.00341±0.00026 (z +13.2; ratio 0.78)**;
+  within (b) < 72 h +0.00271±0.00028, >= 72 h +0.00420±0.00163. (a) by the same groups: +0.00169±0.00005 / +0.00142±0.00019.
+  Standard split for comparison, row (b): 0-24 h +0.00501±0.00010, 24-72 h +0.00477±0.00015; 48-72 h +0.00454±0.00027.
+- **Cohorts (row AUC / within AUC), base -> +A1 -> +A2.** C4: all 0.78756/0.79306 -> 0.78965/0.79567 -> 0.79253/0.79652; new user (2,860) 0.72124/0.71920 ->
+  0.72330/0.72488 -> 0.72508/0.72445; empty (552) 0.50000/0.50000 -> 0.55533/0.56607 -> 0.56605/0.57430; h 1-4 (5,894) 0.72158/0.72486 -> 0.72330/0.72634 ->
+  0.72489/0.72690; delay48 (3,973) 0.76316/0.76451 -> 0.76492/0.76859 -> 0.76770/0.76931.
+  C1: all 0.76101/0.76589 -> 0.76267/0.76806 -> 0.76533/0.76872; new user (17,744) 0.73216/0.73432 -> 0.73354/0.73690 -> 0.73589/0.73738; empty (1,195)
+  0.50000/0.50000 -> 0.52431/0.52593 -> 0.52115/0.52452; h 1-4 (9,840) 0.70698/0.71035 -> 0.70816/0.71106 -> 0.70981/0.71152; delay48 (8,360) 0.72233/0.72290 ->
+  0.72370/0.72560 -> 0.72587/0.72641; delay72 (4,440) 0.71070/0.70951 -> 0.71212/0.71285 -> 0.71411/0.71371.
+  Only regression: empty history on C1, A2 vs A1 -0.0032 row / -0.0014 within (1,195 events, users with no click before C1: j14 is 0 for them,
+  so cen(j14) adds only noise from the item side; A1's gain on them holds). On C4 A2 helps empty users (+0.0107 row).
+- **Peaks (fm_peak.py):** build_ft C1 1.11 GB / 59 s; lsphfit C1 1.29 GB / 60 s; scores C4 1.50 GB / 285 s; scores C1 1.04 GB / 66 s; gate 0.24 GB / 303 s.
+- **Leak:** every feature uses only data before the split's cutoff C: base impressions ts < C, labels (clicks) ts < C for u, sphfit and the joint fit,
+  warm-up clicks h_ts < T0, plus each target row's own slate and its history entries h_ts < T0 (target histories contain no entry >= C, asserted; [T0, C)
+  entries are base impressions, checked 100%). lsphfit's click log (pipeline.build_click_log) also holds eval-history clicks with ts < C: pre-cutoff,
+  not target labels. All coefficients (0.03, 0.02, 0.105) are fixed from the C4 val work and not refitted; target labels are only read for AUCs.
+  (The C1 read of fixed coefficients chosen on C4 targets is not a leak for C1: C1 targets include C4-window events, but no C1 score uses them.)
+- **Run notes:** the first C4 scores run (driver_f6b, 19 extra events) and a tie-dropping variant (driver_f6d, stopped by me mid-run) were superseded by
+  driver_f6e; driver_f6c was stopped by me before it launched anything.
+- **Verdict: A2 TIME-ROBUST.** Far-split gain (b) +0.00432 = 87% of the standard-split +0.00497 (>= 50%), 4/4 folds; no delay bin >= 72 h below 0
+  (smallest row (b) +0.00313±0.00050 at 96-120 h; >= 72 h pooled +0.00341±0.00026). A1 keeps 79% and A2's increment over A1 92%.
