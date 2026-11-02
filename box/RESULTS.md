@@ -159,6 +159,9 @@ All FAIL: ATU's stack is captured by the pool. Real-world runs stopped (val worl
 - JOB-magpie-8 L7 k16f: **BLOCKED** (PRIOR=ridge chains still collapse, ALS init 0.64-0.78 -> running mean 0.55-0.70). Stopped by box2.
 - After rgxe7/l14h files arrived from box1, `gate.py show` on box/kept.json gives **0.81802** (same as box1).
 - Repro of box_r7joint_refit.csv on box2 (`refit_write.py --kept box/final/kept_r7joint_refit.json`): same refit (0.81830 / fixed 0.81798), same row order, Spearman 0.99999999999985; 8,187 of 529,390 values differ by at most 3.8e-6 (7th-decimal rounding, numpy 2.5.4 / scipy 1.18.1 on py3.12), so the md5 differs (d8b384c8). Equivalent, but not byte-identical across machines.
+- **Candidate `box2_r7joint_a2.csv`** (JOB-feinmaster-2): refit set + feinmaster A2 (S + R + 0.105 J). House gate over the shipped refit set +0.00032 (4/4) vs control +0.00004, so net **+0.00028**; honest cross-fit residual of J +0.00026 (4/4), noise +0.00000. On box-candidates.
+- J18 (one GBDT: all production cols + L1/L14 + expo + L28 + G5; no rg yet): val **0.81678** at 600 rounds x 4 seeds (stage A prod+expo family 0.81435). Gate vs pool + kept: **PASS house +0.00010 (4/4)**, fixed w8 +0.00010 (4/4). Instead of the pool: kept-only base 0.81648 -> +0.00028, so it does not replace the pool. Final building (850 rounds).
+- J20 l15_l14hg (l15_l14h head + G5): alone 0.81405 (control without G5 0.81363). Rider +0.00006 (4/4): under the bar. **Replacing l15_l14hxm: PASS house +0.00012 (4/4)**. Final building.
 - Idle, so box2 is building the K24 lineage caches (`box/drivers/fam2.sh k24 24`, box/work/k24) so head jobs can start here without waiting.
 
 ## J10 + L15-head-on-L14-variants (magpie agent, 2 Nov 07:00-08:00): DEAD
