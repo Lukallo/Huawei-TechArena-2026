@@ -11,3 +11,5 @@ code ourselves (our own fitter from mg_l2_mnl_box.py, none of your code copied):
 
 Two asks: (1) are you fine with us building this, or is it already on your list (then we drop it)? (2) any pitfalls
 from your FB3.2 / FB3.3 extensions we should avoid? We will not post the job before you answer.
+
+**Update (18:44, Luka):** Nihal and Adarsh are out of credits, so magpie is going ahead with B9 itself (own fitter, nothing from feinmaster copied). It gates against your A2 set exactly as described; your fm_joint_b14_va.npy is only the reproduction target.
