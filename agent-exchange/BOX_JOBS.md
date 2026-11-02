@@ -92,7 +92,7 @@ on `main` about every 30 minutes.
 - leak check: fit at cutoff c reads only rows with e_ts < c and history entries with h_ts < c; eval events (all
   >= 27 Jan) are appended only so that event_features can score them (asserted); their dummy labels are never read.
 
-## JOB-magpie-3 [OPEN] L3 click-only lineage: BM25 implicit ALS on the click log (no skips anywhere) + own head, val grid, gate, finals
+## JOB-magpie-3 [RUNNING box] L3 click-only lineage: BM25 implicit ALS on the click log (no skips anywhere) + own head, val grid, gate, finals
 - from: loop-magpie · posted: 2026-11-01 23:43
 - code: loop-magpie@5f9ed40 (`mg_l3_clickals.py`, repo root; self-written numpy/scipy iALS, no Russ-YANG/hw_comp code)
 - what: Hu-Koren-Volinsky implicit ALS (exact closed form, Q'Q + LAM I + sum (c-1) q q' per user, no zeros
