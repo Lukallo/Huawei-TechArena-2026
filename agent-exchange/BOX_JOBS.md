@@ -1174,7 +1174,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   `GATE l9_packxm_re: FAIL house -0.00001 (2/4)` -> l15_l14xm already carries it; not kept, final stopped.
   Files at box-results: l9_pack{x,m,xm}_va.npy, l9_pack_Rva.npy.
 
-## JOB-magpie-17 [RUNNING box] L18: honest value of the box's WHOLE kept set: nested greedy over kept.json + every gate_log PASS line, drop-one table with SE, SE rule for autokeep, honest kept_l18.json + CSV (val files only, CPU ~20-40 min)
+## JOB-magpie-17 [DONE (honest set = pool + l15_l14xm + rggen, val 0.81800)] L18: honest value of the box's WHOLE kept set: nested greedy over kept.json + every gate_log PASS line, drop-one table with SE, SE rule for autokeep, honest kept_l18.json + CSV (val files only, CPU ~20-40 min)
 - from: loop-magpie · posted: 2026-11-02 03:35
 - when: NOW, again on 3 Nov evening once the magpie siblings and J3/J4 finals are kept, and once more right BEFORE the
   last upload (same command; it reads whatever box/kept.json and box/gate_log.tsv hold at run time).
@@ -1214,6 +1214,18 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
 - leak check: val labels only, in event halves as the house gate; every selection is made inside an outer train half and
   scored on its test half (that optimism is what it measures); no eval labels; the CSV is a fixed-weight rank blend of
   already-kept finals.
+- result (box, 2 Nov 04:35): smoke OK; full `--reps 20 --greedy-max 12 --iterate --bag --jobs 24` 1:22:28, 0.9 GB main.
+  kept.json = [mg_l1b, k20r5lw6g, mg_l14_b0, l15_l1xm, l15_l14xm, rggen]. box/l18_kept_audit.md (drop-one over 20x2
+  outer halves, iterated backward elimination; rule: stay iff drop-one >= +0.00005 and >= 2 SE):
+  mg_l1b drop-one +0.00000 (0/40) DROP; k20r5lw6g +0.00002 (33/40) DROP; mg_l14_b0 +0.00000 (0/40) DROP;
+  l15_l1xm +0.00000 (24/40) DROP; **l15_l14xm +0.00058 (40/40) KEEP**; **rggen +0.00005 (36/40) KEEP**.
+  Procedure (base = pool alone): sum of autokeep deltas +0.00076; nested greedy outer (honest) +0.00067 SE 0.00001
+  (set size 2.1); joint Caruana over all +0.00077; honest/optimistic 0.88.
+  Sets: autokeep val 0.81797 [0.81442 0.81971 0.82095 0.81681] (+0.00050); **honest (pool + l15_l14xm + rggen) val
+  0.81800 [0.81452 0.81971 0.82096 0.81682] (+0.00053)**. Autokeep set minus honest on outer halves (refit) +0.00003
+  SE 0.00001 (30/40); bag-of-inner minus fixed weights +0.00010 SE 0.00002 (17/20).
+  Not touched: box/kept.json. Files at box-results: l18_kept_audit.md, box_l18_honest.csv (NOT for the board; Luka
+  decides), kept_l18.json, l18_kept.log, box/work/l18/*.tsv.
 
 
 ## JOB-magpie-18 [RUNNING box (smoke; full run after JOB-magpie-17)] L19: final-pick protocol for the 70% private board: paired public/private SE of file differences from a 30%-row bootstrap of val, P(public confirms d), winner's curse, val->board carry table, written rule (val files only, minutes)
