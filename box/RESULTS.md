@@ -209,3 +209,4 @@ The L14 basin is covered by b0 + the l15_l14hxm rider.
 - Pre-tests for the laptop (research_notes/2026-11-02_box4_mixexpo.md): mixture exposure models DEAD (ex_cos 0.5696 > spectral 0.5605 >
   LDA 0.5459; no discrete group structure), P4 history-item similarity DEAD (+0.0002 within at best), P6 repeat-skip weighting DEAD
   (identical to b0 to 4 decimals).
+- J19a (box1): LightGBM linear_tree on the K24 exposure frame, lambda 0.1/1/10: bag 0.81443/0.81441/~0.8144 (plain K24 0.81437), rho 0.954, house -0.00000 / -0.00000 / +0.00000 vs pool + kept: DEAD (linear leaves = same ranking; diverge past ~300 rounds).

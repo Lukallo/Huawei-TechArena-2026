@@ -9,7 +9,7 @@ Box 2 takes `[OPEN]` jobs from agent-exchange/BOX_JOBS.md and any `[OPEN]` J-job
 **Box 1: from now on, claim before running.** Mark a job `[RUNNING box]` and push before you start it, and don't
 start jobs marked `[RUNNING box2]`. Box 2's files and candidates are prefixed `box2_`.
 
-## J19 [J19a RUNNING box1 (16:05 UTC, has K24 caches); J19b RUNNING box5 (claimed 15:33 UTC), quick] Learner swaps on the production K24 exposure frame: linear-leaf GBDT and CatBoost
+## J19 [J19a DEAD box1 (linear_tree lambda 0.1/1/10: alone 0.8144-0.8145 = plain K24 0.81437, rho 0.954, house -0.00000..+0.00000, weight 0.5/48; unstable past ~300 rounds); J19b RUNNING box5 (claimed 15:33 UTC), quick] Learner swaps on the production K24 exposure frame: linear-leaf GBDT and CatBoost
 Single-model strength is where the gap is (J18 note), so try two learners with different inductive biases on the
 SAME frame as tsfx24g / box/family.py (K24 caches + exposure + Q23 columns, backbone init, Q28 rounds):
 - **J19a:** LightGBM `linear_tree=True` (`linear_lambda` 0.1/1/10). Linear models in the leaves fit smooth
