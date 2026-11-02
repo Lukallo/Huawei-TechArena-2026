@@ -177,3 +177,20 @@ on frames usually carry less. **Job J20** puts it through the house gate inside 
 Tools: `box/box3_g5.py` (as-of-cutoff columns; self-check reproduces within 0.5739), `box/box3_g5_extra.py` (EXPO_EXTRA npz
 in mg_l28_expoB.py's layout, MERGE= to append to the L28 expoB file; tested on a stand-in cache, test block identical to the
 direct val columns).
+
+# box3 batch 8: is single-model strength training-volume-limited? NO (learning curve)
+
+Context: board forensics (laptop 15:40) say the leaders run one calibrated model at about 0.834 public vs our best single
+about 0.828. `box/box3_lcurve.py` runs `box/family.py` unchanged (the tsfx24g recipe: K24 production frame, exposure Q11 +
+Q23, backbone init_score, 2 bag configs, n* chosen on val) with whole training events sub-sampled by event hash; this box's
+own K24 caches (`box/drivers/fam2.sh k24 24`, val cache 27 min). One seed per config; fixed val rows.
+
+| training events | rows | bag val AUC | per doubling | n* (cfg 0 / 1) | peak RAM |
+|---|---|---|---|---|---|
+| 25 % | 789,400 | 0.81396 | | 290 / 260 | 5.2 GB |
+| 50 % | 1,578,770 | 0.81420 | +0.00024 | 380 / 440 | 5.5 GB |
+| 100 % | 3,158,600 | 0.81434 | +0.00014 | 460 / 410 | 6.7 GB |
+
+Diminishing: another doubling of training frames (sub-daily cutoffs, more target events) is worth about +0.0001 to the
+single model. The +0.006 single-model gap is not training volume; it has to be features/estimators (what J18's all-blocks
+model tests). Don't spend a box on more frames.
