@@ -169,6 +169,8 @@ All FAIL: ATU's stack is captured by the pool. Real-world runs stopped (val worl
   2c (every candidate, refit picks J21 + J18g6) +0.00019; 2d (2b + box5_k24g6) +0.00020; 2e (2d + box5 k20g6/k16g6 + box6 J18 twin) +0.00019 (refit gives them 0).
   L33 bag ties refit (+-0.00001) in every variant. **Shipped: `box2_a2_combo2b.csv`** (box-candidates). First attempt of 2a-2c deadlocked (fork pool + threaded BLAS, 3 concurrent);
   reran one at a time with OMP_NUM_THREADS=1 (box/drivers/box2_combo2.sh).
+- **combo3 = combo2b + box3_mnlx_g6s01 (MNL exposure net + G6, house +0.00012 4/4 alone): honest +0.00024 (4/4) [26 18 23 27]e-5 vs a2** (2b +0.00020; beats it on every fold), bag +0.00023; refit weight 6/48. **New pick: `box2_a2_combo3.csv`** (box-candidates).
+- JOB-magpie-38 (B15/B16): config pair +0.00028 single-model (PARK), pruning costs (PARK), gate replacing J18 +0.00001 (FAIL). JOB-magpie-40 (B9 structural joint MAP): DEAD (+0.00000 over A).
 - JOB-magpie-36 (B12 Poisson exposure): DEAD (within 0.5465 vs SVD 0.5696; residual -0.00003 1/4).
 - Idle, so box2 is building the K24 lineage caches (`box/drivers/fam2.sh k24 24`, box/work/k24) so head jobs can start here without waiting.
 
