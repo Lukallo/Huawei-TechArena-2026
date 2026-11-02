@@ -25,3 +25,10 @@ a row's own history enters only its own fold-in/history columns.
 within-AUC 0.7862, within Spearman 0.854 vs the r6_rg blend / 0.871 vs rglgb; peak RAM 2.7 GB, 15 min.
 **Box house gate: PASS +0.00006 (4/4 folds)**; fixed weight w=2: +0.00005 (3/4). Kept once its final (JOB-magpie-2
 fin_l1b) lands. Small: decorrelated but too weak alone to move the pool much; L5/L6/L11 aim to add strength in this basin.
+
+## L1 KEPT on the box (2 Nov ~01:40, JOB-magpie-1 DONE; JOB-magpie-2 finals)
+- **mg_l1b KEPT at w=2** with its final (`mg_l1b_ev.npy`, release box-results): pool val 0.81747 -> **0.81752**,
+  folds [-3e-5, +8e-5, +4e-5, +9e-5]. House gate +0.00006 (4/4) [9e-5, 3e-5, 3e-5, 8e-5].
+- mg_l1k32 (K32): standalone 0.79021, Spearman 0.834 (more decorrelated, weaker): house +0.00004 (4/4) FAIL.
+- Reading: decorrelation alone buys ~+0.00005 at 0.79; strength is the lever (L14/L15/L5/L6), matching L17's premise.
+  The JOB-magpie-2 grid (8 configs) is still running.
