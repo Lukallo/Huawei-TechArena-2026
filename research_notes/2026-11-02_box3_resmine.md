@@ -121,3 +121,22 @@ Count control = cubic splines in log impressions, log clicks, log history clicks
 reliability is estimation precision (items with more clicks have better vectors in both halves, so their cos is sharper)
 and popularity, both already carried by the heads' count columns (resmine batch 1, PROBE_TRANSFORMER §9). What is left is
 r <= 0.02 for typical items: a per-item parameter would be > 95 % noise. Nothing to build.
+
+# box3 batch 6: fresh-eyes round (Fable subagent, read-only, all dead lists read first): no untested hypothesis found
+
+Fable's own checks (scripts copied to `research_notes/box3_fable5_scripts/`, each < 1 min; numbers are Fable's, not re-run by
+box3). Frame: K14 click SVD at C4, unit items, Rocchio users, within-event AUC on the 30,145 clicked val events (base 0.7626).
+1. File order within the same minute: has-click vs within-minute rank AUC 0.5005; user position split-half r 0.002. No leak.
+2. Discrete prototypes (items snapped to k-means centroids, K 64-4096): all negative (best -0.0023), rare items too; users
+   snapped to prototypes -0.0001..-0.08. Taste is continuous on the sphere.
+3. Reliability-weighted Rocchio (history click weight n_i/(n_i+kappa)): -0.0004..-0.0059.
+4. Leave-one-out (zero-diagonal) item refit: +-0.0003; user-reliability weights in the item refit +0.0002.
+5. Anisotropic metric in the taste subspace: +0.020, but that is the known sphere-8 projection; flat within the 8 dims.
+6. Sampler click reaction in taste space: cos(clicked item, next slate) - cos(clicked item, previous slate) = -0.0041
+   (SE 0.0013); exposure dims -0.0003. Slates are taste-blind dynamically too.
+7. SVD spectrum after popularity: 0.448 -> 0.393, no gap.
+Fable's verdict: generator static, exposure taste-blind, taste continuous; the blend is at the estimator limit on every
+measured axis. Its suggested uses of idle boxes (low variance): (a) re-validate the kept set and refit weights at
+VAL_DAY=5/6 (closer to eval volume; W3 checked only the exposure family), (b) final-mode seed bags of the heaviest heads
+(l15_l14xm, tsfx24g, mnlx nets), gated as replacements, (c) run the paired 30/70 final-pick bootstrap (L19 recipe) on
+box_r7joint_bag vs _refit2 vs the L32 licence-safe fallback.
