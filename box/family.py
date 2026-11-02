@@ -143,7 +143,7 @@ if int(os.environ.get("EXPO_ONLY", 0)):
     raise SystemExit(0)
 # global training slots (box-wide LightGBM concurrency): BOX_SLOTS lock files in box/work/.slots, held until exit
 import fcntl
-_SL = int(os.environ.get("BOX_SLOTS", 6)); os.makedirs("box/work/.slots", exist_ok=True); _held = None
+_SL = int(os.environ.get("BOX_SLOTS", 4)); os.makedirs("box/work/.slots", exist_ok=True); _held = None
 while _held is None:
     for _i in range(_SL):
         _fh = open(f"box/work/.slots/{_i}", "w")

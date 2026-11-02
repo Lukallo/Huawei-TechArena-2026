@@ -58,3 +58,5 @@ All 12 lineages' val/final caches had been written for a while; pipeline.py then
 4-model bag (1200-1500 rounds), ~66 cores of waste under contention. `box/drivers/reaper.sh` now kills a pipeline once
 its cache files are complete and writes the lineage markers. `box/family.py` now takes one of BOX_SLOTS=6 box-wide
 training slots (flock in box/work/.slots) so ~21 queued families don't all train at once.
+- **KEPT mg_l1b w=2** (final ../jobs/m2/data/l1/mg_l1b_ev.npy): pool val 0.81747 -> 0.81752, folds [-3e-5 +8e-5 +4e-5 +9e-5].
+- mg_l1k32 (K32): standalone 0.79021, Spearman 0.834; house +0.00004 (4/4) FAIL (bar +0.00005).

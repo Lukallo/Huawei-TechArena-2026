@@ -1,1 +1,10 @@
-[]
+[
+ {
+  "name": "mg_l1b",
+  "val": "../jobs/m1/data/mg_l1b_va.npy",
+  "val_rows": "../jobs/m1/data/mg_l1_Rva.npy",
+  "ev": "../jobs/m2/data/l1/mg_l1b_ev.npy",
+  "ev_rows": "../jobs/m2/data/l1/mg_l1_Rev.npy",
+  "w": 2.0
+ }
+]

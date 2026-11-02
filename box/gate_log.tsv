@@ -1,3 +1,5 @@
 time	name	val	alone	rho_within	pool_val	verdict
 11-01 17:30	d64	box/work/dnet/fam_d64_pva_bag.npy	0.54031	0.036	0.81747	FAIL
 11-01 18:03	mg_l1b	../jobs/m1/data/mg_l1b_va.npy	0.79559	0.854	0.81747	PASS house +0.00006 (4/4), fixed-weight w=2
+11-01 18:31	riaz_e3	data/box/riaz_e3_va.npy	0.55492	0.118	0.81747	FAIL house +0.00000 (0/4)
+11-01 18:35	mg_l1k32	../jobs/m1/data/mg_l1k32_va.npy	0.79021	0.833	0.81747	FAIL house +0.00004 (4/4)
