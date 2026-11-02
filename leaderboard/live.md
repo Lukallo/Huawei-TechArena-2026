@@ -1,14 +1,14 @@
 # Phase 1 leaderboard (semi-live)
 
-Fetched 2026-11-02 16:30 UTC. 70 teams. Changes since the previous fetch are marked.
+Fetched 2026-11-02 17:03 UTC. 70 teams. Changes since the previous fetch are marked.
 
 **Learn2RecSmartly: #18 at 0.831782.** #15 is 0.832491, so we are below the line by 0.000709.
 
 | # | Team | Score | Change |
 |---|---|---|---|
 | 1 | Latent Space | 0.834673 |  |
-| 2 | NextToken | 0.834362 |  |
-| 3 | Cybots | 0.834153 |  |
+| 2 | Cybots | 0.834421 | +0.000268 |
+| 3 | NextToken | 0.834362 |  |
 | 4 | CSDT | 0.833477 |  |
 | 5 | Technological University Dublin | 0.833180 |  |
 | 6 | Team Signal | 0.833103 |  |
@@ -48,7 +48,7 @@ Fetched 2026-11-02 16:30 UTC. 70 teams. Changes since the previous fetch are mar
 | 40 | Elevated | 0.825719 |  |
 | 41 | HackBots | 0.825658 |  |
 | 42 | SignalRank – Lean Sequential Recommender | 0.825657 |  |
-| 43 | VNAI | 0.825489 | +0.000283 |
+| 43 | VNAI | 0.825489 |  |
 | 44 | MCMF | 0.824783 |  |
 | 45 | BotProof Rec | 0.824635 |  |
 | 46 | Warriors | 0.823680 |  |
@@ -61,7 +61,7 @@ Fetched 2026-11-02 16:30 UTC. 70 teams. Changes since the previous fetch are mar
 | 53 | Orbit | 0.819654 |  |
 | 54 | UCD Hack Club | 0.819557 |  |
 | 55 | Ctrl + Predict | 0.819061 |  |
-| 56 | SPB | 0.816858 | +0.011362 |
+| 56 | SPB | 0.816858 |  |
 | 57 | UOG | 0.816850 |  |
 | 58 | Algorithmic Frontier: Generative Sequential Recommendation | 0.816794 |  |
 | 59 | giv us j*b | 0.815077 |  |
