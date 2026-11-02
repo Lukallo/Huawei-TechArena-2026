@@ -1568,7 +1568,7 @@ picked on a 300-step grid on the reported val rows, 4 seeds of one config) on a 
 files, `expo_val.npz`, `expoBg6_val.npz`, `box/drivers/box2_j18_head.sh`); control = J18 as run at NSEED=2; n* always
 nested (chosen on event half A, scored on B, swapped). Leak rule: same rows, columns and labels as J18; nothing new is read.
 
-### B15 [OPEN, rank 1; AUDIT F2/F3/F6; ~0.5 h code, ~45 min box2] J18 head re-spec: the validated production config pair + backbone init + nested n* on J18's own frame
+### B15 [CODED: mg_b15_j18arms.py + mg_b15_driver.sh (shared with B16), JOBS_DRAFT JOB-magpie-B15 (not posted); rank 1; AUDIT F2/F3/F6; ~0.5 h code, ~45 min box2] J18 head re-spec: the validated production config pair + backbone init + nested n* on J18's own frame
 - Mechanism. The production families (family.py:34-35, pipeline.py:907-910) use (31 leaves, min_data 1000, ff 0.4,
   lr 0.03) + (63, 500, 0.5, 0.02), lambda_l2 10, init_score = logit(postU_pclick) (family.py:166, 211); J18 never ran
   with them (mg_head.py:324-345, :24 "no backbone init"). The only sweep on record (r9_hp) was one-at-a-time on a 30 %-user
@@ -1582,7 +1582,7 @@ nested (chosen on event half A, scored on B, swapped). Leak rule: same rows, col
   slot instead of a re-seed. DEAD: < +0.0002.**
 - Expected +0.0001..+0.0004 single; P(PASS) 0.2. Leak: none.
 
-### B16 [OPEN, rank 2; AUDIT F5; 0 h code, ~30 min box2, after B15] Redundant-column pruning on the J18 frame
+### B16 [CODED: in mg_b15_j18arms.py b16 step, runs inside JOB-magpie-B15 after B15; rank 2; AUDIT F5; 0 h code, ~30 min box2, after B15] Redundant-column pruning on the J18 frame
 - Mechanism. pipeline.py:561-579 writes `_dmax` + `_rk` twins for 21 columns and `_evmax/_evlse/_evmean` for 7 (68 of
   141 cache columns); the exposure block adds 6 x (`_dmax`, `_rk`) + 5 Q23 `_dmax`. `_rk` is a 10-level step function of
   `_dmax`'s ordering; the three `_ev*` are monotone summaries of one slate vector. With ff 0.8 every tree sees nearly all
