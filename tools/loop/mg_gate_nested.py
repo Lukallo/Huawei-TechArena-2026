@@ -27,6 +27,10 @@ are exactly box/gate.py's 2x2 folds ("house" columns).
                 (optimistic). optimism = inner - outer.
   (c) joint   : Caruana over base + ALL candidates vs base on the same outer halves; joint delta, each candidate's
                 mean steps out of 48 and fraction of folds where it gets weight; also joint - nested single.
+  (d) --bag-weights (L18 rider): on each nested outer fold, the BASE set's Caruana step counts averaged over the inner
+                halves (--inner-reps x 2; already fitted for (b)) scored on the outer test half, vs the one fit-on-train
+                base and vs the fixed pool/kept weights; <out stem>.bagw.json = mean step counts over the outer train
+                halves / inner halves per base column. With --bag-weights, zero candidates are allowed (base only).
 Outputs: table on stdout, <out> (one row per candidate), <out stem>.summary.tsv, <out stem>.folds.tsv.
 CPU-parallel (fork pool, one Caruana per task, 1 BLAS thread each). --smoke: 2 candidates, 2 reps, 16 steps.
 """
@@ -72,6 +76,7 @@ ap.add_argument("--seed", type=int, default=0)
 ap.add_argument("--jobs", type=int, default=os.cpu_count() or 1)
 ap.add_argument("--out", default="box/gate_nested.tsv")
 ap.add_argument("--gate-log", help="append one NESTED line per candidate to this gate log (e.g. box/gate_log.tsv)")
+ap.add_argument("--bag-weights", action="store_true", help="(d) bag-of-inner-halves Caruana weights for the base set")
 ap.add_argument("--smoke", action="store_true")
 A = ap.parse_args()
 if A.smoke:
@@ -214,7 +219,7 @@ for nm, va, rows in specs:
 if A.smoke:
     cnames, cpaths, crows, ccols = cnames[:2], cpaths[:2], crows[:2], ccols[:2]
 NC = len(ccols)
-if NC == 0:
+if NC == 0 and not A.bag_weights:
     sys.exit("no usable candidates")
 print(f"{NC} candidates: {cnames}", flush=True)
 
@@ -336,7 +341,45 @@ if __name__ == "__main__":
 
     # ---- (a) single paired gates
     base_o = np.array([[A_(B, ("o", r, h)) for h in (0, 1)] for r in range(A.reps)])
-    D = np.array([[[A_(B + (CI(j),), ("o", r, h)) for h in (0, 1)] for r in range(A.reps)] for j in range(NC)]) - base_o
+
+    # ---- (d) bag-of-inner-halves weights for the base set (no extra fits: the inner base fits exist from phase 1)
+    BAG, bag_summ = None, []
+    if A.bag_weights:
+        bagD, fixD = np.zeros((RN, 2)), np.zeros((RN, 2))
+        for r in range(RN):
+            for h in (0, 1):
+                _, te = ev_masks(("o", r, h)); ite = np.flatnonzero(np.repeat(te, 10))
+                wi = np.mean([CACHE[key(B, mk)][0] for mk in IFs[(r, h)]], 0)
+                bagD[r, h] = auc(X[np.ix_(ite, list(B))].astype(np.float64) @ wi, Y[ite]) - base_o[r, h]
+                fixD[r, h] = auc(fixed_blend[ite], Y[ite]) - base_o[r, h]
+        w_out = np.mean([CACHE[key(B, mk)][0] for mk in OF], 0)
+        w_in = np.mean([CACHE[key(B, mk)][0] for fl in IFs.values() for mk in fl], 0)
+        BAG = (bagD, fixD)
+        print("\n(d) base-set weights, scored on the outer test halves (reps 0-%d):" % (RN - 1))
+        for nm_, Dm in (("bag-of-inner weights minus fit-on-train (base)", bagD),
+                        ("fixed pool/kept weights minus fit-on-train (base)", fixD),
+                        ("bag-of-inner minus fixed weights (base)", bagD - fixD)):
+            bag_summ.append(dict(metric=nm_, mean=Dm.mean(), se=se_rep(Dm), pos=int((Dm > 0).sum()), n=Dm.size, note=""))
+            print(f"  {nm_:50s} {Dm.mean():+9.5f}  SE {se_rep(Dm):.5f}  {int((Dm > 0).sum())}/{Dm.size} > 0")
+        tot_w = sum(base_w)
+        bagw = {base_names[i]: dict(outer_train_mean_steps=round(float(w_out[i]), 3),
+                                    inner_mean_steps=round(float(w_in[i]), 3),
+                                    fixed_share_x48=round(float(base_w[i] / tot_w * A.steps), 3)) for i in range(NB)}
+        print("  mean steps/%d over the outer train halves: %s" % (A.steps, {k: v["outer_train_mean_steps"]
+                                                                      for k, v in bagw.items() if v["outer_train_mean_steps"]}))
+        stem_ = re.sub(r"\.tsv$", "", A.out)
+        os.makedirs(os.path.dirname(A.out) or ".", exist_ok=True)
+        json.dump(dict(steps=A.steps, outer_folds=len(OF), inner_folds_per_outer=2 * A.inner_reps, columns=bagw),
+                  open(f"{stem_}.bagw.json", "w"), indent=1)
+        print(f"  wrote {stem_}.bagw.json")
+        if NC == 0:
+            pd.DataFrame(bag_summ).to_csv(f"{stem_}.summary.tsv", sep="\t", index=False, float_format="%.6g")
+            print(f"no candidates: wrote {stem_}.summary.tsv (bag rider only)")
+            if POOL:
+                POOL.close(); POOL.join()
+            sys.exit(0)
+
+    D =np.array([[[A_(B + (CI(j),), ("o", r, h)) for h in (0, 1)] for r in range(A.reps)] for j in range(NC)]) - base_o
     WS = np.array([np.mean([steps_of(B + (CI(j),), mk, CI(j)) for mk in OF]) for j in range(NC)])
     ND = (np.array([[[A_(B + (NI(j),), ("o", r, h)) for h in (0, 1)] for r in range(A.reps)] for j in range(NC)])
           - base_o) if A.null else None
@@ -432,7 +475,7 @@ if __name__ == "__main__":
           "nested rule picked it (best-any / best-passing); joint w = mean Caruana steps/%d in the joint fit, nz = share "
           "of folds with weight, full = in-sample full-val joint steps." % (nF, A.reps, A.steps))
 
-    summ = []
+    summ = list(bag_summ)
 
     def srow(name, Dm, extra=""):
         Dm = np.asarray(Dm, float)
@@ -490,6 +533,8 @@ if __name__ == "__main__":
                 rec["nest_any"] = cnames[sel_any[(r, h)]]; rec["nest_any_out"] = NA_out[r, h]; rec["nest_any_in"] = NA_in[r, h]
                 rec["nest_pass"] = cnames[sel_pass[(r, h)]] if sel_pass[(r, h)] is not None else ""
                 rec["nest_pass_out"] = NP_out[r, h]; rec["nest_pass_in"] = NP_in[r, h]
+                if BAG is not None:
+                    rec["bag_minus_fit"] = BAG[0][r, h]; rec["fixed_minus_fit"] = BAG[1][r, h]
                 if greedy:
                     rec["greedy_set"] = ",".join(cnames[j] for j in greedy[0][(r, h)])
                     rec["greedy_out"] = greedy[1][r, h]; rec["greedy_in"] = greedy[2][r, h]

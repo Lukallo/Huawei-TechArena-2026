@@ -628,7 +628,7 @@ cheap prototype test, build spec, leak note. The discoverer appends; the gate ex
      ranking differ on the public 30% with an SE far below the +-0.00012 of an absolute score, so the board CAN confirm
      the kept set as a whole, but only if we know that paired SE. -->
 
-## L18 [OPEN, rank 1] Honest value of the box's WHOLE kept set before the final pick: nested gate over kept.json + every PASS line, drop-one table, an SE rule for autokeep, and bagged Caruana weights for the box CSV
+## L18 [CODED: tools/loop/mg_l18_kept_honest.py (+ --bag-weights flag in mg_gate_nested.py), job block JOB-magpie-L18 in JOBS_DRAFT.md; untested, smoke first; run now + before the last upload] Honest value of the box's WHOLE kept set before the final pick: nested gate over kept.json + every PASS line, drop-one table, an SE rule for autokeep, and bagged Caruana weights for the box CSV
 - **Mechanism.** `box/drivers/autokeep.sh` keeps every family whose re-gate passes the house rule (mean of 4 half-evaluations
   >= +0.00005, >= 3/4 > 0) and writes `box_auto_<n>.csv` once the kept gain reaches +0.00015. The 4 half-evaluations have an
   SE of about 0.00004-0.00006 for a null candidate (L10 analysis; mg_l1b's own folds span -3e-5..+9e-5), so the bar is about
@@ -666,7 +666,7 @@ cheap prototype test, build spec, leak note. The discoverer appends; the gate ex
   scored on its test half, so the optimism this measures is the selection leak itself. Outputs: verdicts, weights and one
   CSV from already-kept finals; no eval labels exist. Uses only box code (claude-dev, Luka's) and Adarsh's exported pool.
 
-## L19 [OPEN, rank 2] Final-pick protocol for the 70% private board: the PAIRED public-board SE from a 30%-row bootstrap of val, P(public confirms a true delta) table, and a written rule for the last uploads (incl. an rglgb-free fallback file)
+## L19 [CODED: tools/loop/mg_l19_pick.py, job block JOB-magpie-L19 in JOBS_DRAFT.md; --norg rider = Luka decision file only; untested, smoke first] Final-pick protocol for the 70% private board: the PAIRED public-board SE from a 30%-row bootstrap of val, P(public confirms a true delta) table, and a written rule for the last uploads (incl. an rglgb-free fallback file)
 - **Mechanism.** INSTRUCTIONS.md: eval rows are split at random into public (30%, 158,817 rows) and private (70%); the
   final rank is the private AUC. Public and private are disjoint draws of the same distribution, so the public delta of a
   file over the incumbent is an unbiased, independent estimate of its private delta, and the question is only its noise.
@@ -702,7 +702,7 @@ cheap prototype test, build spec, leak note. The discoverer appends; the gate ex
 - **Leak note.** No eval labels exist; the public board is read only through Luka's uploads (10/day). The row-subset SE is
   a property of the files' val rankings, not of eval; nothing here changes any score file.
 
-## L20 [OPEN, rank 3] Basin consolidation: the equal-weight rank average of all magpie siblings that pass the prototype bar as ONE candidate (`mg_basin`), gated against the best single sibling and L10's joint set; zero new fits
+## L20 [CODED: tools/loop/mg_l20_basin.py, job block JOB-magpie-L20 in JOBS_DRAFT.md; run after the sibling val files exist; untested, smoke first] Basin consolidation: the equal-weight rank average of all magpie siblings that pass the prototype bar as ONE candidate (`mg_basin`), gated against the best single sibling and L10's joint set; zero new fits
 - **Mechanism.** By 3 Nov the box holds 20-30 magpie val/final pairs in L1's basin (mg_l1b K16, K24, K32, the JOB-magpie-2
   grid, L6 bag heads, L14 arms, L8/L2/L12 heads, L15's upgraded head), each at standalone 0.785-0.80 and rho 0.83-0.88 vs
   the blend but rho ~0.9-0.95 with EACH OTHER. The sequential autokeep gives the first one w=2 and judges the rest against
