@@ -203,3 +203,9 @@ The L14 basin is covered by b0 + the l15_l14hxm rider.
 - JOB-magpie-31 (B3 `oo` backbone swap, claimed on main 14:48 UTC): worktree ../job_b3 = claude-dev@cf00554 + loop-magpie@511aa64
   mg_b3_{oo_ft.py,driver.sh}; local patches only: /usr/bin/time -> box4_peak.py, gate via box4_gate.sh + kept_live8.json. DRY_OK,
   SMOKE_OK (PORT_OK max|dV| 0, oo c0 +0.147 after 1 epoch, leak asserts passed). Full run started 14:48 UTC (NT=24, FTP=7).
+- 2 Nov 15:48 UTC: **JOB-magpie-31 (B3 oo backbone swap) FAIL**: net house +0.00004 (4/4) vs same-recipe control (bar +0.00015).
+  Arm b3oo24 alone 0.81449 rho 0.951, house +0.00004 (4/4) vs pool + 8 kept; control b3ctl24 0.81439 rho 0.954, +0.00000 (1/4).
+  oo c0 +1.44 -> +2.11 (days 1-7), leak asserts passed. No finals. Details + files: BOX_JOBS (main), box-results fam_b3*, box4_b3_summary.txt.
+- Pre-tests for the laptop (research_notes/2026-11-02_box4_mixexpo.md): mixture exposure models DEAD (ex_cos 0.5696 > spectral 0.5605 >
+  LDA 0.5459; no discrete group structure), P4 history-item similarity DEAD (+0.0002 within at best), P6 repeat-skip weighting DEAD
+  (identical to b0 to 4 decimals).
