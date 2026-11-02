@@ -1,8 +1,8 @@
 # Phase 1 leaderboard (semi-live)
 
-Fetched 2026-11-02 12:08 UTC. 70 teams. Changes since the previous fetch are marked.
+Fetched 2026-11-02 12:38 UTC. 70 teams. Changes since the previous fetch are marked.
 
-**Learn2RecSmartly: #17 at 0.831780.** #15 is 0.832073, so we are below the line by 0.000293.
+**Learn2RecSmartly: #18 at 0.831780.** #15 is 0.832291, so we are below the line by 0.000511.
 
 | # | Team | Score | Change |
 |---|---|---|---|
@@ -14,16 +14,16 @@ Fetched 2026-11-02 12:08 UTC. 70 teams. Changes since the previous fetch are mar
 | 6 | Team Signal | 0.833103 |  |
 | 7 | What?! | 0.833077 |  |
 | 8 | Slopify⁶⁷ | 0.833052 |  |
-| 9 | free lunch | 0.832977 |  |
-| 10 | P3 Labs | 0.832744 |  |
-| 11 | prjkt-avengers | 0.832723 |  |
-| 12 | YLZ | 0.832576 |  |
-| 13 | Nova | 0.832491 |  |
-| 14 | PROMETHEUS | 0.832291 |  |
-| 15 ✂ | The Dark Triad | 0.832073 |  |
-| 16 | access-1 | 0.831841 |  |
-| 17 | **Learn2RecSmartly** | 0.831780 |  |
-| 18 | Rererererecommendation | 0.831547 |  |
+| 9 | prjkt-avengers | 0.833013 | +0.000290 |
+| 10 | free lunch | 0.832977 |  |
+| 11 | P3 Labs | 0.832744 |  |
+| 12 | Rererererecommendation | 0.832727 | +0.001180 |
+| 13 | YLZ | 0.832576 |  |
+| 14 | Nova | 0.832491 |  |
+| 15 ✂ | PROMETHEUS | 0.832291 |  |
+| 16 | The Dark Triad | 0.832073 |  |
+| 17 | access-1 | 0.831841 |  |
+| 18 | **Learn2RecSmartly** | 0.831780 |  |
 | 19 | Epsilon | 0.831467 |  |
 | 20 | SSS | 0.831130 |  |
 | 21 | MUnemployed | 0.830839 |  |
