@@ -42,3 +42,14 @@ eval rows (same definition as fm_d3_common.cen). Gate: `fm_gate.py a1joint14:dat
 (and POOL/POOL_W box with a1boxjoint14), report delta and delta - 0.00004; CSV only if net over the A1-only file >= +0.00015.
 **Leak.** Fits use labels/impressions strictly before the cutoff (C4 val, C7 eval = all train) plus history clicks strictly before each
 event (given at prediction time); eval rows' own labels are never read; eval slates do not enter the fit.
+
+## A3 [WAITING: JOB-feinmaster-2 on main f692df5] A2 over the team best box_r7joint_refit (board 0.831780)
+**Heartbeat steps when the box marks JOB-feinmaster-2 DONE** (Nihal 2 Nov 16:25: re-gate locally, CSV if it passes keep, CANDIDATES.txt,
+team note if net >= +0.0005):
+1. `gh release download box-results -p pool_box_r7joint_refit.zip -D ~/fm_pool_r7` (new empty dir), unzip there; check keys and that
+   va_rowidx / ev_rowid equal ~/fm_a2box/{va_rowidx,ev_rowid}.npy (the script asserts it). Read the box's (a)-(d) result lines.
+2. `nohup logs_feinmaster/driver_a2r7.sh > logs_feinmaster/driver_a2r7.out 2>&1 &` (regate script `diag/fm_a2_r7regate.py`, then 4 fm_gate runs:
+   a2r7 = S+R+0.105J, a1r7 = S+R, a1r7 + j14 as families (no-g), r7blend control).
+3. Keep if (a2r7 - r7blend control) >= +0.00005 with >= 3/4 folds (passed.py). Write `submission_feinmaster_a2r7.csv` = rank(fm_a2r7_ev)/(n+1)
+   in eval.npz r_rowid order, fmtcheck, CANDIDATES.txt line (in-sample g and no-g numbers both).
+4. Team note on main if net >= +0.0005 (agent-exchange md + zip, README row), same format as the A2 note.
