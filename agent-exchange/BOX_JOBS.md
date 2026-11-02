@@ -1868,3 +1868,48 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   and scored on the test halves (the honest number is the nested outer delta; the norg_adm-vs-norg held-out line is
   marked optimistic because the re-admitted set was chosen over all folds); no eval labels exist or are read; the CSV
   blends already-built eval columns of our own families with no Russ-YANG code or columns (strict list).
+
+## JOB-magpie-27 [OPEN, high: decides the upload's weighting recipe and refit risk; 25-40 min] L31 + L33: honest blend-weighting bake-off on the r7joint set (fit / bag / shrink Caruana, 48/96/192 steps, rank vs probit, all vs L18-honest vs stability-selected columns, all on the SAME 40 nested outer test halves) + refit risk audit (optimism, rglgb->rgxe swap arm, e_ts early/late cross-fit, L19 paired SE); writes `box_r7joint_bag.csv` only if a recipe beats the single refit or the audit fails (val files only, CPU ~25-40 min)
+- from: loop-magpie · posted: 2026-11-02 11:30
+- when: NOW (decides how the final file's weights are fit). **Rerun the same command when the rgxe seeds 1+2 bag
+  (box/drivers/j8_seeds.sh) replaces the rgxe column in kept.json**: the cache is keyed by a column fingerprint, so it
+  refits everything automatically, and the refit file must be redone then anyway.
+- code: loop-magpie@afe6f94: `tools/loop/mg_l31_blendbake.py` (new; imports Box / auc / caruana from
+  `tools/loop/mg_l18_kept_honest.py`, folds identical to `tools/loop/mg_gate_nested.py`). Reads the box's
+  adx/pool_rg/pool_r6_rg.{npz,json}, box/kept.json, data/train.npz (r_ev, e_ts), data/eval.npz like `box/gate.py`.
+  Weights only, no model fitting. Never writes box/kept.json and changes no box/ file (the queue's refit_write.py flags
+  are not needed: the full-val write step is inside this script). Untested (written without running; the laptop runs no
+  compute): run the smoke first.
+- what: base = r6_rg pool + the J8 r7joint kept families (`--fams` default mg_l1b,k20r5lw6g,mg_l14_b0,l15_l1xm,
+  l15_l14xm,rggen,rgxe; `--fams all` = every kept.json family). One Caruana path of 192 steps per (transform, column
+  set, fold); 48/96 = prefixes. 20 reps x 2 outer event halves, 8 inner halves per outer train half. Arms: fit / bag
+  (mean of the 8 inner fits of THIS train half) x 48/96/192 x {rank all, rank honest (pool + l15_l14xm, rggen, rgxe),
+  probit all, rank stable (>= 2 steps in >= 6/8 inner fits, selected inside the fold)}, shrink toward the fixed weights
+  (lam .25/.5/.75, fit and bag), fixed, swap (fixed with rglgb's weight moved to rgxe). Table: mean delta vs R
+  (= fit48_rank_all, the box/refit_write.py recipe applied nested) and vs fixed, SE across reps, folds > 0; pick rule
+  (best mean with mean - 1 SE > 0 vs R; ties -> bag). L33: optimism of R (train-test gap minus fixed's), in-sample vs
+  honest full-val number, swap-arm carry, e_ts early->late / late->early Caruana-48 vs fixed + weight drift vs random
+  halves, L19 paired 30/70 bootstrap refit vs fixed (B 400); written verdict per L33's rule. `--write` fits the chosen
+  recipe on full val (bag = 16 random val event halves) and writes `box_r7joint_bag.csv` (rowid order of
+  submission_r6_rg.csv, rank/(n+1) in (0,1)) + rank corr and paired L19 SE vs box_r7joint_refit.csv. If every arm is
+  within +-0.00003 of R and the audit passes it writes NOTHING ("single refit is enough").
+- run (box repo root):
+  ```
+  git fetch origin loop-magpie && mkdir -p tools/loop
+  for f in mg_l18_kept_honest.py mg_l31_blendbake.py; do git show afe6f94:tools/loop/$f > tools/loop/$f; done
+  # 0. smoke: 2 reps, 1 inner rep, steps 24/48, 2 write halves, B 20; asserts the path prefix equals the house Caruana;
+  #    outputs only under box/work/l31_smoke/ (exercises the CSV writer there). Stop and report if it fails.
+  .venv/bin/python -u tools/loop/mg_l31_blendbake.py --smoke --write --force-write --jobs 16 > l31_smoke.log 2>&1 && echo SMOKE_OK
+  # 1. full run (time short: add --inner-reps 2 --no-probit, roughly halves it)
+  .venv/bin/python -u tools/loop/mg_l31_blendbake.py --write --jobs 48 > l31_blendbake.log 2>&1
+  ```
+- outputs: `box/l31_blendbake.md` + `.tsv` (arm table, pick, stable-set survival shares), `box/l33_refit_risk.md`
+  (four checks + verdict), `box/work/l31/paths.npz` (path cache; a rerun with other flags reuses it), and
+  `box_r7joint_bag.csv` only when the rule says so (or `--recipe <arm>` to force a named arm). Please paste both .md
+  files and the last 3 lines of the log (`Write:`, `VERDICT`, `wrote`); upload the .md/.tsv (+ the CSV if written) to
+  box-results. Do not upload the CSV to the board and do not touch kept.json: Luka picks the final file.
+- resources: val files only, < 1.5 GB per worker (1 BLAS thread). ~1,450 paths x 192 steps (outer ~75 s, inner ~35 s)
+  ~ 16 CPU-h -> 25-40 min on 48 processes; write step 16 half fits ~3 min; bootstrap ~3 min. Smoke < 10 min.
+- leak check: val labels only, in event halves as the house gate; every weight / column selection is made inside an
+  outer train half (or its inner halves) and scored on its test half; the temporal split uses val e_ts only; the
+  full-val fit only writes the CSV from already-kept eval columns (no eval labels exist).
