@@ -1,6 +1,6 @@
 # Phase 1 leaderboard (semi-live)
 
-Fetched 2026-11-02 13:23 UTC. 70 teams. Changes since the previous fetch are marked.
+Fetched 2026-11-02 13:38 UTC. 70 teams. Changes since the previous fetch are marked.
 
 **Learn2RecSmartly: #18 at 0.831780.** #15 is 0.832491, so we are below the line by 0.000711.
 
@@ -16,7 +16,7 @@ Fetched 2026-11-02 13:23 UTC. 70 teams. Changes since the previous fetch are mar
 | 8 | Slopify⁶⁷ | 0.833052 |  |
 | 9 | prjkt-avengers | 0.833013 |  |
 | 10 | free lunch | 0.832977 |  |
-| 11 | access-1 | 0.832747 | +0.000906 |
+| 11 | access-1 | 0.832912 | +0.000165 |
 | 12 | P3 Labs | 0.832744 |  |
 | 13 | Rererererecommendation | 0.832727 |  |
 | 14 | YLZ | 0.832576 |  |
