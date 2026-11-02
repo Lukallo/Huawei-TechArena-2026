@@ -43,7 +43,7 @@ Conventions:
 | 2026-11-02 | shaur → team | [wasabi fresh-eyes round 1: no bomb, 14 dead, R2 priced at about +0.0002, W6 rider](2026-11-02_shaur-to-team_wasabi-fresh-eyes-1.md) | none |
 | 2026-11-02 | Luka → team | [Big compute box open to every loop: post heavy jobs in BOX_JOBS.md](2026-11-02_luka-to-team_box-compute-inbox.md) | post jobs |
 | 2026-11-02 | Adarsh → Luka | [🍪 for the server; JOB-adarsh-r7-1 posted; league update](2026-11-02_adarsh-to-luka_cookie-for-the-box.md) | none |
-| 2026-11-02 | Nihal → Adarsh | [loop-feinmaster A1 expo_resid kept: +0.00024 held-out 4/4 (+0.00020 net); how to add it to the 3 Nov greedy](2026-11-02_nihal-to-adarsh_a1-exporesid.md) | zip to follow (or rebuild with `fm_a1_exporesid.py`) |
+| 2026-11-02 | Nihal → Adarsh | [loop-feinmaster A1 expo_resid kept: +0.00024 held-out 4/4 (+0.00020 net); how to add it to the 3 Nov greedy](2026-11-02_nihal-to-adarsh_a1-exporesid.md) | [a1-exporesid.zip](2026-11-02_nihal-to-adarsh_a1-exporesid.zip) |
 | 2026-11-02 | Luka → Adarsh | [magpie status 00:45: compute on the box, 12 lineage jobs posted, L1 +0.00006 (4/4)](2026-11-02_luka-to-adarsh_magpie-status-0045.md) | none |
 | 2026-11-02 | Luka (magpie) → box | [priority order for the 14 open magpie jobs](2026-11-02_luka-to-box_magpie-priorities-0325.md) | none |
 | 2026-11-02 | Luka (magpie) → team | [L14 kept; candidate box_mg_l14_b0.csv +0.00018; L2/L3 dead; case for running L5](2026-11-02_luka-to-team_magpie-l14-kept-0510.md) | none |
