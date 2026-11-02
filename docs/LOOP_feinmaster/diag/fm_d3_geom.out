@@ -1,5 +1,5 @@
-[    6s] base 3,928,310 rows; extras 409,720; targets 479,090
-[   31s] svd
+[    2s] base 3,928,310 rows; extras 409,720; targets 479,090
+[   14s] svd
 A1 AUC 0.81766 within 0.80540; blend 0.81747
   control: noise                               -0.000016 folds [ 0.e+00  0.e+00  1.e-05 -8.e-05] (2/4 > 0) g [0.0, -0.01, -0.01, -0.015] | rho vs cen(ex_cos) -0.001
   control: ex_cos (already in A1)              -0.000005 folds [ 0.e+00 -2.e-05  0.e+00  0.e+00] (0/4 > 0) g [0.0, -0.005, 0.0, 0.0] | rho vs cen(ex_cos) +1.000
@@ -12,3 +12,18 @@ A1 AUC 0.81766 within 0.80540; blend 0.81747
   item factor 0                                -0.000010 folds [ 0.e+00 -2.e-05  0.e+00 -2.e-05] (0/4 > 0) g [0.0, 0.005, 0.0, -0.005] | rho vs cen(ex_cos) -0.118
   item log base impressions                    -0.000008 folds [-5.e-05 -0.e+00  0.e+00  2.e-05] (1/4 > 0) g [0.01, 0.005, 0.0, 0.005] | rho vs cen(ex_cos) +0.058
   item log distinct base users                 -0.000009 folds [-5.e-05  0.e+00  0.e+00  2.e-05] (2/4 > 0) g [0.01, 0.005, 0.0, 0.005] | rho vs cen(ex_cos) +0.058
+  ex_cos slate rank (0..9)                     -0.000004 folds [ 0.e+00 -1.e-05  0.e+00  0.e+00] (0/4 > 0) g [0.0, -0.005, 0.0, 0.0] | rho vs cen(ex_cos) +0.939
+  ex_cos minus slate max                       -0.000005 folds [ 0.e+00 -2.e-05  0.e+00  0.e+00] (0/4 > 0) g [0.0, -0.005, 0.0, 0.0] | rho vs cen(ex_cos) +1.000
+  ex_cos x log1p(u_imp) (per-user gain)        -0.000009 folds [ 1.e-05 -3.e-05  0.e+00 -1.e-05] (1/4 > 0) g [0.005, 0.01, 0.0, 0.01] | rho vs cen(ex_cos) +0.181
+  ex_cos x h_len (per-user gain)               -0.000008 folds [-1.e-05  0.e+00  0.e+00 -2.e-05] (1/4 > 0) g [0.01, 0.005, 0.0, 0.01] | rho vs cen(ex_cos) +0.112
+  ex_cos x |e_u[1:]| (per-user gain)           +0.000003 folds [-2.e-05  2.e-05  1.e-05  1.e-05] (3/4 > 0) g [0.01, 0.005, 0.005, 0.005] | rho vs cen(ex_cos) -0.052
+
+(2) slate composition
+  own-slate centrality cos(f_i, other 9)       -0.000008 folds [ 0.e+00  0.e+00 -2.e-05 -2.e-05] (1/4 > 0) g [0.01, 0.0, 0.01, 0.01] | rho vs cen(ex_cos) +0.722
+  cos(f_i, base-only profile)                  -0.000003 folds [ 0.e+00 -1.e-05  0.e+00  0.e+00] (0/4 > 0) g [0.0, -0.005, 0.0, 0.0] | rho vs cen(ex_cos) +0.952
+  ex_cos x slate coherence                     +0.000001 folds [ 0.  0.  0. -0.] (3/4 > 0) g [0.005, 0.005, 0.005, 0.005] | rho vs cen(ex_cos) -0.009
+  centrality x slate coherence                 +0.000003 folds [ 1.e-05  0.e+00  1.e-05 -1.e-05] (3/4 > 0) g [0.005, 0.005, 0.005, 0.01] | rho vs cen(ex_cos) +0.135
+
+(3) recency-weighted exposure profile minus flat (base impressions weighted exp(-(C4 - t)/tau))
+  recency tau=12h cos minus flat cos           +0.000014 folds [ 4.e-05  2.e-05 -1.e-05 -0.e+00] (2/4 > 0) g [0.01, 0.01, 0.015, 0.015] | rho vs cen(ex_cos) -0.393
+  recency tau=24h cos minus flat cos           +0.000024 folds [5.e-05 3.e-05 0.e+00 2.e-05] (4/4 > 0) g [0.01, 0.015, 0.015, 0.015] | rho vs cen(ex_cos) -0.317
