@@ -85,3 +85,20 @@ offset version of Q16 inside the FT loop: hours of code for an expected +0.0001 
 **Overall (batches 1-3).** No missing column (raw counts, slate, timing), no uncertainty channel, and a weak but real
 taste-cleanup effect from partialling out exposure. Together with box4 batch 1 and Fable R3/R4: the blend is at its
 estimator's limit on every axis tested cheaply.
+
+# box3 batch 4 (14:50 UTC): hour-scale item state ("trending"): NEGATIVE
+
+box4 batch 1 closed day-level item drift; this closes the hour scale. `box/box3_burst.py` (train rows, 391,7k clicked
+events, no model). Within-event AUC of: (a) impression burst = item's impressions by other events in the same clock-hour /
+its mean hourly rate: 0.5041 vs a null (hours permuted within item) of 0.5031, nothing; (b) windowed item CTR from other
+events minus its week CTR (leave-own-row-out, shrunk):
+
+| window | real | null (hours permuted within item) | excess | excess with the same user's rows also removed |
+|---|---|---|---|---|
+| +-3 h | 0.4995 | 0.4974 | +0.0021 | -0.0006 |
+| +-12 h | 0.5059 | 0.5021 | +0.0039 | |
+| +-24 h | 0.5094 | 0.5034 | +0.0060 | +0.0009 |
+
+The apparent trend that grows with the window is the scored user's own repeat clicks of the item in nearby events (static
+replay, CTR 0.29 after a click; already in the repeat columns). With other users only, the excess is noise. Item appeal is
+static at every timescale; nothing to build from other users' concurrent slates.
