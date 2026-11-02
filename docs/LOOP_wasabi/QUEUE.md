@@ -29,7 +29,7 @@ harness, probit(rank) base). **Pass:** ≥ +0.0001 with CI > 0. Heavy build spec
 
 **Pass:** day-6 Δ ≥ +0.0002 global and λ_6 ≥ 2·λ_4. Spec in Adarsh's Q24.
 
-## W5 [WAITING on box job: JOB-wasabi-1 draft in BOX_JOB_DRAFTS.md, box/wasabi_job1.sh; pipeline.py TARGET_END=split in] Q30: `TARGET_END=split`
+## W5 [DEAD 2 Nov (box JOB-wasabi-1): arm -0.00025 [-0.00040,-0.00010] vs control, 4/4 folds < 0; house gate +0.00002 FAIL] Q30: `TARGET_END=split`
 
 - In `pipeline.py` `train_events`: `w = (e_ts >= c) & (e_ts < end)`.
 - Rebuild the tsn24 val cache (6.6 GB, alone).

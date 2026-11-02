@@ -92,3 +92,18 @@ mean-history = the event's visible last-20 (multiplicity in the window). 19.4% o
   repeat/count columns, would be smaller still (fe_7: global ≈ 0.6× within).
 - **Verdict.** W6 is DEAD (bar +0.001 within with CI > 0, missed). There is no A2 spec. If a family rebuild happens
   anyway, the k^0.5 mean-history context is a free, untested +0.0007 within. It is not worth a rebuild on its own.
+
+## W5 (Q30, TARGET_END=split), 2 Nov 08:15, box JOB-wasabi-1. DEAD
+
+Box run (3 h, 8 cores; peak 13.0 GB for the arm cache): tsn24 VAL_DAY=4 cache and q28 g-arm bag, control vs
+TARGET_END=split (train rows ×1.861, rounds ×1.364).
+- **Arm vs control, full val:** 0.81472 vs 0.81497 = **−0.00025 [−0.00040, −0.00010]**; held-out, fixed rounds
+  −0.00025 (4/4 folds < 0).
+- **By delay:** 0–24 h −0.00021 [−0.00033, −0.00008], 24–48 h −0.00037 [−0.00065, −0.00004], 48–72 h +0.00010
+  [−0.00040, +0.00064]. So the extra long-delay rows don't even help the long-delay cohort.
+- **Sanity:** the control's Spearman vs the pool's va_tsfx24g is 0.99557 (within-event 0.9805), so the base rebuild
+  matches Adarsh's. This replaces A0, and local driver1 was stopped.
+- **House gate** vs pool + box kept (0.81773): control +0.00006 (4/4) PASS, which is just a re-seed of tsfx24g;
+  q30 +0.00002 FAIL.
+- **Verdict:** DEAD. The extra (event, cutoff) pairs behave like re-snapshots (PT §18), not new events. No
+  JOB-wasabi-3.

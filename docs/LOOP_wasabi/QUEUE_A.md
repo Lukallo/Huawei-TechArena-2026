@@ -2,7 +2,7 @@
 
 Format: `## A<n> [OPEN|RUNNING|KEPT|DROPPED|WAITING] title`.
 
-## A0 [RUNNING, blender 1 Nov 23:29: logs_wasabi/driver1.sh, bash PID 3725] Rebuild the local base: tsf K24 VAL_DAY=4 cache and the tsfx24g exposure bag
+## A0 [DONE on the box (JOB-wasabi-1 control: Spearman vs pool va_tsfx24g 0.99557, within 0.9805); local driver1 stopped 2 Nov 08:15] Rebuild the local base: tsf K24 VAL_DAY=4 cache and the tsfx24g exposure bag
 
 **Blender status (1 Nov 23:30).** `nohup bash logs_wasabi/driver1.sh > logs_wasabi/driver1.out 2>&1 &`. Exact
 commands the driver runs (worked out from the scripts; all through the RAM gate, each wrapped in
