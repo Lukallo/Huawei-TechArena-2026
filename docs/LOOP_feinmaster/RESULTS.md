@@ -200,3 +200,14 @@ empty 0, delay48 5.3. A = extras in the profile sum/count only; B = also in the 
 - FB1.note: real u_hat.v within 0.793 at median evidence vs replica beta-5 K13/M12 plug-in 0.7007 -> true beta likely >= 6 (beta_hat 3.4-4.7 attenuated).
 - Reading: estimator headroom on both sides <= 0.0005 within; the gap to the oracle is information, not estimation. Leak: replica only, no real labels;
   FB1.3 as in F-items (impressions before cutoff, own slate). -> fm-bomb-2 (iteration 2) spawned 14:21 with FB1 on the dead list.
+
+## fm-bomb-2 iteration 2 (2 Nov 14:21-14:56, Fable, `diag/fm_b2_*`; QUEUE FB2.1-FB2.3): no bomb; FB2.3 OPEN sub-bomb -> fm-executor
+- FB2.1 DEAD: per-user has-click is not a trait (split-half corr -0.002/-0.008/-0.06; excess sd 0.031 over binomial 0.118); over A1 -0.000003 0/4.
+  P(any) not predictable from taste direction, item CTR not from item vector (R2 <= 0.0002); has-click not Markov (-0.0007).
+- FB2.2 DEAD: exact per-user MAP of u (full MNL + outside option, items = sphfit) == click mean (within 0.7934 vs 0.7931); over A1 +0.000017 3/4.
+- **FB2.3 OPEN: joint MAP (U and V free on S^7, exact MNL + outside option + warm-up clicks), `fm_b2_joint.py BETA OUTER`**, residual cen(u.v) over A1:
+  beta 4 +0.000122, 6 +0.000220, 9 +0.000273, **14 +0.000289 [0.00035 0.00029 0.00021 0.00031] 4/4**; noise -0.000016; g ~0.10.
+  Standalone within 0.7958/0.7945/0.7929/0.7891, within Spearman vs A1 0.943/0.933/0.924/0.909. Sum of 4 betas +0.000236. Peak 1.27 GB, 3-5 min.
+  (`multi` lines at -0.05 = broken IRLS offset scale in fm_d3_common.Gate.multi; ignore.) Leak: fit on events/clicks ts < C4 only.
+- Simulator facts: users/items uniform on S^7 (NN cosines match uniform); item exposure stationary and taste-blind; exposure/activity timing
+  predict no taste (R2 <= 0); post-C4 histories add 2.4% warm-up clicks; every train-window history click matches a labelled row.

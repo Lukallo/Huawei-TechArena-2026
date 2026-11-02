@@ -1,0 +1,10 @@
+[   34s] outer 0 after U: loglik 309638
+[   70s] outer 0 after V: loglik 328347  |V| median 1.000 cos(V,V0) mean 0.986
+   joint dir within 0.7955 global 0.7957 | ball within 0.7955 | rho-within vs A1 +0.944
+[  101s] outer 1 after U: loglik 331754
+[  137s] outer 1 after V: loglik 333082  |V| median 1.000 cos(V,V0) mean 0.981
+   joint dir within 0.7958 global 0.7960 | ball within 0.7958 | rho-within vs A1 +0.943
+  noise control                                -0.000016 folds [ 0.e+00  0.e+00  1.e-05 -8.e-05] (2/4 > 0) g [0.0, -0.01, -0.01, -0.015]
+  joint MAP dir u.v b4                         +0.000122 folds [1.3e-04 1.8e-04 5.0e-05 1.3e-04] (4/4 > 0) g [0.08, 0.07, 0.085, 0.08]
+  joint MAP ball u.v b4                        +0.000121 folds [1.2e-04 1.8e-04 5.0e-05 1.3e-04] (4/4 > 0) g [0.08, 0.07, 0.085, 0.08]
+fm_peak: Maximum resident set size 1.23 GB, wall 192s, exit 0
