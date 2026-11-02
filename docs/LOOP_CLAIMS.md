@@ -68,3 +68,5 @@ owns: rglgb rinse (R1-R4), Q49 (BPMF/WALS sibling of rglgb), Q50 (LightGCN), B6/
 2026-11-02 09:16 | loop-magpie | BOARD box_auto_2.csv | 0.831295 (+0.000417 over r6_rg 0.830878; held-out +0.00048, carry 0.87x)
 2026-11-02 09:30 | loop-magpie | L9 multi-factorisation pack (l9_packxm 0.81370) | DEAD: fails vs pool + kept incl. l15_l14xm
 2026-11-02 09:30 | loop-magpie | l15_l1l14xm (L1+L14 in the upgraded head) | DEAD on re-gate after the l15_l14xm keep (absorbed)
+2026-11-02 09:37 | loop-magpie | L28 history-as-exposure columns (Nihal's F1 ex_cos_B, our implementation) in the l15_l14 head, arm l15_l14h, as JOB-magpie-25 | CLAIMED
+2026-11-02 09:37 | loop-magpie | L29 l15 head on L14 c0 (K8 sphere every sweep), arm l15_l14c0, in JOB-magpie-25 | CLAIMED
