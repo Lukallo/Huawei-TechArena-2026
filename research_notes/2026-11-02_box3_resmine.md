@@ -244,3 +244,19 @@ CTR in the candidate's taste cluster (tq32) 0.5836, per-user CTR in its exposure
 | G6 + all three | +0.00034 | +0.00032 |
 
 Saturated: G6 is the block to ship (J21).
+
+# box3 batch 12: G6 inside the production single model (family.py tsfx24g recipe, box3's own K24 caches)
+
+`box/box3_famx.py` = family.py unchanged + FEXTRA columns (G6 via `box3_g5_extra.py G6=1`, built per training block at its own
+cutoff; 35 columns, total 86). Seeds 1,2, both bag configs, n* on val; driver `box/drivers/box3_famg6.sh`.
+
+| family | bag val | alone | rho vs pool | house refit vs pool + kept (0.81802) |
+|---|---|---|---|---|
+| control (box3_k24ctl) | 0.81435 | 0.81439 | 0.954 | -0.00000 (0/4) FAIL |
+| + G6 (box3_k24g6) | **0.81470** | 0.81474 | 0.953 | **+0.00007 (4/4)**, weight 8.2/48 |
+
+Every bag member gains +0.0003..+0.0004 at every round count; n* grows 460/480 -> 560/590 (more signal to fit). G6 lifts a
+production single model by +0.00035, the same size as the val-residual pre-test, so the pre-test carried 1:1 here. As a
+family it is under the +0.00010 team bar (and the base lacks J20's G5 head, which overlaps). Use: G6 belongs in single
+models (J18 swap expoBg5 -> expoBg6) and heads (J21), not as another family. Finals for both arms are built
+(box/work/k24/l1/fam_box3_k24{ctl,g6}_ev.npy) in case a refit wants them.
