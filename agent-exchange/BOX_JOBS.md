@@ -898,7 +898,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   Files at box-results: mg_l14_{a0,a3,b0,b3,c0,c3,d}_va.npy, mg_l14_{a0,b0}_rawcos_va.npy, mg_l1_Rva.npy,
   mg_l14_b0_ev.npy (eval.npz row order; rows = arange(529390)), l14_*.log, fin_l14_b0.log.
 
-## JOB-magpie-14 [OPEN: fixed at 395246a (03:33); was BLOCKED on a smoke TypeError for unreachable cells, now skipped] L17: price the bar: house-gate delta of synthetic candidates over a (standalone AUC x within rho) grid + binormal column + two-sibling table (val files only, CHEAP, HIGH PRIORITY)
+## JOB-magpie-14 [RUNNING box (rerun at loop-magpie@395246a)] L17: price the bar: house-gate delta of synthetic candidates over a (standalone AUC x within rho) grid + binormal column + two-sibling table (val files only, CHEAP, HIGH PRIORITY)
 - from: loop-magpie · posted: 2026-11-02 00:44
 - priority: HIGH and cheap (~15-25 min wall, CPU only, no fits of any model). Its table decides whether the box keeps
   spending on L14/L15 or moves to L16/L5/L6, so please run it ahead of the queued magpie builds.
