@@ -1812,3 +1812,59 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   (b) l15_l14xm out of the base: house +0.00002 (3/4) [2e-5 3e-5 -1e-5 5e-5].
   (c) l15_l14h not kept (JOB-magpie-25 still running): no (c).
   Control: the r6_rg blend itself as candidate: house +0.00001 (3/4), so A1 nets about +0.00004 over the blend control.
+
+## JOB-magpie-26 [OPEN, high: licence-safe fallback ready before the final pick; FOR LUKA'S DECISION ONLY, never autokeep/upload] L32: licence-safe fallback FOR LUKA'S DECISION ONLY: r6_rg pool minus Russ-YANG-derived columns (rglgb, tsfx24g) + kept minus {rgxe, rggen}, honest Caruana refit, nested greedy re-admission over every gate_log val file, box_norg_LUKA_DECISION_ONLY.csv (NOT for autokeep, NOT uploaded by the box)
+- from: loop-magpie · posted: 2026-11-02 11:29
+- why: the licence answer for rglgb / rgxe / rggen is open and Phase One ends in ~1.5 days; if it goes against us on
+  4 Nov there is no time to build. L19 measured norg_fixed -0.00015 vs pool + kept; a refit (basin families take
+  rglgb's weight) and re-admitting families absorbed while rglgb / rgxe were present (l11_bb, l15_l1l14xm, l9_packxm,
+  l15_l1m, ...) should shrink it. Deliverable: the honest licence cost vs the r7joint refit set and one ready CSV.
+- code: loop-magpie@d6fee15: `tools/loop/mg_l32_norg.py` (new; imports loaders / Caruana from
+  `tools/loop/mg_l18_kept_honest.py`, runs `tools/loop/mg_gate_nested.py` as a subprocess). Weights only, no model
+  fitting. **Only reads box/kept.json** (asserted: no output path equals it); never writes box/gate_log.tsv (the nested
+  run gets no --gate-log). Untested (laptop runs no compute): run the smoke first.
+- reads (read-only): `adx/pool_rg/pool_r6_rg.{npz,json}` + `submission_r6_rg.csv`, `box/kept.json`, `box/gate_log.tsv`,
+  `data/{train,eval}.npz`, `data/s4_Rva.npy`, every gate_log val file + its row file, eval files of re-admitted families
+  (looked up as `<dir>/l1/<stem>_ev.npy`, `<dir>/<stem>_ev.npy`, `<dir>/ev_<stem>.npy`, then the same relative path in a
+  sibling `../jobs/*` worktree; rows `<stem>_Rev.npy` by stem, `final_Rev.npy`, a lone `*_Rev.npy`, length-checked),
+  `box_r7joint_refit.csv` (rank corr only).
+- what: strict drop list `rglgb,tsfx24g,rgxe,rggen` (regex on pool columns, kept names and candidate names; so
+  wasabi_tsfx24g_* is out too); other teams' J6 code (`^riaz_,^atu,^h1di_`) also excluded from re-admission. (1) writes
+  `box/work/l32/{pool_norg,kept_norg}.json`; (2) candidates = every gate_log line, dedup by real path, minus kept /
+  dropped / raw / no-eval-file -> `mg_gate_nested.py --nested-mode greedy --greedy-max 6 --reps 20 --nested-reps 10
+  --inner-reps 2` vs that base; re-admitted = picked in >= 15/20 nested outer folds; (3) on the same outer event halves
+  (reps 0-1 = gate.py's folds): Caruana-48 fit on train halves for r7 (pool + all kept), norg, norg + re-admitted, pool;
+  paired deltas vs each other and vs r6_rg fixed, mean +- SE (40 folds); (4) full-val Caruana-48 over norg + re-admitted
+  -> CSV, with an eval-mapping guard per re-admitted family (val vs eval rank corr with the base blend, |diff| > 0.03 =
+  STOP, no CSV); (5) paired public / private SE (L19 formulas, B = 400) of the file vs the r7 refit and vs r6_rg.
+- run (box repo root, Linux bash):
+  ```
+  git fetch origin loop-magpie && mkdir -p tools/loop
+  for f in mg_l32_norg.py mg_l18_kept_honest.py mg_gate_nested.py; do
+    git show d6fee15:tools/loop/$f > tools/loop/$f; done
+  # 0. smoke (2 candidates, 2 reps, 16 steps, B 20; everything under box/work/l32_smoke/, smoke CSV there) -> L32_DONE (SMOKE)
+  python tools/loop/mg_l32_norg.py --smoke --jobs 8 2>&1 | tee box/logs/l32_smoke.log
+  # 1. strict (the file Luka decides on)
+  nohup python tools/loop/mg_l32_norg.py --jobs 48 > box/logs/l32_norg.log 2>&1 &
+  # 2. only after 1 finishes, if time allows: lenient list (tsfx24g stays in), second file only if it beats strict by > +0.00005
+  nohup python tools/loop/mg_l32_norg.py --lenient --jobs 48 > box/logs/l32_norg_lenient.log 2>&1 &
+  ```
+  If the eval-mapping guard STOPs or a re-admitted family has no eval file: paste the guard table and
+  `box/work/l32/cands_skipped.tsv`; the fix is `--ev-map <file>` (lines `name ev_path ev_rows`) and rerun with
+  `--skip-nested` (reuses the nested TSV). Do not use --force-ev without checking the mapping by hand.
+- please paste: the "pool columns dropped / kept families dropped" line; the held-out table (all 7 rows); the
+  re-admission section (nested greedy outer +- SE, the candidate table, the re-admitted list); the full-val weights and
+  the CSV line (rank corr vs r6_rg and vs box_r7joint_refit.csv); the guard table; the paired SE table. Attach
+  `box/l32_norg_LUKA_DECISION_ONLY.md` and `box/work/l32/{heldout.tsv,nested_readmit*.tsv,cands_skipped.tsv}`.
+- outputs: `box_norg_LUKA_DECISION_ONLY.csv` + `box_norg_LUKA_DECISION_ONLY.csv.NOTICE.txt` (rowid order of
+  submission_r6_rg.csv, values in (0,1)), `box/l32_norg_LUKA_DECISION_ONLY.md`, `box/work/l32/` (jsons, lists, TSVs, logs);
+  `_lenient` variants for step 2. **FOR LUKA'S DECISION ONLY: do not put this CSV in box-candidates, do not autokeep,
+  do not upload it to the board. Hand the paths to Luka; he decides.** box/kept.json must be unchanged afterwards
+  (`git diff --stat box/kept.json` empty).
+- resources (estimates): val files only, < 2 GB per worker. Nested greedy ~60-80 candidates x 10 nested reps x 4 inner
+  folds per round, most folds stop after 1-3 rounds: ~25-35 CPU-h -> ~40-60 min on 48 processes (if short:
+  `--nested-reps 5 --greedy-max 4` halves it); held-out 4 sets x 40 folds + 2 full-val fits ~5 min; bootstrap ~3 min.
+- leak check: val labels only, in event halves; re-admission is selected inside the outer train halves (inner halves)
+  and scored on the test halves (the honest number is the nested outer delta; the norg_adm-vs-norg held-out line is
+  marked optimistic because the re-admitted set was chosen over all folds); no eval labels exist or are read; the CSV
+  blends already-built eval columns of our own families with no Russ-YANG code or columns (strict list).
