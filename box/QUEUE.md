@@ -124,7 +124,7 @@ interest is its MF/two-tower sub-scores as separate families (their own training
 (read the code first; data_v4 val run with the cutoff moved to C4; final run; ext2fam.py; gate.py gate; then sub-scores as
 families). Check its licence and note it in RESULTS.
 
-## J13 [RUNNING box2 (claimed 2 Nov), MEDIUM] Russ-YANG columns inside our exposure bag (Adarsh's R4; reverse cross-pollination)
+## J13 [OPEN (released by box2: this host may not run hw_comp code; offered to box4), MEDIUM] Russ-YANG columns inside our exposure bag (Adarsh's R4; reverse cross-pollination)
 Adarsh's QUEUE_A R4 (never run, "waiting for spec"): rg's `wals9_dotavg*`, `wals8b_*`, `gen_p`, `gen_dot` as extra
 columns in our tsfx24g-style exposure bag (box/family.py on the K24 caches).
 - The rg feature parquets exist only for rg frame rows, so recompute their WALS/gen features at **our** cutoffs (days
