@@ -2553,7 +2553,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   beyond P (noise), so w_u is a reliable user trait (gate 0) without click information beyond the kept blend. No family built (FORCE=0).
   34 s, 1.4 GB. box-results: box4_b11_pretest.log.
 
-## JOB-magpie-36 [RUNNING box2 (claimed 2 Nov), high (panel rank 1); stage 1 pre-test, stage 2 only on PASS] any box with torch + the r6_rg pool + box/kept.json (a K24 lineage cache only for stage 2): B12 the exposure sampler fitted by its own likelihood: Poisson / softmax MF (rank 23 + user and item offsets, all cells) of r5b_expo's pre-cutoff impression matrix instead of its sqrt-normalised SVD; pre-test = within-AUC alone (box4 mixexpo rows, PASS >= 0.5796) + box3 resmine residual over pool + kept (PASS >= +0.00010 4/4); on PASS the same-name drop-in exposure block in one K24 family vs a same-recipe control, paired net gate (~15-30 min pre-test; stage 2 ~1 h val, finals ~1.5 h only on a family PASS)
+## JOB-magpie-36 [DONE box2: VERDICT B12 DEAD (MAIN k24 within 0.5465 vs SVD 0.5696, -0.0232; residual -0.00003 1/4); stage 2 not run], high (panel rank 1); stage 1 pre-test, stage 2 only on PASS] any box with torch + the r6_rg pool + box/kept.json (a K24 lineage cache only for stage 2): B12 the exposure sampler fitted by its own likelihood: Poisson / softmax MF (rank 23 + user and item offsets, all cells) of r5b_expo's pre-cutoff impression matrix instead of its sqrt-normalised SVD; pre-test = within-AUC alone (box4 mixexpo rows, PASS >= 0.5796) + box3 resmine residual over pool + kept (PASS >= +0.00010 4/4); on PASS the same-name drop-in exposure block in one K24 family vs a same-recipe control, paired net gate (~15-30 min pre-test; stage 2 ~1 h val, finals ~1.5 h only on a family PASS)
 - from: loop-magpie · posted: 2026-11-02 18:18
 - code: recipe from claude-dev@e7373cb (r5b_expo.py, box/family.py; box/gate.py and box/kept.json are read
   from $BOX), plus two new files copied in from loop-magpie@9fc37dc: `mg_b12_poisexpo.py`, `mg_b12_driver.sh`. No
@@ -2614,6 +2614,16 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   asserted); scored events have e_ts >= c (asserted); a row's user vector is a fold-in on base impressions < c + its
   own slate only (the fit's own user vectors are never used for features). Labels are read for metrics and log lines
   only. Final mode: train rows < C7 + eval slates as label-free impressions, as production. Clean under the team rule.
+
+- result (box2, 2 Nov 12:38 box clock): **VERDICT B12: DEAD.** DRY_OK (SELFTEST_OK: corr vs truth 0.928, fold-in vs fit 1.00000), SMOKE_OK,
+  REPRO r5b ex_cos within 0.5696 = box4 mixexpo 0.5696 (ok). BASE_NOTE: kept.json has no J20, so the residual is read over the current
+  kept blend (0.81802). Fits: 54,456 x 50,000, nnz 4.33 M, 25 epochs, J/imp falls every epoch (k24 10.114 -> 9.999, k16 10.222 -> 10.156,
+  k24raw 10.100 -> 9.983; last |grad|/n ~5e-6); fold-in vs fit e.f corr 0.999. ~12 min per arm, 3 in parallel.
+  Within-AUC on 30,145 clicked pool events (r5b ex_cos 0.5696): k16 exm_cos 0.5526 / exm_rate 0.5551; **k24 exm_cos 0.5465** (-0.0232
+  [-0.0259, -0.0207], 200 paired event draws) / exm_rate 0.5515 / dp_ex_cos 0.5672; k24raw 0.5552 / 0.5602 / 0.5707.
+  Residual over the kept blend (calibrated 0.81800): k24_exm7 R250 -0.00003 (1/4), R500 -0.00009 (0/4); r5b7_control R250 +0.00009 (4/4);
+  k24_exm7 minus control at R250 -0.00011. So the likelihood-fitted sampler ranks within slates WORSE than the SVD heuristic it replaces.
+  b12_summary.txt on box-results as box2_b12_summary.txt.
 
 ## JOB-magpie-37 [BLOCKED box6 (2 Nov 18:38 UTC): run fails in all 3 arms at mg_b17_mnlobj.py:115 "an event id appears in two 10-row blocks"; box6 keeps the claim, control m=0 val running and is reused on rerun; fix below] any box with the r6_rg pool, box/kept.json and a K24 val/final cache (box/work/k24 with v_* + final_* + expo_{val,final}.npz): B17 exact 11-way slate-MNL objective (outside no-click option) mixed with binary log loss (m in 0.3 / 0.7 / 1) as a LightGBM custom objective inside the production exposure family (box/family.py recipe), paired val vs m=0 (= box/family.py unchanged), best arm gated vs pool + kept; PASS >= +0.00010 with 4/4 (~1-1.5 h val with 4 families in parallel; finals ~1 h only on PASS)
 - from: loop-magpie · posted: 2026-11-02 18:33
