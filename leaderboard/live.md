@@ -1,13 +1,13 @@
 # Phase 1 leaderboard (semi-live)
 
-Fetched 2026-11-02 17:03 UTC. 70 teams. Changes since the previous fetch are marked.
+Fetched 2026-11-02 17:18 UTC. 70 teams. Changes since the previous fetch are marked.
 
 **Learn2RecSmartly: #18 at 0.831782.** #15 is 0.832491, so we are below the line by 0.000709.
 
 | # | Team | Score | Change |
 |---|---|---|---|
 | 1 | Latent Space | 0.834673 |  |
-| 2 | Cybots | 0.834421 | +0.000268 |
+| 2 | Cybots | 0.834421 |  |
 | 3 | NextToken | 0.834362 |  |
 | 4 | CSDT | 0.833477 |  |
 | 5 | Technological University Dublin | 0.833180 |  |
@@ -16,7 +16,7 @@ Fetched 2026-11-02 17:03 UTC. 70 teams. Changes since the previous fetch are mar
 | 8 | Slopify⁶⁷ | 0.833052 |  |
 | 9 | prjkt-avengers | 0.833023 |  |
 | 10 | free lunch | 0.832977 |  |
-| 11 | access-1 | 0.832912 |  |
+| 11 | access-1 | 0.832949 | +0.000037 |
 | 12 | P3 Labs | 0.832744 |  |
 | 13 | Rererererecommendation | 0.832727 |  |
 | 14 | YLZ | 0.832576 |  |
