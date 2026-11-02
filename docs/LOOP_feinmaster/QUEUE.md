@@ -5,7 +5,7 @@ Format: `## F<n> [OPEN|RUNNING|DONE|DEAD: reason] title`, then mechanism, eviden
 <!-- fm-discoverer round 1 (1 Nov 23:30). Diagnostics: docs/LOOP_feinmaster/diag/fm_d1_between.py / fm_d1_hasclick.py (+ .out),
      pool-only (data/train.npz not built yet). F1-F3 need data/train.npz: run them once it exists. F4 is closed by diagnostic. -->
 
-## F1 [RUNNING: fm-executor 1 Nov 23:16] History items as exposure evidence (cold-user exposure profile)
+## F1 [DONE: PASS via linear centred residual, history increment +0.000066 4/4, combined +0.000190 4/4 -> A1; spec GBDT residual -0.00012 0/4] History items as exposure evidence (cold-user exposure profile)
 **Mechanism.** `r5b_expo.py::exposure_feats` builds the user exposure profile e_u from train impressions before the
 cutoff plus the event's own slate only. The 1-20 `history_item_ids` are items the user was SHOWN (and clicked), mostly in
 the warm-up, and the exposure dims are taste-independent (round 2), so taste selection does not bias their exposure
@@ -50,7 +50,7 @@ shares (eval.npz: users absent from train, empty history, h 1-4, delay) so the v
 +0.00010 is closed for specialists; F3 runs only if the empty/new-user ceiling is >= +0.00020.
 **Build spec.** None. **Leak note.** Labels used only to compute oracles on val; nothing is fitted.
 
-## F3 [RUNNING: fm-executor 1 Nov 23:20 (F2 rule: cold ceiling +0.00236 >= +0.00020)] Cold-cohort item appeal: item click share among short-history users as a cohort specialist (conditional on F2)
+## F3 [DEAD: best +0.000024 4/4 (new users), fm_gate +0.00006 = +0.00002 net of the blend artefact] Cold-cohort item appeal: item click share among short-history users as a cohort specialist (conditional on F2)
 **Mechanism.** With users uniform on the 8-sphere, E[taste . item] is the same for every item, so for an empty-history
 user the only item-side differentiation is through the exposure geometry (|f_i| beyond factor 0, the hinge) and item
 uncertainty. The pooled estimate of that is the item's click share in events of users with h_len <= 2 and u_imp <= 10
@@ -86,7 +86,7 @@ spent at the pool level; the only way to move has-click is better row utilities,
      cold cohort, so round 2 probed the remaining estimator-level levers around the blend and the delay channel. Verdict in numbers: F7/F8 are closed;
      F5 is the one build-shaped item left (low prior); F6 is the leak-free harness Nihal asked for (delay beyond 72 h). -->
 
-## F5 [OPEN] Cohort-matched sphere fit for k <= 4 (per-k concentration and skip weight, item uncertainty), scored on h 1-4 rows only
+## F5 [DEAD (numpy proxy; lsphfit needs torch + FT cache): best +0.000006 3/4, fm_gate +0.00004 = artefact, per-k within <= +0.0003 vs pop] Cohort-matched sphere fit for k <= 4 (per-k concentration and skip weight, item uncertainty), scored on h 1-4 rows only
 **Mechanism.** Every family is fitted on all events, so the per-click weight (beta), the skip weight (alpha = 0.8 in Rocchio), the user
 concentration kappa_u(k) and the no-click level c0 are population compromises dominated by k = 20 users. For k <= 4 the posterior predictive
 depends sharply on these (one click = one vMF sample; a skip set of 9-18 items carries almost as much as the click). `lsphfit.py` already fits

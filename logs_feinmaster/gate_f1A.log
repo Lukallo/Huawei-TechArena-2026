@@ -1,0 +1,9 @@
+f1A                      standalone val 0.81711 | within-event Spearman vs r6_rg blend 0.9977, vs rglgb 0.9455
+pool r6_rg full-val (fixed weights) 0.81747  (Adarsh: 0.81747)
+  fold done: cand 0.81641 base 0.81642
+  fold done: cand 0.81844 base 0.81843
+  fold done: cand 0.81681 base 0.81683
+  fold done: cand 0.81778 base 0.81778
+held-out greedy, cand: 0.81736  (folds [0.81641 0.81844 0.81681 0.81778])
+held-out greedy, base: 0.81736  (folds [0.81642 0.81843 0.81683 0.81778])
+cand vs base -0.00001 folds [-1.e-05  1.e-05 -2.e-05  0.e+00] (2/4 > 0)

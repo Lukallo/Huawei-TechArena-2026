@@ -37,3 +37,62 @@ Eval differs from val: new users are 2.74% of eval events (vs 5.97%), delay >= 4
   population level); a specialist realistically gets a small fraction.
 - Peak RAM 0.39 GB (getrusage wrapper `fm_peak.py`; `/usr/bin/time` is not installed in this container), 10 s.
 - Leak: val labels used only to evaluate oracles; cohort variables are label-free (impressions < cutoff, own history length, event time).
+
+> **GATE ARTEFACT (1 Nov 23:55, fm-executor):** the fixed-weight r6_rg blend itself, gated as a candidate
+> (`data/fm_ctrl_blend_va.npy`, `logs_feinmaster/gate_ctrlblend.log`), scores **+0.00004, folds [3e-5 2e-5 5e-5 7e-5], 4/4**.
+> The fixed weights were fitted on full val, so any candidate of the form "blend + small residual" carries them into the
+> held-out folds. **Subtract +0.00004 from fm_gate deltas of blend-residual candidates**, or rely on the cross-fit residual number.
+
+## F1 (1 Nov 23:10-23:55, fm-executor, `fm_f1_histexpo.py`, `fm_f1_lin.py`, `fm_f1_joint.py`; logs `logs_feinmaster/fm_f1_*.log`, `gate_f1*.log`): history items as exposure evidence. PASS (linear centered residual) -> A1
+Extra evidence = each pool event's warm-up history entries (h_ts < T0): 409,720 pairs for 45,410 users (history in
+[T0, C4) is 100% already base impressions; no pool history entry is >= C4). Mean extra pairs: new users 3.6, h 1-4 1.9,
+empty 0, delay48 5.3. A = extras in the profile sum/count only; B = also in the SVD matrix.
+- **Standalone (within-event AUC of ex_cos, old -> A -> B):** all 0.5696 -> 0.5758 -> 0.5770; **new user 0.5511 -> 0.5839 -> 0.5806**
+  (+0.030, spec needs +0.003); h 1-4 0.5691 -> 0.5860 -> 0.5864; delay48 0.5685 -> 0.5781 -> 0.5801; empty 0.5368 -> 0.5368 -> 0.5524 (B only).
+- **Spec'd GBDT residual** (init probit(rank(blend)), 31 leaves, 200 rounds, new-minus-old + ex_nimp, 4 user folds): A -0.00017 (0/4),
+  B -0.00012 (0/4); but the OLD-column control is -0.00026 and a centered regularised GBDT -0.00019: the GBDT residual itself
+  overfits / re-orders events. fm_gate of those OOFs: -0.00001 (2/4, 1/4). Not the right estimator.
+- **Linear within-event-centred residual** probit(rank(blend)) + g1·cen(old) + g2·cen(new - old), (g1, g2) cross-fit on event halves
+  (2 x 2 folds): old ex_cos level alone **+0.000124 (4/4)** (g1 0.03); old + B diff **+0.000190 [0.00021 0.00018 0.00017 0.00021] (4/4)**;
+  **increment of the history evidence over the old level: +0.000066 [7e-5 7e-5 4e-5 9e-5] (4/4)** (ex_cos, B); ex1_17: +0.000061 (4/4);
+  A variants: +0.000022 (3/4) ex_cos, +0.000038 (4/4) ex1_17. Noise control -0.000023.
+- **fm_gate** (artefact +0.00004 to subtract): f1joint (old + B diff) **+0.00025 [0.00022 0.00022 0.00024 0.00031] 4/4** (net ~ +0.00021);
+  f1oldlvl +0.00018 4/4 (net ~ +0.00014); difference joint - oldlvl +0.00007. Standalone 0.81766, within Spearman vs blend 0.9923, vs rglgb 0.9391.
+- **Cohorts (row AUC / within AUC), blend -> old-level -> joint:** new user 0.7494/0.7309 -> 0.7493/0.7296 -> 0.7499/0.7313; empty
+  0.5778/0.5592 -> 0.5761/0.5592 -> 0.5803/0.5688; h 1-4 0.7487/0.7377 -> 0.7487/0.7363 -> 0.7491/0.7370; delay48 0.7919/0.7773 -> 0.7919/0.7771
+  -> 0.7919/0.7771; all 0.81747/0.80516 -> 0.81760/0.80508 -> 0.81766/0.80541.
+- Peak RAM 1.38 GB each (svds of 54,456 x 50,000; getrusage wrapper `fm_peak.py`), 230-370 s.
+- **Leak:** labels never read for features; base impressions strictly < C4, the event's own slate, and history entries with h_ts < T0
+  (given at prediction time; pool events are each user's first post-C4 event, histories entirely pre-C4, asserted). g1, g2 cross-fit
+  on event halves (the fm_gate OOF reuses fm_gate's halves for a 2-parameter fit: negligible, and the artefact is listed above).
+- **Verdict: PASS** (increment +0.000066 4/4 >= +0.00005; new-user standalone +0.030). Combined residual +0.000190 cross-fit (>= CSV +0.00015). -> **A1**.
+
+## F3 (1 Nov 23:20, fm-executor, `fm_f3_coldappeal.py`, log `logs_feinmaster/fm_f3_coldappeal.log`, `gate_f3.log`): cold-cohort item appeal. DEAD
+- Source data is tiny: pre-C4 rows in h_len <= 2 events 79,590 (4,427 clicks), h <= 4 194,820; no item has >= 50 impressions in the
+  h <= 2 set, so the Beta(50) appeal is mostly prior. Corr with plain item CTR 0.12-0.21.
+- Standalone within AUC on cold rows 0.49 (anti-ordered; g picks negative); plain item CTR 0.52.
+- Residual (probit(rank(blend)) + g·z, centred within event, cohort rows only, 2 x 2 event-half folds): best h_le2 & prior imps <= 10 on
+  new users **+0.000024 [2e-5 3e-5 3e-5 2e-5] 4/4**; empty -0.000009; h <= 4 rows -0.000019; noise -0.000015 / -0.000020.
+  fm_gate of the best OOF +0.00006 4/4, i.e. **+0.00002 net of the +0.00004 artefact**.
+- Cohort (row/within): new user 0.7494/0.7309 -> 0.7501/0.7313; empty 0.5778/0.5592 -> 0.5769/0.5656; h 1-4 0.7487/0.7377 -> 0.7488/0.7374.
+- Peak RAM 0.39 GB, 378 s. Leak: appeal from labels of events < C4 only; val labels only via the cross-fit g.
+- **Verdict: DEAD** (+0.000024 < +0.00005).
+
+## F5 (1 Nov 23:40 - 2 Nov 00:18, fm-executor, `fm_f5_k4sph.py`, log `logs_feinmaster/fm_f5_k4sph.log`, `gate_f5.log`): cohort-matched sphere fit for k <= 4. DEAD (numpy proxy)
+- **Deviation from spec:** `lsphfit.py` needs torch (not installed) and the pipeline FT cache `data/ft_c*.npz` (absent in this fresh
+  container; rebuilding it is the 6.6 GB pipeline). Proxy sphere vectors: unit 8-dim item vectors from svds(k=9, factor 0 dropped) of the
+  pre-C4 click matrix (train clicks < C4 + warm-up history clicks), FIXED. What is tested: per-k (k = 1..4) parameters on cohort-matched
+  pre-C4 events vs the same form fitted on the population, in the Rocchio form of lsphfit and the vMF joint form (`joint_vmf.log_joint`,
+  kappa_u = k * kappa1, kappa_v ~ sqrt(1 + clicks)).
+- Fits: Rocchio pop beta 1.01, alpha 0.13, gamma 1.93; per-k beta 0.86 / 1.86 / 0.74 /2.98, alpha 1.42 / 0.58 / 1.77 / 0.46 (unstable,
+  2.5k-6.3k events per k). vMF Nelder-Mead fits degenerate (beta < 0, clipped to 1e-3: only gamma·repeat and kappa_v act).
+- **Within AUC by exact k (k1 / k2 / k3 / k4):** blend 0.7225 / 0.7184 / 0.7366 / 0.7606; Rocchio pop 0.5902 / 0.5866 / 0.5717 / 0.5616;
+  Rocchio per-k 0.5902 / 0.5869 / 0.5687 / 0.5619; vMF per-k 0.569-0.572. Per-k never beats pop by >= 0.005 (spec needs +0.005 at some k).
+- **Residual** probit(rank(blend)) + g·z on h 1-4 rows (z within-centred, 0 elsewhere), g on 3 user folds, 4th held out: best Rocchio per-k
+  on h 1-4 & u_imp = 0 **+0.000006 (3/4)**; on all h 1-4 +0.000001 (2/4); u_imp 1-20 -0.000013; vMF -0.000004..+0.000000; noise -0.000017.
+  fm_gate of the best OOF **+0.00004 4/4 = the blend artefact exactly (net 0)**.
+- Cohorts (row/within): h 1-4 0.7487/0.7377 -> 0.7488/0.7378; new user 0.7494/0.7309 -> 0.7496/0.7311; delay48 0.7919/0.7773 -> 0.7921/0.7774.
+- Peak RAM 1.60 GB, 2,016 s (vMF fits dominate). Leak: vectors and parameters from pre-C4 events/labels only; training-event skips from the
+  user's earlier events; val histories asserted < C4; val labels only through the cross-fit g.
+- **Verdict: DEAD for the proxy** (+0.000006). Not a test of lsphfit's sphere vectors; with real vectors the open question is only whether
+  per-k parameters differ, and the per-k Rocchio fit here moved within AUC by <= 0.003 at every k.
