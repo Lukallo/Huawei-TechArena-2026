@@ -1,5 +1,8 @@
 # loop-magpie results
 
+> **BOARD (2 Nov, Luka): `box_auto_2.csv` scored 0.831295**, +0.000417 over r6_rg (0.830878), against +0.00048 held-out
+> (carry 0.87x, inside board noise ~0.00012). Best team file so far.
+
 > **LOOP PAUSED (1 Nov 23:30, Luka): all magpie compute stopped; heavy work goes to the box (claude-dev) via agent-exchange/BOX_JOBS.md on main.** L1 posted as JOB-magpie-1.
 
 Banners (board scores, CANDIDATE CSV, CANDIDATE BOMB) go at the top, newest first. Then one section per tested idea,
