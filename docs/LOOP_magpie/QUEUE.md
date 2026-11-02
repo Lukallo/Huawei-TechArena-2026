@@ -731,3 +731,136 @@ cheap prototype test, build spec, leak note. The discoverer appends; the gate ex
   only if their final is queued (JOB-magpie-2 rule: run the MODE=final line for any grid member that joins the basin).
 - **Leak note.** A rank average of existing leak-free score files; each member's leak argument stands (fit at cutoff c reads
   e_ts < c, h_ts < c; eval scores from the 27 Jan cutoff). No labels used except in the gate.
+
+<!-- magpie-discoverer round 6 (2 Nov 2026, ~06:00). Read-only: RESULTS.md, origin/main BOX_JOBS.md + LOOP_CLAIMS.md + the
+     05:10 team note, origin/claude-dev box/RESULTS.md. No compute. Kept so far over r6_rg 0.81747: mg_l1b w2 (+0.00005),
+     box k20r5lw6g w8 (+0.00007), mg_l14_b0 w4 (+0.00006) -> pool 0.81765, candidate box_mg_l14_b0.csv (+0.00018). Gap to
+     15th still about +0.0004 on the board.
+     The price of the bar, from five real points (house gate vs pool + kept): mg_l1b 0.7956 / rho 0.854 -> +0.00006;
+     mg_l14_b0 0.8061 / 0.909 -> +0.00005; mg_l14_a0 (b0's sibling) 0.8059 / 0.909 -> +0.00004; L13 arm U (PRODUCTION
+     items + L1 head) 0.8058 / 0.920 -> +0.00000; ATU exp13 (public competitor) 0.7985 / 0.893 -> +0.00000. Reading:
+     (i) at 0.80-0.806 a family is worth <= +0.00006 whatever its rho; (ii) the same L1 head reaches 0.806 on L14's items
+     and on the production items alike, so L14's items are now production-grade; what separates them is the item BASIN
+     (L1 items rho 0.84-0.85 vs blend, production items 0.91-0.92; L13), and only the L1-basin version earns weight;
+     (iii) the only lever left in this basin is the HEAD: the production recipe gets 0.8146 from production items where
+     the L1 head gets 0.806 (+0.009). rglgb's profile (0.8115 / rho 0.906 -> +0.00139 on a pool that had no decorrelated
+     member) is the target shape; with L1 + L14 already kept the marginal prize is smaller, +0.0001 to +0.0004.
+     Pending, no numbers yet: JOB-magpie-15 (L15 head pack on L1), -14 (L17 price table), -5 (L6), -6 (L8), -8 (L7),
+     -11 (L11), -12 (L12); JOB-magpie-7 (L5) SKIPPED by the box under the literal L13 rule; the 05:10 note asks for it.
+     Not proposed: L7 on the sphere (same basin as L1, started from L1's ALS: rho ~0.95 with L14), L3 members (0.74, too
+     far from truth to average in), more W0 / K8-every / split-skip arms (all failed), score-level sibling averages (L20,
+     low: siblings 0.80-0.90 with mg_l1b added nothing). -->
+
+## L21 [OPEN, rank 1 = JOB-magpie-7 un-skipped and trimmed] L14's items INSIDE the production head: L5 arms e0 + e4 (K16; K24 e0 if a slot is free). The production recipe on L1's sphere-projected items; the +0.009 head gap at the L1 basin's rho
+- **Mechanism.** `mg_l5_build_ft.py` feeds L1's Q (row-normalised, rotated onto its singular axes) to `pipeline.get_ft`,
+  then the production `sphfit.py` = centre + top-8 PCs + normalise. With FT_EPOCHS=0 that sphfit IS L14's `SPH_MODE=end`
+  projection (same three operations on the same Q; L14's K16 and K24 arms were within 0.0003 of each other), so arm e0 is
+  exactly "mg_l14_b0's item vectors with the production user rule and head" (vMF posterior, probability-weighted skips,
+  Q11 + Q23 exposure, backbone, n* LightGBM bag, box/family.py). L13 says the user rule is irrelevant to the basin (ridge
+  vs Rocchio 0.976), so the whole difference from mg_l14_b0 is the head: +0.009 on production items (0.806 -> 0.8146).
+  Arm e4 (4 fine-tune epochs) is the insurance for strength; e16 is dropped (most likely to drift, and the box's A grid says
+  FT stays within rho 0.97 of its init anyway, so e4 already tells us the direction).
+- **Why it should pay where L13 arm U did not.** Arm U put PRODUCTION items through the L1 head: production-basin item
+  errors, 0 weight. L21 puts L1-BASIN items through the production head: the head's columns (exposure, vMF shrinkage,
+  i_ctr, counts) are shared with the blend and pull rho up, but the taste geometry, which is where families disagree
+  (L13: U~I 0.843), stays L1's. Expected rho 0.92-0.95 vs blend, 0.93-0.96 vs mg_l14_b0 (the production head does to L14
+  what L1's head did to L1 raw, 0.838 -> 0.854, and what sphfit did, 0.854 -> 0.909).
+- **Expected.** Standalone e0 **0.811-0.815**, e4 0.812-0.816 (production head on production-grade items minus 0.001-0.003
+  for the basin's thinner items); rho 0.92-0.95. Held-out vs pool + kept (incl. mg_l14_b0, which it will largely replace):
+  **+0.0001 to +0.0004**; P(>= +0.00005, 3/4) 0.5; P(>= +0.00015) 0.3; P(rho > 0.96 and nothing) 0.25. Gate both arms vs
+  pool + kept AND with mg_l14_b0 (and mg_l1b) dropped (L18 drop-one): if L21 earns weight the L14 head family is redundant
+  and the CSV should carry L21 in its place, not both at half weight.
+- **Coder sketch (0 h: already coded, box smoke untested).** `mg_l5_l1init.py` (K=16, days 1-7) -> `mg_l5_build_ft.py`
+  (FT_INIT_DIR, FT_EPOCHS 0 / 4) -> `mg_l5_driver.sh` with `ARMS="16:0 16:4"` (the JOB-magpie-7 block, loop-magpie@b244555;
+  arm `24:0` only if a third slot is free: needs K=24 in mg_l5_l1init and K_SVD=24 downstream). Report per arm, before the
+  head: raw within-AUC and within rho of the sphfit cos column vs blend / rglgb / mg_l14_b0's rawcos file (a 2-minute read
+  that the projection landed where L14's did: expected rho vs mg_l14_b0 raw >= 0.97), then the family's standalone, rho vs
+  blend / rglgb / mg_l14_b0 / mg_l1b, gate lines, drop-one gate. Outputs: the L5 pipeline's (`fam_*_pva_bag.npy` +
+  `fam_*_Rva.npy`, `l1/fam_*_ev.npy` + `final_Rev.npy`); gate with `box/gate.py gate --val-rows`.
+- **Box resources.** Per arm: prep 7 x (FT 0-10 min + sphfit 20 min, 4 threads, 3-5 GB, all 7 in parallel), caches ~1 h
+  7-10 GB, family + nets ~1 h 16 threads. Two arms in parallel: **~2.5-3 h wall, < 40 GB**. Final rides on the same
+  pipeline (27 Jan cutoff, prep day 7 already in the loop).
+- **Leak note.** L1's fit at c reads train impressions/labels with e_ts < c and click-log entries (train + eval users) with
+  h_ts < c; get_ft reads clicked train events before c; sphfit is the leak-fixed copy (companion rates before c only); the
+  caches / exposure block use impressions before each row's cutoff plus the row's own slate. No eval labels anywhere.
+
+## L22 [OPEN, rank 2; one env line once JOB-magpie-15 confirms the head pack] L15 head pack on mg_l14_b0's columns: `LIN=l14 K=24` through mg_head.py (adapter exists in mg_l9_adapters.py); exposure block + TARGETS=all frames + 4 x 900 bag + MNL on the L1-basin columns
+- **Mechanism.** The cheap half of L21: keep L14's own column set (dotf / cosf / pvar / ivar / history cosines and their
+  slate-relative forms, the columns whose top-gain list the b0 head already shows) and give it the production head's
+  INPUTS and SIZE, not its taste columns: (a) the production exposure block joined by row index (L1-basin columns carry no
+  exposure information: orthogonal strength, no rho cost), (b) TARGETS=all frames (1.3-1.7x rows incl. each user's later
+  first event, the eval-like rows), (c) 4 seeds x 900 rounds lr 0.03, (d) the 11-way MNL net rank-averaged with the GBDT.
+  `mg_l9_adapters.L14` already wraps `mg_l14_sph` (fit at c_d + event_features, ev_clk rebuilt per call); its env defaults
+  are the a0 arm (K16), so the b0 arm needs `K=24` set explicitly (ModuleAdapter uses setdefault, an explicit env wins).
+- **Why it decorrelates (stays where L14 is).** No production taste column enters, so the taste geometry is L14's (rho
+  0.909); the exposure columns are shared with the blend but describe exposure, not taste, so rho should move to 0.92-0.93
+  only (L15's premise; JOB-magpie-15's `l15_l1` vs `l15_l1_nox` lines price it on L1 before this runs).
+- **Expected.** Standalone **0.809-0.813** (exposure +0.002-0.003, frames +0.0005-0.001, bag +0.0005, MNL +0.0003 over
+  0.80614), rho 0.92-0.93 vs blend, ~0.95 vs mg_l14_b0. Vs pool + kept (incl. b0): +0.00003 to +0.0001; as a REPLACEMENT
+  of b0 (drop-one base): +0.00008 to +0.00015. P(keep-pass) 0.4; P(it beats b0 as the basin's representative) 0.6. Lower
+  ceiling than L21 (the L1-style columns, not the vMF/Q28 set) but lower rho and ~1 h of box.
+- **Coder sketch (0 h; job block = JOB-magpie-15's with three env changes).** `MG_ADAPTERS=mg_l9_adapters LIN=l14 K=24
+  SPH=8 SPH_MODE=end W0=0 INIT=svd WS=0.1 LAM=3 SW=20 NAME=l15_l14b0 STEP=cols` per cutoff day (val days 1-3 + the day-4
+  val block; final days 1-6 + eval), then `STEP=head` (and `NOEXPO=1` control `l15_l14b0_nox` only if the l15_l1 pair did
+  not already price the block). Run only if JOB-magpie-15 shows `l15_l1` >= mg_l1b + 0.002 (0.7976+); else the pack is dead
+  and L21 is the only head route. Sanity: exposure columns in the gain top 20; the l14_ prefix columns cosf_sm / dotf_sm in
+  the top 10. Outputs as L15: `box/work/l15/l15_l14b0{x,m,xm}_va.npy` + `_Rva.npy` (cache Rva order), finals
+  `l1/l15_l14b0{x,m,xm}_ev.npy` + `_Rev.npy`. Gate `xm` first, then x and m; gate vs pool + kept and with b0 dropped.
+- **Box resources.** cols: 7 processes x ~25 min (K24 fit 3.3 GB each, as the L14 val arms); head val ~40 min 6-8 GB at 16
+  threads, MNL 20-30 min; final ~2 h 12-15 GB. **~1.5 h wall val, < 3 h with the final.** Needs the box K24 caches (J2) and
+  torch in .venv, as JOB-magpie-15.
+- **Leak note.** As L14 + L15: the c_d fit reads e_ts < c_d and h_ts < c_d only (LEAKTEST=1 asserts it on the smoke); frame
+  events have e_ts >= c_d and < C4 (val) / < 27 Jan (final); exposure columns are the production cache's (before the row's
+  cutoff + own slate); eval labels never read.
+
+## L23 [OPEN, rank 3; ~1 h code, ~2 h box] Procrustes-averaged multi-estimator item basin on the 8-sphere: L14 (signed ALS), L8 (pairwise) and L12 (Poisson rate) item vectors each projected to the sphere, rotated onto L14's axes, averaged and renormalised; ridge users + L1 head on the average (and each projected member alone = the sphere rider for L8 / L12)
+- **Mechanism.** L14 showed the sphere projection is what turns an observed-only item estimate into a near-truth one
+  (0.796 -> 0.806) while leaving its basin (rho 0.909). L6 averages COLUMNS across same-estimator seeds and L20 averages
+  SCORES across siblings; neither touches the item vectors, and the sibling gates say same-estimator siblings add nothing
+  (their errors are shared). L23 averages the ITEM VECTORS across estimators with different error structure: signed ridge
+  ALS (squared loss, explicit skips), pairwise-difference factorisation (within-slate click-minus-skip only, user effects
+  cancel, no absolute targets) and HPF (non-negative Poisson rate with an impression offset, popularity in the rate not the
+  direction). Per cutoff: project each member's Q to the sphere (mg_l14_sph's end projection: centre over observed items,
+  top-8 PCs, normalise), align member m to the L14 anchor by orthogonal Procrustes over items observed in both
+  (`U, _, Vt = svd(Qm[o].T @ Qa[o]); Qm_al = Qm @ (U @ Vt)`; reflections allowed), average with equal weights (arm w1) or
+  weights (raw within-AUC - 0.75) (arm w2), renormalise; items unobserved in a member contribute nothing for it. Then ONE
+  ridge user solve on the averaged Q8 (K = 8) and L1's head unchanged. Print per member and for the average, before any
+  head: alignment cos (mean cos(Qm_al, Qa) over shared items: > 0.97 = redundant member, < 0.6 = noise member, drop it),
+  raw within-AUC and within rho vs blend / rglgb / mg_l14_b0 raw. Only members with projected raw within >= 0.775 and
+  alignment cos in [0.6, 0.97] enter the average: the same pre-test answers "which other item estimators are far from
+  production yet near truth" and is the sphere rider for L8 / L12 standalone (their own heads run without it).
+- **Why it decorrelates and should be stronger than its best member.** All members are observed-only estimators with free
+  users (L8: cancelled users; L12: non-negative) and no SVD-FT-sphere or WALS-with-zeros input, so the average stays in the
+  L1 basin (rho vs blend 0.91-0.93, vs mg_l14_b0 ~0.95); averaging three item estimates whose errors are only partly shared
+  (alignment cos expected 0.85-0.92) shrinks item error the way seed-bagging the production taste vector did (+0.003 cos),
+  but across estimators, where the shared part is the truth and the unshared part is each estimator's bias. Failure mode: L8
+  / L12 items are too noisy on thin items (median 5 clicks) and drag the average below L14 alone; the pre-test and the
+  (raw AUC - 0.75) weights are the guard, and the "average vs best member" raw line is read before the head is spent.
+- **Expected.** Projected members alone: L8 head 0.800-0.806 (rho 0.88-0.91), L12 head 0.795-0.805 (rho 0.87-0.90).
+  Average: raw within +0.005 to +0.01 over mg_l14_b0's 0.7925 -> head standalone **0.809-0.814**, rho 0.91-0.93.
+  P(average beats b0 by >= 0.003 standalone) 0.45; P(keep-pass vs pool + kept) 0.35; as b0's replacement 0.45. Composable
+  with L21: the averaged Q8 is a valid `FT_INIT_DIR` input (K_SVD=8, FT_EPOCHS=0) if it beats L14's items, a later arm.
+- **Coder sketch (< 1 h; new `mg_l23_qavg.py` + a 6-line env hook in `mg_l14_sph.py`).** (1) `mg_l23_qavg.py` STEP=qsave,
+  one process per cutoff c (days 1-7; MODE=head needs 1-4, final 1-7): import the members with `os.environ["MODE"]="lib"`
+  exactly as `mg_l9_adapters.register` does (mg_l14_sph with K=24 SPH=8 SPH_MODE=end INIT=svd WS=0.1 LAM=3 SW=20 -> `fit(c)
+  ["Q"]` is already on the sphere; mg_l8_pairfac with its JOB-magpie-6 defaults -> `fit(c)["Q"]`; mg_l12_hpf -> `fit((c,
+  evs))[1]["ls"]`, or the `L12_CACHE_DIR` npz when JOB-magpie-12 left one, take `log(ls + eps)` before centring so the rate
+  scale does not dominate the PCs), project the non-anchor members with a copy of the L14 end-projection block, align,
+  weight, average, renormalise; write `data_l23q/mg_l23_Q8_<arm>_c{c}.npy` (50000 x 8 float32, zero rows for items no
+  member observed) and `mg_l23_<m>_Q8_c{c}.npy` per member, plus the pre-test lines. (2) `mg_l14_sph.py`: env `QLOAD`
+  (path template with `{c}`, default off): in `fit()` after the data build, `Q = np.load(QLOAD.format(c=cut)); assert
+  Q.shape == (NI, K) and SPH == K` (set `K=8 SPH=8 KFIT=8`), skip the init and the sweeps and the end projection, keep
+  `obs` from the data, `check_sphere(Q, obs)`, and continue at the final user solve (P, G, b, Gi_inv, counts, `cnt_x` =
+  {}). The module-level `K` is already SPH when SPH is set, so event_features and the head run unchanged. (3) Heads:
+  `MODE=head QLOAD=data_l23q/mg_l23_Q8_w1_c{c}.npy K=8 SPH=8 TRDAYS=1,2,3 NR=600 NSEED=2 OUTN=mg_l23_w1` (and w2; and
+  `OUTN=mg_l23_l8` / `mg_l23_l12` with the member files = the sphere rider standalone lines). Outputs exactly as mg_l1_sals:
+  `data/mg_l23_<arm>_va.npy` in pool va_rowidx order + `data/mg_l1_Rva.npy`; finals `data/l1/mg_l23_<arm>_ev.npy` +
+  `mg_l1_Rev.npy` (MODE=final with `QLOAD` files for days 1-7 from a STEP=qsave run that appended eval histories as the
+  members' final modes do). Gate as L14 (box/gate.py gate --val-rows), vs pool + kept and with b0 dropped.
+- **Box resources.** qsave: 7 cutoffs x 3 member fits, FIT_NT=2, 3-3.5 GB each, 15-25 min (L12 CAVI possibly 30-40 min, or
+  reused from JOB-magpie-12's cache); 8 at a time: **~1 h wall, < 30 GB**. Heads: 4 arms x (features + 2 x 600 rounds at
+  K=8) ~20 min each, 3-5 GB, in parallel. Val total ~1.5-2 h; final for a passing arm 1-1.5 h, 6-8 GB.
+- **Leak note.** Each member's fit at c reads impressions/labels with e_ts < c and history with h_ts < c (their own
+  asserted rules); the projection, Procrustes rotation and average are functions of those fits only (no labels, no later
+  slates); the user solve and head are L14's (a scored row adds only its own slate and its own pre-cutoff history, HCUT=1);
+  eval dummy labels never enter a fit or a frame.
