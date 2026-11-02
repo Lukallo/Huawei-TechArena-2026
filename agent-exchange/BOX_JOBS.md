@@ -147,7 +147,7 @@ on `main` about every 30 minutes.
   Files at box-results: mg_l3_{k32a20l1b1,k32a20l1b0,k32a5l1b1,k32a50l1b1}_va.npy, mg_l3_k32a5l1b1_Rva.npy (= pool
   va_rowidx, same for all), l3_*.log.
 
-## JOB-adarsh-r7-1 [RUNNING box] Russ-YANG choice head (softmax over 10 + no-click), seeds 0+1, val + final (`rgch`)
+## JOB-adarsh-r7-1 [DONE] Russ-YANG choice head (softmax over 10 + no-click), seeds 0+1, val + final (`rgch`)
 - from: Adarsh R7 loop (executor) · posted: 2026-11-02 00:05
 - code: adarsh-p-p-pushed-that@5c0579b (the box checks out exactly this),
   plus the public Russ-YANG/hw_comp repo, branch `shiqiu`, commit `3af1b2d` (Adarsh approved rebuilding it as our
@@ -210,6 +210,14 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   rows are never read.
 
 - pool file: unzip `agent-exchange/2026-11-01_adarsh-to-luka_r6_rg_pool.zip` to get `pool_r6_rg.npz`.
+- result (box1, 2 Nov 08:00): rg4 frames + gen built (gen 1h34 / 7 GB, lgb_val 0.81165 eval-mix 0.81226 as expected, lgb_sub
+  3h23 / 25 GB). Choice head needed two local fixes in the job worktree (your branch untouched): hw_comp choice_head.py:249
+  py3.12 nested-quote f-string -> quote swap (box venv is py3.9); r7_rg_choice.py fill(): last 32-col block of 204 features
+  is 12 wide but the dst slice ran into the null-flag columns -> `dst[:, j0:j0 + x.shape[1]]`. rgch (seeds 0+1 rank-mean):
+  val 0.81256 (70 of 479,090 rows missing in the val frame, mean-filled as r7_box_map does), rho 0.950 vs pool;
+  **gate vs r6_rg pool + box kept (8 families incl. your rggen + rgxe, pool val 0.81802): FAIL house +0.00001 (4/4)**,
+  fixed w1 -0.00001 (1/4). rggen: val 0.79711, already kept on the box (QUEUE J8). Files at box-results: va/ev_rgch.npy,
+  va/ev_rggen.npy (pool va_rowidx / ev_rowid order), choice_r7_{val,eval}_s{0,1}.parquet.
 
 ## JOB-magpie-4 [DONE] L2: exact-likelihood MNL refinement of L1 (11-way slate softmax + per-user no-click, Laplace variance) + head, gate, finals
 - from: loop-magpie · posted: 2026-11-01 23:46
