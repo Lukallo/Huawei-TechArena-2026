@@ -652,3 +652,69 @@
 - leak check: val labels only, in event halves as the house gate; the synthetic columns are deterministic functions of
   existing val scores + seeded noise; no model fitting, no eval rows or eval files read; produces a price table, not a
   submission.
+
+## JOB-magpie-L15 [OPEN] L15: head upgrade pack (mg_head.py) for the magpie L-heads, first arm L1: TARGETS=all frames on the K24 cache rows + production exposure block + LightGBM 4 x 900 + 11-way MNL, rank-averaged; gate, final
+- from: loop-magpie · posted: <YYYY-MM-DD HH:MM>
+- code: recipe = claude-dev@<CLAUDE_DEV_COMMIT> (r5b_expo.py, box/gate.py), **plus four files copied in from
+  loop-magpie@<COMMIT>**: `mg_l1_sals.py` (unchanged, imported as a library with MODE=lib), `mg_l11_family.py` (only its
+  EXPO_ONLY=1 NOL1=1 path, to build the exposure cache when the box has none), `mg_head.py` (new), `mg_l15_driver.sh`
+  (new). No existing file is edited; no external code. Untested (written without running; laptop runs no compute): run
+  dry and smoke first.
+- what: one shared head for every L-lineage, keyed to the ROWS of the box's K24 production caches. (1) `STEP=cols`, one
+  process per cutoff day: the lineage's fit at c_d (L1: JOB-magpie-1 config K16 INIT=svd WS=0.1 LAM=3 SW=20 A=0.3) scores
+  exactly the cache rows whose own cutoff is c_d: training block d of `Rtr` (val days 1-3, final days 1-6; = the
+  production TARGETS=all frame: events in [c_d, c_d + 1 day) plus each user's first event up to the val cutoff / 27 Jan,
+  i.e. the later-first, eval-like events), plus all val rows (day-4 fit) / all eval rows (27 Jan fit). Unlike L11 the
+  lineage's FULL column set is kept (about 75 `l1_*` columns: counts / context stay in, the head has no production base
+  columns). Asserts: block count, block events inside the TARGETS=all frame (coverage >= 0.95), c_d <= e_ts < end,
+  whole 10-row events, complete join. (2) `STEP=head`: [lineage columns | cache exposure columns (regex XCOLS:
+  i_imp, u_imp, ui_imp, ui_imp_dmax/_rk, u_since_last_imp_h, u_exp_clicks; the real list is printed) | production
+  exposure block Q11 + Q23 (`expo_{mode}.npz`, row-aligned with the cache)], LightGBM bag 4 seeds x 900 rounds (lr 0.03,
+  63 leaves, min_data 300, no backbone init, no production taste columns), 11-way MNL net (2 x 128 MLP per row + no-click
+  logit from slate mean/max, 6 epochs Adam 1e-3, CPU torch), probit-rank average of the two. Arms: `l15_l1` (the pack on
+  L1's columns) and `l15_l1_nox` (same head without any exposure column: prices the exposure block; compare with mg_l1b
+  0.79559 for frames + bag). Later lineages plug in through an adapter class in `mg_head.ADAPTERS` (a new job).
+- needs: **waits for the box's own K24 caches (its J2)**. The driver auto-detects them: fam2.sh layout
+  `$BOX/box/work/k24/{v_*,final_*}` (with VAL_CACHE_DONE / FINAL_CACHE_DONE), else caches.sh layout `$BOX/data/s4b24_*` +
+  `$BOX/data_fb24/final_*`; override with `VDIR= VPRE= FDIR=`. `run` polls every 5 min and starts the val leg / final leg
+  as soon as each cache exists. Caches are read only. Exposure cache reused from `$BOX/box/work/k24/expo_{mode}.npz` if
+  box/family.py built it there, or from `EXPO_DIR=<job_l11>/box/work/l11` if the L11 job built one, else built once into
+  `<job>/box/work/l15`. Also: the box .venv **with torch** (dry checks), data/{train,eval,meta}.npz,
+  adx/pool_rg/pool_r6_rg.npz (mg_l1_sals reads it at import), box/kept.json.
+- run (Linux bash):
+  ```
+  git fetch origin claude-dev loop-magpie; git worktree add ../job_l15 <CLAUDE_DEV_COMMIT>
+  for f in mg_l1_sals.py mg_l11_family.py mg_head.py mg_l15_driver.sh; do git show <COMMIT>:$f > ../job_l15/$f; done
+  cd ../job_l15; export BOX=<box repo root>
+  bash mg_l15_driver.sh dry      # links .venv + data/*.npz, compiles, imports torch/lightgbm, prints cache status -> DRY_OK
+  bash mg_l15_driver.sh smoke    # needs the val cache: L1 cols (SW=2, 2,000 events/cutoff, LEAKTEST=1: refit with every
+                                 # label / non-own slate item / history item at or after the cutoff randomised, columns must
+                                 # not move) for val days 1-4 (+ final days 6-7 if that cache exists), exposure cache, head
+                                 # val SMOKE (20 rounds, 1 MNL epoch) -> SMOKE_OK (10-40 min, mostly the exposure cache)
+  nohup bash mg_l15_driver.sh run > box/logs/l15_driver.out 2>&1 &    # resumable
+  ```
+  Stop and report if dry or smoke fails (paste the LEAKTEST and `training block` lines). `run`: val leg (4 col fits in
+  parallel -> expo -> 2 heads in parallel -> gate xm and x of each from $BOX) and final leg (7 col fits -> expo) run
+  concurrently, then the final head for `l15_l1` if its gate passes (FINAL=pass; FINAL=all forces it).
+- gate: done by the driver from $BOX: `box/gate.py gate --name l15_l1xm --val <job>/box/work/l15/l15_l1xm_va.npy
+  --val-rows <job>/box/work/l15/l15_l1_Rva.npy` (also `l15_l1x` = GBDT alone, and both for `l15_l1_nox`). Please paste
+  `box/logs/l15_summary.txt` (later-first counts, VAL AUCs, POOL lines with within Spearman vs blend, SANITY line, gate
+  folds). If SANITY says STOP-CHECK (no exposure column in the top 20 by gain), report and do not keep. Read l15_l1 vs
+  l15_l1_nox (exposure effect) and vs mg_l1b (0.79559) before the pool delta. If mg_l1b is already kept, gate l15_l1
+  against pool + kept as usual (it replaces mg_l1b only through L10). Keep the better passing variant:
+  `gate.py keep --name l15_l1xm --val ... --val-rows ... --ev <job>/box/work/l15/l1/l15_l1xm_ev.npy --ev-rows
+  <job>/box/work/l15/l15_l1_Rev.npy --w <best>`.
+- outputs per arm N: `box/work/l15/N{x,m,xm}_va.npy` + `N_Rva.npy` (VAL_DAY=4, train-row indices = the cache's Rva),
+  `box/work/l15/l1/N{x,m,xm}_ev.npy` + `N_Rev.npy` (eval.npz row indices), `N_GATED_{xm,x}`, logs, column files in
+  `data_l15/l1/`. Upload the va/ev/row files and `l15_summary.txt` to box-results.
+- resources (estimates; measure on the first run): col process 3-6 GB, 15-30 min at 4 threads (val 4 + final 7 at once:
+  < 60 GB); exposure cache (if not reused) ~20-40 min per mode; head val ~5-8 GB, ~40 min LightGBM at 16 threads + 20-30
+  min MNL; final head 12-15 GB, ~2 h. ARM_P=2: about 2-3 h wall after the caches land, < 100 GB peak.
+- leak check: the lineage fit at c_d reads train slates with e_ts < c_d and history with h_ts < c_d only (final: eval
+  events appended as in mg_l1_sals MODE=final, all e_ts >= 27 Jan, dummy labels never fitted); every scored event has
+  c_d <= e_ts (asserted) and adds only its own slate and its own history with h_ts < c_d (HCUT=1); the smoke's LEAKTEST
+  asserts it at runtime (columns unchanged when everything at/after c_d except the scored slates' items is randomised);
+  each cache row takes the columns of its own block's cutoff (a row in two blocks gets each block's fit), the same rule
+  as the cache's own columns; later-first frame events have e_ts < 24 Jan (val) / < 27 Jan (final) and take the c_d fit;
+  exposure columns are the production cache's / production expo code's (impressions before the row's cutoff plus its
+  own slate); labels of scored val rows are read for log lines only; no eval labels.

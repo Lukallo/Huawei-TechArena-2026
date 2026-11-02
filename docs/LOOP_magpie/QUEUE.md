@@ -507,7 +507,7 @@ cheap prototype test, build spec, leak note. The discoverer appends; the gate ex
   h_ts < c; the projection and Gi are functions of that fit only; a row's own history enters only its own fold-in
   columns; the no-click flag of a skip row comes from its own pre-cutoff event; eval dummy labels are never read.
 
-## L15 [OPEN, rank 2] L-head upgrade pack for every magpie head (L1, L6, L7, L8, L12, L14): production exposure block joined from the box's K24 caches, TARGETS=all training frames, a bigger LightGBM bag and an 11-way MNL head, as one shared helper
+## L15 [CODED: mg_head.py + mg_l15_driver.sh, box job draft JOB-magpie-L15 in JOBS_DRAFT.md; plugged in: L1 only (adapter class `L1` in mg_head.ADAPTERS; L2/L3/L6/L8/L12/L14 need a ModuleAdapter subclass each); arms l15_l1 + control l15_l1_nox; waits for the box K24 caches] L-head upgrade pack for every magpie head (L1, L6, L7, L8, L12, L14): production exposure block joined from the box's K24 caches, TARGETS=all training frames, a bigger LightGBM bag and an 11-way MNL head, as one shared helper
 - **Mechanism.** The production GBDT reaches 0.8146 from raw taste columns at 0.788-0.803; L1's head reaches 0.7956 from
   0.774. Part of that gap is the head's inputs, not the geometry: (a) the exposure block (Q11: +0.00175 val on a GBDT that
   already had everything else; L1's columns carry NO exposure information, so the gain should be at least as large and
