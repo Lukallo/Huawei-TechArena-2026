@@ -124,3 +124,11 @@ val 0.81773, +0.00026 over r6_rg, folds +0.00017/+0.00030/+0.00031/+0.00025 (4/4
   rglgb's weight (rgxe 8/48, rglgb 0). Files: box_r7joint.csv (fixed), box_r7joint_refit.csv (refit).
 - rgxe seeds 1 + 2 running (box/drivers/j8_seeds.sh) to bag into rgxe.
 ## JOB-feinmaster-1: pool_box_auto_2.zip (box_auto_2 pool + current kept incl. rggen) uploaded to box-results; A1 gate running.
+
+## magpie round (agent, 2 Nov 03:00-06:00)
+JOB-16 l9_packxm +0.00017 vs old base, -0.00001 after l15_l14xm (not kept); JOB-21/19/24/20/22-sibling all FAIL; JOB-12/8 on hold.
+JOB-17 (L18 kept audit, box/l18_kept_audit.md): drop-one l15_l14xm +0.00058 (40/40), rggen +0.00005, others ~0; honest set
+(pool + l15_l14xm + rggen) val 0.81800 vs 0.81797 kept. JOB-18 (L19, box/l19_pick_se.md): kept vs pool +0.00050 (SE 0.00016
+public / 0.00010 private); picking the best of k near-equal uploads by public score inflates +0.00006..+0.00017 -> pick by
+honest val, keep one 4 Nov slot for the final paired check. JOB-25 L28 l15_l14hxm 0.81393, rho 0.935: house +0.00005 (4/4) vs
+pool+kept, +0.00026 with l15_l14xm out: to be added as a rider (refit splits weight); L29 l15_l14c0xm FAIL.
