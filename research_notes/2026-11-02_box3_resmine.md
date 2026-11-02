@@ -299,3 +299,12 @@ box3's K24 caches (`expo_{val,final}.npz` = Q11 + Q23, 51 cols) with or without 
 Seed correlation 0.998 (val and eval). Same +0.0003..+0.0004 standalone lift as in the GBDT (batch 12), but the MNL learner is
 decorrelated enough from the GBDT-heavy kept set that the gain clears the +0.00010 bar, where the G6 GBDT families did not.
 Files on box-results: box3_mnlx_g6s01_{va,Rva,ev,Rev}.npy (Rva = v_Rva train-row ids, Rev = final_Rev eval-row index).
+
+# box3 batch 16: + L28 expoB in the G6 MNL net: nothing
+
+expoB built on box3's K24 caches with magpie's mg_l28_expoB.py (read from origin/loop-magpie, unmodified; EXPO check corr
+1.000000 / max diff 0 on ex_cos, ex1_17, ex_nimp, train and test). MNL exposure net inputs = expo 51 + G6 35 + expoB 7
+(`box/drivers/box3_mnlg6b_expoB.sh`): seed 0 0.81483 (+0.00011 4/4), seed 1 0.81486 (+0.00012 4/4), 2-seed avg 0.81494
+(+0.00012 4/4, weight 10.5/48) vs G6-only 2-seed 0.81491 (+0.00012). Same information; no finals built.
+Context: combo6 (box2) = combo4 + box5 K16 + box6 K20 G6 MNL nets, honest +0.00026 vs a2; the refit gives box3's K24 MNL
+0 weight (duplicate of box4's seeds). The MNL+G6 member line is saturated at about +0.00002 per extra lineage.
