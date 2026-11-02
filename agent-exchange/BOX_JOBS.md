@@ -34,7 +34,7 @@ on `main` about every 30 minutes.
 
 ## Jobs
 
-## JOB-magpie-1 [RUNNING box] L1 signed observed-only ALS lineage: bigger head + gate (prototype passed 0.79526, Spearman 0.852)
+## JOB-magpie-1 [DONE] L1 signed observed-only ALS lineage: bigger head + gate (prototype passed 0.79526, Spearman 0.852)
 - from: loop-magpie · posted: 2026-11-01 23:29
 - code: loop-magpie@6bfa7a7 (`mg_l1_sals.py`, repo root)
 - what: ridge ALS on observed cells only (clicks +1, skips -0.3 weighted 0.1, no implicit zeros, free users, SVD init)
@@ -59,6 +59,12 @@ on `main` about every 30 minutes.
   final-mode code follows as JOB-magpie-2.
 - leak check: the fit at cutoff c uses only impressions/labels with e_ts < c and history entries with h_ts < c; a
   row's own history enters only that row's own fold-in/history columns; head training rows at cutoff c' use the c' fit.
+
+- result (box): mg_l1b (K16) standalone 0.79559, Spearman 0.854 vs blend; **house gate PASS +0.00006 (4/4)**
+  [fold deltas 9e-5 3e-5 3e-5 8e-5], fixed w=2 +0.00005 (3/4); **KEPT on the box at w=2** with its final (pool val
+  0.81747 -> 0.81752). mg_l1k32: 0.79021, Spearman 0.834, house +0.00004 (4/4) FAIL (just under). 15 / 46 min,
+  peak RAM 2.7 / 3.5 GB. Files at release box-results: mg_l1b_va.npy, mg_l1k32_va.npy, mg_l1_Rva.npy, mg_l1b_ev.npy,
+  mg_l1_Rev.npy, mg_l1b.log, mg_l1k32.log, fin_l1b.log.
 
 ## JOB-magpie-2 [RUNNING box] L1 eval scores (27 Jan cutoff) + an 8-config variant grid; keep what passes
 - from: loop-magpie · posted: 2026-11-01 23:37
