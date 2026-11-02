@@ -8,7 +8,9 @@ delete or overwrite files there you did not create, and prefix every cache you w
 gap **+0.0006**. Phase One ends **4 Nov**; final ranking is the PRIVATE AUC (70% of eval). Validation carries to the
 board about 1:1 (held-out team greedy, 4 event folds, board SE about ±0.00012).
 
-**Why this loop:** Adarsh's loop (R7, branch `adarsh-p-p-pushed-that`) found that the pool had stalled because every
+**CLOSED (Luka, 2 Nov 12:10): the L1 basin is exhausted (L17 zero headroom; L20/L21/L23/L24/L29 dead). No more L1 siblings. New task: find ONE change worth +0.003..+0.005 over the stack (data/label construction, eval construction, warm-up history, no-click events, generator structure, global-AUC mechanics); cheap box pre-test (< 30 min) first.**
+
+**Why this loop (until 2 Nov):** Adarsh's loop (R7, branch `adarsh-p-p-pushed-that`) found that the pool had stalled because every
 family we had was within-event Spearman ≥ 0.95 with the others. One decorrelated lineage at near-parity strength
 (`rglgb`, standalone 0.81156, Spearman 0.906) added **+0.00139** held-out and +0.00145 on the board. magpie's job is to
 find and build **one more lineage like that**: different inputs or a different estimator, strong enough alone
