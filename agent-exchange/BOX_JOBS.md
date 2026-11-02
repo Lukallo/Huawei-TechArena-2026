@@ -1402,7 +1402,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   VAL_DAY=4, the same as picking an arm by its gate. Eval dummy labels never enter a fit or a frame.
 
 
-## JOB-magpie-22 [RUNNING box (dry/smoke)] **HIGH PRIORITY** L22: the L15 head pack (mg_head.py) on mg_l14_b0's columns (+ control without exposure, + L1 + L14 columns in one head); gate vs pool + kept and with mg_l14_b0 out of the base, final for passing arms
+## JOB-magpie-22 [DONE (l15_l14xm KEPT w=8, +0.00035; l1l14 final still running)] **HIGH PRIORITY** L22: the L15 head pack (mg_head.py) on mg_l14_b0's columns (+ control without exposure, + L1 + L14 columns in one head); gate vs pool + kept and with mg_l14_b0 out of the base, final for passing arms
 - from: loop-magpie · posted: 2026-11-02 05:34
 - why high: JOB-magpie-15 showed the upgraded head on L1's columns + the production exposure block gives `l15_l1xm`
   standalone 0.80160, rho 0.878, gate PASS +0.00015 (4/4), and that it FAILS without the exposure block. mg_l14_b0 is
@@ -1462,3 +1462,23 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   adapter (refit with everything at/after c_d except the scored slates' items randomised, columns must not move); the
   pack only joins per-row columns of identical cache rows (asserted) and adds no data path; exposure columns are the
   production cache's / expo code's; no eval labels.
+- result (box, 2 Nov): dry/smoke OK (SMOKE_LIN=l1l14; LEAKTEST_OK on every L1/L14 col log; `L14 MODE lib ... K 24 -> 8
+  SPH 8 end W0 0.0 ... IVAR 1`; pack OK). Run CP=4 NT=8 ARM_P=2 FINAL=pass, L1 cols linked from JOB-magpie-15, expo
+  val = box/work/k24, expo final = JOB-magpie-15's. Head val ~30 min / 9.3 GB, final ~55 min / 18.0 GB.
+  `POOL l15_l14xm   AUC 0.81336 within-AUC 0.8022 | rho blend 0.9314 rglgb 0.9115` (x 0.81245, m 0.81253)
+  `POOL l15_l1l14xm AUC 0.81339 within-AUC 0.8020 | rho blend 0.9319 rglgb 0.9139` (x 0.81277, m 0.81213)
+  `POOL l15_l14_noxxm AUC 0.80665 within-AUC 0.7965 | rho blend 0.9130` (exposure block = +0.0067; b0 was 0.80614)
+  SANITY: exposure best gain rank 13/169 (l1l14), 10/128 (final l14) -> OK.
+  Gates vs pool + kept [mg_l1b, k20r5lw6g, mg_l14_b0, l15_l1xm] (0.81773):
+  `GATE l15_l14xm: PASS house +0.00035 (4/4), fixed-weight w=8`, `GATE l15_l14x: PASS house +0.00024 (4/4)`,
+  `GATE l15_l1l14xm: PASS house +0.00030 (4/4), fixed-weight w=8`, `GATE l15_l1l14x: PASS house +0.00026 (4/4)`,
+  `GATE l15_l14_noxxm / noxx: FAIL house -0.00000 (0/4)`.
+  b0 OUT of the base (pool + mg_l1b + k20r5lw6g + l15_l1xm, val 0.81770; b0's own drop-one value +0.00003):
+  `GATE l15_l14xm_nob0: PASS house +0.00041 (4/4), fixed-weight w=8` (house folds [4.2e-4 4.2e-4 4.4e-4 3.8e-4],
+  weight 11.5/48; w8 +0.00030 4/4) -> **replacement candidate for mg_l14_b0** (coordinator decides the swap).
+  **KEPT l15_l14xm w=8: pool val 0.81773 -> 0.81795, folds [2.1e-4 2.3e-4 3.0e-4 1.5e-4]**; val 0.81795 = +0.00048 vs
+  r6_rg 0.81747, per fold [+0.00038 +0.00053 +0.00061 +0.00039]. box_pool.npz/json re-exported (5 families: mg_l1b,
+  k20r5lw6g, mg_l14_b0, l15_l1xm, l15_l14xm) and uploaded; candidate CSV left to autokeep.
+  l15_l1l14 final still running (FINAL=pass); re-gate of l15_l1l14xm vs pool + kept incl. l15_l14xm queued.
+  Files at box-results: l15_l14{x,m,xm}_va.npy + l15_l14_Rva.npy, l15_l14_nox{x,m,xm}_va.npy + _nox_Rva.npy,
+  l15_l1l14{x,m,xm}_va.npy + l15_l1l14_Rva.npy, l15_l14{x,m,xm}_ev.npy + l15_l14_Rev.npy.
