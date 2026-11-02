@@ -538,3 +538,67 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   hyperparameters are sampled from pre-cutoff cells only; a row adds only its own 10-item slate and its own history with
   h_ts < c (HCUT=1); head training rows at c' use the c' chain; labels of scored rows are read for log lines only;
   eval dummy labels never enter a chain or a frame.
+
+## JOB-magpie-9 [OPEN] L13 decision run: production sphere-8 items FIXED + L1's signed-ridge user (arm U, raw + head), and L1's items + Rocchio user (arm I, raw); decides whether JOB-magpie-7 (L5) is worth its compute
+- from: loop-magpie · posted: 2026-11-02 00:14
+- code: loop-magpie@57b466a (`mg_l13_qfix.py`, repo root; copy of `mg_l1_sals.py` with a fixed-Q fit and a Rocchio user;
+  self-written numpy/scipy/LightGBM, no Russ-YANG/hw_comp code)
+- what: L1 differs from the team's production lineage in two places at once (item basin, user estimator). Arm U takes
+  the production sphere-8 item vectors at each cutoff as a FIXED Q and runs one closed-form L1 user solve
+  (p_u = (sum w q q' + 3 I)^-1 sum w t q; clicks t=+1 w=1, skips t=-0.3 w=0.1), then L1's columns and head (K=8). Arm I
+  keeps L1's own items (K16 SVD-init ALS, JOB-magpie-1 config) and swaps in the team's Rocchio user (mean clicked q -
+  0.8 x ns/(ns+50) x mean skipped q). MODE=raw prints the whole 2x2 {prod items, L1 items} x {ridge, Rocchio} with
+  within-AUC and within Spearman vs the r6_rg blend / rglgb and between cells. **This result decides JOB-magpie-7 (L5,
+  ~4-5 h of box time):** if arm U head >= 0.80 at rho_blend <= 0.92, the ridge user on production items is itself the
+  lineage and L5 is pointless (skip JOB-magpie-7); if arm U is at rho >= 0.95 and arm I at <= 0.90, the item basin is
+  what decorrelates and JOB-magpie-7 should run first. Please run this before JOB-magpie-7. Untested (written without
+  running; laptop runs no compute): run the smoke first.
+- needs: the box's J1 prep output (box/QUEUE.md J1, `KS="24 16" bash box/drivers/prep.sh`): the production sphere-8
+  item files `<BOX>/data/sphfit_c<c>_k24_lw.npy` for c = 1737417600, 1737504000, 1737590400, 1737676800 (days 1-4: raw
+  + head) and 1737763200, 1737849600, 1737936000 (days 5-7: final), each 50,000 x 8 unit rows, plus their prep logs
+  `<BOX>/box/logs/prep_data_k24_d<d>.log`. The script checks before loading anything: file exists, shape/unit norm, its
+  prep log records `sphfit c=<c> K=24 ...` and `saved .../sphfit_c<c>_k24_lw.npy` with matching mtime, and
+  `<BOX>/sphfit.py` has the companion-rate leak fix (claude-dev 92ef594). It exits with the list of missing files and
+  the prep command otherwise. If a file exists without a prep log (prep.sh skips existing files, so a pre-fix copy, e.g.
+  the laptop's 28 Oct files, would never be rebuilt), move it aside and rerun `KS=24 DAYS="<d>" bash box/drivers/prep.sh`.
+  If only K16 was prepped: add `QK=16` to every line. Also data/train.npz, data/eval.npz, the pool npz.
+- run (job worktree, data/ linked to the box's data, `export POOL=<box repo>/adx/pool_rg/pool_r6_rg.npz BOX=<box repo>`):
+  ```
+  # 0. smoke (minutes; subset rows, *_smoke outputs, not gateable). Stop and report if any fails.
+  SMOKE=1 MODE=raw   NT=8 .venv/bin/python -u mg_l13_qfix.py > l13_smoke_raw.log 2>&1 && \
+  SMOKE=1 MODE=head  NT=8 .venv/bin/python -u mg_l13_qfix.py > l13_smoke_head.log 2>&1 && \
+  SMOKE=1 MODE=final NT=8 .venv/bin/python -u mg_l13_qfix.py > l13_smoke_final.log 2>&1 && echo SMOKE_OK
+  # 1. decision report (both arms, 2x2 raw; ~10-15 min) and arm U head (~30 min), at the same time
+  MODE=raw  INIT=svd K=16 WS=0.1 LAM=3 SW=20 NT=8 OUTN=mg_l13 .venv/bin/python -u mg_l13_qfix.py > l13_raw.log 2>&1 &
+  MODE=head WS=0.1 LAM=3 TRDAYS=1,2,3 NR=600 NSEED=2 NT=16 OUTN=mg_l13u L1VA=<job of JOB-magpie-1>/data/mg_l1b_va.npy \
+    .venv/bin/python -u mg_l13_qfix.py > l13_head.log 2>&1 &
+  wait
+  ```
+  (L1VA is optional: if mg_l1b_va.npy is not at hand, drop it; the head is then compared to blend/rglgb only.)
+  Outputs (pool va_rowidx order, 479,090 rows): `data/mg_l13_{U,I,L1,P}_rawcos_va.npy`, `data/mg_l13_U_rawdot_va.npy`,
+  `data/mg_l13_Rva.npy`; `data/mg_l13u_va.npy` (head), `data/mg_l13u_rawdot_va.npy`, `data/mg_l13u_rawcos_va.npy`,
+  `data/mg_l13u_Rva.npy`.
+- gate (box repo root): `python box/gate.py gate --name mg_l13u --val <job>/data/mg_l13u_va.npy --val-rows
+  <job>/data/mg_l13u_Rva.npy`; optional, cheap: same with `--name mg_l13_U_rawcos --val <job>/data/mg_l13_U_rawcos_va.npy`.
+  **Please paste:** from l13_raw.log the 5 report lines (armU dot, armU cos, armI, L1 raw, ctrl) and the 4x4 Spearman
+  matrix; from l13_head.log the `raw armU` lines, the `L13 armU head` line and top-gain line; the gate folds.
+- final (only if mg_l13u passes the gate, i.e. it is a lineage in its own right):
+  ```
+  MODE=final WS=0.1 LAM=3 TRDAYS=1,2,3,4,5,6 NR=660 NSEED=2 NT=16 OUTN=mg_l13u .venv/bin/python -u mg_l13_qfix.py > fin_l13u.log 2>&1
+  ```
+  writes `data/l1/mg_l13u_ev.npy` (+ `_rawdot_ev`, `_rawcos_ev`) in eval.npz row order and `data/l1/mg_l13_Rev.npy`
+  (= arange(529390)). Keep: `python box/gate.py keep --name mg_l13u --val <job>/data/mg_l13u_va.npy --val-rows
+  <job>/data/mg_l13u_Rva.npy --ev <job>/data/l1/mg_l13u_ev.npy --ev-rows <job>/data/l1/mg_l13_Rev.npy`.
+- outputs: the va/raw/Rva files above, the final ev files if run, logs, gate lines. Upload them to box-results.
+- resources (estimates; measure on the smoke): raw: one K8 user solve (seconds) + one K16 L1 fit (~5 min) + raw columns,
+  3-4 GB. Head: 4 fixed-Q solves (seconds each) + L1's column build on 3 frames + pool rows, 3-5 GB, ~30 min at 16
+  threads (L1's K16 head was 2.7 GB / 15 min). Final: 7 solves + 6 frames, 6-10 GB, ~1-1.5 h.
+- leak check: every fit at cutoff c reads train impressions/labels with e_ts < c and history entries with h_ts < c only;
+  the fixed Q at c is the file named with that exact c, fitted only on data before c: build_ft.py fine-tunes from the SVD
+  of clicks with L_ts < c and clicked train events with e_ts < c; sphfit.py (leak-fixed) trains on events with e_ts < c,
+  logged clicks L_ts < c (train history + eval users' history entries with h_ts < c, real pre-cutoff clicks), warm-up
+  clicks r_ts < c, companion rates from impressions r_ts < c, and early-stops on a dev split of pre-c events (its post-c
+  within-AUC is a log line only). The script refuses files without a matching prep log or a sphfit.py without the fix.
+  A row's own history enters only its own columns (HCUT=1: h_ts < c); head frames at c' use the c' fit and c' file;
+  slate-relative columns use only the row's own 10 candidates; eval rows (>= 27 Jan, asserted) carry dummy labels never read.
+
