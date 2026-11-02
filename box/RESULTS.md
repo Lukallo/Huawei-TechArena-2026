@@ -170,6 +170,8 @@ All FAIL: ATU's stack is captured by the pool. Real-world runs stopped (val worl
   L33 bag ties refit (+-0.00001) in every variant. **Shipped: `box2_a2_combo2b.csv`** (box-candidates). First attempt of 2a-2c deadlocked (fork pool + threaded BLAS, 3 concurrent);
   reran one at a time with OMP_NUM_THREADS=1 (box/drivers/box2_combo2.sh).
 - **combo3 = combo2b + box3_mnlx_g6s01 (MNL exposure net + G6, house +0.00012 4/4 alone): honest +0.00024 (4/4) [26 18 23 27]e-5 vs a2** (2b +0.00020; beats it on every fold), bag +0.00023; refit weight 6/48. **New pick: `box2_a2_combo3.csv`** (box-candidates).
+- MNL+G6 (J23) combos, all vs the shipped a2 (honest nested): combo4 = combo3 + box4_mnlx_g6s23 +0.00024 [28 21 22 27]; combo5 = + box6_mnlx_g6k20s23 +0.00024 (refit gives K20 0);
+  **combo6 = combo5 + box5_mnlx_g6s01_k16: +0.00026 (4/4) [29 20 23 31]e-5, bag +0.00025** (refit: J21 10, rgxe 9, J18g6 6, box5 K16 MNL 6, box4 K24 MNL 4 /48). **New pick: `box2_a2_combo6.csv`.**
 - JOB-magpie-38 (B15/B16): config pair +0.00028 single-model (PARK), pruning costs (PARK), gate replacing J18 +0.00001 (FAIL). JOB-magpie-40 (B9 structural joint MAP): DEAD (+0.00000 over A).
 - JOB-magpie-36 (B12 Poisson exposure): DEAD (within 0.5465 vs SVD 0.5696; residual -0.00003 1/4).
 - Idle, so box2 is building the K24 lineage caches (`box/drivers/fam2.sh k24 24`, box/work/k24) so head jobs can start here without waiting.
