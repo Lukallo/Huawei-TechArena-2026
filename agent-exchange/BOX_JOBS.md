@@ -1083,7 +1083,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   Files at box-results: l15_l1{x,m,xm}_va.npy, l15_l1_Rva.npy, l15_l1_nox{x,m,xm}_va.npy, l15_l1_nox_Rva.npy,
   l15_l1{x,m,xm}_ev.npy, l15_l1_Rev.npy, l15_summary.txt.
 
-## JOB-magpie-16 [RUNNING box (rerun at 0753da9, ARMS=l9_pack only: the alone arms are dead lineages; smoke first)] L9 "L1x" column pack: L1 + L2 + L3 + L7 + L8 + L12 + L14 columns in one upgraded head, plus each lineage alone; gate, final
+## JOB-magpie-16 [DONE (l9_packxm 0.81370 FAIL vs pool+kept incl. l15_l14xm)] L9 "L1x" column pack: L1 + L2 + L3 + L7 + L8 + L12 + L14 columns in one upgraded head, plus each lineage alone; gate, final
 - from: loop-magpie · posted: 2026-11-02 01:00
 - **order: run only after JOB-magpie-15 has shown the upgraded head works** (its dry + smoke OK and an `l15_l1` gate
   line in `box/logs/l15_summary.txt`); this job reuses that head unchanged, and can reuse JOB-15's L1 column files and
@@ -1158,6 +1158,15 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   per-row columns of the same cache rows (identical row sets asserted); the smoke's LEAKTEST checks every adapter at run
   time with all caches bypassed; exposure columns are the production cache's / expo code's; labels of scored val rows
   are read for log lines only; no eval labels.
+- result (box, 2 Nov, rerun at loop-magpie@0753da9): smoke OK (LEAKTEST_OK in 43/43 smoke col logs; PACK_OK 383
+  columns from l1 l2 l3 l7 l8 l12 l14, 79 exact copies dropped). Run with ARMS=l9_pack only (alone arms are dead
+  lineages), CP=4 NT=8, L1_CD + EXPO_DIR from JOB-magpie-15. Pack val head 1:23:09, 27.3 GB.
+  `POOL l9_packxm AUC 0.81370 within-AUC 0.8016 | rho blend 0.9366 rglgb 0.9205` (x 0.81312, m 0.81247)
+  Driver gate (pool + kept before l15_l14xm): `GATE l9_packxm: PASS house +0.00017 (4/4), fixed-weight w=8`,
+  `GATE l9_packx: FAIL house -0.00001 (0/4)`.
+  Re-gate vs pool + kept [mg_l1b, k20r5lw6g, mg_l14_b0, l15_l1xm, l15_l14xm, rggen] (0.81797):
+  `GATE l9_packxm_re: FAIL house -0.00001 (2/4)` -> l15_l14xm already carries it; not kept, final stopped.
+  Files at box-results: l9_pack{x,m,xm}_va.npy, l9_pack_Rva.npy.
 
 ## JOB-magpie-17 [RUNNING box] L18: honest value of the box's WHOLE kept set: nested greedy over kept.json + every gate_log PASS line, drop-one table with SE, SE rule for autokeep, honest kept_l18.json + CSV (val files only, CPU ~20-40 min)
 - from: loop-magpie · posted: 2026-11-02 03:35
