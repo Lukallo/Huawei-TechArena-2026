@@ -10,6 +10,12 @@
 # Composite lineage = lin_parts; cols run per part, the pack runs after them (val and final), resumable.
 # L25 arm (opt-in): l15_l1xp = l15_l1 + XPROD=1 (explicit taste x exposure columns in the head; same L1 column files).
 # SMOKE_LIN (default l1): the lineage the smoke runs (l14, or l1l14 = both parts + a SMOKE pack of the val days).
+# L28 arm (opt-in): l15_l14h = l15_l14 + EXPO_EXTRA = $W/expoB_{mode}.npz (mg_l28_expoB.py: history items as exposure
+# evidence, exB_* / cen_* columns; built once per mode after the expo cache, flock'd). SMOKE_EXPOB=1: the smoke builds
+# expoB val in full with its LEAKTEST and runs the smoke head with it.
+# L29 arms (opt-in, one invocation each, own column dir): l15_l14c0 / l15_l23 = LIN=l14 with the job's L14CFG (c0: K=8
+# SPH_MODE=every; l23: K=8 end + QLOAD template, `{mode}` -> val|final per column fit) and CDR (env, default data_l15;
+# a non-default CDR suffixes the smoke dir, smoke head log and summary file). check() refuses a cfg / CDR mismatch.
 #
 # Run from a job worktree = claude-dev@<CLAUDE_DEV_COMMIT> with mg_l1_sals.py, mg_l11_family.py (only its EXPO_ONLY path,
 # to build the exposure cache when the box has none), mg_head.py, mg_l15_driver.sh copied in from loop-magpie. No existing
@@ -38,9 +44,10 @@ L1CFG=${L1CFG:-"K=16 INIT=svd WS=0.1 LAM=3 SW=20 A=0.3 BIAS=0"}
 # L14 b0 (kept as mg_l14_b0): every switch explicit; IVAR / SKAGG / BIAS are mg_l14_sph's defaults, pinned
 L14CFG=${L14CFG:-"MG_ADAPTERS=mg_l9_adapters K=24 SPH=8 SPH_MODE=end W0=0 ANC=0.3 WSNC=0.1 INIT=svd WS=0.1 LAM=3 SW=20 A=0.3 BIAS=0 IVAR=1 SKAGG=mean"}
 SMOKE_LIN=${SMOKE_LIN:-l1}
-PY=$ROOT/.venv/bin/python; W=box/work/l15; CDR=data_l15
+PY=$ROOT/.venv/bin/python; W=box/work/l15; CDR=${CDR:-data_l15}
+SFX=$([ "$CDR" = data_l15 ] || echo "_$CDR")      # log / summary suffix for a non-default column dir (L29 runs)
 export POOL=$BOX/adx/pool_rg/pool_r6_rg.npz
-export ROOT BOX PY W CDR NT L1CFG L14CFG HEAD_ENV
+export ROOT BOX PY W CDR SFX NT L1CFG L14CFG HEAD_ENV
 
 [ -e .venv ] || ln -s "$BOX/.venv" .venv
 mkdir -p data box/logs $W $CDR
@@ -64,9 +71,18 @@ export -f vready fready find_val find_fin
 arm_env() { case $1 in l15_l1) echo "LIN=l1";; l15_l1_nox) echo "LIN=l1 NOEXPO=1";; l15_l1_nolin) echo "LIN=l1 NOLIN=1";;
             l15_l1xp) echo "LIN=l1 XPROD=1";;
             l15_l14) echo "LIN=l14";; l15_l14_nox) echo "LIN=l14 NOEXPO=1";; l15_l1l14) echo "LIN=l1l14";;
+            l15_l14h) echo "LIN=l14 EXPOB=1";;          # L28: + mg_l28_expoB.py's history-as-exposure columns
+            l15_l14c0|l15_l23) echo "LIN=l14";;         # L29: same head, L14CFG / CDR set by the job (checked in check)
             *) echo "unknown arm $1" >&2; return 1;; esac; }
 arm_lin() { arm_env $1 | tr ' ' '\n' | sed -n 's/^LIN=//p'; }
+arm_expob() { arm_env $1 | tr ' ' '\n' | grep -qx EXPOB=1; }
 lin_cfg() { case $1 in l1) echo "$L1CFG";; l14) echo "$L14CFG";; *) echo "unknown lineage $1" >&2; return 1;; esac; }
+mode_cfg() {    # mode_cfg LIN MODE: the lineage config with {mode} -> val|final (L29 rider: per-mode QLOAD file templates)
+  cf=$(lin_cfg $1) || return 1; cf=$(echo "$cf" | sed "s/{mode}/$2/g")
+  case " $cf " in *" QLOAD="*) echo "$cf" | tr ' ' '\n' | grep '^QLOAD=' | grep -q "_$2_c" ||
+                                 { echo "QLOAD in [$cf] is not a $2 file template (_$2_c...)" >&2; return 1; };; esac
+  echo "$cf"
+}
 lin_parts() { case $1 in l1l14) echo "l1 l14";; *) echo "$1";; esac; }   # composite lineage -> its column lineages
 col_lins() { for l in "$@"; do lin_parts $l; done | tr ' ' '\n' | sed '/^$/d' | sort -u | tr '\n' ' '; }
 pack() {        # pack LIN MODE [SMOKE env]: merge the parts' column files of a composite lineage into $CDR-style dir $3
@@ -78,7 +94,10 @@ pack() {        # pack LIN MODE [SMOKE env]: merge the parts' column files of a 
   env "$@" PACK_MODE=$m PACK_SRC="${src# }" PACK_OUT=$o PACK_NAME=$l "$PY" -u mg_l9_adapters.py pack \
       > box/logs/l15_pack_$(echo $o | tr / _)_$m.log 2>&1 && grep -h PACK_OK box/logs/l15_pack_$(echo $o | tr / _)_$m.log
 }
-export -f arm_env arm_lin lin_cfg lin_parts col_lins pack
+export -f arm_env arm_lin arm_expob lin_cfg mode_cfg lin_parts col_lins pack
+NEED_EXPOB=0; for a in $ARMS $FINAL_ARMS; do arm_expob $a 2>/dev/null && NEED_EXPOB=1; done
+[ "$MODE" = smoke ] && [ "${SMOKE_EXPOB:-0}" = 1 ] && NEED_EXPOB=1
+export NEED_EXPOB
 
 check() {
   local bad=0
@@ -93,6 +112,23 @@ check() {
   for a in $ARMS $FINAL_ARMS; do arm_env $a >/dev/null || bad=1; done
   cl=$(col_lins $(for a in $ARMS $FINAL_ARMS; do arm_lin $a 2>/dev/null; done) $([ "$MODE" = smoke ] && echo $SMOKE_LIN))
   for l in $cl; do lin_cfg $l >/dev/null || bad=1; done
+  if [ $NEED_EXPOB = 1 ]; then             # L28: the history-as-exposure builder
+    { [ -e mg_l28_expoB.py ] && "$PY" -m py_compile mg_l28_expoB.py; } || { echo "MISSING/BROKEN mg_l28_expoB.py"; bad=1; }
+  fi
+  # L29 arms share LIN=l14: their L14CFG / CDR must be the arm's own and must not mix with b0 arms in one invocation
+  for a in $ARMS $FINAL_ARMS; do
+    case $a in
+      l15_l14c0) { echo " $L14CFG " | grep -q " K=8 " && echo " $L14CFG " | grep -q " SPH_MODE=every " &&
+                   ! echo "$L14CFG" | grep -q QLOAD= && [ "$CDR" != data_l15 ]; } ||
+                   { echo "arm $a needs L14CFG with K=8 SPH_MODE=every (no QLOAD) and its own CDR (not data_l15)"; bad=1; };;
+      l15_l23) { echo "$L14CFG" | grep -q "QLOAD=.*{mode}" && [ "$CDR" != data_l15 ]; } ||
+                   { echo "arm $a needs L14CFG with QLOAD=...{mode}... and its own CDR (not data_l15)"; bad=1; };;
+      l15_l14|l15_l14_nox|l15_l1l14|l15_l14h)
+                 { echo " $L14CFG " | grep -q " K=24 " && echo " $L14CFG " | grep -q " SPH_MODE=end " &&
+                   ! echo "$L14CFG" | grep -q QLOAD=; } ||
+                   { echo "arm $a is a b0 (K=24 end) arm: L14CFG is not b0's"; bad=1; };;
+    esac
+  done
   if echo " $cl " | grep -q " l14 "; then     # L22: the L14 adapter + lineage script
     for f in mg_l9_adapters.py mg_l14_sph.py; do [ -e $f ] || { echo "MISSING $f"; bad=1; }; done
     [ -e mg_l9_adapters.py ] && [ -e mg_l14_sph.py ] && { "$PY" -m py_compile mg_l9_adapters.py mg_l14_sph.py || bad=1; }
@@ -109,7 +145,8 @@ cols() {
   l=$1; m=$2; d=$3; c=$4; p=$5; o=$6; shift 6
   [ -f $o/mg_head_${l}_${m}_c$d.npz ] && return 0
   lg=box/logs/l15_cols_$(echo $o | tr / _)_${m}_d$d.log
-  env $(lin_cfg $l) "$@" STEP=cols LIN=$l HMODE=$m DAY=$d CACHE=$c PRE=$p CD=$o OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 \
+  cf=$(mode_cfg $l $m) || { echo "  cols $l $m day$d FAILED (config)"; return 0; }
+  env $cf "$@" STEP=cols LIN=$l HMODE=$m DAY=$d CACHE=$c PRE=$p CD=$o OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 \
       MKL_NUM_THREADS=4 /usr/bin/time -v "$PY" -u mg_head.py > $lg 2>&1 &&
     echo "  cols $l $m day$d done $(date +%T) $(grep -h 'Maximum resident' $lg)" ||
     echo "  cols $l $m day$d FAILED ($lg)"
@@ -127,6 +164,15 @@ expo() {        # expo MODE CACHEDIR PRE: build the exposure cache into $W once 
   [ -f "$(expo_path $1 $2)" ]
 }
 export -f expo_path expo
+expob_path() { echo "$ROOT/$W/expoB_$1.npz"; }
+expob() {       # expob MODE CACHEDIR PRE [LEAKTEST]: L28 history-as-exposure npz (mg_l28_expoB.py) into $W once
+  [ -f "$(expob_path $1)" ] && return 0
+  flock $W/.expoB_$1.lock env MODE=$1 CACHE=$2 PRE=${3:-v_} EXPO="$(expo_path $1 $2)" OUT="$(expob_path $1)" \
+      LEAKTEST=${4:-0} OMP_NUM_THREADS=$NT OPENBLAS_NUM_THREADS=$NT MKL_NUM_THREADS=$NT \
+      /usr/bin/time -v "$PY" -u mg_l28_expoB.py >> $W/expoB_$1.log 2>&1
+  [ -f "$(expob_path $1)" ]
+}
+export -f expob_path expob
 
 if [ "$MODE" = dry ]; then check; exit 0; fi
 
@@ -134,7 +180,7 @@ if [ "$MODE" = smoke ]; then
   check
   read -r VD VP <<< "$(find_val)"; FD=$(find_fin || true)
   [ -n "${VD:-}" ] || { echo "SMOKE_FAILED: val cache not ready"; exit 1; }
-  S=data_l15_smoke; SL=$SMOKE_LIN; SP=$(lin_parts $SL)
+  S=${CDR}_smoke; SL=$SMOKE_LIN; SP=$(lin_parts $SL)
   pids=""
   for l in $SP; do
     mkdir -p $S/$l
@@ -146,14 +192,23 @@ if [ "$MODE" = smoke ]; then
   for l in $SP; do
     for d in 1 2 3 4; do [ -f $S/$l/mg_head_${l}_val_c$d.npz ] || { echo "SMOKE_FAILED: $l val cols day $d"; exit 1; }; done
     [ -z "$FD" ] || for d in 6 7; do [ -f $S/$l/mg_head_${l}_final_c$d.npz ] || { echo "SMOKE_FAILED: $l final cols day $d"; exit 1; }; done
-    grep -h -E "training block|LEAKTEST|sanity AUC|columns,|saved" box/logs/l15_cols_data_l15_smoke_${l}_*.log 2>/dev/null | head -40 || true
-    [ $(grep -l LEAKTEST_OK box/logs/l15_cols_data_l15_smoke_${l}_*_d*.log 2>/dev/null | wc -l) -ge 4 ] || { echo "SMOKE_FAILED: $l LEAKTEST"; exit 1; }
+    grep -h -E "training block|LEAKTEST|sanity AUC|columns,|saved" box/logs/l15_cols_$(echo $S/$l | tr / _)_*.log 2>/dev/null | head -40 || true
+    [ $(grep -l LEAKTEST_OK box/logs/l15_cols_$(echo $S/$l | tr / _)_*_d*.log 2>/dev/null | wc -l) -ge 4 ] || { echo "SMOKE_FAILED: $l LEAKTEST"; exit 1; }
   done
   if [ "$SP" != "$SL" ]; then mkdir -p $S/$SL; pack $SL val $S/$SL SMOKE=1 || { echo "SMOKE_FAILED: pack (box/logs/l15_pack_*)"; exit 1; }; fi
   expo val "$VD" "$VP" || { echo "SMOKE_FAILED: expo val ($W/expo_val.log)"; exit 1; }
-  env SMOKE=1 STEP=head LIN=$SL HMODE=val CACHE="$VD" PRE="$VP" CD=$S/$SL EXPO="$(expo_path val "$VD")" OUT=$W NAME=l15_smoke \
-      NT=8 "$PY" -u mg_head.py > box/logs/l15_smoke_head.log 2>&1 || { echo "SMOKE_FAILED (box/logs/l15_smoke_head.log)"; exit 1; }
-  grep -E "train rows|lineage block|cache exposure|production exposure|frame:|SANITY|MNL:|VAL |wrote" box/logs/l15_smoke_head.log
+  XB=""
+  if [ "${SMOKE_EXPOB:-0}" = 1 ]; then   # L28: full expoB val build (reused by run) with its own LEAKTEST on block 1
+    expob val "$VD" "$VP" 1 || { echo "SMOKE_FAILED: expoB val ($W/expoB_val.log)"; exit 1; }
+    grep -E "cut |corr|EXPO check|LEAKTEST|exB_|cen_|EXPOB_OK|Maximum resident" $W/expoB_val.log | tail -40
+    grep -q LEAKTEST_OK $W/expoB_val.log || { echo "SMOKE_FAILED: expoB LEAKTEST (delete $(expob_path val) and rerun)"; exit 1; }
+    XB="EXPO_EXTRA=$(expob_path val)"
+  fi
+  env SMOKE=1 STEP=head LIN=$SL HMODE=val CACHE="$VD" PRE="$VP" CD=$S/$SL EXPO="$(expo_path val "$VD")" $XB OUT=$W \
+      NAME=l15_smoke$SFX NT=8 "$PY" -u mg_head.py > box/logs/l15_smoke_head$SFX.log 2>&1 ||
+      { echo "SMOKE_FAILED (box/logs/l15_smoke_head$SFX.log)"; exit 1; }
+  grep -E "train rows|lineage block|cache exposure|production exposure|extra exposure|frame:|EXTRA gain|SANITY|MNL:|VAL |wrote" \
+      box/logs/l15_smoke_head$SFX.log
   echo SMOKE_OK; exit 0
 fi
 
@@ -165,8 +220,9 @@ COLLINS=$(col_lins $LINS); export COLLINS          # = LINS unless a composite (
 echo "  lineages [$LINS], column lineages [$COLLINS]"
 
 head_arm() {   # head_arm ARM MODE CACHE PRE
-  N=$1; m=$2; L=$W/${N}_$m.log; l=$(arm_lin $N)
-  env $(arm_env $N) $HEAD_ENV STEP=head HMODE=$m CACHE="$3" PRE="$4" CD=$CDR/$l EXPO="$(expo_path $m "$3")" OUT=$W NAME=$N \
+  N=$1; m=$2; L=$W/${N}_$m.log; l=$(arm_lin $N); xb=""
+  if arm_expob $N; then xb="EXPO_EXTRA=$(expob_path $m)"; fi                 # L28 arms only
+  env $(arm_env $N) $HEAD_ENV $xb STEP=head HMODE=$m CACHE="$3" PRE="$4" CD=$CDR/$l EXPO="$(expo_path $m "$3")" OUT=$W NAME=$N \
       NT=$NT OMP_NUM_THREADS=$NT /usr/bin/time -v "$PY" -u mg_head.py > $L 2>&1
 }
 export -f head_arm
@@ -178,6 +234,7 @@ val_part() {
   for l in $COLLINS; do for d in 1 2 3 4; do [ -f $CDR/$l/mg_head_${l}_val_c$d.npz ] || { echo "val cols $l day $d missing: stop val"; return 1; }; done; done
   for l in $LINS; do mkdir -p $CDR/$l; pack $l val $CDR/$l || { echo "val pack $l failed (box/logs/l15_pack_*): stop val"; return 1; }; done
   expo val "$VD" "$VP" || { echo "expo val failed ($W/expo_val.log)"; return 1; }
+  if [ $NEED_EXPOB = 1 ]; then expob val "$VD" "$VP" || { echo "expoB val failed ($W/expoB_val.log)"; return 1; }; fi
   echo "  val cols + expo OK ($(expo_path val "$VD")) $(date +%T)"
   varm() {
     N=$1
@@ -201,6 +258,7 @@ final_prep() {
   for l in $COLLINS; do for d in 1 2 3 4 5 6 7; do [ -f $CDR/$l/mg_head_${l}_final_c$d.npz ] || { echo "final cols $l day $d missing: stop final"; return 1; }; done; done
   for l in $LINS; do mkdir -p $CDR/$l; pack $l final $CDR/$l || { echo "final pack $l failed (box/logs/l15_pack_*): stop final"; return 1; }; done
   expo final "$FD" final_ || { echo "expo final failed ($W/expo_final.log)"; return 1; }
+  if [ $NEED_EXPOB = 1 ]; then expob final "$FD" final_ || { echo "expoB final failed ($W/expoB_final.log)"; return 1; }; fi
   echo "  final cols + expo OK ($(expo_path final "$FD")) $(date +%T)"
 }
 export -f val_part final_prep
@@ -224,13 +282,13 @@ fi
 {
   echo "L15 summary $(date '+%F %T'), worktree $(git rev-parse --short HEAD 2>/dev/null), arms [$ARMS], L1 [$L1CFG], head env [$HEAD_ENV]"
   echo " $COLLINS " | grep -q " l14 " && echo "L14 [$L14CFG]"
-  for l in $COLLINS; do grep -h -E "training block|sanity AUC" box/logs/l15_cols_data_l15_${l}_val_d*.log 2>/dev/null || true; done
-  for l in $LINS; do [ "$(lin_parts $l)" = "$l" ] || grep -h -E "dropping|PACK_OK" box/logs/l15_pack_data_l15_${l}_*.log 2>/dev/null || true; done
+  for l in $COLLINS; do grep -h -E "training block|sanity AUC" box/logs/l15_cols_$(echo $CDR/$l | tr / _)_val_d*.log 2>/dev/null || true; done
+  for l in $LINS; do [ "$(lin_parts $l)" = "$l" ] || grep -h -E "dropping|PACK_OK" box/logs/l15_pack_$(echo $CDR/$l | tr / _)_*.log 2>/dev/null || true; done
   for N in $ARMS; do
     echo "--- $N [$(arm_env $N)]"
-    grep -h -E "train rows|frame:|LightGBM seed 0|SANITY|VAL |POOL |Spearman GBDT|Maximum resident" $W/${N}_val.log 2>/dev/null || echo "  no val log"
+    grep -h -E "train rows|frame:|extra exposure|LightGBM seed 0|top 30 by gain|EXTRA gain|SANITY|VAL |POOL |Spearman GBDT|Maximum resident" $W/${N}_val.log 2>/dev/null || echo "  no val log"
     for k in xm x; do echo "  gate ${N}$k:"; cat $W/${N}_GATED_$k 2>/dev/null || echo "  no gate output"; done
     ls -l $W/${N}xm_va.npy $W/${N}_Rva.npy $W/l1/${N}xm_ev.npy $W/${N}_Rev.npy 2>/dev/null || true
   done
-} | tee box/logs/l15_summary.txt
+} | tee box/logs/l15_summary$SFX.txt
 echo "=== L15 run end $(date '+%F %T')"

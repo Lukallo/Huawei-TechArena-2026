@@ -1022,7 +1022,7 @@ cheap prototype test, build spec, leak note. The discoverer appends; the gate ex
      (4) Stop adding? Not yet: L28/L29 finish by this evening. But the private pick needs its protocol run NOW (L30): JOB-18
          (L19) is still OPEN and no kept final has had an eval-mapping audit. -->
 
-## L28 [OPEN, rank 1; discoverer R8, 2 Nov; ~1 h code, ~2.5 h box] Enriched exposure block inside the kept l15_l14 head: history items as exposure evidence (feinmaster F1 `ex_cos_B`), the B-minus-old gap and within-event centred forms, next to L14's taste columns; arm `l15_l14h` (zero new item fits; L14 b0 column files reused), with NSEED=6 MNL_SEEDS=3 riding along
+## L28 [CODED (mg_l28_expoB.py + mg_head.py EXPO_EXTRA hook + driver arm l15_l14h; job draft JOB-magpie-L28), rank 1; discoverer R8, 2 Nov; ~1 h code, ~2.5 h box] Enriched exposure block inside the kept l15_l14 head: history items as exposure evidence (feinmaster F1 `ex_cos_B`), the B-minus-old gap and within-event centred forms, next to L14's taste columns; arm `l15_l14h` (zero new item fits; L14 b0 column files reused), with NSEED=6 MNL_SEEDS=3 riding along
 - **Mechanism.** The only magpie gain above the floor is L1-basin taste x the production exposure block in one head
   (l15_l14xm +0.00035; without the block -0.00000). The block is the Q11/Q23 set: base impressions before the cutoff + own
   slate, in the SVD-of-impressions basis. feinmaster A1 (agent-exchange 2026-11-02_nihal-to-adarsh_a1-exporesid.md) found
@@ -1069,7 +1069,7 @@ cheap prototype test, build spec, leak note. The discoverer appends; the gate ex
   the history SET is label-free; base impressions as the production block (before the row's cutoff + own slate); `cen` uses
   the row's own 10-row slate and training-frame constants; no labels in any feature; eval labels never read.
 
-## L29 [OPEN, rank 2; discoverer R8, 2 Nov; 0 h code, ~2 h box, parallel to L28] The upgraded head on the ONE other item-basin realisation with a different geometry: L14 c0 (K8 spherical ALS every sweep, rho 0.889 vs blend / 0.847 vs L1), arm `l15_l14c0`; and, if JOB-magpie-21's PRETEST beats b0 raw, the same arm on L23's averaged items (`l15_l23`). Not a0, not more seeds (re-seed floor)
+## L29 [CODED (driver arms l15_l14c0 / l15_l23 via L14CFG + CDR env, {mode} in QLOAD; job draft JOB-magpie-L28), rank 2; discoverer R8, 2 Nov; 0 h code, ~2 h box, parallel to L28] The upgraded head on the ONE other item-basin realisation with a different geometry: L14 c0 (K8 spherical ALS every sweep, rho 0.889 vs blend / 0.847 vs L1), arm `l15_l14c0`; and, if JOB-magpie-21's PRETEST beats b0 raw, the same arm on L23's averaged items (`l15_l23`). Not a0, not more seeds (re-seed floor)
 - **Mechanism.** l15_l14xm lifted b0 from 0.80614 to 0.81336 (+0.0072) by adding the exposure block to its columns. c0 is
   the L14 arm whose ITEM geometry differs most from b0 (projection every sweep instead of at the end; raw rho vs L1 0.847 vs
   b0's 0.876; light head 0.80138 at rho 0.889, the lowest rho of any 0.80+ family we have). The same head should lift it by

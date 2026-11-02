@@ -39,7 +39,9 @@ env (head): XCOLS (cache columns, regex, default `^(ex_|ui_imp|u_exp_|i_imp$|u_i
      (regex, drop lineage columns), NSEED 4, NR 900, NR_FINAL (= NR), LR 0.03, LEAVES 63, MINDATA 300, NT, MNL=0 to skip
      the net, MNL_SEEDS 1, MNL_EP 6, MNL_H 128, MNL_LR 1e-3, MNL_BS 1024 (events), POOL (pool npz: extra report lines),
      XPROD=1 (L25: taste x exposure products / differences + their within-event _dmax/_rk, xprod_cols; XPROD_T, XPROD_E
-     regexes; computed only from columns already in the row and its own slate, train-frame median/IQR).
+     regexes; computed only from columns already in the row and its own slate, train-frame median/IQR),
+     EXPO_EXTRA=<npz> (L28, default off: mg_l28_expoB.py's history-as-exposure columns, appended to the expo block as
+     xp_<name>; mode and Rtr / Rte asserted equal to the cache's; their gain ranks get an `EXTRA gain ranks` line).
 Leak: STEP=cols fits at c_d read only slates with e_ts < c_d and history with h_ts < c_d (inside the lineage's own fit;
 final mode appends the eval events, all e_ts >= 27 Jan with dummy labels); every scored event has e_ts >= c_d (asserted);
 a scored row adds only its own slate and its own history with h_ts < c_d (HCUT=1); LEAKTEST randomises everything at or
@@ -347,6 +349,7 @@ def lgb_bag(Xtr, ytr, Xte, FN, yte, NR):
 
 
 EXPO_NAMES = set()
+EXTRA_NAMES = []        # L28: EXPO_EXTRA columns (their gain ranks are logged)
 
 
 def gain_report(bst, FN):
@@ -358,6 +361,10 @@ def gain_report(bst, FN):
         best = min(rank[j] for j in je); share = sum(g[j] for j in je) / tot
         log(f"  SANITY exposure best gain rank {best} of {len(g)}, exposure gain share {share:.3f} -> "
             + ("OK" if best <= 20 else "STOP-CHECK (no exposure column in the top 20: join wrong?)"))
+    if EXTRA_NAMES:
+        jx = [FN.index(n) for n in EXTRA_NAMES]
+        log("  EXTRA gain ranks: " + ", ".join(f"{FN[j]} #{rank[j]} {g[j] / tot:.4f}" for j in jx)
+            + f" | in top 30: {sum(rank[j] <= 30 for j in jx)} of {len(jx)}, extra gain share {sum(g[j] for j in jx) / tot:.3f}")
 
 
 def mnl_head(Xtr, ytr, Xte):
@@ -529,6 +536,16 @@ def run_head():
         enames = ["xp_" + n for n in enames]
         log(f"production exposure block {os.environ['EXPO']}: {len(enames)} columns, non-finite train cells "
             f"{int((~np.isfinite(Etr)).sum())}")
+    XE = os.environ.get("EXPO_EXTRA", "")      # L28: extra expo columns (mg_l28_expoB.py), keyed by the same cache rows
+    if XE:
+        assert not NOEXPO, "EXPO_EXTRA with NOEXPO=1"
+        z = np.load(XE)
+        assert str(z["mode"]) == HMODE, f"EXPO_EXTRA {XE} is a {z['mode']} file, head is {HMODE}"
+        assert np.array_equal(z["Rtr"], Rtr) and np.array_equal(z["Rte"], Rte), f"EXPO_EXTRA {XE} rows != cache rows"
+        xn = ["xp_" + str(x) for x in z["names"]]
+        Etr = np.hstack([Etr, z["Ftr"].astype(F32)]); Ete = np.hstack([Ete, z["Ate"].astype(F32)]); enames = enames + xn
+        EXTRA_NAMES[:] = xn
+        log(f"extra exposure block {XE}: {len(xn)} columns {xn}")
     EXPO_NAMES = set(xnames) | set(enames)
     FN = lnames + xnames + enames
     assert len(set(FN)) == len(FN), "duplicate feature names"

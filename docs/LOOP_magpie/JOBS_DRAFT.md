@@ -1201,3 +1201,110 @@
   (asserted in every fit: inner, house, hash); no hyperparameter, column or arm choice uses a held-out label (all fixed in
   advance); the Caruana weights are fitted on train halves only. The full-val fit is used only for EVAL rows (val labels
   are legitimate training labels for the 27 Jan rows). No eval labels are read.
+
+## JOB-magpie-L28 [OPEN] L28 + L29: (a) `l15_l14h` = the kept l15_l14 head + history-as-exposure columns (feinmaster F1 `ex_cos_B`, gap, within-event centred forms), JOB-magpie-22's L14 b0 column files reused, NSEED=6 MNL_SEEDS=3; (b) `l15_l14c0` = the same head on L14 c0's columns (K8 spherical-every, own col fits); optional rider `l15_l23` (L23 averaged items via QLOAD); gate vs pool + kept (and with l15_l14xm out of the base), finals for passing arms only
+- from: loop-magpie · posted: <YYYY-MM-DD HH:MM>
+- why: the only magpie gain above the noise floor is L1-basin taste x the production exposure block in one head
+  (l15_l14xm kept, +0.00035; without the block -0.00000). (a) feinmaster A1 found that each user's own HISTORY items are
+  exposure evidence nobody uses (+0.00020 net as a linear rider on the blend, 4/4); L28 puts it where the head learns
+  interactions. Expected standalone 0.8140-0.8155 (l15_l14xm 0.81336), vs pool + kept +0.00005..+0.00018,
+  P(>= +0.00010) ~0.35; as the basin's representative (l15_l14xm out) +0.00045..+0.00060. (b) c0 is the one L14
+  realisation with a different item geometry (light head 0.80138, rho 0.889 vs blend, 0.847 vs L1); expected
+  `l15_l14c0xm` 0.808-0.811, rho 0.915-0.925, vs pool + kept +0.00003..+0.00014, P(>= +0.00010) ~0.25. It must sit as
+  its OWN family (the l1l14 pack lesson), hence a separate arm with its own column dir.
+- code: recipe = claude-dev@<CLAUDE_DEV_COMMIT> (r5b_expo.py, box/gate.py), **plus seven files copied in from
+  loop-magpie@<COMMIT>**: `mg_l1_sals.py`, `mg_l11_family.py` (EXPO_ONLY path only; unused when the expo caches are
+  reused), `mg_head.py` (+ `EXPO_EXTRA=<npz>` hook, default off: extra expo columns appended as `xp_<name>` after
+  asserting mode and Rtr / Rte equal to the cache's; `EXTRA gain ranks` log line), `mg_l15_driver.sh` (+ arms
+  `l15_l14h` (LIN=l14 + EXPOB=1), `l15_l14c0` / `l15_l23` (LIN=l14 with the job's L14CFG); `CDR` is now an env (default
+  data_l15); `{mode}` in a lineage cfg -> val|final per column fit; check() refuses an L14CFG / CDR that does not match
+  the arm; default ARMS / FINAL_ARMS / paths unchanged), `mg_l9_adapters.py`, `mg_l14_sph.py` (as JOB-magpie-22, + the
+  L23 QLOAD hook), **`mg_l28_expoB.py` (new)**. No existing file is edited; no external code (the F1 computation is
+  re-implemented from Nihal's `fm_f1_histexpo.py` on loop-feinmaster, read-only). Untested (laptop runs no compute):
+  dry + smoke first.
+- what (a): `mg_l28_expoB.py` MODE=val|final, on exactly the cache rows (Rtr blocks c_1..c_3 / c_1..c_6, test Rva at C4 /
+  final_Rev at C7), at each cutoff c: old = r5b_expo's ex_cos / ex1_17 / ex_nimp (base impressions e_ts < c + target
+  slates, SVD k=24); B = the same with each target user's history items (entries of its first target event in the frame
+  with h_ts < T0; entries in [T0, c) are already base impressions, coverage printed; entries >= c never read) added to
+  the SVD matrix and to the profile sum / count. Columns `exB_cos exB_dot exB_nimp exB_gap (= exB_cos - ex_cos)
+  cen_ex_cos cen_exB_cos cen_exB_gap` (cen = minus the 10-row event mean, / training-frame sd), written to
+  `box/work/l15/expoB_{val,final}.npz` (Ftr / Ate / names / Rtr / Rte / mode / cen_sd). Built-in checks: the recomputed
+  old ex_cos / ex1_17 / ex_nimp must match the head's expo file column by column (corr > 0.999, proves the row
+  alignment); exB_nimp >= ex_nimp everywhere and equal for users without extra history; LEAKTEST=1 recomputes block 1
+  with every non-target slate item and label at/after c_1 and every history item at/after T0 randomised (columns must
+  not move). Head `l15_l14h` = JOB-magpie-22's `l15_l14` + these 7 columns, `HEAD_ENV="NSEED=6 MNL_SEEDS=3"`.
+- what (b): `l15_l14c0` = the same head (no extra columns, default NSEED 4 / MNL_SEEDS 1 as l15_l14xm) on L14 c0 columns:
+  `L14CFG="MG_ADAPTERS=mg_l9_adapters K=8 SPH=8 SPH_MODE=every W0=0 ANC=0.3 WSNC=0.1 INIT=svd WS=0.1 LAM=3 SW=20 A=0.3
+  BIAS=0 IVAR=1 SKAGG=mean"` (JOB-magpie-13's c0 line), `CDR=data_l15c0`; 4 val + 7 final col fits.
+  Rider `l15_l23` ONLY if JOB-magpie-21's PRETEST says an L23 average beats b0 raw AND its Q8 files exist for that arm
+  (val days 1-4; final days 1-7 = JOB-21's final qfit + `STEP=qavg QMODE=final ARMS=<arm>` run first):
+  `L14CFG="MG_ADAPTERS=mg_l9_adapters K=8 SPH=8 SPH_MODE=end W0=0 ANC=0.3 WSNC=0.1 INIT=svd WS=0.1 LAM=3 SW=20 A=0.3
+  BIAS=0 IVAR=1 SKAGG=mean QLOAD=<job_l23 abs path>/data/mg_l23q/mg_l23_Q8_<arm>_{mode}_c{c}.npy"`, `CDR=data_l15l23`
+  (`{mode}` is filled by the driver, `{c}` by mg_l14_sph).
+- needs: the box K24 caches; torch in .venv; **JOB-magpie-22's L14 b0 column files**
+  `../job_l22/data_l15/l14/mg_head_l14_{val,final}_c*.npz` (linked below: no b0 refit); the expo caches JOB-magpie-22
+  used (val `$BOX/box/work/k24/expo_val.npz`, auto-detected; final `../job_l15/box/work/l15/expo_final.npz` via EXPO_DIR).
+- run (Linux bash; the two `run`s may go in parallel from the same worktree: separate column dirs and logs, the expo
+  files are only read, expoB is built by (a) only, under flock):
+  ```
+  git fetch origin claude-dev loop-magpie; git worktree add ../job_l28 <CLAUDE_DEV_COMMIT>
+  for f in mg_l1_sals.py mg_l11_family.py mg_head.py mg_l15_driver.sh mg_l9_adapters.py mg_l14_sph.py mg_l28_expoB.py; do
+    git show <COMMIT>:$f > ../job_l28/$f; done
+  cd ../job_l28; export BOX=<box repo root>
+  mkdir -p data_l15; ln -s "$(cd ../job_l22/data_l15/l14 && pwd)" data_l15/l14     # JOB-magpie-22's b0 columns
+  export EXPO_DIR=$(cd ../job_l15/box/work/l15 && pwd)                               # its expo_final.npz
+  # (a) L28
+  ARMS=l15_l14h FINAL_ARMS=l15_l14h bash mg_l15_driver.sh dry            # -> L14 [... K=24 ... end ...] + DRY_OK
+  ARMS=l15_l14h FINAL_ARMS=l15_l14h SMOKE_LIN=l14 SMOKE_EXPOB=1 bash mg_l15_driver.sh smoke
+      # b0 smoke cols (SW=2, 2,000 events, LEAKTEST=1) into data_l15_smoke/l14, then the FULL expoB val build with its
+      # LEAKTEST (reused by the run), then the head smoke with EXPO_EXTRA -> SMOKE_OK
+  ARMS=l15_l14h FINAL_ARMS=l15_l14h FINAL=pass ARM_P=1 NT=8 CP=4 HEAD_ENV="NSEED=6 MNL_SEEDS=3" \
+      nohup bash mg_l15_driver.sh run > box/logs/l15_driver_l28.out 2>&1 &
+  # (b) L29
+  export C0CFG="MG_ADAPTERS=mg_l9_adapters K=8 SPH=8 SPH_MODE=every W0=0 ANC=0.3 WSNC=0.1 INIT=svd WS=0.1 LAM=3 SW=20 A=0.3 BIAS=0 IVAR=1 SKAGG=mean"
+  L14CFG="$C0CFG" CDR=data_l15c0 ARMS=l15_l14c0 FINAL_ARMS=l15_l14c0 bash mg_l15_driver.sh dry
+  L14CFG="$C0CFG" CDR=data_l15c0 ARMS=l15_l14c0 FINAL_ARMS=l15_l14c0 SMOKE_LIN=l14 bash mg_l15_driver.sh smoke
+      # c0 smoke cols (LEAKTEST=1) into data_l15c0_smoke/l14, head smoke log box/logs/l15_smoke_head_data_l15c0.log
+  L14CFG="$C0CFG" CDR=data_l15c0 ARMS=l15_l14c0 FINAL_ARMS=l15_l14c0 FINAL=pass ARM_P=1 NT=8 CP=4 \
+      nohup bash mg_l15_driver.sh run > box/logs/l15_driver_l29.out 2>&1 &
+  # rider (only on the condition above): L14CFG="<rider line>" CDR=data_l15l23 ARMS=l15_l23 FINAL_ARMS=l15_l23, then
+  #   dry / smoke / run exactly as (b) (smoke final cols need the _final_ Q8 files; without them the smoke fails there)
+  ```
+  Stop and report at the first dry / smoke failure. Paste from the smokes: the cols `LEAKTEST_OK` count and the
+  `L14 MODE lib ... K 24 -> 8 SPH 8 end` (a) / `K 8 -> 8 SPH 8 every` (b) lines; from `box/work/l15/expoB_val.log` the
+  `cut`, `corr(ex_cos, exB_cos)`, `EXPO check` (corr must be > 0.999; if it fails the expo file was built on other rows
+  or another base set: stop, and do not lower EXPO_CORR_MIN without saying so), `LEAKTEST_OK` and `EXPOB_OK` lines; from
+  the head smoke the `extra exposure block` and `EXTRA gain ranks` lines.
+- gate: the driver gates `<N>{xm,x}` vs pool + kept from $BOX (`box/gate.py gate --name <N>{xm,x} --val
+  <job>/box/work/l15/<N>{xm,x}_va.npy --val-rows <job>/box/work/l15/<N>_Rva.npy`). By hand in addition, for
+  **l15_l14h{xm,x} and l15_l14c0{xm,x} with l15_l14xm OUT of the base** (replacement test: should either be the basin's
+  representative instead?): gate.py from a scratch dir holding links to `adx/` and `box/gate.py` and a COPY of
+  `box/kept.json` without l15_l14xm (`python -c "import json; k=json.load(open('box/kept.json')); json.dump([f for f in k
+  if f['name']!='l15_l14xm'], open('<scratch>/box/kept.json','w'), indent=1)"`); never edit the live kept.json while
+  autokeep runs; report l15_l14xm's own drop-one value next to it. Optional, if the box has Nihal's A1 payload unpacked
+  (`fm_exporesid_va.npy` + `fm_pool_rva.npy`): the same l15_l14h gate with A1 added to a scratch kept list (overlap
+  check). Keep rule (box): >= +0.00010, >= 3/4 folds vs pool + kept. An arm that passes ONLY with l15_l14xm dropped is not
+  kept: run its final by hand (`FINAL=all`, same env, resumable: the val leg is skipped by its done marker) and flag it
+  as a replacement candidate (the coordinator decides the swap).
+- please paste, per arm, in this order: (1) `grep -E "extra exposure|top 30 by gain|EXTRA gain|SANITY"
+  box/work/l15/l15_l14h_val.log` (**are exB_* / cen_* in the gain top 30?** if none is, the information is already
+  absorbed by the block: say so); (2) the VAL / POOL lines (standalone vs l15_l14xm 0.81336, rho vs blend, GBDT vs MNL
+  Spearman); (3) all gate outputs with folds; (4) `box/logs/l15_summary.txt` (L28) and
+  `box/logs/l15_summary_data_l15c0.txt` (L29). SANITY STOP-CHECK -> do not keep.
+- outputs: `box/work/l15/expoB_{val,final}.npz` + logs; per arm N in {l15_l14h, l15_l14c0[, l15_l23]}:
+  `box/work/l15/N{x,m,xm}_va.npy` + `N_Rva.npy`, `N_GATED_{xm,x}`; finals (passing arms only, FINAL=pass)
+  `box/work/l15/l1/N{x,m,xm}_ev.npy` + `N_Rev.npy`; c0 column files `data_l15c0/l14/`. Upload va / ev / row files, the
+  expoB logs and both summaries.
+- resources (estimates): expoB build = 2 SVDs (k=24, 54k x 50k) per cutoff (+2 for the LEAKTEST): val ~20-30 min, final
+  ~30-40 min, < 8 GB. l15_l14h head val ~50-60 min (6 GBDT seeds + 3 MNL seeds; JOB-22's l15_l14 was ~30 min / 9.3 GB),
+  ~10 GB; final ~90 min, ~19 GB. c0 col fits 11 x ~15 min at K8 (~2.5 GB each, CP=4 -> ~45 min), head val ~30 min 9 GB,
+  final ~55 min 18 GB. Both legs in parallel: < 35 GB peak, ~2.5-3 h wall to both finals.
+- leak check: expoB at cutoff c reads base impressions with e_ts < c (labels never read), the target rows' own slates
+  (production rule) and the target user's history entries with h_ts < T0 <= c (asserted < c; entries >= c are never
+  read, HCUT=1); eval history is entirely < C7. The cen sd is a training-frame constant; within-event centring uses the
+  row's own 10-row slate. The builder's LEAKTEST (smoke) randomises every non-target slate item and label at/after c_1
+  and every history item at/after T0 and asserts identical columns; the expo-file match proves the row join, and the
+  head asserts expoB's Rtr / Rte equal the cache's. c0 / L23 column fits at c_d read slates e_ts < c_d and history
+  h_ts < c_d only (cols LEAKTEST in each smoke); every scored event has e_ts >= c_d (asserted); L23 QLOAD files come
+  from fits at the same cutoff and mode (the driver refuses a QLOAD template that does not resolve to `_<mode>_c`).
+  No eval labels are read.
