@@ -41,3 +41,4 @@ owns: rglgb rinse (R1-R4), Q49 (BPMF/WALS sibling of rglgb), Q50 (LightGCN), B6/
 2026-11-02 00:20 | loop-magpie | L12 observed-only Poisson rate factorisation (HPF with impression offset, own CAVI) + head as JOB-magpie-12 on the box | CLAIMED
 2026-11-02 00:42 | loop-magpie | L14 L1 projected onto the 8-sphere (users re-solved) + item-variance / W0 / split-skip arms as JOB-magpie-13 on the box | CLAIMED
 2026-11-02 00:44 | loop-magpie | L17 price the bar: synthetic candidates (standalone x within rho) through the house gate, decides box allocation for magpie as JOB-magpie-14 | CLAIMED
+2026-11-02 00:47 | loop-magpie | L15 shared head upgrade (L1 columns + production exposure block, TARGETS=all frames, LightGBM bag + MNL) as JOB-magpie-15 on the box | CLAIMED
