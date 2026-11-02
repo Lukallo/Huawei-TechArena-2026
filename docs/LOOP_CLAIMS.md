@@ -97,3 +97,4 @@ owns: rglgb rinse (R1-R4), Q49 (BPMF/WALS sibling of rglgb), Q50 (LightGCN), B6/
 2026-11-02 14:27 | box5 (claude-dev) | J16 ShushantaTUD/TechArena-Hackathon rebuild (J6 recipe) + its MF/two-tower sub-scores as families | CLAIMED
 2026-11-02 14:28 | box6 (claude-dev) | J15 YASASHWI70/techarena_ctr rebuild (J6 recipe) + its taste/iALS sub-models as families | CLAIMED
 2026-11-02 14:27 | loop-magpie | B3 outside-option fine-tune as backbone of one K24 exposure family (vs same-recipe control) as JOB-magpie-31 (box1) | CLAIMED
+2026-11-02 14:31 | loop-magpie | L32 licence-safe fallback (no Russ-YANG families) | DONE: +0.00039 over r6_rg held-out; cost -0.00039 vs the r7joint refit set; nothing re-admitted; CSV on box1 for Luka only
