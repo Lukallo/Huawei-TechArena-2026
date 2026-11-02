@@ -177,3 +177,4 @@ The L14 basin is covered by b0 + the l15_l14hxm rider.
   a no-op for within-fit cos/dot columns, so vectors are never mixed), l15_l14 head NSEED 12 / MNL_SEEDS 4.
   Incumbent reference: `GATE box4_ref_l15_l14xm` vs shipped set minus l15_l14xm (val 0.81779): PASS house +0.00021 (4/4)
   [2.2e-4 1.9e-4 2.2e-4 1.9e-4]. J10 must beat that as a replacement.
+- rgch (Adarsh choice head, 2 seeds): val 0.81256, rho 0.950, house +0.00001 (4/4) vs pool + 8 kept: FAIL. JOB-adarsh-r7-1 DONE.
