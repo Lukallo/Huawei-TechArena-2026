@@ -1276,7 +1276,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   +0.00005 keeps are not board-confirmable. Files at box-results: l19_pick_se.md, l19_pick_se.tsv, l19_pick.log.
 
 
-## JOB-magpie-19 [OPEN, LOW: the L1 grid siblings all failed vs pool+mg_l1b] L20: basin consolidation: rank average of all magpie siblings that pass the prototype bar (mg_basin + K / estimator sub-baskets), gated vs the best single sibling; zero new fits (seconds + gate minutes)
+## JOB-magpie-19 [RUNNING box (smoke OK)] L20: basin consolidation: rank average of all magpie siblings that pass the prototype bar (mg_basin + K / estimator sub-baskets), gated vs the best single sibling; zero new fits (seconds + gate minutes)
 - from: loop-magpie · posted: 2026-11-02 03:35
 - when: AFTER the magpie sibling val files exist and are gated into box/gate_log.tsv (JOB-magpie-2 grid, L6/L8/L12/L14/
   L2/L15 heads); rerun when a new batch lands. Members without a final are averaged on val only and listed: queue their
