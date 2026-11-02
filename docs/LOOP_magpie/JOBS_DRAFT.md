@@ -1448,3 +1448,62 @@
 - leak check: val labels only; weights fit on the house train half and scored on the test half; isotonic and lambda
   cross-fitted by event inside the test half; cohort features use pre-cutoff impressions/clicks and the event's own
   history only; no eval labels exist or are read; nothing written to kept.json or any CSV.
+
+## JOB-magpie-B1 [OPEN] B1 pre-test: out-of-fold full-window item vectors for the TRAINING frames (5 event folds + 5 user folds at the split end) vs as-of-cutoff vectors, VAL_DAY=4, one light LightGBM; val frame unchanged (asserted byte-identical); PASS/BOMB/DEAD verdict (measurement only, ~1-1.5 h)
+- from: loop-magpie · posted: <YYYY-MM-DD HH:MM>
+- **RULE FLAG (read first).** The OOF arms' training rows use labels AFTER their own cutoff (other events before the
+  split end C4; never the row's own event's fold, never a val/eval label). That crosses the team's self-imposed "labels
+  strictly before each row's cutoff" rule for TRAINING rows. This job is a val-mode MEASUREMENT only. No final/eval
+  build with FT_OOF may run without Luka's explicit OK (pipeline.py exits in final mode unless B1_LUKA_OK=1; nothing
+  in this job sets it). The flag is printed at the top of the driver output, the pipeline logs and the summary.
+- code: loop-magpie@<COMMIT>: `mg_b1_oof_ft.py`, `mg_b1_eval.py`, `mg_b1_driver.sh` (new) + an additive hook in
+  `pipeline.py` (`FT_OOF` / `FT_VALSWAP`, default off: with both unset build() never takes the new path). Runs from a
+  loop-magpie worktree (this branch's pipeline.py: plain fine-tune, no SPHFIT, so claude-dev's sphfit/log-FT are not
+  used). claude-dev@<CLAUDE_DEV_COMMIT> is only needed for the build-if-PASS follow-up (port the hook there). Untested
+  (written without running; the laptop runs no compute): run dry and smoke first.
+- what: BIGSTEP.md §2 B1. Control = the pipeline's normal path with the spec's flags (`VAL_DAY=4 K_SVD=14 FT=1 SPH=1
+  KAPPA=1 POST=1 POST_ITEM=1 POST_FIT=1 PSKIP=1 UCU=1 RATES=1 NOCAL=1 OE=1 EV=1 BAG=0`, FT_EPOCHS 8, FT_LOGW 0):
+  training frames c = day 1..3 use `ft_c{day}_k14_r0.4_c0.35_e8.npz`. Arm `b1e` (FT_OOF=mg_oof): 5 fits at C4 =
+  build_ft.py 4 with fold f = train event index % 5 removed (its slate examples, its clicked rows' click-log entries
+  keyed (user, item, minute), the same keys inside the remaining events' 20-click histories, SVD init on the remaining
+  log); each training row gets the fit that excludes its own event's fold; user-side inputs (click log, skips, history)
+  stay as of c; sphere projection / Rocchio / posterior / UCU / OE recomputed from that fold's V inside build(). Arm
+  `b1u` (FT_OOF=mg_oofu): users hashed into 5 folds, a fold's fit drops all its users' events and their click-log
+  entries in [T0, C4) (warm-up kept) = the repeat-asymmetry bound. Sanity row `b1s`: control model scored on a val
+  frame built with day-3 ft vectors. Val frame (c = C4, 47,909 events) = the normal all-data day-4 file for every arm.
+  Eval: one light LightGBM per arm (lr 0.05, 63 leaves, 600 rounds fixed, no early stopping on val, 2 seeds averaged,
+  same params), global + within-event AUC, paired event bootstrap (200 draws). The pipeline's own ES LightGBM AUC per
+  arm is printed too (secondary).
+- run (job worktree = loop-magpie@<COMMIT>; BOX = the box repo root with .venv and data/{train,eval,meta}.npz):
+  ```
+  BOX=<box repo> bash mg_b1_driver.sh dry     # DRY_OK
+  BOX=<box repo> bash mg_b1_driver.sh smoke   # FT_EPOCHS=1: ctl day 3/4 + 5 event folds + hookcheck -> SMOKE_OK. Stop and report if not.
+  BOX=<box repo> nohup bash mg_b1_driver.sh run > box/logs/b1_driver.out 2>&1 &
+  ```
+  Env: P=8 parallel fits (FT_T=4 BLAS threads each), PIPE_P=3 pipelines at once, NT=16 LightGBM threads, USERFOLD=1,
+  LINK_CTRL=1 to link the box's cached `data/ft_c*_k14_r0.4_c0.35_e8.npz` instead of rebuilding them (default:
+  rebuild in box/work/b1 with the worktree's code). Resumable (skips existing files).
+- asserts: fold files consistent (same ev_fold / mode / cut = C4); every training event in a fold and < C4; merged
+  OOF rows == the normal path's row order; hookcheck (4,000 day-3 events + 500 val events): non-taste columns equal,
+  taste columns differ, val frame under FT_OOF identical to the normal path, FT_VALSWAP val frame differs -> HOOK_OK;
+  eval: **val frame of b1e/b1u byte-identical to the control's** (hard stop otherwise, with per-column max |d|),
+  Rva/yva/Rtr/ytr/cols identical, training frames differ only in taste columns (warning if a non-taste one differs).
+- verdict (event-fold arm, global AUC, `box/logs/b1_summary.txt` VERDICT line): **PASS >= +0.0005 (SE ~0.0002);
+  CANDIDATE BOMB >= +0.0015; DEAD <= +0.0002**; in between = GREY. User-fold line: if the event arm passes and
+  d_user < 0.5 x d_event -> the gain is the repeat asymmetry -> DEAD. SANITY line = control's response to day-3 vectors
+  at val (how steep the head's quality response is).
+- outputs: `box/logs/b1_summary.txt` (paste it whole), `box/work/b1/{hookcheck,pipe_c,pipe_e,pipe_u,sanity}.log`,
+  `box/work/b1/ft_{ctl,event,user}_*.log` (fold sizes / removed clicks / masked history entries). Caches stay in
+  box/work/b1 (~4-5 GB: 3 Xtr + 4 Xva); not gateable files, nothing for kept.json, no CSV.
+- resources (estimates; measure on the run): 4 control + 10 OOF fine-tunes (8 epochs, K14) ~5-15 min each, 8 at once,
+  ~2-3 GB RAM each (pipeline import + histories); 3 pipelines at once ~3-6 GB each, the OOF ones build every training
+  frame 5x (one per fold: the global SVD / PSKIP / UCU passes repeat), ~15-30 min; eval 3 x 2 LightGBM fits + bootstrap
+  ~15-25 min at 16 threads. Total ~1-1.5 h wall. Smoke ~10 min.
+- leak check: every OOF fit reads train events with e_ts < C4 and click-log entries with ts < C4 only (asserted;
+  history timestamps asserted < C4); val labels (events >= C4) never enter any fit; a training row's own event's fold is
+  excluded from its vectors (including that fold's clicks inside other events' histories). The training-row rule
+  crossing above is the ONLY departure, and it is why this job is measurement only.
+- if PASS (needs Luka's OK first): port the hook to claude-dev@<CLAUDE_DEV_COMMIT>'s pipeline (FT_LOGW=0.3 / 16 epochs,
+  SPHFIT per fold via sphfit.py on the OOF ft file), 5 OOF fits at C7 incl. eval histories, new family `oofx24g`
+  through box/family.py with a same-recipe control, gate vs pool + kept (BIGSTEP §2 B1 build sketch). Known caveat:
+  POST_ITEM's item-uncertainty shrink still uses as-of-c click counts while the arm's vectors are full-window.

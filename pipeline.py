@@ -119,6 +119,8 @@ def padded_hist(D, evs):
 # ---------------------------------------------------------------- features
 def build(c, D, evs, with_label):
     """Features for all 10 rows of each event in evs (event indices into D), as of cutoff c."""
+    if (FT_OOF or FT_VALSWAP) and USE_FT and not _B1_INNER and _SPLIT_END is not None:
+        return _build_b1(c, D, evs, with_label)   # B1 pre-test hook (off by default; see _build_b1)
     tt = time.time()
     evs = np.sort(evs)
     # rows of these events, grouped by event (10 consecutive rows each)
@@ -705,6 +707,8 @@ def warm_events(c, seed=0):
 def get_ft(c, Vn):
     """Softmax fine-tuned item vectors (softmax_ft.py) from clicked train events before c, cached."""
     global _ALLH
+    if _FT_OVERRIDE is not None:   # B1 hook: vectors chosen by _build_b1 for this (sub)frame
+        return _FT_OVERRIDE
     if FT_LOGW > 0:   # Luka's lineage (origin/claude-dev); WARM/FT_SEED do not apply to it
         path = f"{DATA}/ft_c{int(c)}_k{K_SVD}_r{SVD_ROW}_c{SVD_COL}_e{FT_EPOCHS}_lw{FT_LOGW:g}.npz"
         if os.path.exists(path):
@@ -730,6 +734,82 @@ def get_ft(c, Vn):
     np.savez(path, V=V, b=b)
     return V, b
 _ALLH = None
+
+
+# ---------------------------------------------------------------- B1 pre-test hook (loop-magpie, BIGSTEP.md §2 B1)
+# Off by default: with FT_OOF and FT_VALSWAP unset, build() never calls _build_b1 and nothing changes.
+#   FT_OOF=mg_oof   training frames (D is T, c < split end) get the item vectors of the out-of-fold fit at the split end
+#                   (mg_b1_oof_ft.py: {DATA}/{FT_OOF}{f}_c{split}_k..npz) that EXCLUDES their own event's fold; user-side
+#                   inputs (click log, skips, history) stay as of c. The split-end frame (val) / eval frame: normal path.
+#   FT_VALSWAP=<c'> the split-end val frame uses the plain ft file of the earlier cutoff c' (sanity row only).
+# RULE FLAG: with FT_OOF, training rows use labels AFTER their own cutoff (other events before the split end; never the
+# row's own event, never val/eval labels). That crosses the team's self-imposed leak rule for training rows. Pre-test
+# measurement only; final mode refuses FT_OOF unless B1_LUKA_OK=1 (Luka's explicit OK).
+FT_OOF = os.environ.get("FT_OOF", "")
+FT_VALSWAP = int(os.environ.get("FT_VALSWAP", 0))
+_FT_OVERRIDE = None   # (V, b) returned by get_ft while set
+_B1_INNER = False     # True inside _build_b1's own build() calls (no re-dispatch)
+_SPLIT_END = None     # set by main(): val split end (val mode) or CUT (final); None when pipeline is imported
+_B1_Z = None
+
+
+def _b1_folds():
+    """The FT_OOF fold files (cached): V, b, ev_fold (fold of every train event before the split end, -1 after)."""
+    global _B1_Z
+    if _B1_Z is None:
+        nf = int(os.environ.get("FT_OOF_NFOLD", 5)); Z = []
+        for f in range(nf):
+            p = f"{DATA}/{FT_OOF}{f}_c{int(_SPLIT_END)}_k{K_SVD}_r{SVD_ROW}_c{SVD_COL}_e{FT_EPOCHS}.npz"
+            z = dict(np.load(p))
+            assert int(z["fold"]) == f and int(z["nfold"]) == nf and int(z["cut"]) == int(_SPLIT_END), p
+            assert z["V"].shape == (NI, K_SVD) and len(z["ev_fold"]) == len(T["e_ts"]), p
+            if f:
+                assert np.array_equal(z["ev_fold"], Z[0]["ev_fold"]) and str(z["mode"]) == str(Z[0]["mode"]), p
+            Z.append(z)
+        log(f"B1 FT_OOF={FT_OOF}: {nf} {Z[0]['mode']}-fold item fits at c={int(_SPLIT_END)} for the training frames. "
+            "RULE FLAG: training rows use labels after their own cutoff (never their own event's fold, never val/eval "
+            "labels); crosses the team's leak rule for training rows; measurement only, no final without Luka's OK")
+        _B1_Z = Z
+    return _B1_Z
+
+
+def _build_b1(c, D, evs, with_label):
+    """build() for the B1 hook: split evs by OOF fold, build each part with that fold's vectors, merge back into the
+    normal path's row order (asserted). Frames the hook does not touch go through the normal path unchanged."""
+    global _FT_OVERRIDE, _B1_INNER
+    assert FT_LOGW == 0 and not USE_WARM and FT_SEED == 0 and not USE_SPHFIT, "B1 hook: plain fine-tune, no SPHFIT"
+    evs = np.sort(evs)
+    if FT_OOF and D is T and c < _SPLIT_END:
+        Z = _b1_folds(); fo = Z[0]["ev_fold"][evs]
+        assert (fo >= 0).all() and (T["e_ts"][evs] < _SPLIT_END).all(), "B1: a training event outside the OOF folds"
+        parts = [(evs[fo == f], (Z[f]["V"], Z[f]["b"])) for f in range(len(Z)) if (fo == f).any()]
+        log(f"  B1 OOF frame c=day{(c-T0)/DAY:.2f}: events per fold {[len(p[0]) for p in parts]}")
+    elif FT_VALSWAP and D is T and c == _SPLIT_END:
+        assert FT_VALSWAP < c
+        z = np.load(f"{DATA}/ft_c{int(FT_VALSWAP)}_k{K_SVD}_r{SVD_ROW}_c{SVD_COL}_e{FT_EPOCHS}.npz")
+        parts = [(evs, (z["V"], z["b"]))]
+        log(f"  B1 sanity: split-end frame with the ft vectors of c={FT_VALSWAP}")
+    else:
+        parts = [(evs, None)]
+    out = []
+    try:
+        _B1_INNER = True
+        for ef, ov in parts:
+            _FT_OVERRIDE = ov
+            out.append(build(c, D, ef, with_label))
+    finally:
+        _B1_INNER = False; _FT_OVERRIDE = None
+    if len(out) == 1:
+        return out[0]
+    cols = out[0][3]
+    assert all(o[3] == cols for o in out)
+    rows = np.concatenate([o[2] for o in out]); o_ = np.argsort(D["r_ev"][rows], kind="stable")
+    X = np.concatenate([o[0] for o in out])[o_]; rows = rows[o_]
+    y = np.concatenate([o[1] for o in out])[o_] if with_label else None
+    sel = np.zeros(len(D["e_ts"]), bool); sel[evs] = True
+    ref = np.where(sel[D["r_ev"]])[0]; ref = ref[np.argsort(D["r_ev"][ref], kind="stable")]
+    assert np.array_equal(rows, ref), "B1: merged rows differ from the normal path's order"
+    return X, y, rows, cols
 
 
 def get_ft_log(c, Vn, path):
@@ -891,6 +971,9 @@ def final_iters():
 
 
 def main(mode):
+    global _SPLIT_END
+    if FT_OOF and mode != "val" and os.environ.get("B1_LUKA_OK") != "1":
+        sys.exit("FT_OOF (B1) in final mode crosses the team's leak rule for training rows: needs Luka's explicit OK")
     if mode != "val" and not env_on("BAG"):
         n_it = final_iters()  # resolve before the slow feature build, so a bad path fails fast
     if mode == "val":
@@ -901,6 +984,7 @@ def main(mode):
     else:
         end = CUT
         tr_cuts = [T0 + d * STEP for d in range(int(DAY / STEP), int(7 * DAY / STEP))]
+    _SPLIT_END = int(end)   # B1 hook only (FT_OOF / FT_VALSWAP); unused otherwise
     Xs, ys, Rs = [], [], []
     for c in tr_cuts:
         X, y, r_, cols = build(c, T, train_events(c, end), True)

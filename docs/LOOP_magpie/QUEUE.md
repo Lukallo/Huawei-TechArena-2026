@@ -1260,7 +1260,7 @@ cheap prototype test, build spec, leak note. The discoverer appends; the gate ex
      Luka's areas measured null; real = twin segment by segment; twin leaves 0.09 global of pure estimation variance). The
      two unmeasured places are B1 and B2; B3/B4 are small and only for idle box time. -->
 
-## B1 [OPEN, rank 1; BIGSTEP.md §2 B1; needs Luka's OK on the training-row leak line before any FINAL] Train/serve quality alignment: OOF full-window item vectors (5 event folds, fitted on all clicks before the split end) for the TRAINING frames; eval/val frame unchanged
+## B1 [CODED, rank 1; BIGSTEP.md §2 B1; needs Luka's OK on the training-row leak line before any FINAL] Train/serve quality alignment: OOF full-window item vectors (5 event folds, fitted on all clicks before the split end) for the TRAINING frames; eval/val frame unchanged
 - Mechanism: frames at c = day 1..6 use vectors fitted on 62k..370k clicks, eval uses 432k + histories; the GBDT learns
   taste trust at a lower SNR than it meets at eval. Expected +0.0003..+0.0015 val (P(>= +0.001) 0.2).
 - Pre-test (< 30 min box after ~1.5 h code): VAL_DAY=4, `K_SVD=14 FT=1 SPH=1 KAPPA=1 POST=1 POST_ITEM=1 POST_FIT=1 PSKIP=1
@@ -1273,6 +1273,9 @@ cheap prototype test, build spec, leak note. The discoverer appends; the gate ex
   same-recipe control. Then a user-fold OOF arm to bound the repeat-asymmetry (if user-fold << event-fold: DEAD).
 - Leak: training rows use labels after their own cutoff but before the split end (never the row's own event, never
   val/eval labels); competition-legal, crosses the team's self-imposed rule for training rows only; val stays honest.
+- Coded (loop-magpie, mg_b1_*): `mg_b1_oof_ft.py` (OOF fits, hookcheck, sanity val frame), FT_OOF / FT_VALSWAP hook in
+  `pipeline.py` (default off; final mode refuses FT_OOF without B1_LUKA_OK=1), `mg_b1_eval.py`, `mg_b1_driver.sh`
+  dry/smoke/run. Job block JOB-magpie-B1 in JOBS_DRAFT.md (not posted).
 
 ## B2 [CODED (tools/loop/mg_b2_between.py; JOBS_DRAFT JOB-magpie-B2), rank 2, 10 min, val files only; BIGSTEP.md §2 B2] Between-event audit of the shipped refit blend (box_r7joint_refit) with a stop rule
 - Rebuild s = refit blend on the 479,090 pool rows (box/refit_write.py weights). (a) global and within AUC; (b) 2-fold
