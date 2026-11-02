@@ -112,7 +112,10 @@ class FamObjective:
         n = len(ytr); assert n % 10 == 0, f"B17: {n} training rows is not a whole number of 10-row events"
         E = np.asarray(ev).reshape(-1, 10)
         assert (E == E[:, :1]).all(), "B17: training Dataset rows are not contiguous 10-row events"
-        assert len(np.unique(E[:, 0])) == len(E), "B17: an event id appears in two 10-row blocks"
+        # An event can be a target in several training frames (TARGETS=all: one block per cutoff, features as of that
+        # cutoff), exactly as the production binary family trains on it; each contiguous 10-row block is its own group.
+        self.n_dup_blocks = len(E) - len(np.unique(E[:, 0]))
+        say(f"B17: {len(E)} training blocks, {self.n_dup_blocks} repeat an event id from another frame (kept, as production)")
         self.Y = np.asarray(ytr, np.float64).reshape(-1, 10); self.nE = len(self.Y)
         k = self.Y.sum(1)
         self.init = None if init is None else np.asarray(init, np.float64).reshape(-1, 10)
