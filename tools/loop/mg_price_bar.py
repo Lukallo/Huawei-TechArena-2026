@@ -341,7 +341,7 @@ if __name__ == "__main__":
         if mode == "B" and "B" not in MODES:
             continue  # solved only for the siblings
         rec = dict(kind=mode, auc_t=a, rho_t=rho, t=t, u=u, note=note)
-        if t is not None:
+        if t is not None and u is not None:   # unreachable cells (u None) are reported n/a, never built
             rec["col"] = cand(t, u, EE if mode == "A" else EW)
         C.append(rec)
     if not L1_IN_BASE:
@@ -351,7 +351,7 @@ if __name__ == "__main__":
         for rho in SRHO:
             t, u, note = sol[("B", a, rho)]
             for m in SMUT:
-                if t is None:
+                if t is None or u is None:
                     print(f"  [sib n/a] auc {a} rho {rho}: {note}", flush=True)
                 else:
                     sib_tasks.append((a, rho, m, t, u))
