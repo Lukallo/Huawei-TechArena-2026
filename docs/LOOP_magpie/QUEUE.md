@@ -1373,7 +1373,7 @@ cheap prototype test, build spec, leak note. The discoverer appends; the gate ex
 - **Overlap:** check box3's G5/G6 definition (research_notes box3_*, box/box3_g5_extra.py) first; if G6 already is
   multi-level, this item is DEAD.
 
-## B9 [OPEN, rank 1; BIGSTEP.md Round 3; ~1.5 h code (own fitter, extend mg_l2's 11-way MNL), ~25 min box; COORDINATE WITH NIHAL before posting (A2 is feinmaster's; this is our own fitter of the same DGP with two more terms, never his code)] Full structural joint MAP: users AND items free on S^7 PLUS the exposure-typicality term and the repeat bonus inside one exact 11-way MNL likelihood with outside option
+## B9 [CODED (mg_b9_jointexpo.py + mg_b9_driver.sh, job block JOB-magpie-B9 in JOBS_DRAFT.md, box2), rank 1; BIGSTEP.md Round 3; ~1.5 h code (own fitter, extend mg_l2's 11-way MNL), ~25 min box; Nihal out of credits, magpie goes ahead (Luka 18:44); our own fitter of the same DGP with two more terms, never his code] Full structural joint MAP: users AND items free on S^7 PLUS the exposure-typicality term and the repeat bonus inside one exact 11-way MNL likelihood with outside option
 - Mechanism. The only above-noise gain of the afternoon was A2 = feinmaster FB2.3, the joint MAP of U and V on S^7 under
   the exact MNL with a constant outside option and warm-up clicks (beta 14, 2 outer rounds; within 0.7891, Spearman vs
   blend 0.878, one column net +0.00028 over the refit set, board +0.00023). Its likelihood has NO exposure term, yet the
@@ -1405,6 +1405,11 @@ cheap prototype test, build spec, leak note. The discoverer appends; the gate ex
   pool slates and labels never enter the fit. ex_cos uses impressions < c + the row's own slate (label-free, as
   production). Eval fit: train < C7 + eval histories strictly before each event; eval slates only as impressions in
   ex_cos; eval labels never. Inside the team rule as written. Val labels only in the gate.
+- Coded (loop-magpie, untested, py_compile / bash -n only): `mg_b9_jointexpo.py` MODE=fit ARM=J|S|S14 (S14 = rider with
+  beta fixed at 14), MODE=gate (box2_fm2.py (c) harness: (a) residual over A = S + R + 0.105 J net of +0.00004, (b) J
+  replacement, REPRO_GATE / noise / our-J controls), MODE=final (C7, CSV only on PASS). Scalars by Newton on the SLATE
+  likelihood only (the warm-up term has no normaliser and would push beta up), t by a decile profile search. Smoke has
+  GRADCHECK (manual U / V / scalar gradients + Hessian vs autograd and finite differences) and EXCOS_MATCH.
 
 ## B8 [CODED (mg_b8_attskip.py + mg_b8_driver.sh, job block JOB-magpie-B8 in JOBS_DRAFT.md), rank 2; BIGSTEP.md Round 3; ~0.5 h code (per-cell weight hook in mg_l14_sph.py / mg_l1_sals.py, as box4's SKAGG), ~10 min box (box3/box4/box5, any K24 cache)] Attention-weighted skips in the signed-ALS item fit: a skip of an item the user is TYPICALLY shown is a strong negative, a skip of an atypical item is not (weight lift^+a; Fable R4's V3 tested only lift^-1 and lost 0.0064)
 - Mechanism. Utility = beta u.v + hinge(typicality) (Q11/T20). A skip of a typical item (high ex_cos) means the user

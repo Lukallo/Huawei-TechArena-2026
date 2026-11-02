@@ -2037,3 +2037,63 @@
   before it (asserted by `chk` and by the family hook); the exposure / Q23 features use impressions and clicks with
   ts < cutoff only (family.py code unchanged); labels are train labels (day 6 < day 7); eval rows and labels are never
   read in val mode. Clean under the team rule.
+
+## JOB-magpie-B9 [OPEN] box2 (holds the JOB-feinmaster-2 machinery: ../fm2 with S_{va,ev}.npy and a2parts/, plus data/sphfit_c1737676800_k24_lw.npy): B9 full structural joint MAP: users AND items free on the 8-ball under the exact 11-way MNL with outside option (= feinmaster A2, OUR fitter) PLUS exposure hinge w1 ex_cos + w2 relu(ex_cos - t) and repeat bonus gamma rep fitted jointly; arm J (= A2) must reproduce within 0.7891 +- 0.001 and Spearman >= 0.99 vs fm_joint_b14_va.npy or STOP; then arms S / S14 gated over the a2 set (cross-fit residual and J-replacement); C7 final only on PASS (~10 min smoke, ~25-40 min run, final ~10 min)
+- from: loop-magpie · posted: <YYYY-MM-DD HH:MM>
+- code: box repo at claude-dev@<CLAUDE_DEV_COMMIT> (r5b_expo.py, box/box2_fm2.py outputs in ../fm2 read as they are),
+  plus from loop-magpie@<COMMIT>: `mg_b9_jointexpo.py` (new) and `mg_b9_driver.sh` (new), copied to the box repo root.
+  No existing file is edited; nothing from feinmaster's code (Nihal's notes only for the A2 recipe). Untested (written
+  without running; the laptop runs no compute): dry and smoke first.
+- what (QUEUE.md B9, BIGSTEP.md Round 3): z_ui = beta u.v + w1 ex_cos + w2 relu(ex_cos - t) + gamma rep - c, 11-way MNL
+  with the outside option (utility 0) on every slate with e_ts < c, plus warm-up clicks (history (user, item, minute)
+  keys with h_ts < c; those in [T0, c) matching a labelled pre-c slate click dropped, match rate logged) as beta u.v
+  terms (A2's treatment). ex_cos = production r5b_expo recipe at c (rank-24 SVD of the row/col^0.5 normalised unique
+  pre-c impressions, factor 0 dropped, profile = the user's pre-c impressions; smoke checks it vs
+  `r5b_expo.exposure_feats` = EXCOS_MATCH); rep = item in the event's own click history. Blocks per outer round: U
+  (projected Nesterov/FISTA on the unit ball, per-row 1/L, L_u = beta^2 n_u, L_i = beta^2 n_i / 4), scalars, V,
+  scalars; scalars = damped Newton on the slate likelihood + a profile search of t over ex_cos deciles (t0 = 40%
+  quantile). A2 recipe: beta 14, c 3.5, OUTER 2, 150 steps per block, V0 = the C4 sphfit cache, score = cos(U, V)
+  (0 for users without pre-cutoff data). Arms: **J** (w1 = w2 = gamma = 0, beta 14, c 3.5 fixed: the A2 reproduction),
+  **S** (all six scalars fitted, the spec arm), **S14** (beta fixed at 14, rider: same temperature as J).
+  Gate (MODE=gate, box2_fm2.py's (c) harness: house event folds, g grid 0..0.3 on 3 folds, read on the 4th):
+  A = S + R + 0.105 J (the a2 set). (a) residual of cen(arm cos) over A, net of the +0.00004 artefact; (b) the arm
+  REPLACING fm J in the one-column form S + R + g cen(arm) vs S + R + g J; controls: REPRO_GATE = fm J over S + R (must
+  read ~+0.00026 as box2's (c)), noise over A, our J re-added over A (and S minus that per fold, diagnostic).
+- run (Linux bash, box2 repo root):
+  ```
+  git fetch origin loop-magpie main
+  for f in mg_b9_jointexpo.py mg_b9_driver.sh; do git show <COMMIT>:$f > $f; done
+  bash mg_b9_driver.sh dry                     # inputs (extracts data/fm_joint_b14_va.npy + fm_pool_rva.npy from the
+                                               # main-branch a2-jointmap zip if missing), compile, torch -> DRY_OK
+  bash mg_b9_driver.sh smoke                   # SMOKE_U=3000 users, 20 steps, 1 round: J, S, final-mode J; must show
+                                               # GRADCHECK OK (x3), EXCOS_MATCH ... OK -> SMOKE_OK (~10 min)
+  nohup bash mg_b9_driver.sh run > box/logs/b9_driver.out 2>&1 &   # J -> REPRO gate -> S + S14 -> gate -> final on PASS
+  ```
+  Stop and report if dry or smoke fails, or if J prints **REPRO_MISMATCH** (then nothing else is read: run
+  `bash mg_b9_driver.sh jsweep` (LSCALE 0.25 / UINIT zero / NSTEP 300), report its three REPRO lines, and rerun `run`
+  with the env of a reproducing variant after deleting box/work/b9/fit_J.log). Also report a `WARN warm-up` line
+  (then rerun with HMATCH=ui) and a REPRO_GATE MISMATCH in the gate log. Env: NT (32; S and S14 run in parallel at
+  NT/2), FM2 (../fm2), POOL (adx/pool_rg/pool_r6_rg.npz), FINAL (auto | 1 | 0), FARM, and the fitter env (BETA C0
+  OUTER NSTEP LSCALE UINIT TQ NEWT REPMODE HMATCH SMOKE_U).
+- verdict (stdout `VERDICT B9:` line, box/work/b9/gate.log + verdict.json): **PASS** for S or S14: (a) net >= +0.00010
+  with all 4 folds > +0.00004, OR (b) >= +0.00005 with >= 3/4 folds > 0 -> automatic C7 final of that arm; **DEAD**
+  (a) net < +0.00005 and (b) <= 0 for both arms; else FAIL (no final). Report per arm: within, AUC, within Spearman vs
+  the refit S and vs fm J / our J, the fitted beta / w1 / w2 / t / gamma / c (`scalars` and `fit ... done` lines),
+  mean cos(V_S, V_J) / cos(U_S, U_J), and the gate lines (a) / (b) / controls. If w2 and gamma fit at ~0 the log says
+  NOTE no-op (spec: report and stop).
+- final (PASS only): fit at C7 = all train events (< C7) + warm-up from train and eval histories with h_ts < C7, ex_cos
+  basis with the eval slates as label-free impressions (as production), V0 = the C4 sphfit (A2 did the same) ->
+  `data/mg_b9_struct_ev.npy` (eval.npz row order), `data/mg_b9_struct_va.npy` + `data/mg_b9_struct_Rva.npy`, the
+  candidate column `$FM2/c/b9_<arm>_<form>_{va,ev}.npy` and `box2_r7joint_a2b9.csv` (the passing form: A + g cen or
+  S + R + g cen, ev_rowid order, rank/(n+1)); to box-candidates, NOT uploaded. The refit + L31 bag on top of the box2
+  combined file is a follow-up (Luka decides).
+- outputs: box/work/b9/{fit_J,fit_S,fit_S14,gate,final_<arm>}.log, verdict.json, repro.json, <arm>_{U,V}.npy;
+  data/mg_b9_{J,S,S14}_{cos,util}_va.npy + data/mg_b9_Rva.npy (pool va_rowidx order); finals above. Paste the gate
+  log whole.
+- resources: each val fit ~1.5-3 GB, ~5-10 min at NT 16 (A2: 1.3 GB, 3-5 min); final ~3 GB, ~10 min; gate minutes.
+- leak check: the val fit reads slates (impressions + labels) with e_ts < C4 and history entries with h_ts < C4 only
+  (asserted; no pool event inside the fit, asserted; every pool row >= C4); ex_cos from pre-C4 impressions (label-free);
+  rep from each fit event's own history before the event. The final fit reads train slates (< C7) and history clicks
+  strictly before C7 (train and eval histories, all before their own events); eval slates enter only the label-free
+  SVD basis of ex_cos; eval labels never (no eval event in the fit, asserted). Val labels only in the report lines and
+  the gate. Same footing as A2 and production; inside the team rule as written.
