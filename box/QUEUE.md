@@ -31,7 +31,7 @@ For `box_r7joint_refit.csv` (board 0.831780) and any later candidate:
   log which one the rule picks.
 
 ## J9 [OPEN, quick] Semi-live leaderboard on main
-Luka puts one auth header line from his browser into `~/.lb_auth` on the box (open the portal leaderboard logged in,
+[RUNNING on Luka's laptop since 2 Nov 12:10; the box does not need to run it] Luka puts one auth header line from his browser into `~/.lb_auth` on the box (open the portal leaderboard logged in,
 DevTools → Network → the `leaderboard?phase=1&round=1` request → copy its `Cookie:` or `Authorization:` request
 header as `Name: value`). Then run `nohup bash box/drivers/leaderboard.sh > box/logs/leaderboard.out 2>&1 &`. Every
 15 min it writes `leaderboard/live.md` + `history.csv` on **main** if any score changed. First run: check that

@@ -27,13 +27,16 @@ a = ap.parse_args()
 def fetch():
     hdr = os.environ.get("LB_AUTH") or open(os.path.expanduser("~/.lb_auth")).read().strip()
     k, v = hdr.split(":", 1)
-    req = urllib.request.Request(a.url, headers={k.strip(): v.strip(), "Accept": "application/json",
+    req = urllib.request.Request(a.url, headers={k.strip(): v.strip(), "Accept": "*/*", "x-requested-with": "api",
                                                  "User-Agent": "Mozilla/5.0"})
     return json.load(urllib.request.urlopen(req, timeout=30))
 
 
 def rows_of(obj):
-    """Find the list of team entries anywhere in the JSON and pull (team, score) from each."""
+    """The portal format: {"results": [{"name", "auc", ...}]}; else find a list of entries and guess the keys."""
+    if isinstance(obj, dict) and isinstance(obj.get("results"), list):
+        return sorted(((str(d["name"]).strip(), round(float(d["auc"]), 6)) for d in obj["results"]
+                       if d.get("name") is not None and d.get("auc") is not None), key=lambda x: -x[1])
     cands = []
     def walk(o):
         if isinstance(o, list) and o and all(isinstance(x, dict) for x in o):

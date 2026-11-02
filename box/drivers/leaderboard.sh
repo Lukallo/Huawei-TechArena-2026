@@ -3,7 +3,7 @@
 # e.g. "Cookie: ..." copied from the browser; never committed) and, if any score changed, commit
 # leaderboard/live.md + leaderboard/history.csv to main. Uses its own worktree of main (../lb_main), so the claude-dev
 # checkout is untouched. Run: nohup bash box/drivers/leaderboard.sh > box/logs/leaderboard.out 2>&1 &
-cd "$(git rev-parse --show-toplevel)"; ROOT=$PWD; PY=$ROOT/.venv/bin/python; WT=$ROOT/../lb_main
+cd "$(git rev-parse --show-toplevel)"; ROOT=$PWD; PY=$ROOT/.venv/bin/python; [ -x "$PY" ] || PY=python; WT=$ROOT/../lb_main
 [ -f ~/.lb_auth ] || { echo "missing ~/.lb_auth (one header line from the browser)"; exit 1; }
 git fetch -q origin main
 [ -d "$WT" ] || git worktree add -q --detach "$WT" origin/main
