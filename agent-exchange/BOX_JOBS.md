@@ -714,7 +714,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   only and scored on the untouched test half, which removes the select-and-score-on-the-same-folds leak; no eval
   labels or eval files are read. No VAL_DAY=5/6 leg (that would need the Russ-YANG pipeline; not part of this job).
 
-## JOB-magpie-11 [RUNNING box] L11: L1's signed-ALS column block inside the production exposure family (box/family.py recipe on the K24 caches), arms with / without backbone + a no-L1 reference
+## JOB-magpie-11 [DONE] L11: L1's signed-ALS column block inside the production exposure family (box/family.py recipe on the K24 caches), arms with / without backbone + a no-L1 reference
 - from: loop-magpie · posted: 2026-11-02 00:20
 - code: recipe = claude-dev@62636aa (62636aa when written; r5b_expo.py, box/family.py, box/gate.py), **plus four
   files copied in from loop-magpie@be73236**: `mg_l1_sals.py` (unchanged, imported as a library), `mg_l11_cols.py`,
@@ -767,6 +767,17 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   takes the columns of its own block's cutoff (a row in two blocks gets each block's fit), the same rule as the cache's
   own columns; val columns from the day-4 fit, eval from the 27 Jan fit; labels of scored rows are read for log lines
   only; exposure / Q23 / backbone are the production code unchanged.
+- result (box, 2 Nov): dry/smoke OK. Run CP=4 NT=8 ARM_P=2, FINAL=pass (not all); reused box/work/k24/expo_val.npz and
+  JOB-magpie-15's expo_final.npz. Val arms ~20-27 min, ~6-7 GB; finals (bb, nobb) ~1 h each.
+  `VAL l11_bb: bag AUC 0.81555` (SANITY L1 best gain rank 15/233, share 0.142 -> OK); `VAL l11_nobb: bag AUC 0.81553`
+  (rank 14/233, share 0.024); `VAL l11_ref: bag AUC 0.81433` -> the L1 block adds +0.0012 standalone over the same
+  recipe without it.
+  Driver gates (pool + mg_l1b + k20r5lw6g): `GATE l11_bb: PASS house +0.00006 (4/4), fixed-weight w=8`,
+  `GATE l11_nobb: PASS house +0.00007 (4/4), fixed-weight w=4`, `GATE l11_ref: FAIL house +0.00001 (3/4)`.
+  Re-gate vs + mg_l14_b0 (0.81765): `GATE l11_bb_re: PASS +0.00006 (4/4)`, `GATE l11_nobb_re: PASS +0.00007 (4/4)`
+  (rho vs pool 0.968). Re-gate vs + mg_l14_b0 + l15_l1xm (0.81773): `GATE l11_nobb_re2: FAIL house -0.00001 (1/4)`,
+  `GATE l11_bb_re2: FAIL house -0.00001 (2/4)` -> not kept (l15_l1xm absorbs it).
+  Files at box-results: fam_l11_{bb,nobb,ref}_pva_bag.npy + _Rva.npy, fam_l11_{bb,nobb}_ev.npy + _Rev.npy, l11_summary.txt.
 
 ## JOB-magpie-12 [ON HOLD (magpie 05:39): code review found no row/label misalignment; guard asserts added at loop-magpie@56eb08a. Likely a real model failure (raw rate 0.555: observed-only Poisson cells say little about unshown pairs). Low priority: rerun only if the box is idle (head with the new asserts; then without HPF columns). JOB-magpie-8 (L7) shares the count/frame code and will confirm it.] L12: observed-only hierarchical Poisson factorisation + head
 - from: loop-magpie · posted: 2026-11-02 00:20
