@@ -1,2 +1,26 @@
 [    4s] base 3,928,310 rows; targets 479,090; history entries 632,517
 [   17s] svd
+A1 AUC 0.81766 within 0.80540; blend 0.81747; has-click rate 0.6292
+event has-click AUC of each column alone (val labels, descriptive):
+  slate mean ex_cos                                0.5313 (+)
+  slate max ex_cos                                 0.5292 (+)
+  slate sd ex_cos                                  0.5228 (+)
+  |e_u[1:]| profile concentration                  0.5241 (+)
+  slate mean item factor 0                         0.5037 (+)
+  slate mean log base impressions                  0.5085 (+)
+  slate pop minus user pop level (lean mismatch)   0.5062 (+)
+  |slate pop minus user pop level|                 0.5056 (-)
+  slate exposure coherence                         0.5283 (+)
+  fraction of slate seen before                    0.5253 (+)
+  history items in slate (count)                   0.5460 (+)
+  control: log1p u_imp                             0.5035 (-)
+  control: h_len                                   0.5324 (+)
+
+residual over A1, event-level columns (unit sd over events), 4 user folds:
+  control: noise, event-level                  +0.000000 folds [0. 0. 0. 0.] (0/4 > 0) g [0.0, 0.0, 0.0, 0.0]
+  slate mean ex_cos                            -0.000003 folds [-1.e-05 -0.e+00 -0.e+00  0.e+00] (0/4 > 0) g [0.005, 0.005, 0.005, 0.0]
+  slate max ex_cos                             -0.000003 folds [-0.e+00  0.e+00 -1.e-05  0.e+00] (1/4 > 0) g [0.005, 0.005, 0.005, 0.0]
+  slate sd ex_cos                              +0.000000 folds [0. 0. 0. 0.] (0/4 > 0) g [0.0, 0.0, 0.0, 0.0]
+  |e_u[1:]| profile concentration              -0.000006 folds [ 0.e+00  0.e+00  0.e+00 -2.e-05] (0/4 > 0) g [0.0, 0.0, 0.0, -0.005]
+  slate mean item factor 0                     -0.000003 folds [ 0.e+00  0.e+00  0.e+00 -1.e-05] (0/4 > 0) g [0.0, 0.0, 0.0, -0.005]
+  slate mean log base impressions              -0.000002 folds [ 1.e-05 -5.e-05  2.e-05  2.e-05] (3/4 > 0) g [0.01, 0.015, 0.005, 0.005]
