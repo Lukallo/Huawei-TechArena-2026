@@ -1,6 +1,6 @@
 # Phase 1 leaderboard (semi-live)
 
-Fetched 2026-11-02 14:02 UTC. 70 teams. Changes since the previous fetch are marked.
+Fetched 2026-11-02 14:17 UTC. 70 teams. Changes since the previous fetch are marked.
 
 **Learn2RecSmartly: #18 at 0.831780.** #15 is 0.832491, so we are below the line by 0.000711.
 
@@ -14,7 +14,7 @@ Fetched 2026-11-02 14:02 UTC. 70 teams. Changes since the previous fetch are mar
 | 6 | Team Signal | 0.833103 |  |
 | 7 | What?! | 0.833077 |  |
 | 8 | Slopify⁶⁷ | 0.833052 |  |
-| 9 | prjkt-avengers | 0.833023 | +0.000010 |
+| 9 | prjkt-avengers | 0.833023 |  |
 | 10 | free lunch | 0.832977 |  |
 | 11 | access-1 | 0.832912 |  |
 | 12 | P3 Labs | 0.832744 |  |
@@ -41,7 +41,7 @@ Fetched 2026-11-02 14:02 UTC. 70 teams. Changes since the previous fetch are mar
 | 33 | M-IRE | 0.827868 |  |
 | 34 | HalluciNation | 0.827483 |  |
 | 35 | Conversion | 0.827458 |  |
-| 36 | The Clanker Program | 0.827389 | +0.000178 |
+| 36 | The Clanker Program | 0.827389 |  |
 | 37 | 404 Found | 0.826942 |  |
 | 38 | the recommenders | 0.826069 |  |
 | 39 | ClickBait | 0.826030 |  |
@@ -70,7 +70,7 @@ Fetched 2026-11-02 14:02 UTC. 70 teams. Changes since the previous fetch are mar
 | 62 | this is our awesome project | 0.808665 |  |
 | 63 | ANAtropy | 0.806421 |  |
 | 64 | GCDstud | 0.805514 |  |
-| 65 | SPB | 0.803143 |  |
+| 65 | SPB | 0.805496 | +0.002353 |
 | 66 | Overfitters | 0.793370 |  |
 | 67 | DCU_IT | 0.790647 |  |
 | 68 | EVA-1 | 0.787601 |  |
