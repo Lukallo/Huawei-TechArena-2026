@@ -1874,3 +1874,52 @@
   asserted); scored events have e_ts >= c (asserted); a row's user vector is a fold-in on base impressions < c + its
   own slate only (the fit's own user vectors are never used for features). Labels are read for metrics and log lines
   only. Final mode: train rows < C7 + eval slates as label-free impressions, as production. Clean under the team rule.
+
+## JOB-magpie-B17 [OPEN] any box with the r6_rg pool, box/kept.json and a K24 val/final cache (box/work/k24 with v_* + final_* + expo_{val,final}.npz): B17 exact 11-way slate-MNL objective (outside no-click option) mixed with binary log loss (m in 0.3 / 0.7 / 1) as a LightGBM custom objective inside the production exposure family (box/family.py recipe), paired val vs m=0 (= box/family.py unchanged), best arm gated vs pool + kept; PASS >= +0.00010 with 4/4 (~1-1.5 h val with 4 families in parallel; finals ~1 h only on PASS)
+- from: loop-magpie · posted: <YYYY-MM-DD HH:MM>
+- code: box repo at claude-dev@<CLAUDE_DEV_COMMIT> (box/family.py, r5b_expo.py, box/gate.py, box/kept.json read as they
+  are), plus from loop-magpie@<COMMIT>: `mg_b17_mnlobj.py` (new) and `mg_b17_driver.sh` (new), copied to the box repo
+  root. No existing file is edited: `mg_b17_mnlobj.py fam` execs box/family.py with three asserted textual hooks (as
+  box/box3_famx.py does): the `prm` objective / bagging, an optional event subset (smoke only), and the objective set-up
+  before the training loop. Untested (written without running; the laptop runs no compute): dry and smoke first.
+- what (QUEUE.md B17, AUDIT.md F4): per event (10 contiguous rows of the training Dataset, asserted, event ids unique)
+  with raw scores s_j = backbone init logit(postU_pclick) + trees and outside utility c: p_j = exp(s_j) / (exp(c) +
+  sum_k exp(s_k)); loss -log p_clicked, or -log p_out for a no-click event; g_j = p_j - y_j, h_j = p_j (1 - p_j)
+  (exact diagonal); mixed g = m g_mnl + (1 - m) g_bin, same for h, clipped >= 1e-6. c = one global constant fitted once
+  by Newton on the init scores (B17_OUTC=fit; 0 and col:<cache column> are knobs). Bagging by event: LightGBM row
+  bagging off, each boosting call zeroes g and h of a Bernoulli(0.8) set of whole events (seeded per cfg x seed).
+  Everything else is the production family: both BAG_CFGS, SEEDS 1,2, NMAX 600 grid, n* by val AUC, finals n* x 1.42,
+  scored with the raw score (margin) + init, rank-averaged. The first boosting call checks whether LightGBM scores
+  already include init_score and adds it if not (printed).
+- run (Linux bash):
+  ```
+  git fetch origin claude-dev loop-magpie   # box repo at claude-dev@<CLAUDE_DEV_COMMIT> or later (family.py hooks asserted)
+  for f in mg_b17_mnlobj.py mg_b17_driver.sh; do git show <COMMIT>:$f > $BOX/$f; done   # $BOX = the box repo root
+  cd $BOX
+  bash mg_b17_driver.sh dry      # inputs, LightGBM >= 4, FD SELFTEST_OK, PATCH_OK (patched family.py compiles) -> DRY_OK
+  bash mg_b17_driver.sh smoke    # 3k cache events: finite differences on 5 events (grad + hess diag, m 0/0.3/0.7/1),
+                                 # 20 rounds per m (loss must fall), then the patched family on 3k events x 20 rounds
+                                 # end to end (smoke outputs deleted) -> SMOKE_OK (~5-10 min)
+  nohup bash mg_b17_driver.sh run > box/logs/b17_driver.out 2>&1 &
+  ```
+  Stop and report if dry or smoke fails (any FD rel err >= 1e-4, a non-falling smoke loss, or "first-iteration scores
+  are neither init_score nor 0"). Env: DIR (box/work/k24), SEEDS (1,2), NT (24 threads per family; 4 families run at
+  once and family.py holds BOX_SLOTS lock files), ARMS_M ("0.3 0.7 1"; add 0 for a plumbing check of the callable
+  path vs the control), CTL (mg_b17_m0; set CTL=<existing K24 family name> to reuse its fam_*_pva_bag.npy only if it was
+  built with the same SEEDS and caches), B17_OUTC, B17_BAG (event | row | none), B17_EBAG, FINAL (auto | 1 | 0), BOOT (50).
+- verdict (box/work/b17/b17_cmp.txt + b17_verdict.txt): per arm `CMP`: val AUC and within-AUC vs m=0, 4 event-hash
+  fold diffs, paired event-bootstrap CI, within Spearman vs the control; `BEST` = highest val AUC arm, gated vs pool +
+  kept with box/gate.py (control gated too, for reading). **VERDICT B17: PASS = house refit >= +0.00010 with 4/4 ->
+  final for that arm (automatic); DEAD < +0.00005; PARK otherwise (no finals).** The driver prints the keep command
+  and does not run it (Luka keeps).
+- outputs: `box/work/k24/fam_mg_b17_m{0,03,07,1}_pva_bag.npy` + `_Rva.npy` + `_nstar.json`, `box/work/b17/gate_*.log`,
+  `b17_cmp.txt`, `b17_verdict.txt`, logs `box/logs/b17_fam_*`; final on PASS `box/work/k24/l1/fam_<best>_ev.npy` (rows
+  final_Rev.npy). Upload the fam_* va/ev/row files, b17_cmp.txt, b17_verdict.txt and the B17 objective / iter log
+  lines to box-results.
+- resources (estimates; measure on the run): each family as box/family.py (~same RAM, Dataset built once) plus the
+  objective: a few (n_events, 10) float64 arrays (~1 GB at 10M rows) and ~0.2-0.5 s numpy per boosting round, so
+  ~1.3-1.6x the production family time; 4 val families in parallel at NT=24 ~1-1.5 h, 4 x the family RAM. Final: one
+  family.py final (~1 h).
+- leak check: same rows, columns and labels as the production K24 family (the cache and expo npz are read, nothing new
+  is built); the outside option uses only the row own event (a global constant fitted on training scores); val labels
+  are read for n*, metrics and the gate only, exactly as family.py. Clean under the team rule.

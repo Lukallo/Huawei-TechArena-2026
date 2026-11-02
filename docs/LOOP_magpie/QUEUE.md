@@ -1593,7 +1593,7 @@ nested (chosen on event half A, scored on B, swapped). Leak rule: same rows, col
   (halves J18's 18 GB final RAM). DEAD: < -0.0002 (the twins carry signal; keep them).**
 - Expected +-0.0001 (closes a door); P(PASS) 0.1. Leak: none.
 
-### B17 [OPEN, rank 3; AUDIT F4; ~1 h code, 30-40 min box2] Exact 11-way slate-MNL objective (with outside option) as a LightGBM custom objective on the J18 frame, mixed with binary logloss
+### B17 [CODED: mg_b17_mnlobj.py + mg_b17_driver.sh, JOBS_DRAFT JOB-magpie-B17 on the production K24 exposure family frame, m 0.3/0.7/1 vs m=0; rank 3; AUDIT F4; ~1 h code, 30-40 min box2] Exact 11-way slate-MNL objective (with outside option) as a LightGBM custom objective on the J18 frame, mixed with binary logloss
 - Mechanism. Listwise losses lost (xendcg -0.00093, lambdarank +0.00004, r14) because global AUC is 99.998 % cross-event
   pairs (F3 1a) and they drop the P(any) level. The DGP's own likelihood keeps it: p_j = exp(s_j) / (exp(c_e) + sum_k
   exp(s_k)), c_e = a constant fitted once (or the `u_noclick_util` column), grad_j = p_j - y_j, hess_j = p_j (1 - p_j),
