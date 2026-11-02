@@ -1179,7 +1179,7 @@ cheap prototype test, build spec, leak note. The discoverer appends; the gate ex
   inner halves) and scored on the test half; the full-val fit is used only to write the CSV from already-kept finals
   (eval columns blended, no eval labels exist). Nothing here touches kept.json; the CSV is a candidate for Luka's pick.
 
-## L32 [OPEN, rank 2; discoverer R9, 2 Nov; ~0.5 h code, ~30-45 min box; FILE FOR LUKA'S DECISION ONLY] Licence-safe fallback built the same way: pool minus Russ-YANG-derived columns (rglgb; tsfx24g if it embeds rg columns) + kept minus {rgxe, rggen}, refit with L31's winning recipe, PLUS a nested greedy over every magpie val file vs that base (the L1 basin replaces rglgb's decorrelation), with the licence cost measured against box_r7joint_refit
+## L32 [CODED, rank 2; discoverer R9, 2 Nov; ~0.5 h code, ~30-45 min box; FILE FOR LUKA'S DECISION ONLY] Licence-safe fallback built the same way: pool minus Russ-YANG-derived columns (rglgb; tsfx24g if it embeds rg columns) + kept minus {rgxe, rggen}, refit with L31's winning recipe, PLUS a nested greedy over every magpie val file vs that base (the L1 basin replaces rglgb's decorrelation), with the licence cost measured against box_r7joint_refit
 - **Why now.** Phase One ends in ~1.5 days and the licence question for rglgb / rgxe / rggen is open; the 5-6 Nov
   reproducibility check needs declared, licensed third-party code. If the answer goes against us on 4 Nov there is no
   time to build; the file must exist now. The cost is smaller than it looks: L19 measured `norg_fixed` (pool + 6 kept,
