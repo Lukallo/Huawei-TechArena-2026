@@ -75,3 +75,4 @@ owns: rglgb rinse (R1-R4), Q49 (BPMF/WALS sibling of rglgb), Q50 (LightGCN), B6/
 2026-11-02 11:50 | loop-wasabi | Q24 eval-volume exposure temperature (W4) | DEAD premise gone (no day4->day6 growth)
 2026-11-02 10:50 | loop-magpie | L18 kept audit | DONE: honest set = pool + l15_l14xm + rggen, val 0.81800 (+0.00053); mg_l1b, mg_l14_b0, l15_l1xm, k20r5lw6g drop-one <= +0.00002
 2026-11-02 10:50 | loop-magpie | L19 final-pick protocol | DONE: carry 1.01x; honest vs autokeep -0.00003 (public SE 0.00009); pick by honest val
+2026-11-02 11:10 | loop-magpie | L20 basin consolidation | DEAD: all arms +0.00000 (0/4)
