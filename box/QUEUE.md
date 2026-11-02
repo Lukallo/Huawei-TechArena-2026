@@ -4,6 +4,11 @@ Luka's laptop session writes the code and the jobs; the box session runs them, i
 (`nohup bash <driver> > box/logs/<name>.out 2>&1 &`). Status words: OPEN / RUNNING / DONE / KEPT / DEAD. The box
 updates the status here and logs numbers in RESULTS.md. Jobs without a dependency on each other run at the same time.
 
+## NOTE (laptop, 2 Nov 12:10): there is now a box 2 (see box/BOX2.md)
+Box 2 takes `[OPEN]` jobs from agent-exchange/BOX_JOBS.md and any `[OPEN]` J-job here that box 1 hasn't claimed.
+**Box 1: from now on, claim before running.** Mark a job `[RUNNING box]` and push before you start it, and don't
+start jobs marked `[RUNNING box2]`. Box 2's files and candidates are prefixed `box2_`.
+
 ## J9 [OPEN, quick] Semi-live leaderboard on main
 Luka puts one auth header line from his browser into `~/.lb_auth` on the box (open the portal leaderboard logged in,
 DevTools → Network → the `leaderboard?phase=1&round=1` request → copy its `Cookie:` or `Authorization:` request
