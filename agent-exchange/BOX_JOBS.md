@@ -2399,7 +2399,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   >= C4; eval side all train rows < C7), never a label of a scored row and no eval labels; val labels only in the
   fits and gates as now; all selection inside outer train halves, scored on the test halves. Clean.
 
-## JOB-magpie-34 [OPEN, any idle box with box3's K24 setup; pre-test ~10 min] box3/box4/box5 (any box with the r6_rg pool, box/kept.json and a K24 val/final cache): B13 per-user re-click propensity gamma_u as a user trait (shrunk pre-cutoff re-click CTR, fresh CTR, lift, history duplicate fraction) x the candidate in-history flag / age, as a 13-column block; pre-test = box3 resmine residual over pool + kept (shallow), PASS >= +0.00010 (4/4) -> FEXTRA block on one K24 exposure family (box3_famx.py) gated vs pool + kept (~10 min pre-test; family ~1-1.5 h only on PASS)
+## JOB-magpie-34 [RUNNING box5 (claimed 18:15 UTC), any idle box with box3's K24 setup; pre-test ~10 min] box3/box4/box5 (any box with the r6_rg pool, box/kept.json and a K24 val/final cache): B13 per-user re-click propensity gamma_u as a user trait (shrunk pre-cutoff re-click CTR, fresh CTR, lift, history duplicate fraction) x the candidate in-history flag / age, as a 13-column block; pre-test = box3 resmine residual over pool + kept (shallow), PASS >= +0.00010 (4/4) -> FEXTRA block on one K24 exposure family (box3_famx.py) gated vs pool + kept (~10 min pre-test; family ~1-1.5 h only on PASS)
 - from: loop-magpie · posted: 2026-11-02 18:10
 - code: box repo at claude-dev@92cb9dd (box/family.py, box/box3_famx.py, box/gate.py, box/kept.json read
   as they are), plus from loop-magpie@37d495e: `mg_b13_reclick.py` (new) and `mg_b13_driver.sh` (new), copied to the box
