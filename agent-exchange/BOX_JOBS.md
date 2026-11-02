@@ -1008,3 +1008,118 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   per-row columns of the same cache rows (identical row sets asserted); the smoke's LEAKTEST checks every adapter at run
   time with all caches bypassed; exposure columns are the production cache's / expo code's; labels of scored val rows
   are read for log lines only; no eval labels.
+
+## JOB-magpie-17 [OPEN] L18: honest value of the box's WHOLE kept set: nested greedy over kept.json + every gate_log PASS line, drop-one table with SE, SE rule for autokeep, honest kept_l18.json + CSV (val files only, CPU ~20-40 min)
+- from: loop-magpie · posted: 2026-11-02 03:35
+- when: NOW, again on 3 Nov evening once the magpie siblings and J3/J4 finals are kept, and once more right BEFORE the
+  last upload (same command; it reads whatever box/kept.json and box/gate_log.tsv hold at run time).
+- code: loop-magpie@3ab25a9: `tools/loop/mg_l18_kept_honest.py` (new; also holds the shared loaders L19/L20 import) and
+  `tools/loop/mg_gate_nested.py` (L10 file + one additive flag `--bag-weights`; default behaviour unchanged). Reads the
+  box's pool/kept/gate_log/train/eval like `box/gate.py`; evaluation only, no model fitting. **Never writes
+  box/kept.json** (autokeep owns it): it writes box/kept_l18.json, box_l18_honest.csv, box/l18_kept_audit.md and
+  box/work/l18/. Untested (written without running; laptop runs no compute): run the smoke first.
+- what: (a) base = r6_rg pool ALONE, candidates = every kept.json family + every PASS line not yet kept (dedup by real
+  path): nested greedy (greedy-max 12, 20 reps x 2 outer halves, selection on the train half, scored on the test half)
+  = the honest value of "autokeep as a procedure", next to the sum of the autokeep deltas and the joint Caruana.
+  (b) drop-one per kept family f: base = pool + (kept minus f), candidate f, 20 reps: f's marginal value vs the OTHER
+  kept families with an SE; `--iterate` = backward elimination (drop the worst failing family, recompute). (c) rule: stays
+  iff drop-one mean >= +0.00005 AND >= 2 SE -> box/kept_l18.json (same weights) and box_l18_honest.csv (pool + kept_l18,
+  fixed weights as `box/gate.py write`, rowid order of submission_r6_rg.csv, values rank/(n+1) in (0,1)); full-val AUC +
+  gate.py 4 folds of the autokeep and honest sets. (e) autokeep set vs honest set on the outer halves (joint Caruana, SE)
+  + `--bag` rider: Caruana weights averaged over 8 inner halves vs one fit-on-train vs the fixed weights, on the test
+  halves, and mean step counts over the train halves (`*.bagw.json`).
+- run (box repo root):
+  ```
+  git fetch origin loop-magpie && mkdir -p tools/loop
+  for f in mg_gate_nested.py mg_l18_kept_honest.py; do git show 3ab25a9:tools/loop/$f > tools/loop/$f; done
+  # 0. smoke (every gate at mg_gate_nested --smoke size, <= 2 drop-one families, outputs only under box/work/l18_smoke/;
+  #    exercises the CSV writer as box/work/l18_smoke/box_l18_honest_smoke.csv). Stop and report if it fails.
+  .venv/bin/python -u tools/loop/mg_l18_kept_honest.py --smoke --jobs 16 > l18_smoke.log 2>&1 && echo SMOKE_OK
+  # 1. full run
+  .venv/bin/python -u tools/loop/mg_l18_kept_honest.py --reps 20 --greedy-max 12 --iterate --bag --jobs 48 > l18_kept.log 2>&1
+  ```
+- outputs: `box/l18_kept_audit.md` (per family: alone, rho, autokeep delta, single vs pool, drop-one +- SE, joint
+  weight, greedy selections, KEEP/DROP; the honest-vs-optimistic summary; both sets' val + folds; autokeep-vs-honest
+  and bag lines), `box/kept_l18.json`, `box_l18_honest.csv`, `box/work/l18/` (lists, nested TSVs, logs), `l18_kept.log`.
+  Please paste the audit .md and upload it + `box_l18_honest.csv` + the TSVs to box-results. Do NOT copy kept_l18.json
+  over kept.json and do not upload the CSV to the board: Luka decides which file is final.
+- resources: val files only, < 2 GB per worker (1 BLAS thread). (a) with ~15 candidates: ~20 x (15 x 4 + 12) Caruanas of
+  15-30 s = ~12 CPU-h, 15-20 min on 48 processes; (b) ~40 fits per kept family (+ re-rounds with --iterate), ~5 CPU-h;
+  (e) minutes. Smoke < 10 min.
+- leak check: val labels only, in event halves as the house gate; every selection is made inside an outer train half and
+  scored on its test half (that optimism is what it measures); no eval labels; the CSV is a fixed-weight rank blend of
+  already-kept finals.
+
+
+## JOB-magpie-18 [OPEN] L19: final-pick protocol for the 70% private board: paired public/private SE of file differences from a 30%-row bootstrap of val, P(public confirms d), winner's curse, val->board carry table, written rule (val files only, minutes)
+- from: loop-magpie · posted: 2026-11-02 03:35
+- when: ANYTIME (minutes); best after JOB-magpie-L18 so the `honest` file exists; rerun with the final CSV pair on 4 Nov.
+- code: loop-magpie@3ab25a9: `tools/loop/mg_l19_pick.py` (new; imports `mg_l18_kept_honest.py`). Evaluation only.
+  Untested (written without running; laptop runs no compute): run the smoke first.
+- what: fixed-weight rank-blend files over the 479,090 pool val rows (pool; pool + first kept magpie family; pool + kept;
+  pool + box/kept_l18.json if present; pool + kept - rglgb; pool + kept + each `--cand`). B = 400 random 30% ROW masks
+  (the board split is by row), the same masks for every file: per pair the delta on the 30% subset (public) and on its 70%
+  complement (private) -> SE_public / SE_private for the eval board (finite-population + size corrections), P(public
+  delta > 0) and P(public and private agree) at true d in {0.00005, 0.0001, 0.0002, 0.0003, 0.0006}, the winner's curse
+  of picking the best of n = 2/3/5/10 equal uploads, the val-vs-board carry table typed in from the board history
+  (v94/v96h/v97/v100/v101, r6 rglgb step; Luka fills any n/a), and the proposed pick rule.
+- rider, FOR LUKA'S DECISION ONLY (`--norg`; not a team file, never upload, never keep): pool without rglgb + kept: val
+  with fixed weights renormalised, with full-val Caruana weights, and the house-refit honest cost vs the full set; writes
+  `box_norg_LUKA_DECISION_ONLY.csv`. If any other pool family embeds Russ-YANG/hw_comp columns (README: tsfx24g carries
+  rglgb columns), add it: `--norg-drop rglgb,tsfx24g`.
+- run (box repo root):
+  ```
+  git fetch origin loop-magpie && mkdir -p tools/loop
+  for f in mg_l18_kept_honest.py mg_l19_pick.py; do git show 3ab25a9:tools/loop/$f > tools/loop/$f; done
+  # 0. smoke (B = 20, 1 norg rep with 8 steps, box/l19_pick_se_smoke.md, no CSV). Stop and report if it fails.
+  .venv/bin/python -u tools/loop/mg_l19_pick.py --smoke --norg --jobs 8 > l19_smoke.log 2>&1 && echo SMOKE_OK
+  # 1. full run (add --cand NAME=VA@ROWS for two L1 sibling val files to get their pair)
+  .venv/bin/python -u tools/loop/mg_l19_pick.py --B 400 --jobs 16 > l19_pick.log 2>&1
+  # 2. optional, ONLY if Luka asks for the licence-safe number / file:
+  .venv/bin/python -u tools/loop/mg_l19_pick.py --B 100 --norg --norg-drop rglgb --norg-reps 4 --jobs 16 \
+     --out box/l19_pick_se_norg.md > l19_norg.log 2>&1
+  ```
+- outputs: `box/l19_pick_se.md` (+ `.tsv`, one row per pair), logs; with --norg also `box_norg_LUKA_DECISION_ONLY.csv`.
+  Please paste the paired-SE table, the carry table and the rule; upload the .md/.tsv to box-results (the norg CSV goes
+  only to Luka, labelled as his decision file).
+- resources: < 3 GB, single core for the bootstrap (400 masks x ~6 files x 2 AUCs on 144k/335k rows, ~3-6 min); --norg
+  adds 2 full-val Caruanas (~1-2 min each) + 16 half-fits on --jobs processes (minutes).
+- leak check: val labels only; no eval labels exist; the row-subset SE is a property of the files' val rankings; nothing
+  here changes any score file or kept.json.
+
+
+## JOB-magpie-19 [OPEN, LOW: the L1 grid siblings all failed vs pool+mg_l1b] L20: basin consolidation: rank average of all magpie siblings that pass the prototype bar (mg_basin + K / estimator sub-baskets), gated vs the best single sibling; zero new fits (seconds + gate minutes)
+- from: loop-magpie · posted: 2026-11-02 03:35
+- when: AFTER the magpie sibling val files exist and are gated into box/gate_log.tsv (JOB-magpie-2 grid, L6/L8/L12/L14/
+  L2/L15 heads); rerun when a new batch lands. Members without a final are averaged on val only and listed: queue their
+  MODE=final line (JOB-magpie-2 rule) before the box keeps an arm.
+- code: loop-magpie@3ab25a9: `tools/loop/mg_l20_basin.py` (new; imports `mg_l18_kept_honest.py`, runs
+  `mg_gate_nested.py` and `box/gate.py gate`). Rank-averages existing val / ev files only; no model fitting; never writes
+  box/kept.json (the keep command is printed for the box to decide). Untested (written without running): smoke first.
+- what: members = gate_log rows named mg_* / l<n>_* (never mg_basin*) with alone >= 0.785 and within rho <= 0.90 (newest
+  line per val file) + magpie families in kept.json (+ `--member NAME=VA@ROWS`); arms (>= 2 members each): mg_basin
+  (equal weight), mg_basin_w (weights alone - 0.78), mg_basin_k (L1 lineage K/config average), mg_basin_est (best member
+  per lineage). Each arm: mean of rank/(n+1) columns -> `box/work/l20/<arm>_va.npy` (+ `mg_basin_Rva.npy`) and, when every
+  member has a final (kept.json ev, else `<name>_ev.npy` / `_ev_seed*.npy` + `_Rev.npy` under the val dir, ../jobs/*/data/l1,
+  data/l1, box/work/*/l1, ../job_*/box/work/*/l1; add `--ev-dir GLOB`), `box/work/l20/l1/<arm>_ev.npy` (+ `mg_basin_Rev.npy`).
+  Prints members (alone, rho, lineage, ev), each arm's alone vs its best member and the basin's mutual rho. Gates:
+  `box/gate.py gate` per arm (appends to gate_log as usual); mg_gate_nested over [arms + best single sibling], 20 reps,
+  base = pool + NON-magpie kept (PAIRED arm minus best sibling per fold) and base = pool + kept.json.
+- run (box repo root):
+  ```
+  git fetch origin loop-magpie && mkdir -p tools/loop
+  for f in mg_gate_nested.py mg_l18_kept_honest.py mg_l20_basin.py; do git show 3ab25a9:tools/loop/$f > tools/loop/$f; done
+  # 0. smoke (averages + files under box/work/l20_smoke/, nested --smoke, no gate.py call). Stop and report if it fails.
+  .venv/bin/python -u tools/loop/mg_l20_basin.py --smoke --jobs 16 > l20_smoke.log 2>&1 && echo SMOKE_OK
+  # 1. full run
+  .venv/bin/python -u tools/loop/mg_l20_basin.py --reps 20 --jobs 48 > l20_basin.log 2>&1
+  ```
+- outputs: `l20_basin.log` (members, ARM lines, gate verdicts, nested tables, PAIRED lines), `box/work/l20/` (arm va/ev
+  files, row files, `l20_arms.tsv`, nested TSVs, logs). Please paste the ARM, GATE and PAIRED lines and upload
+  `box/work/l20/` to box-results. Keep decision: if an arm PASSES and beats the best sibling (PAIRED > 0 at >= 2 SE), the
+  box may keep it with the printed `box/gate.py keep` command; whether the members it replaces leave kept.json follows
+  JOB-magpie-L18's drop-one table, not this job.
+- resources: seconds for the averages (< 3 GB); gate.py per arm ~2-4 min; two nested runs of ~(arms + 1) x 40 + joint
+  Caruanas on 48 processes, ~5-10 min each.
+- leak check: rank average of existing leak-free score files (each member's own leak argument stands: fit at cutoff c
+  reads e_ts < c, h_ts < c; eval scores from the 27 Jan cutoff); val labels only in the gates; no eval labels.
