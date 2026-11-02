@@ -5,3 +5,10 @@ A1 AUC 0.81766 within 0.80540; blend 0.81747
   control: ex_cos (already in A1)              -0.000005 folds [ 0.e+00 -2.e-05  0.e+00  0.e+00] (0/4 > 0) g [0.0, -0.005, 0.0, 0.0] | rho vs cen(ex_cos) +1.000
 
 (1) exposure geometry beyond the cosine
+  ex1_17 dot                                   -0.000005 folds [ 0.e+00 -2.e-05  0.e+00  0.e+00] (0/4 > 0) g [0.0, -0.005, 0.0, 0.0] | rho vs cen(ex_cos) +0.903
+  cos dims 1-8                                 -0.000011 folds [-4.e-05  0.e+00  0.e+00  0.e+00] (0/4 > 0) g [0.01, 0.0, 0.0, 0.0] | rho vs cen(ex_cos) +0.782
+  cos dims 9-23                                -0.000022 folds [-2.e-05 -2.e-05 -3.e-05 -2.e-05] (0/4 > 0) g [-0.005, -0.005, 0.005, 0.005] | rho vs cen(ex_cos) +0.646
+  item |f_i[1:]| (unit-vec share off factor 0) -0.000013 folds [ 0.e+00 -2.e-05 -1.e-05 -2.e-05] (0/4 > 0) g [0.0, -0.005, 0.005, 0.005] | rho vs cen(ex_cos) +0.115
+  item factor 0                                -0.000010 folds [ 0.e+00 -2.e-05  0.e+00 -2.e-05] (0/4 > 0) g [0.0, 0.005, 0.0, -0.005] | rho vs cen(ex_cos) -0.118
+  item log base impressions                    -0.000008 folds [-5.e-05 -0.e+00  0.e+00  2.e-05] (1/4 > 0) g [0.01, 0.005, 0.0, 0.005] | rho vs cen(ex_cos) +0.058
+  item log distinct base users                 -0.000009 folds [-5.e-05  0.e+00  0.e+00  2.e-05] (2/4 > 0) g [0.01, 0.005, 0.0, 0.005] | rho vs cen(ex_cos) +0.058
