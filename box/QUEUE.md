@@ -15,10 +15,11 @@ with `python box/ghrel.py upload box-results <file>`. If the job asks, run `box/
 Approved by Luka (2 Nov): run other teams' public code on our split, as Adarsh did with Russ-YANG. **Never use their
 prediction files. Only our own runs of their code.** Strength ~0.82+ with low within-event Spearman vs the pool is
 what pays.
-- **Raw CSVs first.** Luka downloads `train.csv` / `evaluation.csv` on the box through the portal (signed link valid
-  60 s), into the repo root. Then run `python box/mksplit.py data_v4`. It verifies the row order against
-  data/train.npz and writes `data_v4/`: the train rows before day 4, plus the pool's 479,090 val rows as
-  `evaluation.csv` (`labels.csv` stays hidden from the pipeline).
+- **Raw CSVs first:** `python box/ghrel.py download data-csv-2026-11-02 && python -m zipfile -e techarena_csv.zip . &&
+  rm techarena_csv.zip` (656 MB zip, gives `train.csv` + `evaluation.csv` in the repo root). Then run
+  `python box/mksplit.py data_v4`. It verifies the row order against data/train.npz and writes `data_v4/`: the train
+  rows before day 4, plus the pool's 479,090 val rows as `evaluation.csv` (`labels.csv` stays hidden from the
+  pipeline).
 - Per repo: `git clone` into `box/ext/<name>` (gitignored). Read the code first (network calls, deletes,
   subprocesses). Install its requirements into the venv.
   - **Val run:** point it at `data_v4/` and save its predictions for `data_v4/evaluation.csv`.
