@@ -170,3 +170,10 @@ columns adds <= +0.00005 over the rank blend (gain 84% from family columns). l15
 l15_l1xpxm 0.80140 (rho 0.893) +0.00000 (2/4), l15_l1xpx -0.00001: explicit taste x exposure products add nothing.
 l15_l14hx 0.81280 (rho 0.950) -0.00000 (1/4): history-as-exposure columns inside the l15_l14 head add nothing over kept.
 Box kept the rgxe 7-seed bag (2bd396f).
+
+## L28 correction (JOB-magpie-25 DONE): l15_l14hxm KEPT as a rider w4
+l15_l14hxm (history-as-exposure columns in the l15_l14 head) 0.81396, rho 0.935: house +0.00005 (4/4); with l15_l14xm out +0.00026.
+Kept as an extra rider (no swap): pool val 0.81798 -> 0.81802. Only the GBDT-only arm l15_l14hx failed (my earlier DEAD line was for that arm).
+L29 c0: 0.80720, +0.00001 (4/4) FAIL.
+> CANDIDATE box_auto_3.csv (autokeep, FIXED weights, 8 kept incl. l15_l14hxm): val 0.81802 = +0.00055 over r6_rg. Fixed weights:
+> likely below the uploaded refit file (0.831780). Do not upload; wait for a refit with l15_l14hxm (JOB-magpie-27 recipe).
