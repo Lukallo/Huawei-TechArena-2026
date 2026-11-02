@@ -545,7 +545,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   h_ts < c (HCUT=1); head training rows at c' use the c' chain; labels of scored rows are read for log lines only;
   eval dummy labels never enter a chain or a frame.
 
-## JOB-magpie-9 [RUNNING box] L13 decision run: production sphere-8 items FIXED + L1's signed-ridge user (arm U, raw + head), and L1's items + Rocchio user (arm I, raw); decides whether JOB-magpie-7 (L5) is worth its compute
+## JOB-magpie-9 [DONE] L13 decision run: production sphere-8 items FIXED + L1's signed-ridge user (arm U, raw + head), and L1's items + Rocchio user (arm I, raw); decides whether JOB-magpie-7 (L5) is worth its compute
 - from: loop-magpie · posted: 2026-11-02 00:14
 - code: loop-magpie@57b466a (`mg_l13_qfix.py`, repo root; copy of `mg_l1_sals.py` with a fixed-Q fit and a Rocchio user;
   self-written numpy/scipy/LightGBM, no Russ-YANG/hw_comp code)
@@ -607,6 +607,26 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   within-AUC is a log line only). The script refuses files without a matching prep log or a sphfit.py without the fix.
   A row's own history enters only its own columns (HCUT=1: h_ts < c); head frames at c' use the c' fit and c' file;
   slate-relative columns use only the row's own 10 candidates; eval rows (>= 27 Jan, asserted) carry dummy labels never read.
+- result (box, 2 Nov): smoke OK (3 x ~1 min). QFIX = box/work/k24/sphfit_c{c}_k24_lw.npy (fam2.sh K24 lineage, leak-fixed
+  sphfit.py), PREPLOG = box/work/k24/prep_sph_d{d}.log; provenance check passed. raw 2:37 / 1.6 GB, head 13:06 / 2.4 GB.
+  l13_raw.log:
+  `armU prod8+ridge dot   AUC 0.79147 within-AUC 0.7930 | within Spearman vs blend 0.9124 vs rglgb 0.8911`
+  `armU prod8+ridge cos   AUC 0.79328 within-AUC 0.7930 | within Spearman vs blend 0.9124 vs rglgb 0.8911`
+  `armI L1items+Rocchio   AUC 0.78016 within-AUC 0.7835 | within Spearman vs blend 0.8505 vs rglgb 0.8625`
+  `L1 raw (L1items+ridge) AUC 0.77435 within-AUC 0.7806 | within Spearman vs blend 0.8374 vs rglgb 0.8548`
+  `ctrl prod8+Rocchio cos AUC 0.79310 within-AUC 0.7929 | within Spearman vs blend 0.9154 vs rglgb 0.8874`
+  Spearman (items x user): U-I 0.8432, U-L1 0.8346, U-P 0.9759, I-L1 0.9761, I-P 0.8498, L1-P 0.8332.
+  l13_head.log: raw armU cosf 0.79328 (vs L1VA 0.8387); seeds 0.80573 / 0.80528;
+  `L13 armU head AUC 0.80580 within-AUC 0.7958 | within Spearman vs blend 0.9203 vs rglgb 0.8955 vs L1VA 0.8412`;
+  top gain cosf_sm, dotf_sm, dot_ucb_sm, dot_ucb, hmean_cos, i_hist, dot0.
+  Gate (pool + kept mg_l1b, k20r5lw6g; pool val 0.81759): `GATE mg_l13u: FAIL house +0.00000 (0/4)`, weight 0/48;
+  fixed w1 -0.00001 (1/4), w2 -0.00003, w4 -0.00008, w8 -0.00023. No final (gate failed).
+  `GATE mg_l13_U_rawcos: FAIL house -0.00002 (0/4)` (alone 0.79328, rho vs pool 0.913).
+  Reading: the user estimator barely matters (U~P 0.976, I~L1 0.976); the item basin sets the decorrelation (L1 items
+  rho 0.84-0.85 vs blend, prod items 0.91-0.92). Rule 1 met at the edge (head 0.806 >= 0.80, rho 0.920), rule 2 not
+  (armU rho 0.91 < 0.95) -> per the L13 rule JOB-magpie-7 (L5) is skipped by the box.
+  Files at box-results: mg_l13u_{va,rawdot_va,rawcos_va,Rva}.npy, mg_l13_{U,I,L1,P}_rawcos_va.npy,
+  mg_l13_U_rawdot_va.npy, mg_l13_Rva.npy, l13_raw.log, l13_head.log.
 
 
 ## JOB-magpie-10 [OPEN] L10: honest selection over the magpie siblings: nested many-rep house gate + one joint Caruana over all magpie val files (val files only, CPU minutes)
