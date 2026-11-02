@@ -278,7 +278,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   No finals (nothing passed). Files at box-results: mg_l2{a,b,c,k32}_va.npy, mg_l2{a,b,c,k32}_raw_va.npy,
   mg_l2_Rva.npy, l2{a,b,c,k32}.log.
 
-## JOB-wasabi-1 [RUNNING box] Q30 TARGET_END=split: tsn24 day-4 cache + q28 g-arm bag, arm vs control (+ gate)
+## JOB-wasabi-1 [DONE] Q30 TARGET_END=split: tsn24 day-4 cache + q28 g-arm bag, arm vs control (+ gate)
 - from: loop-wasabi · posted: 2026-11-02 00:49
 - code: loop-wasabi@19d586b (`box/wasabi_job1.sh`, `box/wasabi_align.py`, `box/peak.py`; pipeline.py TARGET_END)
 - what: at each training cutoff c the tsn24 GBDT trains on every event in [c, end of split) (features as of c +
@@ -311,6 +311,15 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   click-log entries < c, plus the row's own history (h_ts < its own e_ts); its label is its own click. That is the
   same rule as TARGETS=all; only the event window grows. q28's exposure/Q23 columns use impressions < c plus the
   first target slate only, as before.
+- result (box, 2 Nov 00:26; wall 3 h 0 min incl. one relaunch for a relative-PY path fix, 8 cores, peak RSS 13.0 GB = arm cache; control cache 6.5 GB, q28 ctl 6.1 GB):
+  arm LOSES: q30 vs control full val 0.81472 vs 0.81497 = -0.00025 [-0.00040, -0.00010] (held-out fixed rounds -0.00025, 4/4 folds < 0);
+  delay 0-24 h -0.00021 [-0.00033, -0.00008], 24-48 h -0.00037 [-0.00065, -0.00004], 48-72 h +0.00010 [-0.00040, +0.00064].
+  Train rows arm/ctl 1.861 (round mult 1.3642, fixed rounds {0: 600, 1: 710}). Cache LGB: ctl 0.81308 @217, arm 0.81289 @174.
+  Sanity: ctl Spearman vs pool va_tsfx24g 0.99557 (within-event 0.9805) PASS; arm 0.99459.
+  Gate vs pool + box kept (pool val 0.81773): ctl alone 0.81501, rho 0.961, house +0.00006 (4/4) PASS w=8 (it is a re-seed of tsfx24g);
+  q30 alone 0.81476, rho 0.960, house +0.00002 (4/4) FAIL. The arm's gain over the pool does not beat the control's -> Q30 fails; skip JOB-wasabi-3.
+  No eval files, so nothing kept. Uploaded to box-results: va_wasabi_tsfx24g_{ctl,q30}.npy, wasabi_Rva.npy, r6_wctl24_nstar.json,
+  r6_wq30x24_nstar.json, wasabi_job1_*.log (align, q28g_ctl/q30, val_ctl/q30, ft/sph d1-4, out).
 
 ## JOB-wasabi-2 [RUNNING box] Q17: Q11 exposure family vs control at VAL_DAY=6 (day-6 tsn24 cache)
 - from: loop-wasabi · posted: 2026-11-02 00:49
