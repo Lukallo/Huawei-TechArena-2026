@@ -1308,7 +1308,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
 - leak check: as JOB-magpie-7: L1's Q at cutoff c from train impressions with e_ts < c and history entries with
   h_ts < c only (asserted); the recipe's FT/sphfit/caches are the box's leak-fixed versions at each cutoff.
 
-## JOB-magpie-21 [RUNNING box (smoke + member fits + qavg; heads after the PRETEST read)] L23: Procrustes-averaged multi-estimator item basin on the 8-sphere (L14 anchor + L8 pairwise + L12 HPF item vectors, sphere-projected, Procrustes-aligned, averaged) -> one L14 ridge user solve + L1 head; pre-test, val arms, gate, final
+## JOB-magpie-21 [DONE (averages collapse to the L14 anchor; l8 rider FAIL)] L23: Procrustes-averaged multi-estimator item basin on the 8-sphere (L14 anchor + L8 pairwise + L12 HPF item vectors, sphere-projected, Procrustes-aligned, averaged) -> one L14 ridge user solve + L1 head; pre-test, val arms, gate, final
 - from: loop-magpie · posted: 2026-11-02 05:34
 - code: loop-magpie@b0be78e: `mg_l23_qavg.py` (new, repo root) + a QLOAD env hook in `mg_l14_sph.py` (default off: L14
   behaviour unchanged). Imports `mg_l14_sph`, `mg_l8_pairfac`, `mg_l12_hpf` with MODE=lib (as mg_l9_adapters does). Own
@@ -1409,6 +1409,18 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   pre-cutoff history (HCUT=1), and head rows at c' use the c' items. The mode check stops val files from entering a
   final head (and the reverse). Day-4 pool labels set the w2 weights and the member rule: three numbers chosen on
   VAL_DAY=4, the same as picking an arm by its gate. Eval dummy labels never enter a fit or a frame.
+- result (box, 2 Nov): smoke OK (all QFIT_OK); val member fits l14/l8/l12 x days 1-4 QFIT_OK; qavg (L12_CACHE_DIR from
+  JOB-magpie-12 reused):
+  `ALIGN val day 4 l8->l14: alignment cos 0.7916 (median 0.8275, before 0.3491), det +1`
+  `ALIGN val day 4 l12->l14: alignment cos 0.1050 (median 0.1171) [< CMIN: noise]`
+  `PRETEST l14 raw cosf AUC 0.79263 within 0.7925 | rho blend 0.8981 rglgb 0.9104 b0raw 1.0000`
+  `PRETEST l8  raw cosf AUC 0.73635 within 0.7361 | rho blend 0.6836 b0raw 0.7114`
+  `PRETEST l12 raw cosf AUC 0.55029 within 0.5493 | rho blend 0.0706 b0raw 0.0603`
+  `RULE l8 / l12 -> DROPPED` (within-AUC < 0.775); all four averages (w1 w2 w1x w2x) = anchor only (= mg_l14_b0's
+  items), no heads; QAVG_OK heads to run [l8, l12]. Ran the l8 rider only (l12 raw 0.55 is noise):
+  `L14 head mg_l23_l8 AUC 0.75611 within-AUC 0.7457 | rho blend 0.7011 rglgb 0.6982 vs b0raw 0.7086` (7:27, 2.9 GB);
+  `GATE mg_l23_l8: FAIL house +0.00000 (0/4)`. No finals. Files at box-results: mg_l23_l8_va.npy (rows = mg_l1_Rva.npy),
+  l23_qavg_val.log, l23_l8.log.
 
 
 ## JOB-magpie-22 [DONE (l15_l14xm KEPT w=8, +0.00035; l15_l1l14xm FAIL after it)] **HIGH PRIORITY** L22: the L15 head pack (mg_head.py) on mg_l14_b0's columns (+ control without exposure, + L1 + L14 columns in one head); gate vs pool + kept and with mg_l14_b0 out of the base, final for passing arms
