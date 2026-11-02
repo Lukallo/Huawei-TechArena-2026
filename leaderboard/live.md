@@ -1,6 +1,6 @@
 # Phase 1 leaderboard (semi-live)
 
-Fetched 2026-11-02 14:32 UTC. 70 teams. Changes since the previous fetch are marked.
+Fetched 2026-11-02 14:58 UTC. 70 teams. Changes since the previous fetch are marked.
 
 **Learn2RecSmartly: #18 at 0.831780.** #15 is 0.832491, so we are below the line by 0.000711.
 
@@ -34,10 +34,10 @@ Fetched 2026-11-02 14:32 UTC. 70 teams. Changes since the previous fetch are mar
 | 26 | Rustaceans | 0.829556 |  |
 | 27 | Recommended For You | 0.829274 |  |
 | 28 | Yeepee | 0.829117 |  |
-| 29 | Beyond Baseline | 0.829063 |  |
+| 29 | Beyond Baseline | 0.829095 | +0.000032 |
 | 30 | Tensor Titans | 0.828987 |  |
 | 31 | MYS | 0.828894 |  |
-| 32 | SAFA | 0.828248 |  |
+| 32 | SAFA | 0.828265 | +0.000017 |
 | 33 | M-IRE | 0.827868 |  |
 | 34 | HalluciNation | 0.827483 |  |
 | 35 | Conversion | 0.827458 |  |
@@ -49,12 +49,12 @@ Fetched 2026-11-02 14:32 UTC. 70 teams. Changes since the previous fetch are mar
 | 41 | HackBots | 0.825658 |  |
 | 42 | SignalRank – Lean Sequential Recommender | 0.825657 |  |
 | 43 | VNAI | 0.825206 |  |
-| 44 | MCMF | 0.824783 | +0.000258 |
+| 44 | MCMF | 0.824783 |  |
 | 45 | BotProof Rec | 0.824635 |  |
 | 46 | Warriors | 0.823680 |  |
 | 47 | SmartRec | 0.823422 |  |
 | 48 | NextClick AI | 0.823268 |  |
-| 49 | Git happens | 0.822893 |  |
+| 49 | Git happens | 0.822934 | +0.000041 |
 | 50 | Six Six Six | 0.822039 |  |
 | 51 | LocalPulse | 0.821705 |  |
 | 52 | ChaiScript | 0.819799 |  |
