@@ -317,3 +317,10 @@ mostly recovers what A1 loses in new user / h 1-4.
   rho vs seed 0 0.958); **average of 5 (seed 0 + 4) +0.000294, minus A2 +0.000004 [37 -18 33 -35]e-6 (2/4): FAIL** the +0.00005 (3/4) bar;
   fixed g 0.105 diff +0.000005. No JOB-feinmaster-2 follow-up. Peaks 1.24-1.27 GB, 156-215 s per fit.
 - Leak: as A2 (fits on ts < C4 + history < T0; scores label-free; labels only in the gates).
+
+## A2 reusable family published (2 Nov 17:45, coordinator; main 42361fb)
+- `agent-exchange/2026-11-02_nihal-to-adarsh_a2-family.zip` (37.8 MB, sha256 f77df317a2ae3b2d93cb8a82a7900eeef047d74343d2f99d8bf93dcec82a2faa):
+  `a2family/{va,ev}_a2terms.npy` (= A1 terms + 0.105 cen(joint b14)), parts `{va,ev}_a1terms`, `{va,ev}_j14cen`, `va_rowidx`, `ev_rowid`
+  (pool_r6_rg order), RECIPE.txt, SHA256SUMS. Recipe: s = probit(rank(base blend)) + a2terms. Checks: a2terms event means <= 1.2e-8;
+  probit(rank(r7joint refit)) + va_a2terms == fm_a2r7_va (max |d| 8.9e-16). README row on main.
+- Next (Nihal 2 Nov): F6 far split for A1/A2 (fm-executor, running), then one discoverer round 6 limited to joint-MAP-adjacent ideas; no further rounds.
