@@ -10,3 +10,7 @@ IRLS with the A1 probit score as a FREE column (a), candidate columns L2 lam 100
   control: 1 noise column                      -0.000004 folds [-0.e+00 -1.e-05 -0.e+00 -0.e+00] (0/4 > 0) a 0.281 |w|max 0.0007
   control: 23 noise columns                    -0.000163 folds [-0.00015 -0.00021 -0.00011 -0.00018] (0/4 > 0) a 0.281 |w|max 0.0032
   flat ex_cos (in A1 already)                  -0.000190 folds [-1.8e-04 -6.0e-05 -2.8e-04 -2.4e-04] (0/4 > 0) a 0.279 |w|max 0.0111
+  rec96(tgt) - flat (1 column)                 +0.000002 folds [-0.e+00  1.e-05  0.e+00  0.e+00] (3/4 > 0) a 0.281 |w|max 0.0002
+  [rec96(tgt) - flat, flat]                    -0.000161 folds [-1.4e-04 -3.0e-05 -2.6e-04 -2.2e-04] (0/4 > 0) a 0.279 |w|max 0.0117
+  exd1..23                                     -0.000379 folds [-5.8e-04 -8.0e-05 -4.8e-04 -3.7e-04] (0/4 > 0) a 0.278 |w|max 0.0073
+  exd1..23 + rec96(tgt) - flat                 -0.000346 folds [-5.3e-04 -6.0e-05 -4.5e-04 -3.5e-04] (0/4 > 0) a 0.278 |w|max 0.0075
