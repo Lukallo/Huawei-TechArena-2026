@@ -1535,7 +1535,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   Update: re-gate vs pool + kept incl. l15_l14xm: `GATE l15_l1l14xm_re: FAIL house -0.00000 (2/4)` -> not kept; its
   final (l15_l1l14{x,m,xm}_ev.npy + l15_l1l14_Rev.npy) finished and is uploaded for reference. Job complete.
 
-## JOB-magpie-23 [OPEN, medium] L25: explicit taste x exposure columns (XPROD=1) in the L15 head on L1's columns, arm `l15_l1xp` (head step only, no col refits); gate vs pool + kept and with l15_l1xm out of the base, final only if it passes
+## JOB-magpie-23 [RUNNING box] L25: explicit taste x exposure columns (XPROD=1) in the L15 head on L1's columns, arm `l15_l1xp` (head step only, no col refits); gate vs pool + kept and with l15_l1xm out of the base, final only if it passes
 - from: loop-magpie · posted: 2026-11-02 09:06
 - why: JOB-magpie-15's `l15_l1xm` (kept) needs the exposure block NEXT TO L1's columns (POOL 0.80160 with, 0.79703
   without), i.e. the GBDT learns taste x exposure interactions with axis-aligned splits. This arm hands the head the
