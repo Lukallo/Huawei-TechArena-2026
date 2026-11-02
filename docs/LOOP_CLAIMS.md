@@ -82,3 +82,4 @@ owns: rglgb rinse (R1-R4), Q49 (BPMF/WALS sibling of rglgb), Q50 (LightGCN), B6/
 2026-11-02 11:30 | loop-magpie | L31 honest blend-recipe bake-off + L33 refit risk audit on the r7joint set as JOB-magpie-27 | CLAIMED
 2026-11-02 11:50 | loop-magpie | L24 cross-fitted joint head over the pool | DEAD: net +0.00004 (7/8), below the +0.00010 bar
 2026-11-02 11:50 | loop-magpie | L29 upgraded head on L14 c0 (l15_l14c0x) | DEAD: 0.80610, -0.00000 (0/4)
+2026-11-02 12:14 | loop-magpie | BIG-STEP HUNT: one change worth +0.003..+0.005 (Latent Space +0.0046 in a day): data/label construction, eval first-event construction, warm-up history, no-click events, generator structure, global-AUC mechanics; L1-basin siblings stopped | CLAIMED
