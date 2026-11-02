@@ -199,3 +199,6 @@ time	name	val	alone	rho_within	pool_val	verdict
 11-02 16:16	box5_mnlx_g6_k16_s0	box/work/k16/v_box5_mnlx_g6_k16_va_seed0.npy	0.81530	0.952	0.81802	PASS house +0.00016 (4/4), fixed-weight w=8
 11-02 16:25	box5_mnlx_g6_k16_s1	box/work/k16/v_box5_mnlx_g6_k16_va_seed1.npy	0.81518	0.952	0.81802	PASS house +0.00011 (4/4), fixed-weight w=8
 11-02 16:33	box5_mnlx_g6s01_k16	box/work/k16/v_box5_mnlx_g6s01_k16_va.npy	0.81535	0.953	0.81802	PASS house +0.00015 (4/4), fixed-weight w=8
+11-02 16:42	box5_mnlx_g6_k20_s0	box/work/k20/v_box5_mnlx_g6_k20_va_seed0.npy	0.81503	0.951	0.81802	PASS house +0.00012 (4/4), fixed-weight w=8
+11-02 16:51	box5_mnlx_g6_k20_s1	box/work/k20/v_box5_mnlx_g6_k20_va_seed1.npy	0.81490	0.951	0.81802	PASS house +0.00010 (4/4), fixed-weight w=8
+11-02 16:59	box5_mnlx_g6s01_k20	box/work/k20/v_box5_mnlx_g6s01_k20_va.npy	0.81509	0.952	0.81802	PASS house +0.00011 (4/4), fixed-weight w=8
