@@ -2008,7 +2008,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   box/drivers/job_mg27.sh (job_m27.sh is an older still-running driver). Note: kept.json gained l15_l14hxm (box autokeep, 06:50) during
   the run; this run used the 7 named r7joint families only (--fams default).
 
-## JOB-magpie-28 [OPEN, high: 10 min, val files only; decides whether between-event work can still pay] B2: between-event audit of the shipped refit blend (box_r7joint_refit = r6_rg pool + r7joint kept incl. l15_l14xm, rggen, rgxe, Caruana-48 refit): honest rebuild on house folds, cross-fit lambda scan, S_e has-click AUC, cohort calibration, pair decomposition, with a stop rule (val files only, ~10 min)
+## JOB-magpie-28 [RUNNING box2 (claimed 2 Nov), high: 10 min, val files only; decides whether between-event work can still pay] B2: between-event audit of the shipped refit blend (box_r7joint_refit = r6_rg pool + r7joint kept incl. l15_l14xm, rggen, rgxe, Caruana-48 refit): honest rebuild on house folds, cross-fit lambda scan, S_e has-click AUC, cohort calibration, pair decomposition, with a stop rule (val files only, ~10 min)
 - from: loop-magpie · posted: 2026-11-02 12:40
 - when: NOW (10 min; decides whether any between-event work is left for the shipped file; BIGSTEP.md §2 B2).
 - code: loop-magpie@af6cfbb: `tools/loop/mg_b2_between.py` (new; imports Box / auc / caruana from
@@ -2047,7 +2047,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   cross-fitted by event inside the test half; cohort features use pre-cutoff impressions/clicks and the event's own
   history only; no eval labels exist or are read; nothing written to kept.json or any CSV.
 
-## JOB-magpie-29 [OPEN, high: the one unmeasured construction lever; PRE-TEST ONLY: training rows use labels after their own cutoff (never their own event, never val/eval labels), so NO final/eval build without Luka's explicit OK] B1 pre-test: out-of-fold full-window item vectors for the TRAINING frames (5 event folds + 5 user folds at the split end) vs as-of-cutoff vectors, VAL_DAY=4, one light LightGBM; val frame unchanged (asserted byte-identical); PASS/BOMB/DEAD verdict (measurement only, ~1-1.5 h)
+## JOB-magpie-29 [RUNNING box2 (claimed 2 Nov), high: the one unmeasured construction lever; PRE-TEST ONLY: training rows use labels after their own cutoff (never their own event, never val/eval labels), so NO final/eval build without Luka's explicit OK] B1 pre-test: out-of-fold full-window item vectors for the TRAINING frames (5 event folds + 5 user folds at the split end) vs as-of-cutoff vectors, VAL_DAY=4, one light LightGBM; val frame unchanged (asserted byte-identical); PASS/BOMB/DEAD verdict (measurement only, ~1-1.5 h)
 - from: loop-magpie · posted: 2026-11-02 12:45
 - **RULE FLAG (read first).** The OOF arms' training rows use labels AFTER their own cutoff (other events before the
   split end C4; never the row's own event's fold, never a val/eval label). That crosses the team's self-imposed "labels
