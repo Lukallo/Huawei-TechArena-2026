@@ -256,7 +256,8 @@ Own caches: K24 (box/drivers/box6_fam2.sh k24 24; val 6.1 GB / final 9.3 GB peak
   expoB + G6, MNL=0) on box6's own K24 caches, **seeds 11,12,13** (NSEED 3, NR 600): alone **0.81682** (box2's G6 twin 0.81687,
   G5 0.81678), within-event Spearman vs pool 0.968; house **+0.00009 (4/4)** [11 8 10 8]e-5, fixed w8 +0.00010 (4/4), family
   weight 10.5/48. Just under the +0.00010 keep bar as an addition; meant as a re-seeded twin for box2's combo. Peak 9.6 GB, 11 min
-  val (G6 block 4.2 GB, 7 min). Val on box-results: box6_j18k24g6x_va.npy + box6_j18k24g6_Rva.npy. Final (NR 850) building.
+  val (G6 block 4.2 GB, 7 min). Val on box-results: box6_j18k24g6x_va.npy + box6_j18k24g6_Rva.npy. Final (NR 850 x 3 seeds, 24 min, 18.6 GB)
+  on box-results: box6_j18k24g6x_ev.npy + box6_j18k24g6_Rev.npy (eval.npz row indices); eval Spearman vs box2_j18n6x 0.9988.
   Column-driver reference heads on the same K24 caches (not new families): l15_l14hxm 0.81360, l15_l1l14xm 0.81337.
 - 2 Nov 18:33 UTC: **JOB-magpie-35 (B11 per-user exposure-hinge slope) PARK**: gate0 h PASS (r +0.10 z 19), X - calib +0.00006
   [24 -2 -3 7]e-5, per-user part PX - P +0.00002 (noise); no family. Unblocked by loop-magpie@a354823 (my r_ev-order report).
