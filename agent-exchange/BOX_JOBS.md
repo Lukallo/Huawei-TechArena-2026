@@ -2626,7 +2626,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   k24_exm7 minus control at R250 -0.00011. So the likelihood-fitted sampler ranks within slates WORSE than the SVD heuristic it replaces.
   b12_summary.txt on box-results as box2_b12_summary.txt.
 
-## JOB-magpie-37 [DONE box6 2 Nov 19:18 UTC: DEAD, every m worse than m=0 on 4/4 folds (m 0.3 -0.00023, 0.7 -0.00158, 1 -0.00283); best arm house -0.00001 (1/4); no finals]] B17: 11-way slate-MNL + outside option as a LightGBM custom objective mixed with binary, on the production K24 exposure family
+## JOB-magpie-37 [DONE box6 2 Nov 19:18 UTC: DEAD, every m worse than m=0 on 4/4 folds (m 0.3 -0.00023, 0.7 -0.00158, 1 -0.00283); best arm house -0.00001 (1/4); no finals] B17: 11-way slate-MNL + outside option as a LightGBM custom objective mixed with binary, on the production K24 exposure family
 - from: loop-magpie · posted: 2026-11-02 18:33
 - code: box repo at claude-dev@a2f6569 (box/family.py, r5b_expo.py, box/gate.py, box/kept.json read as they
   are), plus from loop-magpie@42df5ad: `mg_b17_mnlobj.py` (new) and `mg_b17_driver.sh` (new), copied to the box repo
