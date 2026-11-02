@@ -4,6 +4,33 @@ Luka's laptop session writes the code and the jobs; the box session runs them, i
 (`nohup bash <driver> > box/logs/<name>.out 2>&1 &`). Status words: OPEN / RUNNING / DONE / KEPT / DEAD. The box
 updates the status here and logs numbers in RESULTS.md. Jobs without a dependency on each other run at the same time.
 
+## J8 [OPEN, TOP PRIORITY, 2 Nov 09:00] Rebuild Adarsh's r7_all families (rgxe, rggen) and combine with ours: aim 15th
+Board: Adarsh's r7_all = r6_rg + rgxe + rggen scored **0.831326**. Ours, v103 = box_auto_1, scored **0.831055**. The
+family sets are disjoint, so a joint blend should land around 0.8315, past 15th (0.831467). Adarsh can't ship his
+files right now, so rebuild them here from his code. Run his scripts from a worktree of
+`adarsh-p-p-pushed-that@6822198` (read-only use; never push there), the same way JOB-adarsh-r7-1 runs them.
+They need the rg4 frames and `gen_<cutoff>` parquets that JOB-adarsh-r7-1 built under its `data/rg/repo`. Reuse
+them; don't rebuild.
+1. **rggen.** JOB-adarsh-r7-1 step 5 already maps it (`out_rgch/va_rggen.npy`, `ev_rggen.npy`). If not, run that
+   step.
+2. **rgxe** (his R2; spec in his docs/R5_LOOP/QUEUE_A.md "R2"):
+   ```
+   $PY -u r7_expo_frames.py val ; $PY -u r7_expo_frames.py submit        # 38 o_ex* cols per rg4 frame -> rgx_*.parquet
+   $PY -u r7_rg_lgbx.py --mode val    --seeds 0 --extra rgx --pred-out data/rg/repo/data/feat/val_pred_rgxe.parquet
+   $PY -u r7_rg_lgbx.py --mode submit --seeds 0 --extra rgx --out data/rg/repo/submission_rgxe.csv
+   ```
+   Then map both to pool rows: `r7_box_map.py` for the val parquet; for the submit CSV, rename its column to `pred`
+   and write a parquet first (or use `box/ext2fam.py`).
+   - Check: the val frame's exposure columns should match his note (corr 1.0 vs r5b_expo on the same rows).
+   - His numbers: rgxe +0.00031 over r6_rg, rggen +0.00012 (4/4 each).
+3. **Combine.** Add both to `box/kept.json` with `gate.py keep`. Their val files are in pool `va_rowidx` order, so
+   save `va_rowidx` as the val-rows file. Their ev files are in pool `ev_rowid` order, so save
+   `np.searchsorted`-style indices of `ev_rowid` in `data/eval.npz r_rowid` as the ev-rows file. Gate each first
+   (house rule) against pool + kept. Then write `box_r7joint.csv` with `gate.py write`, upload it to
+   `box-candidates`, and post a line in BOX_JOBS.md.
+   - Also gate `rgch` (choice head) if its val/eval files exist.
+   - Expect the joint val to be around 0.8180 (0.81747 + 0.00042 + 0.00026, minus overlap).
+
 ## NOTE (laptop, 2 Nov 07:00): raise the keep bar to the noise floor
 A same-recipe re-seed (wasabi_tsfx24g_ctl) passes at +0.00006, so treat **+0.00010 (4/4)** as the keep bar from now
 on. Families kept at +0.00005..+0.00008 stay in, because seed averaging is a real but small gain. Pass
