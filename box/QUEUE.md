@@ -4,6 +4,14 @@ Luka's laptop session writes the code and the jobs; the box session runs them, i
 (`nohup bash <driver> > box/logs/<name>.out 2>&1 &`). Status words: OPEN / RUNNING / DONE / KEPT / DEAD. The box
 updates the status here and logs numbers in RESULTS.md. Jobs without a dependency on each other run at the same time.
 
+## J9 [OPEN, quick] Semi-live leaderboard on main
+Luka puts one auth header line from his browser into `~/.lb_auth` on the box (open the portal leaderboard logged in,
+DevTools → Network → the `leaderboard?phase=1&round=1` request → copy its `Cookie:` or `Authorization:` request
+header as `Name: value`). Then run `nohup bash box/drivers/leaderboard.sh > box/logs/leaderboard.out 2>&1 &`. Every
+15 min it writes `leaderboard/live.md` + `history.csv` on **main** if any score changed. First run: check that
+`tools/leaderboard.py` parsed sensible teams and scores. If the JSON shape differs, fix the parser and push to
+claude-dev. If the log says auth expired, ask Luka for a fresh header.
+
 ## J8 [OPEN, TOP PRIORITY, 2 Nov 09:00] Rebuild Adarsh's r7_all families (rgxe, rggen) and combine with ours: aim 15th
 Board: Adarsh's r7_all = r6_rg + rgxe + rggen scored **0.831326**. Ours, v103 = box_auto_1, scored **0.831055**. The
 family sets are disjoint, so a joint blend should land around 0.8315, past 15th (0.831467). Adarsh can't ship his
