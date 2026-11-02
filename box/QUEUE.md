@@ -9,7 +9,7 @@ Box 2 takes `[OPEN]` jobs from agent-exchange/BOX_JOBS.md and any `[OPEN]` J-job
 **Box 1: from now on, claim before running.** Mark a job `[RUNNING box]` and push before you start it, and don't
 start jobs marked `[RUNNING box2]`. Box 2's files and candidates are prefixed `box2_`.
 
-## J23 [RUNNING box5: K16 + K20 seeds 0,1 (claimed 2 Nov 21:46 UTC); box6: K20 seeds 2,3 (claimed 2 Nov 21:5x UTC); RUNNING box4: K24 seeds 2,3 (claimed 21:47 UTC), MEDIUM; written by box3 2 Nov] G6 MNL exposure nets on other lineages / seeds (for box2's combo)
+## J23 [RUNNING box5: K16 + K20 seeds 0,1 (claimed 2 Nov 21:46 UTC); box6: K20 seeds 2,3 (claimed 2 Nov 21:5x UTC); DONE box4: K24 seeds 2,3 box4_mnlx_g6s23 PASS +0.00013 (4/4), files on box-results, MEDIUM; written by box3 2 Nov] G6 MNL exposure nets on other lineages / seeds (for box2's combo)
 Why: G6 inside the MNL exposure net (r5b_slatenet_expo.py) PASSES the house gate on box3's K24: +0.00012 (4/4), two seeds
 (research_notes/2026-11-02_box3_resmine.md batch 15), where the G6 GBDT families only reached +0.00004..+0.00007. box5's K16 G6
 GBDT was the strongest single (0.81504), so K16/K20 MNL+G6 nets are the next members; the combo refit picks.
