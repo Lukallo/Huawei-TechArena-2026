@@ -35,3 +35,53 @@ This agrees with Q23 (group-level exposure columns +0.00015 at most), Q8 (recenc
 this kind. It would have to be a better *estimator* (more information per click) or an input we don't build at all.
 
 **Not a candidate; no job written.**
+
+---
+
+# box3 batch 2 (14:25 UTC): posterior-variance columns of L1 (lit scan 2, #3): NEGATIVE
+
+`box/box3_postvar.py` (95 s, 3.5 GB). magpie's L1 fit (`mg_l1_sals.py fit()` from origin/loop-magpie, K16 A0.3 LAM3 WS0.1
+SW20 svd init) at C4 reproduces the reference exactly (cos AUC 0.77435, within 0.7806). Sigma_u = G_u^-1, Sigma_i = G_i^-1;
+per pool val row var = p'Sigma_i p + q'Sigma_u q + tr(Sigma_i Sigma_u), z = mu/sqrt(var), mu + var/2.
+Standalone: z within 0.7670 and mu+var/2 0.7707 vs dot 0.7693 (the plug-in cos 0.7806 is still best); corr(log var_i, log
+item clicks) -0.37. Residual over the kept blend (resmine harness, vs the calibrated base 0.81800):
+
+| arm | 100 rounds | 250 rounds | shallow (7 leaves, min 2000, 400 rounds) |
+|---|---|---|---|
+| M (L1 dot, cos, rank, gap) | -0.00013 | -0.00038 | -0.00017 |
+| MV (M + var, var_i, var_u, z, mu+var/2, ranks, gaps) | -0.00005 | -0.00020 | -0.00010 |
+| V only (var columns, no mean) | | -0.00014 | -0.00005 |
+
+MV beats M by +0.00007 to +0.00018 (4/4), but V alone is negative, so that edge is MV re-shaping the redundant L1 mean
+less badly, not information. Uncertainty adds nothing over the blend (item and user click counts, its proxies, were null in
+batch 1 too).
+
+# box3 batch 3 (14:35 UTC): taste fit with the exposure term as an OFFSET: real but small, no job
+
+**Mechanism.** The twin (`twin_ceiling.py` on main: 8-sphere taste + MNL + repeat bonus + c_u) has no exposure term, yet the
+exposure block is our largest single channel (l15 head +0.0067), and exposure says nothing about taste direction (Fable R4,
+R^2 -0.14). So the click utility has a second, independent user x group affinity term. Every taste fit (production FT, L1)
+learns u.v alone and absorbs that term as noise; the head adds exposure back only afterwards. Partialling it out should
+clean the vectors. Not covered by IPW (V3 re-weights) or Q16 (fits the exposure metric with taste fixed).
+
+**Test** (`box/box3_expoffset.py`, 4 fits in parallel, 70 s, 2.9 GB each). ex_cos exactly as `r5b_expo.py` at C4; offset
+o = standardised ex_cos on all 4.32 M observed L1 cells; target t -> t - c*o; c* = weighted LS slope of t on o = 0.0268
+(weak on the +1/-0.3 scale). Pool val rows (30,157 clicked events for within):
+
+| c | raw cos within | best cos + w*ex within (w) | AUC at that w |
+|---|---|---|---|
+| 0 | 0.7806 | 0.7848 (0.04) | 0.77786 |
+| c*/2 | 0.7804 | 0.7850 (0.05) | 0.77799 |
+| c* | 0.7801 | **0.7854** (0.05) | **0.77812** |
+| 2c* | 0.7796 | 0.7850 (0.05) | 0.77802 |
+
+Paired event bootstrap, c* vs 0 at own-best w: within +0.00057 [+0.00011, +0.00111]; standalone AUC +0.00026. Raw cos
+falls as c grows (taste no longer absorbs typicality) while the combination rises, which is the predicted sign. But the
+size is about 1/20 of a doubling of clicks, and Fable R3 measured that +0.001..+0.003 within-gains reach the GBDT as
+< +0.0001. **Not job-worthy as an L1 variant.** The effect could be larger in the production softmax FT, where the
+exposure term is on the logit scale (Q16's A matrix gave +0.005 within as a separate term). That build would be the
+offset version of Q16 inside the FT loop: hours of code for an expected +0.0001 at the gate. Parked unless a box is idle.
+
+**Overall (batches 1-3).** No missing column (raw counts, slate, timing), no uncertainty channel, and a weak but real
+taste-cleanup effect from partialling out exposure. Together with box4 batch 1 and Fable R3/R4: the blend is at its
+estimator's limit on every axis tested cheaply.
