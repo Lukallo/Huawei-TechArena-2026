@@ -11,7 +11,7 @@ loops alongside ours, since they are the team's ideas and get equal priority. Us
 [DONE] / [BLOCKED: why] in BOX_JOBS.md on main (pull with rebase, edit only that job's block, push). Upload outputs
 with `python box/ghrel.py upload box-results <file>`. If the job asks, run `box/gate.py gate` and paste the folds.
 
-## J6 [OPEN, PRIORITY] Rebuild public pipelines as decorrelated lineages (the rglgb route: +0.0014 from a 0.8275 pipeline)
+## J6 [BLOCKED: needs train.csv + evaluation.csv in the repo root (portal download, Luka); repos cloned + audited in box/ext: no network calls, only self-re-invoking subprocesses; ATU ships submissions/ which the box never reads], PRIORITY Rebuild public pipelines as decorrelated lineages (the rglgb route: +0.0014 from a 0.8275 pipeline)
 Approved by Luka (2 Nov): run other teams' public code on our split, as Adarsh did with Russ-YANG. **Never use their
 prediction files. Only our own runs of their code.** Strength ~0.82+ with low within-event Spearman vs the pool is
 what pays.
@@ -40,15 +40,15 @@ what pays.
 - Also gate each pipeline's **sub-models** as separate families (e.g. ATU's choice model alone, its MF score alone).
   A single component can be more decorrelated than their blend.
 
-## J1 [OPEN] Prep K24 and K16 (fine-tune + leak-free sphere refit), days 1–7
+## J1 [RUNNING box via fam2.sh lineages: k24 + k16r5 etc., see RESULTS] Prep K24 and K16 (fine-tune + leak-free sphere refit), days 1–7
 `KS="24 16" P=14 bash box/drivers/prep.sh`. 14 independent (K, day) jobs, about 4 threads and 3–5 GB each.
 
-## J2 [OPEN] Caches K24 and K16 (after J1)
+## J2 [RUNNING box via fam2.sh (val + final concurrently)] Caches K24 and K16 (after J1)
 `K=24 bash box/drivers/caches.sh` and `K=16 bash box/drivers/caches.sh`, all four builds at once. Each peaks about
 7–10 GB and takes about 1 h. Output: `data/s4b{K}_*` (val) and `data_fb{K}/final_*`.
 Check: `data/s4b24_cols.txt` has `postU_pclick`, and `data_fb24/final_Rev.npy` has 529,390 rows.
 
-## J3 [OPEN] xfam grid on K24 (after J2 K24), then on K16
+## J3 [RUNNING box via run_fam.sh knobs on k24: B_noexpo/noinit/rawtaste/fttaste/rates/post/hist, C delay48/evalw] xfam grid on K24 (after J2 K24), then on K16
 `JOBS=box/jobs_k24.txt PRE=s4b24_ FDATA=data_fb24 P=8 THREADS=16 bash box/drivers/xgrid.sh`, then the same with
 `jobs_k16.txt`, `PRE=s4b16_`, `FDATA=data_fb16`. Each line is a val run, then the gate, then a final only if the gate
 passes.
@@ -60,7 +60,7 @@ passes.
 - Candidate CSV once kept gain ≥ +0.00015: `python box/gate.py write --out box_<name>.csv`, then
   `python box/ghrel.py upload box-candidates box_<name>.csv`. Tell Luka.
 
-## J4 [OPEN] Fable H4: K14 with SVD_ROW=0.5 SVD_COL=0.5 (own data folder, since the sphfit file name has no r/c)
+## J4 [RUNNING box: lineages k14r5, k16r5, k18r5, k20r5, k24r5, k14r5c35, k16r5c35, k20r5c35, k14lw6, k20lw6, k20r5lw6] Fable H4: K14 with SVD_ROW=0.5 SVD_COL=0.5 (own data folder, since the sphfit file name has no r/c)
 `mkdir data_r05 && ln -s $(realpath data/{train,eval,meta}.npz) data_r05/`, then
 `KS=14 DATA_DIR=data_r05 SVD_ROW=0.5 SVD_COL=0.5 P=7 bash box/drivers/prep.sh`, then
 `K=14 DATA_DIR=data_r05 TAG=r05 SVD_ROW=0.5 SVD_COL=0.5 bash box/drivers/caches.sh`, then an xgrid with

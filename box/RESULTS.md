@@ -47,3 +47,8 @@ which brings it back to rho ~0.97.
 ## Resource note
 At 17:28 the box hit load ~140 (25 sphfit + 3 pipelines + nets + grid). `box/drivers/throttle.sh` now SIGSTOPs the
 non-critical lineages (box/work/paused.txt) and resumes one every 2 min while load < 80.
+
+## BOX_JOBS JOB-magpie-1/2 (loop-magpie L1 signed observed-only ALS), worktrees ../jobs/m1 @6bfa7a7, ../jobs/m2 @089c3b0
+Driver `box/drivers/job_magpie.sh` (3 at once). mg_l1b (K16) head: standalone 0.79559, within 0.7862, Spearman 0.854 vs
+blend / 0.871 vs rglgb, peak RAM 2.7 GB, 15 min. **Gate: PASS house +0.00006 (4/4)**, fixed-weight w=2 +0.00005 (3/4).
+Waiting for its final (fin_l1b) to keep it.
