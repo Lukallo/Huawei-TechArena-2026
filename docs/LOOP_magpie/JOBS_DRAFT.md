@@ -553,3 +553,65 @@
   scored with the fitted factors; a row adds only its own 10-item slate and its own history with h_ts < c (HCUT=1, so no
   fold-in); head training rows at c' use the c' fit; labels of scored rows are read for log lines only; eval dummy labels
   never enter a fit or a frame.
+
+## JOB-magpie-L14 [OPEN] L14 L1-sphere: L1's signed-ALS items denoised onto the 8-dim unit sphere (PCA-8 after the sweeps, or spherical ALS every sweep), ridge users re-solved on the sphere items, L1 head unchanged + item-variance / weak-zero / split-skip riders; val arms, gate, finals
+- from: loop-magpie · posted: <YYYY-MM-DD HH:MM>
+- code: loop-magpie@<COMMIT> (`mg_l14_sph.py`, repo root; copy of `mg_l1_sals.py` with the L14 changes behind env
+  switches, nothing imported, no external code)
+- what: L1 (`mg_l1b`: SVD init, w_skip 0.1, lambda 3, 20 sweeps) at every cutoff, then (SPH_MODE=end) centre Q on the
+  observed items, keep the top-8 principal axes, unit-normalise, and re-solve L1's ridge users against those 8-dim sphere
+  items (fold-in / pvar / history columns / LightGBM head unchanged, + i_qnorm0 / i_qres = the dropped norm and residual);
+  or (SPH_MODE=every, K=8) project Q to the centred unit sphere after every item solve. Riders: ivar = p' Gi^-1 p from the
+  item normal matrices, tvar, dot_lcb = dotf - sqrt(pvar + ivar) + slate-relative versions (on in every arm); W0 = weak
+  eALS prior (W0 * F'F in every normal matrix); ANC / WSNC = target / weight of skips from no-click slates. Each fit logs
+  the kept variance share of the 8 axes; the day-4 fit runs FIRST and prints raw cosf / dotf / dot_lcb / hmean_cos on the
+  pool rows (AUC, within-AUC, within Spearman vs r6_rg blend, rglgb and L1 = mg_l1b) before any head work: compare with
+  L1 raw cos 0.77439 / within-AUC 0.7806. Untested (written without running; laptop runs no compute): run the smoke first.
+- run (job worktree, data/ linked to the box's data, `export POOL=<box repo>/adx/pool_rg/pool_r6_rg.npz`;
+  `export L1REF=<JOB-magpie-1 worktree>/data/mg_l1b_va.npy` if that file is reachable, else leave L1REF unset):
+  ```
+  # 0. smoke (minutes each; 2 sweeps, 2,000 events per frame / scored set, one train day, 20 rounds; exercises sphere-end
+  #    + W0 + split skips + ivar in head mode and spherical-every in final mode; writes *_smoke files with NaN outside
+  #    the subset, not gateable). Stop and report if either fails.
+  SMOKE=1 MODE=head  INIT=svd K=16 SPH=8 SPH_MODE=end W0=0.003 ANC=0.1 WSNC=0.05 WS=0.1 NT=8 \
+    .venv/bin/python -u mg_l14_sph.py > l14_smoke_head.log 2>&1 && \
+  SMOKE=1 MODE=final INIT=svd K=8 SPH=8 SPH_MODE=every WS=0.1 NT=8 \
+    .venv/bin/python -u mg_l14_sph.py > l14_smoke_final.log 2>&1 && echo SMOKE_OK
+  # 1. val arms (all independent; run all 7 at once). Each writes data/<OUTN>_va.npy (head), data/<OUTN>_rawcos_va.npy,
+  #    data/<OUTN>_rawdot_va.npy, and the row files data/mg_l1_Rva.npy = data/<OUTN>_Rva.npy (= pool va_rowidx, 479,090).
+  #    arm: K SPH_MODE W0 ANC WSNC  (a = K16 end, b = K24 end, c = K8 spherical-every; 0/3 = W0 0 / 0.003;
+  #    d = a0 + split no-click-slate skips; ANC/WSNC defaults = A 0.3 / WS 0.1 = plain L1 skips)
+  for cfg in "a0 16 end 0 0.3 0.1" "a3 16 end 0.003 0.3 0.1" "b0 24 end 0 0.3 0.1" "b3 24 end 0.003 0.3 0.1" \
+             "c0 8 every 0 0.3 0.1" "c3 8 every 0.003 0.3 0.1" "d 16 end 0 0.1 0.05"; do
+    set -- $cfg; MODE=head INIT=svd K=$2 SPH=8 SPH_MODE=$3 W0=$4 ANC=$5 WSNC=$6 WS=0.1 LAM=3 SW=20 TRDAYS=1,2,3 \
+      NR=600 NSEED=2 NT=8 FIT_NT=2 OUTN=mg_l14_$1 .venv/bin/python -u mg_l14_sph.py > l14_$1.log 2>&1 &
+  done; wait
+  ```
+  The spec's arm d is "best of a-c + split skips"; it is run on a0 here so all 7 go in parallel. If b* or c* beats a0 by
+  > 0.001 head AUC, rerun d with that arm's K / SPH_MODE / W0 (OUTN=mg_l14_d2). Report every arm's raw lines + head line.
+- gate (box repo root), for X in mg_l14_a0 a3 b0 b3 c0 c3 d:
+  `python box/gate.py gate --name X --val <job>/data/X_va.npy --val-rows <job>/data/mg_l1_Rva.npy`
+  If mg_l1b (or another L1-lineage file) is kept by then, gate against pool + kept. House gate pass: held-out >= +0.00005
+  with >= 3/4 folds. Then L10 (nested gate) over the passing siblings.
+- final (only for arms whose gate passes; same K / SPH_MODE / W0 / ANC / WSNC as its val line), e.g. for a0:
+  ```
+  MODE=final INIT=svd K=16 SPH=8 SPH_MODE=end W0=0 ANC=0.3 WSNC=0.1 WS=0.1 LAM=3 SW=20 TRDAYS=1,2,3,4,5,6 \
+    NR=660 NSEED=2 NT=16 FIT_NT=4 OUTN=mg_l14_a0 .venv/bin/python -u mg_l14_sph.py > fin_l14_a0.log 2>&1
+  ```
+  writes `data/l1/<OUTN>_ev.npy` (eval.npz row order, rank-averaged seeds) + `data/l1/mg_l1_Rev.npy` (= arange(529390)).
+- keep: `python box/gate.py keep --name X --val <job>/data/X_va.npy --val-rows <job>/data/mg_l1_Rva.npy
+  --ev <job>/data/l1/X_ev.npy --ev-rows <job>/data/l1/mg_l1_Rev.npy`. After a keep, re-gate the next-best L14 arm
+  against pool + kept (siblings overlap); if both L14 and L5 e0 (JOB-magpie-7) pass, re-gate the second against pool + the
+  first (L13 decides which to prefer).
+- needs: data/train.npz, data/eval.npz, the pool npz; optional mg_l1b_va.npy (L1REF, report only). No caches.
+- outputs: 7 x `data/mg_l14_<arm>_va.npy` (+ `_rawcos_va.npy`, `_rawdot_va.npy`, `_Rva.npy`), `data/mg_l1_Rva.npy`,
+  finals `data/l1/mg_l14_<arm>_ev.npy` + `mg_l1_Rev.npy`, logs, gate lines. Upload to box-results.
+- resources (estimates, measure on the smoke / first run): as L1: 3-5 GB peak and 15-25 min per val arm (K24 arms ~1.5x;
+  K8 every arms faster; the extra 50,000 x 8 x 8 item inverse is ~10 MB); 7 arms in parallel at NT=8 / FIT_NT=2:
+  < 35 GB, ~30-40 min wall. Finals 8-12 GB and 1-2 h each. Smoke < 4 GB, < 10 min each.
+- leak check: the fit at cutoff c reads only slates (impressions + labels) with e_ts < c and history entries with
+  h_ts < c (asserted: no eval row and no row of a scored slate is inside any fit); the sphere projection, W0 Gram and the
+  item normal matrices are functions of that fit only; the no-click flag of a skip row comes from its own pre-cutoff event;
+  every scored event (frames in [c, c + 1 day), pool >= 24 Jan, eval >= 27 Jan) has e_ts >= c (asserted) and adds only its
+  own slate and its own history with h_ts < c (HCUT=1); pool rows / labels asserted aligned with va_rowidx; observed
+  sphere rows asserted unit norm; eval dummy labels never enter a fit or a frame.

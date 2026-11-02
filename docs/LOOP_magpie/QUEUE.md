@@ -458,7 +458,7 @@ cheap prototype test, build spec, leak note. The discoverer appends; the gate ex
      (Fable H3: needs Russ-YANG factors -> Adarsh/Luka), ALS grid taste pre-test and MNL seed bags (box list), public
      repos (box J6), W6 k^0.5 duplicate weighting (wasabi), day-6 gates (wasabi Q17 / L10 optional step). -->
 
-## L14 [OPEN, rank 1] L1-sphere: 8-dim sphere denoising of the signed-ALS items, ridge users re-solved on the sphere items (arms: PCA-8 after the sweeps vs spherical ALS every sweep), plus an item-posterior-variance column and a weak-zero (eALS) prior arm
+## L14 [CODED, rank 1; mg_l14_sph.py, job block JOB-magpie-L14 in JOBS_DRAFT.md] L1-sphere: 8-dim sphere denoising of the signed-ALS items, ridge users re-solved on the sphere items (arms: PCA-8 after the sweeps vs spherical ALS every sweep), plus an item-posterior-variance column and a weak-zero (eALS) prior arm
 - **Mechanism.** The simulator's items are unit vectors in exactly 8 dimensions (README "What we learned"); centring the
   fine-tuned vectors, keeping the top-8 PCs and normalising was the team's biggest single gain (v10, +0.0033 board on a
   K12 LightGBM; +0.015 within on FT vectors). L1's Q is a K16 ridge solution: 8 of its dimensions and all of its norms
