@@ -24,6 +24,7 @@ while [ ! -f box/work/AUTOKEEP_STOP ]; do
             --ev $D/l1/fam_${N}_ev.npy --ev-rows $D/final_Rev.npy --w $w 2>&1 | tail -1)
       touch $D/fam_${N}_AUTOKEPT; echo "$(date +%T) KEPT $N w=$w: $v | $k"
       printf -- "- autokeep %s: KEPT %s w=%s. Re-gate vs pool+kept: %s. %s\n" "$(date '+%m-%d %H:%M')" $N $w "$v" "$k" >> box/RESULTS.md
+      $PY box/export_pool.py box_pool.npz >/dev/null 2>&1 && $PY box/ghrel.py upload box-results box_pool.npz >/dev/null && $PY box/ghrel.py upload box-results box_pool.json >/dev/null && echo "$(date +%T) exported box_pool.npz (J7)"
       commit "keep $N"
     else
       touch $D/fam_${N}_AUTODROP; echo "$(date +%T) DROP $N on re-gate: $v"
