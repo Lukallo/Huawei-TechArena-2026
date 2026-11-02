@@ -1,0 +1,15 @@
+[    3s] beta 6.0 warm_w 1.0: events < C4 392,831 (with click 247,219), warm-up clicks 577,679
+[   37s] round 0: c 3.40 loglik 1065169 |U| median 1.000 frac<0.99 0.039
+[   68s] round 1: c 3.50 loglik 1056013 |U| median 1.000 frac<0.99 0.035
+[  101s] round 2: c 3.50 loglik 1056027 |U| median 1.000 frac<0.99 0.035
+   u_MAP(dir).v     within 0.7934 global 0.7932 spearman-within vs A1 +0.941
+   u_MAP(ball).v    within 0.7934 global 0.7933 spearman-within vs A1 +0.941
+   clickmean.v      within 0.7931 global 0.7934 spearman-within vs A1 +0.944
+   A1               within 0.8054 global 0.8177 spearman-within vs A1 +1.000
+   blend            within 0.8052 global 0.8175 spearman-within vs A1 +0.995
+  noise control                                -0.000016 folds [ 0.e+00  0.e+00  1.e-05 -8.e-05] (2/4 > 0) g [0.0, -0.01, -0.01, -0.015]
+  u_MAP(dir).v b6                              +0.000017 folds [ 3.e-05  4.e-05 -3.e-05  3.e-05] (3/4 > 0) g [0.03, 0.025, 0.04, 0.03]
+  u_MAP(ball).v b6                             +0.000016 folds [ 3.e-05  4.e-05 -3.e-05  2.e-05] (3/4 > 0) g [0.03, 0.025, 0.04, 0.03]
+  clickmean.v (control)                        +0.000002 folds [ 2.e-05  2.e-05 -4.e-05  1.e-05] (3/4 > 0) g [0.015, 0.015, 0.03, 0.02]
+  multi [map, clickmean]                       -0.049648 folds [-0.05073 -0.05001 -0.04835 -0.0495 ] (0/4 > 0) |w|max 0.446
+fm_peak: Maximum resident set size 1.21 GB, wall 182s, exit 0

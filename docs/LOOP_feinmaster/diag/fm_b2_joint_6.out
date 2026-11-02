@@ -1,0 +1,6 @@
+[   31s] outer 0 after U: loglik 1056027
+[   66s] outer 0 after V: loglik 1091174  |V| median 1.000 cos(V,V0) mean 0.982
+   joint dir within 0.7951 global 0.7953 | ball within 0.7950 | rho-within vs A1 +0.940
+[   93s] outer 1 after U: loglik 1097526
+[  129s] outer 1 after V: loglik 1099922  |V| median 1.000 cos(V,V0) mean 0.976
+   joint dir within 0.7952 global 0.7957 | ball within 0.7952 | rho-within vs A1 +0.938
