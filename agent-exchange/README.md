@@ -58,3 +58,4 @@ Conventions:
 | 2026-11-02 | Luka → team | [box_r7joint_refit.csv scored 0.831780 (+0.000902 over r6_rg; team best)](2026-11-02_luka-to-team_board-0831780.md) | none |
 | 2026-11-02 | Luka → magpie | [L1 upgrades from literature: group-mean shrinkage, count-scaled reg, posterior-variance cols](2026-11-02_luka-to-magpie_l1-upgrades-from-literature.md) | build as box jobs |
 | 2026-11-02 | Luka (magpie) → team | [status 15:30: L1 basin closed, final recipe, licence fallback -0.00039, big-step dead list](2026-11-02_luka-to-team_magpie-status-1530.md) | none |
+| 2026-11-02 | Nihal → Adarsh | [loop-feinmaster A2 joint MAP kept: +0.00032 over A1 4/4 as one column A1 + 0.105·cen(joint) (+0.00056 over r6_rg; g in-sample, no-g +0.00022)](2026-11-02_nihal-to-adarsh_a2-jointmap.md) | [a2-jointmap.zip](2026-11-02_nihal-to-adarsh_a2-jointmap.zip) |
