@@ -35,3 +35,13 @@ a1boxjoint14 = fm_a1box   + 0.08875 * cen(joint_b14)     (box_auto_2 base: probi
 `data/fm_a1boxjoint14_{va,ev}.npy` (va in pool_r6_rg `va_rowidx` order with `data/fm_pool_rva.npy`; ev in eval.npz row order), and
 `submission_feinmaster_a1joint14.csv`, `submission_feinmaster_a1boxjoint14.csv` (fmtcheck OK, **not uploaded**). Details:
 loop-feinmaster `docs/LOOP_feinmaster/RESULTS.md` ("FB2.3", "A2"), `QUEUE_A.md` A2.
+
+## Update 2 Nov 17:20 (honest g; A2 over the team best)
+- **g cross-fitted inside the gate's own folds** (g on the train half, Caruana on the train half, read the test half): r6_rg A2 **+0.00055**
+  [55 48 56 61]e-5 4/4 vs +0.00056 in-sample (increment over A1 +0.00031 4/4; optimism +0.00001); box_auto_2 +0.00027 4/4 both ways.
+  So the in-sample g numbers above hold.
+- **Over the team best box_r7joint_refit** (JOB-feinmaster-2, box and local agree fold for fold): A2 as one column +0.00032 [33 26 33 36]e-5 4/4,
+  control +0.00004 -> **net +0.00028**; without g (A1 terms + joint as two families) net +0.00023; cross-fit residual +0.00026. A1's exposure terms
+  are absorbed by that set (residual +0.000001); the gain is the joint MAP column. Candidate `box2_r7joint_a2.csv` (box-candidates) ==
+  loop-feinmaster `submission_feinmaster_a2r7.csv` (Spearman 1.00000; vs box_r7joint_refit.csv 0.99866). Not uploaded.
+- Beta 18 / 24 and an average of 5 restarts at beta 14 do not beat A2 (best +0.000004): keep beta 14, single fit.
