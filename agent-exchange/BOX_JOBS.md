@@ -1604,7 +1604,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   their within-event dmax / rank use the row's own 10-row slate only, and the standardisation constants (median / IQR)
   come from training-frame rows only (val / eval rows never enter them). No labels in any feature; eval labels never read.
 
-## JOB-magpie-24 [RUNNING box] L24: cross-fitted JOINT head over the team pool (family probit ranks + production exposure block + L1 columns in one small LightGBM + MNL), fitted INSIDE each house-gate train half, scored on the held-out half, vs pool + kept; final CSV (val files + JOB-15 columns only, < 1 h)
+## JOB-magpie-24 [DONE (joint stacker net +0.00004 at best: FAIL)] L24: cross-fitted JOINT head over the team pool (family probit ranks + production exposure block + L1 columns in one small LightGBM + MNL), fitted INSIDE each house-gate train half, scored on the held-out half, vs pool + kept; final CSV (val files + JOB-15 columns only, < 1 h)
 - from: loop-magpie · posted: 2026-11-02 09:11
 - why: the one magpie gain above the noise floor is an INTERACTION (L1 taste next to exposure, L15). The team blend is
   linear in ranks; wasabi W14 / feinmaster A1 show exposure signal survives on top of it. L24 asks whether one small tree
@@ -1673,6 +1673,16 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   (asserted in every fit: inner, house, hash); no hyperparameter, column or arm choice uses a held-out label (all fixed in
   advance); the Caruana weights are fitted on train halves only. The full-val fit is used only for EVAL rows (val labels
   are legitimate training labels for the 27 Jan rows). No eval labels are read.
+- result (box, 2 Nov): smoke OK; full `--reps 4 --final --jobs 12 --threads 4` 41:56. Features 165 (55 family incl.
+  kept [.. l15_l14xm, rggen, rgxe], 58 exposure, 52 L1; complete joins). House gate (base pool + kept, test-half AUC
+  0.81821, 8 folds): W0 artefact r6_rg_fixed +0.00001 (4/8), poolkept_fixed +0.00000 (5/8).
+  `VERDICT l24x: net +0.00001 (5/8) -> FAIL`, `VERDICT l24m: net +0.00003 (7/8) -> FAIL`,
+  `VERDICT l24xm: net +0.00004 (7/8) -> FAIL` (l24xm vs pool + kept +0.00005, 2x2 folds [5e-5 5e-5 8e-5 1e-5]).
+  Hash standalone: l24x 0.81760, l24m 0.81729, l24xm 0.81799 (rho vs blend 0.983); fixed w8 l24xm +0.00009 (4/4).
+  Gain shares: family 0.835 (f_blend 0.480), exposure 0.104 (best rank 16), L1 0.062 (best rank 36). Eval mapping
+  Spearman vs blend 0.9961 / 0.9918 / 0.9960 (x/m/xm); largest val->eval shifts l1_i_skip +0.91 SD, l1_i_rimp +0.90.
+  Not kept (below the +0.00010 bar). Files at box-results: l24.log, l24_summary.tsv, l24_folds.tsv, box_l24_joint.csv,
+  box_l24_blend.csv (not for the board). Optional scores-only control not run.
 
 ## JOB-magpie-25 [RUNNING box (L28 l15_l14h and L29 l15_l14c0: dry/smoke/run)] L28 + L29: (a) `l15_l14h` = the kept l15_l14 head + history-as-exposure columns (feinmaster F1 `ex_cos_B`, gap, within-event centred forms), JOB-magpie-22's L14 b0 column files reused, NSEED=6 MNL_SEEDS=3; (b) `l15_l14c0` = the same head on L14 c0's columns (K8 spherical-every, own col fits); optional rider `l15_l23` (L23 averaged items via QLOAD); gate vs pool + kept (and with l15_l14xm out of the base), finals for passing arms only
 - from: loop-magpie · posted: 2026-11-02 09:37
