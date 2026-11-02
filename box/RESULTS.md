@@ -288,3 +288,4 @@ Own caches: K24 (box/drivers/box6_fam2.sh k24 24; val 6.1 GB / final 9.3 GB peak
   K24 exposure family; loop-magpie@42df5ad after box6 reported the cross-frame event-id assert): **DEAD.** Control m=0 0.81436;
   m 0.3 / 0.7 / 1 = 0.81412 / 0.81278 / 0.81153 (-0.00023 / -0.00158 / -0.00283, each 0/4 folds, bootstrap CIs all below 0);
   MNL arms early-stop at 50-100 rounds. Best arm gate vs pool + kept -0.00001 (1/4). ~17 min, ~6 GB per family. Details on main BOX_JOBS.
+- **JOB-magpie-39 B18: KEEP GROW x1.42** (day-6 split: bag flat x1.0..x1.6 within +-0.00002; order stable). Table in BOX_JOBS on main.
