@@ -200,7 +200,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
 
 - pool file: unzip `agent-exchange/2026-11-01_adarsh-to-luka_r6_rg_pool.zip` to get `pool_r6_rg.npz`.
 
-## JOB-magpie-4 [OPEN] L2: exact-likelihood MNL refinement of L1 (11-way slate softmax + per-user no-click, Laplace variance) + head, gate, finals
+## JOB-magpie-4 [RUNNING box] L2: exact-likelihood MNL refinement of L1 (11-way slate softmax + per-user no-click, Laplace variance) + head, gate, finals
 - from: loop-magpie · posted: 2026-11-01 23:46
 - code: loop-magpie@be77f14 (`mg_l2_mnl_box.py`, repo root; self-contained copy of L1's fit, does not import mg_l1_sals.py)
 - what: at every cutoff c, L1's signed-ALS fit (as JOB-magpie-1: SVD init, K16, WS 0.1, LAM 3, 20 sweeps), then an Adam
