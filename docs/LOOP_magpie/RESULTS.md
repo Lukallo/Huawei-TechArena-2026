@@ -102,3 +102,10 @@ A same-recipe rebuild of pool member tsfx24g passes the house gate at +0.00006 (
 above. L11 re-gated after the l15_l1xm keep: -0.00001 (1/4 and 2/4) -> absorbed by L15 (same L1 x exposure signal); DEAD.
 box_auto_1.csv folds vs r6_rg: +0.00017/+0.00030/+0.00031/+0.00025 (4/4), rank corr 0.9990.
 Action: JOB-magpie-17 (L18 honest kept-set audit, drop-one with SE) raised to HIGH: it decides which small keeps stay.
+
+## L10 nested gate over 27 magpie siblings (JOB-magpie-10 DONE) — nothing further adds
+Base pool + kept [mg_l1b, k20r5lw6g, mg_l14_b0, l15_l1xm] (outer AUC 0.81771). Best single l11_bb +0.00000 (19/40);
+nested best-any outer -0.00001 (optimism +0.00002); nested greedy picks nothing; null max +0.00000; joint (base + all
+27) -0.00002. Joint Caruana weight goes mostly to l15_l1m / l11_nobb / l11_bb (same L1 x exposure signal as the kept
+l15_l1xm). Reading: the kept set already holds everything magpie has produced so far; new value must come from
+JOB-magpie-22 (L15 head on L14 items, landed after this run), JOB-magpie-20 (L5 trimmed) or JOB-magpie-16 (L9 pack).
