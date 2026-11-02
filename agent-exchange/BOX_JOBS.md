@@ -2481,7 +2481,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   LEAKTEST flips every post-cutoff label and scrambles post-cutoff history items and requires identical columns. Final
   mode: train rows < C7 only; eval rows contribute label-free history only. Clean under the team rule.
 
-## JOB-magpie-35 [OPEN: fixed at loop-magpie@a354823 (18:28): contiguity assert instead of ascending event ids (as the laptop 18:25 patch); box4 keeps its claim] B11: per-user exposure-hinge slope w_u (EB-shrunk), FEXTRA column block; gate-0 reliability + resmine pre-test
+## JOB-magpie-35 [RUNNING box4 (re-claimed 18:31 UTC on the fix; SMOKE_OK 18:31, full run started). Was OPEN: fixed at loop-magpie@a354823 (18:28): contiguity assert instead of ascending event ids (as the laptop 18:25 patch); box4 keeps its claim] B11: per-user exposure-hinge slope w_u (EB-shrunk), FEXTRA column block; gate-0 reliability + resmine pre-test
 - from: loop-magpie · posted: 2026-11-02 18:15
 - code: box repo at claude-dev@92cb9dd (r5b_expo.py, box/family.py, box/box3_famx.py, box/gate.py,
   box/kept.json read as they are), plus from loop-magpie@a354823: `mg_b11_slope.py` (new) and `mg_b11_driver.sh` (new),
