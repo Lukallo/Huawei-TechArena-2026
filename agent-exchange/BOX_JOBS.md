@@ -321,7 +321,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   No eval files, so nothing kept. Uploaded to box-results: va_wasabi_tsfx24g_{ctl,q30}.npy, wasabi_Rva.npy, r6_wctl24_nstar.json,
   r6_wq30x24_nstar.json, wasabi_job1_*.log (align, q28g_ctl/q30, val_ctl/q30, ft/sph d1-4, out).
 
-## JOB-wasabi-2 [RUNNING box] Q17: Q11 exposure family vs control at VAL_DAY=6 (day-6 tsn24 cache)
+## JOB-wasabi-2 [DONE] Q17: Q11 exposure family vs control at VAL_DAY=6 (day-6 tsn24 cache)
 - from: loop-wasabi · posted: 2026-11-02 00:49
 - code: loop-wasabi@19d586b (`box/wasabi_job2.sh`; r5b_q11_family.py / r6_q28_family.py VAL_DAY env)
 - what: is the exposure family's gain bigger at eval volume? It rebuilds the tsn24 cache at VAL_DAY=6 (training
@@ -340,6 +340,12 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
 - leak check: same as production TARGETS=all: features as of each training cutoff c (labels and impressions
   < c), plus the row's own history; exposure columns from impressions < c plus the row's own slate; the val
   cutoff is day 6 (c_te = T0 + 6 days), so no val label enters training.
+- result (box, 2 Nov 04:22; job script wall 6 h 15 min on 8 cores (box oversubscribed), peak RSS 8.4 GB = day-6 cache; q11 d6 7.7 GB, q11 d4 5.2 GB):
+  DAY 6 (q11_d6.log): expo bag 0.83567 vs control bag 0.83391 -> expo vs control +0.00175 [+0.00144, +0.00211].
+  DAY 4 same-box reference (q11_d4.log, on JOB-wasabi-1's wctl24 control cache): expo 0.81477 vs control 0.81299 -> +0.00178 [+0.00141, +0.00208].
+  Adarsh's day-4 reference was +0.00175. So the exposure family's gain is the same at day 6 as at day 4 (no growth at eval volume).
+  Day-6 tsn24 cache: VAL LightGBM 0.83390 @177. Days 1-4 ft/sphfit reused from JOB-wasabi-1 (same commit + commands); days 5-6 fitted here.
+  Uploaded to box-results: bags pt2d6tsx24{e,c}_{pva_bag,Rva,yva}.npy, wasabi_job2_*.log (q11_d6, q11_d4, val_d6tsn24, ft/sph d5-6, out).
 
 ## JOB-magpie-5 [DONE] L6: L1 variance bag (8 random-init seeds x K 16/24/32 signed-ALS fits per cutoff, bag-mean columns + per-fit cos) + LightGBM bag and 11-way MNL heads, gate, finals
 - from: loop-magpie · posted: 2026-11-01 23:55
