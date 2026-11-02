@@ -144,3 +144,13 @@ All FAIL: ATU's stack is captured by the pool. Real-world runs stopped (val worl
 - rgxe = 7-seed bag (seeds 0-6, val 0.81379; 3-seed 0.81374, 1-seed 0.81349): saturated. kept.json updated (w4).
 - box_auto_3.csv (autokeep 06:51, fixed weights, val 0.81802): superseded by refit files, not for the board. Autokeep candidate writing disabled (autokeep_last_csv_val=9); refit candidates are written by hand (box/refit_write.py).
 - JOB-adarsh-r7-1: choice head died at 04:53 on a py3.12-only f-string (nested double quotes) in hw_comp choice_head.py:249 under our py3.9 venv; quote-swap patch (semantically identical, only incompatible line), driver relaunched 07:16.
+
+## box2
+- 2 Nov setup: 96 cores, 377 GB. venv on python3.12 (system python3 is 3.9). Pool-only val 0.81747 (folds 0.81402 0.81916 0.8203 0.81644).
+  Kept files mirrored from box-results `r7jr_*` into the same `../jobs/...` paths as kept.json. l15_l14hxm uses l15_l14xm's row files
+  (ρ 0.997 vs l14xm, so the alignment holds). **Missing:** `va/ev_rgxe7.npy` (asked box1), so box2 gates against `box/final/kept_r7joint_refit.json`
+  (the shipped set, 1-seed rgxe) until it arrives.
+- JOB-magpie-28 (B2): smoke failed on `KeyError r_ts` (train.npz has no r_ts). Box2 patched it as `r_ts = e_ts[r_ev]` (one line), then SMOKE_OK
+  (peak 0.58 GB). Full run: `box/drivers/box2_job_m28.sh`.
+- JOB-magpie-29 (B1): worktree ../job_m29 @2ea84dd, DRY_OK; smoke running.
+- JOB-magpie-8 (L7 BPMF k16f): worktree ../job_m8 @5b21bce; smoke running.
