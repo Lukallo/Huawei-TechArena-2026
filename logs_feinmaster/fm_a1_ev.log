@@ -1,0 +1,9 @@
+[    3s] ev: targets 529,390, first-event rows 1.000
+[    3s] history entries 708,389: < T0 345,380; [T0, C) 363,009; >= C 0
+[   21s] CHECK [T0, C) history entries already base impressions: 363,009/363,009 = 100.0000%
+[   21s] extra pairs 345,380 for 46,739 users
+[   42s] old ex_cos
+[   62s] B ex_cos
+eval: resid sd 0.0371, off sd 1.0000, corr(s, off) 0.999343
+[   63s] wrote data/fm_exporesid_ev.npy, data/fm_exporesid_evblend.npy (eval.npz order)
+fm_peak: Maximum resident set size 1.75 GB, wall 64s, exit 0

@@ -1,0 +1,45 @@
+[   11s] item vectors: 734,748 (user, item) click pairs, D = 8
+[   17s] skip sums done
+[   17s] pre-C4 events h>=1 391,274 (pop fit sample 120,000); h 1-4: k1=2530 k2=3872 k3=5213 k4=6310
+[   43s] rocchio pop fit: {'beta': np.float64(1.005), 'alpha': np.float64(0.125), 'gamma': np.float64(1.927), 'c0': np.float64(2.822)} nll 2.0405
+[   43s] rocchio k=1 fit (2,530 events): {'beta': np.float64(0.859), 'alpha': np.float64(1.42), 'gamma': np.float64(2.691), 'c0': np.float64(2.88)} nll 1.8842
+[   43s] rocchio k=2 fit (3,872 events): {'beta': np.float64(1.862), 'alpha': np.float64(0.584), 'gamma': np.float64(2.262), 'c0': np.float64(3.86)} nll 1.9222
+[   44s] rocchio k=3 fit (5,213 events): {'beta': np.float64(0.741), 'alpha': np.float64(1.77), 'gamma': np.float64(2.126), 'c0': np.float64(2.682)} nll 1.9384
+[   45s] rocchio k=4 fit (6,310 events): {'beta': np.float64(2.976), 'alpha': np.float64(0.458), 'gamma': np.float64(2.047), 'c0': np.float64(4.864)} nll 1.9394
+[  507s] vmf pop fit: {'beta': np.float64(-3.21), 'alpha': np.float64(-5.059), 'gamma': np.float64(1.924), 'c0': np.float64(1.904), 'lk1': np.float64(5.427), 'lkv': np.float64(-0.01)} nll 2.0313
+[  634s] vmf k=1 fit (2,530 events): {'beta': np.float64(-75.969), 'alpha': np.float64(6.124), 'gamma': np.float64(2.698), 'c0': np.float64(2.117), 'lk1': np.float64(1.28), 'lkv': np.float64(0.894)} nll 1.8868
+[  885s] vmf k=2 fit (3,872 events): {'beta': np.float64(-49.424), 'alpha': np.float64(1.381), 'gamma': np.float64(2.283), 'c0': np.float64(2.109), 'lk1': np.float64(3.223), 'lkv': np.float64(0.711)} nll 1.9251
+[ 1287s] vmf k=3 fit (5,213 events): {'beta': np.float64(-59.406), 'alpha': np.float64(6.324), 'gamma': np.float64(2.125), 'c0': np.float64(2.09), 'lk1': np.float64(3.832), 'lkv': np.float64(1.862)} nll 1.9421
+[ 1746s] vmf k=4 fit (6,310 events): {'beta': np.float64(-56.568), 'alpha': np.float64(6.327), 'gamma': np.float64(2.051), 'c0': np.float64(2.09), 'lk1': np.float64(3.163), 'lkv': np.float64(4.028)} nll 1.9458
+
+within-event AUC by exact k (val pool rows): blend vs proxy scores
+  blend          k1:0.7225 k2:0.7184 k3:0.7366 k4:0.7606  h1-4:0.7377
+  rocchio_pop    k1:0.5902 k2:0.5866 k3:0.5717 k4:0.5616  h1-4:0.5749
+  rocchio_perk   k1:0.5902 k2:0.5869 k3:0.5687 k4:0.5619  h1-4:0.5742
+  vmf_pop        k1:0.5933 k2:0.5724 k3:0.5759 k4:0.5650  h1-4:0.5743
+  vmf_perk       k1:0.5694 k2:0.5723 k3:0.5579 k4:0.5533  h1-4:0.5617
+
+residual gate probit(rank(blend)) + g*z on cohort rows, 4 user folds (g on 3, held-out 4th), global delta
+  rocchio_pop on h1-4                  -0.000003 folds [-0.e+00  0.e+00 -1.e-05  0.e+00] (1/4 > 0) g [-0.02, -0.01, -0.02, 0.0]
+  rocchio_pop on h1-4 & u_imp=0        +0.000004 folds [ 0.e+00 -1.e-05  0.e+00  2.e-05] (3/4 > 0) g [-0.04, -0.05, -0.04, -0.03]
+  rocchio_pop on h1-4 & u_imp 1-20     -0.000009 folds [-1.e-05 -0.e+00 -1.e-05 -2.e-05] (0/4 > 0) g [-0.01, 0.01, -0.01, 0.02]
+  rocchio_perk on h1-4                 +0.000001 folds [ 0.e+00 -0.e+00 -1.e-05  1.e-05] (2/4 > 0) g [-0.02, -0.02, -0.02, -0.01]
+  rocchio_perk on h1-4 & u_imp=0       +0.000006 folds [ 1.e-05 -1.e-05  1.e-05  1.e-05] (3/4 > 0) g [-0.04, -0.05, -0.04, -0.03]
+  rocchio_perk on h1-4 & u_imp 1-20    -0.000013 folds [-1.e-05  0.e+00 -1.e-05 -4.e-05] (1/4 > 0) g [-0.01, 0.0, -0.01, 0.03]
+  vmf_pop on h1-4                      -0.000004 folds [-1.e-05  0.e+00 -1.e-05 -0.e+00] (1/4 > 0) g [-0.02, -0.01, -0.02, 0.0]
+  vmf_pop on h1-4 & u_imp=0            -0.000000 folds [-2.e-05  0.e+00  0.e+00  1.e-05] (3/4 > 0) g [-0.05, -0.04, -0.03, -0.02]
+  vmf_pop on h1-4 & u_imp 1-20         -0.000008 folds [-1.e-05 -0.e+00 -1.e-05 -2.e-05] (0/4 > 0) g [-0.01, 0.0, -0.01, 0.02]
+  vmf_perk on h1-4                     -0.000004 folds [-1.e-05  0.e+00 -1.e-05 -0.e+00] (1/4 > 0) g [-0.02, -0.01, -0.02, 0.0]
+  vmf_perk on h1-4 & u_imp=0           +0.000000 folds [-2.e-05  0.e+00  1.e-05  1.e-05] (3/4 > 0) g [-0.05, -0.03, -0.03, -0.02]
+  vmf_perk on h1-4 & u_imp 1-20        -0.000008 folds [-1.e-05 -0.e+00 -1.e-05 -2.e-05] (0/4 > 0) g [-0.01, 0.0, -0.01, 0.02]
+  noise on h1-4                        -0.000017 folds [ 0.e+00 -7.e-05  1.e-05 -1.e-05] (2/4 > 0) g [0.0, -0.03, -0.01, -0.02]
+best: ('rocchio_perk', 'h1-4 & u_imp=0') +0.000006
+cohort breakdown, best OOF vs blend:
+    cohort     events        blend AUC     blend within       f5best AUC    f5best within
+    all         47909          0.81747          0.80516          0.81748          0.80517
+    new_user     2860          0.74939          0.73092          0.74957          0.73110
+    empty         552          0.57775          0.55921          0.57775          0.55921
+    h1_4         5894          0.74870          0.73770          0.74876          0.73780
+    delay48      3973          0.79190          0.77729          0.79205          0.77742
+[ 2014s] wrote data/fm_f5_va.npy
+fm_peak: Maximum resident set size 1.60 GB, wall 2016s, exit 0

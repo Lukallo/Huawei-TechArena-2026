@@ -1,0 +1,7 @@
+23:10:25 start f1_histexpo (attempt 1, peak 3 GB, free 15.11 GB)
+23:14:16 done f1_histexpo
+23:14:16 start gate_f1A (attempt 1, peak 1.5 GB, free 14.81 GB)
+23:17:46 done gate_f1A
+23:17:46 start gate_f1B (attempt 1, peak 1.5 GB, free 14.81 GB)
+23:21:24 done gate_f1B
+23:21:24 DRIVER1 finished

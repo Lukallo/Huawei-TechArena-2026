@@ -1,0 +1,10 @@
+[    3s] va: targets 479,090, first-event rows 1.000
+[    3s] history entries 632,517: < T0 409,720; [T0, C) 222,797; >= C 0
+[   12s] CHECK [T0, C) history entries already base impressions: 222,797/222,797 = 100.0000%
+[   12s] extra pairs 409,720 for 45,410 users
+[   25s] old ex_cos
+[   37s] B ex_cos
+val AUC blend 0.81747 -> exporesid 0.81766 (+0.00019, in-sample g)
+corr vs fm_f1_joint_va (OOF) 0.999998, max abs diff 0.0258
+[   38s] wrote data/fm_exporesid_va.npy (RVA data/fm_pool_rva.npy)
+fm_peak: Maximum resident set size 1.31 GB, wall 39s, exit 0

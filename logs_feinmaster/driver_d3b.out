@@ -1,0 +1,7 @@
+09:07:29 start d3_ctx (attempt 1, peak 2 GB, free 14.06 GB)
+09:08:02 FAILED d3_ctx, tail:
+             ~~~~^^^^^^^^^^^
+IndexError: index 1 is out of bounds for axis 0 with size 1
+fm_peak: Maximum resident set size 0.78 GB, wall 33s, exit 1
+09:12:02 start d3_ctx (attempt 2, peak 2 GB, free 13.21 GB)
+09:17:49 done d3_ctx

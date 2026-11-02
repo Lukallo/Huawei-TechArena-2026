@@ -1,0 +1,12 @@
+09:09:59 start d3_ctx2 (attempt 1, peak 2 GB, free 14.05 GB)
+09:15:49 done d3_ctx2
+09:15:49 start d3_geom2 (attempt 1, peak 2 GB, free 12.85 GB)
+09:19:07 FAILED d3_geom2, tail:
+           ~~~~~~~~~~~~~~~^^
+AssertionError
+fm_peak: Maximum resident set size 1.70 GB, wall 198s, exit 1
+09:19:07 start d3_geom2 (attempt 2, peak 2 GB, free 14.06 GB)
+09:21:59 FAILED d3_geom2, tail:
+           ~~~~~~~~~~~~~~~^^
+AssertionError
+fm_peak: Maximum resident set size 1.70 GB, wall 172s, exit 1

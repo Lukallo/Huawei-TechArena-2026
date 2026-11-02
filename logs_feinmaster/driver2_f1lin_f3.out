@@ -1,0 +1,7 @@
+23:20:32 start f1_lin (attempt 1, peak 2.5 GB, free 14.58 GB)
+23:26:41 done f1_lin
+23:26:41 start gate_f1lin (attempt 1, peak 1.5 GB, free 15.11 GB)
+23:30:11 done gate_f1lin
+23:31:11 start gate_f3 (attempt 1, peak 1.5 GB, free 14.84 GB)
+23:34:39 done gate_f3
+23:34:39 DRIVER2 finished

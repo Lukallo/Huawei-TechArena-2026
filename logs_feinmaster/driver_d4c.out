@@ -1,0 +1,7 @@
+10:06:06 start d4_far (attempt 1, peak 2.0 GB, free 13.59 GB)
+10:06:10 FAILED d4_far, tail:
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+AssertionError
+fm_peak: Maximum resident set size 0.44 GB, wall 4s, exit 1
+10:08:10 start d4_far (attempt 2, peak 2.0 GB, free 14.96 GB)
+10:09:01 done d4_far

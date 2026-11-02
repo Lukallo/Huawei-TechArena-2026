@@ -1,0 +1,10 @@
+08:54:09 start d3_geom (attempt 1, peak 2 GB, free 13.09 GB)
+09:00:48 FAILED d3_geom, tail:
+          ~~^^^^^^^^^^^
+IndexError: index 1 is out of bounds for axis 0 with size 1
+fm_peak: Maximum resident set size 1.89 GB, wall 398s, exit 1
+09:00:48 start d3_geom (attempt 2, peak 2 GB, free 14.88 GB)
+09:07:09 FAILED d3_geom, tail:
+          ~~^^^^^^^^^^^
+IndexError: index 1 is out of bounds for axis 0 with size 1
+fm_peak: Maximum resident set size 1.89 GB, wall 381s, exit 1

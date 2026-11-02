@@ -1,0 +1,32 @@
+[    4s] base rows 3,928,310; extra warm-up history pairs 409,720 for 45,410 users
+[   40s] old features
+[   60s] variant A features
+[   72s] variant B features
+corr old vs B per factor: 0.981 0.980 0.965 0.972 0.970 0.954 0.962 0.968 0.961 0.941 0.942 0.907 0.826 0.662 0.902 0.896
+linear centered residual, probit(blend) + g*zc:
+  A ex_cos new-minus-old                   +0.000026 folds [ 4.e-05  1.e-05 -0.e+00  5.e-05] (3/4 > 0) g [0.01, 0.02, 0.02, 0.01]
+  B ex_cos new-minus-old                   +0.000065 folds [7.e-05 7.e-05 3.e-05 9.e-05] (4/4 > 0) g [0.02, 0.02, 0.03, 0.02]
+  A ex_cos new (level)                     +0.000142 folds [0.00016 0.00011 0.00014 0.00016] (4/4 > 0) g [0.03, 0.04, 0.03, 0.03]
+  control old ex_cos (level)               +0.000124 folds [0.00014 0.00011 0.00013 0.00012] (4/4 > 0) g [0.03, 0.03, 0.03, 0.03]
+  A ex1_17 new-minus-old                   +0.000064 folds [7.e-05 5.e-05 4.e-05 9.e-05] (4/4 > 0) g [0.02, 0.02, 0.02, 0.02]
+  B ex1_17 new-minus-old                   +0.000085 folds [1.e-04 7.e-05 8.e-05 9.e-05] (4/4 > 0) g [0.02, 0.03, 0.02, 0.02]
+  A ex1_17 new (level)                     +0.000132 folds [0.00016 0.0001  0.00013 0.00014] (4/4 > 0) g [0.03, 0.03, 0.03, 0.03]
+  control old ex1_17 (level)               +0.000100 folds [1.1e-04 8.0e-05 1.1e-04 1.0e-04] (4/4 > 0) g [0.02, 0.03, 0.03, 0.03]
+  control noise                            -0.000023 folds [ 0.e+00 -1.e-05  0.e+00 -8.e-05] (2/4 > 0) g [0.0, 0.01, 0.0, 0.02]
+  A ex_cos diff, u_imp<=30 only            +0.000031 folds [ 7.e-05  1.e-05 -1.e-05  5.e-05] (3/4 > 0) g [0.02, 0.03, 0.03, 0.01]
+  B ex_cos diff, u_imp<=30 only            +0.000069 folds [6.e-05 8.e-05 4.e-05 9.e-05] (4/4 > 0) g [0.03, 0.03, 0.03, 0.02]
+  A ex1_17 diff, u_imp<=30 only            +0.000063 folds [7.e-05 6.e-05 3.e-05 9.e-05] (4/4 > 0) g [0.02, 0.02, 0.03, 0.02]
+  B ex1_17 diff, u_imp<=30 only            +0.000079 folds [8.e-05 8.e-05 7.e-05 9.e-05] (4/4 > 0) g [0.03, 0.03, 0.03, 0.03]
+regularised GBDT on centered columns only (no nimp), 4 user folds:
+  A centered GBDT -0.000187 folds [-0.00015 -0.00026 -0.00017 -0.00018] (0/4 > 0)
+  B centered GBDT -0.000200 folds [-0.00016 -0.00026 -0.00018 -0.00021] (0/4 > 0)
+best linear: A ex_cos new +0.000142
+cohort breakdown, best linear OOF vs blend:
+    cohort     events        blend AUC     blend within          lin AUC       lin within
+    all         47909          0.81747          0.80516          0.81762          0.80524
+    new_user     2860          0.74939          0.73092          0.74957          0.72988
+    empty         552          0.57775          0.55921          0.57611          0.55921
+    h1_4         5894          0.74870          0.73770          0.74883          0.73642
+    delay48      3973          0.79190          0.77729          0.79187          0.77689
+[  367s] wrote data/fm_f1_lin_va.npy
+fm_peak: Maximum resident set size 1.38 GB, wall 369s, exit 0

@@ -1,0 +1,10 @@
+d3rec                    standalone val 0.81770 | within-event Spearman vs r6_rg blend 0.9921, vs rglgb 0.9394
+pool r6_rg full-val (fixed weights) 0.81747  (Adarsh: 0.81747)
+  fold done: cand 0.81669 base 0.81642
+  fold done: cand 0.81867 base 0.81843
+  fold done: cand 0.81712 base 0.81683
+  fold done: cand 0.81813 base 0.81778
+held-out greedy, cand: 0.81765  (folds [0.81669 0.81867 0.81712 0.81813])
+held-out greedy, base: 0.81736  (folds [0.81642 0.81843 0.81683 0.81778])
+cand vs base +0.00029 folds [0.00027 0.00024 0.00029 0.00035] (4/4 > 0)
+fm_peak: Maximum resident set size 0.57 GB, wall 240s, exit 0

@@ -1,0 +1,25 @@
+[    3s] base rows 3,928,310; extra warm-up history pairs 409,720 for 45,410 users
+[   28s] old features
+[   51s] variant A features
+[   70s] variant B features
+corr old vs B per factor: 0.981 0.980 0.965 0.972 0.970 0.954 0.962 0.968 0.961 0.941 0.942 0.907 0.826 0.662 0.902 0.896
+  old ex_cos level only              +0.000124 folds [0.00014 0.00011 0.00013 0.00012] (4/4 > 0) g [(np.float64(0.03), 0.0), (np.float64(0.03), 0.0), (np.float64(0.03), 0.0), (np.float64(0.03), 0.0)]
+  old ex_cos + A diff                +0.000146 folds [0.00017 0.00012 0.00012 0.00017] (4/4 > 0) g [(np.float64(0.03), np.float64(0.01)), (np.float64(0.03), np.float64(0.02)), (np.float64(0.03), np.float64(0.02)), (np.float64(0.03), np.float64(0.01))]
+    increment over old-level-only: +0.000022 folds [ 4.e-05  1.e-05 -1.e-05  5.e-05] (3/4 > 0)
+  old ex_cos + B diff                +0.000190 folds [0.00021 0.00018 0.00017 0.00021] (4/4 > 0) g [(np.float64(0.03), np.float64(0.02)), (np.float64(0.03), np.float64(0.02)), (np.float64(0.03), np.float64(0.025)), (np.float64(0.03), np.float64(0.02))]
+    increment over old-level-only: +0.000066 folds [7.e-05 7.e-05 4.e-05 9.e-05] (4/4 > 0)
+  old ex1_17 level only              +0.000103 folds [1.3e-04 8.0e-05 1.1e-04 1.0e-04] (4/4 > 0) g [(np.float64(0.025), 0.0), (np.float64(0.03), 0.0), (np.float64(0.025), 0.0), (np.float64(0.03), 0.0)]
+  old ex1_17 + A diff                +0.000140 folds [0.00017 0.00011 0.00013 0.00016] (4/4 > 0) g [(np.float64(0.02), np.float64(0.015)), (np.float64(0.03), np.float64(0.02)), (np.float64(0.025), np.float64(0.02)), (np.float64(0.025), np.float64(0.015))]
+    increment over old-level-only: +0.000038 folds [4.e-05 3.e-05 2.e-05 6.e-05] (4/4 > 0)
+  old ex1_17 + B diff                +0.000164 folds [0.00019 0.00013 0.00017 0.00017] (4/4 > 0) g [(np.float64(0.02), np.float64(0.02)), (np.float64(0.025), np.float64(0.02)), (np.float64(0.025), np.float64(0.02)), (np.float64(0.025), np.float64(0.02))]
+    increment over old-level-only: +0.000061 folds [6.e-05 6.e-05 6.e-05 6.e-05] (4/4 > 0)
+best increment: B ex_cos +0.000066 (4/4)
+cohort breakdown (blend / old-level-only / old + diff):
+    cohort     events        blend AUC     blend within       oldlvl AUC    oldlvl within        joint AUC     joint within
+    all         47909          0.81747          0.80516          0.81760          0.80508          0.81766          0.80541
+    new_user     2860          0.74939          0.73092          0.74932          0.72957          0.74985          0.73128
+    empty         552          0.57775          0.55921          0.57609          0.55921          0.58032          0.56882
+    h1_4         5894          0.74870          0.73770          0.74867          0.73627          0.74906          0.73695
+    delay48      3973          0.79190          0.77729          0.79186          0.77706          0.79189          0.77706
+[  267s] wrote data/fm_f1_joint_va.npy, data/fm_f1_oldlvl_va.npy
+fm_peak: Maximum resident set size 1.38 GB, wall 268s, exit 0

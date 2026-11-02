@@ -1,0 +1,20 @@
+[    10s] click log: 1,013,190 clicks
+[    12s]   log-ft c=1737676800: 246,772 slate examples, 580,011 click-log examples (weight 0.3)
+[    18s]     log-ft epoch 1/16: loss 1.2383
+[    23s]     log-ft epoch 2/16: loss 1.1724
+[    29s]     log-ft epoch 3/16: loss 1.1202
+[    35s]     log-ft epoch 4/16: loss 1.0742
+[    41s]     log-ft epoch 5/16: loss 1.0336
+[    46s]     log-ft epoch 6/16: loss 0.9974
+[    52s]     log-ft epoch 7/16: loss 0.9648
+[    58s]     log-ft epoch 8/16: loss 0.9358
+[    63s]     log-ft epoch 9/16: loss 0.9091
+[    69s]     log-ft epoch 10/16: loss 0.8848
+[    75s]     log-ft epoch 11/16: loss 0.8625
+[    80s]     log-ft epoch 12/16: loss 0.8421
+[    86s]     log-ft epoch 13/16: loss 0.8231
+[    91s]     log-ft epoch 14/16: loss 0.8054
+[    98s]     log-ft epoch 15/16: loss 0.7885
+[   103s]     log-ft epoch 16/16: loss 0.7737
+[   103s] ft vectors for c=day4: (50000, 24) -> data/ft_c1737676800_k24_r0.4_c0.35_e16.npz
+fm_peak: Maximum resident set size 1.14 GB, wall 111s, exit 0
