@@ -1299,7 +1299,7 @@ cheap prototype test, build spec, leak note. The discoverer appends; the gate ex
   then within AUC on the 30,157 clicked day-4 first events >= +0.002 before any family. Expected +0.002..+0.005 c_AB
   (fail), P(pass) 0.2. Leak: clean.
 
-## B5 [OPEN, rank 1; BIGSTEP.md Round 2; val files only, box1 (has every gate_log val file), ~40-60 min at --jobs 48] Selection power: ONE joint nested re-admission of every gate_log candidate (~65, PASS and FAIL) against the full r7joint base (pool + 8 kept)
+## B5 [CODED: mg_b5_readmit.py, box job draft JOB-magpie-B5 in JOBS_DRAFT.md; rank 1; BIGSTEP.md Round 2; val files only, box1 (has every gate_log val file), ~40-60 min at --jobs 48] Selection power: ONE joint nested re-admission of every gate_log candidate (~65, PASS and FAIL) against the full r7joint base (pool + 8 kept)
 - Mechanism (area b). box/gate_log.tsv holds ~12 FAIL lines at +0.00001..+0.00005 with 3-4/4 folds (k20lw6g, k20r5lw10g,
   k24g, B_fttaste/post/rates/hist/noinit, k14r5g, rgch, atu40_lgb, mg_l14_a0, fm_exporesid). The house gate's SE per
   candidate is ~0.00003-0.00005 (4 folds of ~24k events) = the size of what is left, so single gates cannot separate

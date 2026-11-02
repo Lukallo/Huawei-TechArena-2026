@@ -1507,3 +1507,43 @@
   SPHFIT per fold via sphfit.py on the OOF ft file), 5 OOF fits at C7 incl. eval histories, new family `oofx24g`
   through box/family.py with a same-recipe control, gate vs pool + kept (BIGSTEP §2 B1 build sketch). Known caveat:
   POST_ITEM's item-uncertainty shrink still uses as-of-c click counts while the arm's vectors are full-window.
+
+## JOB-magpie-B5 [OPEN] box1: B5 joint nested re-admission of EVERY box/gate_log.tsv candidate (PASS and FAIL, ~65) against the full base = r6_rg pool + box/kept.json (8 families): mg_gate_nested greedy (max 8) + within-event null, 20 reps; PASS/BAND/DEAD verdict (gates B6); bag48_probit_all candidate only on PASS (val files only, ~40-60 min at --jobs 48)
+- from: loop-magpie · posted: <YYYY-MM-DD HH:MM> · for: **box1** (has every gate_log val file)
+- when: NOW, ahead of B3 (BIGSTEP Round 2 rank 1; its verdict decides whether B6 is posted to box2/box4).
+- code: loop-magpie@<COMMIT>: `tools/loop/mg_b5_readmit.py` (new; imports Box / caruana / read_gate_log / resolve_rows
+  from `tools/loop/mg_l18_kept_honest.py`; runs `tools/loop/mg_gate_nested.py` and, on PASS, `tools/loop/mg_l31_blendbake.py`
+  as subprocesses). Needs loop-magpie >= bd69d86's resolve_rows (head suffixes x/m/xm -> <N>_Rva.npy). Weights only,
+  no model fitting. Never writes box/kept.json. Untested (written without running; the laptop runs no compute): smoke first.
+- what: candidates = every gate_log line, dedup by real val path, minus kept families (by real path), *_raw* / smoke,
+  d64 (`--exclude-cands`), missing val files and unresolvable row files (all listed in box/work/b5/cands_skipped.tsv).
+  Candidates without an eval file stay in the test (flagged; a re-admitted FAIL family needs its final built first).
+  Nested: `--nested-mode greedy --greedy-max 8 --null --reps 20 --nested-reps 10 --inner-reps 2` (20 outer folds,
+  4 inner each), base = pool + box/kept.json as box/gate.py. Re-admitted = greedy pick in >= 7/10 (0.7) of the outer
+  folds; weight list = full-val Caruana-48 over base + re-admitted (in-sample) + joint steps/48. On PASS: kept.json +
+  re-admitted -> box/work/b5/kept_b5.json (a copy) -> mg_l31_blendbake `--fams all --recipe bag48_probit_all --write
+  --steps 48 --no-honest --no-stable` -> candidate `box_b5_readmit_bag.csv`, paired vs box_r7joint_bag.csv.
+- run (box repo root):
+  ```
+  git fetch origin loop-magpie && mkdir -p tools/loop
+  for f in mg_l18_kept_honest.py mg_gate_nested.py mg_l31_blendbake.py mg_b5_readmit.py; do git show <COMMIT>:tools/loop/$f > tools/loop/$f; done
+  # 0. smoke: nested --smoke (2 candidates, 2 reps, 16 steps) + blendbake --smoke; everything under box/work/b5_smoke/.
+  .venv/bin/python -u tools/loop/mg_b5_readmit.py --smoke --jobs 16 > b5_smoke.log 2>&1 && grep -q "B5_DONE (SMOKE)" b5_smoke.log && echo SMOKE_OK
+  # 1. full run
+  .venv/bin/python -u tools/loop/mg_b5_readmit.py --jobs 48 > b5_readmit.log 2>&1
+  # 2. only if PASS and the report lists re-admitted families WITHOUT eval files: build their finals (lineage caches in
+  #    box/work/<lineage>, ~1 h each at 8 threads, in parallel), write 'name ev_path ev_rows' lines to b5_evmap.txt, then
+  .venv/bin/python -u tools/loop/mg_b5_readmit.py --skip-nested --ev-map b5_evmap.txt --jobs 48 > b5_bag.log 2>&1
+  ```
+- verdict (stdout `VERDICT B5:` line and the report header; nested greedy OUTER mean over 20 outer folds):
+  **PASS >= +0.00010 and null max <= +0.00003** -> finals for re-admitted FAIL families + bag candidate;
+  **BAND +0.00004..+0.00010** (or >= +0.00010 with null max > +0.00003) -> B6; **DEAD <= +0.00003** -> B6 dead too.
+- outputs: `box/b5_readmit.md` (paste it whole), `box/b5_readmit.tsv` (one row per candidate: greedy picks, full-val
+  and joint weights, single d +- SE, null d, eval file), `box/work/b5/` (cands.txt, cands_skipped.tsv, nested_b5.{tsv,
+  summary.tsv,folds.tsv,log}, kept_b5.json, l31_b5.md, l33_b5.md). `box_b5_readmit_bag.csv` only on PASS: a CANDIDATE
+  (upload to box-candidates with the .md), **not for upload to the board by the box**, do not touch kept.json; Luka picks.
+- resources: val files only, 1 BLAS thread per worker, < 1.5 GB each. Nested ~65 candidates x (single + null + joint
+  over 40 outer halves) + 20 outer folds x 4 inner x greedy <= 8 rounds ~ 40-60 min at 48 processes; full-val
+  Caruana x2 ~3 min; bag step (PASS only) ~10-15 min. Smoke < 10 min.
+- leak check: val labels only (event halves); re-admission is selected inside the outer train halves and scored on
+  the test halves; the null permutes each candidate within event; eval files are our own day-7 finals; no eval labels.
