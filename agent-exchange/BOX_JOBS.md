@@ -2190,3 +2190,50 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   Caruana x2 ~3 min; bag step (PASS only) ~10-15 min. Smoke < 10 min.
 - leak check: val labels only (event halves); re-admission is selected inside the outer train halves and scored on
   the test halves; the null permutes each candidate within event; eval files are our own day-7 finals; no eval labels.
+
+## JOB-magpie-31 [OPEN, for box1 (needs its caches), after JOB-magpie-30] box1 (needs its K24 recipe + pool/kept): B3 the A1 `oo` item fine-tune (outside option, no-click slates as examples) as a BACKBONE SWAP inside one K24 exposure family (fam2.sh -> leak-fixed sphfit -> caches -> box/family.py) vs a same-recipe control lineage; paired net gate, PASS >= +0.00015 (4/4); finals only on PASS (~1.5-2.5 h wall)
+- from: loop-magpie · posted: 2026-11-02 14:27
+- code: recipe from claude-dev@cf00554 (pipeline.py with get_ft_log, build_ft.py, softmax_ft.py, mf.py,
+  leak-fixed sphfit.py, r5b_expo.py, box/drivers/fam2.sh, box/family.py, box/gate.py), plus two new files copied in from
+  loop-magpie@511aa64: `mg_b3_oo_ft.py`, `mg_b3_driver.sh`. No existing file is edited. Untested (written without
+  running; the laptop runs no compute): run dry and smoke first.
+- what (BIGSTEP.md §2 B3): the box A1 `oo` arm (box/embtest.py VARIANT=oo, RESULTS.md: within 0.7917 vs 0.7907 ref,
+  rho 0.972, K14 day 4) was only gated as a decorrelated lineage, never as the vectors inside a production family.
+  `mg_b3_oo_ft.py DAY` = embtest fit_variant(oo) ported verbatim onto build_ft.py's SVD init and get_ft_log's inputs
+  (same K24, FT_LOGW 0.3, 16 epochs, lr/reg/scale/batch/seed; learned c0 init 0; no-click slates of users with >= 1
+  logged click before c target the outside option) and returning V AND b. It writes the production file name
+  `ft_c{c}_k24_r0.4_c0.35_e16_lw0.3.npz` (+ `.b3oo` JSON marker: c0, example counts, leak asserts) for days 1-7 into
+  `box/work/b3oo24` BEFORE fam2.sh runs, so fam2.sh skips build_ft.py and runs sphfit.py, the VAL_DAY=4 cache (frames
+  days 1-3, val day 4) and the final cache (frames 1-6, eval C7) on the oo vectors unchanged. Control `b3ctl24` =
+  `box/drivers/fam2.sh b3ctl24 24 ""` as is (production build_ft) in its own dir, same PIPE_SEED, same family recipe.
+  An ft file without the marker is never overwritten in the arm dir; the control dir refuses `.b3oo` markers.
+- run (Linux bash):
+  ```
+  git fetch origin claude-dev loop-magpie; git worktree add ../job_b3 cf00554
+  for f in mg_b3_oo_ft.py mg_b3_driver.sh; do git show 511aa64:$f > ../job_b3/$f; done
+  cd ../job_b3; export BOX=<box repo root>          # has .venv, data/{train,eval,meta}.npz, adx/pool_rg/, box/kept.json
+  bash mg_b3_driver.sh dry                          # inputs, compile, leak-fixed sphfit, fam2.sh skip-pattern -> DRY_OK
+  bash mg_b3_driver.sh smoke                        # K24 day 4, 1 epoch: PORT_OK + oo ft + marker + sphfit 1 ep -> SMOKE_OK (~10 min)
+  nohup bash mg_b3_driver.sh run > box/logs/b3_driver.out 2>&1 &      # arm + control in parallel, resumable
+  ```
+  Stop and report if dry or smoke fails (PORT_MISMATCH = the port with the outside option OFF does not reproduce
+  pipeline.get_ft_log from the same init: then the arm would differ from production by more than `oo`).
+  Env: FTP (oo fine-tunes at once, 7, 4 BLAS threads each), NT (family.py threads, 12), FINAL (pass|all|none).
+- gate: the driver gates each lineage from $BOX (`box/gate.py gate --name b3oo24|b3ctl24 --val <job>/box/work/N/fam_N_pva_bag.npy
+  --val-rows <job>/box/work/N/fam_N_Rva.npy`, base pool + kept, both appended to box/gate_log.tsv), then
+  `mg_b3_oo_ft.py net` = arm minus control per house half (same rng(0) halves, so paired). **PASS: net >= +0.00015 with
+  4/4 halves > 0** (the control alone is expected near +0.00006, the same-recipe floor). If PASS: family.py final for
+  both, then `gate.py keep --name b3oo24 ... --ev <job>/box/work/b3oo24/l1/fam_b3oo24_ev.npy --ev-rows
+  <job>/box/work/b3oo24/final_Rev.npy --w <best>`; if a K24 sibling (k24g / tsfx24g lineage) is in kept, also gate the
+  arm with it left out (replacement reading). Paste `box/logs/b3_summary.txt`.
+- outputs: `box/work/{b3oo24,b3ctl24}/fam_N_pva_bag.npy` + `fam_N_Rva.npy` + `fam_N_GATED` + `fam_N_val.log`;
+  `b3oo24/ft_*.npz.b3oo` (c0 per day; A1 learned c0 ~ +1.85 at K14 day 4), `prep_sph_d4.log` (sphfit within); on PASS
+  `l1/fam_N_ev.npy` + `final_Rev.npy`. Upload fam_* va/ev/row files + b3_summary.txt to box-results.
+- resources (estimates; measure on the run): 7 oo fine-tunes K24 16 ep (production ~10 min each; oo adds the no-click
+  slates, ~+30-60%), 4 threads each, 3-5 GB; then per lineage fam2.sh = 7 sphfit (~20 min, 4 threads) + val and final
+  caches (~1 h, 7-10 GB each); the control lineage overlaps the arm. family.py val ~10-20 min each. ~1.5-2.5 h wall,
+  < 50 GB peak with both lineages, ~60 threads at the prep peak (lower FTP if the box is shared).
+- leak check: at every cutoff c (days 1-7) the oo fit reads click-log entries with ts < c, train events with e_ts < c
+  (their rows r_ts < c and their labels) and impressions with r_ts < c only; asserted in `mg_b3_oo_ft.py examples()`
+  and recorded in each marker. Val (c = C4) uses the day 1-4 files only; eval labels never enter. sphfit, caches and
+  family are the box leak-fixed versions, unchanged. Clean under the team rule.
