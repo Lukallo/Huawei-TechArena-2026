@@ -415,6 +415,18 @@ def frame(cut, evs, res):
     assert X.shape == (len(rows), len(names)) and len(set(names)) == len(names)
     bad = [n for j, n in enumerate(names) if not np.isfinite(X[:, j]).all()]
     assert not bad, f"non-finite columns {bad}"
+    # alignment sanity (independent of rate_cols / ctx_cols): X row k must be row rows[k] of event evs[k // 10], and the
+    # stacked cell_n / cell_y / i_rimp columns must match counts recomputed here from the raw pre-cutoff slate rows
+    assert (r_ev[rows].reshape(nE, 10) == np.asarray(evs)[:, None]).all(), "frame rows not in ev_rows[evs] order"
+    pre = np.where((e_ts < cut)[r_ev])[0]
+    pc = np.sort(r_user[pre].astype(np.int64) * NI + r_item[pre]); pcy = np.sort((r_user[pre].astype(np.int64) * NI + r_item[pre])[r_click[pre] == 1])
+    smp = np.random.default_rng(cut).choice(len(rows), min(len(rows), 20000), replace=False)
+    sc = r_user[rows[smp]].astype(np.int64) * NI + r_item[rows[smp]]
+    n_dir = np.searchsorted(pc, sc, "right") - np.searchsorted(pc, sc, "left")
+    y_dir = np.searchsorted(pcy, sc, "right") - np.searchsorted(pcy, sc, "left")
+    xn, xy = X[smp, names.index("cell_n")], X[smp, names.index("cell_y")]
+    assert (xn >= n_dir - 1e-3).all() and np.allclose(xn - n_dir, xy - y_dir, atol=1e-3), "cell_n/cell_y misaligned"
+    assert np.allclose(X[smp, names.index("i_rimp")], np.bincount(r_item[pre], minlength=NI)[r_item[rows[smp]]]), "i_rimp misaligned"
     log(f"frame cut {cut}: {nE} events, {X.shape[1]} cols")
     return X, names, rows
 
