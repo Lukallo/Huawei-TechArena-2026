@@ -1498,3 +1498,62 @@ cheap prototype test, build spec, leak note. The discoverer appends; the gate ex
   history-similarity columns, P6 repeat-skip weights, J19 learner swaps, J17 / box3 b8 more frames, J12-J14 cross-
   pollination, the scout leads (return-gap shift, P(any) x share, short-history router, Procrustes SVD, webinar
   features: SCOUT.md verdict).
+
+## B12+ [OPEN] Panel items (docs/LOOP_magpie/PANEL.md, 2 Nov ~19:30): the NOT TRIED day-1 moves of ten disciplines
+The panel checked the default playbooks of ad-tech CTR, choice econometrics, LTR/IR, Bayesian ML, causal/OPE,
+simulator design, industrial/generative recsys, music rec, Kaggle and survival analysis against the record. Everything
+else maps to DONE/DEAD or to B8-B11 (the specialist readings already queued). Three items are new; all small.
+Shared harness: `box/box3_resmine.py` shallow arm (7 leaves, min 2000, R250/R500) over the calibrated kept blend incl.
+J20 `box2_l15_l14hgxm_va.npy`, 4 event folds, pool rows (479,090; 47,909 first events, 30,145 clicked). Leak rule for
+all three: labels and impressions < the row's cutoff + the row's own slate; eval slates only as label-free impressions.
+
+### B12 [OPEN, rank 1; PANEL §6/§4; ~1 h code, < 30 min box (torch CPU, any box)] Exposure sampler fitted by its own likelihood: Poisson / log-linear MF of the impression matrix as a replacement for the sqrt-normalised SVD in r5b_expo
+- Mechanism. The exposure channel is the stack's largest (+0.00175 family, +0.0067 in the l15 head) and every family
+  reads it through one estimator: `r5b_expo.exposure_feats` = svds(k 24) of the row/col^0.5-normalised impression
+  counts, factor 0 dropped, cos(e_u, f_i). That is a Gaussian approximation to Poisson-sparse counts. The sampler form
+  most simulators use is log-linear: n_ui ~ Poisson(exp(a_u + b_i + e_u.f_i)); its MLE separates user volume and
+  popularity exactly and weights rare items' impressions correctly. Q16 (bilinear metric) and Q23 (groups) re-used the
+  SVD basis; LDA / spectral (box4 mixexpo) are mixtures and lost 0.009-0.026 within. Nobody fitted the log-linear model.
+  Twin ceiling Q22 (+0.0019 "reached") is for the twin's own sampler form.
+- Pre-test (`mg_b12_expomle.py`). M = impressions with e_ts < C4 + each pool event's own slate (r5b_expo's matrix before
+  normalisation). Poisson MF K 24 (and 16) with a_u, b_i offsets, full likelihood by Adam (per-user normaliser
+  sum_i exp(b_i + e_u.f_i) = one 54k x 50k x 24 matmul per epoch, ~30 epochs), L2 1e-3, init from the SVD basis.
+  Columns: exm_cos = cos(e_u, f_i), exm_dot, exm_rate = b_i + e_u.f_i, within-event rank/gap, |e_u|, log n_imp.
+  Score alone with `box/box4_mixexpo.py` (same rows; ex_cos baseline 0.5696 within on clicked events), then the
+  residual harness with the 7 columns. **PASS: within >= 0.5796 alone AND residual >= +0.00010 (4/4) -> swap ex_* for
+  exm_* in one K24 family (box/family.py) + EXPO_EXTRA in the l15_l14hg head, replacement gates >= +0.00010 (4/4).
+  PARK: residual +0.00005..+0.00010 (rider for any rebuild). DEAD: within < +0.003 over the SVD or residual < +0.00005.**
+- Expected +0.0000..+0.0004 global; P(PASS) 0.25. Leak: identical inputs to r5b_expo (final mode < C7 + all eval slates
+  as label-free impressions). Clean, inside the team rule as written.
+
+### B13 [OPEN, rank 2; PANEL §8/§1; ~0.5 h code, 10 min box] Per-user re-click propensity (gamma_u) and its interaction with a repeat candidate, as head / J18 columns
+- Mechanism. Events with an in-history candidate are 23 % of val events (has-click 0.716/0.789 vs 0.602); repeat rows
+  CTR 0.299 vs 0.057. Production has the PAIR (`ui_imp`, `in_hist_cnt/rank/age`) and the SLATE (`n_rep`, `n_seen`)
+  but not the USER's own tendency to re-click. Repeat work so far (RL §3 repeat forms, R5 Q5 specialist, box4 P6) never
+  made it a user trait; box3 b1 shows weak multi-way interactions do not survive the residual when left to the trees.
+- Pre-test (`mg_b13_urep.py`; data/train.npz + eval.npz). As-of-C4 per user: u_rep_shown, u_rep_clk, u_rep_ctr =
+  (clk + 5 x 0.299)/(shown + 5), u_fresh_ctr likewise, u_rep_lift = logit difference, h_dup_frac = 1 - distinct/len of
+  the row's own history (label-free, works for eval-only users); interactions u_rep_ctr x [in_hist_cnt > 0],
+  u_rep_lift x n_rep, h_dup_frac x [in_hist_cnt > 0]. Residual harness (shallow). **PASS: >= +0.00010 (4/4) ->
+  EXPO_EXTRA columns (box3_g5_extra layout) into the l15_l14hg head and the J18 single model, replacement gate
+  >= +0.00010 (4/4). DEAD: < +0.00005.**
+- Expected +0.0000..+0.0002; P 0.2. Leak: rows with e_ts < c, own history only. Clean.
+
+### B14 [OPEN, rank 3, closes a door; PANEL §7; ~0.5 h code, 10 min on any K24 box] Frequency-scaled regularisation (iALS revisited, Rendle 2022) in the signed-ALS item fit
+- Mechanism. lambda_i = lambda (n_i + alpha_0)^nu, nu ~ 1, changes how a 5-click item is shrunk relative to a 50-click
+  one, i.e. the within-slate order of rare items (25 % of val candidates have <= 7 clicks). L1/L14 use a flat LAM 3
+  (LAM >= 10 collapses the signed fit); Fable R4 varied loss and cell weights, never the regulariser's count dependence.
+- Pre-test (hook in mg_l14_sph.py as box4's SKAGG). b0 config (K24 SPH8 end, ANC 0.3, WSNC 0.1, WS 0.1, LAM 3, svd
+  init, day-4 cutoff); control must reproduce b0's raw line (cosf AUC 0.79263 / within 0.7925 / rho blend 0.8981). Arms
+  nu in {0.5, 1} x alpha_0 in {1, 5}, LAM rescaled so the mean lambda stays 3, users and items separately. Raw cosf on
+  the pool rows: within on the 30,145 clicked events, paired event bootstrap (200 draws) vs control, Spearman vs b0.
+  **PASS: within >= +0.0030 (R3 1c bar, as B8) -> l15_l14hg head on the new columns, replacement gate >= +0.00010
+  (4/4). PARK: +0.0010..+0.0030. DEAD: < +0.0010.**
+- Expected within +0.000..+0.002; P(PASS) 0.15; global +0.0001 if it passes. Leak: cells with e_ts < c. Clean.
+
+### Panel: considered and NOT queued (PANEL.md, last section)
+FFM / GBDT-leaf LR (L24, DeepFM, J19 <= +0.00005); IDF-weighted history profiles (box3 b6 #3, T2); consideration-set
+exact form (share-only T20); nested logit by item group (box4 b2); IPS anywhere (F4 V3); Hawkes / survival / drift /
+seasonality; semantic-ID codes (G6, B20); sequence transformers; two-tower from random init; history-dropout
+augmentation; adversarial reweighting (adv_val -0.0004); P(any) x share (B2 STOP); a single calibrated model as the
+final file (AUC-neutral; J18 is that line).
