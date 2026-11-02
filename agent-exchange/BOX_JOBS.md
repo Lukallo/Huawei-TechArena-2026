@@ -2755,7 +2755,27 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   team rule.
 - coordinator note: box2, set XF to the exposure variant your shipped box2_j18n6x actually used (expoBg5 -> control target 0.81678; expoBg6 -> 0.81687). B16 may take 1-1.5 h.
 
-## JOB-magpie-39 [RUNNING box5 (claimed 18:50 UTC), idle box, ~2 h; affects the final files only if a multiplier beats x1.42 by +0.0002] any IDLE box (not < 60 min free) with a K24 lineage from box/drivers/fam2.sh (box/work/k24: v_* val cache incl. v_pva_bag.npy, final_Rtr.npy, ft_/sphfit_ files for days 1-7) and ideally DIR/fam_k24g_nstar.json: B18 VAL_DAY=6 check of the final-mode round scaling: the production exposure family (k24g = tsfx24g recipe) trained on 5 frames (days 1-5, eval-like day-6 targets) at n*_4 x {1.0, 1.2, 1.3, 1.42, 1.6} + the 1.42-at-6-frames equivalent + the day-6 oracle n*, and the standalone order of {pipeline bag, k24g, NOQ23, NOEXPO} day 4 vs day 6; change GROW only if the best multiplier beats x1.42 by >= +0.0002 day-6 AUC (~2 h wall incl. building the day-6 cache, ~1.5 h with ARMS=""; no gate, no finals)
+## JOB-magpie-39 [DONE box5: B18 RECOMMENDATION KEEP x1.42 (best x1.6 +0.00001 3/4, bar +0.0002); ORDER stable], idle box, ~2 h; affects the final files only if a multiplier beats x1.42 by +0.0002] any IDLE box (not < 60 min free) with a K24 lineage from box/drivers/fam2.sh (box/work/k24: v_* val cache incl. v_pva_bag.npy, final_Rtr.npy, ft_/sphfit_ files for days 1-7) and ideally DIR/fam_k24g_nstar.json: B18 VAL_DAY=6 check of the final-mode round scaling: the production exposure family (k24g = tsfx24g recipe) trained on 5 frames (days 1-5, eval-like day-6 targets) at n*_4 x {1.0, 1.2, 1.3, 1.42, 1.6} + the 1.42-at-6-frames equivalent + the day-6 oracle n*, and the standalone order of {pipeline bag, k24g, NOQ23, NOEXPO} day 4 vs day 6; change GROW only if the best multiplier beats x1.42 by >= +0.0002 day-6 AUC (~2 h wall incl. building the day-6 cache, ~1.5 h with ARMS=""; no gate, no finals)
+- result (box5, 2 Nov 19:35 UTC; box repo claude-dev@>=cf529c7 + loop-magpie@7ea6b1c mg_b18_{nscale.py,driver.sh} at the root,
+  no local edits; DIR = box5's own fam2.sh K24 lineage, REF=box5_k24g = J19 control, i.e. family.py k24g recipe, n*_4 {0: 600,
+  1: 570}). DRY_OK, SMOKE_OK (smoke 'CHANGE GROW' is its NMAX-20 artifact), full run 12:52 -> 13:35 CST (43 min wall: day-6
+  cache 27 min incl. the pipeline's own model 0.83341 / bag 0.83357; expo_d6 ~3 min; day-6 families ~15 min in parallel).
+  Split check OK (5 training blocks, val targets day 6). **B18 RECOMMENDATION: KEEP x1.42.**
+  | mult (day 6, 5 frames) | rounds cfg0/cfg1 | bag AUC | d vs x1.42 (folds +) |
+  |---|---|---|---|
+  | x1 | 600/570 | 0.83528 | -0.00002 (1/4) |
+  | x1.2 | 720/680 | 0.83529 | -0.00001 (1/4) |
+  | x1.3 (= m_eq 1.296, x1.42 at 6 frames) | 780/740 | 0.83530 | -0.00000 (1/4) |
+  | x1.42 | 850/810 | 0.83530 | 0 |
+  | x1.6 | 960/910 | 0.83531 | +0.00001 (3/4) |
+  | oracle n*_5f | 940/620 | 0.83532 | +0.00001 (3/4) |
+  The curve is flat from x1.0 to x1.6 (+-0.00002): round count is not a lever. n*_5f/n*_3f = 1.57 (cfg0) / 1.09 (cfg1; just below
+  the [1.10, 1.45] action band, but the AUC table shows no cost), measured 6-frame GROW 1.84 / 1.12.
+  Standalone order day 4 -> day 6: k24g 0.81444 -> 0.83532 (1 -> 1), noq23 -0.00025 -> -0.00023 (2 -> 2), noexpo -0.00173 ->
+  -0.00178, pipeline sf_bag -0.00197 -> -0.00174; only flip sf_bag vs noexpo (-0.00025 -> +0.00004, gap change 0.0003 <
+  0.0005): **ORDER stable**, no Caruana action. Peak RAM not recorded (the driver drops /usr/bin/time when absent; no patch
+  applied); the box had > 200 GB free throughout. Day-6 cache kept at box/work/k24_b18d6 on box5 for reuse.
+  Summary: box-results `box5_b18_summary.txt`.
 - from: loop-magpie · posted: 2026-11-02 18:45
 - code: box repo at claude-dev@cf529c7 (pipeline.py, box/family.py, r5b_expo.py read as they are), plus from
   loop-magpie@7ea6b1c: `mg_b18_nscale.py` (new) and `mg_b18_driver.sh` (new), copied to the box repo root. No existing
