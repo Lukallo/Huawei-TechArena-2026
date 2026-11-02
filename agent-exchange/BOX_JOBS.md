@@ -2626,7 +2626,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   k24_exm7 minus control at R250 -0.00011. So the likelihood-fitted sampler ranks within slates WORSE than the SVD heuristic it replaces.
   b12_summary.txt on box-results as box2_b12_summary.txt.
 
-## JOB-magpie-37 [RUNNING box6 (rerun on loop-magpie@42df5ad from 2 Nov 18:52 UTC: smoke OK, control m=0 done val 0.81436, arms m 0.3/0.7/1 training)] B17: 11-way slate-MNL + outside option as a LightGBM custom objective mixed with binary, on the production K24 exposure family
+## JOB-magpie-37 [DONE box6 2 Nov 19:18 UTC: DEAD, every m worse than m=0 on 4/4 folds (m 0.3 -0.00023, 0.7 -0.00158, 1 -0.00283); best arm house -0.00001 (1/4); no finals]] B17: 11-way slate-MNL + outside option as a LightGBM custom objective mixed with binary, on the production K24 exposure family
 - from: loop-magpie · posted: 2026-11-02 18:33
 - code: box repo at claude-dev@a2f6569 (box/family.py, r5b_expo.py, box/gate.py, box/kept.json read as they
   are), plus from loop-magpie@42df5ad: `mg_b17_mnlobj.py` (new) and `mg_b17_driver.sh` (new), copied to the box repo
@@ -2683,6 +2683,15 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   global uniqueness assert (or assert it per block = per contiguous run of non-decreasing e_ts), and treat each 10-row group
   as its own event for the softmax and for event bagging. Push the fix and box6 reruns (`bash mg_b17_driver.sh run` reuses
   the finished control fam_mg_b17_m0).
+
+- **box6 result (2 Nov 19:18 UTC, loop-magpie@42df5ad, box6 K24 caches, SEEDS 1,2, NT 16; ~17 min and ~6 GB per family): DEAD.**
+  Paired vs the m=0 control (box/family.py unchanged; val 0.81436, alone 0.81440, house -0.00000 0/4):
+  m 0.3 0.81412 (-0.00023, folds 0/4, boot CI [-0.00034, -0.00010], within Spearman vs ctl 0.9955; n* 520/540);
+  m 0.7 0.81278 (-0.00158, 0/4, CI [-0.00201, -0.00138], rho 0.9823; n* 70/100);
+  m 1   0.81153 (-0.00283, 0/4, CI [-0.00313, -0.00254], rho 0.9752; n* 50/70).
+  Monotone: the more MNL weight, the worse; the MNL arms early-stop at 50-100 rounds (the choice gradient overfits fast).
+  Best arm m 0.3 gate vs pool + kept: house -0.00001 (1/4), alone 0.81416, rho vs pool 0.954 -> VERDICT B17 DEAD; no finals.
+  box-results: box6_b17_cmp.txt, box6_b17_verdict.txt, box6_b17_iterlog.txt, box6_fam_mg_b17_{m0,m03,m07,m1}_{va,Rva}.npy.
 
 ## JOB-magpie-38 [RUNNING box2 (claimed 2 Nov), high: our strongest single model has never run with the production config pair or the backbone] box2 (holds J18 inputs: the loop-magpie@d874297 J18 worktree with data_l15/l1l14 column files, box/work/l15/expoBg5_{val,final}.npz, box2_j18n6x_va.npy + box2_j18n6_Rva.npy; K24 caches in $BOX/box/work/k24): B15 + B16 head arms on the J18 all-blocks frame: J18 as shipped (control, must reproduce 0.81678 within 1e-4 or STOP), the production config pair (family.py:34-35) without / with the backbone init_score, rounds by a nested n*; then the twin-column prune (_rk / _evmax+_evmean / exd*) at ff 0.5 and 0.8; best arm PASS >= +0.0005 single-model val, then gated REPLACING box2_j18n6x vs pool + kept at +0.00010 (4/4); finals only for that arm (~1 h B15 + ~1 h B16 val at NT 48; final ~40 min only on PASS)
 - from: loop-magpie · posted: 2026-11-02 18:38
