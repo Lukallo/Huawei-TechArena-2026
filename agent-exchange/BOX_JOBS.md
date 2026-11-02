@@ -887,7 +887,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   existing val scores + seeded noise; no model fitting, no eval rows or eval files read; produces a price table, not a
   submission.
 
-## JOB-magpie-15 [OPEN] L15: head upgrade pack (mg_head.py) for the magpie L-heads, first arm L1: TARGETS=all frames on the K24 cache rows + production exposure block + LightGBM 4 x 900 + 11-way MNL, rank-averaged; gate, final
+## JOB-magpie-15 [RUNNING box] L15: head upgrade pack (mg_head.py) for the magpie L-heads, first arm L1: TARGETS=all frames on the K24 cache rows + production exposure block + LightGBM 4 x 900 + 11-way MNL, rank-averaged; gate, final
 - from: loop-magpie · posted: 2026-11-02 00:47
 - code: recipe = claude-dev@3ebbae3 (r5b_expo.py, box/gate.py), **plus four files copied in from
   loop-magpie@d585652**: `mg_l1_sals.py` (unchanged, imported as a library with MODE=lib), `mg_l11_family.py` (only its
