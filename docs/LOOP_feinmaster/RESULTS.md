@@ -393,3 +393,14 @@ Gate: s0 = fm_a1joint14_va (A1 + 0.105 cen(j14)), Gate.one 4 user folds; noise -
 - Results: A1 (+0.00020 net over r6_rg), A2 (+0.00051 net over r6_rg with g cross-fitted; +0.00028 net over box_r7joint_refit; time-robust, far split
   0.87x), A2 family on main (42361fb). Candidate CSVs (none uploaded): submission_feinmaster_a2r7.csv (== box2_r7joint_a2.csv, over the team best),
   submission_feinmaster_a1joint14.csv, submission_feinmaster_a1boxjoint14.csv, submission_feinmaster_a1box.csv, submission_feinmaster_exporesid.csv.
+
+## Nihal 2 Nov ~20:50: upload note, team-best watch, A2 seed stability
+- (A) Note to Adarsh on main 0f1ea0a: `agent-exchange/2026-11-02_nihal-to-adarsh_upload-a2r7.md` (+ README row): upload box2_r7joint_a2.csv
+  (net +0.00028 4/4 over box_r7joint_refit, expected board ~0.8320-0.8321); include the A2 family (42361fb) in the final greedy.
+- (B) Watch, first check 20:55: board (leaderboard/live.md 18:48) Learn2RecSmartly **#18 at 0.832010** (since the 17:33 fetch; 0.831782 at 15:45,
+  0.831780 before). New box-candidates since the refit: box_best_2nov.csv (15:31), box2_a2_combo1.csv (17:33), box2_a2_combo2b.csv (18:41), no notes
+  on main or the release. Rank corr: best_2nov vs refit 0.99985 (the 0.831782 file, A2-free); combo1 / combo2b vs box2_r7joint_a2 0.99964 /
+  0.99954 (vs refit 0.99828 / 0.99812): both already contain A2. 0.832010 = +0.00023 over 0.831780, in line with A2's net +0.00028, so the
+  current best is an A2 file (which one is not recorded on main). No A2-free new base -> no BOX_JOBS request. Heartbeat (job 259ad25b) carries
+  the watch until the deadline.
+- (C) A2 seed stability: driver_a2s (4 seeds, start V = sphfit + 0.1 N) -> driver_a2sg (fm_gate over the r7joint refit pool per seed + average).
