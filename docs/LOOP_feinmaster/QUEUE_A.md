@@ -53,3 +53,13 @@ team note if net >= +0.0005):
 3. Keep if (a2r7 - r7blend control) >= +0.00005 with >= 3/4 folds (passed.py). Write `submission_feinmaster_a2r7.csv` = rank(fm_a2r7_ev)/(n+1)
    in eval.npz r_rowid order, fmtcheck, CANDIDATES.txt line (in-sample g and no-g numbers both).
 4. Team note on main if net >= +0.0005 (agent-exchange md + zip, README row), same format as the A2 note.
+
+## A4 [WAITING: JOB-feinmaster-3 on main 3e51460] Gate box2_a2_combo4 / combo6 against box2_r7joint_a2 (Nihal 2 Nov 23:20)
+**Heartbeat steps when the box answers JOB-feinmaster-3:**
+1. If val scores land on box-results: download into a NEW empty dir `~/fm_combo_va/` (gh release download box-results -p <asset> -D ~/fm_combo_va),
+   load with allow_pickle=False, check 479,090 rows and finite; name them combo4_va.npy / combo6_va.npy (pool va_rowidx order; if the box gives a
+   recipe + component columns instead, build them there first). Then `nohup logs_feinmaster/driver_c46.sh > logs_feinmaster/driver_c46.out 2>&1 &`.
+2. Verdict per combo: per-fold (combo cand-vs-base) - (a2r7 cand-vs-base [0.00033 0.00026 0.00033 0.00036], gate_a2r7.log, same folds/base).
+   Keep >= +0.00005 with >= 3/4 folds; CSV >= +0.00015; team note >= +0.0005 -> tell Nihal BEFORE posting anything to main.
+3. If the box runs the house gate instead, record its folds as given. Record which file scored 0.832088 if answered.
+4. RESULTS.md section, commit on loop-feinmaster, report net / folds / verdict.
