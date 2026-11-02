@@ -62,7 +62,7 @@ per-day columns** (`mg_l15_driver.sh` / box2_J18_RECIPE.md steps for the L1/L14 
 - box4 K24 first; if it passes, box5 does K16 and box6 does K20.
 - Then J26c: add the rg columns from J25 once they are on box-results.
 
-## J27 [OPEN, MEDIUM, any free executor] Russ-YANG WALS/gen columns inside the kept l15_l14hg6 head (the last untried cell)
+## J27 [RUNNING box2 (claimed 3 Nov; same rg files as J25, J21 inputs local), MEDIUM] Russ-YANG WALS/gen columns inside the kept l15_l14hg6 head (the last untried cell)
 The head that carries weight 10/48 in combo6 (J21's l15_l14hg6) + the rg columns at our cutoffs (box1's J13 files, once
 uploaded) via EXPO_EXTRA. Gate replacing l15_l14hg6. Quick: about 40 min once the columns exist.
 
@@ -80,7 +80,7 @@ frame:
   combo6.
 Expected +0.0001 to +0.0003, P 0.45.
 
-## J25 [OPEN → box2, MEDIUM] J18 stage C: the all-blocks single model + Russ-YANG columns
+## J25 [RUNNING box2 (claimed 3 Nov; waits for box1 rg column files), MEDIUM] J18 stage C: the all-blocks single model + Russ-YANG columns
 box1 already computed the rg WALS/gen columns at **our** cutoffs for J13 (J13 died as a family at rho 0.969, but
 the columns exist). box1: upload them to box-results (per-day files, rowid- or row-keyed as box2 asked at 16:25).
 box2: add them to box2_j18g6x's column set (J18 + G6 + rg) and gate **replacing box2_j18g6x** in the combo6 set. The
