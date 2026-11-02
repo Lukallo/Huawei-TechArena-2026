@@ -114,3 +114,4 @@ owns: rglgb rinse (R1-R4), Q49 (BPMF/WALS sibling of rglgb), Q50 (LightGCN), B6/
 2026-11-02 18:28 | loop-magpie | B13 per-user re-click propensity | DEAD: residual -0.00008 (0/4) (box5)
 2026-11-02 18:32 | box4 | B11 per-user exposure-hinge slope w_u (JOB-magpie-35) | PARK/DEAD: gate0 h PASS (r 0.10), X - calib +0.00007 (min -0.00003), per-user part PX - P +0.00002; no family
 2026-11-02 18:33 | loop-magpie | B17 11-way slate-MNL + outside option as a LightGBM custom objective (mixed with binary) on the K24 exposure family as JOB-magpie-37 | CLAIMED
+2026-11-02 18:34 | box6 (claude-dev) | JOB-magpie-37 B17 11-way slate-MNL objective in the K24 exposure family | CLAIMED
