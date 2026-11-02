@@ -142,3 +142,10 @@ Drop-one (40 outer halves): l15_l14xm +0.00058 (40/40) KEEP; rggen +0.00005 (36/
 mg_l1b, mg_l14_b0, l15_l1xm +0.00000 DROP. Honest nested greedy +0.00067 vs sum of autokeep deltas +0.00076 (0.88).
 L19: paired SE public/private: kept vs pool 0.00016/0.00010; kept vs honest 0.00009/0.00006 (P pub>0 0.35).
 Winner's curse best of 2/3/5/10 uploads +0.00006/9/13/17. Rule: pick by honest val; public override only > 2 SE.
+
+> **CANDIDATES (box J8, 2 Nov 05:00-05:10 box time):** `box_r7joint.csv` (fixed weights, + rggen w2 + rgxe w4): val 0.81798,
+> +0.00051 over r6_rg (4/4). **`box_r7joint_refit.csv`** (Caruana-48 refit on full val): held-out +0.00021 over the fixed blend
+> (4/4: +2.9e-4 +2.3e-4 +2.6e-4 +6e-5) -> ~+0.00072 over r6_rg, est. board ~0.8316. rgxe/rggen/rglgb = Russ-YANG-derived (licence question open).
+
+## L20 basin consolidation (JOB-magpie-19) — DEAD
+mg_basin 0.80566 / mg_basin_w 0.80752 / mg_basin_k 0.79777: all +0.00000 (0/4).
