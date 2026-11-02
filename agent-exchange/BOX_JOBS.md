@@ -1028,7 +1028,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   exposure columns are the production cache's / production expo code's (impressions before the row's cutoff plus its
   own slate); labels of scored val rows are read for log lines only; no eval labels.
 
-## JOB-magpie-16 [OPEN] L9 "L1x" column pack: L1 + L2 + L3 + L7 + L8 + L12 + L14 factorisation columns in one upgraded head (rglgb-style multi-factorisation), plus each lineage alone through the same head; gate, final
+## JOB-magpie-16 [BLOCKED: smoke fails at e345539 (dry OK; box dropped l12 from ALONE/PACK_LINS in its copy of mg_l9_driver.sh because JOB-magpie-12 is BLOCKED, but smoke still runs every adapter): (1) l7 + l12 adapters: mg_l7_bpmf.py:75 / mg_l12_hpf.py:84 CACHE = int(E('CACHE', ...)) -> ValueError: invalid literal for int(): '<BOX>/box/work/k24' (the driver's CACHE= cache-dir env collides with the lineage's CACHE flag); (2) l2: mg_head.py:192 'LEAKTEST FAILED: columns depend on data at/after the cutoff: hmax_cos_rk (max diff 0.05)' on val d1/d3/d4 + final d6/d7 (d2 OK). l1/l3/l8/l14 LEAKTEST_OK] L9 "L1x" column pack: L1 + L2 + L3 + L7 + L8 + L12 + L14 factorisation columns in one upgraded head (rglgb-style multi-factorisation), plus each lineage alone through the same head; gate, final
 - from: loop-magpie · posted: 2026-11-02 01:00
 - **order: run only after JOB-magpie-15 has shown the upgraded head works** (its dry + smoke OK and an `l15_l1` gate
   line in `box/logs/l15_summary.txt`); this job reuses that head unchanged, and can reuse JOB-15's L1 column files and
