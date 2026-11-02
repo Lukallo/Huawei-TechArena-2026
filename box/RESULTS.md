@@ -162,3 +162,15 @@ without l15_l14xm -0.00000 (0/4) [orig +0.00000]; without l15_l14xm + l15_l14hxm
 L15 head on L14 b3 (0.81287) +0.00002 (4/4), d (0.81160) +0.00000, a0 (0.81304) -0.00000, c0 +0.00001: FAIL.
 The L14 basin is covered by b0 + the l15_l14hxm rider.
 - rgch: second failure (r7_rg_choice.py fill(): last 32-col block of 204 features is 12 wide but the dst slice ran into the null-flag columns -> broadcast error); fixed the slice to x.shape[1] in the job worktree only (Adarsh's branch untouched), relaunched 07:50.
+
+## box4
+- 2 Nov setup (host isutilityfra0501, 96 cores, 377 GB; venv python3.9 like box1): pool-only val 0.81747 (folds 0.81402 0.81916 0.8203 0.81644), SETUP_OK; raw CSVs fetched.
+  No GNU time on this host: `box/drivers/box4_peak.py` stands in (prints the same "Maximum resident set size" line).
+  Kept files mirrored from box-results `r7jr_*` into `box4_kept/` (local); `rgxe7` still not on box-results, so box4 gates against the
+  shipped set (`box/final/kept_r7joint_refit.json`, val 0.81798) through `box/drivers/box4_gate.sh` (scratch dir, never the live kept.json).
+- K24 lineage rebuilt on box4 (`box/drivers/box4_fam2.sh k24 24 ""` = fam2.sh recipe): ft + sphfit days 1-7 in 6 min; caches building.
+- J10 (claimed): `box/drivers/box4_j10.sh` in worktree ../box4_j10 (claude-dev + loop-magpie@dbc3461 mg_* files). L14 b0 cols at
+  K16/K24/K32, per-column average of cosf/dotf/hmean_cos (+ slate-relative forms) + each fit's cosf (`box/box4_l14avg.py`; Procrustes is
+  a no-op for within-fit cos/dot columns, so vectors are never mixed), l15_l14 head NSEED 12 / MNL_SEEDS 4.
+  Incumbent reference: `GATE box4_ref_l15_l14xm` vs shipped set minus l15_l14xm (val 0.81779): PASS house +0.00021 (4/4)
+  [2.2e-4 1.9e-4 2.2e-4 1.9e-4]. J10 must beat that as a replacement.
