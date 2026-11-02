@@ -77,3 +77,4 @@ Decorrelated but far too weak (Caruana weight 0/48). Files data/box/riaz_*_{va,e
 - **k20r5lw6g** (K20, r0.5 c0.5, FT_LOGW 0.6): alone 0.81496, Spearman 0.960, **PASS house +0.00008 (4/4)**, fixed w=8. Final running; autokeep will re-gate + keep.
 - k16r5c35g: alone 0.81441, Spearman 0.962, FAIL house -0.00000 (2/4).
 - J6 H1di: h1di_mf alone 0.5276, FAIL (0/4).
+- autokeep 11-01 20:00: KEPT k20r5lw6g w=8. Re-gate vs pool+kept: GATE k20r5lw6g_re: PASS house +0.00008 (4/4), fixed-weight w=8. kept k20r5lw6g w 8.0: pool val 0.81752 -> 0.81759 folds [1.4e-04 2.0e-05 9.0e-05 3.0e-05]

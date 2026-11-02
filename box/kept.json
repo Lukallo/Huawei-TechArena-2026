@@ -6,5 +6,13 @@
   "ev": "../jobs/m2/data/l1/mg_l1b_ev.npy",
   "ev_rows": "../jobs/m2/data/l1/mg_l1_Rev.npy",
   "w": 2.0
+ },
+ {
+  "name": "k20r5lw6g",
+  "val": "box/work/k20r5lw6/fam_k20r5lw6g_pva_bag.npy",
+  "val_rows": "box/work/k20r5lw6/fam_k20r5lw6g_Rva.npy",
+  "ev": "box/work/k20r5lw6/l1/fam_k20r5lw6g_ev.npy",
+  "ev_rows": "box/work/k20r5lw6/final_Rev.npy",
+  "w": 8.0
  }
 ]
