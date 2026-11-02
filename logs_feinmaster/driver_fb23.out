@@ -1,0 +1,15 @@
+15:06:15 start fb23_scores (attempt 1, peak 3 GB, free 26.43 GB)
+15:07:31 done fb23_scores
+15:08:32 start gate_fb23_r6_j14 (attempt 1, peak 1.5 GB, free 26.44 GB)
+15:11:32 start gate_fb23_box_j9 (attempt 1, peak 1.5 GB, free 25.90 GB)
+15:13:32 start gate_fb23_box_combo (attempt 1, peak 1.5 GB, free 25.35 GB)
+15:13:36 done gate_fb23_r6_j14
+15:15:32 start gate_fb23_box_j14 (attempt 1, peak 1.5 GB, free 25.26 GB)
+15:18:32 start gate_fb23_r6_combo (attempt 1, peak 1.5 GB, free 24.71 GB)
+15:19:18 done gate_fb23_box_j9
+15:21:09 done gate_fb23_box_combo
+15:21:32 start gate_fb23_r6_j9 (attempt 1, peak 1.5 GB, free 25.36 GB)
+15:23:29 done gate_fb23_box_j14
+15:23:49 done gate_fb23_r6_combo
+15:26:50 done gate_fb23_r6_j9
+15:26:50 DRIVER_FB23 finished

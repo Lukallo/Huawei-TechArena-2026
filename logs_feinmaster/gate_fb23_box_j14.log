@@ -1,0 +1,11 @@
+a1box                    standalone val 0.81815 | within-event Spearman vs r6_rg blend 0.9925, vs rglgb 0.9399
+joint14                  standalone val 0.79015 | within-event Spearman vs r6_rg blend 0.8791, vs rglgb 0.8584
+pool r6_rg full-val (fixed weights) 0.81795  (Adarsh: 0.81747)
+  fold done: cand 0.81745 base 0.81720
+  fold done: cand 0.81918 base 0.81905
+  fold done: cand 0.81778 base 0.81755
+  fold done: cand 0.81861 base 0.81846
+held-out greedy, cand: 0.81826  (folds [0.81745 0.81918 0.81778 0.81861])
+held-out greedy, base: 0.81806  (folds [0.8172  0.81905 0.81755 0.81846])
+cand vs base +0.00019 folds [0.00025 0.00013 0.00024 0.00015] (4/4 > 0)
+fm_peak: Maximum resident set size 0.64 GB, wall 478s, exit 0

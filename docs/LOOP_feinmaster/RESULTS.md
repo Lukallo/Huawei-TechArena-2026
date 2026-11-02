@@ -211,3 +211,27 @@ empty 0, delay48 5.3. A = extras in the profile sum/count only; B = also in the 
   (`multi` lines at -0.05 = broken IRLS offset scale in fm_d3_common.Gate.multi; ignore.) Leak: fit on events/clicks ts < C4 only.
 - Simulator facts: users/items uniform on S^7 (NN cosines match uniform); item exposure stationary and taste-blind; exposure/activity timing
   predict no taste (R2 <= 0); post-C4 histories add 2.4% warm-up clicks; every train-window history click matches a labelled row.
+
+## FB2.3 gated (2 Nov 15:05-15:27, fm-executor): joint MAP u.v on S^7 PASSES; best as one fixed column A1 + 0.105 cen(u.v_b14) -> A2
+- Scores (`fm_fb23_scores.py`, peak 0.35 GB, 76 s): `data/fm_joint_b14_va.npy`, `data/fm_joint_b9_va.npy` = cos(U_u, V_i) from the
+  cached ts < C4 fits (`fm_b2_joint.py 14 2` / `9 2`), pool row order (`data/fm_pool_rva.npy` == pool `va_rowidx`, asserted).
+  Index checks: rows grouped 10/event, train r_user == e_user of r_ev, all pool events >= C4 (min 0.00 h); 3,250 rows (325 events)
+  have zero U (no event or warm-up click before C4) and score 0. Standalone val AUC 0.79015 / 0.79342, within 0.7891 / 0.7929.
+- Within Spearman: b14 vs r6_rg blend 0.878, vs rglgb 0.858; b9 0.897 / 0.875 (A1 0.992 / 0.939). Within vs A1 0.909 / 0.924.
+- Residual over A1 (Gate.one, reproduces the bomb exactly): b14 +0.000289 [0.00035 0.00029 0.00021 0.00031] 4/4 g 0.10-0.11;
+  b9 +0.000273 4/4; noise -0.000016. Over a1box: b14 +0.000200 [0.00025 0.00019 0.00013 0.00023] 4/4, g 0.085-0.095.
+- fm_gate, r6_rg pool (base 0.81736; A1 `exporesid` alone +0.00024 [22 22 24 29]e-5; artefact ctrl +0.00004):
+  exporesid + joint14 families +0.00046 [50 36 53 45]e-5 -> increment over A1 +0.00022 [28 14 29 16] 4/4, **net +0.00018**;
+  exporesid + joint9 +0.00045 [48 35 50 45] -> +0.00021 4/4, net +0.00017;
+  **one column a1joint14 = A1 + 0.105 cen(b14)** (`data/fm_a1joint14_va.npy`) +0.00056 [56 48 57 63] -> **+0.00032 [34 26 33 34] 4/4 over A1, net +0.00028**.
+- fm_gate, box_auto_2 pool (base 0.81806; a1box alone +0.00007 [5 6 7 9]e-5):
+  a1box + joint14 +0.00019 [25 13 24 15] -> +0.00012 4/4 over a1box, net +0.00008; a1box + joint9 +0.00018 [19 12 26 15] -> +0.00011 4/4, net +0.00007;
+  **a1boxjoint14 = a1box + 0.0888 cen(b14)** (`data/fm_a1boxjoint14_va.npy`) +0.00027 [25 23 29 31] -> **+0.00020 [20 17 22 22] 4/4, net +0.00016**.
+  Gate peaks 0.54-0.64 GB, 5-8 min each (`logs_feinmaster/gate_fb23_*.log`, driver `driver_fb23.sh`).
+- Cohorts (A1 -> A1 + g cen(b14) cross-fit OOF; AUC / within): all 0.81766/0.80540 -> 0.81796/0.80593; new user (2,860 ev)
+  0.74983/0.73134 -> 0.75008/0.73275; empty (552) 0.58012/0.56836 -> 0.58509/0.57019; h1-4 (5,894) 0.74905/0.73686 -> 0.74915/0.73842;
+  delay48 (3,973) 0.79189/0.77702 -> 0.79242/0.77858. Gains everywhere, largest within on h1-4 / delay48 / new user.
+- Caveat: the combo's g is the mean of the 4 fold-fitted g's (one scalar, flat 0.10-0.11), so it saw all val labels once; the
+  family gates (no fitted g) give the same picture (+0.00017/+0.00018 net r6, +0.00007/+0.00008 box).
+- Leak: U, V fit only on events/impressions/labels with ts < C4 plus history clicks h_ts < T0; every pool row is at/after C4; no
+  pool-row slate or label enters the fit; labels only in the gate. Verdict: **FB2.3 DONE (pass)** -> QUEUE_A A2.

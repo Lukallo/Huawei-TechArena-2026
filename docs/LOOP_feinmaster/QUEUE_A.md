@@ -20,3 +20,25 @@ order to eval.npz r_rowid order. Write `data/fm_exporesid_ev.npy` (eval.npz orde
 +0.00004 (ctrl `gate_ctrlblend.log`). CSV only if the net >= +0.00015 and passed.py passes.
 **Leak.** Impressions only (labels never read for features); base < cutoff, own slate, history (given at prediction time) h_ts < T0.
 **Built (2 Nov 00:33, fm-builder).** `fm_a1_exporesid.py va|ev`; outputs `data/fm_exporesid_{va,ev}.npy`, `submission_feinmaster_exporesid.csv`. Eval history [T0, C7) 100% base impressions. Peaks val 1.31 GB, eval 1.75 GB, gate 0.58 GB. fm_gate +0.00024 4/4 (net +0.00020). KEPT.
+
+## A2 [OPEN] joint MAP family: cos(U_u, V_i) of the joint MAP (users AND items on S^7), from FB2.3
+**Source.** FB2.3 (RESULTS.md "FB2.3 gated"). fm_gate: one column A1 + 0.105 cen(u.v_b14) +0.00056 4/4 on r6_rg vs A1 alone +0.00024
+(**+0.00032 [34 26 33 34]e-5 4/4 over A1, net +0.00028**); on box_auto_2 a1box + 0.0888 cen(b14) +0.00027 vs +0.00007 (+0.00020 4/4, net +0.00016).
+As a separate family: b14 +0.00022 / b9 +0.00021 over A1 (r6), +0.00012 / +0.00011 over a1box. Beta 14 gated best; b9 second.
+**Val (exists).** `data/fm_joint_b14_va.npy`, `data/fm_joint_b9_va.npy` (pool row order, RVA `data/fm_pool_rva.npy`), combos
+`data/fm_a1joint14_va.npy`, `data/fm_a1boxjoint14_va.npy` (`fm_fb23_scores.py`). Val fit = `docs/LOOP_feinmaster/diag/fm_b2_joint.py 14 2`
+(and `9 2`): events ts < C4, beta = 14, OUTER = 2, c = 3.5, 150 Nesterov steps per block, start V = sphfit `data/sphfit_c1737676800_k24_lw.npy`.
+**Eval build.** Copy fm_b2_joint.py to `fm_a2_joint.py BETA OUTER [va|ev]`; ev mode: cutoff C7 = T0 + 7 d -> all train events (all < C7)
+with their slates and clicks in the MNL; warm-up clicks = train histories h_ts < T0 (as now) PLUS eval.npz histories with h_ts strictly
+before that eval event's e_ts, keyed (user, item, minute) and deduped against the train warm-up keys AND against labelled train clicks
+(r_click = 1 rows; history clicks in [T0, C7) should all be labelled train rows, as on val; check and report the match rate). Start V:
+the sphfit cache fitted at the final cutoff if one exists, else the C4 one (state which). Same beta 14 (and 9), OUTER 2. Score =
+cos(U_u, V_i) for eval.npz rows in eval.npz row order -> `data/fm_joint_b14_ev.npy` (+ `_b9_ev.npy`); users with no event/click -> 0.
+Peak: val fit measured 1.24-1.26 GB, 3-4 min (eval has ~1.75x the events: expect ~2.2 GB, ~6 min); scoring 0.35 GB.
+**Combine in the CSV.** Use ONE fixed column in place of A1, not A1 + a joint family (one column gated +0.00010 better):
+a1joint14_ev = fm_exporesid_ev + 0.105 * cen(j14_ev) for the r6_rg pool, a1boxjoint14_ev = fm_a1box_ev + 0.0888 * cen(j14_ev) for the
+box pool; cen = centred within each eval event (group by r_ev, do not assume 10-row blocks without checking), divided by its sd over all
+eval rows (same definition as fm_d3_common.cen). Gate: `fm_gate.py a1joint14:data/fm_a1joint14_va.npy:data/fm_pool_rva.npy:data/fm_a1joint14_ev.npy`
+(and POOL/POOL_W box with a1boxjoint14), report delta and delta - 0.00004; CSV only if net over the A1-only file >= +0.00015.
+**Leak.** Fits use labels/impressions strictly before the cutoff (C4 val, C7 eval = all train) plus history clicks strictly before each
+event (given at prediction time); eval rows' own labels are never read; eval slates do not enter the fit.
