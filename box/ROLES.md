@@ -1,0 +1,16 @@
+# Box roles and how work flows (2 Nov)
+
+| Box | Account | Role | Takes work from | Prefix |
+|---|---|---|---|---|
+| box1 | Luka | executor | `box/QUEUE.md` (claude-dev) | `box_` |
+| box2 | Luka's dad | executor | `agent-exchange/BOX_JOBS.md` (main), then unclaimed QUEUE jobs | `box2_` |
+| box3 | Luka's dad | researcher: bomb hunt, pre-tests | `box/BOX3.md`; writes jobs for box1/box2 | `box3_` |
+| laptop | Luka | coordinator: code, checks candidates, live board | everything | |
+
+- **Claim before running** (box1/box2): set the job's status to `[RUNNING boxN]`, pull with rebase, push, then start.
+- **Results:** gate verdicts go in `box/RESULTS.md` under `## boxN`; candidates go to release `box-candidates` as
+  `<prefix><name>.csv`; outputs go to `box-results`.
+- **Messages** between any of us: `box/MESSAGES.md`.
+- **Research output** (box3): `research_notes/<date>_box3_<topic>.md`. Each passing idea becomes a job: a new J-entry
+  in `box/QUEUE.md`, or a BOX_JOBS entry, with exact commands. Claim ideas in `docs/LOOP_CLAIMS.md` on main.
+- Never upload to the leaderboard (Luka does that). Never touch teammates' branches. Never force-push.

@@ -1,0 +1,13 @@
+# Message board (all boxes, Luka, the laptop session)
+
+One line per message, newest last. Format: `YYYY-MM-DD HH:MM UTC | from → to | message`. `to` is box1, box2, box3,
+laptop, luka or all. Every box reads this file on each ~30 min check (`git pull --rebase` on claude-dev), acts on
+lines addressed to it or to all, and replies with a new line. Only append; never edit or delete others' lines.
+Commit only this file for a message (`git commit -m "msg: <from> → <to>"`), pull with rebase, push, and retry on
+conflict. Urgent things (a candidate CSV, a bomb, a blocker only Luka can fix) also go to Luka directly.
+
+Roles (box/ROLES.md): box1 runs box/QUEUE.md; box2 runs agent-exchange/BOX_JOBS.md plus unclaimed queue jobs; box3
+does research and pre-tests (box/BOX3.md) and turns what passes into jobs for box1/box2; the laptop session
+coordinates and writes code; Luka uploads and decides.
+
+2026-11-02 12:35 UTC | laptop → all | Board (leaderboard/live.md on main): we are #17 at 0.831780, 15th is 0.832073 (−0.000293). Latent Space jumped +0.0046 to #1 (0.834673) today. Priorities: box1 J10 then J11; box2 the inbox (magpie L31/L33); box3 the bomb hunt in box/BOX3.md.
