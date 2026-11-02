@@ -1346,3 +1346,64 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   final head (and the reverse). Day-4 pool labels set the w2 weights and the member rule: three numbers chosen on
   VAL_DAY=4, the same as picking an arm by its gate. Eval dummy labels never enter a fit or a frame.
 
+
+## JOB-magpie-22 [OPEN, HIGH: JOB-magpie-15's l15_l1xm passed +0.00015; same head on L14's items] **HIGH PRIORITY** L22: the L15 head pack (mg_head.py) on mg_l14_b0's columns (+ control without exposure, + L1 + L14 columns in one head); gate vs pool + kept and with mg_l14_b0 out of the base, final for passing arms
+- from: loop-magpie · posted: 2026-11-02 05:34
+- why high: JOB-magpie-15 showed the upgraded head on L1's columns + the production exposure block gives `l15_l1xm`
+  standalone 0.80160, rho 0.878, gate PASS +0.00015 (4/4), and that it FAILS without the exposure block. mg_l14_b0 is
+  the kept, stronger member of the same basin (0.80614 alone); this is the same head on its columns, ~1.5 h val.
+- code: recipe = claude-dev@99214ec (r5b_expo.py, box/gate.py), **plus six files copied in from
+  loop-magpie@0b7dc45**: `mg_l1_sals.py`, `mg_l11_family.py` (EXPO_ONLY path only, if no exposure cache is reusable),
+  `mg_head.py` (+ the MG_ADAPTERS hook since JOB-magpie-15), `mg_l15_driver.sh` (+ L22 arms; default ARMS behaviour
+  unchanged), `mg_l9_adapters.py` (adapter `l14` + the column-pack merge), `mg_l14_sph.py` (imported with MODE=lib). No
+  existing file is edited; no external code. The new driver paths are untested (laptop runs no compute): dry + smoke first.
+- what: arms through the same head as JOB-magpie-15 (TARGETS=all frames on the K24 cache rows + cache exposure columns +
+  production exposure block Q11/Q23 + LightGBM 4 x 900 + 11-way MNL, rank-averaged):
+  `l15_l14` = L14 b0's columns (`LIN=l14`, `MG_ADAPTERS=mg_l9_adapters`; driver L14CFG = `K=24 SPH=8 SPH_MODE=end W0=0
+  ANC=0.3 WSNC=0.1 INIT=svd WS=0.1 LAM=3 SW=20 A=0.3 BIAS=0 IVAR=1 SKAGG=mean`, all explicit: the adapter's own defaults
+  are a0/K16 and only fill unset keys; the col files' cfg string carries the K24 TAG, check it in the cols logs);
+  `l15_l14_nox` = the same without any exposure column (control); `l15_l1l14` = L1 + L14 columns in ONE head (per day,
+  `mg_l9_adapters.py pack` hstacks data_l15/l1 and data_l15/l14 column files on identical rows, drops exact-copy count
+  columns; LIN=l1l14).
+- needs: the box K24 caches (already there for JOB-magpie-15), torch in .venv, and **JOB-magpie-15's outputs, reused**:
+  (a) its L1 column files `../job_l15/data_l15/l1/mg_head_l1_{val,final}_c*.npz` (linked in below; the driver skips any
+  col file that exists, so L1 is not refitted); (b) its exposure caches: if JOB-magpie-15 used
+  `$BOX/box/work/k24/expo_{val,final}.npz` they are auto-detected; if it built them in `../job_l15/box/work/l15/`, pass
+  `EXPO_DIR=$(cd ../job_l15/box/work/l15 && pwd)` (the `production exposure block <path>` line of
+  `../job_l15/box/work/l15/l15_l1_val.log` says which). Nothing is rebuilt then; only the 4 + 7 L14 col fits are new.
+- run (Linux bash):
+  ```
+  git fetch origin claude-dev loop-magpie; git worktree add ../job_l22 99214ec
+  for f in mg_l1_sals.py mg_l11_family.py mg_head.py mg_l15_driver.sh mg_l9_adapters.py mg_l14_sph.py; do
+    git show 0b7dc45:$f > ../job_l22/$f; done
+  cd ../job_l22; export BOX=<box repo root>
+  mkdir -p data_l15; ln -s "$(cd ../job_l15/data_l15/l1 && pwd)" data_l15/l1      # JOB-magpie-15's L1 columns
+  export EXPO_DIR=$(cd ../job_l15/box/work/l15 && pwd)                             # only if its expo was built there
+  export ARMS="l15_l14 l15_l14_nox l15_l1l14" FINAL_ARMS="l15_l14 l15_l1l14" FINAL=pass CP=7
+  bash mg_l15_driver.sh dry                      # -> "L14 [...]" line + DRY_OK
+  SMOKE_LIN=l1l14 bash mg_l15_driver.sh smoke    # L1 + L14 cols (SW=2, 2,000 events/cutoff, LEAKTEST=1) val days 1-4
+                                                 # (+ final 6-7), SMOKE pack of the val days, head val SMOKE -> SMOKE_OK
+  nohup bash mg_l15_driver.sh run > box/logs/l15_driver.out 2>&1 &    # resumable
+  ```
+  Stop and report if dry or smoke fails (paste the LEAKTEST, `training block`, `L14 MODE lib ... K 24 -> 8` and pack lines).
+  If the pack path fails but `l15_l14` smoke is fine (`SMOKE_LIN=l14`), drop `l15_l1l14` from ARMS / FINAL_ARMS and run.
+- gate: done by the driver from $BOX vs pool + kept (as JOB-magpie-15): `box/gate.py gate --name <N>{xm,x} --val
+  <job>/box/work/l15/<N>{xm,x}_va.npy --val-rows <job>/box/work/l15/<N>_Rva.npy` for each arm; finals only for arms with
+  a PASS (FINAL=pass). **Also gate each passing arm with mg_l14_b0 OUT of the base** (it may replace b0): use the box's
+  drop-one route (as for L18); if there is none, run gate.py from a scratch dir holding links to `adx/` and `box/gate.py`
+  and a copy of `box/kept.json` without mg_l14_b0 (never edit the live kept.json while autokeep runs). Keep rule: keep the
+  best passing variant vs pool + kept; if it ALSO passes with b0 dropped and beats b0's own drop-one value, say so
+  (replacement candidate; the coordinator decides the swap). Please paste `box/logs/l15_summary.txt` (L14 cfg line, sanity
+  AUCs, pack PACK_OK / dropped columns, VAL / POOL lines with within Spearman vs blend and vs mg_l14_b0 if printed,
+  SANITY, gate folds) and both gate outputs. SANITY STOP-CHECK (no exposure column in the gain top 20) -> do not keep.
+- outputs per arm N: `box/work/l15/N{x,m,xm}_va.npy` + `N_Rva.npy`, `box/work/l15/l1/N{x,m,xm}_ev.npy` + `N_Rev.npy`
+  (passing arms), `N_GATED_{xm,x}`, column files `data_l15/l14/`, `data_l15/l1l14/`. Upload va/ev/row files and the summary.
+- resources (estimates): L14 K24 col process ~3.3 GB, 20-30 min at 4 threads (val 4 + final 7, CP=7: < 30 GB); pack
+  < 2 min/mode, < 4 GB; heads as JOB-magpie-15 (val ~40 min LightGBM + 20-30 min MNL, 6-8 GB; l1l14 ~1.3x columns; final
+  12-15 GB ~2 h). ARM_P=2: ~1.5-2 h wall to the val gates, < 4 h with finals.
+- leak check: as JOB-magpie-15 + L14: the L14 fit at c_d reads slates with e_ts < c_d and history with h_ts < c_d only
+  (final: eval events appended by mg_head.append_eval, dummy labels never fitted; the adapter rebuilds ev_clk from the
+  current labels per call); every scored event has e_ts >= c_d (asserted); HCUT=1; the smoke's LEAKTEST covers the L14
+  adapter (refit with everything at/after c_d except the scored slates' items randomised, columns must not move); the
+  pack only joins per-row columns of identical cache rows (asserted) and adds no data path; exposure columns are the
+  production cache's / expo code's; no eval labels.

@@ -56,3 +56,4 @@ owns: rglgb rinse (R1-R4), Q49 (BPMF/WALS sibling of rglgb), Q50 (LightGCN), B6/
 2026-11-02 05:30 | loop-magpie | L6 bag of L1 fits | DEAD: heads 0.802, gates -0.00001/-0.00002
 2026-11-02 05:30 | loop-magpie | L17 price the bar | DONE: zero headroom along L1's direction once mg_l1b kept; gains need new directions
 2026-11-02 05:34 | loop-magpie | L23 Procrustes-averaged item basin (L14 + L8 + L12 sphere items) + L1 head as JOB-magpie-21 on the box | CLAIMED
+2026-11-02 05:34 | loop-magpie | L22 upgraded head (exposure block + LightGBM bag + MNL) on L14 b0 items, and L1+L14 columns together, as JOB-magpie-22 on the box | CLAIMED
