@@ -2351,3 +2351,50 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   cell_weights); scored events have e_ts >= c (asserted). Final fits (head step) exclude eval rows (asserted); the
   exposure weights there use pre-cutoff train impressions only (stricter than r5b_expo, which also adds the target
   slates). mg_head LEAKTEST covers the head columns. Clean under the team rule.
+
+## JOB-magpie-33 [OPEN, for box1 after JOB-magpie-30; val files only] box1 (needs its val files: pool, kept, every gate_log val file): B10 eval-item-mix weighted selection: val rows re-weighted to eval item-click mix (F16 0.219/0.485/1.157/2.718, label-free), then house gate, drop-one, nested Caruana and B5 re-admission unweighted vs weighted on the SAME folds; candidate box_b10_evw.csv only if the weighted recipe changes the blend (val files only, ~45-75 min at --jobs 48)
+- from: loop-magpie · posted: 2026-11-02 17:53 · for: **box1**
+- when: AFTER JOB-magpie-30 (B5) has reported (same box, same CPU; B10 re-runs B5 on the near-bar list only).
+- code: loop-magpie@62e2ea8: `tools/loop/mg_b10_evalmix.py` (new) + additive `--weights <npy>` (default off: unchanged
+  output) in `mg_gate_nested.py`, `mg_l18_kept_honest.py` (shared `wauc_cols`, `load_row_weights`; `auc`/`caruana`/
+  `Box.folds` take an optional w), `mg_l31_blendbake.py` (weights also in its cache fingerprint), `mg_b5_readmit.py`
+  (plus `--only-cands` and a `cands_full.tsv` with eval paths). Weights only, no model fitting. Never writes
+  box/kept.json. Untested (written without running; the laptop runs no compute): smoke first.
+- what (QUEUE B10): (1) row weights = eval share / val share of the row item pre-cutoff click bin 0 / 1-4 / 5-19 / 20+
+  (train r_click with e_ts < C4 for the 479,090 pool rows; < C7 for data/eval.npz items), exactly F16 fm_d4_evalmix.py;
+  asserts: val rows >= C4, pool va_rowidx order, finite > 0, within 3 % of F16 (else stop and report the bin table);
+  weighted AUC = weighted Mann-Whitney, checked equal to the plain AUC at w = 1 and to sklearn sample_weight.
+  (2) 2x2 nested Caruana-48 on the 40 L31 outer halves (rng 0), base = pool + every kept.json family: unweighted vs
+  weighted fit, each scored plain and weighted. (3) mg_l18 drop-one `--skip-a --no-write`, unweighted and weighted.
+  (4) mg_b5_readmit on the QUEUE (e) near-bar FAIL lines (k24g, k20lw6g, k20r5lw10g, B_*, k14r5g, rgch, atu40_lgb,
+  mg_l14_a0, fm_exporesid, rgxl1, rgx*), unweighted and weighted: house 2x2 flips and greedy re-admission flips.
+  (5) rider: mg_l31_blendbake `--weights --fams all --no-probit --no-honest --no-stable` (arm table, no write).
+  (6) new blend = pool + kept minus families dropped ONLY under weights plus families re-admitted ONLY under weights
+  (with eval files), weighted full-val Caruana-48, vs current (pool + kept, unweighted Caruana-48): paired weighted and
+  plain full-val delta with the L19 30/70 bootstrap SE; CSV only if the blend changed.
+- run (box repo root):
+  ```
+  git fetch origin loop-magpie && mkdir -p tools/loop
+  for f in mg_l18_kept_honest.py mg_gate_nested.py mg_l31_blendbake.py mg_b5_readmit.py mg_b10_evalmix.py; do git show 62e2ea8:tools/loop/$f > tools/loop/$f; done
+  # 0. smoke (2 reps, 16 steps, every sub-step with --smoke; everything under box/work/b10_smoke/), < 15 min
+  .venv/bin/python -u tools/loop/mg_b10_evalmix.py --smoke --jobs 16 > b10_smoke.log 2>&1 && grep -q "B10_DONE (SMOKE)" b10_smoke.log && echo SMOKE_OK
+  # 1. full run
+  .venv/bin/python -u tools/loop/mg_b10_evalmix.py --jobs 48 > b10_evalmix.log 2>&1
+  ```
+  If the weight assert fires (bin weights off F16 by > 3 %), stop and paste the `item-bin shares and weights` line.
+  A failed sub-step (l18 / b5 / l31) is logged and skipped; paste its log tail with the report.
+- verdict (stdout `VERDICT B10:` and `DECISIONS CHANGED:` lines; report header): **PASS** = weighted fit >= +0.00010
+  over the unweighted fit on the WEIGHTED held-out metric (>= 32/40 halves) AND >= -0.00005 on the plain one, or any
+  weighted re-admission >= +0.00010 (4/4 house) -> box_b10_evw.csv is the candidate (and finals for a re-admitted family
+  without an eval file); **DEAD** = both < +0.00005; **BAND** otherwise.
+- outputs: `box/b10_evalmix.md` (paste it whole), `box/b10_evalmix.tsv`, `box/work/b10/` (b10_evalmix_w.npy,
+  b10_2x2_folds.tsv, l18u/l18w, b5u/b5w incl. nested_b5.tsv and cands_full.tsv, l31w.md, l33w.md, logs).
+  `box_b10_evw.csv` (rowid order of submission_r6_rg.csv, values in (0,1)) only if the weighted recipe changes the
+  blend: a CANDIDATE (upload to box-candidates with the .md), **not for upload to the board by the box**; Luka picks
+  under the L19 nested rule (public SE cannot confirm a private-mix gain).
+- resources: val files only, 1 BLAS thread per worker, < 1.5 GB each. 2x2 = 82 Caruana-48 fits (~5 min); drop-one x2
+  (~8-12 min each); B5 x2 on ~10-12 candidates (~10-15 min each); L31 rider ~10 min; bootstrap B 400 ~2 min. The
+  weighted AUC costs about the same as the rank AUC per Caruana step. ~45-75 min total at 48 processes.
+- leak check: weights use train item click counts strictly before each cutoff (val C4, asserted every pool val row is
+  >= C4; eval side all train rows < C7), never a label of a scored row and no eval labels; val labels only in the
+  fits and gates as now; all selection inside outer train halves, scored on the test halves. Clean.

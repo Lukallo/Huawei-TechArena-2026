@@ -104,3 +104,4 @@ owns: rglgb rinse (R1-R4), Q49 (BPMF/WALS sibling of rglgb), Q50 (LightGCN), B6/
 2026-11-02 16:10 | loop-magpie | B3 outside-option fine-tune as the backbone of a K24 exposure family | DEAD: net +0.00004 (4/4) < +0.00015 (box4)
 2026-11-02 16:43 | box6 (claude-dev) | J15 YASASHWI70/techarena_ctr rebuild | RELEASED (box6 host may not run outside code; ready kit in claude-dev QUEUE J15)
 2026-11-02 17:51 | loop-magpie | B8 attention-weighted skips in the L14 signed-ALS fit (lift^a, a>0; excos) as JOB-magpie-32 | CLAIMED
+2026-11-02 17:53 | loop-magpie | B10 eval-mix weighted selection (gate, drop-one, nested Caruana, re-admission under F16 weights) as JOB-magpie-33 (box1) | CLAIMED
