@@ -1867,7 +1867,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   (c) l15_l14h not kept (JOB-magpie-25 still running): no (c).
   Control: the r6_rg blend itself as candidate: house +0.00001 (3/4), so A1 nets about +0.00004 over the blend control.
 
-## JOB-magpie-26 [RUNNING box, high: licence-safe fallback ready before the final pick; FOR LUKA'S DECISION ONLY, never autokeep/upload] L32: licence-safe fallback FOR LUKA'S DECISION ONLY: r6_rg pool minus Russ-YANG-derived columns (rglgb, tsfx24g) + kept minus {rgxe, rggen}, honest Caruana refit, nested greedy re-admission over every gate_log val file, box_norg_LUKA_DECISION_ONLY.csv (NOT for autokeep, NOT uploaded by the box)
+## JOB-magpie-26 [BLOCKED: val row-file lookup skips every l15_*x/xm/m + l9_*x/xm candidate (data/s4_Rva.npy does not exist on the box), high: licence-safe fallback ready before the final pick; FOR LUKA'S DECISION ONLY, never autokeep/upload] L32: licence-safe fallback FOR LUKA'S DECISION ONLY: r6_rg pool minus Russ-YANG-derived columns (rglgb, tsfx24g) + kept minus {rgxe, rggen}, honest Caruana refit, nested greedy re-admission over every gate_log val file, box_norg_LUKA_DECISION_ONLY.csv (NOT for autokeep, NOT uploaded by the box)
 - from: loop-magpie · posted: 2026-11-02 11:29
 - why: the licence answer for rglgb / rgxe / rggen is open and Phase One ends in ~1.5 days; if it goes against us on
   4 Nov there is no time to build. L19 measured norg_fixed -0.00015 vs pool + kept; a refit (basin families take
@@ -1922,6 +1922,18 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   and scored on the test halves (the honest number is the nested outer delta; the norg_adm-vs-norg held-out line is
   marked optimistic because the re-admitted set was chosen over all folds); no eval labels exist or are read; the CSV
   blends already-built eval columns of our own families with no Russ-YANG code or columns (strict list).
+- blocked (box, 07:40): smoke ran clean (L32_DONE (SMOKE), rc 0) but candidate discovery is broken for the families this
+  job exists for. `resolve_rows(va, name_of(va))` strips `_<seg>` suffixes only, so `l15_l1l14xm_va.npy` never finds
+  `l15_l1l14_Rva.npy` (the row file is named after the arm, without the x/xm/m head suffix; kept.json has the same pattern:
+  l15_l14xm -> l15_l14_Rva.npy, l15_l14hxm -> l15_l14h_Rva.npy); it then falls back to `--rows-default data/s4_Rva.npy`,
+  which does not exist on the box (gate.py's default too; every gate run passed --val-rows). Skipped that way (15):
+  l15_l1x, l15_l14x, **l15_l1l14xm**, **l15_l1m**, l15_l1l14x, **l9_packxm** (l9_pack_Rva.npy), l9_packx, l15_l14c0xm/x
+  (l15_l14c0_Rva), l15_l14hx (l15_l14h_Rva), l15_l1xpxm/x (l15_l1xp_Rva), l15_l14xm (m27a0 rerun), fm_exporesid
+  (fm_pool_rva.npy, lower-case r), r6blend_control. Also 68 "no eval file", 15 excluded (riaz/atu/h1di), 3 drop list.
+  Smoke candidates were only mg_l1k32, l11_bb, l11_nobb. Fix suggestion: also try the stem with a trailing `x|xm|m|xpm`
+  stripped (and `_rva`), or accept a val-rows column in --ev-map. Note kept.json now has 8 families (box autokeep added
+  l15_l14hxm at 06:50), so the norg base = 8 pool cols + mg_l1b,k20r5lw6g,mg_l14_b0,l15_l1xm,l15_l14xm,l15_l14hxm.
+  Smoke files: box/work/l32_smoke/ (cands_skipped.tsv), log box/logs/l32_smoke.log. Box will recheck loop-magpie for a fix.
 
 ## JOB-magpie-27 [DONE box, high: decides the upload's weighting recipe and refit risk; 25-40 min] L31 + L33: honest blend-weighting bake-off on the r7joint set (fit / bag / shrink Caruana, 48/96/192 steps, rank vs probit, all vs L18-honest vs stability-selected columns, all on the SAME 40 nested outer test halves) + refit risk audit (optimism, rglgb->rgxe swap arm, e_ts early/late cross-fit, L19 paired SE); writes `box_r7joint_bag.csv` only if a recipe beats the single refit or the audit fails (val files only, CPU ~25-40 min)
 - from: loop-magpie · posted: 2026-11-02 11:30
