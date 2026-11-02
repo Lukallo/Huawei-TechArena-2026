@@ -1,6 +1,6 @@
 # Phase 1 leaderboard (semi-live)
 
-Fetched 2026-11-02 16:00 UTC. 70 teams. Changes since the previous fetch are marked.
+Fetched 2026-11-02 16:15 UTC. 70 teams. Changes since the previous fetch are marked.
 
 **Learn2RecSmartly: #18 at 0.831782.** #15 is 0.832491, so we are below the line by 0.000709.
 
@@ -37,7 +37,7 @@ Fetched 2026-11-02 16:00 UTC. 70 teams. Changes since the previous fetch are mar
 | 29 | Beyond Baseline | 0.829095 |  |
 | 30 | Tensor Titans | 0.828987 |  |
 | 31 | MYS | 0.828894 |  |
-| 32 | SAFA | 0.828500 | +0.000235 |
+| 32 | SAFA | 0.828500 |  |
 | 33 | M-IRE | 0.827868 |  |
 | 34 | HalluciNation | 0.827483 |  |
 | 35 | Conversion | 0.827458 |  |
@@ -58,9 +58,9 @@ Fetched 2026-11-02 16:00 UTC. 70 teams. Changes since the previous fetch are mar
 | 50 | Six Six Six | 0.822039 |  |
 | 51 | LocalPulse | 0.821705 |  |
 | 52 | ChaiScript | 0.819799 |  |
-| 53 | UCD Hack Club | 0.819557 |  |
-| 54 | Ctrl + Predict | 0.819061 |  |
-| 55 | Orbit | 0.817396 |  |
+| 53 | Orbit | 0.819654 | +0.002258 |
+| 54 | UCD Hack Club | 0.819557 |  |
+| 55 | Ctrl + Predict | 0.819061 |  |
 | 56 | UOG | 0.816850 |  |
 | 57 | Algorithmic Frontier: Generative Sequential Recommendation | 0.816794 |  |
 | 58 | giv us j*b | 0.815077 |  |
