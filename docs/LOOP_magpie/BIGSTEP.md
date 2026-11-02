@@ -226,3 +226,64 @@ Run B2 now (10 min, decides area 4/6 for the shipped file), code B1 and run its 
 construction lever; needs Luka's OK on the training-row leak line before any final), B3/B4 only if the box is idle. If
 B1 and B2 both fail, the remaining 36 h belong to variance reduction and the honest pick (J10, J11, L31/L33), not to a
 new mechanism: the data says there is no seventh component.
+
+---
+
+# Round 2 (2 Nov ~15:00): not a missing mechanism; procedure, scale and selection
+
+Board: #18 at 0.831780, 15th 0.832491 (gap +0.00071), Latent Space 0.834673. Since round 1: B1 DEAD (OOF cleaner
+training-frame vectors -0.00021 / -0.00029; day-3 vectors in the val frame -0.00347: the head needs training rows whose
+feature noise matches eval's), B2 STOP (shipped blend at the between-event optimum: lambda* 1.0 on 8/8 halves, S_e AUC
+0.6732, no cohort |delta| >= 0.03), L7 closed. box4 batch 1 negative (no off-log clicks, no item-CTR drift, has-click
+flat in delay/gap, no contextual taste); box4 now on slate-context/IIA + re-click, box3 just started: nothing below
+touches those. Still read-only; no compute here.
+
+## 0. Luka's five "other ways to gain +0.003 in a day", each against what is already measured
+
+| | Route | What the repo says | Leak rule |
+|---|---|---|---|
+| (a) | A much stronger single model: large neural slate / transformer over full histories on all events | dnet (raw IDs, 11-way, all events) 0.540 while train loss falls: memorises; SASRec 0.53; random-init fine-tunes never learn (0.54-0.59), every SGD net stays in its SVD init's basin (rho 0.97); taste is 8-D and static, so a sequence model has nothing to learn beyond the sphere; another learner on the same frame rho 0.978; MNL slate nets with the exposure branch ARE in the pool (mnlx_*, best single model 0.8146); learned L2 stackers <= rank average (L24 +0.00004) | clean, but dead |
+| (a') | GBDT with far more frames / targets | 6-h cutoffs = daily (0.80983 vs 0.80993, PROBE_TRANSFORMER §18); latest frame x3 +0.00000; TARGETS=all window to the split end -0.00025 (W5); first-only -0.00029; the head is sample-saturated, the item vectors are not, and only new clicks feed them | clean, dead |
+| (b) | A different validation / selection procedure; are strong families lost at the noise floor? | Keep bar raised to +0.00010 because a same-recipe re-seed passes at +0.00006; ~12 gate_log FAILs sit at +0.00001..+0.00005 with 3-4/4 folds; L10 joint over 27 magpie siblings = nothing, L18 drop-one = l15_l14xm + rggen carry everything, L24 joint stacker +0.00004; refit optimism +0.00014 at 47.9k val events (L33). **Never done: one nested joint over ALL ~65 gate_log candidates vs the full 8-kept base, and a second val day to cut the floor.** -> B5, B6 | clean |
+| (c) | A different target: every event with eval-like features; pseudo-labels; transductive eval slates | TARGETS=all already trains every event in [c, c+24 h) with as-of-c features (eval's information state); window to the split end hurts (W5). Self-training on target rows +0.00012 light model (from the full model +0.00020 = distillation, not information), absorbed (R5 r14). **Transductive eval slates are already in production**: `r5b_expo.exposure_feats` puts every user's own first target slate into the exposure SVD (at eval = all 529,390 eval impressions, label-free) and into e_u; T16/T23 measured that step at +0.0002..+0.0004 and it is in every exposure family. Other users' eval slates beyond that carry no taste (R^2 taste-on-exposure -0.14, T14/T19; Russ-YANG matching AUC 0.508) | own slate + all first target slates = the team rule as written (BRIEF: impressions before the cutoff plus the scored slate); the item-side SVD over all eval slates is competition-legal and label-free; a user's LATER slates are the forbidden part and nobody uses them |
+| (d) | Big ensembles of independently trained full stacks | Seed noise ~0 on real data as on the twin (Q34); rg 3-seed bag +0.00001, "already averaged out by the blend" (R7 R1); rgxe 1 -> 7 seeds +0.00003 in the refit; J10 3-fit L14 average + NSEED 12 head +0.00000 as replacement; same-recipe rebuild +0.00006 = the floor. ~18 families in the blend already average the seed noise. -> B7 (idle boxes only) | clean |
+| (e) | Something mis-optimised in global AUC over 529k rows | Metric = one ROC AUC over a random row subset; rank vs probit +0.00002 (L31); Caruana 48/96/192 steps flat; between-event (lambda, cohort calibration, S_e) at optimum for the SHIPPED blend (B2); logloss beats every listwise objective; tie loss 0; winner's-curse pick rule written (L19/L30) | n/a |
+
+What a +0.0046 day looks like is unchanged from §1: one of {history clicks in the item fit, exposure channel + second
+lineage + choice head, sphere projection}, all of which we have, or a file blended with another team's (never ours).
+The twin's pure estimation variance (0.09 global, 5B §0) and "real = twin segment by segment" (T7) leave no seventh
+component; round 2 found none either.
+
+## 1. New items, ranked by expected gain x probability (all small; honest numbers)
+
+| rank | item | box | cost | expected | P(pass) | decides |
+|---|---|---|---|---|---|---|
+| 1 | **B5** joint nested re-admission of every gate_log candidate vs pool + 8 kept | box1 (val files) | 40-60 min | +0.00003..+0.00010 | 0.25 (>= +0.0001) | whether selection noise hides anything; gates B6 |
+| 2 | **B3** (round 1, still OPEN) no-click slates in the fine-tune as a backbone swap in one K24 family | box1 (K24 caches) | ~1 h | +0.0000..+0.0004 | 0.3 | the only unmeasured estimator-side item (A1 `oo` +0.0010 within standalone) |
+| 3 | **B6** pooled VAL_DAY 4 + 5 selection and weights | box2 + box4 | 6-8 h wall each | +0.00005..+0.00020 private | 0.4 given the B5 band | conditional on B5 landing in +0.00004..+0.00010 |
+| 4 | **B7** whole-stack re-seed bag of the top-weight families | box2/box4 idle | 2-3 h per family | +0.00003..+0.00010 | 0.15 (>= +0.00015) | free pre-test on existing files first |
+
+Pre-tests, pass bars, build specs and leak lines are in QUEUE.md B5-B7 (B3 unchanged). Boxes: box1 = B5 then B3 (both
+need box1's val files / K24 caches), then J12-J14 as queued; box2/box4 = B6 only on a B5 band result, else B7 or
+nothing. Nothing here overlaps box3/box4's bomb hunt (slate-context/IIA, re-click) or Adarsh's owned R-items.
+
+## 2. Considered and NOT queued (so nobody re-opens them)
+- Neural slate transformer / big net on raw IDs or full histories (a): dead on three measurements (dnet, SASRec, A-grid).
+- More frames, half-day cutoffs, longer target windows, eval-mix weights (a', c): all measured <= 0.
+- Pseudo-labelling eval rows for the head or the item fit (c): +0.00012 light-model, absorbed; EM-style soft outside
+  option over all events IS B3's `oo`.
+- Other users' eval slates in the exposure SVD (c): already in production (every user's first target slate), legal and
+  inside the team rule; later slates of the same user: forbidden and unused.
+- Learner swap (CatBoost/XGBoost/net on the production frame): rho 0.978, +0.0000 (R5, xgb_final.py).
+- Twin-simulated data as pre-training: the twin knows nothing about the real item vectors; nothing to transfer.
+- Per-day re-tuning of K / weights at eval volume alone (Q24-like): W3 shows no growth day 4 -> 6; B6 covers the
+  honest version (pooled, paired).
+- Anything between-event, c_u, P(any), delay, cohort, recency, repeat, format, tie-breaking: closed lists in §0-§2
+  above and B2.
+
+## 3. Recommendation
+Run B5 now on box1 (it is the cheapest decisive test left and needs nothing built), B3 right after it; post B6 to
+box2/box4 only if B5 lands in the +0.00004..+0.00010 band, B7 only to fill idle time. If B5 is DEAD, the honest
+position is: the 8-kept bagged refit (box_r7joint_bag.csv) is our file, J12-J14 (cross-pollination with the rg frame)
+are the last +0.0001..+0.0003 candidates, and the remaining hours go to the final-pick protocol (L30), not to a new
+mechanism. The +0.00071 to 15th is 4-6 public SEs; nothing in this round promises it on its own.

@@ -1298,3 +1298,56 @@ cheap prototype test, build spec, leak note. The discoverer appends; the gate ex
 - `splithalf.py` at the day-4 cutoff, K14, with vs without the weights (beta_u from events < c). PASS: c_AB +0.010,
   then within AUC on the 30,157 clicked day-4 first events >= +0.002 before any family. Expected +0.002..+0.005 c_AB
   (fail), P(pass) 0.2. Leak: clean.
+
+## B5 [OPEN, rank 1; BIGSTEP.md Round 2; val files only, box1 (has every gate_log val file), ~40-60 min at --jobs 48] Selection power: ONE joint nested re-admission of every gate_log candidate (~65, PASS and FAIL) against the full r7joint base (pool + 8 kept)
+- Mechanism (area b). box/gate_log.tsv holds ~12 FAIL lines at +0.00001..+0.00005 with 3-4/4 folds (k20lw6g, k20r5lw10g,
+  k24g, B_fttaste/post/rates/hist/noinit, k14r5g, rgch, atu40_lgb, mg_l14_a0, fm_exporesid). The house gate's SE per
+  candidate is ~0.00003-0.00005 (4 folds of ~24k events) = the size of what is left, so single gates cannot separate
+  real +0.00005 families from re-seeds (ctl +0.00006). Never measured jointly vs the FULL base: L10 = 27 magpie siblings,
+  L18 = PASS lines only, L32 (JOB-magpie-26, running) = the no-rg base.
+- Pre-test = the item: `tools/loop/mg_gate_nested.py --cands <every gate_log val file, dedup by path, minus kept, raw,
+  smoke, d64> --nested-mode greedy --greedy-max 8 --reps 20 --nested-reps 10 --inner-reps 2 --null --jobs 48` with
+  base = adx/pool_rg + box/kept.json (8 kept, val 0.81802); loop-magpie >= bd69d86 (resolve_rows maps head suffixes
+  x/m/xm to <N>_Rva.npy; the L32 smoke found 15 candidates skipped before that fix). Report: nested greedy OUTER delta
+  +- SE (10 reps), re-admitted list (picked >= 7/10 outer folds), joint-all delta, null max.
+- PASS: outer >= +0.00010 and null max <= +0.00003 -> build finals for the re-admitted FAIL families (family.py ran
+  finals only on PASS; their lineage final caches exist in box/work/<lineage>, ~1 h each at 8 threads, parallel) and
+  write a refit + L31 bag48 candidate (`box/refit_write.py`, `mg_l31_blendbake.py --fams`). BAND +0.00004..+0.00010:
+  selection noise is binding -> B6. <= +0.00003: DEAD, and B6 is dead with it (selection is not the lever).
+- Expected +0.00003..+0.00010; P(>= +0.00010) 0.25. Leak: val labels only, selection inside outer train halves; eval
+  files are our own day-7 finals; nothing written to kept.json.
+
+## B6 [OPEN, rank 3; BIGSTEP.md Round 2; CONDITIONAL on B5 landing in the +0.00004..+0.00010 band; build box2 + box4, ~6-8 h wall each] Pooled two-day validation (VAL_DAY=4 + VAL_DAY=5) for the gate and the final Caruana weights
+- Mechanism (areas b + e). Doubles the selection sample (47,909 -> ~90k first events; day 5 = first events in [C5, C7),
+  delays 0-48 h, still eval-like; day 6's 1-day window is less eval-like: val AUC 0.834 vs 0.813, use it only as a paired
+  third rep if time). Gate SE falls 1.4x, the refit optimism (+0.00014 at 47.9k events, L33) halves, and the weights see
+  a second information state (frames days 1-4, item clicks ~+30% vs day 4), which is a check that item-side-heavy heads
+  (l15_l14xm) are not under-weighted at eval volume. W3 showed the exposure family's edge is flat day 4 -> 6; the basin
+  heads were never measured at another day.
+- Pre-test on box1 (10 min, val files): rerun B5's --null on a 50% and 25% event subsample of the same candidates
+  (`--cands` unchanged, rows masked by event) and plot null max / SE vs events; PASS if SE scales ~1/sqrt(n) (then 2x
+  events buys 1.4x) AND B5 is in the band. If B5 is DEAD, do not build.
+- Build: every pool + kept family at VAL_DAY=5. box2: GBDT lineages via `box/drivers/fam2.sh` with a VD knob (line 35
+  `VAL_DAY=4` -> `VAL_DAY=$VD`, caches `v5_*`) for K24 / K20 / K16 / w14 / k20r5lw6 + `box/family.py` on each, nets via
+  `r5b_slatenet_expo.py` on the day-5 tsn cache. box4: rglgb / rgxe / rggen with `r7_expo_frames.py` and the rg4 frame
+  builder at score = C5 (one constant: `score = 1737676800 if mode == "val"`), magpie heads with `mg_l14_sph.py` /
+  `mg_head.py` C4 -> env VAL_CUT (both hard-code C4). Then the pooled gate: concatenate day-4 and day-5 rows (fold by
+  USER so a user's two events never straddle halves), Caruana-48 on pooled halves, L31 bag48 (16 halves) -> weights
+  applied to the existing day-7 eval files (unchanged). Candidate `box_pooled45_bag.csv`, L19 paired SE vs the shipped
+  file before any upload.
+- Expected +0.00005..+0.00020 on the private board (mostly less optimism, not new signal); P 0.4 given the band. Leak:
+  VAL_DAY=5 is a proper cutoff (labels and impressions < C5 + own slate; val labels only in the weights).
+
+## B7 [OPEN, rank 4; BIGSTEP.md Round 2; box2/box4 ONLY when idle; free pre-test on box1] Whole-stack independent re-seed bag of the heaviest-weight families (area d)
+- Mechanism. Average k independent full-pipeline realisations per family (every stochastic stage re-seeded: SVD
+  randomisation, FT SGD, sphfit, LightGBM bagging, MNL seeds) at val and final, probit-mean per family, re-gate as a
+  REPLACEMENT. Measured so far: same-recipe rebuild of tsfx24g gates +0.00006 (the floor); rg 3-seed bag +0.00001
+  ("seed noise is already averaged out by the blend", R7 R1); rgxe 1 -> 7 seeds +0.00003 in the refit; Q34 Procrustes
+  seed average +0.00002 net; J10 (3 L14 fits + NSEED 12 head) +0.00000 as replacement. ~18 families already average it.
+- Pre-test (10 min, val files on box1): L31 machinery (40 outer halves) on three bases: current; tsfx24g column :=
+  probit-mean(tsfx24g, wasabi_tsfx24g_ctl) (`../jobs/wasabi-1/box_out/wasabi_job1/va_wasabi_tsfx24g_ctl.npy`, an
+  independent full-stack realisation); rgxe1 vs rgxe7 (known +0.00003). Per-family gain x that family's Caruana weight
+  share, summed over the re-seedable families = the projected total. PASS: >= +0.00015 -> rebuild the top-3 weight
+  families x3 realisations on box2/box4 (l15_l14xm: L14 col seed + head seeds; k20r5lw6g; lsfx24g/tsfx24g), ~2-3 h each.
+- Expected +0.00003..+0.00010; P(>= +0.00015) 0.15. Leak: clean (same recipes). Lowest priority of the three; never
+  ahead of B3 or J12-J14.
