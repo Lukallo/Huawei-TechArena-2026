@@ -19,3 +19,9 @@ cosf_sm, cosf_dmean, dot0, cosf_dmax. Output `data/mg_l1_va.npy` (pool va_rowidx
 (>= 0.795, Spearman <= 0.96). Paired held-out gate and the bigger head (days 1-3, 600 rounds, 2 seeds; `l1_head_b`)
 were stopped before finishing. Leak: fits at cutoff c use e_ts < c impressions/labels and h_ts < c history only;
 a row's own history enters only its own fold-in/history columns.
+
+## L1 on the box (2 Nov 00:10, JOB-magpie-1, box/RESULTS.md on claude-dev)
+`mg_l1b` (SVD init K16, w_skip 0.1, lambda 3, train frames days 1-3, 600 rounds, 2 seeds): standalone **0.79559**,
+within-AUC 0.7862, within Spearman 0.854 vs the r6_rg blend / 0.871 vs rglgb; peak RAM 2.7 GB, 15 min.
+**Box house gate: PASS +0.00006 (4/4 folds)**; fixed weight w=2: +0.00005 (3/4). Kept once its final (JOB-magpie-2
+fin_l1b) lands. Small: decorrelated but too weak alone to move the pool much; L5/L6/L11 aim to add strength in this basin.
