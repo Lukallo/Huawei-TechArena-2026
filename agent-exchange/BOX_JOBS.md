@@ -2294,7 +2294,22 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
      box_r7joint_refit.csv, is on box-candidates (box2 prefix; nothing uploaded to the board). Rank corr vs box_r7joint_refit.csv 0.99866.
   Cohort within-AUC not run. Code: claude-dev box/box2_fm2.py. Logs: box2_fm2_gates.tgz on box-results. Runtime ~15 min, < 3 GB.
 
-## JOB-magpie-32 [RUNNING box5 (claimed 17:53 UTC), any idle box with the L14 setup; raw pre-test ~10-20 min] box3/box4/box5 (any box with the r6_rg pool; K24 val/final caches only for the head step): B8 attention-weighted skips in the L14 b0 signed-ALS fit (skip weight x lift^a, a in {0.5, 1, 2} + an ex_cos arm, negative controls a = -1), raw within-AUC pre-test at the VAL_DAY=4 cutoff vs the b0 control; PASS >= +0.0030 within -> l15 head arm gated vs pool + kept (~15-25 min pre-test; head ~1.5 h only on PASS)
+## JOB-magpie-32 [DONE box5: VERDICT B8 DEAD (best lift_a0.5 d within +0.00001; no head)], any idle box with the L14 setup; raw pre-test ~10-20 min] box3/box4/box5 (any box with the r6_rg pool; K24 val/final caches only for the head step): B8 attention-weighted skips in the L14 b0 signed-ALS fit (skip weight x lift^a, a in {0.5, 1, 2} + an ex_cos arm, negative controls a = -1), raw within-AUC pre-test at the VAL_DAY=4 cutoff vs the b0 control; PASS >= +0.0030 within -> l15 head arm gated vs pool + kept (~15-25 min pre-test; head ~1.5 h only on PASS)
+- result (box5, 2 Nov 18:17 UTC; worktree ../job_b8 = 45acf1c + loop-magpie@9ed9398 files; only local patch: /usr/bin/time ->
+  box/drivers/box4_peak.py, absent on this host; HGREF = box2's J20 file box2_l15_l14hgxm_va.npy from box-results).
+  DRY_OK, SMOKE_OK (smoke REPRO_MISMATCH expected, smoke HARNESS_OK). Full run: **REPRO_OK** (ctl cosf AUC 0.79264 / within
+  0.7926 / rho blend 0.8981 = b0), **HARNESS_OK** both negative controls. **VERDICT B8: DEAD**, no head step.
+  | arm | cosf AUC | within | d within vs ctl (boot 95%) | rho vs ctl | rho blend | rho l15_l14hg |
+  |---|---|---|---|---|---|---|
+  | ctl | 0.79264 | 0.7926 | - | 1 | 0.8981 | 0.9260 |
+  | lift_a0.5 | 0.79248 | 0.7926 | +0.00001 (-0.00048..+0.00054) | 0.9854 | 0.8964 | 0.9221 |
+  | lift_a1 | 0.79142 | 0.7916 | -0.00099 (-0.00176..-0.00012) | 0.9681 | 0.8911 | 0.9122 |
+  | lift_a2 | 0.78598 | 0.7851 | -0.00754 (-0.00868..-0.00642) | 0.9246 | 0.8675 | 0.8791 |
+  | excos_a1 | 0.79267 | 0.7923 | -0.00027 (-0.00074..+0.00018) | 0.9886 | 0.8971 | 0.9234 |
+  | lift_am1 (neg) | 0.78966 | 0.7890 | -0.00358 | 0.9626 | 0.8861 | 0.9090 |
+  | liftpos_am1 (neg, V3) | 0.77766 | 0.7777 | -0.01494 | 0.8872 | 0.8323 | 0.8465 |
+  Lift on skip cells q10/50/90 0.55/1.12/2.72 (wider than Fable's 0.64/0.89/1.37). Each arm ~5-9 min, peak 2.35 GB; 7 arms
+  ~16 min wall at P=4 x 8 threads. Full summary: box-results `box5_b8_summary.txt`.
 - from: loop-magpie · posted: 2026-11-02 17:51
 - code: recipe from claude-dev@45acf1c (r5b_expo.py; box/gate.py and box/kept.json are read from $BOX), plus
   files copied in from loop-magpie@9ed9398: `mg_b8_attskip.py`, `mg_b8_driver.sh` (pre-test) and, for the head step,
