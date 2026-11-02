@@ -258,3 +258,5 @@ Own caches: K24 (box/drivers/box6_fam2.sh k24 24; val 6.1 GB / final 9.3 GB peak
   weight 10.5/48. Just under the +0.00010 keep bar as an addition; meant as a re-seeded twin for box2's combo. Peak 9.6 GB, 11 min
   val (G6 block 4.2 GB, 7 min). Val on box-results: box6_j18k24g6x_va.npy + box6_j18k24g6_Rva.npy. Final (NR 850) building.
   Column-driver reference heads on the same K24 caches (not new families): l15_l14hxm 0.81360, l15_l1l14xm 0.81337.
+- 2 Nov 18:33 UTC: **JOB-magpie-35 (B11 per-user exposure-hinge slope) PARK**: gate0 h PASS (r +0.10 z 19), X - calib +0.00006
+  [24 -2 -3 7]e-5, per-user part PX - P +0.00002 (noise); no family. Unblocked by loop-magpie@a354823 (my r_ev-order report).
