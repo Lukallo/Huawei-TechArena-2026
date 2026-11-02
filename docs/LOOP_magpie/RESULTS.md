@@ -177,3 +177,13 @@ Kept as an extra rider (no swap): pool val 0.81798 -> 0.81802. Only the GBDT-onl
 L29 c0: 0.80720, +0.00001 (4/4) FAIL.
 > CANDIDATE box_auto_3.csv (autokeep, FIXED weights, 8 kept incl. l15_l14hxm): val 0.81802 = +0.00055 over r6_rg. Fixed weights:
 > likely below the uploaded refit file (0.831780). Do not upload; wait for a refit with l15_l14hxm (JOB-magpie-27 recipe).
+
+> **FINAL-FILE RECIPE (JOB-magpie-27, L31+L33):** `bag48_probit_all` (Caruana-48 averaged over 16 val halves, probit columns) beats
+> the single refit by +0.00003 (38/40); refit optimism +0.00014 marginally fails the <= +0.00012 rule -> ship the bagged file.
+> `box_r7joint_bag.csv` (box-results): rank corr 0.99991 vs box_r7joint_refit.csv (board 0.831780); paired d +0.00002, SE_pub 0.00003:
+> same on the public board, lower-variance for the private one. Excludes l15_l14hxm (kept mid-run): rerun --fams with it for the final.
+
+## L31/L33 detail
+probit > rank ~+0.00002, bagging ~+0.00001; shrink .25/.5/.75 -0.00001/-0.00005/-0.00012; honest subset -0.00002; swap -0.00005; stable set -0.00009.
+Refit held-out +0.00023 (40/40); swap rglgb->rgxe carries 0.78 of it; e_ts cross-fit +0.00018/+0.00036; P(private<0) 0.001.
+JOB-magpie-26 unblocked at bd69d86 (resolve_rows maps mg_head arm suffixes x/m/xm to <N>_Rva.npy).
