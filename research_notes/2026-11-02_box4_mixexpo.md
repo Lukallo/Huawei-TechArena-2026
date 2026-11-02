@@ -38,7 +38,18 @@ logit over the 10 rows of the 30,145 clicked val events: pool rank-probit blend 
 Nothing moves the pool's within-AUC by more than +0.0002; the significant LRs are small negative corrections on similarity counts
 that the pool's heads already absorb. The kept l15_l14 head also carries hmean_cos / hmax_cos / last_cos in L14 space. Not built.
 
-# P6: signed ALS with per-(user,item) repeat-skip weight (running)
+# P6: signed ALS with per-(user,item) repeat-skip weight: DEAD
 `SKAGG=log1p` added to box4's worktree copy of mg_l14_sph.py (../box4_j10, not on any branch): duplicate skip pairs get weight
 mean(w) x log1p(n)/log 2, so a single skip keeps b0's weight and only repeated non-click showings are up-weighted. Arms on the b0
 config (K24 SPH8 end, ANC 0.3, WSNC 0.1, WS 0.1, LAM 3): SKAGG mean (= b0, control) / sum / log1p; raw cos within + rho first.
+
+Result (day-4 fit, raw columns on the pool rows; the control reproduces the kept b0 raw line exactly):
+
+| arm | raw cosf AUC | within | rho blend / rglgb |
+|---|---|---|---|
+| SKAGG mean (b0 control) | 0.79263 | 0.7925 | 0.8981 / 0.9104 |
+| SKAGG sum (linear in n) | 0.79264 | 0.7926 | 0.8981 / 0.9104 |
+| SKAGG log1p (n=1 = b0) | 0.79264 | 0.7925 | 0.8981 / 0.9104 |
+
+Identical to 4 decimals: repeated non-click showings of the same item to the same user are too rare (re-shows ~2.6 % of rows,
+round 3) to move the fit. Heads stopped; no gate.
