@@ -1608,7 +1608,7 @@ nested (chosen on event half A, scored on B, swapped). Leak rule: same rows, col
 - Expected +0.0000..+0.0003 single, rho 0.93-0.96; P(pass either bar) 0.25. Leak: the outside option uses the row's own
   event only; same labels as J18.
 
-### B18 [OPEN, rank 4, idle box only (~1.5 h, not < 60 min); AUDIT F8] Validate the 3-frame -> 6-frame jump: n* scaling and family order at VAL_DAY=6
+### B18 [CODED: mg_b18_nscale.py + mg_b18_driver.sh, JOBS_DRAFT JOB-magpie-B18; was OPEN, rank 4, idle box only (~1.5 h, not < 60 min); AUDIT F8] Validate the 3-frame -> 6-frame jump: n* scaling and family order at VAL_DAY=6
 - Mechanism. Every weight, gate and n* was fitted on 3-frame models (days 1-3, as-of-C4); the finals train on 6 frames
   as-of-C7 (2.1x rows). Round rules differ (family.py x1.42, xfam/pipeline x1.1; lcurve says n* ~ x1.26 per doubling ->
   x1.3 for 2.1x). L33's e_ts cross-fit covers weight drift within the val day, J17 covers frames for rglgb only

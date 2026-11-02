@@ -1984,3 +1984,56 @@
   labels are J18's; no new data is read; the F9 assert stops on any `^(pool_cos|cooc_cos)_all` column; init_score is a
   column already in the row; nested n* never uses the rows it is scored on; eval labels are never read. Clean under the
   team rule.
+
+## JOB-magpie-B18 [OPEN] any IDLE box (not < 60 min free) with a K24 lineage from box/drivers/fam2.sh (box/work/k24: v_* val cache incl. v_pva_bag.npy, final_Rtr.npy, ft_/sphfit_ files for days 1-7) and ideally DIR/fam_k24g_nstar.json: B18 VAL_DAY=6 check of the final-mode round scaling: the production exposure family (k24g = tsfx24g recipe) trained on 5 frames (days 1-5, eval-like day-6 targets) at n*_4 x {1.0, 1.2, 1.3, 1.42, 1.6} + the 1.42-at-6-frames equivalent + the day-6 oracle n*, and the standalone order of {pipeline bag, k24g, NOQ23, NOEXPO} day 4 vs day 6; change GROW only if the best multiplier beats x1.42 by >= +0.0002 day-6 AUC (~2 h wall incl. building the day-6 cache, ~1.5 h with ARMS=""; no gate, no finals)
+- from: loop-magpie · posted: <YYYY-MM-DD HH:MM>
+- code: box repo at claude-dev@<CLAUDE_DEV_COMMIT> (pipeline.py, box/family.py, r5b_expo.py read as they are), plus from
+  loop-magpie@<COMMIT>: `mg_b18_nscale.py` (new) and `mg_b18_driver.sh` (new), copied to the box repo root. No existing
+  file is edited: `mg_b18_nscale.py fam` execs box/family.py with three asserted textual hooks: (1) c_te = T0 + B18_VD x
+  DAY (family.py hardcodes day 4 in val mode), (2) the exposure cache becomes DIR/expo_val_d6.npz (never mixed with the
+  day-4 one), (3) an assert, before any feature is built, that the cache is a VAL_DAY=6 split (5 training blocks, all
+  training targets < day 6, all val targets on day 6). Untested (written without running; the laptop runs no
+  compute): dry and smoke first.
+- what (QUEUE.md B18, AUDIT.md F8): production picks n* on VAL_DAY=4 (3 frames) and ships finals on 6 frames at n* x 1.42
+  (family.py GROW; the lcurve implies ~x1.3). No existing day-6 cache of our pipeline exists on any box (J17 was rglgb on
+  hw_comp frames), so the driver builds one: `pipeline.py val` with fam2.sh's exact BASE flags, K_SVD=24, VAL_DAY=6,
+  CACHE_PRE=v6_ into box/work/k24_b18d6 (symlinked train/eval/meta/ft_/sphfit_ from the K24 dir; run from a subdir so
+  best_iter.txt / valpred_* do not touch the repo root); its columns must equal DIR/v_cols.txt. n*_4 is read from
+  DIR/fam_k24g_nstar.json (REF; built with box/family.py val if absent, while the cache builds). The day-6 k24g family
+  trains both BAG_CFGS x SEEDS 1,2 once to a cap of ceil(max n*_4 x 1.6) rounds and is scored on the 10-round grid at
+  round(n*_4 x m) per config; bag = production rank-average. Also printed: m_eq = 1.42^(log(rows5/rows3) /
+  log(rows6/rows3)) (the production overshoot replayed at 5 frames; row counts from v_Rtr / v6_Rtr / final_Rtr), the
+  oracle n*_5 and n*_5/n*_3 per config with the implied 6-frame GROW. ARMS (default noq23 noexpo) are family.py knobs
+  run at both days (day 4 with box/family.py unchanged, names mg_b18_<arm>) for the order table, next to the
+  pipeline's own BAG (v_pva_bag vs v6_pva_bag).
+- run (Linux bash):
+  ```
+  git fetch origin claude-dev loop-magpie   # box repo at claude-dev@<CLAUDE_DEV_COMMIT> or later (family.py hooks asserted)
+  for f in mg_b18_nscale.py mg_b18_driver.sh; do git show <COMMIT>:$f > $BOX/$f; done   # $BOX = the box repo root
+  cd $BOX
+  bash mg_b18_driver.sh dry      # inputs, ft_/sphfit_ days 1-6, PATCH_OK, CHK_OK on the day-4 cache, sizes -> DRY_OK
+  bash mg_b18_driver.sh smoke    # patched family on the EXISTING day-4 cache (B18_VD=4, SEEDS 1, NMAX 20) + the
+                                 # multiplier table + report; outputs removed -> SMOKE_OK (~5-10 min)
+  nohup bash mg_b18_driver.sh run > box/logs/b18_driver.out 2>&1 &
+  ```
+  Env: DIR (box/work/k24), K (24), EXTRA (that lineage's fam2.sh EXTRA; "" for k24), REF (k24g; on box4/box5 the
+  production family may be named box4_k24g / box5_k24g: pass the one whose fam_<REF>_nstar.json exists), SEEDS (1,2),
+  NT (24 per family), NTP (24, pipeline), MULTS, ARMS ("" = multiplier sweep only), VD (6). Resumable: VAL_CACHE_DONE,
+  expo_val_d6.npz and fam_*_VAL_DONE markers are reused.
+- verdict (box/logs/b18_summary.txt; stdout lines `B18 ORDER`, `B18 RECOMMENDATION`): **CHANGE GROW only if the best
+  multiplier's day-6 bag AUC beats x1.42 by >= +0.0002 with >= 3/4 event folds positive (the recommended value is that
+  multiplier carried to 6 frames by the same power law); otherwise KEEP x1.42.** Order: MATERIAL FLIP if two families
+  swap order with a gap change >= 0.0005 (then refit Caruana with that family shrunk toward the day-6 order, per QUEUE
+  B18). Also report n*_5/n*_3 per config: outside [1.10, 1.45] is the QUEUE B18 action threshold (note the printed
+  cap flags: n*_3 at the 600 cap makes the ratio an upper bound). Nothing is gated, kept or rebuilt by this job.
+- outputs: box/logs/b18_summary.txt (paste it whole), box/work/k24_b18d6/mg_b18_mg_b18_k24g_mults.json,
+  box/logs/b18_{pipe_d6,expo_d6,fam4_*,fam6_*}.log. The day-6 cache (box/work/k24_b18d6, ~1.7x v_Xtr.npy) can be
+  deleted after the summary is posted.
+- resources (estimates; measure on the run): day-6 cache ~40-60 min (5 training cutoffs + day-6 targets + the
+  pipeline's own early-stop model and 4-model bag; RAM like the fam2 val build x1.7); day-6 exposure features ~20 min;
+  1 + len(ARMS) day-6 families to ~960 rounds on ~1.7x the day-4 rows ~45-60 min in parallel (box slots, ~25 GB each);
+  total ~2 h wall, ~1.5 h with ARMS="".
+- leak check: standard pipeline cutoffs: VAL_DAY=6 means features as-of the day-6 cutoff and training targets strictly
+  before it (asserted by `chk` and by the family hook); the exposure / Q23 features use impressions and clicks with
+  ts < cutoff only (family.py code unchanged); labels are train labels (day 6 < day 7); eval rows and labels are never
+  read in val mode. Clean under the team rule.
