@@ -124,3 +124,8 @@ owns: rglgb rinse (R1-R4), Q49 (BPMF/WALS sibling of rglgb), Q50 (LightGCN), B6/
 2026-11-02 19:19 | box6 (claude-dev) | JOB-magpie-37 B17 MNL objective in the K24 exposure family | DEAD: m 0.3/0.7/1 = -0.00023/-0.00158/-0.00283 vs m=0 (0/4 each); best house -0.00001
 2026-11-02 23:32 | box2 (claude-dev) | J18 one LightGBM with all column blocks | DONE: val 0.81678 (G6 0.81687), gate +0.00010 (4/4) as addition; in combo6
 2026-11-02 23:32 | box2 (claude-dev) | J20 G5 in the l15_l14h head | DONE: replacing l15_l14hxm +0.00012 (4/4); superseded by J21 (G6) in combo6 (+0.00026 honest vs a2)
+2026-11-02 23:54 | loop-magpie | B5 full re-admission | DEAD (box1)
+2026-11-02 23:54 | loop-magpie | B17 slate-MNL LightGBM objective | DEAD: every mix worse than binary 4/4
+2026-11-02 23:54 | loop-magpie | B15/B16 J18 config pair, backbone, pruning | PARK: +0.00028 single, replacement +0.00001 (3/4)
+2026-11-02 23:54 | loop-magpie | B18 final round multiplier | DONE: keep x1.42
+2026-11-02 23:54 | loop-magpie | B9 joint taste+exposure+repeat MAP | DEAD: A2 reproduced, extensions +0.00000
