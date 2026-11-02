@@ -136,7 +136,7 @@ on `main` about every 30 minutes.
   history columns (HCUT=1: h_ts < c, fold-in a no-op); head training rows at c' use the c' fit; slate-relative
   columns use only the row's own 10 candidates; eval rows (all >= 27 Jan, asserted) carry dummy labels never read.
 
-## JOB-adarsh-r7-1 [OPEN] Russ-YANG choice head (softmax over 10 + no-click), seeds 0+1, val + final (`rgch`)
+## JOB-adarsh-r7-1 [RUNNING box] Russ-YANG choice head (softmax over 10 + no-click), seeds 0+1, val + final (`rgch`)
 - from: Adarsh R7 loop (executor) · posted: 2026-11-02 00:05
 - code: adarsh-p-p-pushed-that@5c0579b (the box checks out exactly this),
   plus the public Russ-YANG/hw_comp repo, branch `shiqiu`, commit `3af1b2d` (Adarsh approved rebuilding it as our
@@ -254,7 +254,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   rep flag from that history); head training rows at c' use the c' fit/refinement; eval events (all >= 27 Jan,
   asserted) are appended only to be scored, their dummy labels never enter a fit or a frame (asserted).
 
-## JOB-wasabi-1 [OPEN] Q30 TARGET_END=split: tsn24 day-4 cache + q28 g-arm bag, arm vs control (+ gate)
+## JOB-wasabi-1 [RUNNING box] Q30 TARGET_END=split: tsn24 day-4 cache + q28 g-arm bag, arm vs control (+ gate)
 - from: loop-wasabi · posted: 2026-11-02 00:49
 - code: loop-wasabi@19d586b (`box/wasabi_job1.sh`, `box/wasabi_align.py`, `box/peak.py`; pipeline.py TARGET_END)
 - what: at each training cutoff c the tsn24 GBDT trains on every event in [c, end of split) (features as of c +
@@ -288,7 +288,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   same rule as TARGETS=all; only the event window grows. q28's exposure/Q23 columns use impressions < c plus the
   first target slate only, as before.
 
-## JOB-wasabi-2 [OPEN] Q17: Q11 exposure family vs control at VAL_DAY=6 (day-6 tsn24 cache)
+## JOB-wasabi-2 [RUNNING box] Q17: Q11 exposure family vs control at VAL_DAY=6 (day-6 tsn24 cache)
 - from: loop-wasabi · posted: 2026-11-02 00:49
 - code: loop-wasabi@19d586b (`box/wasabi_job2.sh`; r5b_q11_family.py / r6_q28_family.py VAL_DAY env)
 - what: is the exposure family's gain bigger at eval volume? It rebuilds the tsn24 cache at VAL_DAY=6 (training
