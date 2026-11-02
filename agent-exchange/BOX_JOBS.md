@@ -932,3 +932,79 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   as the cache's own columns; later-first frame events have e_ts < 24 Jan (val) / < 27 Jan (final) and take the c_d fit;
   exposure columns are the production cache's / production expo code's (impressions before the row's cutoff plus its
   own slate); labels of scored val rows are read for log lines only; no eval labels.
+
+## JOB-magpie-16 [OPEN] L9 "L1x" column pack: L1 + L2 + L3 + L7 + L8 + L12 + L14 factorisation columns in one upgraded head (rglgb-style multi-factorisation), plus each lineage alone through the same head; gate, final
+- from: loop-magpie · posted: 2026-11-02 01:00
+- **order: run only after JOB-magpie-15 has shown the upgraded head works** (its dry + smoke OK and an `l15_l1` gate
+  line in `box/logs/l15_summary.txt`); this job reuses that head unchanged, and can reuse JOB-15's L1 column files and
+  exposure cache.
+- code: recipe = claude-dev@c4a3160 (r5b_expo.py, box/gate.py), **plus files copied in from
+  loop-magpie@e345539**: `mg_head.py` (L15 head; one 2-line hook: `MG_ADAPTERS=<module>` imports extra adapter modules),
+  `mg_l9_adapters.py` (new: one mg_head adapter per lineage + the pack merge CLI), `mg_l9_driver.sh` (new), the lineage
+  scripts `mg_l1_sals.py mg_l2_mnl_box.py mg_l3_clickals.py mg_l7_bpmf.py mg_l8_pairfac.py mg_l12_hpf.py mg_l14_sph.py`
+  (imported as libraries with MODE=lib; the only change vs their own jobs: the MODE assert also accepts `lib`), and
+  `mg_l11_family.py` (EXPO_ONLY path only). No external code. Untested (written without running; laptop runs no compute):
+  run dry and smoke first.
+- what: every lineage's OWN per-cutoff fit and OWN column builder, scored on exactly the rows of the box's K24 caches
+  (mg_head STEP=cols: training block d of Rtr = TARGETS=all frame of c_d, all val rows at the day-4 fit, all eval rows
+  at the 27 Jan fit), columns prefixed per lineage (`l1_ l2_ l3_ l7_ l8_ l12_ l14_`). Configs = each lineage job's
+  default arm: L2 K16 COLS=l2 (L1 fit -> 11-way MNL refinement, Laplace variance), L3 K32 BM25 iALS on clicks only, L8 K16
+  pairwise, L12 HPF K24 (fit reused from `L12_CACHE_DIR` = JOB-magpie-L12's `data/mg_l12_cache` when its k24 file exists),
+  L14 a0 (K16 sphere-8 end), L1 = JOB-magpie-1 config (reused from JOB-15's `data_l15/l1` if `L1_CD` is given). L7 is
+  optional: on iff `L7_CACHE_DIR` = JOB-magpie-L7's `data/mg_l7_cache` is given (k16f chain caches): P-bar / Q-bar /
+  variance traces reused, "lite" columns (P-bar.Q-bar dot / cos / norms / traces / isotropic sd + context + slate-relative;
+  the chain's own row accumulators belong to the lineage's rows and are not used); a missing cache file -> the chain runs
+  here for that cutoff (same lite columns). Arms: (a) `l9_l2 l9_l3 l9_l8 l9_l12 l9_l14` (+ `l9_l7`) = each lineage alone
+  through the L15 head (exposure block + LightGBM 4 x 900 + MNL, probit-rank average); L1 alone is JOB-15's `l15_l1`;
+  (b) `l9_pack` = all lineages' columns joined on the same rows (`mg_l9_adapters.py pack`: identical row sets asserted,
+  columns that are byte-exact copies of an earlier one on every day dropped, e.g. e_tb / e_dt / i_rimp; about 450
+  columns) through the same head with NR=1200. Final: `l9_pack` only, if its gate passes (FINAL=pass).
+- needs: the box's K24 caches (auto-detected as in JOB-15; `VDIR= VPRE= FDIR=` override), torch in the .venv,
+  data/{train,eval,meta}.npz, adx/pool_rg/pool_r6_rg.npz (the driver exports POOL; L3/L8 read it at import),
+  box/kept.json. Optional reuse (all read-only): `L1_CD=<job_l15>/data_l15/l1`, `EXPO_DIR=<job_l15>/box/work/l15`,
+  `L12_CACHE_DIR=<job_l12>/data/mg_l12_cache`, `L7_CACHE_DIR=<job_l7>/data/mg_l7_cache` (L7 off without it; `L7=1`
+  without it runs a 400-sweep Gibbs chain per cutoff here: hours, do not).
+- run (Linux bash):
+  ```
+  git fetch origin claude-dev loop-magpie; git worktree add ../job_l9 c4a3160
+  for f in mg_head.py mg_l9_adapters.py mg_l9_driver.sh mg_l1_sals.py mg_l2_mnl_box.py mg_l3_clickals.py mg_l7_bpmf.py \
+           mg_l8_pairfac.py mg_l12_hpf.py mg_l14_sph.py mg_l11_family.py; do git show e345539:$f > ../job_l9/$f; done
+  cd ../job_l9; export BOX=<box repo root>
+  export L1_CD=<job_l15>/data_l15/l1 EXPO_DIR=<job_l15>/box/work/l15                 # if JOB-15 produced them
+  export L12_CACHE_DIR=<job_l12>/data/mg_l12_cache L7_CACHE_DIR=<job_l7>/data/mg_l7_cache   # if those jobs ran
+  bash mg_l9_driver.sh dry      # compiles, checks the MG_ADAPTERS hook / MODE=lib copies, torch, caches -> DRY_OK
+  bash mg_l9_driver.sh smoke    # needs the val cache: every adapter (l1 l2 l3 l7 l8 l12 l14) val days 1-4 (+ final 6-7 if
+                                # that cache exists) at SMOKE size (2 sweeps / 1 epoch / 6 iterations, 2,000 events) with
+                                # LEAKTEST=1 (refit with every label / non-own slate item / history item at or after the
+                                # cutoff randomised, caches bypassed: columns must not move), the L7 lite path, the cache
+                                # check (which L7 / L12 lineage caches would be reused), the pack merge, head SMOKE for
+                                # l9_pack and l9_l3 -> SMOKE_OK (30-60 min, mostly the col processes + exposure cache)
+  nohup bash mg_l9_driver.sh run > box/logs/l9_driver.out 2>&1 &    # resumable
+  ```
+  Stop and report if dry or smoke fails (paste the `LEAKTEST_OK in N of M` line, any `LEAKTEST FAILED` line and the
+  pack's `dropping` line). `run`: val leg (col files for 5-6 lineages x 4 days, CP=8 at once -> pack -> expo -> heads,
+  ARM_P=2 -> gate xm and x of each arm from $BOX) and final leg (pack lineages x 7 days -> pack -> expo) concurrently, then
+  the final head for `l9_pack` if it passes.
+- gate: by the driver from $BOX, `box/gate.py gate --name <arm>xm --val <job>/box/work/l9/<arm>xm_va.npy --val-rows
+  <job>/box/work/l9/<arm>_Rva.npy` (also `<arm>x`). Please paste `box/logs/l9_summary.txt` (VAL AUCs, POOL lines with
+  within Spearman vs blend / rglgb, SANITY lines, gate folds, the pack's dropped columns, which caches were reused).
+  Read `l9_pack` vs the best single arm and vs `l15_l1` (the pack should beat both standalone; the spec expects
+  0.805-0.812, within rho 0.88-0.92). If any L-family is already kept, gate `l9_pack` against pool + kept, and also as a
+  REPLACEMENT for them (L10). Keep the better passing variant: `gate.py keep --name l9_packxm --val ... --val-rows ...
+  --ev <job>/box/work/l9/l1/l9_packxm_ev.npy --ev-rows <job>/box/work/l9/l9_pack_Rev.npy --w <best>`.
+- outputs per arm N: `box/work/l9/N{x,m,xm}_va.npy` + `N_Rva.npy` (train-row indices = the cache's Rva),
+  `box/work/l9/l1/l9_pack{x,m,xm}_ev.npy` + `l9_pack_Rev.npy` (eval.npz row indices), `N_GATED_{xm,x}`, logs, column
+  files in `data_l9/<lin>/` and `data_l9/pack/`. Upload the va/ev/row files and `l9_summary.txt` to box-results.
+- resources (estimates; measure on the smoke / first run): col process 3-7 GB (L2: torch refinement 5-7 GB), 15-60 min
+  at 4 threads; val leg 20-28 col processes + final leg 35-49, CP=8 per leg (16 at once): < 100 GB, about 2-3 h for the
+  col files; pack merge 3-6 GB, minutes; single-lineage heads as JOB-15 (5-8 GB, about 1 h each, ARM_P=2); pack head val
+  about 3.4M rows x ~450 + exposure columns: 25-35 GB, LightGBM 4 x 1200 at 16 threads 1.5-2 h + MNL 30-45 min; pack final
+  head 6.4M rows: 45-60 GB, 3-4 h. About 6-8 h wall after the caches land (less with L1_CD / EXPO_DIR / L12 reuse).
+- leak check: each adapter is its lineage's own fit at c_d (train slates with e_ts < c_d, history with h_ts < c_d; final:
+  eval events appended exactly as mg_l1_sals MODE=final, all e_ts >= 27 Jan, dummy labels never fitted) and its own
+  columns for scored events with c_d <= e_ts (asserted by mg_head and by the lineage code), adding only the row's own
+  slate and its own history with h_ts < c_d (HCUT=1); a reused L7 / L12 / L1 cache is the same lineage fit at the same
+  cutoff and mode (pre-cutoff data only; the L7 row accumulators of the lineage's rows are not used); the pack only joins
+  per-row columns of the same cache rows (identical row sets asserted); the smoke's LEAKTEST checks every adapter at run
+  time with all caches bypassed; exposure columns are the production cache's / expo code's; labels of scored val rows
+  are read for log lines only; no eval labels.
