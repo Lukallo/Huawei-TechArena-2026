@@ -261,3 +261,19 @@ Own caches: K24 (box/drivers/box6_fam2.sh k24 24; val 6.1 GB / final 9.3 GB peak
   Column-driver reference heads on the same K24 caches (not new families): l15_l14hxm 0.81360, l15_l1l14xm 0.81337.
 - 2 Nov 18:33 UTC: **JOB-magpie-35 (B11 per-user exposure-hinge slope) PARK**: gate0 h PASS (r +0.10 z 19), X - calib +0.00006
   [24 -2 -3 7]e-5, per-user part PX - P +0.00002 (noise); no family. Unblocked by loop-magpie@a354823 (my r_ev-order report).
+- **G6 production families for box2's combo2** (box3 request 17:35 UTC; box/drivers/box5_g6fam.sh = box3_famx.py, i.e.
+  box/family.py unchanged + box3_g5_extra.py G6=1 columns, on box5's own fam2.sh lineages K24 / K16 / K20). All three on
+  box-results as `box5_<k>g6_{va,Rva,ev,Rev}.npy` (Rev = eval row index, all 529,390 rows once, checked; gate.py layout).
+
+  | family | lineage, seeds | bag val | n* | alone | rho within vs pool | house refit | weight /48 | peak RAM val/final |
+  |---|---|---|---|---|---|---|---|---|
+  | box5_k24g6 | K24, 3,4 | 0.81462 | 520/570 | 0.81466 | 0.953 | +0.00004 (4/4) | 6.8 | 6.8 / 12.0 GB |
+  | box5_k16g6 | K16, 1,2 | 0.81500 | 600/580 | 0.81504 | 0.956 | +0.00002 (4/4) | 5.2 | 7.2 / 12.0 GB |
+  | box5_k20g6 | K20, 1,2 | 0.81473 | 570/490 | 0.81478 | 0.955 | +0.00001 (4/4) | 3.2 | 7.1 / 12.0 GB |
+
+  Each FAILs the +0.00010 keep bar alone (like box3_k24g6 +0.00007); they exist for the combo refit, which decides.
+  G6 on K24 lifts the same-frame control 0.81448 -> 0.81462 (box3: +0.00035 on its cache). K16/K20 lineages: box4_fam2.sh
+  (same recipe as k24), val + final caches ~1 h with 2 lineages in parallel.
+- Inbox pre-tests (details + tables in BOX_JOBS on main): **JOB-magpie-32 B8 DEAD** (REPRO_OK, HARNESS_OK; best lift_a0.5
+  +0.00001 within vs bar +0.0030). **JOB-magpie-34 B13 DEAD** (LEAKTEST OK; X - calib -0.00008, 0/4). JOB-magpie-39 B18
+  (GROW x1.42 day-6 check) running.
