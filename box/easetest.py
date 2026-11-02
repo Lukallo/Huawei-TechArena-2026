@@ -7,6 +7,8 @@ VAL_DAY=4 rows as sum over the event's history items of B[h, candidate].
 Reports, per variant: global AUC, mean within-event AUC (clicked events), within-event Spearman vs the pool blend.
 A lineage candidate needs strong within-event ranking at low Spearman (the rglgb bomb: 0.906).
   python box/easetest.py [N_ITEMS=15000] [LAMBDAS=200,1000,5000]      (laptop: N 15000 ~3 GB; box: N 50000)
+Result (2 Nov, laptop, top 12k items = 45% of val candidates): DEAD. EASE lam 300/2000 within 0.542/0.545, RP3beta
+0.548 (pool 0.805), rho ~0.03. Too few co-clicks per item (~5) for item-item models; matches Engr-Riaz (EASE failed).
 """
 import json
 import os
