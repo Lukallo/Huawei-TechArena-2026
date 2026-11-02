@@ -1,6 +1,6 @@
 # Phase 1 leaderboard (semi-live)
 
-Fetched 2026-11-02 17:33 UTC. 70 teams. Changes since the previous fetch are marked.
+Fetched 2026-11-02 17:48 UTC. 70 teams. Changes since the previous fetch are marked.
 
 **Learn2RecSmartly: #18 at 0.832010.** #15 is 0.832491, so we are below the line by 0.000481.
 
@@ -23,18 +23,18 @@ Fetched 2026-11-02 17:33 UTC. 70 teams. Changes since the previous fetch are mar
 | 15 ✂ | Nova | 0.832491 |  |
 | 16 | PROMETHEUS | 0.832291 |  |
 | 17 | The Dark Triad | 0.832073 |  |
-| 18 | **Learn2RecSmartly** | 0.832010 | +0.000228 |
+| 18 | **Learn2RecSmartly** | 0.832010 |  |
 | 19 | Epsilon | 0.831467 |  |
 | 20 | SSS | 0.831130 |  |
 | 21 | MUnemployed | 0.830839 |  |
 | 22 | Vitality | 0.830536 |  |
 | 23 | ⚡THUNDERSTORM~Boom⚡Ka⚡Ka | 0.830479 |  |
 | 24 | Triple T | 0.830441 |  |
-| 25 | Success | 0.829594 |  |
-| 26 | Rustaceans | 0.829556 |  |
-| 27 | Recommended For You | 0.829274 |  |
-| 28 | Yeepee | 0.829117 |  |
-| 29 | Beyond Baseline | 0.829095 |  |
+| 25 | Beyond Baseline | 0.830333 | +0.001238 |
+| 26 | Success | 0.829594 |  |
+| 27 | Rustaceans | 0.829556 |  |
+| 28 | Recommended For You | 0.829274 |  |
+| 29 | Yeepee | 0.829117 |  |
 | 30 | Tensor Titans | 0.828987 |  |
 | 31 | MYS | 0.828894 |  |
 | 32 | SAFA | 0.828500 |  |
