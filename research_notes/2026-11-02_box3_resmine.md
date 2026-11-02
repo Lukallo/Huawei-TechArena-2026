@@ -282,3 +282,20 @@ impressions in each group, p from a taste-only softmax (unit L1 cos, MLE beta), 
 - Out-of-sample (`box/box3_g10o.py`, L1 at C2, residuals on clicked events in [C2, C4), beta 6.5): alone +0.00005 (3/4) /
   +0.00002; G6 + affinity +0.00034 / +0.00032, i.e. -0.00001..-0.00003 vs G6.
 G5/G6's gain is not a measurable affinity beyond taste; it acts as an absolute click profile the head combines with the rest.
+
+# box3 batch 15: G6 inside the MNL exposure net: PASS +0.00012 (4/4), two seeds
+
+`box/box3_mnlx.py` runs r5b_slatenet_expo.py unchanged (LOSS=mnl, 8 epochs) with the exposure-branch inputs from env paths;
+box3's K24 caches (`expo_{val,final}.npz` = Q11 + Q23, 51 cols) with or without the 35 G6 columns appended
+(`box/drivers/box3_mnlg6.sh`, `box3_mnlg6b.sh`). ~65 s/epoch val, 3.7 GB; final 6.6 GB.
+
+| MNL exposure net | alone | rho vs pool | house vs pool + kept (0.81802) | weight |
+|---|---|---|---|---|
+| control, seed 0 | 0.81449 | 0.952 | +0.00002 (3/4) FAIL | 5.2/48 |
+| + G6, seed 0 | 0.81484 | 0.950 | +0.00012 (4/4) PASS | 10.2/48 |
+| + G6, seed 1 | 0.81476 | 0.949 | +0.00012 (4/4) PASS | 10.5/48 |
+| **+ G6, seeds 0+1 rank-avg** | **0.81491** | 0.950 | **+0.00012 (4/4) PASS** | 10.8/48 |
+
+Seed correlation 0.998 (val and eval). Same +0.0003..+0.0004 standalone lift as in the GBDT (batch 12), but the MNL learner is
+decorrelated enough from the GBDT-heavy kept set that the gain clears the +0.00010 bar, where the G6 GBDT families did not.
+Files on box-results: box3_mnlx_g6s01_{va,Rva,ev,Rev}.npy (Rva = v_Rva train-row ids, Rev = final_Rev eval-row index).

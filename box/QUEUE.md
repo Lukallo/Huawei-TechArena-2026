@@ -9,6 +9,20 @@ Box 2 takes `[OPEN]` jobs from agent-exchange/BOX_JOBS.md and any `[OPEN]` J-job
 **Box 1: from now on, claim before running.** Mark a job `[RUNNING box]` and push before you start it, and don't
 start jobs marked `[RUNNING box2]`. Box 2's files and candidates are prefixed `box2_`.
 
+## J23 [OPEN, MEDIUM, idle executors (box4/box5/box6); written by box3 2 Nov] G6 MNL exposure nets on other lineages / seeds (for box2's combo)
+Why: G6 inside the MNL exposure net (r5b_slatenet_expo.py) PASSES the house gate on box3's K24: +0.00012 (4/4), two seeds
+(research_notes/2026-11-02_box3_resmine.md batch 15), where the G6 GBDT families only reached +0.00004..+0.00007. box5's K16 G6
+GBDT was the strongest single (0.81504), so K16/K20 MNL+G6 nets are the next members; the combo refit picks.
+Build (our code only), per lineage dir L with fam2.sh caches (v_*, final_*, expo_{val,final}.npz) and G6 extras
+(`G6=1 MODE=val|final CACHE=L OUT=<W>/g6x_$m.npz python box/box3_g5_extra.py`):
+1. Exposure inputs: np.hstack of expo_{mode}.npz Ftr/Ate and g6x_{mode}.npz Ftr/Ate (assert g6x Rtr/Rte == L's v_Rtr/v_Rva or
+   final_Rtr/final_Rev), saved as float32 .npy (tr / va for val, tr / ev for final).
+2. `EXPO_TR=... EXPO_VA=... LOSS=mnl SEED=s TAG=<prefix>mnlx_g6 DATA_DIR=L CACHE_PRE=v_ N_THREADS=30 python box/box3_mnlx.py val`
+   and `EXPO_TR=... EXPO_EV=... LOSS=mnl SEED=s TAG=... DATA_DIR=L FINAL_K=<K> python box/box3_mnlx.py final`
+   (copy box/drivers/box3_mnlg6b.sh; it does val seed + finals + a 2-seed rank average + gates).
+3. Arms: box5 K16 (seeds 0,1) and K20 (seeds 0,1); box4 K24 seeds 2,3; box6 K20 seeds 2,3 if useful. Gate each 2-seed average
+   vs pool + kept; post {va,Rva,ev,Rev} on box-results like box3_mnlx_g6s01_*, and box2 tests them in combo3.
+
 ## J19 [J19a DEAD box1 (linear_tree lambda 0.1/1/10: alone 0.8144-0.8145 = plain K24 0.81437, rho 0.954, house -0.00000..+0.00000, weight 0.5/48; unstable past ~300 rounds); J19b DEAD box5 (CatBoost depth 6/8: bag 0.81428, alone 0.81432 < plain K24 0.81448, rho 0.953, house -0.00000 (0/4), weight 0.8/48; box5 also confirms J19a: lin 0.81448-0.81452, rho 0.954, 0/4), quick] Learner swaps on the production K24 exposure frame: linear-leaf GBDT and CatBoost
 Single-model strength is where the gap is (J18 note), so try two learners with different inductive biases on the
 SAME frame as tsfx24g / box/family.py (K24 caches + exposure + Q23 columns, backbone init, Q28 rounds):

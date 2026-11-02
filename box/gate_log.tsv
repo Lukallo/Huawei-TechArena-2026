@@ -191,3 +191,5 @@ time	name	val	alone	rho_within	pool_val	verdict
 11-02 13:35	box6_j18k20g6x	/home/dcvetkovic/work/perftest/box6_jobs/j18k20/box/work/l15/box6_j18k20g6x_va.npy	0.81679	0.969	0.81802	PASS house +0.00006 (4/4), fixed-weight w=8
 11-02 15:11	box3_mnlx_ctl	box/work/k24/v_box3_mnlx_ctl_va_seed0.npy	0.81449	0.952	0.81802	FAIL house +0.00002 (3/4)
 11-02 15:15	box3_mnlx_g6	box/work/k24/v_box3_mnlx_g6_va_seed0.npy	0.81484	0.950	0.81802	PASS house +0.00012 (4/4), fixed-weight w=8
+11-02 15:40	box3_mnlx_g6_s1	box/work/k24/v_box3_mnlx_g6_va_seed1.npy	0.81476	0.949	0.81802	PASS house +0.00012 (4/4), fixed-weight w=8
+11-02 15:44	box3_mnlx_g6s01	box/work/k24/v_box3_mnlx_g6s01_va.npy	0.81491	0.950	0.81802	PASS house +0.00012 (4/4), fixed-weight w=8
