@@ -28,3 +28,14 @@ A1 AUC 0.81766 within 0.80540; blend 0.81747
   recency tau=12h cos minus flat cos           +0.000014 folds [ 4.e-05  2.e-05 -1.e-05 -0.e+00] (2/4 > 0) g [0.01, 0.01, 0.015, 0.015] | rho vs cen(ex_cos) -0.393
   recency tau=24h cos minus flat cos           +0.000024 folds [5.e-05 3.e-05 0.e+00 2.e-05] (4/4 > 0) g [0.01, 0.015, 0.015, 0.015] | rho vs cen(ex_cos) -0.317
   recency tau=24h cos (level)                  -0.000005 folds [ 1.e-05  0.e+00 -2.e-05 -0.e+00] (1/4 > 0) g [0.005, 0.0, 0.01, 0.005] | rho vs cen(ex_cos) +0.938
+  recency tau=48h cos minus flat cos           +0.000033 folds [ 7.e-05  4.e-05 -1.e-05  3.e-05] (3/4 > 0) g [0.015, 0.015, 0.02, 0.015] | rho vs cen(ex_cos) -0.235
+
+(4) time-bucket / day-type specific exposure profile minus flat
+  tb-specific profile cos minus flat           -0.000014 folds [ 0.e+00  0.e+00  0.e+00 -6.e-05] (1/4 > 0) g [0.0, 0.005, 0.0, 0.01] | rho vs cen(ex_cos) -0.373
+  tb same-bucket cos minus other-bucket cos    -0.000022 folds [-3.e-05  0.e+00  0.e+00 -6.e-05] (0/4 > 0) g [-0.005, 0.0, 0.0, 0.01] | rho vs cen(ex_cos) -0.243
+Traceback (most recent call last):
+  File "/home/user/Huawei-TechArena-2026/docs/LOOP_feinmaster/diag/fm_d3_geom.py", line 112, in <module>
+    et = (Pt[tb, tgt_u] + np.repeat(own, 10, 0)) / (nt[tb, tgt_u] + 10)[:, None]
+          ~~^^^^^^^^^^^
+IndexError: index 1 is out of bounds for axis 0 with size 1
+fm_peak: Maximum resident set size 1.89 GB, wall 381s, exit 1

@@ -148,3 +148,63 @@ across has-click-rate quintiles, g by quintile -0.00002, g = 1 + a * logit(rate)
 -0.00006, log impressions -0.00005. Per-click co-click PMI (LightGBM residual on h 1-4 rows) +0.00000, noise +0.00000. Together with Q48 and
 F4: the blend's cross-event and cross-cohort coupling is at its optimum; only new row-level information or a cohort-matched model (F5) can move
 h 1-4 or delay >= 48 h.
+
+<!-- fm-discoverer round 3 (2 Nov 08:45-09:50, target: NEW within-slate information stacked on A1). Diagnostics docs/LOOP_feinmaster/diag/fm_d3_{common,geom,ctx,geom2,perdim}.py (+ .out),
+     all gated as a within-event-centred linear residual OVER A1 (data/fm_exporesid_va.npy): s = A1 + g * cen(z), g by AUC grid on 3 user folds, delta on the 4th
+     (one event per user in the pool, so user folds = event folds), noise control -0.000016 (2/4). Peaks 1.60-1.89 GB (fm_peak.py), 120-380 s each, RAM gate 2 GB.
+     Verdict in numbers: 38 columns tested; the only direction above noise is the RECENCY-weighted exposure profile (F9, +0.000036, below the +0.00005 bar);
+     exposure geometry beyond the cosine (F10), slate composition (F11) and time / trend / repeat / label-split context (F12) are closed. -->
+
+## F9 [OPEN, low prior: diagnostic +0.000036 (3/4) from C4, +0.000034 (4/4) from the event time, below the +0.00005 bar; one fm_gate run only] Recency-weighted exposure profile as a third fixed term over A1
+**Mechanism.** A1's profile e_u is the flat mean of the item exposure factors over every base impression. If the recommender's exposure state drifts
+(its candidate pool for a user moves with its own feedback), the impressions nearest to the target event carry more of the exposure direction the
+target slate was drawn from, and the cosine to a recency-weighted profile e_u(tau) = sum w_t f_i / sum w_t, w_t = exp(-age/tau), should order the
+slate better than the flat one. Orthogonal to A1's terms: Spearman of cen(rec - flat) vs cen(ex_cos) -0.18 to -0.39.
+**Evidence (`fm_d3_geom.out`, `fm_d3_geom2.out`).** Residual over A1, age from C4: tau 24 h +0.000024 (4/4), 48 h +0.000033 (3/4), 96 h **+0.000036**
+[8e-5 4e-5 -1e-5 3e-5] (3/4), 168 h +0.000035 (3/4) (base age range is only 96 h on the val split, so the plateau is a mild tilt, not a cut-off).
+Age from the TARGET event time (what eval has, delays to 168 h): tau 24/48/96/168 h +0.000023/+0.000029/+0.000033/**+0.000034 all 4/4** (g 0.015).
+Mirror: recent-only (age <= 48 h) minus flat +0.000017 (4/4), old-only minus flat -0.000012 (0/4): the sign is recency. **Warning:** the same tilt on
+A1's own history-augmented profile B is -0.000008 (2/4) at 48 h and -0.000022 (0/4) at 168 h (warm-up history entries are 2-3 weeks old, so aging
+them removes most of A1's +0.000066 history increment); the term must be built on the OLD profile (base impressions only) and stacked beside A1's
+two terms, not replace them. By delay bin (g 0.015, in-sample): 0-12 h +0.00002, 12-24 h +0.00008, 24-48 h -0.00004, 48-72 h +0.00010 (3,973 events).
+Cohorts (A1 -> A1 + best OOF): h 1-4 0.74905 -> 0.74917, delay48 0.79189 -> 0.79208, new user / empty unchanged. Standalone within AUC of the
+recency cosine is below the flat one (0.5695 vs 0.5696; target-time 0.5678), i.e. it is a correction term, not a better feature. Noise -0.000016.
+Expected net held-out gain +0.00002 to +0.00003 (below the keep bar; listed because it is the only non-noise direction in 38 columns).
+**Prototype test (done; the OOF exists).** `data/fm_d3_geom2_best_va.npy` = A1 + g * cen(cos(f_i, e_u(tau = 96 h from C4)) - ex_cos_old), g per fold
+0.015-0.02, pool row order, RVA `data/fm_pool_rva.npy`. Executor: `fm_gate.py d3rec:data/fm_d3_geom2_best_va.npy:data/fm_pool_rva.npy` (10 min, 0.6 GB);
+pass only if the gross delta is >= +0.00009 (artefact +0.00004 + bar) with >= 3/4; otherwise mark DEAD and stop. Optional 3-min variant: the
+target-time version (tau 96 h, 4/4) by re-running `fm_d3_geom2.py` with the save line pointed at `rec tgt tau 96`.
+**Gate spec.** fm_gate of the OOF as above, net of the +0.00004 artefact; then, if kept, `fm_a1_exporesid.py` with a third fixed term
+G3 = 0.015 * cen(cos_rec96 - cos_flat) and the full-val Caruana `--csv`.
+**Build spec.** In `fm_a1_exporesid.py` add `prof_cos(Fi, base_u, base_i, exp(-age/96h))` on the OLD factors (base + own slates, no extras); age from
+the cutoff (C4 val, C7 eval; eval base is all train rows, ages 0-168 h from C7) or from the target event time (val 4/4; eval delays to 168 h, so
+ages run to 336 h: tau 96 h clips the oldest to 3%, which is the val-untested part; prefer age-from-cutoff for the first build, it is identical
+in form on both splits). Eval: `data/fm_exporesid3_ev.npy`, same mapping checks as A1. Peak ~1.9 GB val, ~2.2 GB eval.
+**Leak note.** Label-free: base impressions strictly < cutoff with their event times, the event's own slate, no history timestamps used by the
+recency term (history enters only through A1's B term as before); g fixed from the val cross-fit; eval labels never touched.
+
+## F10 [DEAD: diagnostic `fm_d3_geom.out`, `fm_d3_geom2.out`, `fm_d3_perdim.out`] Exposure geometry beyond the cosine (dot product, split cosines, item norm / factor 0 / impression count, slate rank, per-user gain, per-dim weights)
+Residual over A1, 4 user folds (noise -0.000016): ex1_17 dot -0.000005; cosine on dims 1-8 -0.000011, dims 9-23 -0.000022; item |f_i[1:]| -0.000013;
+item factor 0 -0.000010; item log impressions -0.000008; item log distinct users -0.000009; ex_cos slate rank -0.000004; ex_cos minus slate max
+-0.000005; per-user gain cen(ex_cos) x log u_imp -0.000009, x h_len -0.000008, x |e_u| +0.000003 (3/4); time-bucket-specific profile minus flat
+-0.000014, same-bucket minus other-bucket -0.000022 (pre-C4 CTR by tb 0.0628-0.0633: no time-of-day effect in the simulator). Per-dim weights
+(exd1..23, hinges, signs) need a multi-column estimator: an L2 logistic over A1 scores exd1..23 -0.00038 vs 23 noise columns -0.00016 and hinges
+-0.00077 with the A1 probit as a free column, but the same estimator gives the flat ex_cos (AUC-grid g = 0) -0.00019, i.e. the logistic likelihood
+and the AUC objective disagree at this scale and no multi-parameter residual is trustworthy here (consistent with F1's GBDT lesson). The pool's
+GBDT families already see exd_j and ex_nimp. A1's cosine is the whole of the exposure-geometry signal that a low-variance residual can carry.
+
+## F11 [DEAD: diagnostic `fm_d3_geom.out`, `fm_d3_ctx.out`] Slate composition as evidence (exposure-space and taste-space centrality, coherence, row position)
+Own-slate centrality cos(f_i, other 9) in exposure space -0.000008 (rho vs ex_cos +0.72: for new users it IS ex_cos); cos(f_i, base-only profile)
+-0.000003; ex_cos x slate coherence +0.000001; centrality x coherence +0.000003 (3/4, inside noise); taste-space slate centrality (pre-C4 click SVD
+k = 9, factor 0 dropped) -0.000014 (0/4), on h <= 4 rows -0.000006; row position 0..9 -0.000004. Confirms `docs/SLATE_EVIDENCE.md` and the README
+("slate composition carries no usable signal") over A1 as well.
+
+## F12 [DEAD: diagnostic `fm_d3_ctx.out`] Time, trend, repeat and label-split context as within-slate columns
+Item x time bucket CTR deviation (pre-C4 labels, Beta 50) +0.000005 (4/4, g negative, inside noise); item x day type: impossible on the val split
+(every pre-C4 base row has dt = 0 while 26.9% of val target events have dt = 1), and the marginal tb CTRs are flat, so nothing to build. Item CTR
+last 24 h minus overall -0.000026; impression-share trend -0.000009; item age +0.000000; item staleness -0.000017; item age x history age +0.000003
+(2/4). Repeat exposure: log1p prior impressions +0.000008 (4/4, g -0.01), prior click flag +0.000013 (3/4, g -0.01 to -0.015: the pool slightly
+over-scores already-clicked items, 2.5% of rows), shown-never-clicked -0.000007. Label-split exposure profiles: cos to the clicked-exposure profile
+minus ex_cos -0.000020, skipped-exposure -0.000002, clicked-minus-skipped direction -0.000014: the recommender does not steer exposure toward what
+the user clicked beyond what the flat profile already holds. Controls: item CTR -0.000016, taste cos(v_i, clicked mean) -0.000011 (the pool
+carries it). 1.60 GB, 350 s.

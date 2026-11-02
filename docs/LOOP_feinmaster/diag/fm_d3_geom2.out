@@ -1,0 +1,78 @@
+[    3s] base 3,928,310 rows; extras 409,720; targets 479,090; base age range 96 h
+[   24s] svd old
+[   39s] svd B
+A1 AUC 0.81766 within 0.80540
+  control: noise                               -0.000016 folds [ 0.e+00  0.e+00  1.e-05 -8.e-05] (2/4 > 0) g [0.0, -0.01, -0.01, -0.015] | rho vs cen(ex_cos) -0.001
+  control: A1's B-minus-old term (in A1)       -0.000008 folds [-2.e-05  0.e+00  0.e+00 -2.e-05] (0/4 > 0) g [0.005, 0.0, 0.0, 0.005] | rho vs cen(ex_cos) +0.038
+
+(3') recency sweep, age from the cutoff C4
+  recency(C4) tau=48h minus flat               +0.000033 folds [ 7.e-05  4.e-05 -1.e-05  3.e-05] (3/4 > 0) g [0.015, 0.015, 0.02, 0.015] | rho vs cen(ex_cos) -0.235
+  recency(C4) tau=96h minus flat               +0.000036 folds [ 8.e-05  4.e-05 -1.e-05  3.e-05] (3/4 > 0) g [0.015, 0.015, 0.02, 0.015] | rho vs cen(ex_cos) -0.176
+  recency(C4) tau=168h minus flat              +0.000035 folds [ 7.e-05  5.e-05 -2.e-05  4.e-05] (3/4 > 0) g [0.015, 0.015, 0.02, 0.015] | rho vs cen(ex_cos) -0.148
+  mirror: OLD-only profile (age > 48 h) minus flat, and recent-only (age <= 48 h) minus flat
+  old-only (age > 48 h) minus flat             -0.000012 folds [-0.e+00  0.e+00 -5.e-05  0.e+00] (0/4 > 0) g [-0.005, 0.0, -0.01, 0.0] | rho vs cen(ex_cos) -0.250
+  recent-only (age <= 48 h) minus flat         +0.000017 folds [2.e-05 2.e-05 1.e-05 1.e-05] (4/4 > 0) g [0.01, 0.01, 0.01, 0.01] | rho vs cen(ex_cos) -0.250
+  age from the TARGET event time (the quantity available at prediction time; eval delays run to 168 h)
+  recency(target) tau=24h minus flat           +0.000023 folds [3.e-05 3.e-05 3.e-05 0.e+00] (4/4 > 0) g [0.01, 0.015, 0.015, 0.015] | rho vs cen(ex_cos) -0.388
+  recency(target) tau=48h minus flat           +0.000029 folds [5.e-05 2.e-05 3.e-05 1.e-05] (4/4 > 0) g [0.015, 0.015, 0.015, 0.015] | rho vs cen(ex_cos) -0.293
+  recency(target) tau=96h minus flat           +0.000033 folds [6.e-05 2.e-05 3.e-05 2.e-05] (4/4 > 0) g [0.015, 0.015, 0.015, 0.015] | rho vs cen(ex_cos) -0.217
+  recency(target) tau=168h minus flat          +0.000034 folds [6.e-05 2.e-05 3.e-05 2.e-05] (4/4 > 0) g [0.015, 0.015, 0.015, 0.015] | rho vs cen(ex_cos) -0.180
+  recency on the history-augmented profile B (extras aged by h_ts; A1's production profile)
+  recency(C4) on B tau=48h minus flat B        -0.000008 folds [ 3.e-05 -5.e-05 -4.e-05  3.e-05] (2/4 > 0) g [0.005, 0.015, 0.015, 0.005] | rho vs cen(ex_cos) -0.187
+  recency(C4) on B tau=168h minus flat B       -0.000022 folds [ 0.e+00 -4.e-05 -4.e-05  0.e+00] (0/4 > 0) g [0.0, 0.01, 0.01, 0.0] | rho vs cen(ex_cos) -0.068
+  two-column IRLS [recency48 - flat, flat] and [recency48(target) - flat, recency48(C4) - flat]
+  IRLS [rec48(C4)-flat, flat]                  -0.001853 folds [-0.00183 -0.00221 -0.00165 -0.00173] (0/4 > 0) |w|max 0.113
+  IRLS [rec48(tgt)-flat, rec48(C4)-flat]       -0.000099 folds [-9.0e-05 -1.5e-04 -1.0e-05 -1.4e-04] (0/4 > 0) |w|max 0.067
+  standalone within AUC: flat / rec48(C4) / rec48(target), all and by cohort
+     all        0.5696 / 0.5695 / 0.5678
+     new_user   0.5511 / 0.5511 / 0.5511
+     empty      0.5368 / 0.5364 / 0.5409
+     h1_4       0.5691 / 0.5683 / 0.5646
+     delay48    0.5685 / 0.5679 / 0.5596
+  by delay bin (within AUC of rec48(tgt) - flat as a residual, g fixed 0.015): delta vs A1
+     delay 0-12 h   events  18314  AUC 0.83169 -> 0.83171  within 0.8207 -> 0.8208
+     delay 12-24 h  events  16708  AUC 0.81569 -> 0.81577  within 0.8051 -> 0.8051
+     delay 24-48 h  events   8914  AUC 0.80188 -> 0.80184  within 0.7875 -> 0.7869
+     delay 48-72 h  events   3973  AUC 0.79189 -> 0.79199  within 0.7770 -> 0.7774
+
+(4') time-bucket-specific exposure profile minus flat
+  tb-specific profile cos minus flat           -0.000014 folds [ 0.e+00  0.e+00  0.e+00 -6.e-05] (1/4 > 0) g [0.0, 0.005, 0.0, 0.01] | rho vs cen(ex_cos) -0.373
+
+(5') per-dimension products / hinges, IRLS logistic over A1 (lam 100)
+  exd1..23 (23 params)                         -0.002113 folds [-0.00181 -0.00245 -0.00209 -0.0021 ] (0/4 > 0) |w|max 0.067
+  control: 23 noise columns                    -0.000039 folds [-4.e-05 -5.e-05 -3.e-05 -3.e-05] (0/4 > 0) |w|max 0.005
+  per-dim hinges +/- (46 params)               -0.002295 folds [-0.00208 -0.00253 -0.00244 -0.00212] (0/4 > 0) |w|max 0.057
+  sign(e_j) * f_j (23 params)                  -0.000950 folds [-0.00082 -0.00107 -0.00076 -0.00115] (0/4 > 0) |w|max 0.047
+  exd1..23 + rec48(tgt)-flat (24 params)       -0.002093 folds [-0.00179 -0.00242 -0.00208 -0.00208] (0/4 > 0) |w|max 0.066
+
+summary (held-out delta over A1, 4 user folds):
+  +0.000036 (3/4) rec C4 tau 96
+  +0.000035 (3/4) rec C4 tau 168
+  +0.000034 (4/4) rec tgt tau 168
+  +0.000033 (3/4) rec C4 tau 48
+  +0.000033 (4/4) rec tgt tau 96
+  +0.000029 (4/4) rec tgt tau 48
+  +0.000023 (4/4) rec tgt tau 24
+  +0.000017 (4/4) recent-only
+  -0.000008 (2/4) rec B tau 48
+  -0.000008 (0/4) A1 diff term
+  -0.000012 (0/4) old-only
+  -0.000014 (1/4) tb profile
+  -0.000016 (2/4) noise
+  -0.000022 (0/4) rec B tau 168
+  -0.000039 (0/4) exd noise
+  -0.000099 (0/4) irls rec t+c
+  -0.000950 (0/4) signed
+  -0.001853 (0/4) irls rec+flat
+  -0.002093 (0/4) exd + rec
+  -0.002113 (0/4) exd 1-23
+  -0.002295 (0/4) hinge
+
+best rec C4 tau 96: cohort row AUC / within, A1 -> A1+best
+  all        0.81766/0.80540 -> 0.81770/0.80533
+  new_user   0.74983/0.73134 -> 0.74983/0.73134
+  empty      0.58012/0.56836 -> 0.58038/0.56424
+  h1_4       0.74905/0.73686 -> 0.74917/0.73708
+  delay48    0.79189/0.77702 -> 0.79208/0.77702
+[  338s] done
+fm_peak: Maximum resident set size 1.73 GB, wall 340s, exit 0

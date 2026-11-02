@@ -50,7 +50,10 @@ lo = lambda p: np.log(p / (1 - p))
 
 print("\n(1) item x time bucket / day type (pre-C4 labels, Beta prior 50 toward the item's own CTR)")
 for name, bb, tb in (("tb", base_tb, tgt_tb), ("dt", base_dt, tgt_dt)):
-    nv = int(bb.max()) + 1
+    if bb.max() == 0 and tb.max() > 0:
+        print(f"     {name}: all pre-C4 base rows have {name} = 0 (targets {name} = 1 share {(tb > 0).mean():.3f}): no item x {name} estimate exists on the val split; skipped")
+        continue
+    nv = int(max(bb.max(), tb.max())) + 1
     impv = np.zeros((nv, NI)); clkv = np.zeros((nv, NI))
     for v in range(nv):
         mv = bb == v

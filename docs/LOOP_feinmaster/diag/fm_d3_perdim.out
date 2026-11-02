@@ -1,0 +1,12 @@
+[    4s] base 3,928,310 rows; extras 409,720; targets 479,090; base age range 96 h
+[   24s] svd old
+[   41s] svd B
+A1 AUC 0.81766 within 0.80540
+  control: noise                               -0.000016 folds [ 0.e+00  0.e+00  1.e-05 -8.e-05] (2/4 > 0) g [0.0, -0.01, -0.01, -0.015] | rho vs cen(ex_cos) -0.001
+  control: A1's B-minus-old term (in A1)       -0.000008 folds [-2.e-05  0.e+00  0.e+00 -2.e-05] (0/4 > 0) g [0.005, 0.0, 0.0, 0.005] | rho vs cen(ex_cos) +0.038
+[   76s] features
+IRLS with the A1 probit score as a FREE column (a), candidate columns L2 lam 100; delta vs A1 held out, 4 user folds
+  offset alone (baseline, must be ~0)          +0.000000 folds [0. 0. 0. 0.] (0/4 > 0) a 0.281 |w|max 0.0000
+  control: 1 noise column                      -0.000004 folds [-0.e+00 -1.e-05 -0.e+00 -0.e+00] (0/4 > 0) a 0.281 |w|max 0.0007
+  control: 23 noise columns                    -0.000163 folds [-0.00015 -0.00021 -0.00011 -0.00018] (0/4 > 0) a 0.281 |w|max 0.0032
+  flat ex_cos (in A1 already)                  -0.000190 folds [-1.8e-04 -6.0e-05 -2.8e-04 -2.4e-04] (0/4 > 0) a 0.279 |w|max 0.0111

@@ -1,0 +1,69 @@
+[    4s] base 3,928,310 rows (0.0629 CTR); extras 409,720; targets 479,090
+A1 AUC 0.81766 within 0.80540
+  control: noise                               -0.000016 folds [ 0.e+00  0.e+00  1.e-05 -8.e-05] (2/4 > 0) g [0.0, -0.01, -0.01, -0.015]
+
+(1) item x time bucket / day type (pre-C4 labels, Beta prior 50 toward the item's own CTR)
+  item x tb CTR log-odds deviation             +0.000005 folds [0.e+00 1.e-05 1.e-05 1.e-05] (4/4 > 0) g [-0.01, -0.005, -0.005, -0.005]
+     marginal pre-C4 CTR by tb: 0:0.0628 1:0.0633 2:0.0629 3:0.0628
+     dt: all pre-C4 base rows have dt = 0 (targets dt = 1 share 0.269): no item x dt estimate exists on the val split; skipped
+  control: item CTR (smoothed, log-odds)       -0.000016 folds [-6.e-05  0.e+00  0.e+00  0.e+00] (0/4 > 0) g [0.01, 0.0, 0.0, 0.0]
+
+(2) item trend / age
+  item CTR last 24 h minus overall             -0.000026 folds [-7.e-05  0.e+00 -3.e-05 -1.e-05] (0/4 > 0) g [0.01, 0.0, -0.005, 0.005]
+  item impression share last 24 h vs overall   -0.000009 folds [-2.e-05 -2.e-05  0.e+00  0.e+00] (0/4 > 0) g [-0.005, 0.005, 0.0, 0.0]
+  item log age since first impression          +0.000000 folds [0. 0. 0. 0.] (0/4 > 0) g [0.0, 0.0, 0.0, 0.0]
+  item log hours since last impression         -0.000017 folds [-1.e-05 -2.e-05 -3.e-05  0.e+00] (0/4 > 0) g [-0.005, -0.005, 0.005, 0.0]
+  item age x user history age                  +0.000003 folds [ 5.e-05 -2.e-05 -5.e-05  4.e-05] (2/4 > 0) g [0.01, 0.015, 0.015, 0.005]
+
+(3) repeat exposure (pre-C4 impressions / labels of the (user, item) pair, warm-up history)
+     rows with prior impressions 0.0180, prior clicks 0.0250
+  log1p prior impressions of (user, item)      +0.000008 folds [0.e+00 1.e-05 2.e-05 0.e+00] (4/4 > 0) g [-0.01, -0.01, -0.005, -0.01]
+  prior click flag of (user, item)             +0.000013 folds [ 2.e-05 -2.e-05  2.e-05  4.e-05] (3/4 > 0) g [-0.01, -0.015, -0.01, -0.01]
+  shown before, never clicked                  -0.000007 folds [ 0.e+00 -2.e-05 -1.e-05  0.e+00] (0/4 > 0) g [0.0, 0.005, 0.005, 0.0]
+
+(4) row position inside the event
+  row position 0..9                            -0.000004 folds [ 0.e+00 -1.e-05  0.e+00 -1.e-05] (0/4 > 0) g [0.0, 0.005, 0.0, 0.005]
+
+(5) exposure profiles split by pre-C4 label (same item factors as A1's old ex_cos)
+[  212s] svd
+  cos(f_i, clicked-exposure profile) minus ex_cos -0.000020 folds [ 0.e+00 -2.e-05 -2.e-05 -3.e-05] (0/4 > 0) g [0.0, -0.005, -0.005, 0.005] | rho vs cen(ex_cos) -0.235
+  cos(f_i, clicked-exposure profile) level     -0.000013 folds [ 0.e+00 -3.e-05  0.e+00 -2.e-05] (0/4 > 0) g [0.0, -0.005, 0.0, 0.005] | rho vs cen(ex_cos) +0.836
+  cos(f_i, skipped-exposure profile) minus ex_cos -0.000002 folds [ 0.e+00  0.e+00  0.e+00 -1.e-05] (0/4 > 0) g [0.0, 0.0, 0.0, -0.005] | rho vs cen(ex_cos) -0.165
+  cos(f_i, skipped-exposure profile) level     -0.000004 folds [ 0.e+00 -2.e-05  0.e+00  0.e+00] (0/4 > 0) g [0.0, -0.005, 0.0, 0.0] | rho vs cen(ex_cos) +0.995
+  cos(f_i, clicked-exposure minus skipped-exposure) -0.000014 folds [ 0.e+00 -5.e-05 -1.e-05  0.e+00] (0/4 > 0) g [0.0, -0.01, -0.005, 0.0] | rho vs cen(ex_cos) +0.272
+
+(6) taste-space slate centrality (pre-C4 click SVD, k = 9, factor 0 dropped)
+  taste-space slate centrality cos(v_i, other 9) -0.000014 folds [-0.e+00 -1.e-05 -1.e-05 -4.e-05] (0/4 > 0) g [0.005, 0.005, 0.005, -0.005] | rho vs cen(ex_cos) +0.002
+  taste slate centrality, h_len <= 4 rows only -0.000006 folds [-0.e+00 -0.e+00 -1.e-05 -1.e-05] (0/4 > 0) g [0.005, -0.005, 0.01, -0.005] | rho vs cen(ex_cos) +0.004
+  control: taste cos(v_i, clicked mean)        -0.000011 folds [ 0.e+00 -1.e-05 -1.e-05 -2.e-05] (0/4 > 0) g [0.0, 0.005, 0.005, -0.005] | rho vs cen(ex_cos) +0.009
+
+summary (held-out delta over A1, 4 user folds):
+  +0.000013 (3/4) prior click
+  +0.000008 (4/4) prior imps
+  +0.000005 (4/4) item x tb
+  +0.000003 (2/4) item age x hist age
+  +0.000000 (0/4) item age
+  -0.000002 (0/4) skipped-exposure cos
+  -0.000004 (0/4) row position
+  -0.000004 (0/4) skipped-exposure cos level
+  -0.000006 (0/4) taste slate centrality x cold
+  -0.000007 (0/4) prior shown no click
+  -0.000009 (0/4) item imp share trend
+  -0.000011 (0/4) taste history cos
+  -0.000013 (0/4) clicked-exposure cos level
+  -0.000014 (0/4) click-minus-skip exposure dir
+  -0.000014 (0/4) taste slate centrality
+  -0.000016 (2/4) noise
+  -0.000016 (0/4) item CTR
+  -0.000017 (0/4) item staleness
+  -0.000020 (0/4) clicked-exposure cos
+  -0.000026 (0/4) item CTR 24h trend
+
+best prior click: cohort row AUC / within, A1 -> A1+best
+  all        0.81766/0.80540 -> 0.81768/0.80541
+  new_user   0.74983/0.73134 -> 0.74988/0.73134
+  empty      0.58012/0.56836 -> 0.58012/0.56836
+  h1_4       0.74905/0.73686 -> 0.74905/0.73689
+  delay48    0.79189/0.77702 -> 0.79192/0.77702
+[  345s] done
+fm_peak: Maximum resident set size 1.60 GB, wall 347s, exit 0
