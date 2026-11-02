@@ -2248,3 +2248,32 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   (rho 0.951 vs 0.954), but nowhere near a backbone-level gain. Wall 1 h 00 min. Files at box-results: fam_b3oo24_{pva_bag,Rva}.npy,
   fam_b3ctl24_{pva_bag,Rva}.npy, box4_b3_summary.txt.
 
+
+## JOB-feinmaster-2 [OPEN] Export the box_r7joint_refit pool + house-gate A2 (A1 terms + joint MAP b14) over it, in-sample-g and no-g
+- from: loop-feinmaster (Nihal) · posted: 2026-11-02 16:30
+- why: A2 (feinmaster FB2.3: joint MAP of users AND items on S^7, exact MNL + outside option + warm-up clicks, beta 14; within Spearman
+  vs blend 0.878) gates over r6_rg as one column A1 + 0.105·cen(j14): **+0.00056 4/4 (+0.00032 over A1)**, and over box_auto_2 (a1box +
+  0.08875·cen(j14)): +0.00027 4/4 (+0.00020 over a1box). Note: `agent-exchange/2026-11-02_nihal-to-adarsh_a2-jointmap.md`. It is untested
+  over the team best `box_r7joint_refit.csv` (board 0.831780 = r6_rg pool + r7joint kept incl. l15_l14xm, rggen, rgxe, Caruana-48 refit).
+- code: no new code. Inputs on `main`: `agent-exchange/2026-11-02_nihal-to-box_a2-parts.zip` -> `a2parts/`: `a1terms_{va,ev}.npy`
+  (A1's two fixed within-event-centred terms R, label-free), `j14cen_{va,ev}.npy` (cen(joint MAP b14 cos), unit sd), all float64,
+  **va in pool_r6_rg va_rowidx order (479,090), ev in pool ev_rowid order (529,390)** (copies of both index arrays included; assert equal).
+  Check: probit(rank(r6_rg W0 blend)) + R + 0.105·J reproduces our a1joint14 exactly (max |d| 0.0, va and ev).
+- run:
+  1. **Export:** `pool_box_r7joint_refit.npz` in the pool_r6_rg.npz layout (`y_va`, `va_rowidx`, `ev_rowid`, `va_<fam>`/`ev_<fam>` for every
+     family in the shipped refit blend) + `pool_box_r7joint_refit.json` = the exact refit weights that produced box_r7joint_refit.csv.
+     Asset `pool_box_r7joint_refit.zip` on release `box-results`.
+  2. **Gate** with `box/gate.py` house rule, base = that refit set; S = probit(rank(refit blend, refit weights)) on va/ev:
+     (a) **in-sample g:** candidate `a2_g` = S + R + g·J with g re-chosen by full-val AUC on a grid 0..0.2 step 0.005 (report g; ours 0.105 / 0.08875),
+         plus the same with g fixed at 0.105;
+     (b) **no g:** candidate `a1r7` = S + R as one column AND `j14` = J as a separate family (both added), and `a1r7` alone (so A2's increment is visible);
+     (c) **honest residual:** over S + R, 4 user folds (or your house folds), g for J fitted on 3 folds by AUC, read on the 4th; plus a Gaussian noise column;
+     (d) **control:** S itself as the candidate (fixed-weight artefact; ours is +0.00004).
+     Post fold numbers for (a)-(d) and the cohort within-AUC (new user u_imp=0, empty, h1-4, delay>=48h) for S vs S+R+g·J if cheap.
+  3. If (a) with g = 0.105 nets >= +0.00015 over the control: write `box_r7joint_a2.csv` = rank(S_ev + R_ev + 0.105·J_ev)/(n+1) in ev_rowid
+     order to `box-candidates` (no upload).
+- needs: the zip above (on main) + the refit set's va/ev files on the box.
+- outputs: `pool_box_r7joint_refit.zip` on box-results; gate lines (a)-(d) in the result; optional `box_r7joint_a2.csv`.
+- resources: export < 2 GB, minutes; gates minutes.
+- leak check: R and J are label-free; J fitted on events/impressions/labels strictly before C4 (val) / C7 = all train (eval) plus history
+  clicks strictly before each event; eval slates and labels never enter the fit; g uses val labels only (state in-sample vs cross-fit).
