@@ -441,3 +441,173 @@ cheap prototype test, build spec, leak note. The discoverer appends; the gate ex
   7 cutoffs in parallel; features + head as L1 (~5 GB, 30 min val, 1.5 h final). Total < 2.5 h wall.
 - **Leak note.** Cells from impressions/labels with e_ts < c and history entries with h_ts < c only; the row's own history
   enters only its own fold-in (one user update with items fixed); eval dummy labels never read.
+
+<!-- magpie-discoverer round 4 (2 Nov 2026, morning). Read-only: origin/main agent-exchange/BOX_JOBS.md (JOB-magpie-1/2
+     RUNNING, 3-12 OPEN, adarsh-r7-1, wasabi-1/2), docs/LOOP_CLAIMS.md, origin/claude-dev box/RESULTS.md + box/QUEUE.md
+     (J6 = public pipelines ATU / Riaz / Ife-Ojo / H1di as lineages, approved by Luka; EASE/RP3beta DEAD 0.54-0.55),
+     research_notes/2026-11-02_fable_round3.md (box session's own list: ALS-population grid through the production recipe,
+     rglgb rinse, MNL-net seed bags, 'oo' vectors, per-item scale) and the 2026-11-02 agent-exchange notes.
+     First box number: L1 K16 head 0.79559 standalone, within 0.7862, rho 0.854 vs blend -> house gate +0.00006 (4/4).
+     Reading: at rho 0.85 a family at 0.796 is worth +0.00006; rglgb at 0.8115 / rho 0.906 was worth +0.0014. The blend-gain
+     curve is steep in between, so the job is +0.010 to +0.015 standalone INSIDE L1's basin, not more decorrelation. L1
+     loses to production in two measurable places: within-event 0.7862 vs 0.8025 (-0.016: item geometry, 16 noisy dims
+     against a generator that lives on the 8-sphere) and the head's inputs (no exposure block, frames without the
+     eval-like later-first events, 2 seeds). L14 and L15 take those two; L16 is the implicit-zero population (the one that
+     produced the bomb) through our own code and head; L17 prices the bar so the coordinator can stop early.
+     Not proposed because someone holds it: exposure columns inside rglgb (Adarsh R2), sphere-projected WALS factors
+     (Fable H3: needs Russ-YANG factors -> Adarsh/Luka), ALS grid taste pre-test and MNL seed bags (box list), public
+     repos (box J6), W6 k^0.5 duplicate weighting (wasabi), day-6 gates (wasabi Q17 / L10 optional step). -->
+
+## L14 [OPEN, rank 1] L1-sphere: 8-dim sphere denoising of the signed-ALS items, ridge users re-solved on the sphere items (arms: PCA-8 after the sweeps vs spherical ALS every sweep), plus an item-posterior-variance column and a weak-zero (eALS) prior arm
+- **Mechanism.** The simulator's items are unit vectors in exactly 8 dimensions (README "What we learned"); centring the
+  fine-tuned vectors, keeping the top-8 PCs and normalising was the team's biggest single gain (v10, +0.0033 board on a
+  K12 LightGBM; +0.015 within on FT vectors). L1's Q is a K16 ridge solution: 8 of its dimensions and all of its norms
+  are fitted click noise (the norm encodes CTR, which the head already has as i_ctr). L14 applies the same denoiser to
+  L1's own geometry and then runs L1's OWN user estimator on it: `Qc = Q - Q.mean(0); Q8 = Qc @ Vt[:8].T; Q8 /= ||Q8||`,
+  then one more ridge user solve `P, G, b = solve(Wu, WTu, Q8, NU)` at K=8 (fold-in, pvar, history columns and the head
+  unchanged). Arm B (spherical ALS): run the whole fit at K=8 from the SVD init's top 8 and re-project Q to the unit
+  sphere after every item sweep (a projected ALS, the constraint the generator obeys). Riders, each a few lines:
+  (i) item posterior variance `ivar = p' Gi^-1 p` from the item normal matrices (thin items, median 5 clicks, are where
+  the within-AUC is lost: 79 % of rows, row AUC 0.805 vs 0.84), `dot_lcb = dotf - sqrt(pvar + ivar)`, slate-relative
+  versions; (ii) weak-zero prior `W0`: `G_u += W0 * Q'Q`, `G_i += W0 * P'P` (eALS; every unobserved cell a zero at weight
+  W0, closed form through one shared K x K Gram), a continuum between L1 (W0 = 0) and rglgb's WALS population;
+  (iii) split skips: skips from no-click slates get their own target/weight (`ANC`, `WSNC`) since under the generator
+  they are c_u evidence as much as taste evidence (L2 handles this by likelihood; this is the 3-line closed-form version).
+- **Why it should reach the bar and stay decorrelated.** cosf (already norm-free) is L1's top column, so the norm half of
+  the sphere gain is in; the dimension cut (16 -> 8) and re-solving users against denoised items is what is missing:
+  expected raw within 0.7806 -> 0.786-0.795. L13's premise (the free ridge user carries most of L1's distance from the
+  blend: random items rho 0.786 vs SVD-init items 0.838) says the projection moves the ITEM side toward the shared
+  8-dim taste subspace and leaves the user estimator alone, so rho rises but stays well under 0.95.
+- **Expected.** Head standalone **0.800-0.808** (with L15's head pack 0.803-0.812), within rho 0.87-0.92 vs the blend.
+  P(standalone >= 0.805 and rho <= 0.95) about 0.3; P(held-out >= +0.00015 alone) 0.25, with L15 about 0.4. Relation to
+  L5 e0 (JOB-magpie-7): L5 e0 puts the same projected Q through the PRODUCTION user rule (Rocchio / vMF) and head; L14
+  keeps L1's ridge user and head. Run both; L13 says which half of L1 carries the decorrelation and therefore which to
+  keep if both pass (re-gate the other against pool + kept).
+- **Coder sketch (< 1 h; `mg_l14_sph.py` = copy of `mg_l1_sals.py`).** New env: `SPH` (0 / 8), `SPH_MODE` (`end` /
+  `every`), `W0` (default 0), `ANC` / `WSNC` (default = A / WS). In `fit()`: (a) `SPH_MODE=end`: after the sweeps, centre
+  + SVD of Q (`np.linalg.svd(Qc, full_matrices=False)`), `Q8` as above, keep `qnorm0 = ||Q||` and `qres = ||Qc - Q8_unnorm||`
+  per item in `cnt` (two extra columns `i_qnorm0`, `i_qres` in `event_features`), set the module global `K = 8`, final
+  user solve against Q8 -> G is 8 x 8 and everything downstream works. (b) `SPH_MODE=every` with `K=8`: after each item
+  solve, `Q = Qc / ||Qc||` (centre + normalise; no SVD needed at K=8). (c) `W0`: inside `solve`, `G += W0 * (F.T @ F)` (F
+  = the fixed factor; target 0 adds nothing to b). (d) `ANC/WSNC`: `ev_clk = np.bincount(r_ev, r_click, NE) > 0`; the skip
+  rows with `~ev_clk[r_ev[pre_row]]` get target `-ANC` and weight `WSNC`; aggregate duplicates by `np.unique(key,
+  return_inverse=True)` + `bincount` (sum of weights, weight-averaged target) instead of the current plain `np.unique`.
+  (e) ivar: `_, Gi, _ = solve(Wi, WTi, P, NI)` once after the sweeps, `F["Gi_inv"] = np.linalg.inv(Gi)` (50,000 x 8 x 8);
+  in `event_features`: `c["ivar"] = einsum("rk,rkl,rl->r", pf[er], Gi_inv[it], pf[er])`, `c["dot_lcb"] = dotf -
+  sqrt(pvar + ivar)`, `c["tvar"] = pvar + ivar`, and add `"dot_lcb", "ivar"` to the slate-relative list. Keys read:
+  train.npz `r_ev r_user r_item r_click e_user e_ts e_tb e_dt h_off h_item h_ts`; eval.npz the same in MODE=final (as
+  mg_l1_sals). Outputs exactly as mg_l1_sals: `data/mg_l14_<arm>_va.npy` in pool va_rowidx order + `data/mg_l1_Rva.npy`;
+  `data/l1/mg_l14_<arm>_ev.npy` in eval.npz row order + `mg_l1_Rev.npy`. Arms (val, all in parallel): `a` K16 SPH=8
+  end; `b` K24 SPH=8 end; `c` K8 SPH every; each with W0 in {0, 0.003}; `d` = best of a-c with ANC=0.1 WSNC=0.05. Print
+  raw within-AUC / rho vs blend, rglgb, L1 for every arm before the head (a 2-minute read on whether the projection
+  helped). Finals only for arms that pass the house gate.
+- **Box resources.** As L1: 3-5 GB and 15-25 min per val arm at 8 threads (7 arms in parallel: 30 min wall), finals
+  8-12 GB and 1-2 h each. Gate with `box/gate.py gate --val-rows <job>/data/mg_l1_Rva.npy`, then L10.
+- **Leak note.** Identical to L1: the fit at cutoff c reads impressions/labels with e_ts < c and history entries with
+  h_ts < c; the projection and Gi are functions of that fit only; a row's own history enters only its own fold-in
+  columns; the no-click flag of a skip row comes from its own pre-cutoff event; eval dummy labels are never read.
+
+## L15 [OPEN, rank 2] L-head upgrade pack for every magpie head (L1, L6, L7, L8, L12, L14): production exposure block joined from the box's K24 caches, TARGETS=all training frames, a bigger LightGBM bag and an 11-way MNL head, as one shared helper
+- **Mechanism.** The production GBDT reaches 0.8146 from raw taste columns at 0.788-0.803; L1's head reaches 0.7956 from
+  0.774. Part of that gap is the head's inputs, not the geometry: (a) the exposure block (Q11: +0.00175 val on a GBDT that
+  already had everything else; L1's columns carry NO exposure information, so the gain should be at least as large and
+  orthogonal to taste, i.e. it adds strength without adding rho); (b) frames: L1 trains on events in [c_d, c_d + 1 day)
+  only, production on `pipeline.train_events` TARGETS=all = those PLUS each user's first event later than c_d + 1 day,
+  the rows that look like eval rows (delay up to 168 h, stale features; round 14: first-event-only -0.0003, the mixed
+  population is right) and about 1.3-1.7x more rows; (c) bag: 4 seeds x 900 rounds lr 0.03 leaves 63 min_data 300
+  instead of 2 x 600 (production's n* grid found about 440 rounds at lr 0.05 with backbone; the heads here have no
+  backbone); (d) an 11-way MNL net (2 x 128 MLP on the standardised columns, slate softmax over the 10 rows + a learned
+  no-click logit from the event-level columns, 6 epochs Adam 1e-3) rank-averaged with the GBDT (team evidence: GBDT vs
+  MNL on identical columns rho 0.977, both earn weight; the pair is worth about +0.0003).
+- **Why it matters.** Every L-family is 0.01-0.015 below the bar; (a)-(d) are the cheapest +0.003 to +0.006 available to
+  all of them at once, and (a) comes with no rho cost. Nobody holds "exposure block into a non-production head"
+  (Adarsh's R2 is exposure into rglgb; the box's B grid drops it from production).
+- **Expected.** +0.003 to +0.006 standalone per head (exposure +0.002 to +0.003, frames +0.0005 to +0.001, bag +0.0005,
+  MNL rank-average +0.0003), rho +0.01 to +0.02. L1 0.7956 -> 0.799-0.801 alone; L14 + L15 0.803-0.812. P(some L-head
+  reaches >= 0.805 with it) about 0.4; P(it turns an L-family's gate from +0.0001 into >= +0.00015) about 0.4.
+- **Coder sketch (< 1 h; new file `mg_head.py`, imported by the L scripts with 3-line edits in MODE=head/final).**
+  (1) `frame_events(c, end)`: `np.where((e_ts >= c) & (e_ts < c + DAY))[0]` union each user's first event in
+  `[c + DAY, end)` (copy `pipeline.first_events`: `np.unique(e_user[m], return_index=True)`; do not import pipeline, its
+  globals load caches); `end = C4` in val mode (no event at or after the val cutoff is ever a training target), `end =
+  C7` (27 Jan) in final mode. (2) `extra_cols(rows, which)`: the production K24 cache on the box (J2: `data/s4b24_Xtr.npy`
+  + `s4b24_Rtr.npy`, `s4b24_Xva.npy` + `s4b24_Rva.npy`, `s4b24_cols.txt`; final `data_fb24/final_Xev.npy` +
+  `final_Rev.npy`; or the fam2.sh layout `box/work/k24/{v_*,final_*}`, both handled as in `mg_l11_cols.py`); select
+  columns by regex env `XCOLS` (default `^(ex_|ui_imp|u_exp_|i_imp$|u_imp$|u_since_last_imp)`; read the real names from
+  the cols file and print the list); join by train-row index (`searchsorted` on the sorted cache R, assert every frame row
+  is found: with (1) the frame IS the cache's block, so the join must be exact; val rows = pool rows, a subset of the
+  cache's Rva; eval rows = all of final_Rev). Return float32 X and names; `np.hstack` after `event_features`. (3)
+  `lgb_bag(...)` with the bigger config and (4) `mnl_head(Xtr, ytr, evtr, Xva, evva)` in torch CPU (rows grouped by event
+  via `ev_rows`), writing `<OUTN>m_va.npy`; `<OUTN>x_va.npy` = GBDT, `<OUTN>xm_va.npy` = rank average (probit ranks,
+  equal weights). Outputs as mg_l1_sals (pool va_rowidx order + `mg_l1_Rva.npy`; eval row order + `mg_l1_Rev.npy`).
+  Sanity: the gain table must show exposure columns in the top 20 (else the join is wrong). Apply first to mg_l1b (the
+  kept config) as the control for the pack itself, then to L14's best arm, then to L6/L7/L8/L12 as their fits land.
+- **Box resources.** Frames 1.3-1.7x L1's: val 6-8 GB and about 40 min at 16 threads, final 12-15 GB and about 2 h; MNL
+  head 20-30 min. Needs the box's own J2 K24 caches (present: J2 RUNNING/DONE in box/QUEUE.md) and the L-family fits.
+- **Leak note.** Exposure columns are the production cache's (impressions before each row's cutoff plus the row's own
+  slate; leak-fixed sphfit not involved); later-first frame events have e_ts < the val cutoff in val mode and < 27 Jan in
+  final mode, scored with the c_d fit (features as of c_d, labels at the event); no eval labels; the MNL head reads the
+  same frames.
+
+## L16 [OPEN, rank 3; coordinator: confirm ownership before posting] Implicit-zero population through OUR code and OUR head: own-code WALS / eALS fits of the full user x item matrix (every unobserved cell a confident zero, skips at extra confidence, no-click slates in or out) as `FT_INIT_DIR` arms of the L5 pipeline (JOB-magpie-7)
+- **Mechanism.** The only bomb of this phase came from an item geometry fitted on a DIFFERENT DATA POPULATION: WALS over
+  all 2.7 billion cells with skip confidences (rglgb raw rho 0.906 at 0.8115). Our production chain never sees an
+  unobserved cell; L1 never sees one either (observed-only), which is why L1 and rglgb are themselves at rho 0.871. L16
+  fits Hu-Koren-Volinsky WALS with our own 40 lines (closed form: `G_u = Q'Q + Q'(C_u - I)Q + lam I` over the user's
+  observed items only, `b_u = Q' C_u p_u`; preference 1 for clicks (train + history log), 0 for skips and unobserved;
+  confidence 1 + alpha for clicks, 1 + beta for skips, 1 for unobserved; random init, 15 sweeps; arms alpha in {40, 200},
+  beta in {0, 20}, K in {8, 16}, no-click-slate skips at beta or at 0) and hands Q to the L5 pipeline unchanged
+  (`mg_l5_build_ft.py` rotates onto Q's singular axes, row-normalises, fine-tunes FT_EPOCHS in {0, 4, 16}, sphfit, caches,
+  `box/family.py` exposure family, gate, final). Pre-test before any production arm (2 minutes per cell): raw within-AUC
+  and within rho of cos(history-mean q, q_i) on the pool rows vs blend / rglgb / L1; only cells with within >= 0.775 and
+  rho <= 0.90 go on.
+- **Why it should reach the bar.** rglgb's Russ-YANG LightGBM (204 columns, no exposure, no sphere) reaches 0.8115 on
+  WALS factors; our production head adds exposure (+0.0017), the sphere-8 denoiser (+0.015 within on FT vectors) and the
+  Q28 recipe, so WALS geometry + our head should land at 0.808-0.815. rho: the box's A grid says the fine-tune stays in
+  its init's basin (0.97 to its init), and WALS's basin is 0.906 from the blend, so 0.91-0.95 after the head is the
+  plausible range; FT_EPOCHS 0 / 4 arms are the insurance.
+- **Expected.** Standalone **0.805-0.814**, rho 0.90-0.95; held-out +0.0003 to +0.0007 if kept; P(pass) about 0.35.
+  Independent of L14/L15 (different basin), so it is the item to run if L13 says the item basin matters (arm I at rho
+  <= 0.90) and L5-from-L1 lands under 0.805.
+- **Ownership.** Own code, our head: it is not Adarsh's Q49 (Russ-YANG factor variants into the Russ-YANG LightGBM) and
+  uses no competitor code, so no approval is needed for the code; but it is adjacent to Q49 and to the box session's
+  round-3 list item 1 (ALS-population grid through the production recipe, not yet in box/QUEUE.md). The coordinator
+  should confirm with Adarsh and the box session before posting; if the box has started its ALS grid, L16 reduces to the
+  L5-pipeline hook for its passing cells (one env variable).
+- **Coder sketch (< 1 h; `mg_l16_wals.py`).** Reuse `mg_l5_l1init.py`'s data load and output format: write
+  `data_l16q/<arm>/mg_l1_PQ_K{K}_c{c}.npz` with the keys `mg_l5_build_ft.py` asserts (`Q`, `P`, `cut`, and the config
+  strings `A LAM WS SW INIT SEED`, filled with the WALS values) for c = T0 + d*DAY, d = 1..7. Fit: per sweep, `QtQ = Q.T @ Q`
+  once; for users in chunks of 10k, the observed-cell correction `Q'(C_u - I)Q` is the same sparse-times-outer-product
+  trick as L1's `solve` with weights `C - 1` (`G = QtQ + (Wm @ Z) + lam I`, `b = Wm_cp @ Q` with weights `C * p`),
+  batched `np.linalg.solve`; items symmetric. Then `mg_l5_driver.sh` with `FT_INIT_DIR=data_l16q/<arm>` and its own
+  DATA_DIR per arm (`box/work/l16<arm>e<E>`); arms `K:FT_EPOCHS` = `16:0`, `16:4`, `8:0` on the two best pre-test cells.
+  Keys: train.npz `r_ev r_user r_item r_click e_ts h_off h_item h_ts`, eval.npz histories for the 27 Jan fit (as L5).
+  Outputs: the L5 pipeline's (`fam_X_pva_bag.npy` + `fam_X_Rva.npy`, `l1/fam_X_ev.npy` + `final_Rev.npy`).
+- **Box resources.** WALS fits 3-5 GB, 5-10 min each at 4 threads (7 cutoffs x 6 cells in parallel: 15 min); per
+  production arm as L5 (prep 7 x 30 min at 4 threads, caches 1 h, family 1 h): 3 arms with ARM_P=2 about 4 h wall, < 60 GB.
+- **Leak note.** Fits at cutoff c use train impressions/labels with e_ts < c and click-log entries with h_ts < c; the
+  zeros are the absence of such data, not later data; downstream is the L5 pipeline's leak-fixed production code.
+
+## L17 [OPEN, rank 4; minutes on the box, decides how long to keep pushing L14/L15] Price the bar for the magpie basin: held-out house-gate delta as a function of (standalone, within rho) for synthetic candidates built in L1's direction, next to the binormal prediction
+- **Mechanism.** We know two points: 0.796 at rho 0.85 -> +0.00006 and 0.8115 at rho 0.906 -> +0.0014 (and the round-15
+  binormal model, calibrated on rglgb at 0.93 of actual). The allocation question for the last 48 h is what standalone an
+  L-family needs at rho 0.87-0.92 for +0.0003, and whether two siblings at rho 0.90 with each other beat the best one.
+  Build synthetic candidates `z = z_blend + beta * z_L1 + gamma * z_noise` (probit ranks of the r6_rg blend from
+  `box/kept.json` weights, the mg_l1b head, white noise; within-event, not global, since within rho is the gate's
+  currency), tune (beta, gamma) to hit standalone in {0.796, 0.800, 0.804, 0.808, 0.812} x within rho in {0.85, 0.88,
+  0.91, 0.94}, and run the house gate on each (Caruana refit on event halves, as `box/gate.py`; `tools/loop/mg_gate_nested.py
+  --reps 10` for an SE). Second table: pairs of siblings sharing z_L1 with independent noise at rho 0.90 with each other,
+  jointly vs the better alone. Print the binormal prediction (formula in `docs/R5_LOOP/diag/r15_binorm.py`) beside each
+  cell as the check that the synthetic errors are not too kind.
+- **Why.** If the table says +0.0003 at rho 0.88 needs >= 0.812, L14 + L15 cannot get there in time and the box should
+  spend on L16 / L5 / L6 instead (and the coordinator can say so with a number); if it says <= 0.806, L14 + L15 are the
+  right spend. It also gives L10 the expected size of a "two weak siblings" gain. P(it changes the allocation) about 0.6.
+- **Coder sketch (30 min; `tools/loop/mg_bar.py`).** Inputs: pool npz (`va_<fam>`, `y_va`, `va_rowidx`), `box/kept.json`,
+  `data/mg_l1b_va.npy` + `mg_l1_Rva.npy` (same row order as the pool). Within-event probit ranks: `rankdata` per 10-row
+  event (rows are grouped by event in va_rowidx order; assert `r_ev[va_rowidx].reshape(-1, 10)` is constant per row).
+  Solve (beta, gamma) by a 2-D grid (AUC and rho are monotone in them); for each cell call the gate's Caruana function on
+  pool + candidate vs pool on R event halves. Output `logs_magpie/mg_bar.txt`: two tables (mean delta, SE, binormal).
+  Caveat printed in the header: synthetic errors are a mix of blend + L1 + white noise, not a real family's structured
+  errors; the binormal column and the two real points are the calibration.
+- **Box resources.** Val files only; 20 cells x 10 reps x one Caruana (20-40 s) on 48 cores: about 10 min, < 4 GB per
+  process. No finals, no new data.
+- **Leak note.** Val labels only, in event halves, as the house gate already does; produces verdicts, not scores.
