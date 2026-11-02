@@ -1358,3 +1358,16 @@ cheap prototype test, build spec, leak note. The discoverer appends; the gate ex
   families x3 realisations on box2/box4 (l15_l14xm: L14 col seed + head seeds; k20r5lw6g; lsfx24g/tsfx24g), ~2-3 h each.
 - Expected +0.00003..+0.00010; P(>= +0.00015) 0.15. Leak: clean (same recipes). Lowest priority of the three; never
   ahead of B3 or J12-J14.
+
+## B20 [OPEN] Multi-level taste-code click share (scout idea 1, extends box3's G5/G6 group click share)
+- **Mechanism.** G5/G6 (box3, G5 +0.0002 4/4) add click-share columns for ONE grouping (~20 exposure groups). Build a
+  coarse-to-fine hierarchy over the item vectors at each cutoff (hierarchical k-means on the L14 / production sphere
+  items: e.g. 8 / 32 / 128 / 512 codes, or residual quantisation), and for every level the user-level and global
+  click share / click-vs-shown rates of the candidate's code, computed only from labels and impressions before the
+  cutoff (smoothed, empirical-Bayes), plus the candidate's share relative to its slate. GBDT gets the multi-scale
+  backoff it cannot learn from raw 8-dim cosines at ~5 clicks/item.
+- **Pre-test (< 30 min, box with K24 caches):** add the code-level columns (2 levels first) to the production exposure
+  family next to G6 and gate vs pool + kept; PASS >= +0.00010 (4/4) net of the G6-only control.
+- **Leak note:** codes fitted on item vectors at cutoff c (themselves fitted before c); rates from rows with e_ts < c.
+- **Overlap:** check box3's G5/G6 definition (research_notes box3_*, box/box3_g5_extra.py) first; if G6 already is
+  multi-level, this item is DEAD.
