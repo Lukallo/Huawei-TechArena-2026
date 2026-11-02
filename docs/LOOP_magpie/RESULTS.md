@@ -132,3 +132,13 @@ l15_l1l14xm FAIL on re-gate after the l15_l14xm keep. More factorisations in the
 
 ## L23 averaged item basin (JOB-magpie-21 DONE) — DEAD
 Procrustes averages of L14 + L8 + L12 sphere items collapse to the L14 anchor (L8/L12 items too weak to move it); the L8 rider fails the gate. The l15_l23 rider in JOB-magpie-25 is therefore moot.
+
+> **FINAL-PICK EVIDENCE (2 Nov 04:37 box time):** honest kept set = r6_rg pool + **l15_l14xm** + rggen, val **0.81800 (+0.00053)**,
+> vs autokeep (6 kept) 0.81797; difference -0.00003, public SE 0.00009 (indistinguishable on the board). Carry board = 1.01 x val.
+> File: box_l18_honest.csv (release box-results). Recommendation: final = honest set (same val, 4 fewer families).
+
+## L18 kept-set audit (JOB-magpie-17 DONE) and L19 pick protocol (JOB-magpie-18 DONE)
+Drop-one (40 outer halves): l15_l14xm +0.00058 (40/40) KEEP; rggen +0.00005 (36/40) KEEP; k20r5lw6g +0.00002 DROP;
+mg_l1b, mg_l14_b0, l15_l1xm +0.00000 DROP. Honest nested greedy +0.00067 vs sum of autokeep deltas +0.00076 (0.88).
+L19: paired SE public/private: kept vs pool 0.00016/0.00010; kept vs honest 0.00009/0.00006 (P pub>0 0.35).
+Winner's curse best of 2/3/5/10 uploads +0.00006/9/13/17. Rule: pick by honest val; public override only > 2 SE.
