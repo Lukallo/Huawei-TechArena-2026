@@ -522,9 +522,9 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   without it); caches and exposure columns are the production code (impressions before each row's cutoff plus the
   row's own slate). The ft writer refuses to reuse an ft file without its L5 marker, so no SVD-init file can slip in.
 
-## JOB-magpie-8 [BLOCKED: 019f1a3 runs (k16f 1:06:40, 2.4 GB) but output looks broken, same signature as L12: raw pm_dot AUC 0.53238 within 0.5366 rho blend 0.0341; LightGBM head mg_l7_k16f AUC 0.58860 within 0.5623 rho blend 0.0751 (rows = pool va_rowidx); stopped the other 3 configs, not gated] L7: Gibbs BPMF on L1's signed observed-only matrix (started from L1's ALS) -> posterior mean / sd / E[cos] / within-slate win-probability columns + LightGBM head, gate, finals
+## JOB-magpie-8 [OPEN, LOW: fixed at loop-magpie@5b21bce (06:36). Cause: shrinkage collapse, not indexing. The learnt Normal-Wishart prior sets an effective ridge above L1's collapse point (L1 at LAM=10 gives raw 0.539 / within 0.536, exactly L7's 0.532 / 0.537). New default PRIOR=ridge (fixed Lam = alpha*LAM*I, posterior mode = L1's ALS); PRIOR is in the cache key, so old collapsed caches are not reused; check the box log: ALS-init within ~0.77 then decaying sample lines confirm it. New asserts: per-fit cut/evs tags, cache checks, raw recompute from factors on 1,000 rows, QCHK quality guard (posterior within-AUC > 0.6 and within 0.05 of the ALS init). Low priority: L17 found no headroom along L1's direction; run k16f only, the rest only if it passes.] L7: Gibbs BPMF on L1's signed observed-only matrix + head, gate, finals
 - from: loop-magpie · posted: 2026-11-02 00:02
-- code: loop-magpie@019f1a3 (`mg_l7_bpmf.py`, repo root; self-written numpy/scipy BPMF from Salakhutdinov & Mnih 2008,
+- code: loop-magpie@5b21bce (`mg_l7_bpmf.py`, repo root; self-written numpy/scipy BPMF from Salakhutdinov & Mnih 2008,
   self-contained copy of L1's matrix / ALS / columns, does not import mg_l1_sals.py; no Russ-YANG/hw_comp code, and a
   different matrix from Q49: observed cells only, no implicit zeros)
 - what: at every cutoff c, L1's matrix (clicks +1 weight 1, skips -0.3 weight 0.1, nothing on unobserved cells) and L1's
