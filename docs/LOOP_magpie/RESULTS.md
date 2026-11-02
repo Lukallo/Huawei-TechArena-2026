@@ -196,3 +196,7 @@ No event-level / P(any) work can pay. L7 (JOB-magpie-8) closed: ridge-prior chai
 event-fold arm -0.00021, user-fold -0.00029, sanity (day-3 vectors) -0.00347. Cleaner training-frame taste features hurt: the model needs
 training rows whose feature noise matches eval rows. Big-step round 1 (B1-B4): no lever left. Box fleet: box1 queue done, box2 idle,
 box3/box4 on the bomb hunt (box4 batch 1 negative: off-log clicks, item-CTR drift, has-click vs delay, contextual taste).
+
+> **LICENCE-SAFE FALLBACK (JOB-magpie-26, box1, for Luka only):** pool and kept WITHOUT rglgb/tsfx24g/rgxe/rggen, refit:
+> held-out +0.00039 over r6_rg (40/40); licence cost vs the r7joint refit set **-0.00039** (SE 0.00001, 0/40). Est. board ~0.8313.
+> No family re-admitted. CSV box_norg_LUKA_DECISION_ONLY.csv on box1 only (rank corr 0.9985 vs box_r7joint_refit.csv).
