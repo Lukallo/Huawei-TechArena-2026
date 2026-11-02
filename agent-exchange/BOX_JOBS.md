@@ -1773,7 +1773,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   from fits at the same cutoff and mode (the driver refuses a QLOAD template that does not resolve to `_<mode>_c`).
   No eval labels are read.
 
-## JOB-feinmaster-1 [RUNNING box] Export the box_auto_2 pool (5 kept riders) + house-gate A1 `exporesid` vs r6_rg pool + kept
+## JOB-feinmaster-1 [DONE] Export the box_auto_2 pool (5 kept riders) + house-gate A1 `exporesid` vs r6_rg pool + kept
 - from: loop-feinmaster (Nihal) · posted: 2026-11-02 11:20
 - why: A1 `exporesid` (feinmaster F1: within-event exposure residual on the r6_rg blend, incl. history items as exposure) gates
   +0.00024 4/4 over the r6_rg pool, but several box_auto_2 riders use the production exposure block, and JOB-magpie-25's
@@ -1802,3 +1802,13 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   history with h_ts < T0; labels never used for features).
 
 - 2026-11-02 11:07 box QUEUE J8: Adarsh's rggen + rgxe rebuilt on the box (6822198, rg4 frames from JOB-adarsh-r7-1) and kept (house +0.00006 4/4 each vs pool + box kept). Candidates on box-candidates: **box_r7joint.csv** (fixed weights, val 0.81798 = +0.00051 over r6_rg, 4/4) and **box_r7joint_refit.csv** (Caruana-refit weights, held-out +0.00021 over the fixed blend 4/4; rgxe replaces rglgb). box_pool.npz updated (7 families).
+- result (box, 2 Nov 05:20): **export** `pool_box_auto_2.zip` on release box-results = `pool_box_auto_2.npz/json` (10 r6_rg
+  families + the 5 box_auto_2 riders mg_l1b, k20r5lw6g, mg_l14_b0, l15_l1xm, l15_l14xm; json = box_auto_2 weights) and
+  `pool_box_current.npz/json` (kept set at export: + rggen; rgxe was kept after it, see box_pool.npz). Same layout as
+  pool_r6_rg.npz (y_va, va_rowidx, ev_rowid, va_/ev_<fam>; riders rank-normalised). **Gate** (box/gate.py house rule; A1 eval
+  remapped to ev_rowid order; base = r6_rg + 7 kept incl. rggen, rgxe; pool val 0.81798):
+  (a) vs pool + kept: `fm_exporesid` alone 0.81766, rho 0.984, house +0.00005 (4/4) [4e-5 5e-5 3e-5 6e-5], weight 16.2/48,
+  fixed w8 +0.00004 (4/4): FAIL vs the box bar (+0.00010 since 2 Nov).
+  (b) l15_l14xm out of the base: house +0.00002 (3/4) [2e-5 3e-5 -1e-5 5e-5].
+  (c) l15_l14h not kept (JOB-magpie-25 still running): no (c).
+  Control: the r6_rg blend itself as candidate: house +0.00001 (3/4), so A1 nets about +0.00004 over the blend control.
