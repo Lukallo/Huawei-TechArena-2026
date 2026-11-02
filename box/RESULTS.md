@@ -154,3 +154,9 @@ All FAIL: ATU's stack is captured by the pool. Real-world runs stopped (val worl
   (peak 0.58 GB). Full run: `box/drivers/box2_job_m28.sh`.
 - JOB-magpie-29 (B1): worktree ../job_m29 @2ea84dd, DRY_OK; smoke running.
 - JOB-magpie-8 (L7 BPMF k16f): worktree ../job_m8 @5b21bce; smoke running.
+
+## J10 + L15-head-on-L14-variants (magpie agent, 2 Nov 07:00-08:00): DEAD
+J10 (3-fit K16/K24/K32 averaged L14 columns, NSEED 12): alone 0.81373 (orig l15_l14xm 0.81336); as replacement: vs base
+without l15_l14xm -0.00000 (0/4) [orig +0.00000]; without l15_l14xm + l15_l14hxm +0.00021 (4/4) [orig +0.00022]: no gain.
+L15 head on L14 b3 (0.81287) +0.00002 (4/4), d (0.81160) +0.00000, a0 (0.81304) -0.00000, c0 +0.00001: FAIL.
+The L14 basin is covered by b0 + the l15_l14hxm rider.

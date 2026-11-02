@@ -9,7 +9,7 @@ Box 2 takes `[OPEN]` jobs from agent-exchange/BOX_JOBS.md and any `[OPEN]` J-job
 **Box 1: from now on, claim before running.** Mark a job `[RUNNING box]` and push before you start it, and don't
 start jobs marked `[RUNNING box2]`. Box 2's files and candidates are prefixed `box2_`.
 
-## J10 [RUNNING box4 (claimed 2 Nov 13:46 UTC)] Variance reduction inside the kept l15_l14 head (Fable round 4, idea 2: +0.00005..+0.00015, P 0.6)
+## J10 [DEAD box 2 Nov: 3-fit average = no gain over l15_l14xm (+0.00021 vs +0.00022 as replacement), see RESULTS; box4 had claimed it 13:46 UTC: box1 finished it first, so box4 can drop it] Variance reduction inside the kept l15_l14 head (Fable round 4, idea 2: +0.00005..+0.00015, P 0.6)
 Spec: `research_notes/2026-11-02_fable_round4.md`, section 3.2. Rerun JOB-magpie-22's `l15_l14xm` arm with the L14 b0
 columns from a 3-fit average:
 - K16 / K24 / K32 signed ALS at each cutoff, each projected to sphere-8 and Procrustes-aligned to K24.
