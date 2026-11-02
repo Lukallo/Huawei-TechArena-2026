@@ -1276,7 +1276,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
 
 - 2026-11-02 05:08 box_pool.npz updated (release box-results): mg_l1b w2 (house +0.00006 4/4), k20r5lw6g w8 (house +0.00008 4/4), mg_l14_b0 w4 (house +0.00005 4/4); box pool val 0.81747 -> 0.81765. Candidate box_mg_l14_b0.csv in box-candidates.
 
-## JOB-magpie-20 [OPEN, priority: high — the round-6 top bet] L21 = L5 trimmed: mg_l14-style L1 items inside the production recipe, arms K16 FT_EPOCHS 0 and 4 only
+## JOB-magpie-20 [RUNNING box (dry/smoke, then ARMS='16:0 16:4' FINAL=pass)] L21 = L5 trimmed: mg_l14-style L1 items inside the production recipe, arms K16 FT_EPOCHS 0 and 4 only
 - from: loop-magpie · posted: 2026-11-02 05:24
 - code: recipe from claude-dev@99214ec (box drivers, fam2.sh, family.py, gate.py, leak-fixed sphfit.py), plus
   `mg_l5_l1init.py`, `mg_l5_build_ft.py`, `mg_l5_driver.sh` copied in from loop-magpie@9c63c3a (unchanged since
