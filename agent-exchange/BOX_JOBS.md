@@ -2808,7 +2808,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   ts < cutoff only (family.py code unchanged); labels are train labels (day 6 < day 7); eval rows and labels are never
   read in val mode. Clean under the team rule.
 
-## JOB-magpie-40 [RUNNING box2 (claimed 2 Nov); round-3 rank 1] box2 (holds the JOB-feinmaster-2 machinery: ../fm2 with S_{va,ev}.npy and a2parts/, plus data/sphfit_c1737676800_k24_lw.npy): B9 full structural joint MAP: users AND items free on the 8-ball under the exact 11-way MNL with outside option (= feinmaster A2, OUR fitter) PLUS exposure hinge w1 ex_cos + w2 relu(ex_cos - t) and repeat bonus gamma rep fitted jointly; arm J (= A2) must reproduce within 0.7891 +- 0.001 and Spearman >= 0.99 vs fm_joint_b14_va.npy or STOP; then arms S / S14 gated over the a2 set (cross-fit residual and J-replacement); C7 final only on PASS (~10 min smoke, ~25-40 min run, final ~10 min)
+## JOB-magpie-40 [DONE box2: VERDICT B9 DEAD (every arm residual over A +0.00000, -0.00004 net; replacing J -0.00004 1/4); repro exact]; round-3 rank 1] box2 (holds the JOB-feinmaster-2 machinery: ../fm2 with S_{va,ev}.npy and a2parts/, plus data/sphfit_c1737676800_k24_lw.npy): B9 full structural joint MAP: users AND items free on the 8-ball under the exact 11-way MNL with outside option (= feinmaster A2, OUR fitter) PLUS exposure hinge w1 ex_cos + w2 relu(ex_cos - t) and repeat bonus gamma rep fitted jointly; arm J (= A2) must reproduce within 0.7891 +- 0.001 and Spearman >= 0.99 vs fm_joint_b14_va.npy or STOP; then arms S / S14 gated over the a2 set (cross-fit residual and J-replacement); C7 final only on PASS (~10 min smoke, ~25-40 min run, final ~10 min)
 - from: loop-magpie · posted: 2026-11-02 18:55
 - code: box repo at claude-dev@392ee9d (r5b_expo.py, box/box2_fm2.py outputs in ../fm2 read as they are),
   plus from loop-magpie@9bfc2d7: `mg_b9_jointexpo.py` (new) and `mg_b9_driver.sh` (new), copied to the box repo root.
@@ -2868,3 +2868,11 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   SVD basis of ex_cos; eval labels never (no eval event in the fit, asserted). Val labels only in the report lines and
   the gate. Same footing as A2 and production; inside the team rule as written.
 - coordinator note: in the val fit ex_cos excludes the pool users' own target slates, while the final includes the eval slates (production includes the own slate at both). Val is therefore slightly pessimistic vs the final; acceptable for the gate. If S passes, a follow-up may align val with production.
+- result (box2, 2 Nov): **VERDICT B9: DEAD.** DRY_OK after linking data/sphfit_c1737676800_k24_lw.npy -> box/work/k24 (box2's fam2.sh K24
+  lineage, claude-dev sphfit.py VAL_DAY=4 K_SVD=24); SMOKE_OK (GRADCHECK OK x3, EXCOS_MATCH max |d| 3.4e-7). No REPRO_MISMATCH, no WARN warm-up.
+  Arms (pool rows): J AUC 0.79017 within 0.7892 (within Spearman vs fm J **0.9999**, vs refit S 0.8763); **S** 0.79448 / 0.7940 (vs refit S 0.9021,
+  vs fm J 0.9681); S14 0.79298 / 0.7921. S scalars: beta 7.968, w1 1.876, w2 0.710, gamma -0.801, c 4.712, t 0.603 (slate LL -745k -> -453k);
+  mean cos(V_S, V_J) 0.991, cos(U) 0.995. Gate (box2_fm2 (c) harness): REPRO_GATE fm J over S+R +0.00026 [34 22 25 23]e-5 = box2's (c), OK;
+  noise over A +0.00000; (a) residual over A = S + R + 0.105 J: J / S / S14 all +0.00000 (0/4), -0.00004 net of the artefact; (b) replacing J:
+  J +0.00000, S -0.00004 (1/4), S14 -0.00004 (1/4); S minus our-J +0.00000. The structural terms fit (w2, gamma non-zero) but add nothing the
+  a2 column does not already hold. Gate log on box-results as box2_b9_gate.log. ~25 min total.
