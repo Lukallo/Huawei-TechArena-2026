@@ -1289,10 +1289,17 @@ cheap prototype test, build spec, leak note. The discoverer appends; the gate ex
   click density, was +0.00002 in R5 r14).
 - Leak: val labels only, cross-fit by event; nothing written to kept.json or a CSV.
 
-## B3 [OPEN, rank 3, small, ~1 h box, idle time only; BIGSTEP.md §2 B3] No-click slates as negatives in the production fine-tune (box A1 `oo`: +0.0010 within, rho 0.972) as a BACKBONE SWAP inside one K24 exposure family, never gated this way
+## B3 [CODED (mg_b3_oo_ft.py, mg_b3_driver.sh; JOBS_DRAFT JOB-magpie-B3, box1), rank 3, small, ~1 h box, idle time only; BIGSTEP.md §2 B3] No-click slates as negatives in the production fine-tune (box A1 `oo`: +0.0010 within, rho 0.972) as a BACKBONE SWAP inside one K24 exposure family, never gated this way
 - `box/drivers/fam.sh` K24 with the `oo` fine-tune in place of `get_ft` (same SVD init/epochs, learned c0 as in
   box/embtest.py) -> box/family.py -> box/gate.py vs pool + kept, next to the same-recipe control (plain K24 rebuild
   gates at +0.00006 = noise floor). PASS: >= +0.00015 (4/4) net of the control. Expected +0.0000..+0.0004. Leak: clean.
+- Coded (loop-magpie): `mg_b3_oo_ft.py` = embtest.py's `oo` fit_variant ported onto build_ft.py's exact SVD init and
+  get_ft_log's inputs, returns V, b (+ c0), writes the production ft name `ft_c{c}_k24_r0.4_c0.35_e16_lw0.3.npz` +
+  `.b3oo` marker per cutoff day 1-7 into `box/work/b3oo24`; fam2.sh then skips build_ft and runs the leak-fixed sphfit
+  + val/final caches on them unchanged. Control `box/work/b3ctl24` = fam2.sh as is. Leak asserts: click log ts < c,
+  slate e_ts / r_ts < c, impressions r_ts < c. `B3_CHECK=1` port check (oo off == production finetune_log, PORT_OK) in
+  smoke. `mg_b3_driver.sh dry/smoke/run`: family.py val + gate.py (from $BOX) for both, paired net per house half
+  (`mg_b3_oo_ft.py net`), finals only on PASS. Untested (laptop: py_compile + bash -n only).
 
 ## B4 [OPEN, rank 4, small, 10 min; confirm with Adarsh first (his Q7 is OPEN, not in the LOOP_CLAIMS owned list); BIGSTEP.md §2 B4] Heteroscedastic users in the item fit: each user's softmax examples weighted by clip(beta_u / mean, 0.5, 2)
 - `splithalf.py` at the day-4 cutoff, K14, with vs without the weights (beta_u from events < c). PASS: c_AB +0.010,
