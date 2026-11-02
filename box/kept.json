@@ -49,9 +49,9 @@
  },
  {
   "name": "rgxe",
-  "val": "../jobs/j8/out_j8/va_rgxe.npy",
+  "val": "../jobs/j8/out_j8/va_rgxe3.npy",
   "val_rows": "../jobs/j8/out_j8/pool_Rva.npy",
-  "ev": "../jobs/j8/out_j8/ev_rgxe.npy",
+  "ev": "../jobs/j8/out_j8/ev_rgxe3.npy",
   "ev_rows": "../jobs/j8/out_j8/pool_Rev.npy",
   "w": 4.0
  }
