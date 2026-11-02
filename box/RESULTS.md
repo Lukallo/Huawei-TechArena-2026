@@ -13,7 +13,7 @@ sf/lw/old families (all negative), ATU audience views (`audience_exp.py`, −0.0
   VAL_DAY=4 cache `v_*`, final cache). `box/drivers/run_fam.sh LINEAGE FAMILY "KNOBS"`: `box/family.py` (Adarsh's
   r6_q28 recipe: Q11 + Q23 exposure columns, backbone init, n* rounds on a 600 grid, final n* x 1.42), gate, final only
   on PASS. Note: n* is picked on full val (as in r6_q28), so the gate number carries a small selection optimism.
-- Python 3.11 venv (box default python3 is 3.9). Peak RAM: embtest ~1.2 GB.
+- venv is Python 3.9 (the first, interrupted setup call created it before the 3.11 venv; everything runs on it; not rebuilt mid-run). Peak RAM: embtest ~1.2 GB.
 
 ## A1 / A2 / A4: item fine-tune variants (Fable H2 pre-test), K14, day-4 cutoff
 Claimed 1 Nov. `box/embtest.py`, `box/drivers/emb.sh`. Clicked day-4 first events (30,157), sphere8 cos score.

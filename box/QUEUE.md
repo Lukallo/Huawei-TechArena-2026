@@ -11,7 +11,7 @@ loops alongside ours, since they are the team's ideas and get equal priority. Us
 [DONE] / [BLOCKED: why] in BOX_JOBS.md on main (pull with rebase, edit only that job's block, push). Upload outputs
 with `python box/ghrel.py upload box-results <file>`. If the job asks, run `box/gate.py gate` and paste the folds.
 
-## J6 [BLOCKED: needs train.csv + evaluation.csv in the repo root (portal download, Luka); repos cloned + audited in box/ext: no network calls, only self-re-invoking subprocesses; ATU ships submissions/ which the box never reads], PRIORITY Rebuild public pipelines as decorrelated lineages (the rglgb route: +0.0014 from a 0.8275 pipeline)
+## J6 [RUNNING box: CSVs + data_v4 done; ATU, Engr-Riaz, H1di running; Ife-Ojo BLOCKED (repo lacks feature/ingestion/trainer code for ~half its 98 features, XGB/CatBoost/specialist trainers; only LFS-pointer caches; README says raw rebuild not included); H1di has no booster/SASRec in the public repo, only MF + item2vec scorers, gated as sub-models], PRIORITY Rebuild public pipelines as decorrelated lineages (the rglgb route: +0.0014 from a 0.8275 pipeline)
 Approved by Luka (2 Nov): run other teams' public code on our split, as Adarsh did with Russ-YANG. **Never use their
 prediction files. Only our own runs of their code.** Strength ~0.82+ with low within-event Spearman vs the pool is
 what pays.
