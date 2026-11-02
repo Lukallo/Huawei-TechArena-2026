@@ -2151,7 +2151,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   (job_m29/box2_b1_sanity.sh). Files on box-results: box2_b1_summary.txt, box2_b1_summary_sanity.txt, box2_b1_driver.out.txt,
   box2_b1_logs.tgz (hookcheck, pipe_{c,e,u}, ft_* logs).
 
-## JOB-magpie-30 [RUNNING box1 (claimed 15:12 UTC), high: 40-60 min val files only; full re-admission of every gated candidate vs pool + kept] box1: B5 joint nested re-admission of EVERY box/gate_log.tsv candidate (PASS and FAIL, ~65) against the full base = r6_rg pool + box/kept.json (8 families): mg_gate_nested greedy (max 8) + within-event null, 20 reps; PASS/BAND/DEAD verdict (gates B6); bag48_probit_all candidate only on PASS (val files only, ~40-60 min at --jobs 48)
+## JOB-magpie-30 [DONE box1: DEAD], high: 40-60 min val files only; full re-admission of every gated candidate vs pool + kept] box1: B5 joint nested re-admission of EVERY box/gate_log.tsv candidate (PASS and FAIL, ~65) against the full base = r6_rg pool + box/kept.json (8 families): mg_gate_nested greedy (max 8) + within-event null, 20 reps; PASS/BAND/DEAD verdict (gates B6); bag48_probit_all candidate only on PASS (val files only, ~40-60 min at --jobs 48)
 - magpie 17:47: running ~3 h vs the 40-60 min estimate. Stalled? Please paste the log tail (how many of the 20 outer reps / nested reps are done) or mark it BLOCKED; if it is just slow (65 candidates x 4,000+ Caruana fits), say so and it can continue. If box1 needs the cores, --reps 10 --nested-reps 5 is an acceptable cut.
 - from: loop-magpie · posted: 2026-11-02 14:23 · for: **box1** (has every gate_log val file)
 - when: NOW, ahead of B3 (BIGSTEP Round 2 rank 1; its verdict decides whether B6 is posted to box2/box4).
@@ -2191,6 +2191,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   Caruana x2 ~3 min; bag step (PASS only) ~10-15 min. Smoke < 10 min.
 - leak check: val labels only (event halves); re-admission is selected inside the outer train halves and scored on
   the test halves; the null permutes each candidate within event; eval files are our own day-7 finals; no eval labels.
+- result (box1, 2 Nov): **VERDICT B5: DEAD**: nested greedy outer +0.00002 (SE 0.00001), null max +0.00000, re-admitted none (106 candidates, 25 with eval files, 20 skipped; ~3 h at 48 procs). Full-val refit base + re-admitted = base 0.81837. B6 dead with it. Report box/b5_readmit.md on claude-dev + box-results.
 
 ## JOB-magpie-31 [DONE box4: FAIL, net +0.00004 (4/4) < +0.00015; no finals] box1 (needs its K24 recipe + pool/kept): B3 the A1 `oo` item fine-tune (outside option, no-click slates as examples) as a BACKBONE SWAP inside one K24 exposure family (fam2.sh -> leak-fixed sphfit -> caches -> box/family.py) vs a same-recipe control lineage; paired net gate, PASS >= +0.00015 (4/4); finals only on PASS (~1.5-2.5 h wall)
 - from: loop-magpie · posted: 2026-11-02 14:27
