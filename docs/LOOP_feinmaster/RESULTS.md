@@ -410,3 +410,4 @@ Gate: s0 = fm_a1joint14_va (A1 + 0.105 cen(j14)), Gate.one 4 user folds; noise -
   **spread over 5 fits: min +0.00028, median +0.00028, max +0.00030, sd 0.00001.** Over A1 (residual): +0.000278..+0.000314; rank corr vs s0 0.994.
   Average of 5: net +0.00029 4/4; minus A2 +0.000005 [1 1 1 -1]e-5 (3/4) -> FAIL the +0.00005 bar: no new CSV. Fits 1.25 GB / ~4 min; gates 0.6 GB.
 - (D) 2 Nov ~21:20: note to Adarsh on main f3441f9 (`agent-exchange/2026-11-02_nihal-to-adarsh_final-greedy-a2.md` + README row): re-run the final team greedy with the A2 family (42361fb) as a pool family alongside the kept riders (incl. B18) instead of A2 at fixed g 0.105 on box_r7joint_refit; keep the A2 file (board 0.832010) as fallback.
+- Watch 21:58: new box-candidates file box2_a2_combo3.csv (21:51, no note on main); rank corr vs box2_r7joint_a2 0.99953, vs combo2b 0.99993, vs refit 0.99814 -> already contains A2; board unchanged #18 0.832010. No BOX_JOBS request.
