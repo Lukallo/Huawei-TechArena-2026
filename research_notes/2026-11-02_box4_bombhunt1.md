@@ -38,7 +38,7 @@ do not cover explicitly (slate-composition effects on the clicked share beyond M
 a candidate's odds beyond their own utilities), and on the click sampler (does the same user re-click the same item within a slate
 sequence beyond static replay).
 
-# Batch 2 (14:15-14:45 UTC): slate context (IIA) and re-clicks beyond the visible 20, both negative
+# Batch 2 (14:10-14:22 UTC): slate context (IIA) and re-clicks beyond the visible 20, both negative
 Harness: r6_rg pool rank-probit blend on its 479,090 val rows (47,909 day-4 first events, 30,145 clicked; within-AUC 0.8052 as
 in round 3), conditional logit (11-way softmax over the 10 rows of clicked events) on the pool score plus one covariate; LR =
 likelihood-ratio statistic vs the pool alone.

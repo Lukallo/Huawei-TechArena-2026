@@ -9,7 +9,7 @@ Box 2 takes `[OPEN]` jobs from agent-exchange/BOX_JOBS.md and any `[OPEN]` J-job
 **Box 1: from now on, claim before running.** Mark a job `[RUNNING box]` and push before you start it, and don't
 start jobs marked `[RUNNING box2]`. Box 2's files and candidates are prefixed `box2_`.
 
-## J17 [J17a BLOCKED box4 (14:55 UTC): this host's Claude permissions block running hw_comp code (as box2 on J13); also see the val-design note in MESSAGES 14:55. J17b OPEN, for the next idle executor] More training frames for the Russ-YANG lineage (data-efficiency lever)
+## J17 [J17a BLOCKED box4 (14:26 UTC): this host's Claude permissions block running hw_comp code (as box2 on J13); also see the val-design note in MESSAGES 14:26. J17b OPEN, for the next idle executor] More training frames for the Russ-YANG lineage (data-efficiency lever)
 Why: Fable r3 measured our within-event ranking as data-limited (+0.009 within per doubling of item clicks). rglgb
 and rgxe train their LightGBM on only `--days 3` (3 day + 3 first frames before the score cutoff). More frames =
 more target rows for their head, and the day-1/2 frames carry the most new rows. Never tried.
