@@ -1,8 +1,8 @@
 # Phase 1 leaderboard (semi-live)
 
-Fetched 2026-11-02 12:53 UTC. 70 teams. Changes since the previous fetch are marked.
+Fetched 2026-11-02 13:23 UTC. 70 teams. Changes since the previous fetch are marked.
 
-**Learn2RecSmartly: #18 at 0.831780.** #15 is 0.832291, so we are below the line by 0.000511.
+**Learn2RecSmartly: #18 at 0.831780.** #15 is 0.832491, so we are below the line by 0.000711.
 
 | # | Team | Score | Change |
 |---|---|---|---|
@@ -16,18 +16,18 @@ Fetched 2026-11-02 12:53 UTC. 70 teams. Changes since the previous fetch are mar
 | 8 | Slopify⁶⁷ | 0.833052 |  |
 | 9 | prjkt-avengers | 0.833013 |  |
 | 10 | free lunch | 0.832977 |  |
-| 11 | P3 Labs | 0.832744 |  |
-| 12 | Rererererecommendation | 0.832727 |  |
-| 13 | YLZ | 0.832576 |  |
-| 14 | Nova | 0.832491 |  |
-| 15 ✂ | PROMETHEUS | 0.832291 |  |
-| 16 | The Dark Triad | 0.832073 |  |
-| 17 | access-1 | 0.831841 |  |
+| 11 | access-1 | 0.832747 | +0.000906 |
+| 12 | P3 Labs | 0.832744 |  |
+| 13 | Rererererecommendation | 0.832727 |  |
+| 14 | YLZ | 0.832576 |  |
+| 15 ✂ | Nova | 0.832491 |  |
+| 16 | PROMETHEUS | 0.832291 |  |
+| 17 | The Dark Triad | 0.832073 |  |
 | 18 | **Learn2RecSmartly** | 0.831780 |  |
 | 19 | Epsilon | 0.831467 |  |
 | 20 | SSS | 0.831130 |  |
 | 21 | MUnemployed | 0.830839 |  |
-| 22 | Vitality | 0.830536 | +0.000087 |
+| 22 | Vitality | 0.830536 |  |
 | 23 | ⚡THUNDERSTORM~Boom⚡Ka⚡Ka | 0.830479 |  |
 | 24 | Triple T | 0.830441 |  |
 | 25 | Success | 0.829594 |  |
