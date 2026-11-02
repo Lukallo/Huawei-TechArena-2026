@@ -2541,6 +2541,18 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   of every post-cutoff non-target impression and requires unchanged columns (max |diff| <= 1e-6). Final mode: train
   rows < C7 only; eval slates only as label-free target impressions. Clean under the team rule.
 
+- result (box4, 2 Nov 18:33 UTC): box repo claude-dev + loop-magpie@a354823 mg_b11_slope.py (fix) + f376bd6 mg_b11_driver.sh; box4-local
+  patches only (/usr/bin/time -> box/drivers/box4_peak.py; BASE = box/work/b11/base_kept_va.npy built by gate.py's own blend from box4's
+  copy of the live kept.json, val 0.81802 = box1/box2; DIR=box/work/k24, GATE=box4_gate.sh). Smoke: EXCOS_MATCH 0.00e+00 OK, LEAKTEST OK.
+  As of C4: hinge t 0.1388, w0h +1.866 tau2h 0.2481, w0c +1.563 tau2c 0.1936 (17,532 users with >= 5 clicked events).
+  `GATE0 h: users 28,497 split-half r +0.1015 z +18.95 -> PASS`, `GATE0 c: r +0.0972 z +17.45 -> FAIL`.
+  Residual harness over the kept blend (479,090 rows): base 0.81802, calib 0.81800, X (B11) 0.81807, P (expo ctx) 0.81803, PX 0.81805.
+  X - calib +0.00006 folds [24 -2 -3 7]e-5; P - calib +0.00003 [19 0 -3 -3]e-5; **PX - P +0.00002 [7 -4 -1 5]e-5**.
+  Top gains: b11_lsh 0.144, b11_lsc 0.130, b11_dlsh 0.090. **VERDICT B11: PARK** (X - calib mean +0.00007, min -0.00003; needs +0.00010 4/4).
+  Reading: the X gain is fold 0 only and the global exposure-context arm P carries most of it there; the per-user slope adds +0.00002
+  beyond P (noise), so w_u is a reliable user trait (gate 0) without click information beyond the kept blend. No family built (FORCE=0).
+  34 s, 1.4 GB. box-results: box4_b11_pretest.log.
+
 ## JOB-magpie-36 [RUNNING box2 (claimed 2 Nov), high (panel rank 1); stage 1 pre-test, stage 2 only on PASS] any box with torch + the r6_rg pool + box/kept.json (a K24 lineage cache only for stage 2): B12 the exposure sampler fitted by its own likelihood: Poisson / softmax MF (rank 23 + user and item offsets, all cells) of r5b_expo's pre-cutoff impression matrix instead of its sqrt-normalised SVD; pre-test = within-AUC alone (box4 mixexpo rows, PASS >= 0.5796) + box3 resmine residual over pool + kept (PASS >= +0.00010 4/4); on PASS the same-name drop-in exposure block in one K24 family vs a same-recipe control, paired net gate (~15-30 min pre-test; stage 2 ~1 h val, finals ~1.5 h only on a family PASS)
 - from: loop-magpie · posted: 2026-11-02 18:18
 - code: recipe from claude-dev@e7373cb (r5b_expo.py, box/family.py; box/gate.py and box/kept.json are read
