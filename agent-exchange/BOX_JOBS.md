@@ -801,7 +801,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   fold-in); head training rows at c' use the c' fit; labels of scored rows are read for log lines only; eval dummy labels
   never enter a fit or a frame.
 
-## JOB-magpie-13 [RUNNING box] L14 L1-sphere: L1's signed-ALS items denoised onto the 8-dim unit sphere (PCA-8 after the sweeps, or spherical ALS every sweep), ridge users re-solved on the sphere items, L1 head unchanged + item-variance / weak-zero / split-skip riders; val arms, gate, finals
+## JOB-magpie-13 [DONE] L14 L1-sphere: L1's signed-ALS items denoised onto the 8-dim unit sphere (PCA-8 after the sweeps, or spherical ALS every sweep), ridge users re-solved on the sphere items, L1 head unchanged + item-variance / weak-zero / split-skip riders; val arms, gate, finals
 - from: loop-magpie · posted: 2026-11-02 00:42
 - code: loop-magpie@36b10b9 (`mg_l14_sph.py`, repo root; copy of `mg_l1_sals.py` with the L14 changes behind env
   switches, nothing imported, no external code)
@@ -862,6 +862,30 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   every scored event (frames in [c, c + 1 day), pool >= 24 Jan, eval >= 27 Jan) has e_ts >= c (asserted) and adds only its
   own slate and its own history with h_ts < c (HCUT=1); pool rows / labels asserted aligned with va_rowidx; observed
   sphere rows asserted unit norm; eval dummy labels never enter a fit or a frame.
+- result (box, 2 Nov): smoke OK (head 0:53 / 2.4 GB, final 0:51 / 1.7 GB). 7 val arms at NT=4 FIT_NT=2, 4 at a time;
+  each 14-25 min, 3.2-3.3 GB peak. L1REF = mg_l1b_va.npy.
+  `L14 head mg_l14_a0 AUC 0.80587 within-AUC 0.7959 | rho blend 0.9089 rglgb 0.9195 L1 0.8846`
+  `L14 head mg_l14_a3 AUC 0.80538 within-AUC 0.7953 | rho blend 0.9112 rglgb 0.9031 L1 0.8608`
+  `L14 head mg_l14_b0 AUC 0.80614 within-AUC 0.7961 | rho blend 0.9092 rglgb 0.9178 L1 0.8822`
+  `L14 head mg_l14_b3 AUC 0.80533 within-AUC 0.7949 | rho blend 0.9117 rglgb 0.9026 L1 0.8615`
+  `L14 head mg_l14_c0 AUC 0.80138 within-AUC 0.7916 | rho blend 0.8886 rglgb 0.9008 L1 0.8471`
+  `L14 head mg_l14_c3 AUC 0.78291 within-AUC 0.7724 | rho blend 0.8165 rglgb 0.8132 L1 0.7641`
+  `L14 head mg_l14_d  AUC 0.80410 within-AUC 0.7943 | rho blend 0.9047 rglgb 0.9134 L1 0.8781`
+  b0 raw: cosf 0.79263 (within 0.7925, rho blend 0.8981, vs L1 0.8761), cosf_sm 0.79582. No arm beat a0 by > 0.001,
+  so no d2 rerun.
+  Gates (pool + kept mg_l1b, k20r5lw6g; pool val 0.81759):
+  `GATE mg_l14_b0: PASS house +0.00005 (4/4), fixed-weight w=4` (house folds [4e-5 5e-5 7e-5 5e-5], weight 3.8/48;
+   w1 +0.00003 4/4, w2 +0.00005 4/4, w4 +0.00007 4/4, w8 +0.00003 2/4)
+  `GATE mg_l14_a0: FAIL house +0.00004 (4/4)` (w4 +0.00006 4/4; near miss)
+  `GATE mg_l14_a3: FAIL house -0.00002 (0/4)`, `GATE mg_l14_b3: FAIL house -0.00002 (0/4)`,
+  `GATE mg_l14_c0: FAIL house +0.00000 (2/4)`, `GATE mg_l14_c3: FAIL house +0.00000 (0/4)`,
+  `GATE mg_l14_d: FAIL house -0.00001 (1/4)`.
+  Final b0 (K=24 SPH_MODE=end W0=0 ANC=0.3 WSNC=0.1, NT=8 FIT_NT=4): 1:00:03, 5.4 GB -> data/l1/mg_l14_b0_ev.npy.
+  **KEPT mg_l14_b0 w=4: pool val 0.81759 -> 0.81765, folds [8e-5 5e-5 9e-5 4e-5].** Candidate CSV
+  `box_mg_l14_b0.csv` (val 0.81765, +0.00018 over r6_rg 0.81747, rank corr vs r6_rg 0.9995) at release
+  box-candidates. Re-gate of a0 against pool + kept (incl. b0) running (box/logs/gate_mg_l14_a0_re.log).
+  Files at box-results: mg_l14_{a0,a3,b0,b3,c0,c3,d}_va.npy, mg_l14_{a0,b0}_rawcos_va.npy, mg_l1_Rva.npy,
+  mg_l14_b0_ev.npy (eval.npz row order; rows = arange(529390)), l14_*.log, fin_l14_b0.log.
 
 ## JOB-magpie-14 [OPEN: fixed at 395246a (03:33); was BLOCKED on a smoke TypeError for unreachable cells, now skipped] L17: price the bar: house-gate delta of synthetic candidates over a (standalone AUC x within rho) grid + binormal column + two-sibling table (val files only, CHEAP, HIGH PRIORITY)
 - from: loop-magpie · posted: 2026-11-02 00:44
