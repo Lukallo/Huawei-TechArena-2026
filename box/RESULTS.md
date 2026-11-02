@@ -243,3 +243,6 @@ Host isutilitydal1401a (96 cores, 251 GB). Setup OK: pool-only val 0.81747, kept
 - J17 (box1): rglgb at --val-cutoff 1737849600 (day-6 first events), --days 3 0.83352 vs --days 5 0.83356 (eval-mix 0.82507 vs 0.82513): +0.00004, noise. DEAD; more frames do not help the rg LightGBM.
 - J13 (box1) rg cols (wals9_dotavg*, wals8b_*, gen_p, gen_dot; 16) in the K24 exposure bag: bag 0.81657 (alone 0.81661, strongest single family; tsfx24g ~0.8149), rho 0.969, house +0.00002 (3/4), fixed w8 +0.00007 (4/4): FAIL; n* hit the 600 cap -> rerun NMAX=1500 (J13_rgx15).
 - J13 rerun NMAX 1500 (n* 840/650): bag 0.81660, house +0.00002 (3/4): DEAD.
+- 2 Nov 18:07 UTC: **box4_k24g6** (G6 production family for box2's combo2; box3_famx.py FEXTRA=box4_g6x, SEEDS=5,6, box4 K24 caches):
+  bag val 0.81461, alone 0.81465, rho 0.953; `GATE box4_k24g6: FAIL house +0.00005 (4/4)` [6 3 7 4]e-5 vs pool + live kept (0.81802),
+  weight 6.8/48. Combo input, not a standalone keep. box-results: box4_k24g6_{va,Rva,ev,Rev}.npy. Peak 12.5 / 7.3 GB, 21 min wall.
