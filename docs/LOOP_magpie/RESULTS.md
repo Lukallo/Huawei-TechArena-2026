@@ -165,3 +165,8 @@ basin (rho 0.96-0.97): strong but not decorrelated. The decorrelated route is th
 ## L24 joint head (JOB-magpie-24) — DEAD; L29 c0 head — DEAD
 l24xm net +0.00004 (7/8) after the W0 artefact, l24m +0.00003, l24x +0.00001: a learned stacker over pool + exposure + L1
 columns adds <= +0.00005 over the rank blend (gain 84% from family columns). l15_l14c0x 0.80610 rho 0.914: -0.00000 (0/4).
+
+## L25 (JOB-magpie-23) and L28 (JOB-magpie-25 arm l15_l14h) — DEAD
+l15_l1xpxm 0.80140 (rho 0.893) +0.00000 (2/4), l15_l1xpx -0.00001: explicit taste x exposure products add nothing.
+l15_l14hx 0.81280 (rho 0.950) -0.00000 (1/4): history-as-exposure columns inside the l15_l14 head add nothing over kept.
+Box kept the rgxe 7-seed bag (2bd396f).
