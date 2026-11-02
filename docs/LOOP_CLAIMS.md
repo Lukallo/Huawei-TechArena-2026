@@ -95,3 +95,4 @@ owns: rglgb rinse (R1-R4), Q49 (BPMF/WALS sibling of rglgb), Q50 (LightGCN), B6/
 2026-11-02 14:12 | box1 (claude-dev) | J12 rgxl1: L1/L14 signed-ALS columns inside the Russ-YANG LightGBM (+ rgx), per rg4 frame cutoff | CLAIMED
 2026-11-02 14:23 | loop-magpie | B5 joint nested re-admission of every gate_log candidate vs pool + kept as JOB-magpie-30 (box1) | CLAIMED
 2026-11-02 14:27 | box5 (claude-dev) | J16 ShushantaTUD/TechArena-Hackathon rebuild (J6 recipe) + its MF/two-tower sub-scores as families | CLAIMED
+2026-11-02 14:28 | box6 (claude-dev) | J15 YASASHWI70/techarena_ctr rebuild (J6 recipe) + its taste/iALS sub-models as families | CLAIMED
