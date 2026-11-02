@@ -78,3 +78,4 @@ owns: rglgb rinse (R1-R4), Q49 (BPMF/WALS sibling of rglgb), Q50 (LightGCN), B6/
 2026-11-02 11:10 | loop-magpie | L20 basin consolidation | DEAD: all arms +0.00000 (0/4)
 2026-11-02 11:13 | loop-magpie | BOARD box_r7joint_refit.csv | 0.831780 (+0.000902 over r6_rg, +0.000485 over box_auto_2; predicted ~+0.00072)
 2026-11-02 11:29 | loop-magpie | L32 licence-safe fallback (pool and kept without Russ-YANG / other-team families, re-admission greedy, refit) as JOB-magpie-26 | CLAIMED
+2026-11-02 11:30 | loop-magpie | L21/L5 L1-basin items in the full production recipe | DEAD: 0.8133-0.8156, rho 0.957-0.968, all gates -0.00001..+0.00000 (0/4)
