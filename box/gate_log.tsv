@@ -41,3 +41,5 @@ time	name	val	alone	rho_within	pool_val	verdict
 11-01 20:00	k20r5lw6g_re	box/work/k20r5lw6/fam_k20r5lw6g_pva_bag.npy	0.81496	0.960	0.81752	PASS house +0.00008 (4/4), fixed-weight w=8
 11-01 20:04	mg_l1_k16w0.05l3svd	../jobs/m2/data/mg_l1_k16w0.05l3svd_va.npy	0.79444	0.854	0.81752	FAIL house +0.00000 (2/4)
 11-01 20:20	mg_l1_k64w0.1l10svd	../jobs/m2/data/mg_l1_k64w0.1l10svd_va.npy	0.65945	0.350	0.81759	FAIL house +0.00000 (0/4)
+11-01 21:30	atu13	data/box/atu13_va.npy	0.79849	0.893	0.81759	FAIL house +0.00000 (0/4)
+11-01 21:37	atu15avg	data/box/atu15avg_va.npy	0.79929	0.896	0.81759	FAIL house +0.00000 (0/4)

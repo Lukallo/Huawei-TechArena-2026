@@ -91,3 +91,9 @@ correlate 0.80-0.90 with mg_l1b); lam10 configs broken (alone 0.66).
 J6 H1di: item2vec 0.7183 rho 0.628 FAIL; MF 0.5276 FAIL. Ife-Ojo BLOCKED (code not in repo).
 Next: lw0.6/1.0 x r0.5c0.5 lineages k16r5lw6, k24r5lw6, k14r5lw6, k20r5lw10; magpie jobs 14,9,13,5,... and
 adarsh-r7-1, wasabi-1/2 via agents; ATU stage 2 resumed.
+
+## J6 ATU (agent; box/drivers/j6_atu_*.sh, worlds box/work/j6_atu/{val,real})
+- Stage 1 (their documented exp 13 / 15 avg, public 0.818): atu13 alone 0.79849, rho 0.893, house +0.00000 (0/4) FAIL;
+  atu15avg 0.79929, rho 0.896, FAIL (0/4). Val run 1h45, 3.1 GB per process.
+- Stage 2 (exp 40 full chain: lgb/xgb/choice over SET40 views): val caches done except the 12-seed sequence model;
+  val ensemble ETA ~01:00, real world ~07:00-09:00 Nov 2. atu_mf (their MF alone) gating.
