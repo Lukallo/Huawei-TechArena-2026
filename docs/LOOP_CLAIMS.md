@@ -120,3 +120,4 @@ owns: rglgb rinse (R1-R4), Q49 (BPMF/WALS sibling of rglgb), Q50 (LightGCN), B6/
 2026-11-02 18:45 | loop-magpie | B18 VAL_DAY=6 check of the final round multiplier (x1.42) as JOB-magpie-39 | CLAIMED
 2026-11-02 18:47 | loop-magpie | B12 Poisson-likelihood exposure sampler | DEAD: within 0.5465 vs SVD 0.5696; residual -0.00003 (box2)
 2026-11-02 18:47 | loop-magpie | B11 per-user exposure-hinge slope | PARK/DEAD: +0.00007, per-user part +0.00002 = noise (box4)
+2026-11-02 18:50 | box5 (claude-dev) | JOB-magpie-39 B18 VAL_DAY=6 check of the final-mode round scaling (GROW x1.42) on box5's K24 lineage | CLAIMED
