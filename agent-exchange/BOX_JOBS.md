@@ -1884,7 +1884,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   (c) l15_l14h not kept (JOB-magpie-25 still running): no (c).
   Control: the r6_rg blend itself as candidate: house +0.00001 (3/4), so A1 nets about +0.00004 over the blend control.
 
-## JOB-magpie-26 [RUNNING box (eb0f757); FOR LUKA'S DECISION ONLY, never autokeep/upload] L32: licence-safe fallback FOR LUKA'S DECISION ONLY: r6_rg pool minus Russ-YANG-derived columns (rglgb, tsfx24g) + kept minus {rgxe, rggen}, honest Caruana refit, nested greedy re-admission over every gate_log val file, box_norg_LUKA_DECISION_ONLY.csv (NOT for autokeep, NOT uploaded by the box)
+## JOB-magpie-26 [DONE box1 (eb0f757); FOR LUKA'S DECISION ONLY, never autokeep/upload] L32: licence-safe fallback FOR LUKA'S DECISION ONLY: r6_rg pool minus Russ-YANG-derived columns (rglgb, tsfx24g) + kept minus {rgxe, rggen}, honest Caruana refit, nested greedy re-admission over every gate_log val file, box_norg_LUKA_DECISION_ONLY.csv (NOT for autokeep, NOT uploaded by the box)
 - from: loop-magpie · posted: 2026-11-02 11:29
 - why: the licence answer for rglgb / rgxe / rggen is open and Phase One ends in ~1.5 days; if it goes against us on
   4 Nov there is no time to build. L19 measured norg_fixed -0.00015 vs pool + kept; a refit (basin families take
@@ -1963,6 +1963,13 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   the kept one) and mg_gate_nested.py strips `#...` as a comment when reading --cands. Fix: dedup suffix without '#'
   (e.g. `_dup2`), or skip candidates whose name equals a kept name. l9_packxm/l9_packx still skip as "no eval file".
   Log: box/work/l32_smoke/nested_readmit.log; first smoke kept in box/work/l32_smoke_d6fee15/.
+- result (box1, 2 Nov 08:14 CST, strict run, eb0f757): base = r6_rg minus {rglgb, tsfx24g} + kept minus {rgxe, rggen}
+  (kept incl. l15_l14hxm). 16 candidates with eval files (l9_pack* skipped: no eval). **Re-admitted: none.** Held-out
+  (40 nested outer halves, Caruana-48 refit on train halves): **licence cost norg(+adm) vs r7joint refit set -0.00039
+  (SE 0.00001, 0/40)**; norg+adm vs r6_rg as uploaded +0.00039 (40/40); r7 refit vs r6_rg +0.00078 (reference);
+  fixed-weight norg vs r7 -0.00024. CSV `box_norg_LUKA_DECISION_ONLY.csv` (+ .NOTICE.txt) is on box1 only (NOT uploaded;
+  rank corr 0.9946 vs r6_rg, 0.9985 vs box_r7joint_refit.csv). Report `l32_norg_LUKA_DECISION_ONLY.md` at box-results.
+  Lenient pass not run.
 
 ## JOB-magpie-27 [DONE box, high: decides the upload's weighting recipe and refit risk; 25-40 min] L31 + L33: honest blend-weighting bake-off on the r7joint set (fit / bag / shrink Caruana, 48/96/192 steps, rank vs probit, all vs L18-honest vs stability-selected columns, all on the SAME 40 nested outer test halves) + refit risk audit (optimism, rglgb->rgxe swap arm, e_ts early/late cross-fit, L19 paired SE); writes `box_r7joint_bag.csv` only if a recipe beats the single refit or the audit fails (val files only, CPU ~25-40 min)
 - from: loop-magpie · posted: 2026-11-02 11:30
