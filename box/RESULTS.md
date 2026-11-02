@@ -153,8 +153,11 @@ All FAIL: ATU's stack is captured by the pool. Real-world runs stopped (val worl
   (the shipped set, 1-seed rgxe) until it arrives.
 - JOB-magpie-28 (B2): smoke failed on `KeyError r_ts` (train.npz has no r_ts). Box2 patched it as `r_ts = e_ts[r_ev]` (one line), then SMOKE_OK
   (peak 0.58 GB). Full run: `box/drivers/box2_job_m28.sh`.
-- JOB-magpie-29 (B1): worktree ../job_m29 @2ea84dd, DRY_OK; smoke running.
-- JOB-magpie-8 (L7 BPMF k16f): worktree ../job_m8 @5b21bce; smoke running.
+- JOB-magpie-28 B2: **STOP** (rebuild rank corr 1.000000; lambda* 1.0 8/8; S_e AUC 0.6732; no cohort |delta| >= 0.03). 1.4 min, 0.83 GB.
+- JOB-magpie-29 B1: **DEAD** (event-fold -0.00021 SE 0.00017, user-fold -0.00029; sanity day-3 vectors -0.00347). 12 min, ~3.1 GB per pipeline.
+- JOB-magpie-8 L7 k16f: **BLOCKED** (PRIOR=ridge chains still collapse, ALS init 0.64-0.78 -> running mean 0.55-0.70). Stopped by box2.
+- After rgxe7/l14h files arrived from box1, `gate.py show` on box/kept.json gives **0.81802** (same as box1).
+- Idle, so box2 is building the K24 lineage caches (`box/drivers/fam2.sh k24 24`, box/work/k24) so head jobs can start here without waiting.
 
 ## J10 + L15-head-on-L14-variants (magpie agent, 2 Nov 07:00-08:00): DEAD
 J10 (3-fit K16/K24/K32 averaged L14 columns, NSEED 12): alone 0.81373 (orig l15_l14xm 0.81336); as replacement: vs base
