@@ -54,9 +54,41 @@ def nrm(x):
     return rankdata(x) / len(x)
 
 
-def auc(s, yb):
+def auc(s, yb, w=None):
+    """Plain AUC; with row weights w (B10) the weighted Mann-Whitney AUC (= sklearn roc_auc_score(sample_weight=w))."""
+    if w is not None:
+        return float(wauc_cols(s, yb, w))
     yb = np.asarray(yb, bool); n1 = int(yb.sum()); n0 = len(yb) - n1
     return float((rankdata(s)[yb].sum() - n1 * (n1 + 1) / 2) / (n1 * n0))
+
+
+def wauc_cols(S, yb, w):
+    """B10: weighted Mann-Whitney AUC of every column of S (pair weight w_pos * w_neg, ties count 1/2), i.e. sklearn
+    roc_auc_score(y, s, sample_weight=w); equals the plain rank AUC at w = 1. One argsort per column, tie groups summed
+    with bincount. 1-D S -> scalar."""
+    S = np.asarray(S); one = S.ndim == 1
+    if one:
+        S = S[:, None]
+    yb = np.asarray(yb, bool); w = np.asarray(w, np.float64)
+    n, m = S.shape
+    assert len(yb) == n and len(w) == n, "wauc_cols: length mismatch"
+    wp = np.where(yb, w, 0.0); wn = w - wp
+    o = np.argsort(S, axis=0, kind="stable")
+    ss = np.take_along_axis(S, o, 0)
+    new = np.empty((n, m), bool); new[0] = True; new[1:] = ss[1:] != ss[:-1]
+    gid = (np.cumsum(new, 0) - 1 + (np.arange(m, dtype=np.int64) * n)[None, :]).ravel()
+    GP = np.bincount(gid, weights=wp[o].ravel(), minlength=n * m).reshape(m, n)
+    GN = np.bincount(gid, weights=wn[o].ravel(), minlength=n * m).reshape(m, n)
+    a = (GP * (np.cumsum(GN, 1) - 0.5 * GN)).sum(1) / (wp.sum() * wn.sum())
+    return float(a[0]) if one else a
+
+
+def load_row_weights(path, n):
+    """B10 row-weight file (pool va_rowidx order): length n, finite, > 0."""
+    w = np.load(path).ravel().astype(np.float64)
+    assert len(w) == n, f"{path}: {len(w)} weights vs {n} pool val rows"
+    assert np.isfinite(w).all() and (w > 0).all(), f"{path}: weights must be finite and > 0"
+    return w
 
 
 def within_spearman(a, b):
@@ -66,11 +98,16 @@ def within_spearman(a, b):
     return float(((Ra * Rb).sum(1)[ok] / den[ok]).mean())
 
 
-def caruana(Xs, yb, steps=48):
-    """box/gate.py's Caruana (as mg_gate_nested.py): add the column maximising the AUC of the running mean, first on ties."""
+def caruana(Xs, yb, steps=48, w=None):
+    """box/gate.py's Caruana (as mg_gate_nested.py): add the column maximising the AUC of the running mean, first on ties.
+    w (B10): row weights -> the weighted AUC is maximised instead."""
     yb = np.asarray(yb, bool); n, m = Xs.shape; n1 = int(yb.sum()); n0 = n - n1; c0 = n1 * (n1 + 1) / 2
     cnt = np.zeros(m, np.int64); acc = np.zeros(n)
     for _ in range(steps):
+        if w is not None:
+            a = wauc_cols(acc[:, None] + Xs, yb, w)
+            j = int(np.argmax(a)); cnt[j] += 1; acc += Xs[:, j]
+            continue
         R = rankdata(acc[:, None] + Xs, axis=0)
         a = (R[yb].sum(0) - c0) / (n1 * n0)
         j = int(np.argmax(a)); cnt[j] += 1; acc += Xs[:, j]
@@ -210,8 +247,9 @@ class Box:
     def blend(S):
         return sum(c * w for c, w in S.values()) / sum(w for _, w in S.values())
 
-    def folds(self, p):
-        return np.array([auc(p[self.fold == f], self.Y[self.fold == f]) for f in range(4)])
+    def folds(self, p, w=None):
+        return np.array([auc(p[self.fold == f], self.Y[self.fold == f], None if w is None else w[self.fold == f])
+                         for f in range(4)])
 
     def write_csv(self, p_ev, out):
         ref = pd.read_csv(self.ref_csv)
@@ -265,6 +303,7 @@ def main():
     ap.add_argument("--no-write", action="store_true", help="no kept_l18.json / CSV")
     ap.add_argument("--jobs", type=int, default=os.cpu_count() or 1)
     ap.add_argument("--python", default=sys.executable)
+    ap.add_argument("--weights", help="B10: row-weight .npy (pool va_rowidx order); every AUC weighted (default off)")
     ap.add_argument("--smoke", action="store_true")
     A = ap.parse_args()
     if A.smoke:
@@ -277,7 +316,7 @@ def main():
     os.makedirs(A.work, exist_ok=True)
     W = A.work
     common = ["--pool", A.pool, "--train", A.train, "--rows-default", A.rows_default, "--jobs", str(A.jobs),
-              "--bar", str(A.bar)] + (["--smoke"] if A.smoke else [])
+              "--bar", str(A.bar)] + (["--smoke"] if A.smoke else []) + (["--weights", A.weights] if A.weights else [])
     nested_out = (lambda p: smoke_name(p) if A.smoke else p)
 
     # ---------------------------------------------------------------- 1. candidate list
@@ -387,12 +426,13 @@ def main():
 
     # ---------------------------------------------------------------- (c) fixed-weight val / folds, CSV
     box = Box(A.pool, train=A.train)
+    WV = load_row_weights(A.weights, box.N) if A.weights else None
     P = box.pool_cols("va")
     sets = {"pool": [], "autokeep (box/kept.json)": kept, "honest (L18 rule)": kept_l18}
     fixed = {}
     for nm, ks in sets.items():
         p = Box.blend({**P, **box.kept_cols(ks, "va")})
-        fixed[nm] = (auc(p, box.Y), box.folds(p))
+        fixed[nm] = (auc(p, box.Y, WV), box.folds(p, WV))
         print(f"  {nm:28s} val {fixed[nm][0]:.5f} folds {np.round(fixed[nm][1], 5)}", flush=True)
     csv_note = "not written (--no-write)"
     if not A.no_write:
@@ -410,7 +450,8 @@ def main():
 
     L = [f"# L18 kept-set audit ({time.strftime('%Y-%m-%d %H:%M')}{', SMOKE' if A.smoke else ''})", "",
          f"Rule (c): stay iff drop-one mean >= {A.bar:+.5f} and >= {A.se_k:g} SE; drop-one over {A.reps} reps x 2 "
-         f"outer halves{' (iterated backward elimination)' if A.iterate else ''}.", "",
+         f"outer halves{' (iterated backward elimination)' if A.iterate else ''}."
+         + (f" ROW-WEIGHTED AUC everywhere (B10 --weights {A.weights})." if A.weights else ""), "",
          "| family | kept | alone | rho | autokeep d | single vs pool (a) | drop-one d +- SE (folds>0) | joint w/48 (a) "
          "| greedy sel (a) | verdict |", "|---|---|---|---|---|---|---|---|---|---|"]
     last = rounds[-1][1] if rounds else {}

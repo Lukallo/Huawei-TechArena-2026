@@ -1430,7 +1430,7 @@ cheap prototype test, build spec, leak note. The discoverer appends; the gate ex
 - Leak. Cells with e_ts < c; lift / ex_cos from impressions < c + own slate (label-free); final mode < C7 + eval
   slates as impressions (as production). Clean.
 
-## B10 [OPEN, rank 3; BIGSTEP.md Round 3; ~1 h code (row weights in the AUC, Caruana and gate), 30-60 min box1 (val files only); aims at the PRIVATE metric] Eval-item-mix weighted selection and refit: val is 2.2x as cold-item-heavy as eval (feinmaster F16), and every gate decision and every Caruana weight was fitted on that mix
+## B10 [CODED (tools/loop/mg_b10_evalmix.py; --weights in mg_gate_nested / mg_l18 / mg_l31 / mg_b5; JOBS_DRAFT JOB-magpie-B10, box1), rank 3; BIGSTEP.md Round 3; ~1 h code (row weights in the AUC, Caruana and gate), 30-60 min box1 (val files only); aims at the PRIVATE metric] Eval-item-mix weighted selection and refit: val is 2.2x as cold-item-heavy as eval (feinmaster F16), and every gate decision and every Caruana weight was fitted on that mix
 - Mechanism (area b/e, item axis). F16 (agent-exchange 2026-11-02_nihal-to-adarsh_f16-cold-item-mix.md): val rows by
   the item's pre-cutoff clicks 0 / 1-4 / 5-19 / 20+ = 3.2 / 37.7 / 51.0 / 8.1% vs eval 0.7 / 18.4 / 58.9 / 22.0%;
   eval/val weights 0.219 / 0.485 / 1.157 / 2.718; the r6_rg blend re-weighted to eval's mix reads 0.82762 vs 0.81747
@@ -1453,6 +1453,12 @@ cheap prototype test, build spec, leak note. The discoverer appends; the gate ex
 - Expected +0.0000..+0.00015 on the private board (weights are insensitive to user cohorts, Q10; item bins show larger
   family differences); P 0.3. Leak: weights use item click counts strictly before each cutoff (eval's from train < C7),
   no labels of the scored rows; val labels only in the gate/refit as now. Clean.
+- Coded (loop-magpie, untested, py_compile only): `mg_b10_evalmix.py` builds the weights exactly as F16's
+  fm_d4_evalmix.py (asserts val rows >= C4, bin weights within 3 % of F16), runs the 2x2 nested Caruana itself (same
+  rng(0) halves as L31), L18 drop-one and B5 (near-bar `--b5-only` list) unweighted vs `--weights`, an L31 weighted
+  rider, and writes `box_b10_evw.csv` only if the weighted recipe changes the blend. `--weights` (default off) added to
+  mg_gate_nested / mg_l18_kept_honest / mg_l31_blendbake / mg_b5_readmit (shared `wauc_cols` = weighted Mann-Whitney,
+  = sklearn sample_weight, = plain AUC at w = 1); mg_b5_readmit also got `--only-cands` and writes `cands_full.tsv`.
 
 ## B11 [OPEN, rank 4, closes a door; BIGSTEP.md Round 3; ~0.5 h code, 15 min box3/box4] Per-user attention slope: user heterogeneity in the exposure-typicality channel (w_u on the CONTINUOUS hinge), EB-shrunk, as head columns
 - Mechanism. G5/G6's success (user click share over discrete exposure groups, J20 kept-replacing +0.00012) says users

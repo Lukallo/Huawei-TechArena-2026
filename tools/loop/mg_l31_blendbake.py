@@ -62,7 +62,8 @@ from scipy.special import ndtri
 from scipy.stats import norm, rankdata
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from mg_l18_kept_honest import EVAL_PRIVATE, EVAL_PUBLIC, Box, auc, caruana, nrm  # noqa: E402
+from mg_l18_kept_honest import (EVAL_PRIVATE, EVAL_PUBLIC, Box, auc, caruana, load_row_weights,  # noqa: E402
+                                nrm, wauc_cols)
 
 R7JOINT = "mg_l1b,k20r5lw6g,mg_l14_b0,l15_l1xm,l15_l14xm,rggen,rgxe"
 
@@ -103,6 +104,8 @@ ap.add_argument("--out-md", default="box/l31_blendbake.md")
 ap.add_argument("--risk-md", default="box/l33_refit_risk.md")
 ap.add_argument("--seed", type=int, default=0)
 ap.add_argument("--jobs", type=int, default=os.cpu_count() or 1)
+ap.add_argument("--weights", help="B10: row-weight .npy (pool va_rowidx order): weighted AUC in every Caruana path, arm "
+                "score, L33 rider and L19 bootstrap (default off = unchanged)")
 ap.add_argument("--smoke", action="store_true")
 A = ap.parse_args()
 if A.smoke:
@@ -122,6 +125,15 @@ T0 = time.time()
 box = Box(A.pool, A.pool_json, train=A.train, eval_npz=A.eval)
 Y, N = box.Y, box.N
 NE = N // 10
+WV = load_row_weights(A.weights, N) if A.weights else None
+
+
+def wsub(ix):
+    return None if WV is None else WV[ix]
+
+
+if WV is not None:
+    print(f"ROW-WEIGHTED AUC (B10): {A.weights}, mean {WV.mean():.4f}", flush=True)
 kept_all = json.load(open(A.kept)) if os.path.exists(A.kept) else []
 KD = {f["name"]: f for f in kept_all}
 fams = list(KD) if A.fams == "all" else [s for s in (R7JOINT if A.fams == "r7joint" else A.fams).split(",") if s]
@@ -150,11 +162,12 @@ WSWAP = None
 if A.swap_from in names and A.swap_to in names:
     WSWAP = WFIX.copy(); WSWAP[names.index(A.swap_to)] += WSWAP[names.index(A.swap_from)]
     WSWAP[names.index(A.swap_from)] = 0.0
-fixed_full = auc(XR.astype(np.float64) @ WFIX, Y)
+fixed_full = auc(XR.astype(np.float64) @ WFIX, Y, WV)
 print(f"base: {M} columns = pool {names[:NPOOL]} + kept {names[NPOOL:]}; fixed-weight val {fixed_full:.5f} "
       f"(r7joint fixed was 0.81798); honest set {[names[i] for i in HON if i >= NPOOL]} + pool; "
       f"swap {A.swap_from}->{A.swap_to}: {'yes' if WSWAP is not None else 'n/a (names missing)'}", flush=True)
-FP = hashlib.md5(XR.tobytes() + json.dumps([names, A.seed, A.reps, A.inner_reps, A.write_halves]).encode()).hexdigest()
+FP = hashlib.md5(XR.tobytes() + json.dumps([names, A.seed, A.reps, A.inner_reps, A.write_halves]).encode()
+                 + (WV.tobytes() if WV is not None else b"")).hexdigest()
 
 # ---------------------------------------------------------------- event masks (mg_gate_nested.py folds)
 _rng = np.random.default_rng(A.seed)
@@ -191,13 +204,17 @@ def rows(ev_mask):
 
 
 # ---------------------------------------------------------------- Caruana paths + cache
-def caruana_path(Xs, yb, steps):
-    """mg_gate_nested.caruana, recording the column picked at every step (prefix S -> the S-step weights)."""
+def caruana_path(Xs, yb, steps, w=None):
+    """mg_gate_nested.caruana, recording the column picked at every step (prefix S -> the S-step weights).
+    w: B10 row weights (weighted AUC)."""
     n, m = Xs.shape; n1 = int(yb.sum()); n0 = n - n1; c0 = n1 * (n1 + 1) / 2
     acc = np.zeros(n); path = np.zeros(steps, np.int16)
     for t in range(steps):
-        R = rankdata(acc[:, None] + Xs, axis=0)
-        a = (R[yb].sum(0) - c0) / (n1 * n0)
+        if w is not None:
+            a = wauc_cols(acc[:, None] + Xs, yb, w)
+        else:
+            R = rankdata(acc[:, None] + Xs, axis=0)
+            a = (R[yb].sum(0) - c0) / (n1 * n0)
         j = int(np.argmax(a)); path[t] = j; acc += Xs[:, j]
     return path
 
@@ -205,7 +222,7 @@ def caruana_path(Xs, yb, steps):
 def fit_task(task):
     tf, cs, mk = task
     itr = rows(train_ev(mk))
-    return task, caruana_path(XT[tf][np.ix_(itr, list(cs))], Y[itr], SMAX)
+    return task, caruana_path(XT[tf][np.ix_(itr, list(cs))], Y[itr], SMAX, wsub(itr))
 
 
 def kstr(task):
@@ -289,7 +306,7 @@ if __name__ == "__main__":
     run(tasks, "phase 1: outer/inner paths per transform x column set, temporal, full val")
     if A.smoke:                                                              # path prefix == the house caruana counts
         ik = IK[FOLDS[0]][0]; itr = rows(train_ev(ik))
-        ref = caruana(XR[itr].astype(np.float64), Y[itr], A.ref_steps)
+        ref = caruana(XR[itr].astype(np.float64), Y[itr], A.ref_steps, wsub(itr))
         assert np.array_equal(ref, wvec(ALL, path("rank", ALL, ik), A.ref_steps).astype(np.int64)), "path != caruana"
         print("smoke: path prefix equals mg_l18 caruana counts: OK", flush=True)
 
@@ -334,7 +351,8 @@ if __name__ == "__main__":
         tr = train_ev(OK(fo)); itr, ite = rows(tr), rows(~tr)
         Xte = {tf: X[ite].astype(np.float64) for tf, X in XT.items()}
         Xtr = {tf: X[itr].astype(np.float64) for tf, X in XT.items()}
-        return fo, {a: (auc(Xte[tf] @ w, Y[ite]), auc(Xtr[tf] @ w, Y[itr])) for a, (tf, w) in FOLD_W[fo].items()}
+        return fo, {a: (auc(Xte[tf] @ w, Y[ite], wsub(ite)), auc(Xtr[tf] @ w, Y[itr], wsub(itr)))
+                    for a, (tf, w) in FOLD_W[fo].items()}
 
     print(f"scoring {len(ARMS)} arms on {len(FOLDS)} outer folds ...", flush=True)
     SC = dict(pmap(score_fold, FOLDS))
@@ -369,7 +387,8 @@ if __name__ == "__main__":
     os.makedirs(os.path.dirname(A.out_md) or ".", exist_ok=True)
     TAB.to_csv(f"{stem}.tsv", sep="\t", index=False, float_format="%.6g")
     nF = len(FOLDS)
-    L = [f"# L31 blend-recipe bake-off ({time.strftime('%Y-%m-%d %H:%M')}{', SMOKE' if A.smoke else ''})", "",
+    L = [f"# L31 blend-recipe bake-off ({time.strftime('%Y-%m-%d %H:%M')}{', SMOKE' if A.smoke else ''}"
+         f"{', ROW-WEIGHTED AUC (B10 --weights ' + A.weights + ')' if A.weights else ''})", "",
          f"Set: pool {names[:NPOOL]} + kept {names[NPOOL:]} ({M} columns); fixed-weight val {fixed_full:.5f}. "
          f"{A.reps} reps x 2 outer event halves (mg_gate_nested folds), {2 * A.inner_reps} inner halves per outer train "
          f"half, Caruana paths of {SMAX} steps. R = `{REF}` (box/refit_write.py recipe, nested).", "",
@@ -396,7 +415,7 @@ if __name__ == "__main__":
     gain = st(dF[REF])
     opt = st(gapopt[REF])
     wR = wvec(ALL, path("rank", ALL, ("all",)), A.ref_steps)
-    ins_R = auc(XR.astype(np.float64) @ wR, Y)
+    ins_R = auc(XR.astype(np.float64) @ wR, Y, WV)
     honest = fixed_full + gain[0]
     sw = st(dF["swap"]) if WSWAP is not None else (float("nan"),) * 3
     carry = sw[0] / gain[0] if gain[0] else float("nan")
@@ -405,7 +424,7 @@ if __name__ == "__main__":
         w = wvec(ALL, path("rank", ALL, ("t", d)), A.ref_steps); wt.append(w / w.sum())
         ite = rows(~train_ev(("t", d)))
         Xte = XR[ite].astype(np.float64)
-        tcross.append(auc(Xte @ w, Y[ite]) - auc(Xte @ WFIX, Y[ite]))
+        tcross.append(auc(Xte @ w, Y[ite], wsub(ite)) - auc(Xte @ WFIX, Y[ite], wsub(ite)))
     drift = float(np.abs(wt[0] - wt[1]).sum())
     rnd = []
     for r in range(A.reps):
@@ -418,7 +437,7 @@ if __name__ == "__main__":
 
     def boot_one(b):
         m = np.random.default_rng([A.seed, 555, b]).random(N) < A.frac
-        return b, int(m.sum()), {f: (auc(s[m], Y[m]), auc(s[~m], Y[~m])) for f, s in BOOT.items()}
+        return b, int(m.sum()), {f: (auc(s[m], Y[m], wsub(m)), auc(s[~m], Y[~m], wsub(~m))) for f, s in BOOT.items()}
 
     def l19(pairs):
         res = list(pmap(boot_one, list(range(A.B))))
@@ -428,7 +447,7 @@ if __name__ == "__main__":
         out = {}
         for a, b in pairs:
             dp = np.array([x[2][a][0] - x[2][b][0] for x in res]); dq = np.array([x[2][a][1] - x[2][b][1] for x in res])
-            out[(a, b)] = dict(full=auc(BOOT[a], Y) - auc(BOOT[b], Y), se_pub=float(dp.std(ddof=1)) * fpub,
+            out[(a, b)] = dict(full=auc(BOOT[a], Y, WV) - auc(BOOT[b], Y, WV), se_pub=float(dp.std(ddof=1)) * fpub,
                                se_pri=float(dq.std(ddof=1)) * fpri)
         return out
 
@@ -498,7 +517,7 @@ if __name__ == "__main__":
         print(f"  weights (share x100): { {names[i]: round(100 * float(x) / w.sum(), 1) for i, x in enumerate(w) if x} }",
               flush=True)
         BOOT["bag"] = XT[tf].astype(np.float64) @ w
-        ins_w = auc(BOOT["bag"], Y)
+        ins_w = auc(BOOT["bag"], Y, WV)
         P = box.pool_cols("ev")
         evc = [P[k][0] for k in names[:NPOOL]] + [box.ev_col(KD[f]["ev"], KD[f]["ev_rows"]) for f in names[NPOOL:]]
         E = np.column_stack(evc)

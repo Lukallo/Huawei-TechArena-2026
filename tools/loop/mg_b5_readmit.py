@@ -48,8 +48,8 @@ import pandas as pd
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from mg_l18_kept_honest import (NESTED, Box, auc, caruana, name_of, read_gate_log, real,  # noqa: E402
-                                resolve_rows, run_logged, smoke_name, summary_of)
+from mg_l18_kept_honest import (NESTED, Box, auc, caruana, load_row_weights, name_of, read_gate_log,  # noqa: E402
+                                real, resolve_rows, run_logged, smoke_name, summary_of)
 
 BAKE = os.path.join(HERE, "mg_l31_blendbake.py")
 RECIPE = "bag48_probit_all"
@@ -84,6 +84,10 @@ ap.add_argument("--out-md", default="box/b5_readmit.md")
 ap.add_argument("--out-tsv", default="box/b5_readmit.tsv")
 ap.add_argument("--jobs", type=int, default=os.cpu_count() or 1)
 ap.add_argument("--python", default=sys.executable)
+ap.add_argument("--only-cands", default="", help="B10: comma regexes; keep only candidates whose name matches one "
+                "(default empty = every candidate)")
+ap.add_argument("--weights", help="B10: row-weight .npy (pool va_rowidx order) passed to mg_gate_nested and the bake, "
+                "and used in the full-val Caruana (default off = unchanged)")
 ap.add_argument("--smoke", action="store_true")
 A = ap.parse_args()
 A.work = A.work.rstrip("/")
@@ -96,11 +100,16 @@ os.makedirs(W, exist_ok=True)
 for p in (A.out_csv, A.out_md, A.out_tsv, f"{W}/kept_b5.json"):
     assert real(p) != real(A.kept), "refusing to write over box/kept.json"
 EXCL = [x for x in A.exclude_cands.split(",") if x]
+ONLY = [x for x in A.only_cands.split(",") if x]
 T0 = time.time()
 
 # ================================================================ 0. base
 box = Box(A.pool, train=A.train, eval_npz=A.eval)
 Y, N = box.Y, box.N
+WV = load_row_weights(A.weights, N) if A.weights else None
+WARGS = ["--weights", A.weights] if A.weights else []
+if WV is not None:
+    print(f"ROW-WEIGHTED AUC (B10): {A.weights}", flush=True)
 kept = json.load(open(A.kept)) if os.path.exists(A.kept) else []
 print(f"base: pool {list(box.W)} + kept {[f['name'] for f in kept]} ({len(kept)} families; box/kept.json only read)",
       flush=True)
@@ -164,7 +173,8 @@ for _, r in glog.iterrows():
         continue
     seen.add(rp)
     why = ("kept" if rp in kept_real else "raw/smoke" if re.search(r"_raw|smoke", nm) or re.search(r"_raw|smoke", va)
-           else "--exclude-cands" if any(re.search(x, nm) for x in EXCL) else None)
+           else "--exclude-cands" if any(re.search(x, nm) for x in EXCL)
+           else "--only-cands" if ONLY and not any(re.search(x, nm) for x in ONLY) else None)
     if why:
         skipped.append((nm, why)); continue
     rows = resolve_rows(va, name_of(va)) or resolve_rows(va, nm) or A.rows_default
@@ -185,6 +195,8 @@ with open(f"{W}/cands.txt", "w") as fh:
     fh.write("# name va rows  (B5: every gate_log val file vs pool + box/kept.json)\n")
     fh.writelines(f"{c['name']} {c['val']} {c['val_rows']}\n" for c in cands)
 pd.DataFrame(skipped, columns=["name", "why"]).to_csv(f"{W}/cands_skipped.tsv", sep="\t", index=False)
+pd.DataFrame(cands, columns=["name", "verdict", "val", "val_rows", "ev", "ev_rows"]).to_csv(
+    f"{W}/cands_full.tsv", sep="\t", index=False)                         # B10 reads ev paths from here
 print(f"{len(cands)} candidates ({sum(bool(c['ev']) for c in cands)} with eval files); skipped {len(skipped)} "
       f"(see {W}/cands_skipped.tsv)", flush=True)
 if not cands:
@@ -199,7 +211,7 @@ if not A.skip_nested:
                 "--nested-reps", str(min(A.reps, A.nested_reps)), "--inner-reps", str(A.inner_reps),
                 "--nested-mode", "greedy", "--greedy-max", str(A.greedy_max), "--null", "--bar", str(A.bar),
                 "--steps", str(A.steps), "--seed", str(A.seed), "--jobs", str(A.jobs), "--out", out_n]
-               + (["--smoke"] if A.smoke else []), f"{W}/nested_b5.log")
+               + (["--smoke"] if A.smoke else []) + WARGS, f"{W}/nested_b5.log")
 nf = smoke_name(out_n) if A.smoke else out_n
 assert os.path.exists(nf), f"missing {nf}"
 TN = pd.read_csv(nf, sep="\t")
@@ -237,12 +249,12 @@ for nm in adopted:
     COLS[nm] = (box.va_col(CANDD[nm]["val"], CANDD[nm]["val_rows"]), 1.0)
 NAMES = list(COLS)
 X = np.column_stack([COLS[k][0] for k in NAMES]).astype(np.float32)
-w_full = caruana(X, Y, A.steps)
+w_full = caruana(X, Y, A.steps, WV)
 WFULL = {k: int(c) for k, c in zip(NAMES, w_full)}
 NB = len(NAMES) - len(adopted)
-w_base = caruana(X[:, :NB], Y, A.steps)
-ins_adm = auc(X.astype(np.float64) @ w_full, Y)
-ins_base = auc(X[:, :NB].astype(np.float64) @ w_base, Y)
+w_base = caruana(X[:, :NB], Y, A.steps, WV)
+ins_adm = auc(X.astype(np.float64) @ w_full, Y, WV)
+ins_base = auc(X[:, :NB].astype(np.float64) @ w_base, Y, WV)
 print(f"full-val Caruana-{A.steps} (in-sample): base+re-admitted {ins_adm:.5f} vs base {ins_base:.5f}; weights "
       f"{ {k: c for k, c in WFULL.items() if c} }", flush=True)
 
@@ -265,7 +277,7 @@ if verdict == "PASS" or A.force_bag or A.smoke:
                     "--no-stable", "--inner-reps", str(A.bake_inner_reps), "--reps", str(A.reps), "--write",
                     "--recipe", RECIPE, "--out-csv", A.out_csv, "--refit-csv", A.ref_csv, "--work", f"{W}/l31",
                     "--out-md", f"{W}/l31_b5.md", "--risk-md", f"{W}/l33_b5.md", "--seed", str(A.seed),
-                    "--jobs", str(A.jobs)] + (["--smoke"] if A.smoke else []), bl)
+                    "--jobs", str(A.jobs)] + (["--smoke"] if A.smoke else []) + WARGS, bl)
         LOG = open(bl).read().splitlines()
         bag_w = next((x.strip() for x in LOG if x.strip().startswith("weights (share x100)")), "")
         wl = next((x.strip() for x in reversed(LOG) if x.startswith("Write:")), "Write: (line not found)")
@@ -288,7 +300,8 @@ L = [f"# B5 joint nested re-admission vs pool + kept ({time.strftime('%Y-%m-%d %
      "", f"Base: pool {list(box.W)} + kept {[f['name'] for f in kept]}. Candidates: {len(cands)} gate_log val files "
      f"(`{W}/cands.txt`), skipped {len(skipped)} (`{W}/cands_skipped.tsv`). mg_gate_nested --nested-mode greedy "
      f"--greedy-max {A.greedy_max} --null, {A.reps} reps, nested {min(A.reps, A.nested_reps)} reps x 2 outer halves, "
-     f"inner {A.inner_reps} x 2.", "",
+     f"inner {A.inner_reps} x 2." + (f" ROW-WEIGHTED AUC (B10 --weights {A.weights})." if A.weights else "")
+     + (f" --only-cands {A.only_cands}." if ONLY else ""), "",
      f"## VERDICT: **{verdict}** -- {nxt}", "",
      f"Bars: PASS outer >= +{PASS_BAR:.5f} and null max <= +{NULL_BAR:.5f}; BAND +{BAND_LO:.5f}..+{PASS_BAR:.5f}; "
      f"DEAD < +{BAND_LO:.5f}.", "",

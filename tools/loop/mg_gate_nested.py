@@ -77,6 +77,8 @@ ap.add_argument("--jobs", type=int, default=os.cpu_count() or 1)
 ap.add_argument("--out", default="box/gate_nested.tsv")
 ap.add_argument("--gate-log", help="append one NESTED line per candidate to this gate log (e.g. box/gate_log.tsv)")
 ap.add_argument("--bag-weights", action="store_true", help="(d) bag-of-inner-halves Caruana weights for the base set")
+ap.add_argument("--weights", help="B10: row-weight .npy in pool va_rowidx order; every AUC (Caruana fits and scoring) "
+                "becomes the weighted Mann-Whitney AUC (default off = unchanged)")
 ap.add_argument("--smoke", action="store_true")
 A = ap.parse_args()
 if A.smoke:
@@ -96,6 +98,16 @@ NE = N_ROWS // 10
 ev_of = np.load(A.train)["r_ev"][vri]
 assert (ev_of.reshape(-1, 10) == ev_of.reshape(-1, 10)[:, :1]).all(), "pool val rows are not in events of 10"
 kept = [] if A.no_kept or not os.path.exists(A.kept) else json.load(open(A.kept))
+WV = None
+if A.weights:                                  # B10 row weights (shared helpers in mg_l18_kept_honest.py)
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from mg_l18_kept_honest import load_row_weights, wauc_cols  # noqa: E402
+    WV = load_row_weights(A.weights, N_ROWS)
+    print(f"ROW-WEIGHTED AUC (B10): {A.weights}, mean {WV.mean():.4f}, min {WV.min():.4f}, max {WV.max():.4f}", flush=True)
+
+
+def wsub(ix):
+    return None if WV is None else WV[ix]
 
 
 def align(path, rows):
@@ -124,7 +136,9 @@ NB = len(base_cols)
 fixed_blend = sum(c * w for c, w in zip(base_cols, base_w)) / sum(base_w)
 
 
-def auc(s, yb):
+def auc(s, yb, w=None):
+    if w is not None:
+        return float(wauc_cols(s, yb, w))
     n1 = int(yb.sum()); n0 = len(yb) - n1
     return float((rankdata(s)[yb].sum() - n1 * (n1 + 1) / 2) / (n1 * n0))
 
@@ -136,7 +150,7 @@ def within_spearman(a, b):
     return float(((Ra * Rb).sum(1)[ok] / den[ok]).mean())
 
 
-pool_val = auc(fixed_blend, Y)
+pool_val = auc(fixed_blend, Y, WV)
 print(f"base: pool {list(W)} + kept {[f['name'] for f in kept]} ({NB} columns), fixed-weight val {pool_val:.5f}, "
       f"{N_ROWS:,} rows / {NE:,} events", flush=True)
 
@@ -260,14 +274,17 @@ def ev_masks(mk):
     return otr & ih, otr & ~ih
 
 
-def caruana(Xs, yb, steps):
+def caruana(Xs, yb, steps, w=None):
     """box/gate.py's Caruana: each step adds the column that maximises the AUC of the running mean (first on ties).
-    acc = running sum of picked columns (the mean up to a positive factor, so the same ranks)."""
+    acc = running sum of picked columns (the mean up to a positive factor, so the same ranks). w: B10 row weights."""
     n, m = Xs.shape; n1 = int(yb.sum()); n0 = n - n1; c0 = n1 * (n1 + 1) / 2
     cnt = np.zeros(m, np.int64); acc = np.zeros(n)
     for _ in range(steps):
-        R = rankdata(acc[:, None] + Xs, axis=0)
-        a = (R[yb].sum(0) - c0) / (n1 * n0)
+        if w is not None:
+            a = wauc_cols(acc[:, None] + Xs, yb, w)
+        else:
+            R = rankdata(acc[:, None] + Xs, axis=0)
+            a = (R[yb].sum(0) - c0) / (n1 * n0)
         j = int(np.argmax(a)); cnt[j] += 1; acc += Xs[:, j]
     return cnt
 
@@ -276,9 +293,9 @@ def work(task):
     cols, mk = task
     tr, te = ev_masks(mk)
     itr = np.flatnonzero(np.repeat(tr, 10)); ite = np.flatnonzero(np.repeat(te, 10)); c = list(cols)
-    cnt = caruana(X[np.ix_(itr, c)], Y[itr], A.steps)
+    cnt = caruana(X[np.ix_(itr, c)], Y[itr], A.steps, wsub(itr))
     s = X[np.ix_(ite, c)].astype(np.float64) @ cnt.astype(np.float64)
-    return task, cnt, auc(s, Y[ite])
+    return task, cnt, auc(s, Y[ite], wsub(ite))
 
 
 CACHE = {}
@@ -354,8 +371,8 @@ if __name__ == "__main__":
             for h in (0, 1):
                 _, te = ev_masks(("o", r, h)); ite = np.flatnonzero(np.repeat(te, 10))
                 wi = np.mean([CACHE[key(B, mk)][0] for mk in IFs[(r, h)]], 0)
-                bagD[r, h] = auc(X[np.ix_(ite, list(B))].astype(np.float64) @ wi, Y[ite]) - base_o[r, h]
-                fixD[r, h] = auc(fixed_blend[ite], Y[ite]) - base_o[r, h]
+                bagD[r, h] = auc(X[np.ix_(ite, list(B))].astype(np.float64) @ wi, Y[ite], wsub(ite)) - base_o[r, h]
+                fixD[r, h] = auc(fixed_blend[ite], Y[ite], wsub(ite)) - base_o[r, h]
         w_out = np.mean([CACHE[key(B, mk)][0] for mk in OF], 0)
         w_in = np.mean([CACHE[key(B, mk)][0] for fl in IFs.values() for mk in fl], 0)
         BAG = (bagD, fixD)
@@ -447,7 +464,7 @@ if __name__ == "__main__":
 
     # ---------------------------------------------------------------- report
     nF = 2 * A.reps; hr = min(2, A.reps)
-    alone = [auc(v, Y) for v in ccols]; rho = [within_spearman(v, fixed_blend) for v in ccols]
+    alone = [auc(v, Y, WV) for v in ccols]; rho = [within_spearman(v, fixed_blend) for v in ccols]
     order = np.argsort(-D.reshape(NC, -1).mean(1))
     hdr = (f"{'candidate':30s} {'alone':>7s} {'rho':>6s} | {'single d':>9s} {'SE':>8s} {'>0':>6s} | {'house2x2':>9s} {'k':>3s}"
            f" {'w/48':>5s} |" + (f" {'null d':>9s} |" if A.null else "")
@@ -552,7 +569,7 @@ if __name__ == "__main__":
             if new:
                 fh.write("time\tname\tval\talone\trho_within\tpool_val\tverdict\n")
             for rec in rows_out:
-                v = (f"NESTED single {rec['single_d']:+.5f} SE {rec['single_se']:.5f} ({rec['single_pos']}/{nF}), "
+                v = ("WEIGHTED(B10) " if WV is not None else "") + (f"NESTED single {rec['single_d']:+.5f} SE {rec['single_se']:.5f} ({rec['single_pos']}/{nF}), "
                      f"selP {rec['nest_sel_pass']}/{len(nf)}" + (f", joint w {rec['joint_steps']:.1f}" if not A.no_joint else ""))
                 fh.write(f"{time.strftime('%m-%d %H:%M')}\t{rec['name']}\t{rec['va']}\t{rec['alone']:.5f}\t"
                          f"{rec['rho_within']:.3f}\t{pool_val:.5f}\t{v}\n")
