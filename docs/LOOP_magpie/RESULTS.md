@@ -157,3 +157,11 @@ mg_basin 0.80566 / mg_basin_w 0.80752 / mg_basin_k 0.79777: all +0.00000 (0/4).
 L1-basin items inside the full production recipe: l5k16e0 0.81542 (rho 0.966) -0.00001; l5k16e4 0.81556 (0.968) -0.00001; sphfit-only arms
 l5k16e0_sf 0.81330 / e4_sf 0.81353 (0.957) +0.00000; all 0/4. The production recipe pulls L1 items back into its own
 basin (rho 0.96-0.97): strong but not decorrelated. The decorrelated route is the light upgraded head (l15_l14xm, rho 0.931).
+
+> **CANDIDATE (box, 2 Nov 05:48 box time): `box_r7joint_refit2.csv`** = box_r7joint_refit with rgxe as a 3-seed bag (rgxe val
+> 0.81374 vs 0.81349): refit held-out +0.00024 over fixed (4/4) vs refit's +0.00021 -> ~+0.00003 over the board 0.831780 file
+> (inside noise). rgxe seeds 3-6 running. Not uploaded.
+
+## L24 joint head (JOB-magpie-24) — DEAD; L29 c0 head — DEAD
+l24xm net +0.00004 (7/8) after the W0 artefact, l24m +0.00003, l24x +0.00001: a learned stacker over pool + exposure + L1
+columns adds <= +0.00005 over the rank blend (gain 84% from family columns). l15_l14c0x 0.80610 rho 0.914: -0.00000 (0/4).
