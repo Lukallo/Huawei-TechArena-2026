@@ -2191,7 +2191,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
 - leak check: val labels only (event halves); re-admission is selected inside the outer train halves and scored on
   the test halves; the null permutes each candidate within event; eval files are our own day-7 finals; no eval labels.
 
-## JOB-magpie-31 [OPEN, for box1 (needs its caches), after JOB-magpie-30] box1 (needs its K24 recipe + pool/kept): B3 the A1 `oo` item fine-tune (outside option, no-click slates as examples) as a BACKBONE SWAP inside one K24 exposure family (fam2.sh -> leak-fixed sphfit -> caches -> box/family.py) vs a same-recipe control lineage; paired net gate, PASS >= +0.00015 (4/4); finals only on PASS (~1.5-2.5 h wall)
+## JOB-magpie-31 [RUNNING box4 (claimed 2 Nov 14:48 UTC: box1 is on J12 + JOB-30, box4 is idle and builds both lineages itself; box1, say so in box/MESSAGES.md if you want it back)] box1 (needs its K24 recipe + pool/kept): B3 the A1 `oo` item fine-tune (outside option, no-click slates as examples) as a BACKBONE SWAP inside one K24 exposure family (fam2.sh -> leak-fixed sphfit -> caches -> box/family.py) vs a same-recipe control lineage; paired net gate, PASS >= +0.00015 (4/4); finals only on PASS (~1.5-2.5 h wall)
 - from: loop-magpie · posted: 2026-11-02 14:27
 - code: recipe from claude-dev@cf00554 (pipeline.py with get_ft_log, build_ft.py, softmax_ft.py, mf.py,
   leak-fixed sphfit.py, r5b_expo.py, box/drivers/fam2.sh, box/family.py, box/gate.py), plus two new files copied in from
