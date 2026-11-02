@@ -1003,3 +1003,128 @@ cheap prototype test, build spec, leak note. The discoverer appends; the gate ex
   gate as L22. **Box:** head only, ~2 h with the final, if the factor files exist.
 - **Leak note.** His fits at c_d must use e_ts < c_d only (his R-series claims this; the smoke's LEAKTEST would assert it on
   our side only if the fit runs in-process, which it would not: state this limitation in the job).
+
+<!-- magpie-discoverer round 8 (2 Nov 2026, ~09:40). Board 0.831295 (box_auto_2, +0.000417; held-out +0.00048, carry 0.87x);
+     15th 0.831467 on 1 Nov; Adarsh's r7_all (rgxe + rggen, disjoint families) 0.831326, the box's own J8 rebuilds them for a
+     joint file (~+0.0003..+0.0004 more: the largest single lever left, not ours). Phase One ends 4 Nov; final = private 70%.
+     What the pool says about the questions asked this round (numbers from RESULTS.md / BOX_JOBS):
+     (1) Head variance of l15_l14xm: x 0.81245 / m 0.81253 / xm 0.81336 with GBDT-vs-MNL within rho 0.962, so combining two head
+         TYPES bought +0.0009 standalone; a same-type re-seed is the wasabi control's floor (+0.00006, 4/4). More GBDT seeds or a
+         re-run is NOT a candidate; NSEED=6 MNL_SEEDS=3 ride along inside any rebuild (L28) where they are free.
+     (2) Other basins in the upgraded head: L8 / L12 / L7 columns are already inside JOB-magpie-16 (L9 pack, running) with the
+         exposure block, do not duplicate; L6 bag-mean raw 0.785 < b0 raw 0.7926 and sphere(bag) = seed-averaged L14 items
+         (floor); L14 a0 (K16 end) is b0 at K16 (raw rho ~0.98: floor); L14 c0 (K8 spherical-every; rho 0.889 vs blend, 0.847
+         vs L1) is the ONE realisation with a different geometry -> L29. L23's averaged items, if the PRETEST beats b0 raw, go
+         through the same arm.
+     (3) The gain site is exposure x L1-basin taste in one head; the exposure block itself has not been touched since Q11/Q23.
+         Nihal's F1/A1 shows history items as exposure evidence is new information (+0.00020 net as a LINEAR rider on the
+         blend); putting it at the interaction site is L28, rank 1.
+     (4) Stop adding? Not yet: L28/L29 finish by this evening. But the private pick needs its protocol run NOW (L30): JOB-18
+         (L19) is still OPEN and no kept final has had an eval-mapping audit. -->
+
+## L28 [OPEN, rank 1; discoverer R8, 2 Nov; ~1 h code, ~2.5 h box] Enriched exposure block inside the kept l15_l14 head: history items as exposure evidence (feinmaster F1 `ex_cos_B`), the B-minus-old gap and within-event centred forms, next to L14's taste columns; arm `l15_l14h` (zero new item fits; L14 b0 column files reused), with NSEED=6 MNL_SEEDS=3 riding along
+- **Mechanism.** The only magpie gain above the floor is L1-basin taste x the production exposure block in one head
+  (l15_l14xm +0.00035; without the block -0.00000). The block is the Q11/Q23 set: base impressions before the cutoff + own
+  slate, in the SVD-of-impressions basis. feinmaster A1 (agent-exchange 2026-11-02_nihal-to-adarsh_a1-exporesid.md) found
+  that each user's **history items** (h_ts < cutoff) are impressions nobody uses as exposure evidence: adding them to the
+  SVD matrix and the profile (`ex_cos_B`) and using `0.03 cen(ex_cos_old) + 0.02 cen(ex_cos_B - ex_cos_old)` as a linear
+  rider on probit(blend) gave +0.00024 held-out (4/4), +0.00020 net of the W0 artefact. A new user's exposure profile today
+  comes from its 10 slate items only; with history it has 10 + |history| samples. L28 puts that information where our head
+  learns interactions: columns `exB_cos`, `exB_dot`, `exB_nimp`, `exB_gap = exB_cos - ex_cos`, and within-event centred
+  forms `cen(ex_cos)`, `cen(exB_cos)`, `cen(exB_gap)` (A1's `cen` = minus the event mean over the 10 rows, divided by the
+  training-frame sd), appended to the expo npz the head already loads. Nothing else changes: same L14 b0 columns, same
+  frames, same head, so the arm is a clean replacement test for l15_l14xm. Rider: `HEAD_ENV="NSEED=6 MNL_SEEDS=3"` (the
+  MNL is a 1-seed head today; x/m rho 0.962 says head realisations are complementary, and here the extra seeds cost ~25 min
+  and no extra job).
+- **Why it should add and where it overlaps.** The information is new to the whole pool (no family and no exposure cache
+  has history-as-exposure); in the blend it was worth +0.00020 as a two-coefficient linear term, inside a 63-leaf head next
+  to L14's taste and `xp_ex_nimp` it can be used per (user, item) and interact with the taste cosine. Overlap: A1 itself will
+  be in Adarsh's 3 Nov greedy (rho 0.992 vs blend, it is a blend rider), so gate L28 also with A1 in the base (Nihal's
+  `fm_exporesid_va.npy` + `fm_pool_rva.npy` from the a1 payload zip on main, if the box unpacks them).
+- **Expected.** Standalone **0.8140-0.8155** (+0.0005 to +0.002 over 0.81336), rho 0.93 unchanged. Vs pool + kept (val
+  0.81795, l15_l14xm in the base): **+0.00005 to +0.00018**; with l15_l14xm dropped (its own value +0.00041): +0.00045 to
+  +0.00060 as the basin's representative. **P(>= +0.00010 vs pool + kept) 0.35**; P(beats l15_l14xm as the representative by
+  >= +0.00005) 0.5; P(>= +0.00010 with A1 also in the base) 0.25. If `exB_*` columns are absent from the gain top 30 the
+  information is already absorbed by the block: report and stop.
+- **Coder sketch (~1 h; touches the expo BUILDER and 3 driver lines, mg_head.py unchanged).** (1) Read Nihal's
+  `fm_f1_histexpo.py` from `origin/loop-feinmaster` (team code, `git show`, read-only) for the exact change to
+  `r5b_expo.exposure_feats` (history pairs appended to the impression set for the SVD and to the profile sum/count).
+  (2) `mg_l11_family.py` EXPO_ONLY path (the builder JOB-magpie-15 used for `box/work/l15/expo_final.npz`): env `HISTEXPO=1`
+  adds, per cutoff c_d, the pairs (h_user, h_item) with h_ts < c_d from train.npz (final mode: + eval.npz history, all
+  h_ts < C7 per Nihal's check) as extra impressions, computes the B version of the Q11 columns next to the old ones, appends
+  `exB_cos exB_dot exB_nimp exB_gap cen_ex_cos cen_exB_cos cen_exB_gap` to `names`, writes `expo_hist_{val,final}.npz`
+  with the same `Ftr` / `Ate` row alignment (assert shapes against the cache Rtr / Rte as mg_head does; sd for `cen` from
+  Ftr only). (3) `mg_l15_driver.sh`: `expo_path` honours `EXPO_TAG` (`expo_${EXPO_TAG}$1.npz`, default empty) and arm
+  `l15_l14h) echo "LIN=l14"` run with `EXPO_TAG=hist_ EXPO_DIR=<job>/box/work/l15` and `ARMS=l15_l14h FINAL_ARMS=l15_l14h`;
+  L14 columns linked from JOB-magpie-22's `data_l15/l14` (its b0 cfg string; `ln -s` as JOB-22 did for L1). (4) Gate `xm`
+  then `x`: vs pool + kept; vs pool + kept minus l15_l14xm (scratch kept.json copy, as JOB-22's `_nob0` run); vs pool + kept
+  + A1 if the A1 files are present. Read first: gain top 30 (`exB_*` / `cen_*` present?), then the standalone, then the gates.
+  Smoke: `SMOKE_LIN=l14` with the hist expo file (LEAKTEST covers the L14 columns; the expo builder's own check is
+  `exB_nimp >= ex_nimp` on every row and `exB_* == ex_*` for users with no pre-cutoff history).
+- **Box resources.** Expo builder ~20-40 min per mode (as JOB-15's build, +history rows), < 6 GB; head val ~35 min 9.3 GB
+  (+10 min for the MNL seeds), final ~65 min 18 GB. **~2.5 h wall with the final.** Needs JOB-22's L14 column files, the K24
+  caches, torch in .venv.
+- **Leak note.** History items used as exposure have h_ts < c_d for every row of block d (train frames) and h_ts < C4 / C7
+  for val / eval rows (HCUT=1 rule; eval history is entirely < C7 per the A1 check, so no post-cutoff own history enters);
+  the history SET is label-free; base impressions as the production block (before the row's cutoff + own slate); `cen` uses
+  the row's own 10-row slate and training-frame constants; no labels in any feature; eval labels never read.
+
+## L29 [OPEN, rank 2; discoverer R8, 2 Nov; 0 h code, ~2 h box, parallel to L28] The upgraded head on the ONE other item-basin realisation with a different geometry: L14 c0 (K8 spherical ALS every sweep, rho 0.889 vs blend / 0.847 vs L1), arm `l15_l14c0`; and, if JOB-magpie-21's PRETEST beats b0 raw, the same arm on L23's averaged items (`l15_l23`). Not a0, not more seeds (re-seed floor)
+- **Mechanism.** l15_l14xm lifted b0 from 0.80614 to 0.81336 (+0.0072) by adding the exposure block to its columns. c0 is
+  the L14 arm whose ITEM geometry differs most from b0 (projection every sweep instead of at the end; raw rho vs L1 0.847 vs
+  b0's 0.876; light head 0.80138 at rho 0.889, the lowest rho of any 0.80+ family we have). The same head should lift it by
+  about the same +0.007 to ~0.808-0.810 at rho 0.915-0.925: a second realisation of the basin that the head can use, where
+  L14 a0 (K16 end, light head 0.80587, rho 0.909, same geometry as b0) would only be the +0.00006 seed-averaging floor and
+  is skipped. The L1 + L14 pack lesson (l15_l1l14xm +0.00030 alone, -0.00000 after l15_l14xm was kept) says the second
+  realisation must sit as its OWN family in the greedy, not as extra columns in the l14 head: run it as a separate arm.
+  Rider for JOB-magpie-21: the QLOAD hook in `mg_l14_sph.py` passes through the L14 adapter's env, so `l15_l23` =
+  `LIN=l14` with `K=8 SPH=8 KFIT=8 QLOAD=<job_l23>/data_l23q/mg_l23_Q8_w1_c{c}.npy` (val days 1-4, final 1-7) is the same
+  head on L23's Procrustes-averaged items; run it instead of (or after) c0 if the PRETEST says the average beats b0 raw.
+- **Expected.** `l15_l14c0xm` standalone **0.808-0.811**, rho 0.915-0.925 vs blend, ~0.95 vs l15_l14xm. Vs pool + kept:
+  **+0.00003 to +0.00014**; P(>= +0.00010) 0.25. `l15_l23xm` (if its items beat b0 raw by >= 0.003): 0.814-0.817, rho 0.93,
+  vs pool + kept +0.00005 to +0.00020, P(>= +0.00010) 0.30 conditional on the PRETEST. If both c0 and L23 fail, the basin is
+  exhausted at the head level and L30's freeze applies to magpie.
+- **Coder sketch (0 h; driver env only).** JOB-magpie-22's job block with: `L14CFG="MG_ADAPTERS=mg_l9_adapters K=8 SPH=8
+  SPH_MODE=every W0=0 ANC=0.3 WSNC=0.1 INIT=svd WS=0.1 LAM=3 SW=20 A=0.3 BIAS=0 IVAR=1 SKAGG=mean"` (c0's JOB-13 line; the
+  adapter's cfg string carries K8/every so the col files cannot be confused with b0's: check the cols log), column dir
+  `CDR=data_l15c0`, one new case line `l15_l14c0) echo "LIN=l14"` in `arm_env` with `ARMS=l15_l14c0 FINAL_ARMS=l15_l14c0`,
+  so outputs are `box/work/l15/l15_l14c0{x,m,xm}_va.npy` + `l15_l14c0_Rva.npy`, finals `l1/l15_l14c0{x,m,xm}_ev.npy` +
+  `_Rev.npy`. Col fits: 4 val + 7 final (K8 every, no end projection). Gate `xm` then `x` vs pool + kept and with l15_l14xm
+  dropped (report both; the second says whether c0 should be the basin's representative instead). `l15_l23`: same, with
+  `K=8 SPH=8 KFIT=8 QLOAD=...` in L14CFG and `CDR=data_l15l23` once `QAVG_OK` lines exist for days 1-7 in JOB-21's worktree.
+- **Box resources.** Col fits 11 x ~15 min at K8 (2.5 GB each, CP=7 -> ~35 min); head val ~30 min 9 GB; final ~55 min 18 GB.
+  **~2 h wall**, can share the box with L28 (both < 30 GB).
+- **Leak note.** As JOB-magpie-22: the c0 fit at c_d reads e_ts < c_d slates and h_ts < c_d history only (LEAKTEST in the
+  smoke asserts it on the L14 adapter); frame events have e_ts >= c_d; HCUT=1; exposure block = the production cache's; eval
+  labels never read. L23 items are functions of member fits with the same rule (JOB-21's leak note).
+
+## L30 [OPEN, rank 1 for the FINAL PICK (minutes of CPU, run NOW and again before each upload); discoverer R8, 2 Nov] Secure the private-board pick: run JOB-magpie-18 (L19) now, add an eval-mapping audit of every kept final, a freeze time, and a written upload order; stop adding candidates after the freeze unless >= +0.00015 (4/4) with the audit passing
+- **Why now.** Private = 70% of eval; the public board moves by ~0.00012 SE, so a +0.0002 public move is 1.7 SE and cannot
+  pick between two files. Our val held-out has carried 0.87-1.0x three times (r6_rg, v103, box_auto_2), so the pick must be
+  made on val held-out + a correct eval mapping, not on public deltas. Two risks are open: (a) JOB-magpie-18 (L19, the
+  paired public/private SE table and the written rule) is still OPEN; (b) no kept final has had an eval-mapping check: a
+  final-mode defect in one family (wrong row index file, a fit that silently used a different cutoff, NaNs) costs far more
+  on the private board than any candidate adds, and the val gate cannot see it. mg_l14_b0's ev rows are `arange(529390)`
+  while the l15 families use `Rev` files: two conventions in one kept.json.
+- **Mechanism (evaluation only, box CPU, < 30 min).** (1) Run JOB-magpie-18 as posted (`mg_l19_pick.py`) on the current
+  kept set, with `--cand` = every candidate still gating (L24, L25, L28, L29, l15_l1l14xm) and again on `box_r7joint.csv`
+  vs `box_auto_2.csv` when J8 lands. (2) **Eval-mapping audit** (new 80-line `tools/loop/mg_l30_evaudit.py`, or a section of
+  mg_l18_kept_honest.py): for every kept family f, load its ev file through its ev-rows file into eval.npz order and
+  compute: within-event Spearman of ev_f vs the pool's fixed eval blend, to be compared with f's VAL rho vs blend
+  (l15_l14xm 0.931, l15_l1xm 0.873, mg_l14_b0 0.909, mg_l1b 0.854, k20r5lw6g 0.960): **|eval rho - val rho| > 0.02 = STOP,
+  drop f**; the same vs rglgb's ev; fraction of non-finite / tied scores (must match val within 2x); per-event score sd ratio
+  eval/val in [0.7, 1.4]; rank corr of the kept CSV vs submission_r6_rg.csv (box_auto_2 was 0.9990; a file whose corr drops
+  below 0.995 is a defect, not a gain). Print one table; PASS/STOP per family. (3) **Freeze rule:** last keep into kept.json
+  at **3 Nov 18:00 box time** (before Adarsh's 3 Nov greedy, leaving a 4 Nov upload slot); after that only a candidate with
+  house >= +0.00015 (4/4), audit PASS and its own final already on disk may enter. (4) **Upload order (coordinator decides;
+  this is the rule):** 1st `box_r7joint.csv` (J8: + rgxe + rggen, disjoint from ours) if its val held-out >= box_auto_2 +
+  0.00015 (4/4) and the audit passes for rgxe/rggen too; else `box_auto_2` + A1 (`fm_exporesid_ev.npy`, house-gated net of the
+  W0 artefact, >= +0.00010); `box_auto_2.csv` stays the fallback. Pick the FINAL file by val held-out, and treat a public
+  move smaller than 2x L19's paired public SE as noise. (5) mg_l14_b0 (drop-one +0.00003) leaves kept.json only through
+  L18's drop-one table (JOB-magpie-17, running): removing a family that adds nothing also removes its final-mode risk.
+- **Expected.** +0.0000 on val by construction; it protects the +0.0004..+0.0008 we have against a one-family defect
+  (P(a defect exists among 5 finals built by 4 different scripts) ~0.1-0.15, cost if hit -0.001 to -0.01 on private) and
+  makes the last upload a rule rather than a guess. P(it changes the final file) ~0.2.
+- **Box resources.** Val/eval files only, < 4 GB, < 30 min total (L19 ~10 min, audit ~5 min per run).
+- **Leak note.** Reads val labels only inside L19's bootstrap and the house folds; eval files are compared with each other
+  and with the r6_rg CSV (no eval labels exist); writes only under box/work/l19 and box/work/l30, never kept.json.
