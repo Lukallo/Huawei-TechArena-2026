@@ -1,0 +1,16 @@
+[    1s] beta 8.0 b0 +4.130 M 110
+[    3s] clicks/item median 7 mean 6.9
+[  517s] MAP + MCMC done, accept 0.37, mean cos(MAP,true) 0.867 plug 0.843 roc 0.850
+[  517s] |posterior mean| median 0.885; cos(pm dir,true) 0.869
+  ITEM M=110 beta=8.0: oracle                     global 0.9274 within 0.9289
+  ITEM M=110 beta=8.0: plug-in clicker mean       global 0.8695 within 0.8680
+  ITEM M=110 beta=8.0: rocchio 0.8                global 0.8720 within 0.8707
+  ITEM M=110 beta=8.0: MAP                        global 0.8784 within 0.8779
+  ITEM M=110 beta=8.0: post. mean dir             global 0.8791 within 0.8782
+  ITEM M=110 beta=8.0: post. mean (shrunk dot)    global 0.8788 within 0.8779
+  ITEM M=110 beta=8.0: Bayes predictive           global 0.8867 within 0.8784
+  delta within vs MAP: post. mean (shrunk dot)    -0.0001 +- 0.0004
+  delta within vs MAP: Bayes predictive           +0.0005 +- 0.0004
+  delta within vs MAP: rocchio 0.8                -0.0073 +- 0.0006
+[  522s] done
+fm_peak: Maximum resident set size 1.00 GB, wall 523s, exit 0

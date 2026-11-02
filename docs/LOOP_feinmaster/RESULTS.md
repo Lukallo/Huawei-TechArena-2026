@@ -187,3 +187,16 @@ empty 0, delay48 5.3. A = extras in the profile sum/count only; B = also in the 
 ## fm_b1 reruns (2 Nov 13:24-, coordinator, `driver_b1r.sh`)
 - `fm_b1_ceiling` (NE_PLUG=15000, peak 6.41 GB vs 13.32 GB OOM at 60000): beta-5 replica plug-in global K=13 0.8104, K=30 0.8345, M=12 0.7409,
   M=30 0.8007, K13+M12 0.7026, K30+M30 0.7808; oracle beta 4 0.8179, beta 5 0.8603. Real blend 0.8175.
+- `fm_b1_bayes_replica` rerun: user side K=13 oracle 0.8586/0.8628, plug-in 0.7992/0.8011, MAP 0.8047/0.8068, post. mean 0.8049/0.8059,
+  Bayes predictive 0.8120/0.8065 (global/within). Grid item side crashed (float32 p, peak 7.27 GB); fixed, then stopped at 14:40: superseded by FB1.1 MCMC.
+
+## fm-bomb-1 iteration 1 (2 Nov 13:15-14:40, Fable, `diag/fm_b1_*`; QUEUE FB1.1-FB1.3, FB1.note): NO BOMB, all DEAD
+- FB1.1 item-side exact Bayes (MCMC on the S^7 replica, users known; `fm_b1_item_bayes.py`, peak 1.0 GB, 9 min/run): within vs MAP +0.0003 +- 0.0007
+  (beta 5, M=110; MAP 0.7891, Bayes 0.7894), +0.0005 +- 0.0004 (beta 8); Rocchio -0.0030 / -0.0073 vs MAP. Global +0.006..0.008 is cross-event
+  calibration of raw dots (dead on real data, Q41/F4).
+- FB1.2 user-side exact Bayes: within -0.0003 (K=13), +0.0000 (K=20, post. mean 0.8199 = Bayes 0.8199). Point estimates are at the Bayes level.
+- FB1.3 exposure x sphere taste over A1: best +0.000014 3/4, noise -0.000016; cos(v_expo, v_sphfit) +0.15; slates barely taste-aware
+  (cos(u_hat, shown) +0.015 vs clicked +0.379).
+- FB1.note: real u_hat.v within 0.793 at median evidence vs replica beta-5 K13/M12 plug-in 0.7007 -> true beta likely >= 6 (beta_hat 3.4-4.7 attenuated).
+- Reading: estimator headroom on both sides <= 0.0005 within; the gap to the oracle is information, not estimation. Leak: replica only, no real labels;
+  FB1.3 as in F-items (impressions before cutoff, own slate). -> fm-bomb-2 (iteration 2) spawned 14:40 with FB1 on the dead list.

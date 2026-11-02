@@ -367,3 +367,20 @@ clean appeal order is the one item-side thing they could use (F3 used cohort CTR
 0.022, within 0.507 (new user 0.493). Residual over A1: BT all **-0.000005 (2/4)**; BT minus log CTR -0.000020; BT(h<=4) on h <= 4 rows +0.000001
 (3/4, g -0.005); BT all on h <= 4 rows -0.000013, on new-user rows -0.000001; BT(h<=4) - BT(all) -0.000017; log item CTR control -0.000027.
 With users uniform on the sphere there is no item appeal beyond what the MNL item terms already hold. **Leak note.** Pre-C4 labels only.
+
+## FB1.1 [DEAD: item-side exact Bayes predictive vs MAP within +0.0003 +- 0.0007 (beta 5), +0.0005 (beta 8)] Exact posterior predictive for item vectors
+- Mechanism: under the S^7 MNL DGP (slates nearly random: cos(u_hat, shown) +0.015 vs clicked +0.379), items are information-limited (train median 107 impressions, 12 clicks incl. warm-up); an exact posterior predictive E_v[softmax] over item uncertainty might beat the point (MAP / sphfit-style) vectors.
+- Evidence: `docs/LOOP_feinmaster/diag/fm_b1_item_bayes.py` (replica, users KNOWN = upper bound; per-item random-walk Metropolis on the sphere, 48 chains x 400 steps from the MAP; 6000 items, M=110 impressions = 7 clicks; 40000 paired test slates; bootstrap SE). beta 5: within plug-in 0.7831, Rocchio 0.7861, MAP 0.7891, post-mean dir 0.7884, Bayes 0.7894 (delta vs MAP +0.0003 +- 0.0007; Rocchio -0.0030 +- 0.0006). beta 8: Rocchio 0.8707, MAP 0.8779, post-mean 0.8782, Bayes 0.8784 (delta vs MAP +0.0005 +- 0.0004; Rocchio -0.0073 +- 0.0006). Outputs `fm_b1_item_bayes_5_110.out`, `_8_110.out` (`_5_220.out` still running in `logs_feinmaster/driver_b1x1.sh` when this was written). Bayes' global gain (+0.006 / +0.008) is cross-event calibration of raw dot scores only; on real data cross-event recalibration of the blend is dead (see dead list), so it does not carry.
+- Gate spec / build spec: none (dead). Leak note: replica only, no real labels touched.
+
+## FB1.2 [DEAD: user-side exact Bayes vs MAP/post-mean within -0.0003 (K=13), +0.0000 (K=20); SE ~0.003] Exact posterior predictive for user taste
+- Mechanism: same as FB1.1 on the user side (grid posterior, items known).
+- Evidence: `fm_b1_bayes_replica.out` (coordinator rerun) K=13: plug-in 0.8011, Rocchio 0.8018, MAP 0.8068, post-mean 0.8059, Bayes 0.8065 within; K=20: Rocchio 0.8169, MAP 0.8152, post-mean 0.8199, Bayes 0.8199. Again the global gain of Bayes (+0.007) is calibration only. The team already scores with vMF posterior features, i.e. it already sits at the post-mean level. The grid (16384 points on S^7) is coarse, which is why FB1.1 uses MCMC instead.
+- Gate/build: none. Leak note: replica only.
+
+## FB1.3 [DEAD: at noise, best +0.000014 3/4] Exposure geometry x sphere taste (H1, previous run)
+- `fm_b1_expo_sphere.out`: u_hat.v_expo -0.000001 (2/4), expo-profile(sphere).v_sphfit +0.000014 (3/4), noise control -0.000016. cos(v_expo, v_sphfit) is only +0.15 (+0.49 for items with >= 100 clicks): exposure is weak item evidence, and the slates are only weakly taste-aware.
+
+## FB1.note Replica calibration (information, not an item)
+- Real val within-AUC of u_hat.v is 0.793 at median evidence (user 13 clicks, item 12 clicks before C4), while a beta-5 replica with plug-in on BOTH sides at K=13/M=12 gives 0.7007 (K=30/M=30: 0.7814; `fm_b1_ceiling.out`). So the real data carries more information per click than beta 5. The fitted beta_hat (3.4 -> 4.7, rising with evidence) is attenuated by estimation noise, and the true beta is likely >= 6 (replica oracle 0.889 at beta 6, 0.927 at beta 8).
+- On the replica, the gap between point estimates and the exact Bayes predictive is <= 0.0005 within at both beta 5 and beta 8, on both sides. So the gap from the blend (0.8052 within) to the oracle comes from information, not from the estimator. No taste-model change reaches the +0.0010 bar. That leaves new information sources, and every one tried so far (exposure, time, slate, activity) is dead.

@@ -1,1 +1,8 @@
-[    2s] beta 5.0 b0 +2.896
+[    1s] beta 5.0 b0 +2.896
+  USER side K=13: oracle                               global 0.8586 within 0.8628
+  USER side K=13: plug-in click mean                   global 0.7992 within 0.8011
+  USER side K=13: rocchio 0.8                          global 0.8017 within 0.8018
+  USER side K=13: MAP (clicks+skips)                   global 0.8047 within 0.8068
+  USER side K=13: post. mean dir                       global 0.8049 within 0.8059
+  USER side K=13: post. mean dir x |pm| (shrunk dot)   global 0.8048 within 0.8059
+  USER side K=13: Bayes predictive                     global 0.8120 within 0.8065
