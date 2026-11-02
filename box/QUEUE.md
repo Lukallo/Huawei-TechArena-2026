@@ -50,6 +50,26 @@ Use Q28-style early-stopped rounds and a 2–4 seed bag. Report its standalone v
 ≥ 0.8175 (the pool's level). Then gate it against pool + kept as an addition and as a replacement for the whole
 pool. This differs from magpie's L24 (a joint head over family *ranks*): here the raw columns go into one model.
 
+## J24 [OPEN → box1 (rg infra + hw_comp permission), HIGH] rgxg6: G6 columns inside the Russ-YANG LightGBM (next to our exposure columns)
+Why: cross-pollination is the pattern that works. Our exposure inside the rg LightGBM (rgxe) gave +0.00031 and carries
+weight 9/48 in combo6. G6 passed in every family it touched (GBDT head +0.00012/+0.00014, MNL nets +0.00010..+0.00016
+on K16/K20/K24). The rg LightGBM has never seen G6.
+Build: as rgxe (J8: `r7_expo_frames.py` → `rgx_*` per rg4 frame, then `r7_rg_lgbx.py --extra`), plus G6 columns per rg
+frame:
+- **G6 per frame:** `box/box3_g5_extra.py`'s G6 logic (user pre-cutoff click share over exposure groups K10/20/40/80 +
+  L1 taste clusters K32/128/512), computed **at each rg frame's cutoff** for that frame's rows, keyed by rowid.
+  Write `rgg6_<cutoff>_<target>_<end>.parquet`, then merge with `rgx_*` into `rgxg6_*`.
+- **Train:** `r7_rg_lgbx.py --mode val/submit --seeds 0..6 --extra rgxg6` (rgxe is a 7-seed bag).
+- **Gate:** vs pool + kept **replacing rgxe**, and as an addition. If it passes, box2 rebuilds the combo on top of
+  combo6.
+Expected +0.0001 to +0.0003, P 0.45.
+
+## J25 [OPEN → box2, MEDIUM] J18 stage C: the all-blocks single model + Russ-YANG columns
+box1 already computed the rg WALS/gen columns at **our** cutoffs for J13 (J13 died as a family at rho 0.969, but
+the columns exist). box1: upload them to box-results (per-day files, rowid- or row-keyed as box2 asked at 16:25).
+box2: add them to box2_j18g6x's column set (J18 + G6 + rg) and gate **replacing box2_j18g6x** in the combo6 set. The
+leaders ship strong single models; this is our strongest single model getting the last block it lacks.
+
 ## J22 [DONE box6 2 Nov: both under the bar alone, combo inputs on box-results. J22b box6_j18k24g6x (K24, seeds 11-13) alone 0.81682 house +0.00009 (4/4); J22a box6_j18k20g6x (K20) alone 0.81679 house +0.00006 (4/4), rho vs K24 twin 0.9966; val + ev files box6_j18k{24,20}g6x_{va,ev}.npy + box6_j18k{24,20}g6_R{va,ev}.npy] A second all-blocks single model: J18 on K20 (+ a K24 re-seed), for the combo
 Why: J18 (one LightGBM with every block) is our strongest single model (0.81682, PASS +0.00010). Leaders ship strong
 single models, and a second one at a different K is about as strong and slightly decorrelated, the cheapest way to
