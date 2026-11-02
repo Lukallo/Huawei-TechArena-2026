@@ -200,7 +200,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
 
 - pool file: unzip `agent-exchange/2026-11-01_adarsh-to-luka_r6_rg_pool.zip` to get `pool_r6_rg.npz`.
 
-## JOB-magpie-4 [RUNNING box] L2: exact-likelihood MNL refinement of L1 (11-way slate softmax + per-user no-click, Laplace variance) + head, gate, finals
+## JOB-magpie-4 [DONE] L2: exact-likelihood MNL refinement of L1 (11-way slate softmax + per-user no-click, Laplace variance) + head, gate, finals
 - from: loop-magpie · posted: 2026-11-01 23:46
 - code: loop-magpie@be77f14 (`mg_l2_mnl_box.py`, repo root; self-contained copy of L1's fit, does not import mg_l1_sals.py)
 - what: at every cutoff c, L1's signed-ALS fit (as JOB-magpie-1: SVD init, K16, WS 0.1, LAM 3, 20 sweeps), then an Adam
@@ -253,6 +253,19 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   history entries with h_ts < c; a scored row adds only its own 10-item slate and its own history with h_ts < c (HCUT=1;
   rep flag from that history); head training rows at c' use the c' fit/refinement; eval events (all >= 27 Jan,
   asserted) are appended only to be scored, their dummy labels never enter a fit or a frame (asserted).
+- result (box, 2 Nov): smoke OK (1:43 / 2.1 GB, 2:11 / 2.5 GB). Val arms at NT=6, 2 at a time.
+  `L2 head mg_l2a   AUC 0.79032 within-AUC 0.7793 | rho blend 0.8399 rglgb 0.8426 L1raw 0.8769` (15:28, 3.2 GB)
+  `L2 head mg_l2b   AUC 0.79636 within-AUC 0.7855 | rho blend 0.8550 rglgb 0.8686 L1raw 0.9349` (20:36, 3.6 GB)
+  `L2 head mg_l2c   AUC 0.79100 within-AUC 0.7802 | rho blend 0.8409 rglgb 0.8436 L1raw 0.8837` (32:08, 3.3 GB)
+  `L2 head mg_l2k32 AUC 0.77609 within-AUC 0.7648 | rho blend 0.7806 rglgb 0.7794 L1raw 0.8514` (47:38, 4.1 GB)
+  best raw: l2_lp11x 0.77377 (a) / 0.77561 (c), l2_cos 0.77344 / 0.77495; lpnc, cu, vu, vc, pnorm are constant
+  within events (within-AUC 0.5000, rho nan).
+  Gates (pool + kept mg_l1b, k20r5lw6g; pool val 0.81759), all FAIL with new family weight 0/48:
+  `GATE mg_l2a: FAIL house +0.00000 (0/4)`, `GATE mg_l2b: FAIL house +0.00000 (0/4)`,
+  `GATE mg_l2c: FAIL house +0.00000 (0/4)`, `GATE mg_l2k32: FAIL house +0.00000 (0/4)`,
+  `GATE mg_l2a_raw / mg_l2b_raw / mg_l2c_raw / mg_l2k32_raw: FAIL house +0.00000 (0/4)` each.
+  No finals (nothing passed). Files at box-results: mg_l2{a,b,c,k32}_va.npy, mg_l2{a,b,c,k32}_raw_va.npy,
+  mg_l2_Rva.npy, l2{a,b,c,k32}.log.
 
 ## JOB-wasabi-1 [RUNNING box] Q30 TARGET_END=split: tsn24 day-4 cache + q28 g-arm bag, arm vs control (+ gate)
 - from: loop-wasabi · posted: 2026-11-02 00:49
