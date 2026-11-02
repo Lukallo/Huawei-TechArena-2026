@@ -86,7 +86,7 @@ spent at the pool level; the only way to move has-click is better row utilities,
      cold cohort, so round 2 probed the remaining estimator-level levers around the blend and the delay channel. Verdict in numbers: F7/F8 are closed;
      F5 is the one build-shaped item left (low prior); F6 is the leak-free harness Nihal asked for (delay beyond 72 h). -->
 
-## F5 [DEAD (numpy proxy; lsphfit needs torch + FT cache): best +0.000006 3/4, fm_gate +0.00004 = artefact, per-k within <= +0.0003 vs pop] Cohort-matched sphere fit for k <= 4 (per-k concentration and skip weight, item uncertainty), scored on h 1-4 rows only
+## F5 [RUNNING: fm-executor 2 Nov 00:35, REAL lsphfit vectors (proxy result: DEAD +0.000006, see RESULTS)] Cohort-matched sphere fit for k <= 4 (per-k concentration and skip weight, item uncertainty), scored on h 1-4 rows only
 **Mechanism.** Every family is fitted on all events, so the per-click weight (beta), the skip weight (alpha = 0.8 in Rocchio), the user
 concentration kappa_u(k) and the no-click level c0 are population compromises dominated by k = 20 users. For k <= 4 the posterior predictive
 depends sharply on these (one click = one vMF sample; a skip set of 9-18 items carries almost as much as the click). `lsphfit.py` already fits

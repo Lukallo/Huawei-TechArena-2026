@@ -1,0 +1,7 @@
+[    6s] base 3,928,310 rows; extras 409,720; targets 479,090
+[   31s] svd
+A1 AUC 0.81766 within 0.80540; blend 0.81747
+  control: noise                               -0.000016 folds [ 0.e+00  0.e+00  1.e-05 -8.e-05] (2/4 > 0) g [0.0, -0.01, -0.01, -0.015] | rho vs cen(ex_cos) -0.001
+  control: ex_cos (already in A1)              -0.000005 folds [ 0.e+00 -2.e-05  0.e+00  0.e+00] (0/4 > 0) g [0.0, -0.005, 0.0, 0.0] | rho vs cen(ex_cos) +1.000
+
+(1) exposure geometry beyond the cosine
