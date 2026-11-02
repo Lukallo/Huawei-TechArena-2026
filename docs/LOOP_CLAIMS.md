@@ -118,3 +118,5 @@ owns: rglgb rinse (R1-R4), Q49 (BPMF/WALS sibling of rglgb), Q50 (LightGCN), B6/
 2026-11-02 18:38 | loop-magpie | B15/B16 J18 single model with the production config pair, backbone init, nested n*, twin-column pruning as JOB-magpie-38 (box2) | CLAIMED
 2026-11-02 18:44 | loop-magpie | B9 joint taste + exposure + repeat MAP in the exact 11-way MNL (own fitter; extends feinmaster A2; Nihal unavailable) | CLAIMED
 2026-11-02 18:45 | loop-magpie | B18 VAL_DAY=6 check of the final round multiplier (x1.42) as JOB-magpie-39 | CLAIMED
+2026-11-02 18:47 | loop-magpie | B12 Poisson-likelihood exposure sampler | DEAD: within 0.5465 vs SVD 0.5696; residual -0.00003 (box2)
+2026-11-02 18:47 | loop-magpie | B11 per-user exposure-hinge slope | PARK/DEAD: +0.00007, per-user part +0.00002 = noise (box4)

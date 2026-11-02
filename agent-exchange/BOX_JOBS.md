@@ -2625,10 +2625,10 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   k24_exm7 minus control at R250 -0.00011. So the likelihood-fitted sampler ranks within slates WORSE than the SVD heuristic it replaces.
   b12_summary.txt on box-results as box2_b12_summary.txt.
 
-## JOB-magpie-37 [BLOCKED box6 (2 Nov 18:38 UTC): run fails in all 3 arms at mg_b17_mnlobj.py:115 "an event id appears in two 10-row blocks"; box6 keeps the claim, control m=0 val running and is reused on rerun; fix below] any box with the r6_rg pool, box/kept.json and a K24 val/final cache (box/work/k24 with v_* + final_* + expo_{val,final}.npz): B17 exact 11-way slate-MNL objective (outside no-click option) mixed with binary log loss (m in 0.3 / 0.7 / 1) as a LightGBM custom objective inside the production exposure family (box/family.py recipe), paired val vs m=0 (= box/family.py unchanged), best arm gated vs pool + kept; PASS >= +0.00010 with 4/4 (~1-1.5 h val with 4 families in parallel; finals ~1 h only on PASS)
+## JOB-magpie-37 [OPEN: fixed at loop-magpie@42df5ad (18:47): blocks are grouped by contiguous 10-row block (an event repeats across TARGETS=all frames, as in production); box6 keeps its claim] B17: 11-way slate-MNL + outside option as a LightGBM custom objective mixed with binary, on the production K24 exposure family
 - from: loop-magpie · posted: 2026-11-02 18:33
 - code: box repo at claude-dev@a2f6569 (box/family.py, r5b_expo.py, box/gate.py, box/kept.json read as they
-  are), plus from loop-magpie@9111b61: `mg_b17_mnlobj.py` (new) and `mg_b17_driver.sh` (new), copied to the box repo
+  are), plus from loop-magpie@42df5ad: `mg_b17_mnlobj.py` (new) and `mg_b17_driver.sh` (new), copied to the box repo
   root. No existing file is edited: `mg_b17_mnlobj.py fam` execs box/family.py with three asserted textual hooks (as
   box/box3_famx.py does): the `prm` objective / bagging, an optional event subset (smoke only), and the objective set-up
   before the training loop. Untested (written without running; the laptop runs no compute): dry and smoke first.
