@@ -1,0 +1,5 @@
+19:51:36 start d6_expo (attempt 1, peak 3.0 GB, free 26.06 GB)
+19:53:36 start d6_base (attempt 1, peak 2.0 GB, free 24.59 GB)
+19:56:36 start d6_cfit (attempt 1, peak 2.0 GB, free 23.77 GB)
+19:57:54 done d6_expo
+19:58:49 done d6_base

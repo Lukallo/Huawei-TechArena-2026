@@ -1,0 +1,32 @@
+  noise control                                -0.000022 folds [ 0.e+00  0.e+00  1.e-05 -1.e-04] (2/4 > 0) g [0.0, -0.01, -0.01, -0.02]
+  noise control 2                              -0.000010 folds [ 1.e-05 -7.e-05  1.e-05  2.e-05] (3/4 > 0) g [0.005, 0.015, 0.005, 0.005]
+j14 recompute corr 1.000000
+[   36s] (2) outside option / MNL probability, global (uncentred) columns
+  uncentred MNL log p c2.5                     +0.000009 folds [2.e-05 0.e+00 1.e-05 1.e-05] (4/4 > 0) g [0.02, 0.025, 0.02, 0.02]
+  event P(any) c2.5 (between only)             +0.000002 folds [-2.e-05  1.e-05 -0.e+00  2.e-05] (2/4 > 0) g [0.01, 0.005, 0.01, 0.005]
+  uncentred MNL log p c3.5                     +0.000010 folds [2.e-05 0.e+00 1.e-05 1.e-05] (4/4 > 0) g [0.02, 0.025, 0.025, 0.025]
+  event P(any) c3.5 (between only)             +0.000003 folds [-1.e-05  1.e-05 -1.e-05  2.e-05] (2/4 > 0) g [0.01, 0.01, 0.01, 0.005]
+  uncentred MNL log p c4.5                     +0.000011 folds [2.e-05 0.e+00 1.e-05 2.e-05] (4/4 > 0) g [0.02, 0.03, 0.025, 0.025]
+  event P(any) c4.5 (between only)             -0.000004 folds [-1.e-05  0.e+00 -1.e-05  0.e+00] (1/4 > 0) g [0.01, 0.01, 0.01, 0.0]
+  event max z (between only)                   -0.000004 folds [ 0.e+00  0.e+00  0.e+00 -2.e-05] (0/4 > 0) g [0.0, 0.0, 0.0, -0.005]
+[  154s] (3) cohort-specific beta / weight for A2
+  extra g on new (n ev 2860)                   -0.000004 folds [ 1.e-05 -0.e+00  0.e+00 -2.e-05] (1/4 > 0) g [-0.005, -0.005, 0.0, -0.01]
+  beta 4 instead of 14 on new                  -0.000005 folds [ 0.e+00 -1.e-05  0.e+00 -1.e-05] (0/4 > 0) g [0.0, -0.005, 0.0, -0.005]
+  beta 9 instead of 14 on new                  -0.000002 folds [-1.e-05  0.e+00 -1.e-05  0.e+00] (1/4 > 0) g [0.005, 0.0, 0.005, 0.005]
+  extra g on empty (n ev 552)                  +0.000002 folds [-2.e-05  0.e+00  1.e-05  1.e-05] (3/4 > 0) g [0.01, 0.01, 0.005, 0.005]
+  beta 4 instead of 14 on empty                -0.000003 folds [-1.e-05  0.e+00  0.e+00  0.e+00] (0/4 > 0) g [-0.005, 0.0, 0.0, 0.0]
+  beta 9 instead of 14 on empty                -0.000004 folds [ 0.e+00 -1.e-05  0.e+00 -1.e-05] (0/4 > 0) g [0.0, 0.005, 0.0, 0.005]
+  extra g on h1_4 (n ev 5894)                  +0.000009 folds [ 3.e-05 -1.e-05  4.e-05 -1.e-05] (2/4 > 0) g [-0.01, -0.015, -0.01, -0.015]
+  beta 4 instead of 14 on h1_4                 +0.000004 folds [-4.e-05  2.e-05  2.e-05  1.e-05] (3/4 > 0) g [0.015, 0.005, 0.01, 0.01]
+  beta 9 instead of 14 on h1_4                 +0.000020 folds [-7.e-05  6.e-05  7.e-05  2.e-05] (3/4 > 0) g [0.02, 0.015, 0.01, 0.015]
+  extra g on light(h<=4|new) (n ev 7341)       -0.000001 folds [ 1.e-05 -1.e-05  2.e-05 -2.e-05] (2/4 > 0) g [-0.005, -0.01, -0.005, -0.01]
+  beta 4 instead of 14 on light(h<=4|new)      +0.000007 folds [-1.e-05  2.e-05  1.e-05  0.e+00] (3/4 > 0) g [0.01, 0.005, 0.005, 0.01]
+  beta 9 instead of 14 on light(h<=4|new)      +0.000018 folds [-5.e-05  5.e-05  6.e-05  2.e-05] (3/4 > 0) g [0.02, 0.015, 0.01, 0.015]
+  extra g on delay48 (n ev 3973)               -0.000003 folds [ 0.e+00  0.e+00 -1.e-05 -0.e+00] (0/4 > 0) g [0.0, 0.0, -0.005, -0.005]
+  beta 4 instead of 14 on delay48              -0.000008 folds [ 0.e+00 -2.e-05  0.e+00 -1.e-05] (1/4 > 0) g [-0.005, -0.01, 0.0, -0.01]
+  beta 9 instead of 14 on delay48              -0.000009 folds [ 1.e-05 -4.e-05  0.e+00 -0.e+00] (1/4 > 0) g [-0.005, -0.01, 0.0, -0.005]
+[  475s] (3b) impression-Rocchio exposure prior in V14 space
+  impression-Rocchio within AUC 0.5355
+  cos(impression mean V, v)                    -0.000012 folds [-2.e-05  0.e+00 -3.e-05  0.e+00] (0/4 > 0) g [0.01, 0.0, 0.01, 0.0]
+  mean cos(U14, m_u) over users with both: 0.0608
+fm_peak: Maximum resident set size 0.64 GB, wall 501s, exit 0

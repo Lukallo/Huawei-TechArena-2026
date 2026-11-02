@@ -1,0 +1,22 @@
+[    3s] base: events < C4 392,831, warm-up keys 577,679
+[   49s] outer 0 after U: loglik 3925969
+[   97s] outer 0 after V: loglik 4077398
+[  136s] outer 1 after U: loglik 4108923
+[  182s] outer 1 after V: loglik 4121332
+   base dir within 0.7891 global 0.7902 | corr vs j14 1.0000 within-rho vs j14 1.0000
+[  182s] wrote data/fm_d6_base_va.npy (pool row order)
+over A1 (A2 reference: j14 +0.000289):
+  j14 (A2 column) over A1                      +0.000289 folds [0.00035 0.00029 0.00021 0.00031] (4/4 > 0) g [0.1, 0.105, 0.11, 0.105]
+  base dir u.v over A1                         +0.000289 folds [0.00035 0.00029 0.00021 0.00031] (4/4 > 0) g [0.1, 0.105, 0.11, 0.105]
+over A1 + A2 (s0 = fm_a1joint14_va):
+  noise control                                -0.000022 folds [ 0.e+00  0.e+00  1.e-05 -1.e-04] (2/4 > 0) g [0.0, -0.01, -0.01, -0.02]
+  base dir u.v over A1+A2                      -0.000002 folds [-0.  0. -0.  0.] (0/4 > 0) g [-0.005, 0.0, 0.005, 0.0]
+  base replace: cen(new) - cen(j14)            +0.000021 folds [ 3.e-05  5.e-05 -3.e-05  3.e-05] (3/4 > 0) g [-0.015, -0.015, -0.02, -0.015]
+  base (for cohorts)                           -0.000002 folds [-0.  0. -0.  0.] (0/4 > 0) g [-0.005, 0.0, 0.005, 0.0]
+   cohort     events        A1+A2 AUC     A1+A2 within         +new AUC      +new within
+   all         47909          0.81796          0.80592          0.81796          0.80593
+   new_user     2860          0.75008          0.73269          0.75008          0.73275
+   empty         552          0.58491          0.57019          0.58509          0.57019
+   h1_4         5894          0.74916          0.73848          0.74915          0.73842
+   delay48      3973          0.79240          0.77867          0.79242          0.77858
+fm_peak: Maximum resident set size 1.25 GB, wall 313s, exit 0
