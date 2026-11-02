@@ -52,3 +52,9 @@ non-critical lineages (box/work/paused.txt) and resumes one every 2 min while lo
 Driver `box/drivers/job_magpie.sh` (3 at once). mg_l1b (K16) head: standalone 0.79559, within 0.7862, Spearman 0.854 vs
 blend / 0.871 vs rglgb, peak RAM 2.7 GB, 15 min. **Gate: PASS house +0.00006 (4/4)**, fixed-weight w=2 +0.00005 (3/4).
 Waiting for its final (fin_l1b) to keep it.
+
+## 18:20 fix: pipelines were training their own discarded bags
+All 12 lineages' val/final caches had been written for a while; pipeline.py then trains its own early-stopped model +
+4-model bag (1200-1500 rounds), ~66 cores of waste under contention. `box/drivers/reaper.sh` now kills a pipeline once
+its cache files are complete and writes the lineage markers. `box/family.py` now takes one of BOX_SLOTS=6 box-wide
+training slots (flock in box/work/.slots) so ~21 queued families don't all train at once.

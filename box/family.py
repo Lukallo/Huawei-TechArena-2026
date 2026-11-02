@@ -141,6 +141,19 @@ else:
     np.savez(XC + ".tmp.npz", Ate=Ate, Ftr=Ftr, names=np.array(names)); os.replace(XC + ".tmp.npz", XC)
 if int(os.environ.get("EXPO_ONLY", 0)):
     raise SystemExit(0)
+# global training slots (box-wide LightGBM concurrency): BOX_SLOTS lock files in box/work/.slots, held until exit
+import fcntl
+_SL = int(os.environ.get("BOX_SLOTS", 6)); os.makedirs("box/work/.slots", exist_ok=True); _held = None
+while _held is None:
+    for _i in range(_SL):
+        _fh = open(f"box/work/.slots/{_i}", "w")
+        try:
+            fcntl.flock(_fh, fcntl.LOCK_EX | fcntl.LOCK_NB); _held = _fh; break
+        except OSError:
+            _fh.close()
+    if _held is None:
+        time.sleep(20)
+say(f"training slot acquired ({_SL} box-wide)")
 nf = 0 if NOEXPO else (len(names) - len(GC) if NOQ23 else len(names))
 init_tr = np.zeros(len(Rtr))
 if not NOINIT:
