@@ -911,7 +911,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   Files at box-results: mg_l14_{a0,a3,b0,b3,c0,c3,d}_va.npy, mg_l14_{a0,b0}_rawcos_va.npy, mg_l1_Rva.npy,
   mg_l14_b0_ev.npy (eval.npz row order; rows = arange(529390)), l14_*.log, fin_l14_b0.log.
 
-## JOB-magpie-14 [RUNNING box (rerun at loop-magpie@395246a)] L17: price the bar: house-gate delta of synthetic candidates over a (standalone AUC x within rho) grid + binormal column + two-sibling table (val files only, CHEAP, HIGH PRIORITY)
+## JOB-magpie-14 [DONE] L17: price the bar: house-gate delta of synthetic candidates over a (standalone AUC x within rho) grid + binormal column + two-sibling table (val files only, CHEAP, HIGH PRIORITY)
 - from: loop-magpie · posted: 2026-11-02 00:44
 - priority: HIGH and cheap (~15-25 min wall, CPU only, no fits of any model). Its table decides whether the box keeps
   spending on L14/L15 or moves to L16/L5/L6, so please run it ahead of the queued magpie builds.
@@ -947,6 +947,20 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
 - leak check: val labels only, in event halves as the house gate; the synthetic columns are deterministic functions of
   existing val scores + seeded noise; no model fitting, no eval rows or eval files read; produces a price table, not a
   submission.
+- result (box, 2 Nov, rerun at loop-magpie@395246a): smoke OK; full run `--reps 10 --jobs 16` 11:50, 0.7 GB main.
+  Base = pool + kept [mg_l1b, k20r5lw6g, mg_l14_b0] (blend val 0.81765); L1 = mg_l1b (AUC 0.79559, rho vs blend 0.864)
+  is IN the base, so no mg_l1b reference line; only 12 cells were reachable.
+  Mode A (event noise): every reachable cell gives held-out delta -0.00000/+0.00000 (house +0.00000 to +0.00001,
+  w 0.4-1.7/48), binormal*0.93 +0.00000; reachable: rho 0.88 @ 0.796, rho 0.91 @ 0.796-0.804, rho 0.94 @ 0.796-0.808
+  (max AUC 0.79915 @ 0.88, 0.80532 @ 0.91, 0.81078 @ 0.94). "AUC for +0.0003": > 0.796 / > 0.804 / > 0.808 (not reached).
+  Mode B (within-event noise): reachable only 0.800 @ 0.88 (-0.00000) and 0.812 @ 0.94 (-0.00001); AUC ranges per rho:
+  0.85 0.7931-0.7953, 0.88 0.7993-0.8016, 0.91 0.8057-0.8074, 0.94 0.8108-0.8122.
+  Siblings (0.800 @ 0.88, mutual target 0.90 unreachable: independent noise gives 0.930): joint -0.00001, diff vs better
+  -0.00001 (2/20).
+  Reading: with L1 already kept, blend + L1 direction + noise has zero headroom at any (AUC, rho); the bar is set by
+  new directions, not strength along L1. Real points for calibration: mg_l14_b0 0.806 @ rho 0.909 -> +0.00005 (kept),
+  l15_l1xm 0.8016 @ rho 0.880 -> +0.00016 (JOB-magpie-15).
+  Files at box-results: l17_price_bar.log, mg_price_bar.tsv.
 
 ## JOB-magpie-15 [RUNNING box] L15: head upgrade pack (mg_head.py) for the magpie L-heads, first arm L1: TARGETS=all frames on the K24 cache rows + production exposure block + LightGBM 4 x 900 + 11-way MNL, rank-averaged; gate, final
 - from: loop-magpie · posted: 2026-11-02 00:47
