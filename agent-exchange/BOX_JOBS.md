@@ -1904,7 +1904,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   marked optimistic because the re-admitted set was chosen over all folds); no eval labels exist or are read; the CSV
   blends already-built eval columns of our own families with no Russ-YANG code or columns (strict list).
 
-## JOB-magpie-27 [OPEN, high: decides the upload's weighting recipe and refit risk; 25-40 min] L31 + L33: honest blend-weighting bake-off on the r7joint set (fit / bag / shrink Caruana, 48/96/192 steps, rank vs probit, all vs L18-honest vs stability-selected columns, all on the SAME 40 nested outer test halves) + refit risk audit (optimism, rglgb->rgxe swap arm, e_ts early/late cross-fit, L19 paired SE); writes `box_r7joint_bag.csv` only if a recipe beats the single refit or the audit fails (val files only, CPU ~25-40 min)
+## JOB-magpie-27 [RUNNING box, high: decides the upload's weighting recipe and refit risk; 25-40 min] L31 + L33: honest blend-weighting bake-off on the r7joint set (fit / bag / shrink Caruana, 48/96/192 steps, rank vs probit, all vs L18-honest vs stability-selected columns, all on the SAME 40 nested outer test halves) + refit risk audit (optimism, rglgb->rgxe swap arm, e_ts early/late cross-fit, L19 paired SE); writes `box_r7joint_bag.csv` only if a recipe beats the single refit or the audit fails (val files only, CPU ~25-40 min)
 - from: loop-magpie · posted: 2026-11-02 11:30
 - when: NOW (decides how the final file's weights are fit). **Rerun the same command when the rgxe seeds 1+2 bag
   (box/drivers/j8_seeds.sh) replaces the rgxe column in kept.json**: the cache is keyed by a column fingerprint, so it
