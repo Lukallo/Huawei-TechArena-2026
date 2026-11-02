@@ -79,7 +79,9 @@ NI = max(50000, int(max(T["r_item"].max(), E["r_item"].max())) + 1)
 NU = max(54456, int(max(T["r_user"].max(), E["r_user"].max())) + 1)
 r_ts = T["e_ts"][T["r_ev"]]
 assert E["e_ts"].min() >= C7 and r_ts.max() < C7, "train / eval split not at C7"
-assert (np.diff(T["r_ev"]) >= 0).all(), "train rows not grouped by event"
+# train.npz rows are contiguous per event (time order) but event ids are NOT ascending: assert contiguity only
+assert (np.diff(T["r_ev"]) != 0).sum() + 1 == len(np.unique(T["r_ev"])) and len(T["r_ev"]) % 10 == 0, \
+    "train rows not contiguous per event"
 relu = lambda z: np.maximum(z, 0.0)
 
 
