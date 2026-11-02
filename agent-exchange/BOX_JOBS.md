@@ -1666,7 +1666,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   advance); the Caruana weights are fitted on train halves only. The full-val fit is used only for EVAL rows (val labels
   are legitimate training labels for the 27 Jan rows). No eval labels are read.
 
-## JOB-magpie-25 [OPEN, high: l15_l14h first (reuses JOB-22 columns), then l15_l14c0] L28 + L29: (a) `l15_l14h` = the kept l15_l14 head + history-as-exposure columns (feinmaster F1 `ex_cos_B`, gap, within-event centred forms), JOB-magpie-22's L14 b0 column files reused, NSEED=6 MNL_SEEDS=3; (b) `l15_l14c0` = the same head on L14 c0's columns (K8 spherical-every, own col fits); optional rider `l15_l23` (L23 averaged items via QLOAD); gate vs pool + kept (and with l15_l14xm out of the base), finals for passing arms only
+## JOB-magpie-25 [RUNNING box (L28 l15_l14h and L29 l15_l14c0: dry/smoke/run)] L28 + L29: (a) `l15_l14h` = the kept l15_l14 head + history-as-exposure columns (feinmaster F1 `ex_cos_B`, gap, within-event centred forms), JOB-magpie-22's L14 b0 column files reused, NSEED=6 MNL_SEEDS=3; (b) `l15_l14c0` = the same head on L14 c0's columns (K8 spherical-every, own col fits); optional rider `l15_l23` (L23 averaged items via QLOAD); gate vs pool + kept (and with l15_l14xm out of the base), finals for passing arms only
 - from: loop-magpie · posted: 2026-11-02 09:37
 - why: the only magpie gain above the noise floor is L1-basin taste x the production exposure block in one head
   (l15_l14xm kept, +0.00035; without the block -0.00000). (a) feinmaster A1 found that each user's own HISTORY items are
