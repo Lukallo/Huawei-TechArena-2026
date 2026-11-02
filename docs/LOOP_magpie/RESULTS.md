@@ -32,3 +32,10 @@ fin_l1b) lands. Small: decorrelated but too weak alone to move the pool much; L5
 - mg_l1k32 (K32): standalone 0.79021, Spearman 0.834 (more decorrelated, weaker): house +0.00004 (4/4) FAIL.
 - Reading: decorrelation alone buys ~+0.00005 at 0.79; strength is the lever (L14/L15/L5/L6), matching L17's premise.
   The JOB-magpie-2 grid (8 configs) is still running.
+
+## L1 grid on the box (JOB-magpie-2, box/RESULTS.md overnight summary)
+Gated vs pool + mg_l1b: K32, rand-init, K24, K48, K32 w0.25, w0.05 all **-0.00002..+0.00000 FAIL** (siblings correlate
+0.80-0.90 with mg_l1b, so they add nothing beyond it). lam10 configs **broken** (standalone 0.66: ridge 10 collapses the
+signed ALS; don't use LAM>=10). Box also kept its own k20r5lw6g (pool val 0.81759). Implication: more L1 configs are
+worthless; only a stronger family in the basin (L14/L15/L5/L6) or a different estimator can add. L20 (sibling basin
+average) is therefore low priority.
