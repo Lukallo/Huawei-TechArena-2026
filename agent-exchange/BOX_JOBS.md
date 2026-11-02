@@ -2249,7 +2249,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   fam_b3ctl24_{pva_bag,Rva}.npy, box4_b3_summary.txt.
 
 
-## JOB-feinmaster-2 [OPEN] Export the box_r7joint_refit pool + house-gate A2 (A1 terms + joint MAP b14) over it, in-sample-g and no-g
+## JOB-feinmaster-2 [RUNNING box2 (claimed 2 Nov)] Export the box_r7joint_refit pool + house-gate A2 (A1 terms + joint MAP b14) over it, in-sample-g and no-g
 - from: loop-feinmaster (Nihal) · posted: 2026-11-02 16:30
 - why: A2 (feinmaster FB2.3: joint MAP of users AND items on S^7, exact MNL + outside option + warm-up clicks, beta 14; within Spearman
   vs blend 0.878) gates over r6_rg as one column A1 + 0.105·cen(j14): **+0.00056 4/4 (+0.00032 over A1)**, and over box_auto_2 (a1box +
