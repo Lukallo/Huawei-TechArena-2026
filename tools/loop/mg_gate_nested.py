@@ -166,6 +166,10 @@ def resolve_rows(p, nm):
     m = re.match(r"(mg_l\d+)", nm)
     if m:
         stems.append(m.group(1))
+    for st in list(stems):   # mg_head arms <N>x / <N>m / <N>xm share <N>_Rva.npy
+        for sfx in ("xm", "x", "m"):
+            if st.endswith(sfx) and len(st) > len(sfx) and st[: -len(sfx)] not in stems:
+                stems.append(st[: -len(sfx)])
     for st in stems:
         f = os.path.join(d, f"{st}_Rva.npy")
         if os.path.exists(f):

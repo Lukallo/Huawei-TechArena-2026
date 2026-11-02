@@ -100,6 +100,11 @@ def resolve_rows(p, nm, default=None, suffix="_Rva.npy", dirs=None):
     m = re.match(r"(mg_l\d+)", nm)
     if m:
         stems.append(m.group(1))
+    # mg_head arms: <N>x / <N>m / <N>xm share <N>_Rva.npy (e.g. l15_l14xm -> l15_l14_Rva.npy, l9_packxm -> l9_pack_Rva.npy)
+    for st in list(stems):
+        for sfx in ("xm", "x", "m"):
+            if st.endswith(sfx) and len(st) > len(sfx) and st[: -len(sfx)] not in stems:
+                stems.append(st[: -len(sfx)])
     for d in (dirs or [os.path.dirname(p) or "."]):
         for st in stems:
             f = os.path.join(d, f"{st}{suffix}")
