@@ -38,7 +38,7 @@ header as `Name: value`). Then run `nohup bash box/drivers/leaderboard.sh > box/
 `tools/leaderboard.py` parsed sensible teams and scores. If the JSON shape differs, fix the parser and push to
 claude-dev. If the log says auth expired, ask Luka for a fresh header.
 
-## J8 [OPEN, TOP PRIORITY, 2 Nov 09:00] Rebuild Adarsh's r7_all families (rgxe, rggen) and combine with ours: aim 15th
+## J8 [DONE box 2 Nov: rggen + rgxe (7-seed bag) kept; box_r7joint.csv + box_r7joint_refit.csv (board 0.831780) + _refit2 on box-candidates] Rebuild Adarsh's r7_all families (rgxe, rggen) and combine with ours: aim 15th
 Board: Adarsh's r7_all = r6_rg + rgxe + rggen scored **0.831326**. Ours, v103 = box_auto_1, scored **0.831055**. The
 family sets are disjoint, so a joint blend should land around 0.8315, past 15th (0.831467). Adarsh can't ship his
 files right now, so rebuild them here from his code. Run his scripts from a worktree of
