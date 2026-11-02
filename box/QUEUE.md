@@ -36,6 +36,22 @@ Use Q28-style early-stopped rounds and a 2–4 seed bag. Report its standalone v
 ≥ 0.8175 (the pool's level). Then gate it against pool + kept as an addition and as a replacement for the whole
 pool. This differs from magpie's L24 (a joint head over family *ranks*): here the raw columns go into one model.
 
+## J22 [OPEN → box6, HIGH] A second all-blocks single model: J18 on K20 (+ a K24 re-seed), for the combo
+Why: J18 (one LightGBM with every block) is our strongest single model (0.81682, PASS +0.00010). Leaders ship strong
+single models, and a second one at a different K is about as strong and slightly decorrelated, the cheapest way to
+add more of what works. Our code only (no external repos), so box6 can run it.
+Build on box6's own caches:
+1. Read `box/drivers/box2_j18A.sh` (box2's J18 recipe) and reproduce its inputs locally: the production K24 frame
+   (you have it), the exposure caches (you have them), L14 b0 columns (`mg_l1_sals.py` + `mg_l14_sph.py` from
+   `git fetch origin loop-magpie`), the L28 expoB block (`mg_l28_expoB.py`), and the G6 extras
+   (`G6=1 ... box/box3_g5_extra.py`).
+2. **J22a:** J18 on **K20**. Build the K20 lineage with `box/drivers/box4_fam2.sh` (same recipe as K24), then the
+   blocks at K20, then the J18 model with **seeds 11,12,13** (different from box2's).
+3. **J22b** (parallel, cheap): J18 on your K24 frame with seeds 11,12,13 and the expoBg6 block, i.e. a re-seeded
+   twin of box2_j18n6x.
+Gate each vs pool + kept (house rule), as an addition. Post val files to box-results (box6_j18k20_va.npy + rows), so box2
+can fold them into combo2/combo3. Build finals only for passes.
+
 ## J21 [DONE box2: G6 arm l15_l14hg6xm 0.81423, replacing l15_l14hxm +0.00014 (4/4) vs J20 +0.00012 on the same folds (diff +0.00002, under the +0.00005 bar); rider +0.00009 (4/4). J20 stays the arm to ship. MEDIUM; written by box3 2 Nov] G6 arm of J20: richer group click-share block in the l15_l14h head
 Why: J20 (G5 in the head) PASSED replacing l15_l14hxm (+0.00012, 4/4, box2). Batch 9 (research_notes/2026-11-02_box3_resmine.md)
 extends G5 as a val residual over pool + kept: exposure groups at K10/20/40/80 + taste groups (k-means on unit L1 item vectors,
