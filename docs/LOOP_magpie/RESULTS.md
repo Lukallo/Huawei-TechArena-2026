@@ -1,5 +1,8 @@
 # loop-magpie results
 
+> **BOARD (2 Nov, Luka): `box_r7joint_refit.csv` scored 0.831780**, +0.000902 over r6_rg, +0.000485 over box_auto_2;
+> predicted ~+0.00072 (carry ~1.25x). Team best. The full-val Caruana refit carried.
+
 > **BOARD (2 Nov, Luka): `box_auto_2.csv` scored 0.831295**, +0.000417 over r6_rg (0.830878), against +0.00048 held-out
 > (carry 0.87x, inside board noise ~0.00012). Best team file so far.
 
