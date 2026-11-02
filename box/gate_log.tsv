@@ -170,3 +170,7 @@ time	name	val	alone	rho_within	pool_val	verdict
 11-02 10:22	J19a_lt1	box/work/k24/fam_J19a_lt1_pva_bag.npy	0.81445	0.954	0.81802	FAIL house -0.00000 (0/4)
 11-02 10:23	J19a_lt01	box/work/k24/fam_J19a_lt01_pva_bag.npy	0.81447	0.954	0.81802	FAIL house -0.00000 (1/4)
 11-02 10:23	J19a_lt10	box/work/k24/fam_J19a_lt10_pva_bag.npy	0.81441	0.954	0.81802	FAIL house +0.00000 (1/4)
+11-02 10:25	box5_k24lin10	box/work/k24/fam_box5_k24lin10_pva_bag.npy	0.81448	0.954	0.81802	FAIL house -0.00000 (0/4)
+11-02 10:26	box5_k24g	box/work/k24/fam_box5_k24g_pva_bag.npy	0.81448	0.954	0.81802	FAIL house -0.00000 (1/4)
+11-02 10:26	box5_k24lin1	box/work/k24/fam_box5_k24lin1_pva_bag.npy	0.81452	0.954	0.81802	FAIL house -0.00000 (0/4)
+11-02 10:26	box5_k24lin01	box/work/k24/fam_box5_k24lin01_pva_bag.npy	0.81450	0.954	0.81802	FAIL house -0.00000 (0/4)

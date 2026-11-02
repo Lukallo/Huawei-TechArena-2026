@@ -210,3 +210,22 @@ The L14 basin is covered by b0 + the l15_l14hxm rider.
   LDA 0.5459; no discrete group structure), P4 history-item similarity DEAD (+0.0002 within at best), P6 repeat-skip weighting DEAD
   (identical to b0 to 4 decimals).
 - J19a (box1): LightGBM linear_tree on the K24 exposure frame, lambda 0.1/1/10: bag 0.81443/0.81441/~0.8144 (plain K24 0.81437), rho 0.954, house -0.00000 / -0.00000 / +0.00000 vs pool + kept: DEAD (linear leaves = same ranking; diverge past ~300 rounds).
+
+## box5
+Host isutilitydal1401a (96 cores, 251 GB). Setup OK: pool-only val 0.81747, kept (8 families, mirrored from box-results r7jr_* + l15_l14h*) 0.81802.
+- J16 (ShushantaTUD rebuild): BLOCKED. Code read (c5cc0a2: no network/deletes/subprocesses; **no LICENSE**). data_v4 built
+  (6,868,240 train rows < C4 + 479,090 val; mksplit peak 19.1 GB). Wrapper box/box5_shush.py + box/drivers/box5_j16.sh ready;
+  this host's Claude permissions refuse to run external code (same as box2/box4), waits for the operator.
+- J19 (learner swaps on the K24 exposure frame, box/box5_learner.py = family.py + LEARNER knob; own K24 lineage via
+  box4_fam2.sh, val cache 27 min, val pipeline peak 6.4 GB). Bags = 2 cfgs x 2 seeds, n* on the 10-round grid (as family.py).
+
+  | arm | learner | bag val | n* (cfg0/cfg1) | rho within vs pool | house refit | verdict | peak RAM |
+  |---|---|---|---|---|---|---|---|
+  | box5_k24g | LightGBM (control, = tsfx24g recipe) | 0.81448 | 600/570 | 0.954 | -0.00000 (1/4) | FAIL | 6.0 GB |
+  | box5_k24lin01 | linear_tree, lambda 0.1 | 0.81450 | 360/360 | 0.954 | -0.00000 (0/4) | FAIL | 8.3 GB |
+  | box5_k24lin1 | linear_tree, lambda 1 | 0.81452 | 330/380 | 0.954 | -0.00000 (0/4) | FAIL | 8.3 GB |
+  | box5_k24lin10 | linear_tree, lambda 10 | 0.81448 | 370/370 | 0.954 | -0.00000 (0/4) | FAIL | 8.3 GB |
+
+  **J19a DEAD**: linear leaves = +0.00004 standalone over the same-frame control (noise) and the same within-event ranking
+  (rho 0.954 both). They converge in ~350 rounds instead of 600, but one member (lambda 1, cfg1 seed2) blew up to 0.783 at
+  600 rounds (unstable; n* selection avoided it). J19b (CatBoost) running; depth 6 single members 0.81414/0.81421 (below LightGBM).
