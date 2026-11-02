@@ -408,7 +408,7 @@ cheap prototype test, build spec, leak note. The discoverer appends; the gate ex
   recording sphfit saving it, with `<BOX>/sphfit.py` carrying the leak fix: prep.sh skips existing files, so pre-fix
   copies (the laptop's 28 Oct `sphfit_*_lw.npy`) would otherwise slip through.
 
-## L12 [OPEN, rank 4] Observed-only non-negative Poisson RATE factorisation (HPF with an impression offset): clicks_ui ~ Poisson(n_ui * theta_u . beta_i), closed-form CAVI, own head
+## L12 [CODED, rank 4: mg_l12_hpf.py, box job draft JOB-magpie-L12 in JOBS_DRAFT.md] Observed-only non-negative Poisson RATE factorisation (HPF with an impression offset): clicks_ui ~ Poisson(n_ui * theta_u . beta_i), closed-form CAVI, own head
 - **Mechanism.** Gamma-Poisson factorisation (Gopalan, Hofman, Blei 2015) with the exposure count as an offset: for every
   observed pre-cutoff (user, item) cell, y_ui = number of clicks, n_ui = number of impressions (+ history-log clicks counted
   as one shown-and-clicked exposure each), rate theta_u . beta_i with theta_uk ~ Gamma(a, xi_u) (xi_u a per-user activity

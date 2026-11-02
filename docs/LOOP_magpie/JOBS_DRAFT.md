@@ -488,3 +488,68 @@
   takes the columns of its own block's cutoff (a row in two blocks gets each block's fit), the same rule as the cache's
   own columns; val columns from the day-4 fit, eval from the 27 Jan fit; labels of scored rows are read for log lines
   only; exposure / Q23 / backbone are the production code unchanged.
+
+## JOB-magpie-L12 [OPEN] L12: observed-only hierarchical Poisson factorisation with an impression offset (y_ui ~ Poisson(n_ui theta_u.beta_i), closed-form CAVI) -> rate / sd / cos columns + LightGBM head, gate, finals
+- from: loop-magpie · posted: <YYYY-MM-DD HH:MM>
+- code: loop-magpie@<COMMIT> (`mg_l12_hpf.py`, repo root; self-written numpy/scipy CAVI from Gopalan, Hofman & Blei 2015
+  with the exposure offset added; data load / context columns / MODE plumbing copied from mg_l7_bpmf.py / mg_l1_sals.py,
+  nothing imported; no external code)
+- what: at every cutoff c, the observed (user, item) cells only: y = pre-cutoff clicks, n = pre-cutoff impressions of
+  that pair, plus de-duplicated (u, i, h_ts) history-log clicks with h_ts < c counted as shown-and-clicked exposures
+  beyond the logged train clicks (HDUP=max). Model y ~ Poisson(n theta_u.beta_i), theta ~ Gamma(0.3, xi_u),
+  beta ~ Gamma(0.3, eta_i), xi / eta ~ Gamma(0.3, 0.3) (HPF defaults); CAVI over the clicked cells (phi) with the offset
+  sums n E[beta] / n E[theta] as sparse matmuls, ITERS 60, no SGD. Columns: E[theta.beta] (expected CTR), its sd,
+  log-rate, geometric-mean rate, z / ucb, cos and topic-share overlap of the factors, activity / popularity scalars
+  (sum theta, sum beta, E[xi], E[eta]), the pair's own pre-cutoff n / y, own-history cos from E[beta], L1's counts / time
+  context, slate-relative versions (about 80 columns); LightGBM 3 seeds x 800 rounds. One fit per cutoff, in parallel
+  (fork pool). Each fit logs its cell counts, then every 10 iterations the Poisson log-lik per cell, sum mu*n vs sum y,
+  median E[xi] / E[eta] and the raw within-AUC on that cutoff's scored rows (labels for logging only); then on the pool:
+  raw rate / glrate / cos / l1cos / ucb / pz / rsd, and the head (AUC, within-AUC, within Spearman vs the r6_rg blend /
+  rglgb / raw rate). Untested (written without running; laptop runs no compute): run the smoke first.
+- run (job worktree, data/ linked to the box's data, `export POOL=<box repo>/adx/pool_rg/pool_r6_rg.npz`):
+  ```
+  # 0. smoke (minutes each; K8, 6 iterations, 2,000 events per frame / scored set, one train day, 20 rounds, no cache;
+  #    writes *_smoke files with NaN outside the subset, not gateable). Stop and report if either fails.
+  SMOKE=1 MODE=head  NT=8 .venv/bin/python -u mg_l12_hpf.py > l12_smoke_head.log 2>&1 && \
+  SMOKE=1 MODE=final NT=8 .venv/bin/python -u mg_l12_hpf.py > l12_smoke_final.log 2>&1 && echo SMOKE_OK
+  # 1. val runs (independent; run all at once, 4 fits each). Each writes data/<OUTN>_va.npy (head),
+  #    data/<OUTN>_rawrate_va.npy, data/<OUTN>_rawcos_va.npy and the row file data/<OUTN>_Rva.npy (= pool va_rowidx;
+  #    479,090 rows). Fits are cached in data/mg_l12_cache/ (keyed by config), so a head rerun skips the fits.
+  for cfg in "24 0.3 k24" "48 0.3 k48" "48 0.1 k48s"; do
+    set -- $cfg; MODE=head K=$1 HA=$2 HC=$2 ITERS=60 TRDAYS=1,2,3 NR=800 NSEED=3 NT=8 NJOBS=4 FIT_NT=2 \
+      OUTN=mg_l12_$3 .venv/bin/python -u mg_l12_hpf.py > l12_$3.log 2>&1 &
+  done; wait
+  ```
+  (k48s = sparser factor priors a = c = 0.1.) If a log shows the scored within-AUC still rising at iteration 59, report
+  it (ITERS=150 is the follow-up, not a rerun now). If sum mu*n is far from sum y at the end (> 2x), report it.
+- gate (box repo root), for X in mg_l12_k24, mg_l12_k48, mg_l12_k48s:
+  `python box/gate.py gate --name X --val <job>/data/X_va.npy --val-rows <job>/data/X_Rva.npy`
+  optional (raw, cheap): `python box/gate.py gate --name X_rawrate --val <job>/data/X_rawrate_va.npy --val-rows <job>/data/X_Rva.npy`
+  (same with `_rawcos`). Prototype pass: head >= 0.795 and Spearman vs blend <= 0.96, or held-out >= +0.00005 with
+  >= 3/4 folds. If an L1-lineage config is already kept, gate against pool + kept.
+- final (only for configs whose gate passes; same K/HA/HC as its val line; 7 fits), e.g.:
+  ```
+  MODE=final K=48 HA=0.3 HC=0.3 ITERS=60 TRDAYS=1,2,3,4,5,6 NR=880 NSEED=3 NT=16 NJOBS=7 FIT_NT=2 \
+    OUTN=mg_l12_k48 .venv/bin/python -u mg_l12_hpf.py > fin_l12_k48.log 2>&1
+  ```
+  writes `data/l1/<OUTN>_ev.npy` (head) and `data/l1/<OUTN>_rawrate_ev.npy` in eval.npz row order and
+  `data/l1/mg_l12_Rev.npy` (= arange(529390)).
+- keep: `python box/gate.py keep --name X --val <job>/data/X_va.npy --val-rows <job>/data/X_Rva.npy
+  --ev <job>/data/l1/X_ev.npy --ev-rows <job>/data/l1/mg_l12_Rev.npy`. After a keep, re-gate the next-best L12 sibling
+  against pool + kept.
+- needs: data/train.npz, data/eval.npz, the pool npz. No caches (writes its own to data/mg_l12_cache/, ~30-60 MB per fit
+  at K48).
+- outputs: the 3 `data/mg_l12_*_va.npy` (+ `_rawrate_va.npy`, `_rawcos_va.npy`, `_Rva.npy`), the final ev files +
+  `mg_l12_Rev.npy`, logs, gate lines. Upload to box-results.
+- resources (estimates, measure on the smoke / first run): one fit process 2-4 GB at K48 (cell arrays ~5-8M cells,
+  phi buffer clicked-cells x K float32, 1M-cell float64 chunk ~0.4 GB, (NU+NI) x K Gamma params); an iteration is a
+  digamma pass + phi on the clicked cells + 4 sparse matmuls: ~2-6 s at K48 -> 60 iterations 2-6 min per fit. Main
+  process (frames ~3M rows x ~80 cols float32 head, ~6M final, + LightGBM) 5-10 GB head, 10-15 GB final. The 3 val runs
+  together: 12 fit processes < 40 GB peak, wall ~40-60 min (mostly LightGBM 3 x 800 rounds and the frame columns). Final:
+  7 fits, < 30 GB, ~1-1.5 h. Smoke: < 5 GB, < 10 min each.
+- leak check: the fit at cutoff c reads only slates (impressions + labels) with e_ts < c and history entries with
+  h_ts < c (asserted: no eval row enters any fit, and no row of a scored slate is a cell source); every scored event
+  (frame events in [c, c + 1 day), pool events >= 24 Jan, eval events >= 27 Jan) has e_ts >= c (asserted), so it is only
+  scored with the fitted factors; a row adds only its own 10-item slate and its own history with h_ts < c (HCUT=1, so no
+  fold-in); head training rows at c' use the c' fit; labels of scored rows are read for log lines only; eval dummy labels
+  never enter a fit or a frame.
