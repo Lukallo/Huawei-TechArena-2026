@@ -148,3 +148,9 @@ time	name	val	alone	rho_within	pool_val	verdict
 11-02 05:40	atu40_xgb	data/box/atu40_xgb_va.npy	0.81105	0.936	0.81798	FAIL house +0.00001 (3/4)
 11-02 05:48	atu_seq	data/box/atu_seq_va.npy	0.77191	0.815	0.81798	FAIL house -0.00000 (0/4)
 11-02 05:48	atu40_lgb	data/box/atu40_lgb_va.npy	0.81125	0.938	0.81798	FAIL house +0.00001 (4/4)
+11-02 05:54	l15_l14hxm	/home/dcvetkovic/work/nesto/jobs/m25/box/work/l15/l15_l14hxm_va.npy	0.81396	0.953	0.81798	PASS house +0.00005 (4/4), fixed-weight w=8
+11-02 05:56	atu_softaud	data/box/atu_softaud_va.npy	0.79443	0.916	0.81798	FAIL house -0.00001 (1/4)
+11-02 05:56	atu40	data/box/atu40_va.npy	0.81187	0.943	0.81798	FAIL house +0.00000 (2/4)
+11-02 06:01	l15_l14hx	/home/dcvetkovic/work/nesto/jobs/m25/box/work/l15/l15_l14hx_va.npy	0.81280	0.950	0.81798	FAIL house -0.00000 (1/4)
+11-02 06:02	l15_l1xpxm	/home/dcvetkovic/work/nesto/jobs/m23/box/work/l15/l15_l1xpxm_va.npy	0.80140	0.893	0.81798	FAIL house +0.00000 (2/4)
+11-02 06:09	l15_l1xpx	/home/dcvetkovic/work/nesto/jobs/m23/box/work/l15/l15_l1xpx_va.npy	0.80040	0.889	0.81798	FAIL house -0.00001 (1/4)

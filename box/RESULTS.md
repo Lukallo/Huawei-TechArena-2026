@@ -139,3 +139,4 @@ xgb 0.82812, choice ~0.8278). Vs pool + kept (house): atu40 (rank-mean of member
 atu40_lgb 0.81125 +0.00001 (4/4); atu40_xgb 0.81105 +0.00001 (3/4); atu40_choice 0.81129 +0.00000 (2/4); atu_seq (12-seed
 sequence model) 0.77191 rho 0.815 -0.00000 (0/4); atu_softaud 0.79443 -0.00001 (1/4); atu13/atu15avg/atu_mf +0.00000 (0/4).
 All FAIL: ATU's stack is captured by the pool. Real-world runs stopped (val world box/work/j6_atu/val, real box/work/j6_atu/real).
+- rgxe = 7-seed bag (seeds 0-6, val 0.81379; 3-seed 0.81374, 1-seed 0.81349): saturated. kept.json updated (w4).
