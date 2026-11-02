@@ -9,14 +9,15 @@ scaled per user: within AUC of the blend by user-rate quintile at fixed h_len, a
 < 1 GB, ~2 min.
 """
 import sys, time
-sys.path.insert(0, "/home/user/Huawei-TechArena-2026")
+import os as _os; _FMR = _os.environ.get("FM_ROOT") or _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../..")); _FMP = _os.environ.get("FM_POOL_DIR") or _os.path.abspath(_os.path.join(_FMR, "..", "fm_pool"))  # portable paths: FM_ROOT, FM_POOL_DIR
+sys.path.insert(0, (_FMR + ""))
 import numpy as np
 from scipy.stats import norm, rankdata
 from sklearn.metrics import roc_auc_score as AUC
 from fm_cohorts import load_pool, val_cohorts, within_auc, cohort_vars, T0, DAY, W0, POOL
 
 t0 = time.time()
-_z = np.load("/home/user/Huawei-TechArena-2026/data/train.npz")
+_z = np.load((_FMR + "/data/train.npz"))
 T = {k: _z[k] for k in ("r_ev", "r_user", "r_click", "e_user", "e_ts", "h_off")}
 y, ri, blend, rg = load_pool(); n = len(y); E = n // 10
 C4 = T0 + 4 * DAY
@@ -82,7 +83,7 @@ for lo, hi in [(0, 0), (1, 20), (21, 60), (61, 150), (151, 10**9)]:
     print(f"    [h5-9] u_imp {lo}-{hi}: {m.sum():5d} events, within {within_auc(blend, y, np.repeat(m, 10)):.4f}, has-click {hc[m].mean():.3f}")
 
 print("\n(3) eval-side extrapolation: pool blend log-sum-exp(probit) by delay bin x h_len bin, EVAL scores (label-free)")
-z = np.load(POOL); Ev = np.load("/home/user/Huawei-TechArena-2026/data/eval.npz")
+z = np.load(POOL); Ev = np.load((_FMR + "/data/eval.npz"))
 rk = lambda v: rankdata(v) / len(v)
 eb = rk(sum(W0[k] * rk(z[f"ev_{k}"]) for k in W0))
 pos = {r: i for i, r in enumerate(Ev["r_rowid"])}

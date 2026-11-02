@@ -9,7 +9,8 @@ models have nothing and where the pool (and A1's exposure cosine) decide the ord
 Label use: pre-C4 train labels for item click counts (strictly before the cutoff); val labels only to read AUCs. 0.5 GB, 30 s.
 """
 import sys
-sys.path.insert(0, "/home/user/Huawei-TechArena-2026/docs/LOOP_feinmaster/diag")
+import os as _os; _FMR = _os.environ.get("FM_ROOT") or _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../..")); _FMP = _os.environ.get("FM_POOL_DIR") or _os.path.abspath(_os.path.join(_FMR, "..", "fm_pool"))  # portable paths: FM_ROOT, FM_POOL_DIR
+sys.path.insert(0, (_FMR + "/docs/LOOP_feinmaster/diag"))
 import numpy as np
 from fm_d3_common import *                       # noqa
 from r5b_expo import NI

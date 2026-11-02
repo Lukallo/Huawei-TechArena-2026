@@ -7,7 +7,7 @@ compare directly with his. The pool comes from his export (agent-exchange 2026-1
     VA.npy  validation scores (any VAL_DAY=4 row order); RVA.npy the train-row index of each of those rows
             (e.g. data/s4_Rva.npy). Rows are aligned to the pool by train-row index; every pool row must be covered.
     EV.npy  eval scores in eval.npz row order (data/final_Rev / r_rowid order, as pipeline.py final writes them).
-  Env: POOL (default /home/user/fm_pool/pool_r6_rg.npz), FAST=1 (24 Caruana steps instead of 48).
+  Env: POOL (default $FM_POOL_DIR/pool_r6_rg.npz, FM_POOL_DIR default: fm_pool/ next to the repo folder), FAST=1 (24 Caruana steps instead of 48).
 Prints, per candidate: standalone AUC, within-event Spearman vs the r6_rg blend and vs rglgb, and the line
   cand vs base +0.000xx folds [...] (k/4 > 0)     <- tools/loop/passed.py parses this
 With --csv: full-val Caruana on pool + candidates, writes the eval CSV (rank-normalised, strictly inside (0,1)).
@@ -17,7 +17,7 @@ import numpy as np
 from scipy.stats import rankdata
 from sklearn.metrics import roc_auc_score
 
-POOL = os.environ.get("POOL", "/home/user/fm_pool/pool_r6_rg.npz")
+POOL = os.environ.get("POOL") or os.path.join(os.environ.get("FM_POOL_DIR") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "fm_pool"), "pool_r6_rg.npz")
 D = os.environ.get("DATA_DIR", "data")
 STEPS = 24 if os.environ.get("FAST") == "1" else 48
 args = [a for a in sys.argv[1:] if not a.startswith("--")]

@@ -1,21 +1,26 @@
 #!/usr/bin/env bash
-# loop-feinmaster RAM gate: tools/loop/r6_ramgate.sh / mg_ramgate.sh ported to Linux (cloud container, 15 GB, no swap).
+# loop-feinmaster RAM gate: tools/loop/r6_ramgate.sh / mg_ramgate.sh ported to Linux (cloud container 15 GB no swap; also local Linux/WSL).
 # Source it from every driver:  . tools/loop/fm_ramgate.sh
 #   run    NAME LOG PEAK_GB cmd...   foreground, waits for budget, retries once, writes done/NAME
 #   run_bg NAME LOG PEAK_GB cmd...   same, in the background (use `wait` to join)
 # This container runs only feinmaster, but the gate state dir is machine-wide anyway (playbook section 13).
 # A job starts when MemAvailable >= PEAK + HEADROOM (+ older reservations) and this loop's live declared peaks + PEAK <= LOOP_CAP.
 # No swap here: an overshoot is an OOM kill, so declare honest peaks (measure with /usr/bin/time -v on first run).
-G="${LOOPGATE:-/home/user/loopgate}"
 LOOP=feinmaster
-LOOP_DIR="/home/user/Huawei-TechArena-2026/logs_feinmaster"
-HEADROOM=${HEADROOM:-1.5}; RAMP=${RAMP:-120}; LOOP_CAP=${LOOP_CAP:-13}
+FM_ROOT="${FM_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
+LOOP_DIR="$FM_ROOT/logs_feinmaster"
+G="${LOOPGATE:-$(dirname "$FM_ROOT")/loopgate}"   # next to the repo folder, as on the cloud box
+# LOOP_CAP default scales with the machine: total RAM minus 8 GB (OS, browser, Claude Code and its subagents),
+# or 13 GB on machines under 20 GB (the 15 GB cloud container). 32 GB -> about 23 GB. Override with LOOP_CAP=<GB>.
+_mem_total_gb=$(awk '/^MemTotal:/{printf "%.1f", $2/1048576}' /proc/meminfo)
+_cap_default=$(awk "BEGIN{t=$_mem_total_gb; c=(t < 20) ? 13 : t - 8; printf \"%d\", c}")
+HEADROOM=${HEADROOM:-1.5}; RAMP=${RAMP:-120}; LOOP_CAP=${LOOP_CAP:-$_cap_default}
 PY="${PY:-python3}"
 mkdir -p "$G/reserve" "$G/running" "$LOOP_DIR/done"
 free_gb() { awk '/^MemAvailable:/{printf "%.2f", $2/1048576}' /proc/meminfo; }
 ramlog_start() {  # one logger per machine, detached; free GB every 60 s
   if [ -f "$G/ramlog.pid" ] && kill -0 "$(cat "$G/ramlog.pid")" 2>/dev/null; then return; fi
-  nohup bash -c 'while :; do echo "$(date "+%m-%d %T") $(awk "/^MemAvailable:/{printf \"%.2f\", \$2/1048576}" /proc/meminfo) $(df -BG --output=avail /home/user | tail -1)" >> "$0/ram.log"; sleep 60; done' "$G" > /dev/null 2>&1 &
+  nohup bash -c 'while :; do echo "$(date "+%m-%d %T") $(awk "/^MemAvailable:/{printf \"%.2f\", \$2/1048576}" /proc/meminfo) $(df -BG --output=avail "$FM_ROOT" | tail -1)" >> "$0/ram.log"; sleep 60; done' "$G" > /dev/null 2>&1 &
   echo $! > "$G/ramlog.pid"
 }
 BIG=${BIG:-4}; RESERVE_AFTER=${RESERVE_AFTER:-600}
@@ -60,7 +65,7 @@ release_after_ramp() { ( sleep "$RAMP"; rmdir "$G/launch.lock" 2>/dev/null ) & }
 run() {
   local name=$1 log=$2 peak=$3; shift 3
   [ -f "$LOOP_DIR/done/$name" ] && { echo "$(date +%T) skip $name (done)"; return 0; }
-  local dg; dg=$(df -BG --output=avail /home/user | tail -1 | tr -dc 0-9)
+  local dg; dg=$(df -BG --output=avail "$FM_ROOT" | tail -1 | tr -dc 0-9)
   [ "${dg:-0}" -lt "${DISK_MIN:-4}" ] && { echo "$(date +%T) FAILED $name: disk ${dg} GB < ${DISK_MIN:-4} GB"; return 1; }
   ramlog_start
   for attempt in 1 2; do

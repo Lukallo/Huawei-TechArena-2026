@@ -6,7 +6,8 @@ recency OOF and the control blend as WEIGHTED global AUC deltas on the same 4 us
 Also the cell table: where A1's gain comes from, val share vs eval share.  Labels: val labels only, nothing fitted.  0.6 GB, 1 min.
 """
 import sys
-sys.path.insert(0, "/home/user/Huawei-TechArena-2026/docs/LOOP_feinmaster/diag")
+import os as _os; _FMR = _os.environ.get("FM_ROOT") or _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../..")); _FMP = _os.environ.get("FM_POOL_DIR") or _os.path.abspath(_os.path.join(_FMR, "..", "fm_pool"))  # portable paths: FM_ROOT, FM_POOL_DIR
+sys.path.insert(0, (_FMR + "/docs/LOOP_feinmaster/diag"))
 import numpy as np
 from fm_d3_common import *                       # noqa
 from fm_cohorts import POOL, W0, rk

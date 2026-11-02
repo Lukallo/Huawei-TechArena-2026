@@ -6,8 +6,9 @@ Here the offset enters as a free column (weight a, unpenalised) next to the cand
 fit with the offset alone (monotone in s0, so delta 0 by construction). Re-uses the feature part of fm_d3_geom2.py.
 """
 import sys
-sys.path.insert(0, "/home/user/Huawei-TechArena-2026/docs/LOOP_feinmaster/diag")
-src = open("/home/user/Huawei-TechArena-2026/docs/LOOP_feinmaster/diag/fm_d3_geom2.py").read()
+import os as _os; _FMR = _os.environ.get("FM_ROOT") or _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../..")); _FMP = _os.environ.get("FM_POOL_DIR") or _os.path.abspath(_os.path.join(_FMR, "..", "fm_pool"))  # portable paths: FM_ROOT, FM_POOL_DIR
+sys.path.insert(0, (_FMR + "/docs/LOOP_feinmaster/diag"))
+src = open((_FMR + "/docs/LOOP_feinmaster/diag/fm_d3_geom2.py")).read()
 exec(src[:src.index("print(\"\\n(3') recency sweep")])
 say("features")
 

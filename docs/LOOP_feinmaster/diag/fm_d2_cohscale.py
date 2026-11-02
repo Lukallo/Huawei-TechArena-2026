@@ -13,14 +13,15 @@ the plain blend. < 1.5 GB, ~5 min. Labels used: val labels only to score; pre-C4
      centred, as a residual with g_c per h_len cohort (does the pool under-weight the item prior at low h_len?).
 """
 import sys, time
-sys.path.insert(0, "/home/user/Huawei-TechArena-2026")
+import os as _os; _FMR = _os.environ.get("FM_ROOT") or _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../..")); _FMP = _os.environ.get("FM_POOL_DIR") or _os.path.abspath(_os.path.join(_FMR, "..", "fm_pool"))  # portable paths: FM_ROOT, FM_POOL_DIR
+sys.path.insert(0, (_FMR + ""))
 import numpy as np
 from scipy.stats import norm
 from sklearn.metrics import roc_auc_score as AUC
 from fm_cohorts import load_pool, val_cohorts, within_auc, cohort_vars, T0, DAY
 
 t0 = time.time()
-_z = np.load("/home/user/Huawei-TechArena-2026/data/train.npz")
+_z = np.load((_FMR + "/data/train.npz"))
 T = {k: _z[k] for k in ("r_ev", "r_user", "r_item", "r_click", "e_user", "e_ts", "h_off")}
 y, ri, blend, rg = load_pool(); n = len(y); E = n // 10
 C4 = T0 + 4 * DAY
@@ -42,7 +43,7 @@ dbin = lambda d: np.searchsorted([12, 24, 48, 72, 96], d, side="right")
 ubin = lambda u: np.searchsorted([1, 21, 61, 151], u, side="right")
 
 # ---------------- (A) delay x h_len grid, val vs eval counts
-Ev = np.load("/home/user/Huawei-TechArena-2026/data/eval.npz")
+Ev = np.load((_FMR + "/data/eval.npz"))
 NE = len(Ev["e_user"])
 ui_x, hl_x, dh_x = cohort_vars(Ev["e_user"], Ev["e_ts"], Ev["h_off"], np.arange(NE), T0 + 7 * DAY, T["r_user"], T["e_ts"][T["r_ev"]])
 print("\n(A) blend within AUC | has-click rate | val events | eval events, per delay bin (rows) x h_len bin (cols)")

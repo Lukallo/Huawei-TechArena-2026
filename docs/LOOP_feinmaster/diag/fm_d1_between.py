@@ -11,7 +11,8 @@ from scipy.stats import rankdata, norm
 from scipy.special import logsumexp
 from sklearn.metrics import roc_auc_score as AUC
 t0 = time.time()
-z = np.load('/home/user/fm_pool/pool_r6_rg.npz')
+import os as _os; _FMR = _os.environ.get("FM_ROOT") or _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../..")); _FMP = _os.environ.get("FM_POOL_DIR") or _os.path.abspath(_os.path.join(_FMR, "..", "fm_pool"))  # portable paths: FM_ROOT, FM_POOL_DIR
+z = np.load((_FMP + "/pool_r6_rg.npz"))
 y = z['y_va'].astype(np.int8); n = len(y); E = n // 10
 W0 = {'tsfx24g': 1, 'mnlx_lsf_k24_seed0': 4, 'mnlx_tsf_k16_seed0': 5, 'mnlx_tsf_k20_seed0': 3, 'mnlx_warm_k12_seed0': 2,
       'tsfxw14g': 1, 'tsfx20g': 2, 'tsfx16g': 8, 'lsfx24g': 6, 'rglgb': 16}

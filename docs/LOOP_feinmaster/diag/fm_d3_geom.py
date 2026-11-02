@@ -12,7 +12,8 @@ event's own slate, warm-up history entries (h_ts < T0; as in A1). Item factors F
 ~1.5 GB (svds 54,456 x 50,000), ~8 min.
 """
 import sys
-sys.path.insert(0, "/home/user/Huawei-TechArena-2026/docs/LOOP_feinmaster/diag")
+import os as _os; _FMR = _os.environ.get("FM_ROOT") or _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../..")); _FMP = _os.environ.get("FM_POOL_DIR") or _os.path.abspath(_os.path.join(_FMR, "..", "fm_pool"))  # portable paths: FM_ROOT, FM_POOL_DIR
+sys.path.insert(0, (_FMR + "/docs/LOOP_feinmaster/diag"))
 import numpy as np
 import scipy.sparse as sp
 from scipy.sparse.linalg import svds

@@ -4,7 +4,8 @@ User side: K events per user, items known.  Item side: M impressions per item, u
 import sys, time
 import numpy as np
 from sklearn.metrics import roc_auc_score as AUC
-sys.path.insert(0, "/home/user/Huawei-TechArena-2026/docs/LOOP_feinmaster/diag")
+import os as _os; _FMR = _os.environ.get("FM_ROOT") or _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../..")); _FMP = _os.environ.get("FM_POOL_DIR") or _os.path.abspath(_os.path.join(_FMR, "..", "fm_pool"))  # portable paths: FM_ROOT, FM_POOL_DIR
+sys.path.insert(0, (_FMR + "/docs/LOOP_feinmaster/diag"))
 from fm_d3_common import within_auc
 t0 = time.time(); say = lambda *x: print(f"[{time.time() - t0:5.0f}s]", *x, flush=True)
 rng = np.random.default_rng(0)

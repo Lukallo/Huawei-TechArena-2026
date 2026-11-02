@@ -12,7 +12,8 @@ statistics by delay bin to 168 h, read against the same statistics on val (0-72 
 Label-free features; val labels only through the cross-fit g.  ~1.7 GB, ~5 min.
 """
 import sys
-sys.path.insert(0, "/home/user/Huawei-TechArena-2026/docs/LOOP_feinmaster/diag")
+import os as _os; _FMR = _os.environ.get("FM_ROOT") or _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../..")); _FMP = _os.environ.get("FM_POOL_DIR") or _os.path.abspath(_os.path.join(_FMR, "..", "fm_pool"))  # portable paths: FM_ROOT, FM_POOL_DIR
+sys.path.insert(0, (_FMR + "/docs/LOOP_feinmaster/diag"))
 import numpy as np
 import scipy.sparse as sp
 from scipy.sparse.linalg import svds

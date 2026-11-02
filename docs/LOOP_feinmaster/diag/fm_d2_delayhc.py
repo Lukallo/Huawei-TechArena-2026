@@ -15,7 +15,8 @@ Part 2 (far split, train labels only): cutoff C1 = T0 + 1 d; targets = each user
 < 1 GB, ~3 min.
 """
 import sys, time
-sys.path.insert(0, "/home/user/Huawei-TechArena-2026")
+import os as _os; _FMR = _os.environ.get("FM_ROOT") or _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../..")); _FMP = _os.environ.get("FM_POOL_DIR") or _os.path.abspath(_os.path.join(_FMR, "..", "fm_pool"))  # portable paths: FM_ROOT, FM_POOL_DIR
+sys.path.insert(0, (_FMR + ""))
 import numpy as np
 from scipy.stats import norm
 from sklearn.metrics import roc_auc_score as AUC
@@ -23,7 +24,7 @@ from sklearn.linear_model import LogisticRegression
 from fm_cohorts import load_pool, val_cohorts, within_auc, cohort_vars, T0, DAY
 
 t0 = time.time()
-_z = np.load("/home/user/Huawei-TechArena-2026/data/train.npz")
+_z = np.load((_FMR + "/data/train.npz"))
 T = {k: _z[k] for k in ("r_ev", "r_user", "r_item", "r_click", "e_user", "e_ts", "h_off", "h_ts")}
 y, ri, blend, rg = load_pool(); n = len(y); E = n // 10
 C4 = T0 + 4 * DAY

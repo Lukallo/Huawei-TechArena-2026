@@ -3,12 +3,13 @@ Fit the MNL temperature beta on high-evidence val events (u_hat from clicks < C4
 replica (users/items uniform on S^7, random slates, MNL + no-click) to get the oracle within-event / global AUC and the
 plug-in AUC with K user clicks / M item clicks.  Labels used only as targets (pool y_va) / to build u_hat (< C4)."""
 import sys, time
-sys.path.insert(0, "/home/user/Huawei-TechArena-2026"); sys.path.insert(0, "/home/user/Huawei-TechArena-2026/docs/LOOP_feinmaster/diag")
+import os as _os; _FMR = _os.environ.get("FM_ROOT") or _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../..")); _FMP = _os.environ.get("FM_POOL_DIR") or _os.path.abspath(_os.path.join(_FMR, "..", "fm_pool"))  # portable paths: FM_ROOT, FM_POOL_DIR
+sys.path.insert(0, (_FMR + "")); sys.path.insert(0, (_FMR + "/docs/LOOP_feinmaster/diag"))
 import numpy as np
 from scipy.optimize import minimize_scalar
 from sklearn.metrics import roc_auc_score as AUC
 from fm_d3_common import load_a1, say, T0, DAY, within_auc
-ROOT = "/home/user/Huawei-TechArena-2026"; C = T0 + 4 * DAY; NU, NI = 54456, 50000
+ROOT = (_FMR + ""); C = T0 + 4 * DAY; NU, NI = 54456, 50000
 T = np.load(f"{ROOT}/data/train.npz"); T = {k: T[k] for k in T.files}
 V = np.load(f"{ROOT}/data/sphfit_c1737676800_k24_lw.npy").astype(np.float64)
 y, ri, blend, s0 = load_a1()

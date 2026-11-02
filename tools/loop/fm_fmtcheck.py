@@ -1,6 +1,6 @@
 # usage: fm_fmtcheck.py new.csv -> exit 0 if header, row count and rowid order match the board-0.830878 file (submission_r6_rg.csv), no NaN, all in [0,1]
 import sys, csv, math, os
-REF = os.environ.get("REF", "/home/user/fm_pool/submission_r6_rg.csv")
+REF = os.environ.get("REF") or os.path.join(os.environ.get("FM_POOL_DIR") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "fm_pool"), "submission_r6_rg.csv")
 def rd(p):
     with open(p, newline="") as f:
         r = csv.reader(f); h = next(r); rows = list(r)

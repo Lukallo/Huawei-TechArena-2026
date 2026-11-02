@@ -43,6 +43,20 @@ the team release instead: `gh api -H "Accept: application/octet-stream" repos/Lu
 unzipped in the repo root. Since 1 Nov 23:15 the same zip is also committed in `data_parts/` (2 parts):
 `bash data_parts/rejoin.sh` rebuilds `data/` and checks the sha256. Pool from the agent-exchange zip into `/home/user/fm_pool/`. `fm_gate.py --selftest` 0.81747.
 
+## Running on a local machine (Linux or WSL2)
+Paths are no longer tied to `/home/user`: the repo root is found from each script's location, and the pool and RAM-gate
+state live **next to the repo folder** (`../fm_pool/`, `../loopgate/`), as on the cloud box. Overrides: `FM_ROOT`,
+`FM_POOL_DIR` (or `POOL` for the gate), `LOOPGATE`.
+- Setup: clone, `git checkout loop-feinmaster`, `pip install -r requirements.txt numpy scipy polars lightgbm scikit-learn`,
+  `bash data_parts/rejoin.sh`, then unzip `agent-exchange/2026-11-01_adarsh-to-luka_r6_rg_pool.zip` (on main) into
+  `../fm_pool/`. Check with `python3 tools/loop/fm_gate.py --selftest` (0.81747).
+- **RAM cap:** `LOOP_CAP` defaults to total RAM − 8 GB (13 GB under 20 GB total). On 32 GB that is **23 GB**, leaving about
+  8 GB for the OS, a browser and Claude Code with its subagents. Keep "one 6 GB+ job at a time". On **WSL2**, Linux sees
+  only half of Windows RAM by default: set `memory=28GB` in `%UserProfile%\.wslconfig` (then `wsl --shutdown`), or the
+  cap is computed from 16 GB.
+- macOS is not supported by `fm_ramgate.sh` (it reads `/proc/meminfo` and uses GNU `stat`/`df`).
+- Only one coordinator at a time: archive the cloud session before starting a local one.
+
 ## Roles (coordinator respawns them on the heartbeat, minutes 17, 37, 57; wasabi uses 12/32/52, magpie 7/27/47)
 - **DISCOVERER (Fable subagent, fresh eyes, `fm-discoverer`):** ideas in `QUEUE.md` as `## F<n> [OPEN|RUNNING|DONE|DEAD: why]`
   with mechanism, evidence, a cheap prototype test (< 3 GB, < 20 min), gate spec, build spec, leak note.

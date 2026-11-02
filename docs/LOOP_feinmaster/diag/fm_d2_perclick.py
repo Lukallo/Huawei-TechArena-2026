@@ -12,7 +12,8 @@ that history item with the candidate, that item's click count (vector reliabilit
 Leak: the click log is strictly pre-C4; val labels only score. < 2 GB, ~5 min.
 """
 import sys, time
-sys.path.insert(0, "/home/user/Huawei-TechArena-2026")
+import os as _os; _FMR = _os.environ.get("FM_ROOT") or _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../..")); _FMP = _os.environ.get("FM_POOL_DIR") or _os.path.abspath(_os.path.join(_FMR, "..", "fm_pool"))  # portable paths: FM_ROOT, FM_POOL_DIR
+sys.path.insert(0, (_FMR + ""))
 import numpy as np, scipy.sparse as sp
 from scipy.stats import norm
 from sklearn.metrics import roc_auc_score as AUC
@@ -21,7 +22,7 @@ import lightgbm as lgb
 from fm_cohorts import load_pool, val_cohorts, within_auc, T0, DAY
 
 t0 = time.time()
-_z = np.load("/home/user/Huawei-TechArena-2026/data/train.npz")
+_z = np.load((_FMR + "/data/train.npz"))
 T = {k: _z[k] for k in ("r_ev", "r_user", "r_item", "r_click", "e_user", "e_ts", "h_off", "h_item", "h_ts")}
 y, ri, blend, rg = load_pool(); n = len(y); E = n // 10
 C4 = T0 + 4 * DAY

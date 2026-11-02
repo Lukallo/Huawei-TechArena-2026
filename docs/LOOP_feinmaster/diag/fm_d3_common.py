@@ -6,13 +6,14 @@ by a coarse-then-fine AUC grid and the delta AUC(s) - AUC(A1) is read on the 4th
 L2 logistic (IRLS) with A1 as a fixed offset, same folds. Noise control: a Gaussian column through the same gate.
 """
 import sys, time
-sys.path.insert(0, "/home/user/Huawei-TechArena-2026")
+import os as _os; _FMR = _os.environ.get("FM_ROOT") or _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../..")); _FMP = _os.environ.get("FM_POOL_DIR") or _os.path.abspath(_os.path.join(_FMR, "..", "fm_pool"))  # portable paths: FM_ROOT, FM_POOL_DIR
+sys.path.insert(0, (_FMR + ""))
 import numpy as np
 from scipy.stats import spearmanr
 from sklearn.metrics import roc_auc_score as AUC
 from fm_cohorts import load_pool, val_cohorts, within_auc, T0, DAY  # noqa: F401
 
-ROOT = "/home/user/Huawei-TechArena-2026"
+ROOT = (_FMR + "")
 t0 = time.time()
 say = lambda *x: print(f"[{time.time() - t0:5.0f}s]", *x, flush=True)
 

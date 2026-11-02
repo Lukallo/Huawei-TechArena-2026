@@ -2,11 +2,12 @@
 Everything leak-free: clicks (train labels + history entries) with ts < C4 only; impressions (no labels) with ts < C4; own slate.
 """
 import sys, time
-sys.path.insert(0, "/home/user/Huawei-TechArena-2026"); sys.path.insert(0, "/home/user/Huawei-TechArena-2026/docs/LOOP_feinmaster/diag")
+import os as _os; _FMR = _os.environ.get("FM_ROOT") or _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../..")); _FMP = _os.environ.get("FM_POOL_DIR") or _os.path.abspath(_os.path.join(_FMR, "..", "fm_pool"))  # portable paths: FM_ROOT, FM_POOL_DIR
+sys.path.insert(0, (_FMR + "")); sys.path.insert(0, (_FMR + "/docs/LOOP_feinmaster/diag"))
 import numpy as np
 from sklearn.metrics import roc_auc_score as AUC
 from fm_d3_common import Gate, cen, load_a1, say, T0, DAY, within_auc
-ROOT = "/home/user/Huawei-TechArena-2026"
+ROOT = (_FMR + "")
 C = T0 + 4 * DAY
 T = np.load(f"{ROOT}/data/train.npz"); T = {k: T[k] for k in T.files}
 V = np.load(f"{ROOT}/data/sphfit_c1737676800_k24_lw.npy").astype(np.float64)   # (50000, 8) unit, fitted with cutoff C4
