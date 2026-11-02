@@ -4,6 +4,10 @@ Banners (newest first): BOARD lines, `CANDIDATE CSV` lines, `CANDIDATE BOMB` lin
 newest last: id, script, standalone AUC, Spearman vs blend / rglgb, held-out delta + folds, cohort breakdown, peak RAM,
 leak argument, verdict.
 
+> **CANDIDATE CSV (2 Nov 13:45, coordinator, A1 over box_auto_2):** `submission_feinmaster_a1box.csv` = probit(rank(box_auto_2 blend, json weights)) + A1's two
+> fixed terms (no fit). Residual gate over the box blend **+0.000192 [0.00015 0.00032 0.00019 0.00010] 4/4**; fm_gate with box pool as base +0.00007 4/4,
+> control -0.00002 -> **net +0.00009 4/4**. Val 0.81795 -> 0.81815. fmtcheck OK; not uploaded (Nihal uploads).
+
 > **CANDIDATE CSV (2 Nov 00:33, fm-builder, A1 expo_resid):** `submission_feinmaster_exporesid.csv`, fm_gate **+0.00024 [0.00022 0.00022 0.00024 0.00029] 4/4**,
 > **net +0.00020** after the +0.00004 artefact; fmtcheck OK; not uploaded (Nihal uploads). Val 0.81747 -> 0.81767 (full-val Caruana).
 
@@ -164,3 +168,22 @@ empty 0, delay48 5.3. A = extras in the profile sum/count only; B = also in the 
 - A1 overlap with the box_auto_2 riders can't be measured here (their val/eval files aren't outside the box). Requested via
   BOX_JOBS `JOB-feinmaster-1` (main 1dfaea8): `pool_box_auto_2.zip` on release `box-results` + house gate of exporesid vs pool + kept.
   When it lands: point fm_cohorts.POOL / fm_gate.py POOL at it and re-gate A1 (fm_d3_common.Gate with s0 = box blend + A1 terms).
+
+## A1 over the box_auto_2 pool (2 Nov 13:31-13:42, coordinator, `diag/fm_a1_boxregate.py`, driver `driver_a1box.sh`, logs `gate_a1box.log`, `gate_boxctrl.log`): PASS, CANDIDATE CSV
+- Pool: `pool_box_auto_2.zip` (JOB-feinmaster-1, release box-results) in `~/fm_pool_box2`; va_rowidx / ev_rowid identical to pool_r6_rg.npz. Box blend
+  (15 families, json weights) val 0.81795, within 0.80561.
+- A1 terms R = fm_exporesid - probit(r6 blend) (event means 1e-8, sd 0.036; eval sd 0.037). Residual gate over probit(box blend), 4 user folds:
+  fixed g=1 **+0.000192 [0.00015 0.00032 0.00019 0.00010] 4/4**; g fitted 0.035-0.04 (unit-sd column) +0.000187 4/4; noise -0.000016 2/4;
+  same column over the r6 blend +0.000180 4/4. So the box riders do not absorb A1's exposure terms.
+- fm_gate (POOL=box npz, POOL_W=box json, 48-step Caruana): a1box standalone 0.81815, within Spearman vs blend 0.9925, vs rglgb 0.9399;
+  **+0.00007 [5e-5 6e-5 7e-5 9e-5] 4/4**; control boxblend -0.00002 (1/4) -> net +0.00009 4/4. Box house gate (base also has rggen, rgxe): +0.00005, net ~+0.00004.
+  The Caruana held-out base 0.81806 already sits above the fixed box blend 0.81795; a rank-averaged family recovers less than the fixed probit offset (0.81815 full val).
+- Cohorts (box -> box+A1, row AUC / within): new user 0.74951/0.73086 -> 0.74991/0.73153; empty 0.57563/0.55647 -> 0.57740/0.56973;
+  h1-4 0.74923/0.73851 -> 0.74958/0.73814; delay48 0.79215/0.77613 -> 0.79215/0.77653.
+- Peaks: regate 0.56 GB, gates 0.64 GB each. Leak: pool scores and val labels only; R is impressions-only (A1 leak argument), nothing fitted for the CSV.
+- Output: `data/fm_a1box_{va,ev}.npy`, `submission_feinmaster_a1box.csv` (eval rows rank-normalised, fmtcheck OK).
+- For the final-file greedy (Adarsh/box): add A1 as a fixed probit offset over whatever blend is chosen, not as a rank-averaged family.
+
+## fm_b1 reruns (2 Nov 13:24-, coordinator, `driver_b1r.sh`)
+- `fm_b1_ceiling` (NE_PLUG=15000, peak 6.41 GB vs 13.32 GB OOM at 60000): beta-5 replica plug-in global K=13 0.8104, K=30 0.8345, M=12 0.7409,
+  M=30 0.8007, K13+M12 0.7026, K30+M30 0.7808; oracle beta 4 0.8179, beta 5 0.8603. Real blend 0.8175.

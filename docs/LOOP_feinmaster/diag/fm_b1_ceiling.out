@@ -1,4 +1,4 @@
-[    9s] within-AUC(u.v) all 0.7930502570907282 blend 0.8051565581172482 A1 0.805399826763237
+[    6s] within-AUC(u.v) all 0.7930539429793036 blend 0.8051565581172482 A1 0.805399826763237
   user>= 0 item>= 0: events  30145  beta_hat 3.39
   user>=10 item>= 0: events  20353  beta_hat 3.76
   user>=20 item>= 0: events  11715  beta_hat 3.94
@@ -11,7 +11,10 @@
   replica beta 5.0: no-click util +2.89  ORACLE global AUC 0.8603 within 0.8608  click rate 0.0629 has-click 0.629
   replica beta 6.0: no-click util +3.29  ORACLE global AUC 0.8891 within 0.8898  click rate 0.0628 has-click 0.628
   replica beta 8.0: no-click util +4.13  ORACLE global AUC 0.9271 within 0.9281  click rate 0.0631 has-click 0.631
-  replica beta 5.0: K=13 user clicks, M=None item clicks (weighted-mean plug-in): global 0.8098 within 0.8097
-  replica beta 5.0: K=30 user clicks, M=None item clicks (weighted-mean plug-in): global 0.8351 within 0.8349
-  replica beta 5.0: K=None user clicks, M=12 item clicks (weighted-mean plug-in): global 0.7423 within 0.7419
-fm_peak: Maximum resident set size 13.32 GB, wall 179s, exit -9
+  replica beta 5.0: K=13 user clicks, M=None item clicks (weighted-mean plug-in): global 0.8104 within 0.8096
+  replica beta 5.0: K=30 user clicks, M=None item clicks (weighted-mean plug-in): global 0.8345 within 0.8364
+  replica beta 5.0: K=None user clicks, M=12 item clicks (weighted-mean plug-in): global 0.7409 within 0.7373
+  replica beta 5.0: K=None user clicks, M=30 item clicks (weighted-mean plug-in): global 0.8007 within 0.7998
+  replica beta 5.0: K=13 user clicks, M=12 item clicks (weighted-mean plug-in): global 0.7026 within 0.7007
+  replica beta 5.0: K=30 user clicks, M=30 item clicks (weighted-mean plug-in): global 0.7808 within 0.7814
+fm_peak: Maximum resident set size 6.41 GB, wall 59s, exit 0

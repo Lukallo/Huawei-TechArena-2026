@@ -1,0 +1,16 @@
+[    2s] R event-mean max |.| 1.2472703780908035e-08 sd 0.03632586156284301
+[    4s] val AUC r6 blend 0.81747  A1 0.81766  box_auto_2 blend 0.81795  box+R(g=1) 0.81815
+[    4s] within: r6 0.80516 box 0.80561 box+R 0.80600
+  A1 terms fixed g=1 over box blend            +0.000192 folds [0.00015 0.00032 0.00019 0.0001 ] (4/4 > 0)
+  A1 terms, g fitted (unit-sd column)          +0.000187 folds [1.4e-04 3.2e-04 1.9e-04 9.0e-05] (4/4 > 0) g [0.04, 0.035, 0.035, 0.04]
+  noise control                                -0.000016 folds [ 0.e+00  0.e+00  1.e-05 -8.e-05] (2/4 > 0) g [0.0, -0.01, -0.01, -0.015]
+  same column over r6 blend (reference)        +0.000180 folds [0.00013 0.0003  0.00019 0.0001 ] (4/4 > 0) g [0.04, 0.03, 0.035, 0.04]
+  cohort     events          box AUC       box within       box+A1 AUC    box+A1 within
+  all         47909          0.81795          0.80561          0.81815          0.80600
+  new_user     2860          0.74951          0.73086          0.74991          0.73153
+  empty         552          0.57563          0.55647          0.57740          0.56973
+  h1_4         5894          0.74923          0.73851          0.74958          0.73814
+  delay48      3973          0.79215          0.77613          0.79215          0.77653
+[   81s] R_ev event-mean max |.| 1.1225500692879641e-08 sd 0.03708442079119818
+[   81s] wrote data/fm_a1box_{va,ev}.npy, data/fm_boxblend_{va,ev}.npy
+fm_peak: Maximum resident set size 0.56 GB, wall 83s, exit 0

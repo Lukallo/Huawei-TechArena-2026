@@ -1,0 +1,7 @@
+13:31:08 start fm_a1_boxregate (attempt 1, peak 4 GB, free 20.61 GB)
+13:32:31 done fm_a1_boxregate
+13:33:31 start gate_a1box (attempt 1, peak 3 GB, free 22.47 GB)
+13:35:31 start gate_boxctrl (attempt 1, peak 3 GB, free 23.14 GB)
+13:40:16 done gate_a1box
+13:42:04 done gate_boxctrl
+13:42:04 DRIVER_A1BOX finished

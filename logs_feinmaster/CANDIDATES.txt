@@ -1,1 +1,2 @@
 02 Nov 00:33 submission_feinmaster_exporesid.csv | A1 expo_resid | fm_gate +0.00024 folds [0.00022 0.00022 0.00024 0.00029] 4/4 (net +0.00020 after +0.00004 artefact) | fmtcheck OK | full-val Caruana {rglgb 2, exporesid 46}, Spearman vs direct blend+resid 0.99996 | not uploaded
+submission_feinmaster_a1box.csv  residual +0.000192 4/4 over box_auto_2 blend; fm_gate net +0.00009 4/4  fmtcheck OK  (2 Nov 13:45)
