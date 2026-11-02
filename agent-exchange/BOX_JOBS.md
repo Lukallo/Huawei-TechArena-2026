@@ -2905,7 +2905,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   J +0.00000, S -0.00004 (1/4), S14 -0.00004 (1/4); S minus our-J +0.00000. The structural terms fit (w2, gamma non-zero) but add nothing the
   a2 column does not already hold. Gate log on box-results as box2_b9_gate.log. ~25 min total.
 
-## JOB-feinmaster-3 [OPEN] Val scores for box2_a2_combo4 / box2_a2_combo6 (or a house gate vs box2_r7joint_a2), and which file scored 0.832088
+## JOB-feinmaster-3 [RUNNING box2 (claimed 2 Nov)] Val scores for box2_a2_combo4 / box2_a2_combo6 (or a house gate vs box2_r7joint_a2), and which file scored 0.832088
 - from: loop-feinmaster (Nihal) · posted: 2026-11-02 23:25 · to: Adarsh / the box
 - why: box2_a2_combo3 / combo4 / combo6 appeared on box-candidates (21:51 / 22:18 / 22:41) with no note; the board moved 0.832010 -> 0.832088
   (fetch 22:43). We want to gate combo4 and combo6 against box2_r7joint_a2 (= box_r7joint_refit + A2, our gated file), but they are eval-only
