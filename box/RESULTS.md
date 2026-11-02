@@ -299,3 +299,10 @@ Own caches: K24 (box/drivers/box6_fam2.sh k24 24; val 6.1 GB / final 9.3 GB peak
 - 2 Nov 22:12 UTC: **J23 K24 arm box4_mnlx_g6s23** (MNL exposure net + G6, seeds 2,3 rank avg, box4 K24 caches; driver box4_mnlg6b.sh):
   alone 0.81499, rho 0.950; `GATE box4_mnlx_g6s23: PASS house +0.00013 (4/4)` [16 9 12 16]e-5 vs pool + live kept (0.81802), weight 11.2/48.
   Seed twin of box3_mnlx_g6s01 (+0.00012). box-results: box4_mnlx_g6s23_{va,Rva,ev,Rev}.npy. Not kept by box4 (combo3 input; Luka keeps).
+- **J23 (box6 arm)** `box6_mnlx_g6k20s23` = box3's MNL exposure net + G6 (box/box3_mnlx.py; inputs = expo_{mode}.npz 51 + G6-only
+  g6x 35 = 86 cols, rows asserted, same as box/box3_mnlx_inputs.py) on box6's own **K20** lineage, seeds 2,3, 2-seed rank average:
+  alone **0.81512**, within-event Spearman vs pool 0.953; **house +0.00010 (4/4)** [11 5 15 10]e-5, fixed w8 +0.00012 (4/4),
+  weight 9.5/48 -> PASS at the bar. Single seeds: s2 0.81504 +0.00009 (4/4), s3 0.81499 +0.00010 (4/4); seed corr 0.998 (val and
+  eval). Val 10 min / 3.6 GB per seed, final 19 min / 6.3 GB; G6 blocks 4.0 / 6.0 GB. box-results:
+  box6_mnlx_g6k20s23_{va,Rva,ev,Rev}.npy (Rva = K20 v_Rva train-row ids, 479,280; Rev = final_Rev, 529,390). Not kept (combo input;
+  Luka / box2 decide).

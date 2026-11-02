@@ -35,11 +35,11 @@ python - <<P
 import numpy as np; from scipy.stats import rankdata
 D, T = "$D/", "$TAG"
 a, b = np.load(D + f"v_{T}_va_seed$S1.npy"), np.load(D + f"v_{T}_va_seed$S2.npy")
-np.save(D + f"v_{T}s$S1$S2_va.npy", (rankdata(a) + rankdata(b)) / (2 * len(a)))
+np.save(D + f"v_{T}s${S1}${S2}_va.npy", (rankdata(a) + rankdata(b)) / (2 * len(a)))
 e0, e1 = np.load(D + f"{T}_ev_seed$S1.npy"), np.load(D + f"{T}_ev_seed$S2.npy")
-np.save(D + f"{T}s$S1$S2_ev.npy", (rankdata(e0) + rankdata(e1)) / (2 * len(e0)))
+np.save(D + f"{T}s${S1}${S2}_ev.npy", (rankdata(e0) + rankdata(e1)) / (2 * len(e0)))
 print("seed corr val", np.corrcoef(rankdata(a), rankdata(b))[0, 1], "ev", np.corrcoef(rankdata(e0), rankdata(e1))[0, 1])
 P
 for s in $S1 $S2; do python box/gate.py gate --name ${TAG}_s$s --val $D/v_${TAG}_va_seed$s.npy --val-rows $D/v_Rva.npy > $L/${TAG}_gate_s$s.log 2>&1; grep -E "alone|^GATE" $L/${TAG}_gate_s$s.log; done
-python box/gate.py gate --name ${TAG}s$S1$S2 --val $D/v_${TAG}s$S1${S2}_va.npy --val-rows $D/v_Rva.npy > $L/${TAG}_gate_s$S1$S2.log 2>&1; cat $L/${TAG}_gate_s$S1$S2.log
+python box/gate.py gate --name ${TAG}s${S1}${S2} --val $D/v_${TAG}s${S1}${S2}_va.npy --val-rows $D/v_Rva.npy > $L/${TAG}_gate_s${S1}${S2}.log 2>&1; cat $L/${TAG}_gate_s${S1}${S2}.log
 say "J23 $TAG done"; touch $W/J23_DONE
