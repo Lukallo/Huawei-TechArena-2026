@@ -1,0 +1,17 @@
+restarts: ['fm_a2b_b14_o2_s1_n0.3_va.npy', 'fm_a2b_b14_o2_s2_n0.3_va.npy', 'fm_a2b_b14_o2_s3_n0.3_va.npy', 'fm_a2b_b14_o2_s4_n0.3_va.npy']
+  seed 0: within 0.7891  rho-within vs seed0 +1.0000
+  seed 1: within 0.7829  rho-within vs seed0 +0.9577
+  seed 2: within 0.7825  rho-within vs seed0 +0.9578
+  seed 3: within 0.7831  rho-within vs seed0 +0.9584
+  seed 4: within 0.7838  rho-within vs seed0 +0.9580
+  average of 5: within 0.7903
+  A2 (seed 0, sphfit start) over A1            +0.000289 folds [0.00035 0.00029 0.00021 0.00031] (4/4 > 0) g [0.1, 0.105, 0.11, 0.105]
+  average of 5 restarts over A1                +0.000294 folds [0.00038 0.00027 0.00025 0.00027] (4/4 > 0) g [0.1, 0.11, 0.11, 0.11]
+  restart seed 1 over A1                       +0.000206 folds [0.00028 0.00016 0.00023 0.00016] (4/4 > 0) g [0.075, 0.085, 0.08, 0.085]
+  restart seed 2 over A1                       +0.000202 folds [0.00033 0.0002  0.00015 0.00013] (4/4 > 0) g [0.07, 0.08, 0.085, 0.085]
+  restart seed 3 over A1                       +0.000209 folds [0.00024 0.00019 0.0002  0.00021] (4/4 > 0) g [0.08, 0.085, 0.08, 0.085]
+  restart seed 4 over A1                       +0.000283 folds [0.00036 0.00027 0.00018 0.00032] (4/4 > 0) g [0.09, 0.1, 0.105, 0.095]
+  noise control                                -0.000016 folds [ 0.e+00  0.e+00  1.e-05 -8.e-05] (2/4 > 0) g [0.0, -0.01, -0.01, -0.015]
+AVERAGE minus A2 (cross-fit residual) +0.000004 folds [ 3.7e-05 -1.8e-05  3.3e-05 -3.5e-05] (2/4 > 0)  bar +0.00005 3/4: FAIL
+fixed g 0.105: A2 +0.000291, average +0.000296, diff +0.000005 folds [ 3.8e-05 -1.7e-05  3.1e-05 -3.3e-05]
+fm_peak: Maximum resident set size 0.19 GB, wall 95s, exit 0

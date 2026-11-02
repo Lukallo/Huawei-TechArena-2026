@@ -304,3 +304,16 @@ Gated over A1 and over A1 + joint14 (`data/fm_a1joint14_va.npy`); noise -0.00002
 | delay >= 48 h (3,973) | 0.79190 / 0.77729 | 0.79189 / 0.77702 | 0.79240 / 0.77867 | 0.79202 / 0.77706 | 0.79181 / 0.77693 | 0.79237 / 0.77773 |
 (box_auto_2 base in the .out.) A2's largest within gains: empty +0.0018 / new user +0.0014 / delay48 +0.0017 over A1 on r6_rg; on the refit set it
 mostly recovers what A1 loses in new user / h 1-4.
+
+## A2 honest g + A2b (2 Nov 16:45-17:20, coordinator; `diag/fm_a2_cvg.py`, `diag/fm_a2b_joint.py`, `diag/fm_a2b_avg.py`; drivers a2cvg, a2b1, a2b2)
+- **(1) g cross-fitted inside fm_gate's folds** (g on the train half by AUC, Caruana on the train half, read the test half):
+  r6_rg: A1 +0.00024; A2 in-sample g 0.105 +0.00056 [56 48 57 63]e-5; **A2 cross-fit g +0.00055 [55 48 56 61]e-5 4/4** (g 0.095/0.11/0.10/0.11);
+  **honest increment over A1 +0.00031 [33 26 32 33]e-5 4/4**; in-sample optimism +0.00001. Net of the +0.00004 artefact: A1+A2 **+0.00051**.
+  box_auto_2: a1box +0.00007; in-sample g 0.08875 +0.00027; **cross-fit +0.00027 [26 23 28 29]e-5 4/4** (g 0.085/0.09/0.08/0.095);
+  honest increment over a1box +0.00020 4/4; optimism +0.00000. Peaks 0.22-0.28 GB, 9-15 min.
+- **(2) A2b, cross-fit residual over A1** (same harness as FB2.3; noise -0.000016): beta 14 +0.000289 (reference, reproduced exactly through the
+  seeded copy), beta 18 +0.000278 [35 28 19 29]e-5 (within 0.7876), beta 24 +0.000259 [34 26 17 27]e-5 (within 0.7864) -> beta 14 stays best.
+  Restarts at beta 14 (start V = sphfit + 0.3 N(0,1), OUTER 2): seeds 1-4 +0.000206 / +0.000202 / +0.000209 / +0.000283 (within 0.7825-0.7838,
+  rho vs seed 0 0.958); **average of 5 (seed 0 + 4) +0.000294, minus A2 +0.000004 [37 -18 33 -35]e-6 (2/4): FAIL** the +0.00005 (3/4) bar;
+  fixed g 0.105 diff +0.000005. No JOB-feinmaster-2 follow-up. Peaks 1.24-1.27 GB, 156-215 s per fit.
+- Leak: as A2 (fits on ts < C4 + history < T0; scores label-free; labels only in the gates).

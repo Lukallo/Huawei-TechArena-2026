@@ -1,0 +1,10 @@
+  fold: g_cv 0.085 | base 0.81720 a1 0.81725 g_is 0.81745 g_cv 0.81747
+  fold: g_cv 0.090 | base 0.81905 a1 0.81911 g_is 0.81928 g_cv 0.81928
+  fold: g_cv 0.080 | base 0.81755 a1 0.81761 g_is 0.81784 g_cv 0.81783
+  fold: g_cv 0.095 | base 0.81846 a1 0.81855 g_is 0.81877 g_cv 0.81875
+a1    vs base +0.00007 folds [5.e-05 6.e-05 7.e-05 9.e-05] (4/4 > 0)
+g_is  vs base +0.00027 folds [0.00025 0.00023 0.00029 0.00031] (4/4 > 0)
+g_cv  vs base +0.00027 folds [0.00026 0.00023 0.00028 0.00029] (4/4 > 0)
+g_cv vs a1 (A2 increment, honest) +0.00020 folds [0.00022 0.00017 0.00022 0.0002 ] (4/4 > 0)
+g_is - g_cv (in-sample optimism) +0.00000 folds [-1.e-05 -0.e+00  1.e-05  2.e-05]; g_cv per fold [0.085, 0.09, 0.08, 0.095] vs g_is 0.08875
+fm_peak: Maximum resident set size 0.28 GB, wall 911s, exit 0
