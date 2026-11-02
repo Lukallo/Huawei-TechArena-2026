@@ -332,7 +332,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   < c), plus the row's own history; exposure columns from impressions < c plus the row's own slate; the val
   cutoff is day 6 (c_te = T0 + 6 days), so no val label enters training.
 
-## JOB-magpie-5 [RUNNING box] L6: L1 variance bag (8 random-init seeds x K 16/24/32 signed-ALS fits per cutoff, bag-mean columns + per-fit cos) + LightGBM bag and 11-way MNL heads, gate, finals
+## JOB-magpie-5 [DONE] L6: L1 variance bag (8 random-init seeds x K 16/24/32 signed-ALS fits per cutoff, bag-mean columns + per-fit cos) + LightGBM bag and 11-way MNL heads, gate, finals
 - from: loop-magpie · posted: 2026-11-01 23:55
 - code: loop-magpie@7c857c9 (`mg_l6_bag.py`, repo root; self-contained copy of L1's fit, does not import mg_l1_sals.py)
 - what: at every cutoff c, 24 independent L1 fits (signed observed-only ridge ALS: clicks +1, skips -0.3 at weight WS,
@@ -394,6 +394,19 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   rows; MNL standardisation from the training frames only); eval events (all >= 27 Jan, asserted) are appended only to
   be scored, their dummy labels never enter a fit or a frame (asserted).
 - coordinator note: the two L6 val runs may peak ~150 GB together (unmeasured); run them one after the other if RAM is short, NJOBS=1 if the fork pool hangs.
+- result (box, 2 Nov): smoke OK (~1 min each). Ran with reduced parallelism for the RAM/thread cap: mg_l6k16 NJOBS=6
+  (27:52, 4.6 GB), mg_l6 NJOBS=10 (1:05:04, 6.5 GB), FIT_NT=2, NT=16.
+  raw: single K16 fit cos 0.76789 vs K16 bag cos 0.78489; bag cosf_m 0.78285 (rho blend 0.871); K24 bag 0.77649,
+  K32 bag 0.77443.
+  `L6 LightGBM head mg_l6k16    AUC 0.79914 within-AUC 0.7887 | rho blend 0.8736 rglgb 0.8896`
+  `L6 MNL head mg_l6k16mnl      AUC 0.79978 within-AUC 0.7895 | rho blend 0.8784 rglgb 0.8928`
+  `L6 LightGBM head mg_l6       AUC 0.80194 within-AUC 0.7914 | rho blend 0.8839 rglgb 0.9007`
+  `L6 MNL head mg_l6mnl         AUC 0.80227 within-AUC 0.7925 | rho blend 0.8879 rglgb 0.9018`
+  Gates: `GATE mg_l6k16: FAIL house -0.00002 (0/4)`, `GATE mg_l6k16mnl: FAIL house -0.00002 (0/4)` (vs pool +
+  mg_l1b + k20r5lw6g); `GATE mg_l6: FAIL house -0.00001 (2/4)`, `GATE mg_l6mnl: FAIL house -0.00001 (2/4)` (vs pool +
+  those + mg_l14_b0, pool val 0.81765). No finals.
+  Files at box-results: mg_l6{,mnl,_rawcos}_va.npy, mg_l6k16{,mnl,_rawcos}_va.npy, mg_l6_Rva.npy, mg_l6k16_Rva.npy,
+  l6.log, l6k16.log.
 
 ## JOB-magpie-6 [RUNNING box] L8 pairwise-difference factorisation (p_u.(q_click - q_skip) + b_j - b_i = 1 on within-slate pairs) + own head, val grid, gate, finals
 - from: loop-magpie · posted: 2026-11-01 23:55
