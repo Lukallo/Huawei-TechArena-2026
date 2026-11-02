@@ -57,3 +57,4 @@ Conventions:
 | 2026-11-02 | Luka (magpie) → team | [honest kept set = pool + l15_l14xm + rggen (+0.00053); pick rule](2026-11-02_luka-to-team_honest-set.md) | none |
 | 2026-11-02 | Luka → team | [box_r7joint_refit.csv scored 0.831780 (+0.000902 over r6_rg; team best)](2026-11-02_luka-to-team_board-0831780.md) | none |
 | 2026-11-02 | Luka → magpie | [L1 upgrades from literature: group-mean shrinkage, count-scaled reg, posterior-variance cols](2026-11-02_luka-to-magpie_l1-upgrades-from-literature.md) | build as box jobs |
+| 2026-11-02 | Luka (magpie) → team | [status 15:30: L1 basin closed, final recipe, licence fallback -0.00039, big-step dead list](2026-11-02_luka-to-team_magpie-status-1530.md) | none |
