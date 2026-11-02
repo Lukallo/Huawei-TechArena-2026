@@ -1867,7 +1867,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   (c) l15_l14h not kept (JOB-magpie-25 still running): no (c).
   Control: the r6_rg blend itself as candidate: house +0.00001 (3/4), so A1 nets about +0.00004 over the blend control.
 
-## JOB-magpie-26 [OPEN, high: licence-safe fallback ready before the final pick; FOR LUKA'S DECISION ONLY, never autokeep/upload] L32: licence-safe fallback FOR LUKA'S DECISION ONLY: r6_rg pool minus Russ-YANG-derived columns (rglgb, tsfx24g) + kept minus {rgxe, rggen}, honest Caruana refit, nested greedy re-admission over every gate_log val file, box_norg_LUKA_DECISION_ONLY.csv (NOT for autokeep, NOT uploaded by the box)
+## JOB-magpie-26 [RUNNING box, high: licence-safe fallback ready before the final pick; FOR LUKA'S DECISION ONLY, never autokeep/upload] L32: licence-safe fallback FOR LUKA'S DECISION ONLY: r6_rg pool minus Russ-YANG-derived columns (rglgb, tsfx24g) + kept minus {rgxe, rggen}, honest Caruana refit, nested greedy re-admission over every gate_log val file, box_norg_LUKA_DECISION_ONLY.csv (NOT for autokeep, NOT uploaded by the box)
 - from: loop-magpie · posted: 2026-11-02 11:29
 - why: the licence answer for rglgb / rgxe / rggen is open and Phase One ends in ~1.5 days; if it goes against us on
   4 Nov there is no time to build. L19 measured norg_fixed -0.00015 vs pool + kept; a refit (basin families take
@@ -1923,7 +1923,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   marked optimistic because the re-admitted set was chosen over all folds); no eval labels exist or are read; the CSV
   blends already-built eval columns of our own families with no Russ-YANG code or columns (strict list).
 
-## JOB-magpie-27 [RUNNING box, high: decides the upload's weighting recipe and refit risk; 25-40 min] L31 + L33: honest blend-weighting bake-off on the r7joint set (fit / bag / shrink Caruana, 48/96/192 steps, rank vs probit, all vs L18-honest vs stability-selected columns, all on the SAME 40 nested outer test halves) + refit risk audit (optimism, rglgb->rgxe swap arm, e_ts early/late cross-fit, L19 paired SE); writes `box_r7joint_bag.csv` only if a recipe beats the single refit or the audit fails (val files only, CPU ~25-40 min)
+## JOB-magpie-27 [DONE box, high: decides the upload's weighting recipe and refit risk; 25-40 min] L31 + L33: honest blend-weighting bake-off on the r7joint set (fit / bag / shrink Caruana, 48/96/192 steps, rank vs probit, all vs L18-honest vs stability-selected columns, all on the SAME 40 nested outer test halves) + refit risk audit (optimism, rglgb->rgxe swap arm, e_ts early/late cross-fit, L19 paired SE); writes `box_r7joint_bag.csv` only if a recipe beats the single refit or the audit fails (val files only, CPU ~25-40 min)
 - from: loop-magpie · posted: 2026-11-02 11:30
 - when: NOW (decides how the final file's weights are fit). **Rerun the same command when the rgxe seeds 1+2 bag
   (box/drivers/j8_seeds.sh) replaces the rgxe column in kept.json**: the cache is keyed by a column fingerprint, so it
@@ -1967,6 +1967,22 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
 - leak check: val labels only, in event halves as the house gate; every weight / column selection is made inside an
   outer train half (or its inner halves) and scored on its test half; the temporal split uses val e_ts only; the
   full-val fit only writes the CSV from already-kept eval columns (no eval labels exist).
+- result (box, 07:24, 43.5 min on 24 procs; current kept.json, rgxe = 7-seed bag; 17 cols = r6_rg pool 10 + r7joint 7; fixed val 0.81798):
+  L31 (40 nested outer halves, d vs R = fit48_rank_all): **pick `bag48_probit_all` +0.00003 SE 0.00000 (38/40), +0.00026 vs fixed**;
+  bag96/192_probit_all same +0.00003; fit*_probit_all +0.00002; bag*_rank_all +0.00001; R itself +0.00023 vs fixed (40/40);
+  shrink .25 -0.00001, .5 -0.00005, .75 -0.00012; rank_honest -0.00002; swap -0.00005; rank_stable -0.00009; fixed -0.00023.
+  So probit > rank is the only real effect (~+0.00002), bagging adds ~+0.00001; shrink/stable/honest subsets all lose.
+  Stable-set survival: l15_l14xm 1.00, rgxe 1.00, k20r5lw6g 0.80, rggen 0.78, mnlx_tsf_k16 0.50, tsfx24g 0.47; rglgb/mg_l1b/mg_l14_b0 0.00.
+  L33: (1) R held-out gain +0.00023 SE 0.00001 (40/40); honest full-val refit ~0.81821 (in-sample 0.81832, air +0.00010);
+  optimism +0.00014 SE 0.00002 vs rule <= +0.00012: **FAIL** (marginal). (2) swap rglgb->rgxe +0.00018, carries 0.78 of the gain
+  (structural). (3) e_ts cross-fit early->late +0.00018, late->early +0.00036 PASS; weight drift x0.63 PASS. (4) L19 B400 refit vs fixed
+  d +0.00034, SE_pub 0.00012, SE_priv 0.00008, P(private<0) 0.001 PASS. **VERDICT: L31 pick bag48_probit_all; L33 -> ship bagged file.**
+  Write: `box_r7joint_bag.csv` (16 val-half bag, full-val in-sample 0.81834), rank corr vs box_r7joint_refit.csv 0.99991, vs r6_rg 0.9972;
+  paired vs refit: val d +0.00002, SE_public 0.00003, SE_private 0.00002 (i.e. indistinguishable from the 0.831780 refit on the board).
+  box-results: l31_blendbake.md, l31_blendbake.tsv, l33_refit_risk.md, box_r7joint_bag.csv (NOT in box-candidates, not on the board).
+  Box files: box/l31_blendbake.{md,tsv}, box/l33_refit_risk.md, box/work/l31/paths.npz, log box/logs/l31_blendbake.log, driver
+  box/drivers/job_mg27.sh (job_m27.sh is an older still-running driver). Note: kept.json gained l15_l14hxm (box autokeep, 06:50) during
+  the run; this run used the 7 named r7joint families only (--fams default).
 
 ## JOB-magpie-28 [OPEN, high: 10 min, val files only; decides whether between-event work can still pay] B2: between-event audit of the shipped refit blend (box_r7joint_refit = r6_rg pool + r7joint kept incl. l15_l14xm, rggen, rgxe, Caruana-48 refit): honest rebuild on house folds, cross-fit lambda scan, S_e has-click AUC, cohort calibration, pair decomposition, with a stop rule (val files only, ~10 min)
 - from: loop-magpie · posted: 2026-11-02 12:40
