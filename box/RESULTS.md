@@ -167,6 +167,12 @@ L15 head on L14 b3 (0.81287) +0.00002 (4/4), d (0.81160) +0.00000, a0 (0.81304) 
 The L14 basin is covered by b0 + the l15_l14hxm rider.
 - rgch: second failure (r7_rg_choice.py fill(): last 32-col block of 204 features is 12 wide but the dst slice ran into the null-flag columns -> broadcast error); fixed the slice to x.shape[1] in the job worktree only (Adarsh's branch untouched), relaunched 07:50.
 
+## J12 rgxl1 (box1, magpie agent, 2 Nov)
+- `box/rgl1_frames.py`: the kept l15_l14xm arm's L14 b0 columns (mg_l14_sph via JOB-magpie-22's mg_head adapter, K24 SPH8 end
+  W0 0 ANC .3 WSNC .1, 69 l14_* cols) fitted at each rg4 frame's own cutoff, keyed by rowid -> `rgl1_<c>_<t>_<end>.parquet`;
+  `merge` writes rgxl1 = rgx ⨝ rgl1. Frames = cache blocks (day1 111,266 ev, day2 106,877, day3 97,717; val 47,928 ev /
+  479,280 rows). Driver box/drivers/j12.sh. Results below when the val gates are in.
+
 ## box4
 - 2 Nov setup (host isutilityfra0501, 96 cores, 377 GB; venv python3.9 like box1): pool-only val 0.81747 (folds 0.81402 0.81916 0.8203 0.81644), SETUP_OK; raw CSVs fetched.
   No GNU time on this host: `box/drivers/box4_peak.py` stands in (prints the same "Maximum resident set size" line).

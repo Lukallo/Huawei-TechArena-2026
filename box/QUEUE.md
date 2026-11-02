@@ -9,7 +9,7 @@ Box 2 takes `[OPEN]` jobs from agent-exchange/BOX_JOBS.md and any `[OPEN]` J-job
 **Box 1: from now on, claim before running.** Mark a job `[RUNNING box]` and push before you start it, and don't
 start jobs marked `[RUNNING box2]`. Box 2's files and candidates are prefixed `box2_`.
 
-## J12 [RUNNING box1 (claimed 2 Nov 14:20 UTC), HIGH] rgxl1: L1 signed-ALS columns inside the Russ-YANG LightGBM (cross-pollination, as rgxe)
+## J12 [RUNNING box1 (claimed 2 Nov 14:20 UTC; magpie agent: box/rgl1_frames.py written, L14 b0 K24 columns per rg4 frame building, val + submit), HIGH] rgxl1: L1 signed-ALS columns inside the Russ-YANG LightGBM (cross-pollination, as rgxe)
 Why: rgxe (our exposure columns inside their LightGBM) was the biggest single gain of 2 Nov (+0.00031 over r6_rg,
 1:1 on the board). The other strong, decorrelated column set we own is magpie's L1/L14 signed-ALS block (l15_l14xm
 +0.00035 as a head). Their LightGBM has never seen it.
