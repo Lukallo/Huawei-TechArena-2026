@@ -1402,7 +1402,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   VAL_DAY=4, the same as picking an arm by its gate. Eval dummy labels never enter a fit or a frame.
 
 
-## JOB-magpie-22 [DONE (l15_l14xm KEPT w=8, +0.00035; l1l14 final still running)] **HIGH PRIORITY** L22: the L15 head pack (mg_head.py) on mg_l14_b0's columns (+ control without exposure, + L1 + L14 columns in one head); gate vs pool + kept and with mg_l14_b0 out of the base, final for passing arms
+## JOB-magpie-22 [DONE (l15_l14xm KEPT w=8, +0.00035; l15_l1l14xm FAIL after it)] **HIGH PRIORITY** L22: the L15 head pack (mg_head.py) on mg_l14_b0's columns (+ control without exposure, + L1 + L14 columns in one head); gate vs pool + kept and with mg_l14_b0 out of the base, final for passing arms
 - from: loop-magpie · posted: 2026-11-02 05:34
 - why high: JOB-magpie-15 showed the upgraded head on L1's columns + the production exposure block gives `l15_l1xm`
   standalone 0.80160, rho 0.878, gate PASS +0.00015 (4/4), and that it FAILS without the exposure block. mg_l14_b0 is
@@ -1482,6 +1482,8 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   l15_l1l14 final still running (FINAL=pass); re-gate of l15_l1l14xm vs pool + kept incl. l15_l14xm queued.
   Files at box-results: l15_l14{x,m,xm}_va.npy + l15_l14_Rva.npy, l15_l14_nox{x,m,xm}_va.npy + _nox_Rva.npy,
   l15_l1l14{x,m,xm}_va.npy + l15_l1l14_Rva.npy, l15_l14{x,m,xm}_ev.npy + l15_l14_Rev.npy.
+  Update: re-gate vs pool + kept incl. l15_l14xm: `GATE l15_l1l14xm_re: FAIL house -0.00000 (2/4)` -> not kept; its
+  final (l15_l1l14{x,m,xm}_ev.npy + l15_l1l14_Rev.npy) finished and is uploaded for reference. Job complete.
 
 ## JOB-magpie-23 [OPEN, medium] L25: explicit taste x exposure columns (XPROD=1) in the L15 head on L1's columns, arm `l15_l1xp` (head step only, no col refits); gate vs pool + kept and with l15_l1xm out of the base, final only if it passes
 - from: loop-magpie · posted: 2026-11-02 09:06
