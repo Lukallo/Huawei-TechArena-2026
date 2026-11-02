@@ -428,3 +428,4 @@ Gate: s0 = fm_a1joint14_va (A1 + 0.105 cen(j14)), Gate.one 4 user folds; noise -
 - Board: 0.832010 = box2_r7joint_a2.csv (box laptop note 17:40); 0.832088 file unknown to box2 (Luka uploads). combo4/combo6 expected about
   +0.00023..0.00026 over 0.832010 at 1:1 carry, i.e. ~0.83224-0.83227.
 - CSVs: the box files box2_a2_combo4.csv / box2_a2_combo6.csv on box-candidates (eval rebuilt exactly from the same weights, box2); no local copy.
+- Watch 23:58: board **0.832191** (#18; #15 0.832601, gap +0.000410). BOX_JOBS 125fd64 (laptop for Luka): box2_r7joint_a2 = 0.832010; box2_a2_combo2b = 0.832088 (+0.000078 vs a2, 0.4x of honest +0.00020); **box2_a2_combo6 = 0.832191** (+0.000181 vs a2, 0.70x of honest +0.00026; our fm_gate +0.00024); combo3/combo4 not uploaded. Current best contains A2: no BOX_JOBS request.
