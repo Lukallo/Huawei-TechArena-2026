@@ -50,6 +50,22 @@ Use Q28-style early-stopped rounds and a 2–4 seed bag. Report its standalone v
 ≥ 0.8175 (the pool's level). Then gate it against pool + kept as an addition and as a replacement for the whole
 pool. This differs from magpie's L24 (a joint head over family *ranks*): here the raw columns go into one model.
 
+## J26 [OPEN → box4 first, then box5/box6 for other K, HIGH] All-blocks MNL net: G6 MNL exposure net + L14 b0 columns (+ rg columns when J25's land)
+Why: the cross-pollination map (laptop, 3 Nov 00:05). G6 inside the MNL exposure net passed on every K (+0.00010 to
++0.00016). The signed-ALS L14 block has never been inside an MNL net, and it is our most decorrelated block (rho 0.85
+alone). This is the MNL counterpart of J18.
+Build on your own caches (our code only): `box/box3_mnlx_inputs.py` (expo + G6, rows asserted) + **append the L14 b0
+per-day columns** (`mg_l15_driver.sh` / box2_J18_RECIPE.md steps for the L1/L14 cols at the cache rows), then
+`box/box3_mnlx.py` val + final, 2 seeds, rank average.
+- Arms: (a) G6 + L14; (b) G6 + L14 + L28 expoB.
+- Gate vs pool + kept **replacing** the same-K G6 MNL family, and as an addition.
+- box4 K24 first; if it passes, box5 does K16 and box6 does K20.
+- Then J26c: add the rg columns from J25 once they are on box-results.
+
+## J27 [OPEN, MEDIUM, any free executor] Russ-YANG WALS/gen columns inside the kept l15_l14hg6 head (the last untried cell)
+The head that carries weight 10/48 in combo6 (J21's l15_l14hg6) + the rg columns at our cutoffs (box1's J13 files, once
+uploaded) via EXPO_EXTRA. Gate replacing l15_l14hg6. Quick: about 40 min once the columns exist.
+
 ## J24 [OPEN → box1 (rg infra + hw_comp permission), HIGH] rgxg6: G6 columns inside the Russ-YANG LightGBM (next to our exposure columns)
 Why: cross-pollination is the pattern that works. Our exposure inside the rg LightGBM (rgxe) gave +0.00031 and carries
 weight 9/48 in combo6. G6 passed in every family it touched (GBDT head +0.00012/+0.00014, MNL nets +0.00010..+0.00016
