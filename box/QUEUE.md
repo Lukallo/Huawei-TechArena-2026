@@ -9,6 +9,22 @@ Box 2 takes `[OPEN]` jobs from agent-exchange/BOX_JOBS.md and any `[OPEN]` J-job
 **Box 1: from now on, claim before running.** Mark a job `[RUNNING box]` and push before you start it, and don't
 start jobs marked `[RUNNING box2]`. Box 2's files and candidates are prefixed `box2_`.
 
+## J15 [OPEN, for idle executors box5/box6] More training frames for the Russ-YANG lineage (data-efficiency lever)
+Why: Fable r3 measured our within-event ranking as data-limited (+0.009 within per doubling of item clicks). rglgb
+and rgxe train their LightGBM on only `--days 3` (3 day + 3 first frames before the score cutoff). More frames =
+more target rows for their head, and the day-1/2 frames carry the most new rows. Never tried.
+Arms (one box each; claim them separately as `[RUNNING boxN] J15a` etc.):
+- **J15a (box5): rgxe with --days 5.** Build the extra rg4 frames with their `train_lgb.py --mode val --days 5
+  --target both --tag rg4 --gen --event-aggs` (the frame builder; it also trains once, as a sanity check), and the
+  same with `--mode submit`. Then `r7_expo_frames.py` for the new frames (extend its `specs` to k in 1..5), then
+  `r7_rg_lgbx.py --days 5 --extra rgx --seeds 0,1,2`. Map, then gate against pool + kept **replacing rgxe**. If it
+  passes, run submit mode and write a refit + bag joint candidate.
+- **J15b (box6): plain rglgb with --days 5 and --days 7** (no extra), gated **replacing rglgb** (its weight is 0
+  in the refit, so also gate it as an addition).
+Frame builds need about 9–10 GB per process; run them in parallel across frames if their builder allows
+(`BUILD_PROCS`). Use the Russ-YANG clone at commit 3af1b2d and Adarsh's r7 scripts at
+adarsh-p-p-pushed-that@6822198, exactly as JOB-adarsh-r7-1 / J8. Expected +0.0001 to +0.0003, P 0.35.
+
 ## J12 [RUNNING box1 (claimed 2 Nov 14:20 UTC; magpie agent: box/rgl1_frames.py written, L14 b0 K24 columns per rg4 frame building, val + submit), HIGH] rgxl1: L1 signed-ALS columns inside the Russ-YANG LightGBM (cross-pollination, as rgxe)
 Why: rgxe (our exposure columns inside their LightGBM) was the biggest single gain of 2 Nov (+0.00031 over r6_rg,
 1:1 on the board). The other strong, decorrelated column set we own is magpie's L1/L14 signed-ALS block (l15_l14xm
