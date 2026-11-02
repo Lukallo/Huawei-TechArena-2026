@@ -81,7 +81,7 @@ LR = float(E("LR", 0.05)); LEAVES = int(E("LEAVES", 63)); MINDATA = int(E("MINDA
 _trd = ("3" if MODE == "head" else "6") if SMOKE else ("1,2,3" if MODE == "head" else "1,2,3,4,5,6")
 TRDAYS = [int(x) for x in E("TRDAYS", _trd).split(",")]
 NJOBS = int(E("NJOBS", len(TRDAYS) + 1))
-CACHE = int(E("CACHE", 0 if SMOKE else 1))
+_CACHE_ENV = str(E("CACHE", 0 if SMOKE else 1)); CACHE = int(_CACHE_ENV) if _CACHE_ENV.isdigit() else (0 if SMOKE else 1)   # drivers may pass CACHE=<dir> (mg_l9): treat as default
 OUTN = E("OUTN", "mg_l12") + ("_smoke" if SMOKE else "")
 TAG = (f"K{K}_it{ITERS}_a{HA}_{HAP}_{HBP}_c{HC}_{HCP}_{HDP}_n{INITN}_h{HDUP}_sd{SEED}_{MODE}" + ("_smoke" if SMOKE else ""))
 CH = 20000                                     # events per feature chunk

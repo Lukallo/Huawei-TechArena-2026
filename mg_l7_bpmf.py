@@ -72,7 +72,7 @@ LR = float(E("LR", 0.05)); LEAVES = int(E("LEAVES", 63)); MINDATA = int(E("MINDA
 _trd = ("3" if MODE == "head" else "6") if SMOKE else ("1,2,3" if MODE == "head" else "1,2,3,4,5,6")
 TRDAYS = [int(x) for x in E("TRDAYS", _trd).split(",")]
 NJOBS = int(E("NJOBS", len(TRDAYS) + 1))
-CACHE = int(E("CACHE", 0 if SMOKE else 1))
+_CACHE_ENV = str(E("CACHE", 0 if SMOKE else 1)); CACHE = int(_CACHE_ENV) if _CACHE_ENV.isdigit() else (0 if SMOKE else 1)   # drivers may pass CACHE=<dir> (mg_l9): treat as default
 OUTN = E("OUTN", "mg_l7") + ("_smoke" if SMOKE else "")
 TAG = (f"K{K}_A{A}_WS{WS}_L{LAM}_{INIT}{ALS_SW}_s2{SIG2}_b{B0}_sw{SWEEPS}b{BURN}t{THIN}_sd{SEED}_{MODE}"
        + ("_smoke" if SMOKE else ""))

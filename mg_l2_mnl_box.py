@@ -227,6 +227,10 @@ def ctx_cols(E_, it, er, qn, cnt, cut):
         cs = (qn[it[rr]] * qn[hit]).sum(1)
         np.maximum.at(mx, rr, cs); np.add.at(smx, rr, cs); np.add.at(same, rr, (it[rr] == hit).astype(np.float32))
     c["hmax_cos"] = np.where(ln[er] > 0, mx, 0); c["hmean_cos2"] = smx / np.maximum(ln[er], 1); c["h_same"] = same
+    # round cos-type history columns: the torch refinement is not bit-reproducible across runs, and repeat candidates sit
+    # at cos ~1.0, so float noise flipped near-ties in the slate-relative ranks (box LEAKTEST false positive on hmax_cos_rk)
+    for n in ("hmax_cos", "hmean_cos", "hmean_cos2", "last_cos", "hmean_dot"):
+        c[n] = np.round(c[n].astype(np.float64), 4).astype(np.float32)
     c["u_clk"] = cnt["u_clk"][u][er]; c["u_skip"] = cnt["u_skip"][u][er]
     c["i_clk"] = cnt["i_clk"][it]; c["i_skip"] = cnt["i_skip"][it]; c["i_hist"] = cnt["i_hist"][it]
     c["i_rimp"] = cnt["i_rimp"][it]; c["i_ctr"] = (cnt["i_rclk"][it] + 0.5) / (cnt["i_rimp"][it] + 8)
