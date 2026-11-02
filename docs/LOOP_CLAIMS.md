@@ -109,3 +109,4 @@ owns: rglgb rinse (R1-R4), Q49 (BPMF/WALS sibling of rglgb), Q50 (LightGCN), B6/
 2026-11-02 18:10 | loop-magpie | B13 per-user re-click propensity column block as JOB-magpie-34 | CLAIMED
 2026-11-02 18:15 | loop-magpie | B11 per-user exposure-hinge slope column block as JOB-magpie-35 | CLAIMED
 2026-11-02 18:15 | box5 (claude-dev) | JOB-magpie-34 B13 per-user re-click propensity block (pre-test; family on PASS) | DEAD: X - calib -0.00008 (0/4) over pool + kept, LEAKTEST OK (box5)
+2026-11-02 18:18 | loop-magpie | B12 exposure sampler fitted by its own Poisson likelihood (drop-in for r5b_expo) as JOB-magpie-36 | CLAIMED
