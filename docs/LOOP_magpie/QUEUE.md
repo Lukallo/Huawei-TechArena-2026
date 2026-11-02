@@ -784,7 +784,7 @@ cheap prototype test, build spec, leak note. The discoverer appends; the gate ex
   h_ts < c; get_ft reads clicked train events before c; sphfit is the leak-fixed copy (companion rates before c only); the
   caches / exposure block use impressions before each row's cutoff plus the row's own slate. No eval labels anywhere.
 
-## L22 [OPEN, rank 2; one env line once JOB-magpie-15 confirms the head pack] L15 head pack on mg_l14_b0's columns: `LIN=l14 K=24` through mg_head.py (adapter exists in mg_l9_adapters.py); exposure block + TARGETS=all frames + 4 x 900 bag + MNL on the L1-basin columns
+## L22 [CODED 2 Nov: mg_l15_driver.sh arms l15_l14 / l15_l14_nox / l15_l1l14 (L14CFG = b0, K=24 explicit; l1l14 = L1 + L14 column files merged by mg_l9_adapters pack; SMOKE_LIN), job draft JOB-magpie-L22 in JOBS_DRAFT.md, high priority (JOB-magpie-15: l15_l1xm 0.80160, PASS +0.00015 only with the exposure block); untested, smoke SMOKE_LIN=l1l14 first] L15 head pack on mg_l14_b0's columns: `LIN=l14 K=24` through mg_head.py (adapter exists in mg_l9_adapters.py); exposure block + TARGETS=all frames + 4 x 900 bag + MNL on the L1-basin columns
 - **Mechanism.** The cheap half of L21: keep L14's own column set (dotf / cosf / pvar / ivar / history cosines and their
   slate-relative forms, the columns whose top-gain list the b0 head already shows) and give it the production head's
   INPUTS and SIZE, not its taste columns: (a) the production exposure block joined by row index (L1-basin columns carry no
@@ -813,7 +813,7 @@ cheap prototype test, build spec, leak note. The discoverer appends; the gate ex
   events have e_ts >= c_d and < C4 (val) / < 27 Jan (final); exposure columns are the production cache's (before the row's
   cutoff + own slate); eval labels never read.
 
-## L23 [OPEN, rank 3; ~1 h code, ~2 h box] Procrustes-averaged multi-estimator item basin on the 8-sphere: L14 (signed ALS), L8 (pairwise) and L12 (Poisson rate) item vectors each projected to the sphere, rotated onto L14's axes, averaged and renormalised; ridge users + L1 head on the average (and each projected member alone = the sphere rider for L8 / L12)
+## L23 [CODED: mg_l23_qavg.py + QLOAD hook in mg_l14_sph.py, JOB-magpie-L23 in JOBS_DRAFT.md; rank 3; ~1 h code, ~2 h box] Procrustes-averaged multi-estimator item basin on the 8-sphere: L14 (signed ALS), L8 (pairwise) and L12 (Poisson rate) item vectors each projected to the sphere, rotated onto L14's axes, averaged and renormalised; ridge users + L1 head on the average (and each projected member alone = the sphere rider for L8 / L12)
 - **Mechanism.** L14 showed the sphere projection is what turns an observed-only item estimate into a near-truth one
   (0.796 -> 0.806) while leaving its basin (rho 0.909). L6 averages COLUMNS across same-estimator seeds and L20 averages
   SCORES across siblings; neither touches the item vectors, and the sibling gates say same-estimator siblings add nothing

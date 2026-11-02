@@ -30,7 +30,11 @@ columns unchanged, plus riders (queue item L14, docs/LOOP_magpie/QUEUE.md).
   SMOKE=1   : SW 2, SMOKE_N events per frame / scored set (whole slates; fits use all data), one train day, NR 20,
               1 seed. Outputs get the suffix _smoke and hold NaN outside the subset (not gateable). Minutes.
   env: DATA_DIR, POOL, MODE, SMOKE, SMOKE_N, K, A, LAM, WS, SW, BIAS, HCUT, INIT, SEED, SPH, SPH_MODE, W0, ANC, WSNC,
-       SKAGG, IVAR, TRDAYS, NR, NSEED, NT, FIT_NT, L1REF, OUTN, TAG
+       SKAGG, IVAR, TRDAYS, NR, NSEED, NT, FIT_NT, L1REF, OUTN, TAG, QLOAD
+  QLOAD (L23, default off): path template with {c} (= the cutoff timestamp) of externally built sphere items
+                       (mg_l23_qavg.py, NI x K float32, written from fits at that cutoff only). Needs K == SPH, SPH_MODE=end.
+                       fit() builds the data as usual, then skips the init / sweeps / end projection, takes Q from the file
+                       (nonzero rows asserted unit norm, zero rows = no item vector) and continues at the final user solve.
 Leak: the fit at cutoff c reads only impressions/labels of slates with e_ts < c and history entries with h_ts < c
 (asserted: no eval row and no row of a scored slate is inside a fit); the projection, the W0 Gram and Gi are functions of
 that fit only; the no-click flag of a skip row comes from its own pre-cutoff event. Every scored event has e_ts >= c
@@ -61,6 +65,8 @@ assert SPH == 0 or (0 < SPH <= KFIT), "SPH must be 0 or <= K"
 if SPH and SPH_MODE == "every":
     assert KFIT == SPH, "SPH_MODE=every runs the whole fit at K = SPH"
 assert not (BIAS and (SPH or IVAR)), "BIAS=1 needs SPH=0 and IVAR=0"
+QLOAD = E("QLOAD", "")                        # L23 hook: external sphere items per cutoff (default off)
+assert not QLOAD or (SPH and KFIT == SPH and SPH_MODE == "end" and not BIAS), "QLOAD needs K == SPH, SPH_MODE=end"
 K = SPH if SPH else KFIT                      # dimension of the factors the columns are built from
 _trd = ("3" if MODE != "final" else "6") if SMOKE else ("3" if MODE != "final" else "1,2,3,4,5,6")
 TRDAYS = [int(x) for x in E("TRDAYS", _trd).split(",")]
@@ -77,7 +83,7 @@ def log(*a):
 
 log(f"L14 MODE {MODE} SMOKE {SMOKE} K {KFIT} -> {K} SPH {SPH} {SPH_MODE} W0 {W0P} A {A} WS {WS} ANC {ANC} WSNC {WSNC} "
     f"SKAGG {SKAGG} IVAR {IVAR} LAM {LAM} SW {SW} INIT {INIT} BIAS {BIAS} HCUT {HCUT} | TRDAYS {TRDAYS} NR {NR} "
-    f"NSEED {NSEED} NT {NT} FIT_NT {FIT_NT} OUTN {OUTN}")
+    f"NSEED {NSEED} NT {NT} FIT_NT {FIT_NT} OUTN {OUTN}" + (f" QLOAD {QLOAD}" if QLOAD else ""))
 
 # ---------------------------------------------------------------- data (eval events appended in MODE=final, as mg_l1)
 z = np.load(f"{D}/train.npz")
@@ -221,7 +227,7 @@ def fit(cut, evs=None, seed=SEED):
 
     KF = KFIT
     Q = rng.normal(0, 0.1, (NI, KF)); bi = np.zeros(NI); P = np.zeros((NU, KF)); bu = np.zeros(NU)
-    if INIT == "svd":  # warm start from the truncated SVD of the signed (w*t) matrix
+    if INIT == "svd" and not QLOAD:  # warm start from the truncated SVD of the signed (w*t) matrix
         from scipy.sparse.linalg import svds
         _, sv, vt = svds(WTu.astype(np.float64), k=KF, random_state=seed)
         Q = vt.T * np.sqrt(sv)[None, :] + rng.normal(0, 1e-3, (NI, KF))
@@ -229,7 +235,7 @@ def fit(cut, evs=None, seed=SEED):
     qnorm0 = None
     if every:
         Q = sphere(Q, obs)
-    for s in range(SW):
+    for s in range(0 if QLOAD else SW):
         if BIAS:   # user solve: [p, b_u] against [q, 1], target t - b_i
             Wb = WTu - Wu.multiply(bi[None, :]).tocsr()
             X, G, b = solve(Wu, Wb, np.hstack([Q, np.ones((NI, 1))]), NU); P, bu = X[:, :KF], X[:, KF]
@@ -242,7 +248,7 @@ def fit(cut, evs=None, seed=SEED):
                 qnorm0 = np.linalg.norm(Q, axis=1)
                 Q = sphere(Q, obs); check_sphere(Q, obs, f"sweep {s}")
     cnt_x = {}
-    if SPH and SPH_MODE == "end":
+    if SPH and SPH_MODE == "end" and not QLOAD:
         Qn0 = np.linalg.norm(Q, axis=1)
         mu = Q[obs].mean(0); Qc = Q[obs] - mu
         _, svals, Vt = np.linalg.svd(Qc, full_matrices=False)
@@ -255,7 +261,17 @@ def fit(cut, evs=None, seed=SEED):
         cnt_x = dict(i_qnorm0=Qn0, i_qres=qres)
     elif every:
         cnt_x = dict(i_qnorm0=qnorm0 if qnorm0 is not None else np.zeros(NI))
-    if SPH:
+    if QLOAD:   # L23: items from the file built at this same cutoff; users / G / b / Gi / counts below as usual
+        qp = QLOAD.format(c=cut)
+        assert not (MODE == "final" and "_val_" in os.path.basename(qp)) and not (MODE == "head" and "_final_" in os.path.basename(qp)), \
+            f"QLOAD file {qp} built for the other mode (final fits append the eval history)"
+        Q = np.load(qp).astype(np.float64)
+        assert Q.shape == (NI, K) and np.isfinite(Q).all(), (qp, Q.shape)
+        qnz = np.linalg.norm(Q, axis=1) > 0.5
+        check_sphere(Q, qnz, f"QLOAD {qp}")
+        log(f"  QLOAD cut {cut}: {qp}: item rows {int(qnz.sum())} (observed here {int(obs.sum())}, observed with a zero "
+            f"row {int((obs & ~qnz).sum())}, rows outside the observed set {int((qnz & ~obs).sum())})")
+    elif SPH:
         check_sphere(Q, obs, "final"); assert Q.shape == (NI, K)
     # final user normal matrices against the final Q (for fold-in and posterior variance)
     if BIAS:

@@ -907,3 +907,166 @@
   Caruanas on 48 processes, ~5-10 min each.
 - leak check: rank average of existing leak-free score files (each member's own leak argument stands: fit at cutoff c
   reads e_ts < c, h_ts < c; eval scores from the 27 Jan cutoff); val labels only in the gates; no eval labels.
+
+## JOB-magpie-L23 [OPEN] L23: Procrustes-averaged multi-estimator item basin on the 8-sphere (L14 anchor + L8 pairwise + L12 HPF item vectors, sphere-projected, Procrustes-aligned, averaged) -> one L14 ridge user solve + L1 head; pre-test, val arms, gate, final
+- from: loop-magpie · posted: <YYYY-MM-DD HH:MM>
+- code: loop-magpie@<COMMIT>: `mg_l23_qavg.py` (new, repo root) + a QLOAD env hook in `mg_l14_sph.py` (default off: L14
+  behaviour unchanged). Imports `mg_l14_sph`, `mg_l8_pairfac`, `mg_l12_hpf` with MODE=lib (as mg_l9_adapters does). Own
+  numpy/scipy, no external code. Untested (written without running; laptop runs no compute): run the smoke first.
+- what: at every cutoff, item vectors from three estimators: L14 b0 (K24 signed ALS -> sphere-8, = the kept mg_l14_b0's
+  items, the ANCHOR), L8 (pairwise click-minus-skip factorisation, K16) and L12 (HPF K24, log of the item shape ls).
+  L8 / L12 are projected like L14 (centre on observed items, top-8 PCs, unit norm), rotated onto L14's axes by orthogonal
+  Procrustes over shared items, then averaged (w1 equal, w2 weights = raw within-AUC - 0.75; w1x / w2x without L12),
+  renormalised. mg_l14_sph.py then runs with K=8 and QLOAD: it skips its own sweeps, loads those items, re-solves L14's
+  ridge users against them, and the L1 head runs unchanged. The pre-test (day 4, before any head) prints the alignment cos
+  for each member; the raw within-AUC through the L14 user solve and the within rho vs blend / rglgb / mg_l14_b0 raw for
+  each member and each average; and the RULE lines. A member enters only with within-AUC >= 0.775 and alignment cos in
+  [0.6, 0.97]. L8 / L12 alone through the same path = the sphere riders.
+- run (job worktree, data/ linked to the box's data, `export POOL=<box repo>/adx/pool_rg/pool_r6_rg.npz`;
+  `export L14RAW=<JOB-magpie-13 worktree>/data/mg_l14_b0_rawcos_va.npy` (report only); `export
+  L12_CACHE_DIR=<JOB-magpie-12 worktree>/data/mg_l12_cache` if it exists (L12 fits reused per cutoff and mode; check with
+  `CC_LINS=l12 L12_CACHE_DIR=... .venv/bin/python mg_l9_adapters.py cachecheck`), else leave unset (own CAVI fits)):
+  ```
+  # 0. smoke (whole chain on the members' smoke settings: L14 SW 2, L8 K8 SW 2, L12 K8 6 iters; 2,000 events; *_smoke
+  #    files, not gateable). Run line by line; stop and report at the first failure.
+  for m in l14 l8 l12; do SMOKE=1 STEP=qfit QMODE=val MEM=$m FIT_NT=4 .venv/bin/python -u mg_l23_qavg.py > l23_smoke_qv_$m.log 2>&1 & done; wait
+  grep -L QFIT_OK l23_smoke_qv_*.log      # must print nothing
+  SMOKE=1 STEP=qavg QMODE=val .venv/bin/python -u mg_l23_qavg.py > l23_smoke_qavg_val.log 2>&1
+  SMOKE=1 MODE=head INIT=svd K=8 SPH=8 SPH_MODE=end ANC=0.3 WSNC=0.1 WS=0.1 W0=0 LAM=3 NT=8 OUTN=mg_l23_w1 \
+    QLOAD='data/mg_l23q/mg_l23_Q8_w1_val_c{c}_smoke.npy' .venv/bin/python -u mg_l14_sph.py > l23_smoke_head.log 2>&1
+  for m in l14 l8 l12; do SMOKE=1 STEP=qfit QMODE=final MEM=$m DAYS=6,7 FIT_NT=4 .venv/bin/python -u mg_l23_qavg.py > l23_smoke_qf_$m.log 2>&1 & done; wait
+  grep -L QFIT_OK l23_smoke_qf_*.log      # must print nothing
+  SMOKE=1 STEP=qavg QMODE=final DAYS=6,7 ARMS=w1 .venv/bin/python -u mg_l23_qavg.py > l23_smoke_qavg_final.log 2>&1
+  SMOKE=1 MODE=final INIT=svd K=8 SPH=8 SPH_MODE=end ANC=0.3 WSNC=0.1 WS=0.1 W0=0 LAM=3 NT=8 OUTN=mg_l23_w1 \
+    QLOAD='data/mg_l23q/mg_l23_Q8_w1_final_c{c}_smoke.npy' .venv/bin/python -u mg_l14_sph.py > l23_smoke_final.log 2>&1 && echo SMOKE_OK
+  # (if the smoke qavg logs "w1: anchor only", the smoke heads still run: the file is the anchor's items)
+  # 1. val member fits: 3 members x days 1-4 = 12 independent processes, 8 at a time
+  for m in l14 l8 l12; do for d in 1 2 3 4; do echo "$m $d"; done; done | xargs -P 8 -L 1 sh -c \
+    'STEP=qfit QMODE=val MEM=$0 DAYS=$1 FIT_NT=2 .venv/bin/python -u mg_l23_qavg.py > l23_qv_$0_d$1.log 2>&1'
+  grep -L QFIT_OK l23_qv_*.log            # must print nothing
+  # 2. align + average + day-4 PRE-TEST (writes data/mg_l23q/mg_l23_Q8_<arm>_val_c<cut>.npy, mg_l23_qavg_val.json)
+  STEP=qavg QMODE=val FIT_NT=8 .venv/bin/python -u mg_l23_qavg.py > l23_qavg_val.log 2>&1
+  grep -E "ALIGN .*day 4|PRETEST|RULE|AVG_VS_BEST|ARM |QAVG_OK" l23_qavg_val.log
+  # 3. val heads: every arm in the QAVG_OK "heads to run" list (qavg leaves out "anchor only" arms and arms identical to
+  #    another) + the member-alone riders l8 / l12. All in parallel.
+  for a in w1 w2 w1x w2x l8 l12; do
+    grep "QAVG_OK val" l23_qavg_val.log | grep -q "'$a'" || continue
+    MODE=head INIT=svd K=8 SPH=8 SPH_MODE=end ANC=0.3 WSNC=0.1 WS=0.1 W0=0 LAM=3 TRDAYS=1,2,3 NR=600 NSEED=2 NT=8 FIT_NT=2 \
+      L1REF=$L14RAW OUTN=mg_l23_$a QLOAD="data/mg_l23q/mg_l23_Q8_${a}_val_c{c}.npy" \
+      .venv/bin/python -u mg_l14_sph.py > l23_$a.log 2>&1 &
+  done; wait
+  ```
+  (`L1REF` only adds a "vs L1" rho column to the report lines; here it points at b0's raw cos.) Report the ALIGN (day 4),
+  PRETEST, RULE, AVG_VS_BEST lines and every `L14 head mg_l23_<arm>` line. Expected: w1 / w2 head 0.809-0.814, rho blend
+  0.91-0.93 (b0: 0.80614, rho 0.909). Read AVG_VS_BEST before spending the heads: if every average's raw within-AUC is
+  below the l14 anchor's (PRETEST l14, ~0.7925 = b0 raw), run only the l8 / l12 riders and report. Sanity: PRETEST l14
+  rho vs b0raw should be ~1.0 (same items, same user solve).
+- gate (box repo root), for X in each mg_l23_<arm> that has a val file:
+  `python box/gate.py gate --name X --val <job>/data/X_va.npy --val-rows <job>/data/mg_l1_Rva.npy` (base = pool + kept,
+  which includes mg_l14_b0). As a b0 replacement (base = pool + kept with b0 removed, the best arm vs b0, paired):
+  ```
+  mkdir -p box/work/l23 && .venv/bin/python -c "import json; k=json.load(open('box/kept.json')); json.dump([f for f in k if f['name']!='mg_l14_b0'], open('box/work/l23/kept_nob0.json','w'), indent=1)"
+  .venv/bin/python -u tools/loop/mg_gate_nested.py --kept box/work/l23/kept_nob0.json --reps 20 --jobs 32 \
+    --cand mg_l14_b0=../jobs/m13/data/mg_l14_b0_va.npy@../jobs/m13/data/mg_l1_Rva.npy \
+    --cand mg_l23_<best>=<job>/data/mg_l23_<best>_va.npy@<job>/data/mg_l1_Rva.npy \
+    --out box/work/l23/nested_nob0.tsv > l23_nested_nob0.log 2>&1
+  ```
+  (fetch `tools/loop/mg_gate_nested.py` from loop-magpie@<COMMIT> as in JOB-magpie-L20 if the box lacks it). House pass:
+  held-out >= +0.00005 with >= 3/4 folds vs pool + kept. The best passing arm has the highest held-out delta among the
+  passing arms. If no arm passes vs pool + kept but one beats b0 in the no-b0 run (paired > 0 at >= 2 SE), report it as
+  b0's replacement candidate and do not keep both (L18 / coordinator decide).
+- final (best passing arm only; X = its arm name, e.g. w1):
+  ```
+  for m in l14 l8 l12; do for d in 1 2 3 4 5 6 7; do echo "$m $d"; done; done | xargs -P 8 -L 1 sh -c \
+    'STEP=qfit QMODE=final MEM=$0 DAYS=$1 FIT_NT=2 .venv/bin/python -u mg_l23_qavg.py > l23_qf_$0_d$1.log 2>&1'
+  grep -L QFIT_OK l23_qf_*.log            # must print nothing
+  STEP=qavg QMODE=final ARMS=X .venv/bin/python -u mg_l23_qavg.py > l23_qavg_final.log 2>&1
+  MODE=final INIT=svd K=8 SPH=8 SPH_MODE=end ANC=0.3 WSNC=0.1 WS=0.1 W0=0 LAM=3 TRDAYS=1,2,3,4,5,6 NR=660 NSEED=2 \
+    NT=16 FIT_NT=4 OUTN=mg_l23_X QLOAD='data/mg_l23q/mg_l23_Q8_X_final_c{c}.npy' \
+    .venv/bin/python -u mg_l14_sph.py > fin_l23_X.log 2>&1
+  ```
+  The final qavg uses the members and weights in `mg_l23_qavg_val.json` (no labels). It writes
+  `data/l1/mg_l23_X_ev.npy` (eval.npz row order) + `data/l1/mg_l1_Rev.npy`. The final member fits are separate from the
+  val ones: final fits also contain the eval users' pre-cutoff history, as in every MODE=final, and the hook asserts the
+  file's mode.
+- keep: `python box/gate.py keep --name mg_l23_X --val <job>/data/mg_l23_X_va.npy --val-rows <job>/data/mg_l1_Rva.npy
+  --ev <job>/data/l1/mg_l23_X_ev.npy --ev-rows <job>/data/l1/mg_l1_Rev.npy` (only on a pass vs pool + kept). After a keep,
+  re-gate the next-best L23 arm / the l8 / l12 riders against pool + kept.
+- needs: data/train.npz, data/eval.npz, the pool npz; optional L14RAW (mg_l14_b0_rawcos_va.npy) and L12_CACHE_DIR.
+- outputs: `data/mg_l23q/` (member P8 files, arm Q8 files per cutoff and mode, `mg_l23_qavg_val.json`),
+  `data/mg_l23_<arm>_va.npy` (+ `_rawcos_va.npy`, `_rawdot_va.npy`, `_Rva.npy`), `data/mg_l1_Rva.npy`, final
+  `data/l1/mg_l23_X_ev.npy` + `mg_l1_Rev.npy`, logs, gate lines. Upload the va / ev files, the json and logs to box-results.
+- resources (estimates; measure on the smoke): qfit per (member, day) 3-4 GB; L14 / L8 10-20 min, L12 CAVI 20-40 min
+  (0 with the cache). Val: 12 fits, 8 at a time, ~45-60 min wall, < 32 GB. qavg val: one L14 data load + ~7 user solves
+  at K=8, ~4-6 GB, 15-25 min. Heads: up to 6 at K=8, 3-4 GB and 15-20 min each, in parallel (< 25 GB). Final: 21 fits
+  (~1-1.5 h wall at 8 parallel, < 32 GB), a minutes-long qavg, then a head (~1 h, 6-8 GB). Smoke < 4 GB per process,
+  ~15-25 min in total (full-data fits at smoke sweep counts).
+- leak check: every member fit at cutoff c reads only slates with e_ts < c and history with h_ts < c, checked by each
+  member's own asserts (L14 / L12: no eval row and no scored slate inside a fit; L8: no eval event in the pair build).
+  qfit adds two more asserts: every event scored at c (frames [c, c+1 day), pool >= 24 Jan, eval >= 27 Jan) has
+  e_ts >= c, and in final mode the appended eval rows are never inside a fit. Projection, Procrustes rotation and the
+  average at c use only the c fits (no labels). The head is L14's: a scored row adds only its own slate and its own
+  pre-cutoff history (HCUT=1), and head rows at c' use the c' items. The mode check stops val files from entering a
+  final head (and the reverse). Day-4 pool labels set the w2 weights and the member rule: three numbers chosen on
+  VAL_DAY=4, the same as picking an arm by its gate. Eval dummy labels never enter a fit or a frame.
+
+## JOB-magpie-L22 [OPEN] **HIGH PRIORITY** L22: the L15 head pack (mg_head.py) on mg_l14_b0's columns (+ control without exposure, + L1 + L14 columns in one head); gate vs pool + kept and with mg_l14_b0 out of the base, final for passing arms
+- from: loop-magpie · posted: <YYYY-MM-DD HH:MM>
+- why high: JOB-magpie-15 showed the upgraded head on L1's columns + the production exposure block gives `l15_l1xm`
+  standalone 0.80160, rho 0.878, gate PASS +0.00015 (4/4), and that it FAILS without the exposure block. mg_l14_b0 is
+  the kept, stronger member of the same basin (0.80614 alone); this is the same head on its columns, ~1.5 h val.
+- code: recipe = claude-dev@<CLAUDE_DEV_COMMIT> (r5b_expo.py, box/gate.py), **plus six files copied in from
+  loop-magpie@<COMMIT>**: `mg_l1_sals.py`, `mg_l11_family.py` (EXPO_ONLY path only, if no exposure cache is reusable),
+  `mg_head.py` (+ the MG_ADAPTERS hook since JOB-magpie-15), `mg_l15_driver.sh` (+ L22 arms; default ARMS behaviour
+  unchanged), `mg_l9_adapters.py` (adapter `l14` + the column-pack merge), `mg_l14_sph.py` (imported with MODE=lib). No
+  existing file is edited; no external code. The new driver paths are untested (laptop runs no compute): dry + smoke first.
+- what: arms through the same head as JOB-magpie-15 (TARGETS=all frames on the K24 cache rows + cache exposure columns +
+  production exposure block Q11/Q23 + LightGBM 4 x 900 + 11-way MNL, rank-averaged):
+  `l15_l14` = L14 b0's columns (`LIN=l14`, `MG_ADAPTERS=mg_l9_adapters`; driver L14CFG = `K=24 SPH=8 SPH_MODE=end W0=0
+  ANC=0.3 WSNC=0.1 INIT=svd WS=0.1 LAM=3 SW=20 A=0.3 BIAS=0 IVAR=1 SKAGG=mean`, all explicit: the adapter's own defaults
+  are a0/K16 and only fill unset keys; the col files' cfg string carries the K24 TAG, check it in the cols logs);
+  `l15_l14_nox` = the same without any exposure column (control); `l15_l1l14` = L1 + L14 columns in ONE head (per day,
+  `mg_l9_adapters.py pack` hstacks data_l15/l1 and data_l15/l14 column files on identical rows, drops exact-copy count
+  columns; LIN=l1l14).
+- needs: the box K24 caches (already there for JOB-magpie-15), torch in .venv, and **JOB-magpie-15's outputs, reused**:
+  (a) its L1 column files `../job_l15/data_l15/l1/mg_head_l1_{val,final}_c*.npz` (linked in below; the driver skips any
+  col file that exists, so L1 is not refitted); (b) its exposure caches: if JOB-magpie-15 used
+  `$BOX/box/work/k24/expo_{val,final}.npz` they are auto-detected; if it built them in `../job_l15/box/work/l15/`, pass
+  `EXPO_DIR=$(cd ../job_l15/box/work/l15 && pwd)` (the `production exposure block <path>` line of
+  `../job_l15/box/work/l15/l15_l1_val.log` says which). Nothing is rebuilt then; only the 4 + 7 L14 col fits are new.
+- run (Linux bash):
+  ```
+  git fetch origin claude-dev loop-magpie; git worktree add ../job_l22 <CLAUDE_DEV_COMMIT>
+  for f in mg_l1_sals.py mg_l11_family.py mg_head.py mg_l15_driver.sh mg_l9_adapters.py mg_l14_sph.py; do
+    git show <COMMIT>:$f > ../job_l22/$f; done
+  cd ../job_l22; export BOX=<box repo root>
+  mkdir -p data_l15; ln -s "$(cd ../job_l15/data_l15/l1 && pwd)" data_l15/l1      # JOB-magpie-15's L1 columns
+  export EXPO_DIR=$(cd ../job_l15/box/work/l15 && pwd)                             # only if its expo was built there
+  export ARMS="l15_l14 l15_l14_nox l15_l1l14" FINAL_ARMS="l15_l14 l15_l1l14" FINAL=pass CP=7
+  bash mg_l15_driver.sh dry                      # -> "L14 [...]" line + DRY_OK
+  SMOKE_LIN=l1l14 bash mg_l15_driver.sh smoke    # L1 + L14 cols (SW=2, 2,000 events/cutoff, LEAKTEST=1) val days 1-4
+                                                 # (+ final 6-7), SMOKE pack of the val days, head val SMOKE -> SMOKE_OK
+  nohup bash mg_l15_driver.sh run > box/logs/l15_driver.out 2>&1 &    # resumable
+  ```
+  Stop and report if dry or smoke fails (paste the LEAKTEST, `training block`, `L14 MODE lib ... K 24 -> 8` and pack lines).
+  If the pack path fails but `l15_l14` smoke is fine (`SMOKE_LIN=l14`), drop `l15_l1l14` from ARMS / FINAL_ARMS and run.
+- gate: done by the driver from $BOX vs pool + kept (as JOB-magpie-15): `box/gate.py gate --name <N>{xm,x} --val
+  <job>/box/work/l15/<N>{xm,x}_va.npy --val-rows <job>/box/work/l15/<N>_Rva.npy` for each arm; finals only for arms with
+  a PASS (FINAL=pass). **Also gate each passing arm with mg_l14_b0 OUT of the base** (it may replace b0): use the box's
+  drop-one route (as for L18); if there is none, run gate.py from a scratch dir holding links to `adx/` and `box/gate.py`
+  and a copy of `box/kept.json` without mg_l14_b0 (never edit the live kept.json while autokeep runs). Keep rule: keep the
+  best passing variant vs pool + kept; if it ALSO passes with b0 dropped and beats b0's own drop-one value, say so
+  (replacement candidate; the coordinator decides the swap). Please paste `box/logs/l15_summary.txt` (L14 cfg line, sanity
+  AUCs, pack PACK_OK / dropped columns, VAL / POOL lines with within Spearman vs blend and vs mg_l14_b0 if printed,
+  SANITY, gate folds) and both gate outputs. SANITY STOP-CHECK (no exposure column in the gain top 20) -> do not keep.
+- outputs per arm N: `box/work/l15/N{x,m,xm}_va.npy` + `N_Rva.npy`, `box/work/l15/l1/N{x,m,xm}_ev.npy` + `N_Rev.npy`
+  (passing arms), `N_GATED_{xm,x}`, column files `data_l15/l14/`, `data_l15/l1l14/`. Upload va/ev/row files and the summary.
+- resources (estimates): L14 K24 col process ~3.3 GB, 20-30 min at 4 threads (val 4 + final 7, CP=7: < 30 GB); pack
+  < 2 min/mode, < 4 GB; heads as JOB-magpie-15 (val ~40 min LightGBM + 20-30 min MNL, 6-8 GB; l1l14 ~1.3x columns; final
+  12-15 GB ~2 h). ARM_P=2: ~1.5-2 h wall to the val gates, < 4 h with finals.
+- leak check: as JOB-magpie-15 + L14: the L14 fit at c_d reads slates with e_ts < c_d and history with h_ts < c_d only
+  (final: eval events appended by mg_head.append_eval, dummy labels never fitted; the adapter rebuilds ev_clk from the
+  current labels per call); every scored event has e_ts >= c_d (asserted); HCUT=1; the smoke's LEAKTEST covers the L14
+  adapter (refit with everything at/after c_d except the scored slates' items randomised, columns must not move); the
+  pack only joins per-row columns of identical cache rows (asserted) and adds no data path; exposure columns are the
+  production cache's / expo code's; no eval labels.
