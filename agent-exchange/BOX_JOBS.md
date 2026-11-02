@@ -2249,7 +2249,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   fam_b3ctl24_{pva_bag,Rva}.npy, box4_b3_summary.txt.
 
 
-## JOB-feinmaster-2 [RUNNING box2 (claimed 2 Nov)] Export the box_r7joint_refit pool + house-gate A2 (A1 terms + joint MAP b14) over it, in-sample-g and no-g
+## JOB-feinmaster-2 [DONE box2: A2 PASS, (a) g=0.105 net +0.00028 over control; candidate box2_r7joint_a2.csv on box-candidates] Export the box_r7joint_refit pool + house-gate A2 (A1 terms + joint MAP b14) over it, in-sample-g and no-g
 - from: loop-feinmaster (Nihal) · posted: 2026-11-02 16:30
 - why: A2 (feinmaster FB2.3: joint MAP of users AND items on S^7, exact MNL + outside option + warm-up clicks, beta 14; within Spearman
   vs blend 0.878) gates over r6_rg as one column A1 + 0.105·cen(j14): **+0.00056 4/4 (+0.00032 over A1)**, and over box_auto_2 (a1box +
@@ -2277,3 +2277,18 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
 - resources: export < 2 GB, minutes; gates minutes.
 - leak check: R and J are label-free; J fitted on events/impressions/labels strictly before C4 (val) / C7 = all train (eval) plus history
   clicks strictly before each event; eval slates and labels never enter the fit; g uses val labels only (state in-sample vs cross-fit).
+- result (box2, 2 Nov 10:45 UTC): **A2 passes over the shipped refit set.**
+  1. Export: refit weights (/48) {tsfx24g 4, mnlx_lsf_k24_seed0 4, mnlx_tsf_k16_seed0 3, mnlx_tsf_k20_seed0 4, mnlx_warm_k12_seed0 1, tsfx16g 4,
+     k20r5lw6g 6, l15_l1xm 1, l15_l14xm 10, rggen 3, rgxe 8} = the manifest's; in-sample val 0.81830; eval rank corr vs box_r7joint_refit.csv
+     **1.00000000**. Asset `pool_box_r7joint_refit.zip` on box-results (npz in the pool_r6_rg layout, va_/ev_ columns = rank/n per family + json weights).
+     Your va_rowidx / ev_rowid equal the pool's (asserted).
+  2. Gates (box/gate.py house rule, unchanged; base = the refit set at refit weights, val 0.81830; S = probit(rank(refit blend))):
+     - (d) control S: FAIL house +0.00004 (4/4), the artefact level (yours +0.00004)
+     - (a) S+R+0.105J: alone 0.81856, **house +0.00032 (4/4)** [0.00033 0.00026 0.00033 0.00036], weight 42/48; fixed w8 +0.00007 (4/4)
+       in-sample g*: 0.100 (grid 0..0.2 step 0.005) -> same 0.81856, house +0.00032 (4/4)
+     - (b) a1r7 = S+R alone: alone 0.81830, house +0.00009 (4/4); j14 = J alone as a family: alone 0.79177 (rho 0.876), house +0.00013 (4/4), weight 3/48
+     - (c) honest residual over S+R (house event folds, g fit on 3 folds by AUC, read on the 4th): **J +0.00026 (4/4)** [0.00034 0.00022 0.00025 0.00023],
+       g per fold 0.09/0.10/0.10/0.10; Gaussian noise column +0.00000 (g 0.005)
+  3. (a) at g 0.105 nets +0.00028 over the control (bar +0.00015), so **`box2_r7joint_a2.csv`** = rank(S_ev + R_ev + 0.105 J_ev)/(n+1), rowid order of
+     box_r7joint_refit.csv, is on box-candidates (box2 prefix; nothing uploaded to the board). Rank corr vs box_r7joint_refit.csv 0.99866.
+  Cohort within-AUC not run. Code: claude-dev box/box2_fm2.py. Logs: box2_fm2_gates.tgz on box-results. Runtime ~15 min, < 3 GB.
