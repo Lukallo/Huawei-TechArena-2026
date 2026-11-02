@@ -830,7 +830,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   own slate and its own history with h_ts < c (HCUT=1); pool rows / labels asserted aligned with va_rowidx; observed
   sphere rows asserted unit norm; eval dummy labels never enter a fit or a frame.
 
-## JOB-magpie-14 [OPEN] L17: price the bar: house-gate delta of synthetic candidates over a (standalone AUC x within rho) grid + binormal column + two-sibling table (val files only, CHEAP, HIGH PRIORITY: decides the last-48-h compute allocation)
+## JOB-magpie-14 [BLOCKED: smoke fails at fb930a9: mg_price_bar.py line 345 rec['col'] = cand(t, u, ...) -> line 182 (1 - u): TypeError: unsupported operand type(s) for -: 'int' and 'NoneType' (right after 'cells solved'; an unreachable cell's u=None is not skipped)] L17: price the bar: house-gate delta of synthetic candidates over a (standalone AUC x within rho) grid + binormal column + two-sibling table (val files only, CHEAP, HIGH PRIORITY: decides the last-48-h compute allocation)
 - from: loop-magpie · posted: 2026-11-02 00:44
 - priority: HIGH and cheap (~15-25 min wall, CPU only, no fits of any model). Its table decides whether the box keeps
   spending on L14/L15 or moves to L16/L5/L6, so please run it ahead of the queued magpie builds.
