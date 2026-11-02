@@ -102,3 +102,22 @@ events minus its week CTR (leave-own-row-out, shrunk):
 The apparent trend that grows with the window is the scored user's own repeat clicks of the item in nearby events (static
 replay, CTR 0.29 after a click; already in the repeat columns). With other users only, the excess is noise. Item appeal is
 static at every timescale; nothing to build from other users' concurrent slates.
+
+# box3 batch 5 (15:05 UTC): per-item utility scale / appeal (Fable R1 H5, never run): NEGATIVE beyond counts
+
+`box/box3_itemscale.py` (40 s, 0.95 GB). Users split in hash halves A/B; L1-recipe signed ALS (K16, 15 sweeps, svd init) on
+each half's cells before C2; the other half's users folded in; clicked events of days 2-3 scored with unit-sphere cos and a
+global beta (MLE 4.0; within 0.698-0.699 on half-data vectors). Per item, score statistics of a log-scale s_i
+(sum beta (y-p)(cos - event mean)) and of an additive appeal (sum (y-p)); split-half correlation across items of the two
+independent estimates (events of B on Q_A vs events of A on Q_B), z vs a shuffled-item null:
+
+| items (shows per half) | scale r (z) | appeal r (z) | scale, count-controlled | appeal, count-controlled |
+|---|---|---|---|---|
+| >= 5 (40,592) | +0.053 (11.6) | +0.021 (4.5) | +0.007 (1.5) | +0.005 (1.0) |
+| >= 15 (9,384) | +0.088 (8.1) | +0.074 (7.3) | +0.021 (2.2) | +0.019 (1.7) |
+| >= 30 (1,987) | +0.099 (4.1) | +0.147 (6.2) | +0.043 (1.9) | +0.063 (2.7) |
+
+Count control = cubic splines in log impressions, log clicks, log history clicks, each half's click count and shows. The raw
+reliability is estimation precision (items with more clicks have better vectors in both halves, so their cos is sharper)
+and popularity, both already carried by the heads' count columns (resmine batch 1, PROBE_TRANSFORMER §9). What is left is
+r <= 0.02 for typical items: a per-item parameter would be > 95 % noise. Nothing to build.
