@@ -187,3 +187,7 @@ L29 c0: 0.80720, +0.00001 (4/4) FAIL.
 probit > rank ~+0.00002, bagging ~+0.00001; shrink .25/.5/.75 -0.00001/-0.00005/-0.00012; honest subset -0.00002; swap -0.00005; stable set -0.00009.
 Refit held-out +0.00023 (40/40); swap rglgb->rgxe carries 0.78 of it; e_ts cross-fit +0.00018/+0.00036; P(private<0) 0.001.
 JOB-magpie-26 unblocked at bd69d86 (resolve_rows maps mg_head arm suffixes x/m/xm to <N>_Rva.npy).
+
+## B2 between-event audit (JOB-magpie-28, box2) — STOP
+All three bars FAIL (lambda scan, cohort calibration, S_e has-click AUC): the shipped blend is at the between-event optimum.
+No event-level / P(any) work can pay. L7 (JOB-magpie-8) closed: ridge-prior chains still collapse; L1 basin closed.
