@@ -283,7 +283,7 @@ cheap prototype test, build spec, leak note. The discoverer appends; the gate ex
      (as a column block, the route rglgb itself took to 0.8115); L12 is the one estimator class nobody holds (observed-only
      non-negative Poisson rate factorisation). All four are < 1 h of coding and < 4 h of box time. -->
 
-## L10 [OPEN, rank 1] Honest selection over the magpie sibling pool: nested many-rep house gate + one joint Caruana over all L-candidates (wraps box/gate.py; minutes on the box)
+## L10 [CODED, rank 1: tools/loop/mg_gate_nested.py, job draft JOB-magpie-L10] Honest selection over the magpie sibling pool: nested many-rep house gate + one joint Caruana over all L-candidates (wraps box/gate.py; minutes on the box)
 - **Mechanism.** Three additions to `box/gate.py`'s house rule (Caruana 48 steps refit on random event halves, 2 reps x 2
   halves, cand vs base), each a few lines: (a) `--reps R` (default 20): more random event halves, parallel over reps
   (`multiprocessing`, one rep per process); report mean, SE across the 2R half-evaluations and the fraction > 0, so a +0.00005
@@ -360,7 +360,7 @@ cheap prototype test, build spec, leak note. The discoverer appends; the gate ex
   history) plus the row's own history and slate; identical to the cache's rule. Val columns from the day-4 fit, eval from the
   27 Jan fit; no eval labels read; the production exposure columns keep their own rule (impressions < c plus the scored slate).
 
-## L13 [OPEN, rank 3, decision item for L5] Where does L1's decorrelation live: production sphere-8 items with L1's signed-ridge USERS (and the dual: L1's items with the Rocchio user). Two closed-form fits, no learning, decides whether L5 (3 h) runs
+## L13 [CODED, rank 3, decision item for L5] Where does L1's decorrelation live: production sphere-8 items with L1's signed-ridge USERS (and the dual: L1's items with the Rocchio user). Two closed-form fits, no learning, decides whether L5 (3 h) runs
 - **Mechanism.** Arm U (users): take the production item vectors at each cutoff (`data/sphfit_c<c>_k24_prod.npy`, 50,000 x 8
   unit vectors, built by box J1/prep.sh) as a FIXED Q and run only L1's user step once: p_u = (sum_i w_ui q_i q_i^T + lam I)^-1
   sum_i w_ui t_ui q_i with t = +1 for pre-cutoff clicks (train rows + history log), t = -0.3 at weight 0.1 for skips, lam 3;
@@ -389,6 +389,12 @@ cheap prototype test, build spec, leak note. The discoverer appends; the gate ex
   30 min val, 1.5 h final). Needs the sphfit files for days 1-7 (box J1 output; if only K16 exists use `_k16_prod`).
 - **Leak note.** As L1 (e_ts < c, h_ts < c); the production sphfit at cutoff c is the leak-fixed one (companion rates before
   c only); the row's own history enters only its own fold-in column. No eval labels.
+- **Coded (2 Nov, magpie-coder-L13):** `mg_l13_qfix.py` (new file, copy of mg_l1_sals.py; job block JOB-magpie-L13 in
+  JOBS_DRAFT.md). The real J1 file name is `data/sphfit_c<c>_k24_lw.npy` (not `_prod`), c = 1737331200 + d*86400.
+  MODE=raw runs both arms and the full 2x2 (prod/L1 items x ridge/Rocchio user) in one process; MODE=head/final = arm U.
+  The script refuses to start unless every needed file exists AND has a prep log (`<BOX>/box/logs/prep_data_k24_d<d>.log`)
+  recording sphfit saving it, with `<BOX>/sphfit.py` carrying the leak fix: prep.sh skips existing files, so pre-fix
+  copies (the laptop's 28 Oct `sphfit_*_lw.npy`) would otherwise slip through.
 
 ## L12 [OPEN, rank 4] Observed-only non-negative Poisson RATE factorisation (HPF with an impression offset): clicks_ui ~ Poisson(n_ui * theta_u . beta_i), closed-form CAVI, own head
 - **Mechanism.** Gamma-Poisson factorisation (Gopalan, Hofman, Blei 2015) with the exposure count as an offset: for every
