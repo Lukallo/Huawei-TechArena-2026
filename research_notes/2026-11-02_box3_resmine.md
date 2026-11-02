@@ -212,3 +212,20 @@ Taste-group shares alone are ~0 (taste is in the vectors already; standalone ta3
 estimate), but they add about +0.00006 next to the exposure shares, and the multi-resolution exposure shares add about
 +0.00006 over K20. G6 = +0.0001 over G5 as a val residual. Builder: `box3_g5.py g6_cols` (reproduces these columns exactly),
 `box3_g5_extra.py G6=1`. Job J21 = the G6 arm of J20.
+
+# box3 batch 10: G7, the transpose of G5 (item CTR within the user's segment): NEGATIVE
+
+`box/box3_g7.py` (3.4 min, 3.0 GB). Users with >= 20 pre-C4 impressions clustered (MiniBatchKMeans K 10/20/50/100) by
+exposure profile (mean item factor, dims 1-19) or by unit L1 user vector; per candidate the item's CTR among the user's
+segment over pre-C4 train rows, shrunk (kappa 10) to the item's overall CTR, plus lift / n / rank / gap. Standalone within:
+ue20 0.5388, ut10 0.6221 (a weak taste proxy). Residual over pool + kept:
+
+| arm | R250 | R500 |
+|---|---|---|
+| user-exposure segments ue10..100 | +0.00004 (3/4) | -0.00002 |
+| user-taste segments ut10..100 | -0.00007 | -0.00014 |
+| ue + ut | +0.00002 | -0.00004 |
+| G6 (reference) | +0.00035 (4/4) | +0.00035 (4/4) |
+| G6 + ue + ut | +0.00036 | +0.00036 |
+
+The signal is the user-side click profile over item groups (G5/G6), not item-side segment CTRs. The G line ends at G6 (J21).
