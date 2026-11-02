@@ -1,5 +1,7 @@
 # Results
 
+> **BOARD (2 Nov 06:04): `submission_r7_all.csv` scored 0.831326**, +0.000448 over r6_rg against +0.00042 held-out (1:1). It holds rgxe (our exposure inside the Russ-YANG LightGBM, +0.00031) and rggen (+0.00012).
+
 > **BOARD (1 Nov evening): `submission_r6_rg.csv` scored 0.830878** (17th), +0.001452 over kl24, against +0.00139 held-out (1:1 again). **The H1 bomb landed.** 15th is access-1 at 0.831401 and 14th Epsilon at 0.831467: gap **+0.00052 to +0.00059**. Round 7 plan: rinse the H1 lineage (choice head, seeds, our exposure columns inside it, its features inside ours), hunt one more bomb, one executor building everything.
 
 > **CANDIDATE CSV (1 Nov 21:18): `submission_r6_rg.csv`, current best (the H1 bomb).** kl24 pool + Russ-YANG LightGBM lineage (`rglgb`, rebuilt at the 27 Jan cutoff, 3 frame days). Held-out **+0.00139 over kl24** (4/4) and +0.00199 over 0.81538. Eval-side check: rglgb vs kl24 within-event Spearman 0.916 (val 0.906), so the eval mapping is right; 0 missing rows. New file vs kl24 Spearman 0.9954. Expected board about 0.8308. Format OK. Not uploaded.
@@ -857,3 +859,4 @@ within-event Spearman vs rglgb 0.902 (val), 0.918 (eval); eval 0 rows missing. P
 **+0.00012**, folds [+0.00017, +0.00007, +0.00010, +0.00014], 4/4; greedy weight 4/48 (rglgb 12). Eval file
 `data/rggen_ev.npy`; goes into the combined R7 greedy (`logs_r6/r7_driver5.sh`). The `wals8b_dot` rider (`rgw8`) is
 gated next over rg pool + rggen.
+- **R6 rider `rgw8`** (raw `wals8b_dot`, over rg pool + rggen): −0.00000, folds [0, −1e-05, 0, −1e-05], 0/4. DEAD (gen_p already carries it).
