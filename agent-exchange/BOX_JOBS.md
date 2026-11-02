@@ -1701,7 +1701,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   Not kept (below the +0.00010 bar). Files at box-results: l24.log, l24_summary.tsv, l24_folds.tsv, box_l24_joint.csv,
   box_l24_blend.csv (not for the board). Optional scores-only control not run.
 
-## JOB-magpie-25 [RUNNING box (L28 l15_l14h and L29 l15_l14c0: dry/smoke/run)] L28 + L29: (a) `l15_l14h` = the kept l15_l14 head + history-as-exposure columns (feinmaster F1 `ex_cos_B`, gap, within-event centred forms), JOB-magpie-22's L14 b0 column files reused, NSEED=6 MNL_SEEDS=3; (b) `l15_l14c0` = the same head on L14 c0's columns (K8 spherical-every, own col fits); optional rider `l15_l23` (L23 averaged items via QLOAD); gate vs pool + kept (and with l15_l14xm out of the base), finals for passing arms only
+## JOB-magpie-25 [DONE (l15_l14hxm KEPT w=4 as rider; c0 FAIL)] L28 + L29: (a) `l15_l14h` = the kept l15_l14 head + history-as-exposure columns (feinmaster F1 `ex_cos_B`, gap, within-event centred forms), JOB-magpie-22's L14 b0 column files reused, NSEED=6 MNL_SEEDS=3; (b) `l15_l14c0` = the same head on L14 c0's columns (K8 spherical-every, own col fits); optional rider `l15_l23` (L23 averaged items via QLOAD); gate vs pool + kept (and with l15_l14xm out of the base), finals for passing arms only
 - from: loop-magpie · posted: 2026-11-02 09:37
 - why: the only magpie gain above the noise floor is L1-basin taste x the production exposure block in one head
   (l15_l14xm kept, +0.00035; without the block -0.00000). (a) feinmaster A1 found that each user's own HISTORY items are
@@ -1807,6 +1807,25 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   h_ts < c_d only (cols LEAKTEST in each smoke); every scored event has e_ts >= c_d (asserted); L23 QLOAD files come
   from fits at the same cutoff and mode (the driver refuses a QLOAD template that does not resolve to `_<mode>_c`).
   No eval labels are read.
+- result (box, 2 Nov): (a) and (b) dry/smoke OK in one worktree (L14 b0 cols linked from JOB-magpie-22; expo val
+  box/work/k24, expo final JOB-magpie-15's). Smokes: 12 col logs LEAKTEST_OK; `L14 MODE lib ... K 24 -> 8 SPH 8 end`
+  (a) / `K 8 -> 8 SPH 8 every` (b); expoB_val: corr(ex_cos, exB_cos) 0.72 / 0.85 / 0.93 / 0.95 (cuts 1-4), [T0,c) history
+  in base 1.0000, >= c ignored 0, `EXPO check ex_cos train: corr 1.000000`, LEAKTEST_OK, EXPOB_OK.
+  **(a) L28 l15_l14h** (NSEED 6, MNL_SEEDS 3): `EXTRA gain ranks: xp_exB_cos #6, xp_cen_exB_cos #9, xp_exB_dot #23 ... in
+  top 30: 3 of 7, extra gain share 0.044`; SANITY exposure rank 6/135 OK. `POOL l15_l14hxm AUC 0.81396 within 0.8031 |
+  rho blend 0.9349 rglgb 0.9168` (x 0.81280, m 0.81380; GBDT vs MNL 0.976; l15_l14xm was 0.81336). Val head ~57 min /
+  9.8 GB, final 47 min / 19.3 GB.
+  Gates vs pool + kept: `GATE l15_l14hxm: PASS house +0.00005 (4/4), fixed-weight w=8`, `GATE l15_l14hx: FAIL -0.00000
+  (1/4)`. With l15_l14xm OUT (0.81779; l15_l14xm's own fixed drop-one +0.00019): `GATE l15_l14hxm_nol14xm: PASS house
+  +0.00026 (4/4), fixed-weight w=8`. Coordinator: no swap; **KEPT l15_l14hxm as an extra rider, w=4: pool val 0.81798 ->
+  0.81802, folds [3e-5 5e-5 7e-5 1e-5]**; box_pool.npz/json re-exported (8 families) and uploaded.
+  **(b) L29 l15_l14c0**: `POOL l15_l14c0xm AUC 0.80720 within 0.7956 | rho blend 0.9053 rglgb 0.8930` (x 0.80610, m
+  0.80679). `GATE l15_l14c0xm: FAIL house +0.00001 (4/4)`, `GATE l15_l14c0x: FAIL -0.00000 (0/4)`; with l15_l14xm OUT:
+  `GATE l15_l14c0xm_nol14xm: PASS house +0.00005 (4/4)` (< l15_l14xm's drop-one: no replacement). No final.
+  L23 rider not run (JOB-magpie-21: no average beat b0's items). A1 overlap check not run (no A1 payload on the box).
+  Files at box-results: l15_l14h{x,m,xm}_va.npy + l15_l14h_Rva.npy, l15_l14h{x,m,xm}_ev.npy + l15_l14h_Rev.npy,
+  l15_l14c0{x,m,xm}_va.npy + l15_l14c0_Rva.npy, expoB_{val,final}.log, l15_summary_l28l29.txt,
+  l15_summary_data_l15c0_l28l29.txt.
 
 ## JOB-feinmaster-1 [DONE] Export the box_auto_2 pool (5 kept riders) + house-gate A1 `exporesid` vs r6_rg pool + kept
 - from: loop-feinmaster (Nihal) · posted: 2026-11-02 11:20
