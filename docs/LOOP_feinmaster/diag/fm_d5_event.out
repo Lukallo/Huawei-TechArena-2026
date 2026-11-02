@@ -24,3 +24,46 @@ residual over A1, event-level columns (unit sd over events), 4 user folds:
   |e_u[1:]| profile concentration              -0.000006 folds [ 0.e+00  0.e+00  0.e+00 -2.e-05] (0/4 > 0) g [0.0, 0.0, 0.0, -0.005]
   slate mean item factor 0                     -0.000003 folds [ 0.e+00  0.e+00  0.e+00 -1.e-05] (0/4 > 0) g [0.0, 0.0, 0.0, -0.005]
   slate mean log base impressions              -0.000002 folds [ 1.e-05 -5.e-05  2.e-05  2.e-05] (3/4 > 0) g [0.01, 0.015, 0.005, 0.005]
+  slate pop minus user pop level (lean mismatch) +0.000001 folds [ 1.e-05 -5.e-05  2.e-05  3.e-05] (3/4 > 0) g [0.01, 0.015, 0.01, 0.005]
+  |slate pop minus user pop level|             -0.000002 folds [ 0.e+00  0.e+00 -1.e-05  0.e+00] (0/4 > 0) g [0.0, 0.0, -0.005, 0.0]
+  slate exposure coherence                     -0.000008 folds [-1.e-05  0.e+00  0.e+00 -2.e-05] (0/4 > 0) g [0.005, 0.0, 0.0, -0.005]
+  fraction of slate seen before                -0.000001 folds [ 0.e+00  0.e+00  0.e+00 -1.e-05] (0/4 > 0) g [0.0, 0.0, 0.0, 0.005]
+  history items in slate (count)               -0.000006 folds [ 1.e-05 -1.e-05 -2.e-05  0.e+00] (1/4 > 0) g [0.005, 0.005, 0.01, 0.0]
+  control: log1p u_imp                         +0.000001 folds [-2.e-05  0.e+00  1.e-05  2.e-05] (3/4 > 0) g [-0.01, -0.005, -0.005, -0.005]
+  control: h_len                               -0.000002 folds [-1.e-05  0.e+00 -0.e+00  0.e+00] (1/4 > 0) g [-0.005, -0.005, -0.005, 0.0]
+
+same, h <= 4 events only (z = 0 elsewhere):
+  slate mean ex_cos [h <= 4]                   -0.000004 folds [-0.e+00  0.e+00  0.e+00 -2.e-05] (1/4 > 0) g [0.01, 0.005, 0.0, 0.015]
+  slate max ex_cos [h <= 4]                    -0.000003 folds [ 1.e-05  1.e-05  0.e+00 -3.e-05] (3/4 > 0) g [0.005, 0.01, 0.015, 0.025]
+  slate sd ex_cos [h <= 4]                     -0.000008 folds [ 0.e+00  0.e+00 -2.e-05 -2.e-05] (0/4 > 0) g [0.0, 0.0, 0.015, 0.015]
+  |e_u[1:]| profile concentration [h <= 4]     -0.000002 folds [ 0.e+00 -0.e+00  0.e+00 -1.e-05] (1/4 > 0) g [0.005, 0.01, 0.0, 0.01]
+  slate mean item factor 0 [h <= 4]            -0.000005 folds [-1.e-05 -1.e-05  0.e+00  0.e+00] (1/4 > 0) g [0.02, 0.02, 0.015, 0.0]
+  slate mean log base impressions [h <= 4]     -0.000008 folds [ 1.e-05 -2.e-05  1.e-05 -3.e-05] (2/4 > 0) g [0.005, 0.02, 0.005, 0.025]
+  slate pop minus user pop level (lean mismatch) [h <= 4] -0.000003 folds [ 0.e+00 -3.e-05  1.e-05  0.e+00] (3/4 > 0) g [0.01, 0.02, 0.005, 0.005]
+  |slate pop minus user pop level| [h <= 4]    +0.000001 folds [ 0.e+00 -1.e-05  1.e-05  0.e+00] (3/4 > 0) g [-0.02, -0.02, -0.005, -0.015]
+  slate exposure coherence [h <= 4]            -0.000003 folds [ 0.e+00  0.e+00  0.e+00 -2.e-05] (2/4 > 0) g [0.01, 0.01, 0.0, 0.015]
+  fraction of slate seen before [h <= 4]       -0.000001 folds [-0.e+00 -1.e-05  0.e+00  0.e+00] (1/4 > 0) g [0.005, 0.01, 0.005, 0.0]
+  history items in slate (count) [h <= 4]      +0.000003 folds [ 0.e+00 -0.e+00  1.e-05  1.e-05] (3/4 > 0) g [0.02, 0.02, 0.02, 0.01]
+
+same, delay >= 48 h events only:
+  slate mean ex_cos [delay >= 48 h]            -0.000005 folds [ 0.e+00  0.e+00 -1.e-05 -2.e-05] (1/4 > 0) g [0.0, 0.005, 0.015, 0.02]
+  slate max ex_cos [delay >= 48 h]             -0.000001 folds [ 1.e-05  1.e-05 -1.e-05 -1.e-05] (2/4 > 0) g [0.01, 0.01, 0.025, 0.025]
+  slate sd ex_cos [delay >= 48 h]              +0.000001 folds [ 0.e+00  1.e-05 -1.e-05  0.e+00] (3/4 > 0) g [0.015, 0.01, 0.025, 0.015]
+  slate pop minus user pop level (lean mismatch) [delay >= 48 h] -0.000003 folds [ 0.e+00  0.e+00 -0.e+00 -2.e-05] (2/4 > 0) g [0.005, 0.005, 0.015, 0.02]
+  fraction of slate seen before [delay >= 48 h] -0.000007 folds [-1.e-05 -1.e-05 -1.e-05  0.e+00] (1/4 > 0) g [0.005, -0.02, -0.02, -0.005]
+
+multi-column L2 logistic over A1 (all event columns):
+  all event columns, L2 logistic (lam 100)     -0.001834 folds [-0.00169 -0.00196 -0.00157 -0.00211] (0/4 > 0) |w|max 0.089
+  control: same number of noise columns        -0.000051 folds [-7.e-05 -5.e-05 -3.e-05 -5.e-05] (0/4 > 0) |w|max 0.009
+
+summary (held-out delta over A1, 4 user folds), best 8:
+  +0.000003 (3/4) history items in slate (count) [h<=4]
+  +0.000001 (3/4) |slate pop minus user pop level| [h<=4]
+  +0.000001 (3/4) slate pop minus user pop level (lean mismatch)
+  +0.000001 (3/4) slate sd ex_cos [d48]
+  +0.000000 (0/4) slate sd ex_cos
+  -0.000001 (1/4) fraction of slate seen before [h<=4]
+  -0.000001 (0/4) fraction of slate seen before
+  -0.000001 (2/4) slate max ex_cos [d48]
+[  450s] done
+fm_peak: Maximum resident set size 1.24 GB, wall 454s, exit 0

@@ -283,3 +283,58 @@ pool (+ exporesid) with row weights = eval share / val share of the item pre-cut
 20+; `fm_d4_evalmix.py` has the code) and compare the weight vectors; if the sphere-lineage weights fall and rglgb's rises, the current file is
 tuned for a cold-item mix eval does not have. A1 is robust to this (+0.000184 item-weighted, 4/4). **Leak note.** Item click counts strictly before
 the cutoff; the weights use eval's label-free item exposure/click-history only.
+
+<!-- fm-discoverer round 5 (2 Nov 10:30-10:55). Job 1: overlap check of A1 against the box_auto_2 riders (mg_l1b, k20r5lw6g, mg_l14_b0,
+     l15_l1xm, l15_l14xm): their VAL_DAY=4 scores exist NOWHERE readable without git (grep of the whole working tree, /home/user/fm_pool, /home/user/dl,
+     every zip in agent-exchange/ and candidates_feinmaster/, and a filesystem-wide name search: zero hits; the newest exchange zip is the r6_rg pool of
+     1 Nov). Files needed from the coordinator: one zip like 2026-11-01_adarsh-to-luka_r6_rg_pool.zip for the box pool, i.e. pool_box_auto_2.npz with
+     va_<fam> (479,090 rows in ovn_Rva order, same va_rowidx) and ev_<fam> (529,390, same ev_rowid) for the five riders plus pool_box_auto_2.json with
+     the integer weights; then the check is `fm_d3_common.Gate` with s0 = probit(rank(box blend)) + 0.03 cen(ex_cos_old) + 0.02 cen(ex_cos_B - old)
+     (fm_a1_exporesid.py terms, 4 user folds, noise -0.000016), and fm_gate.py with POOL pointed at the box pool (fm_cohorts.POOL is a constant; one line).
+     Job 2: two diagnostics over A1, docs/LOOP_feinmaster/diag/fm_d5_event.py (1.24 GB, 454 s) and fm_d5_within.py (1.30 GB, 345 s), 54 columns, same
+     harness as rounds 3-4 (within noise -0.000016, event noise +0.000000). Verdict in numbers: nothing clears +0.00005; best +0.000018 (F18).
+     THE AREA IS SPENT within the claim (rounds 1-5: 138 columns / 20 items; A1 is the only pass). -->
+
+## F17 [DEAD: diagnostic `fm_d5_event.out`] Event-level exposure / slate geometry as has-click terms over A1 (the uncentred side rounds 3-4 never tested)
+**Mechanism.** Rounds 3-4 gated every exposure and slate column within-centred (cen() removes the event mean by construction) and F7 gated only
+activity columns at event level, so "is this slate drawn from the user's usual exposure region / popularity level" was never read as a P(any click)
+term. In the DGP the slate is a popularity-tilted random draw at the user's own popularity level plus history re-shows (RESEARCH_ROUND4 H1/H3), so an
+unusual slate (far from e_u, off the user's popularity level) or a slate holding a re-shown click could carry has-click information the rank blend
+does not translate from its row columns.
+**Evidence (`fm_d5_event.out`).** Has-click AUC alone: history items in slate 0.546, slate mean ex_cos 0.531, coherence 0.528, |e_u| 0.524 (h_len 0.532).
+Residual over A1 (event-level, 4 user folds, noise +0.000000): slate mean / max / sd ex_cos -0.000003 / -0.000003 / +0.000000; |e_u| -0.000006;
+slate factor 0 -0.000003; slate log impressions -0.000002; lean mismatch +0.000001 (3/4), |mismatch| -0.000002; coherence -0.000008; fraction seen
+before -0.000001; history items in slate -0.000006. h <= 4 events only: best history-items-in-slate **+0.000003 (3/4)**; delay >= 48 h only: best
+slate sd ex_cos +0.000001. All 11 columns in one L2 logistic -0.001834 (noise columns -0.000051: the multi-column estimator overfits, as in F10).
+The pool's lse already carries these event statistics. **Gate / build / leak:** none; label-free columns, val labels only through the cross-fit g.
+
+## F18 [DEAD: best +0.000018 4/4 < +0.00005, `fm_d5_within.out`] Taste x fatigue / re-show interactions over A1 (newest re-shown history click is over-scored)
+**Mechanism.** Re-shows are drawn from the visible last-20 history, recency-weighted (newest position re-shown at 0.038 per slate vs 0.004 at 15-19),
+and in-history rows click at 0.293. The GBDT families hold in_hist_cnt / rank / age, but round 3 found the pool slightly over-scores already-clicked
+items (prior click flag +0.000013, g negative). If the over-scoring concentrates on the newest re-show, or scales with the taste score (fatigue on
+seen-but-skipped items should grow with the taste match), a one-parameter correction could exceed the flag.
+**Evidence (`fm_d5_within.out`, within-centred, noise -0.000016).** in-history x (newest position) **+0.000018 [1e-5 0 2e-5 5e-5] (4/4), g -0.015**;
+in-history flag (control) +0.000013 (3/4); in-history x pc +0.000010 (3/4); ex_cos(c) x pc +0.000011 (3/4, g +0.015); log1p prior imps x pc
++0.000007 (3/4); seen-before x pc +0.000006 (3/4); in-history x 1/h_len +0.000006 (4/4); in-history x (h <= 4) -0.000005; x log position -0.000004;
+seen-before-not-in-history -0.000007. Rows: in history 2.5%, seen before 1.8%, in-history & h <= 4 0.3%. The direction is real (4/4, same sign in
+every fold, g = -0.015 means the pool scores the newest re-shown click about 0.015 sd too high) but worth +0.00002 at most; it needs a multi-flag
+estimator to stack with the taste interaction, and F10/F17 show the multi-column residual is not trustworthy at this scale.
+**Prototype test.** Done. **Gate spec.** Only if someone wants the number on fm_gate: OOF = A1 - 0.015 cen(in_hist & newest), expected gross
++0.00026 vs A1's +0.00024 on the same folds, i.e. below the keep bar; not recommended. **Build spec.** None. **Leak note.** Label-free (history
+given at prediction time, base impressions < C4); val labels only through the cross-fit g.
+
+## F19 [DEAD: diagnostic `fm_d5_within.out`] Per-user popularity lean (H1) and slate-popularity x item-popularity over A1
+**Mechanism.** RESEARCH_ROUND4 H1: users have a real popularity lean (slate sampler and click behaviour share a user parameter), measured +0.0000 as
+GBDT stack columns. Over A1 as a single within column, eta_u x zc(log w_i) with eta_u = shrunk (K 20) clicked-minus-shown popularity of the user.
+**Evidence.** eta_u sd 0.084 over users with a pre-C4 click; eta_u x zc(log w_i) **-0.000006 (1/4)**, on u_imp > 0 -0.000006; slate popularity level x
+zc(log w_i) +0.000006 (3/4); zc(log w_i) control -0.000008. Closed over A1 as well. **Leak note.** Pre-C4 labels only for eta_u.
+
+## F20 [DEAD: diagnostic `fm_d5_within.out`] Bradley-Terry within-slate item appeal (has-click-confound-free item estimator), also cohort-matched
+**Mechanism.** Item CTR conflates item appeal with the propensity of the users it was shown to and with P(any) of its slates; a Luce/Bradley-Terry fit
+on within-slate comparisons only (pre-C4 click events, MM, prior 20) is the clean within-slate appeal. Cold cohorts have no taste information, so a
+clean appeal order is the one item-side thing they could use (F3 used cohort CTR, which was anti-ordered at 0.49).
+**Evidence.** BT all: 247,219 click events, log a sd 0.090, corr with log item CTR 0.888; within AUC 0.529 all / 0.521 h <= 4 / 0.519 new user /
+0.518 empty (item CTR 0.528 / 0.521 / 0.520 / 0.515; A1 0.805 / 0.726 / 0.731 / 0.568). BT on h <= 4 events only: 11,134 click events, log a sd
+0.022, within 0.507 (new user 0.493). Residual over A1: BT all **-0.000005 (2/4)**; BT minus log CTR -0.000020; BT(h<=4) on h <= 4 rows +0.000001
+(3/4, g -0.005); BT all on h <= 4 rows -0.000013, on new-user rows -0.000001; BT(h<=4) - BT(all) -0.000017; log item CTR control -0.000027.
+With users uniform on the sphere there is no item appeal beyond what the MNL item terms already hold. **Leak note.** Pre-C4 labels only.

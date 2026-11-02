@@ -1,1 +1,54 @@
 [    4s] base 3,928,310 rows (247,219 clicks); targets 479,090
+[   25s] svd
+rows: seen before 0.0180, in history 0.0250; in-history rows with h <= 4 0.00300
+eta_u: sd over users with >= 1 click 0.0838; rows with eta != 0 0.877
+Bradley-Terry appeal fits:
+  BT all: 247,219 click events, 2,472,190 rows; log a sd 0.090; corr(log a, log item CTR) 0.888
+  BT h<=4: 11,134 click events, 111,340 rows; log a sd 0.022; corr(log a, log item CTR) 0.975
+  within AUC BT all   : all 0.5289  h<=4 0.5211  new user 0.5189  empty 0.5176
+  within AUC BT h<=4  : all 0.5025  h<=4 0.5070  new user 0.4930  empty 0.4874
+  within AUC item CTR : all 0.5280  h<=4 0.5210  new user 0.5201  empty 0.5151
+  within AUC A1       : all 0.8054  h<=4 0.7261  new user 0.7313  empty 0.5684
+
+A1 AUC 0.81766 within 0.80540; blend 0.81747
+  control: noise, within                       -0.000016 folds [ 0.e+00  0.e+00  1.e-05 -8.e-05] (2/4 > 0) g [0.0, -0.01, -0.01, -0.015] | rho vs cen(ex_cos) -0.001
+  control: within-centred probit(blend)        -0.000008 folds [-1.e-05 -1.e-05 -0.e+00 -1.e-05] (0/4 > 0) g [-0.015, 0.015, -0.005, 0.015] | rho vs cen(ex_cos) +0.158
+
+(1) taste x fatigue / re-show interactions
+  seen-before x pc                             +0.000006 folds [ 1.e-05 -3.e-05  2.e-05  2.e-05] (3/4 > 0) g [-0.01, -0.015, -0.01, -0.01] | rho vs cen(ex_cos) +0.038
+  log1p prior imps x pc                        +0.000007 folds [ 2.e-05 -2.e-05  2.e-05  2.e-05] (3/4 > 0) g [-0.01, -0.015, -0.01, -0.01] | rho vs cen(ex_cos) +0.038
+  in-history x pc                              +0.000010 folds [ 2.e-05 -3.e-05  1.e-05  4.e-05] (3/4 > 0) g [-0.015, -0.02, -0.015, -0.01] | rho vs cen(ex_cos) +0.050
+  ex_cos(c) x pc                               +0.000011 folds [ 0.e+00  4.e-05 -0.e+00  1.e-05] (3/4 > 0) g [0.015, 0.01, 0.015, 0.015] | rho vs cen(ex_cos) -0.004
+  in-history flag (control, round 3)           +0.000013 folds [ 2.e-05 -2.e-05  2.e-05  4.e-05] (3/4 > 0) g [-0.01, -0.015, -0.01, -0.01] | rho vs cen(ex_cos) +0.049
+  in-history x 1/h_len                         +0.000006 folds [1.e-05 0.e+00 0.e+00 2.e-05] (4/4 > 0) g [-0.01, -0.01, -0.01, -0.005] | rho vs cen(ex_cos) +0.049
+  in-history x (h <= 4)                        -0.000005 folds [-0.e+00  0.e+00 -2.e-05  0.e+00] (1/4 > 0) g [-0.005, -0.005, -0.01, 0.0] | rho vs cen(ex_cos) +0.020
+  in-history x log position from end           -0.000004 folds [ 0.e+00 -2.e-05  0.e+00  0.e+00] (2/4 > 0) g [-0.005, -0.01, -0.005, 0.0] | rho vs cen(ex_cos) +0.049
+  in-history x (newest position)               +0.000018 folds [1.e-05 0.e+00 2.e-05 5.e-05] (4/4 > 0) g [-0.015, -0.015, -0.015, -0.01] | rho vs cen(ex_cos) +0.024
+  seen-before, not in history                  -0.000007 folds [ 0.e+00 -2.e-05 -1.e-05  0.e+00] (0/4 > 0) g [0.0, 0.005, 0.005, 0.0] | rho vs cen(ex_cos) +0.040
+
+(2) per-user popularity lean (H1) and slate-level popularity x item popularity
+  eta_u x zc(log w_i)                          -0.000006 folds [ 1.e-05 -3.e-05 -0.e+00  0.e+00] (1/4 > 0) g [-0.005, -0.01, -0.005, 0.0] | rho vs cen(ex_cos) +0.087
+  zc(log w_i) (control)                        -0.000008 folds [-5.e-05 -0.e+00  0.e+00  2.e-05] (1/4 > 0) g [0.01, 0.005, 0.0, 0.005] | rho vs cen(ex_cos) +0.058
+  slate pop level x zc(log w_i)                +0.000006 folds [ 2.e-05  1.e-05 -1.e-05  1.e-05] (3/4 > 0) g [-0.005, -0.01, -0.01, -0.01] | rho vs cen(ex_cos) +0.115
+  eta_u x zc(log w_i) [u_imp > 0]              -0.000006 folds [ 1.e-05 -3.e-05 -0.e+00  0.e+00] (1/4 > 0) g [-0.005, -0.01, -0.005, 0.0] | rho vs cen(ex_cos) +0.087
+
+(3) Bradley-Terry within-slate item appeal
+  BT appeal (all events)                       -0.000005 folds [-3.e-05  1.e-05  0.e+00  0.e+00] (2/4 > 0) g [0.01, 0.005, 0.0, 0.005] | rho vs cen(ex_cos) +0.033
+  BT appeal minus log item CTR                 -0.000020 folds [-4.e-05  0.e+00 -3.e-05 -1.e-05] (0/4 > 0) g [-0.005, 0.0, 0.005, 0.005] | rho vs cen(ex_cos) -0.028
+  BT appeal (h<=4 events) on h<=4 rows         +0.000001 folds [ 0.  0.  0. -0.] (3/4 > 0) g [-0.005, -0.005, -0.005, -0.005] | rho vs cen(ex_cos) -0.000
+  BT appeal (all) on h<=4 rows                 -0.000013 folds [-3.e-05  0.e+00 -2.e-05  0.e+00] (0/4 > 0) g [0.005, 0.0, -0.005, 0.0] | rho vs cen(ex_cos) +0.001
+  BT appeal (all) on new-user rows             -0.000001 folds [ 0.e+00 -0.e+00 -1.e-05  1.e-05] (1/4 > 0) g [0.0, -0.005, -0.005, -0.005] | rho vs cen(ex_cos) -0.002
+  BT (h<=4) minus BT (all), h<=4 rows          -0.000017 folds [-3.e-05  0.e+00 -3.e-05 -1.e-05] (0/4 > 0) g [-0.005, 0.0, 0.005, -0.005] | rho vs cen(ex_cos) -0.001
+  log item CTR (control, round 3)              -0.000027 folds [-8.e-05  0.e+00 -3.e-05  0.e+00] (0/4 > 0) g [0.01, 0.0, -0.005, 0.0] | rho vs cen(ex_cos) +0.031
+
+summary (held-out delta over A1, 4 user folds), best 8:
+  +0.000018 (4/4) in-history x (newest position)
+  +0.000011 (3/4) ex_cos(c) x pc
+  +0.000010 (3/4) in-history x pc
+  +0.000007 (3/4) log1p prior imps x pc
+  +0.000006 (3/4) seen-before x pc
+  +0.000006 (4/4) in-history x 1/h_len
+  +0.000006 (3/4) slate pop level x zc(log w_i)
+  +0.000001 (3/4) BT appeal (h<=4 events) on h<=4 rows
+[  343s] done
+fm_peak: Maximum resident set size 1.30 GB, wall 345s, exit 0
