@@ -33,6 +33,7 @@ if os.environ.get("POOL_W"):  # e.g. pool_box_auto_2.json: base families + fixed
     import json; W0 = json.load(open(os.environ["POOL_W"]))["weights"]
 rk = lambda v: rankdata(v) / len(v)
 names = list(W0)
+REF = next((n for n in ('rglgb', 'rgxe') if n in names), names[-1])  # Spearman reference family (refit sets swap rglgb for rgxe)
 Xva = [rk(z[f"va_{n}"]) for n in names]; Xev = [rk(z[f"ev_{n}"]) for n in names]
 pool_va = rk(sum(W0[n] * x for n, x in zip(names, Xva)))
 
@@ -68,7 +69,7 @@ for a in args:
     if ev_f:
         e = np.load(ev_f).astype(np.float64).ravel(); assert len(e) == 529390 and np.isfinite(e).all(); e = e[ev_idx]
     print(f"{nm:24s} standalone val {roc_auc_score(y, v):.5f} | within-event Spearman vs r6_rg blend "
-          f"{within_spearman(v, pool_va):.4f}, vs rglgb {within_spearman(v, Xva[names.index('rglgb')]):.4f}", flush=True)
+          f"{within_spearman(v, pool_va):.4f}, vs {REF} {within_spearman(v, Xva[names.index(REF)]):.4f}", flush=True)
     names.append(nm); Xva.append(rk(v)); Xev.append(rk(e) if e is not None else None); new.append(nm)
 
 print(f"pool r6_rg full-val (fixed weights) {roc_auc_score(y, pool_va):.5f}  (Adarsh: 0.81747)", flush=True)

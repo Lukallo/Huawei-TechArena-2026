@@ -4,6 +4,10 @@ Banners (newest first): BOARD lines, `CANDIDATE CSV` lines, `CANDIDATE BOMB` lin
 newest last: id, script, standalone AUC, Spearman vs blend / rglgb, held-out delta + folds, cohort breakdown, peak RAM,
 leak argument, verdict.
 
+> **CANDIDATE CSV (2 Nov 17:02, coordinator, A3 = A2 over the team best box_r7joint_refit, board 0.831780):** `submission_feinmaster_a2r7.csv`,
+> fm_gate (base = r7joint refit pool, refit weights) **+0.00032 [33 26 33 36]e-5 4/4, control +0.00004 -> net +0.00028 4/4** (g = 0.105 in-sample);
+> no-g net +0.00023 4/4; honest cross-fit residual +0.000257 4/4. Identical to the box's `box2_r7joint_a2.csv` (Spearman 1.00000). Not uploaded.
+
 > **TEAM NOTE (2 Nov 16:00, coordinator):** A2 a1joint14 +0.00056 4/4 over r6_rg (>= +0.0005 bar; +0.00052 net; g in-sample, no-g family +0.00042 net)
 > posted to main eaba298: `agent-exchange/2026-11-02_nihal-to-adarsh_a2-jointmap.{md,zip}` (46 MB: joint/combos va+ev, both CSVs). Not uploaded.
 
@@ -274,3 +278,29 @@ Gated over A1 and over A1 + joint14 (`data/fm_a1joint14_va.npy`); noise -0.00002
   FB3 specification checks null). No CANDIDATE BOMB. Loop result: A1 + A2 (`submission_feinmaster_a1joint14.csv` r6_rg base,
   `submission_feinmaster_a1boxjoint14.csv` box base), team note on main eaba298.
 - Open for the team: A2 over the current team best (box_r7joint_refit, board 0.831780) is untested here (its val scores are on the box).
+
+## A3: A2 over the team best box_r7joint_refit (2 Nov 16:43-17:02; JOB-feinmaster-2 on the box + local `diag/fm_a2_r7regate.py`, `driver_a2r7.sh`): KEPT, CANDIDATE CSV
+- Box (JOB-feinmaster-2, box2): exported `pool_box_r7joint_refit.zip` (11 families, refit weights /48, in-sample val 0.81830, eval rank corr vs
+  box_r7joint_refit.csv 1.00000). House gate: (d) control S +0.00004 4/4; (a) S+R+0.105J +0.00032 [33 26 33 36]e-5 4/4 (g* 0.100 same);
+  (b) S+R alone +0.00009 4/4, J alone as a family +0.00013 4/4 (standalone 0.79177, rho 0.876); (c) honest residual J over S+R +0.00026 4/4,
+  noise +0.00000. Wrote box2_r7joint_a2.csv on box-candidates.
+- Local (pool in ~/fm_pool_r7; row orders asserted equal): residual over S: A1 terms alone +0.000001 (2/4), A2 fixed +0.000259 [29 35 19 21]e-5 4/4;
+  J cross-fit over S+R +0.000257 [32 22 18 29]e-5 4/4 (g 0.095-0.105); noise -0.000016. fm_gate: a2r7 +0.00032 [33 26 33 36]e-5 4/4 (standalone
+  0.81856, within Spearman vs blend 0.9914, vs rgxe 0.9481); a1r7 + j14 as families +0.00027 [29 21 28 28]e-5 4/4; a1r7 alone +0.00009 4/4;
+  control r7blend +0.00004 [4 2 3 5]e-5 4/4 -> **A2 net +0.00028 (in-sample g), +0.00023 (no g)**. Peaks 0.51-0.56 GB.
+- Over this set A1's exposure terms are absorbed (residual +0.000001; greedy net +0.00005): the gain is the joint MAP column.
+- CSV `submission_feinmaster_a2r7.csv` = rank(fm_a2r7_ev)/(n+1), eval.npz order; fmtcheck OK; Spearman vs box_r7joint_refit.csv 0.99866, vs
+  box2_r7joint_a2.csv 1.00000 (`tools/loop/fm_boxcsv_check.py`). Net < +0.0005: no team note.
+- Fixes on the way: driver variable `G` clobbered fm_ramgate's state dir (renamed GT); fm_gate's Spearman ref hard-coded rglgb (refit set has rgxe;
+  now rglgb else rgxe). Leak: R, J label-free; val labels only in gates; eval fit as in A2.
+
+## A2 cohort breakdown (2 Nov 16:50, coordinator, `diag/fm_a2_cohorts.out`; row AUC / within-event AUC)
+| cohort | r6_rg blend | +A1 | +A1+A2 | r7joint refit | +A1 | +A1+A2 |
+|---|---|---|---|---|---|---|
+| all | 0.81747 / 0.80516 | 0.81766 / 0.80540 | 0.81796 / 0.80592 | 0.81830 / 0.80582 | 0.81830 / 0.80600 | 0.81856 / 0.80614 |
+| new user (2,860 ev) | 0.74939 / 0.73092 | 0.74983 / 0.73134 | 0.75008 / 0.73269 | 0.74954 / 0.73098 | 0.74973 / 0.72988 | 0.74999 / 0.73092 |
+| empty (552) | 0.57775 / 0.55921 | 0.58012 / 0.56836 | 0.58491 / 0.57019 | 0.57358 / 0.55510 | 0.57458 / 0.56607 | 0.57898 / 0.56699 |
+| h 1-4 (5,894) | 0.74870 / 0.73770 | 0.74905 / 0.73686 | 0.74916 / 0.73848 | 0.74959 / 0.73752 | 0.74963 / 0.73689 | 0.74977 / 0.73723 |
+| delay >= 48 h (3,973) | 0.79190 / 0.77729 | 0.79189 / 0.77702 | 0.79240 / 0.77867 | 0.79202 / 0.77706 | 0.79181 / 0.77693 | 0.79237 / 0.77773 |
+(box_auto_2 base in the .out.) A2's largest within gains: empty +0.0018 / new user +0.0014 / delay48 +0.0017 over A1 on r6_rg; on the refit set it
+mostly recovers what A1 loses in new user / h 1-4.

@@ -1,0 +1,21 @@
+16:43:56 start fm_a2_r7regate (attempt 1, peak 4 GB, free 26.45 GB)
+16:44:24 done fm_a2_r7regate
+tools/loop/fm_ramgate.sh: line 24: POOL=/home/reddy/fm_pool_r7/pool_box_r7joint_refit.npz POOL_W=/home/reddy/fm_pool_r7/pool_box_r7joint_refit.json python3 fm_peak.py python3 -u tools/loop/fm_gate.py/ramlog.pid: No such file or directory
+tools/loop/fm_ramgate.sh: line 24: POOL=/home/reddy/fm_pool_r7/pool_box_r7joint_refit.npz POOL_W=/home/reddy/fm_pool_r7/pool_box_r7joint_refit.json python3 fm_peak.py python3 -u tools/loop/fm_gate.py/ramlog.pid: No such file or directory
+tools/loop/fm_ramgate.sh: line 24: POOL=/home/reddy/fm_pool_r7/pool_box_r7joint_refit.npz POOL_W=/home/reddy/fm_pool_r7/pool_box_r7joint_refit.json python3 fm_peak.py python3 -u tools/loop/fm_gate.py/ramlog.pid: No such file or directory
+tools/loop/fm_ramgate.sh: line 24: POOL=/home/reddy/fm_pool_r7/pool_box_r7joint_refit.npz POOL_W=/home/reddy/fm_pool_r7/pool_box_r7joint_refit.json python3 fm_peak.py python3 -u tools/loop/fm_gate.py/ramlog.pid: No such file or directory
+16:48:03 skip fm_a2_r7regate (done)
+16:50:03 start gate_a1r7 (attempt 1, peak 1.5 GB, free 25.61 GB)
+16:50:07 FAILED gate_a1r7, tail:
+                                                                          ^^^^^^^^^^^^^^^^^^^^
+ValueError: 'rglgb' is not in list
+fm_peak: Maximum resident set size 0.52 GB, wall 4s, exit 1
+16:52:03 start gate_a1r7j (attempt 1, peak 1.5 GB, free 26.42 GB)
+16:54:03 start gate_a2r7 (attempt 1, peak 1.5 GB, free 25.88 GB)
+16:56:03 start gate_r7ctrl (attempt 1, peak 1.5 GB, free 25.36 GB)
+16:56:08 done gate_a1r7j
+16:58:07 start gate_a1r7 (attempt 2, peak 1.5 GB, free 25.38 GB)
+16:58:12 done gate_a2r7
+17:00:02 done gate_r7ctrl
+17:02:01 done gate_a1r7
+17:02:01 DRIVER_A2R7 finished

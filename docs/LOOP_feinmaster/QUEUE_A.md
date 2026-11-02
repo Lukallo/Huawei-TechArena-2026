@@ -43,7 +43,7 @@ eval rows (same definition as fm_d3_common.cen). Gate: `fm_gate.py a1joint14:dat
 **Leak.** Fits use labels/impressions strictly before the cutoff (C4 val, C7 eval = all train) plus history clicks strictly before each
 event (given at prediction time); eval rows' own labels are never read; eval slates do not enter the fit.
 
-## A3 [WAITING: JOB-feinmaster-2 on main f692df5] A2 over the team best box_r7joint_refit (board 0.831780)
+## A3 [KEPT 2 Nov 17:02: net +0.00028 4/4 (no-g +0.00023); submission_feinmaster_a2r7.csv; was WAITING JOB-feinmaster-2] A2 over the team best box_r7joint_refit (board 0.831780)
 **Heartbeat steps when the box marks JOB-feinmaster-2 DONE** (Nihal 2 Nov 16:25: re-gate locally, CSV if it passes keep, CANDIDATES.txt,
 team note if net >= +0.0005):
 1. `gh release download box-results -p pool_box_r7joint_refit.zip -D ~/fm_pool_r7` (new empty dir), unzip there; check keys and that
