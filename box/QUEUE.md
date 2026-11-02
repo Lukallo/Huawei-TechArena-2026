@@ -55,6 +55,13 @@ Build (J6 rules: only our own runs of their code, never their prediction files; 
    cutoff, so this needs no retraining.
 Prefix files with your box prefix; results in RESULTS.md under your box heading; claim in LOOP_CLAIMS (main).
 
+## J16 [OPEN, LOW, idle executor (box5?); written by box3 2 Nov] Rebuild ShushantaTUD/TechArena-Hackathon (J6 item 5, never run), J6 recipe
+J6 deferred it to "when the box has idle cores"; box5/box6 are idle now. `train_lgbm_mf_history.py` (one commit, 21 Oct, about
+800 lines, streams the CSVs): LightGBM on CTR stats + history + MF/two-tower features. Board unknown. P(pass) about 0.1; the
+interest is its MF/two-tower sub-scores as separate families (their own training, not our SVD/ALS basins). Same steps as J15
+(read the code first; data_v4 val run with the cutoff moved to C4; final run; ext2fam.py; gate.py gate; then sub-scores as
+families). Check its licence and note it in RESULTS.
+
 ## J13 [RUNNING box2 (claimed 2 Nov), MEDIUM] Russ-YANG columns inside our exposure bag (Adarsh's R4; reverse cross-pollination)
 Adarsh's QUEUE_A R4 (never run, "waiting for spec"): rg's `wals9_dotavg*`, `wals8b_*`, `gen_p`, `gen_dot` as extra
 columns in our tsfx24g-style exposure bag (box/family.py on the K24 caches).
