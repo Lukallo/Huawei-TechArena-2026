@@ -22,5 +22,13 @@
   "ev": "../jobs/m13/data/l1/mg_l14_b0_ev.npy",
   "ev_rows": "../jobs/m13/data/l1/mg_l1_Rev.npy",
   "w": 4.0
+ },
+ {
+  "name": "l15_l1xm",
+  "val": "../jobs/m15/box/work/l15/l15_l1xm_va.npy",
+  "val_rows": "../jobs/m15/box/work/l15/l15_l1_Rva.npy",
+  "ev": "../jobs/m15/box/work/l15/l1/l15_l1xm_ev.npy",
+  "ev_rows": "../jobs/m15/box/work/l15/l15_l1_Rev.npy",
+  "w": 4.0
  }
 ]
