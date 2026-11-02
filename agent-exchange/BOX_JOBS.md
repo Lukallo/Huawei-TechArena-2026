@@ -308,7 +308,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   < c), plus the row's own history; exposure columns from impressions < c plus the row's own slate; the val
   cutoff is day 6 (c_te = T0 + 6 days), so no val label enters training.
 
-## JOB-magpie-5 [OPEN] L6: L1 variance bag (8 random-init seeds x K 16/24/32 signed-ALS fits per cutoff, bag-mean columns + per-fit cos) + LightGBM bag and 11-way MNL heads, gate, finals
+## JOB-magpie-5 [RUNNING box] L6: L1 variance bag (8 random-init seeds x K 16/24/32 signed-ALS fits per cutoff, bag-mean columns + per-fit cos) + LightGBM bag and 11-way MNL heads, gate, finals
 - from: loop-magpie · posted: 2026-11-01 23:55
 - code: loop-magpie@7c857c9 (`mg_l6_bag.py`, repo root; self-contained copy of L1's fit, does not import mg_l1_sals.py)
 - what: at every cutoff c, 24 independent L1 fits (signed observed-only ridge ALS: clicks +1, skips -0.3 at weight WS,
