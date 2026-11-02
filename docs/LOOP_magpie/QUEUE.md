@@ -1406,7 +1406,7 @@ cheap prototype test, build spec, leak note. The discoverer appends; the gate ex
   production). Eval fit: train < C7 + eval histories strictly before each event; eval slates only as impressions in
   ex_cos; eval labels never. Inside the team rule as written. Val labels only in the gate.
 
-## B8 [OPEN, rank 2; BIGSTEP.md Round 3; ~0.5 h code (per-cell weight hook in mg_l14_sph.py / mg_l1_sals.py, as box4's SKAGG), ~10 min box (box3/box4/box5, any K24 cache)] Attention-weighted skips in the signed-ALS item fit: a skip of an item the user is TYPICALLY shown is a strong negative, a skip of an atypical item is not (weight lift^+a; Fable R4's V3 tested only lift^-1 and lost 0.0064)
+## B8 [CODED (mg_b8_attskip.py + mg_b8_driver.sh, job block JOB-magpie-B8 in JOBS_DRAFT.md), rank 2; BIGSTEP.md Round 3; ~0.5 h code (per-cell weight hook in mg_l14_sph.py / mg_l1_sals.py, as box4's SKAGG), ~10 min box (box3/box4/box5, any K24 cache)] Attention-weighted skips in the signed-ALS item fit: a skip of an item the user is TYPICALLY shown is a strong negative, a skip of an atypical item is not (weight lift^+a; Fable R4's V3 tested only lift^-1 and lost 0.0064)
 - Mechanism. Utility = beta u.v + hinge(typicality) (Q11/T20). A skip of a typical item (high ex_cos) means the user
   attended and did not click: real evidence that v is far from u. A skip of an atypical item is explained by the hinge
   alone and says little about u.v. L1/L14 weight every skip cell the same (WS 0.1, target -ANC 0.3), so 83% of the
