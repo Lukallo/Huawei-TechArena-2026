@@ -38,7 +38,7 @@ this kind. It would have to be a better *estimator* (more information per click)
 
 ---
 
-# box3 batch 2 (14:25 UTC): posterior-variance columns of L1 (lit scan 2, #3): NEGATIVE
+# box3 batch 2: posterior-variance columns of L1 (lit scan 2, #3): NEGATIVE
 
 `box/box3_postvar.py` (95 s, 3.5 GB). magpie's L1 fit (`mg_l1_sals.py fit()` from origin/loop-magpie, K16 A0.3 LAM3 WS0.1
 SW20 svd init) at C4 reproduces the reference exactly (cos AUC 0.77435, within 0.7806). Sigma_u = G_u^-1, Sigma_i = G_i^-1;
@@ -56,7 +56,7 @@ MV beats M by +0.00007 to +0.00018 (4/4), but V alone is negative, so that edge 
 less badly, not information. Uncertainty adds nothing over the blend (item and user click counts, its proxies, were null in
 batch 1 too).
 
-# box3 batch 3 (14:35 UTC): taste fit with the exposure term as an OFFSET: real but small, no job
+# box3 batch 3: taste fit with the exposure term as an OFFSET: real but small, no job
 
 **Mechanism.** The twin (`twin_ceiling.py` on main: 8-sphere taste + MNL + repeat bonus + c_u) has no exposure term, yet the
 exposure block is our largest single channel (l15 head +0.0067), and exposure says nothing about taste direction (Fable R4,
@@ -86,7 +86,7 @@ offset version of Q16 inside the FT loop: hours of code for an expected +0.0001 
 taste-cleanup effect from partialling out exposure. Together with box4 batch 1 and Fable R3/R4: the blend is at its
 estimator's limit on every axis tested cheaply.
 
-# box3 batch 4 (14:50 UTC): hour-scale item state ("trending"): NEGATIVE
+# box3 batch 4: hour-scale item state ("trending"): NEGATIVE
 
 box4 batch 1 closed day-level item drift; this closes the hour scale. `box/box3_burst.py` (train rows, 391,7k clicked
 events, no model). Within-event AUC of: (a) impression burst = item's impressions by other events in the same clock-hour /
@@ -103,7 +103,7 @@ The apparent trend that grows with the window is the scored user's own repeat cl
 replay, CTR 0.29 after a click; already in the repeat columns). With other users only, the excess is noise. Item appeal is
 static at every timescale; nothing to build from other users' concurrent slates.
 
-# box3 batch 5 (15:05 UTC): per-item utility scale / appeal (Fable R1 H5, never run): NEGATIVE beyond counts
+# box3 batch 5: per-item utility scale / appeal (Fable R1 H5, never run): NEGATIVE beyond counts
 
 `box/box3_itemscale.py` (40 s, 0.95 GB). Users split in hash halves A/B; L1-recipe signed ALS (K16, 15 sweeps, svd init) on
 each half's cells before C2; the other half's users folded in; clicked events of days 2-3 scored with unit-sphere cos and a
