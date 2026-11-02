@@ -683,7 +683,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   mg_l13_U_rawdot_va.npy, mg_l13_Rva.npy, l13_raw.log, l13_head.log.
 
 
-## JOB-magpie-10 [RUNNING box (smoke OK; full run waits for L15/L11/L7/L8 val files)] L10: honest selection over the magpie siblings: nested many-rep house gate + one joint Caruana over all magpie val files (val files only, CPU minutes)
+## JOB-magpie-10 [DONE] L10: honest selection over the magpie siblings: nested many-rep house gate + one joint Caruana over all magpie val files (val files only, CPU minutes)
 - from: loop-magpie · posted: 2026-11-02 00:15
 - code: loop-magpie@fb42801 (`tools/loop/mg_gate_nested.py`, new file; reads the box's pool/kept/train like
   `box/gate.py`, edits nothing). Untested (written without running; laptop runs no compute): run the smoke first.
@@ -722,6 +722,18 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
 - leak check: val labels only, in event halves as the house rule; the nested selection is made on the outer train half
   only and scored on the untouched test half, which removes the select-and-score-on-the-same-folds leak; no eval
   labels or eval files are read. No VAL_DAY=5/6 leg (that would need the Russ-YANG pipeline; not part of this job).
+- result (box, 2 Nov): smoke OK; full run `--reps 20 --nested-reps 10 --inner-reps 2 --null --nested-mode greedy
+  --jobs 20` on 27 candidates (box/work/l10_cands.txt: L1 grid siblings, mg_l13u, mg_l14 a0/a3/b3/c0/d, mg_l2a/b/c,
+  mg_l6/mnl/k16/k16mnl, L3 a5, L8 x2, l15_l1x/m/noxxm, l11_bb/nobb/ref; L7/L12 broken, kept families in the base):
+  1:41:56, 2.0 GB main, 4,481 Caruana fits. Base = pool + kept [mg_l1b, k20r5lw6g, mg_l14_b0, l15_l1xm] (outer-half
+  AUC 0.81771).
+  Summary: best single by (a) l11_bb +0.00000 (19/40); nested best-any outer -0.00001 (4/20), inner +0.00001,
+  optimism +0.00002; nested best-pass outer +0.00000 (0/20 folds selected); nested greedy outer +0.00000 (set size 0);
+  null max +0.00000; joint (base + all 27) vs base -0.00002 (9/40). Joint mean steps/48 on candidates: l15_l1m 2.12,
+  l11_nobb 1.77, l11_bb 1.40, mg_l14_a0 0.55, mg_l14_c0 0.53, l15_l1x 0.20, rest ~0.
+  Reading: nothing in the current magpie val set adds to pool + kept; no further keep or replacement is supported.
+  (l15_l14xm / l15_l1l14xm from JOB-magpie-22 landed after this run and are not in it.)
+  Files at box-results: l10_nested.log, gate_nested_l10.tsv, gate_nested_l10.summary.tsv, gate_nested_l10.folds.tsv.
 
 ## JOB-magpie-11 [DONE] L11: L1's signed-ALS column block inside the production exposure family (box/family.py recipe on the K24 caches), arms with / without backbone + a no-L1 reference
 - from: loop-magpie · posted: 2026-11-02 00:20
