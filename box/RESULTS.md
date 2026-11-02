@@ -277,3 +277,4 @@ Own caches: K24 (box/drivers/box6_fam2.sh k24 24; val 6.1 GB / final 9.3 GB peak
 - Inbox pre-tests (details + tables in BOX_JOBS on main): **JOB-magpie-32 B8 DEAD** (REPRO_OK, HARNESS_OK; best lift_a0.5
   +0.00001 within vs bar +0.0030). **JOB-magpie-34 B13 DEAD** (LEAKTEST OK; X - calib -0.00008, 0/4). JOB-magpie-39 B18
   (GROW x1.42 day-6 check) running.
+- JOB-magpie-30 (B5 nested re-admission, 106 candidates vs pool + 8 kept, box1): VERDICT DEAD, outer +0.00002 (SE 0.00001), null max +0.00000, re-admitted none; B6 dead with it. Report box/b5_readmit.md (box-results).
