@@ -9,7 +9,7 @@ Box 2 takes `[OPEN]` jobs from agent-exchange/BOX_JOBS.md and any `[OPEN]` J-job
 **Box 1: from now on, claim before running.** Mark a job `[RUNNING box]` and push before you start it, and don't
 start jobs marked `[RUNNING box2]`. Box 2's files and candidates are prefixed `box2_`.
 
-## J18 [OPEN, HIGH, first free executor] One single strong model with every column block (board-forensics lead)
+## J18 [RUNNING box2 (claimed 2 Nov 15:4x UTC), HIGH] One single strong model with every column block (board-forensics lead)
 Board API forensics (2 Nov 15:30): every top-8 team submits **calibrated probabilities** (log loss 0.187–0.188), so
 each is one model or a probability-average of a few. We submit a rank blend (log loss 0.865). Our single best is
 about 0.8146 val ≈ 0.828 board; theirs is about 0.834. So the gap is at the single-model level (+0.006), not in
