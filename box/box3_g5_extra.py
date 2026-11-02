@@ -4,7 +4,8 @@ mg_l28_expoB.py: Ftr / Ate aligned with the production cache rows (Rtr = {PRE}Rt
 training block d computed as of its own cutoff c_d = T0 + d days, the test block as of C4 (val) / C7 (final).
 Columns: box/box3_g5.py g5_cols (groups = k-means K20 on the exposure SVD at each cutoff; click shares from clicks < cutoff).
 
-  MODE=val|final CACHE=<cache dir> [PRE=v_] OUT=<path.npz> [DATA_DIR=data] python box/box3_g5_extra.py
+  MODE=val|final CACHE=<cache dir> [PRE=v_] OUT=<path.npz> [DATA_DIR=data] [G6=1] [MERGE=expoB.npz] python box/box3_g5_extra.py
+G6=1: the batch-9 column set (exposure K10/20/40/80 + L1 taste K32/128/512 click shares) instead of G5.
 """
 import os
 import sys
@@ -13,7 +14,8 @@ import time
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from box3_g5 import g5_cols  # noqa: E402
+from box3_g5 import g5_cols, g6_cols  # noqa: E402
+COLS = g6_cols if os.environ.get("G6") == "1" else g5_cols
 
 t0 = time.time(); say = lambda *a: print(f"[{time.time() - t0:6.0f}s]", *a, flush=True)
 DAY, T0 = 86400, 1737331200
@@ -41,7 +43,7 @@ say(f"{MODE}: train rows {len(Rtr):,} blocks {[(d, int((blk == d).sum())) for d 
 def cols(c, rows, S):
     ev = S["r_ev"][rows]; assert (ev.reshape(-1, 10) == ev.reshape(-1, 10)[:, :1]).all(), "rows not in 10-row events"
     assert (S["e_ts"][ev] >= c).all(), "a target event lies before its cutoff"
-    return g5_cols(c, S["r_user"][rows], S["r_item"][rows], ev, T, E)
+    return COLS(c, S["r_user"][rows], S["r_item"][rows], ev, T, E)
 
 
 NAMES = None; Ftr = None

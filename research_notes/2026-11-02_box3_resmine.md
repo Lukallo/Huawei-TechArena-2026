@@ -194,3 +194,21 @@ own K24 caches (`box/drivers/fam2.sh k24 24`, val cache 27 min). One seed per co
 Diminishing: another doubling of training frames (sub-daily cutoffs, more target events) is worth about +0.0001 to the
 single model. The +0.006 single-model gap is not training volume; it has to be features/estimators (what J18's all-blocks
 model tests). Don't spend a box on more frames.
+
+# box3 batch 9: extending G5 (now PASSED in the head: J20 replacing l15_l14hxm +0.00012 4/4, box2)
+
+`box/box3_g6.py` (3.5 min, 2.5 GB), same residual harness (shallow, vs calibrated kept blend). Click shares of the
+candidate's group for exposure groups at 4 resolutions and for taste groups (k-means on unit L1 item vectors at C4):
+
+| arm | R250 | R500 | folds (R250) |
+|---|---|---|---|
+| ex20 (= G5 click part) | +0.00023 | +0.00018 | 4/4 |
+| ex10+20+40+80 | +0.00029 | +0.00027 | 4/4 |
+| ta32 / ta128 / ta512 alone | -0.00003 / +0.00001 / -0.00001 | -0.00009 / -0.00000 / -0.00005 | mixed |
+| ta32+128+512 | -0.00003 | -0.00006 | mixed |
+| **ex all + ta all (G6)** | **+0.00035** | **+0.00035** | 4/4 |
+
+Taste-group shares alone are ~0 (taste is in the vectors already; standalone ta32 within 0.6365 is just a weaker taste
+estimate), but they add about +0.00006 next to the exposure shares, and the multi-resolution exposure shares add about
++0.00006 over K20. G6 = +0.0001 over G5 as a val residual. Builder: `box3_g5.py g6_cols` (reproduces these columns exactly),
+`box3_g5_extra.py G6=1`. Job J21 = the G6 arm of J20.
