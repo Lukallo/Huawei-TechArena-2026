@@ -865,7 +865,7 @@ cheap prototype test, build spec, leak note. The discoverer appends; the gate ex
   slates); the user solve and head are L14's (a scored row adds only its own slate and its own pre-cutoff history, HCUT=1);
   eval dummy labels never enter a fit or a frame.
 
-## L24 [OPEN, rank 1; discoverer R7, 2 Nov; ~1.5 h code, < 1 h box] Cross-fitted JOINT head over the team pool: the pool families' probit ranks + the production exposure block + L1's columns in one small LightGBM (+ MNL) fitted on the val rows INSIDE the gate's own train halves; the "interaction over the rank blend" test, with the W0 artefact subtracted
+## L24 [CODED: tools/loop/mg_l24_joint.py, job block JOB-magpie-L24 in JOBS_DRAFT.md; rank 1; discoverer R7, 2 Nov; ~1.5 h code, < 1 h box] Cross-fitted JOINT head over the team pool: the pool families' probit ranks + the production exposure block + L1's columns in one small LightGBM (+ MNL) fitted on the val rows INSIDE the gate's own train halves; the "interaction over the rank blend" test, with the W0 artefact subtracted
 - **Question it answers.** L15 says the only magpie gain above the noise floor is an INTERACTION (L1's decorrelated taste
   signal next to the exposure channel in one model). The team blend is a rank average with one weight per family: linear in
   probit ranks, no family x exposure or family x taste terms. Two team facts say exposure signal survives on top of the blend
