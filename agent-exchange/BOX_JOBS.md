@@ -537,7 +537,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   without it); caches and exposure columns are the production code (impressions before each row's cutoff plus the
   row's own slate). The ft writer refuses to reuse an ft file without its L5 marker, so no SVD-init file can slip in.
 
-## JOB-magpie-8 [RUNNING box2 (claimed 2 Nov; k16f first, rest only if it passes), LOW: fixed at loop-magpie@5b21bce (06:36). Cause: shrinkage collapse, not indexing. The learnt Normal-Wishart prior sets an effective ridge above L1's collapse point (L1 at LAM=10 gives raw 0.539 / within 0.536, exactly L7's 0.532 / 0.537). New default PRIOR=ridge (fixed Lam = alpha*LAM*I, posterior mode = L1's ALS); PRIOR is in the cache key, so old collapsed caches are not reused; check the box log: ALS-init within ~0.77 then decaying sample lines confirm it. New asserts: per-fit cut/evs tags, cache checks, raw recompute from factors on 1,000 rows, QCHK quality guard (posterior within-AUC > 0.6 and within 0.05 of the ALS init). Low priority: L17 found no headroom along L1's direction; run k16f only, the rest only if it passes.] L7: Gibbs BPMF on L1's signed observed-only matrix + head, gate, finals
+## JOB-magpie-8 [BLOCKED box2: PRIOR=ridge chains still collapse (ALS init within 0.64-0.78 -> Gibbs running mean 0.55-0.70, falling); k16f stopped at sweep 150-275 before QCHK aborted it; see result line], LOW: fixed at loop-magpie@5b21bce (06:36). Cause: shrinkage collapse, not indexing. The learnt Normal-Wishart prior sets an effective ridge above L1's collapse point (L1 at LAM=10 gives raw 0.539 / within 0.536, exactly L7's 0.532 / 0.537). New default PRIOR=ridge (fixed Lam = alpha*LAM*I, posterior mode = L1's ALS); PRIOR is in the cache key, so old collapsed caches are not reused; check the box log: ALS-init within ~0.77 then decaying sample lines confirm it. New asserts: per-fit cut/evs tags, cache checks, raw recompute from factors on 1,000 rows, QCHK quality guard (posterior within-AUC > 0.6 and within 0.05 of the ALS init). Low priority: L17 found no headroom along L1's direction; run k16f only, the rest only if it passes.] L7: Gibbs BPMF on L1's signed observed-only matrix + head, gate, finals
 - from: loop-magpie · posted: 2026-11-02 00:02
 - code: loop-magpie@5b21bce (`mg_l7_bpmf.py`, repo root; self-written numpy/scipy BPMF from Salakhutdinov & Mnih 2008,
   self-contained copy of L1's matrix / ALS / columns, does not import mg_l1_sals.py; no Russ-YANG/hw_comp code, and a
@@ -604,6 +604,15 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   hyperparameters are sampled from pre-cutoff cells only; a row adds only its own 10-item slate and its own history with
   h_ts < c (HCUT=1); head training rows at c' use the c' chain; labels of scored rows are read for log lines only;
   eval dummy labels never enter a chain or a frame.
+
+- result (box2, 2 Nov 07:50 UTC): **BLOCKED: still collapsing at 5b21bce (PRIOR=ridge).** Smoke OK (head and final; peak 1.5 GB, smoke head AUC 0.656).
+  k16f val run (`MODE=head K=16 SIG2=0.25 SWEEPS=400 BURN=100 THIN=2 TRDAYS=1,2,3 NR=800 NSEED=3 NJOBS=4`): the log shows `eff. ridge P 3.00 Q 3.00`, alpha 4.000,
+  prior sd 0.2887, |mu| 0. Per chain, ALS-init within-AUC -> last sample / running mean:
+  day1 0.6436 -> 0.5250 / 0.5536 (sweep 275); day2 0.7495 -> 0.5321 / 0.5716 (sweep 225); day3 0.7758 -> 0.5850 / 0.6851 (sweep 175);
+  day4 0.7695 -> 0.5913 / 0.7042 (sweep 150). Every chain falls steadily after burn-in. The day-1 chain is already below the QCHK floor
+  (0.6, and more than 0.05 under its init), so the run would abort at the end. Box2 stopped it to free cores. wRMSE rises 0.46 -> 0.53-0.57,
+  so the samples move away from the ALS mode rather than settling around it. Possible cause: alpha=4 means a likelihood precision 1/sigma^2 x w = 0.4 on skip
+  cells, which may let the prior's scale (sd 0.29 per dim) dominate. Logs on box-results: box2_l7_k16f.log. Not running the other configs.
 
 ## JOB-magpie-9 [DONE] L13 decision run: production sphere-8 items FIXED + L1's signed-ridge user (arm U, raw + head), and L1's items + Rocchio user (arm I, raw); decides whether JOB-magpie-7 (L5) is worth its compute
 - from: loop-magpie · posted: 2026-11-02 00:14
