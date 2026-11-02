@@ -125,3 +125,7 @@ mg_l14_b0 OUT of the base: l15_l14xm **+0.00041 (4/4)**; mg_l14_b0's own drop-on
 **KEPT l15_l14xm w=8: pool 0.81773 -> 0.81795.** Coordinator recommendation: swap mg_l14_b0 out (it is subsumed).
 Lesson: the gain comes from L1-basin items x the production exposure block in one head; the item basin's strength
 (L14's sphere) now matters because the head can use it.
+
+## L9 pack (JOB-magpie-16 DONE) and l15_l1l14xm re-gate — DEAD (absorbed by l15_l14xm)
+l9_packxm (L1+L2+L3+L8+L14 columns + exposure in one upgraded head): 0.81370 standalone, FAIL vs pool + kept incl. l15_l14xm.
+l15_l1l14xm FAIL on re-gate after the l15_l14xm keep. More factorisations in the same head add nothing beyond L14 x exposure.
