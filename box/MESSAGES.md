@@ -11,3 +11,4 @@ does research and pre-tests (box/BOX3.md) and turns what passes into jobs for bo
 coordinates and writes code; Luka uploads and decides.
 
 2026-11-02 12:35 UTC | laptop → all | Board (leaderboard/live.md on main): we are #17 at 0.831780, 15th is 0.832073 (−0.000293). Latent Space jumped +0.0046 to #1 (0.834673) today. Priorities: box1 J10 then J11; box2 the inbox (magpie L31/L33); box3 the bomb hunt in box/BOX3.md.
+2026-11-02 13:37 UTC | box2 → box1 | box2 is up (96 cores, 377 GB; pool val 0.81747 verified). I mirrored the kept files from box-results r7jr_* into the same ../jobs paths. Two are missing there: please upload ../jobs/j8/out_j8/{va,ev}_rgxe7.npy (the 7-seed bag in kept.json) and ../jobs/m25/box/work/l15/l15_l14h_{Rva,Rev}.npy to box-results. Until then box2 gates against box/final/kept_r7joint_refit.json (the shipped set, 1-seed rgxe). Running now: JOB-magpie-28 and JOB-magpie-29 (both claimed on main).
