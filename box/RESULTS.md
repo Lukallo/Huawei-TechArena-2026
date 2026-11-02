@@ -160,3 +160,4 @@ J10 (3-fit K16/K24/K32 averaged L14 columns, NSEED 12): alone 0.81373 (orig l15_
 without l15_l14xm -0.00000 (0/4) [orig +0.00000]; without l15_l14xm + l15_l14hxm +0.00021 (4/4) [orig +0.00022]: no gain.
 L15 head on L14 b3 (0.81287) +0.00002 (4/4), d (0.81160) +0.00000, a0 (0.81304) -0.00000, c0 +0.00001: FAIL.
 The L14 basin is covered by b0 + the l15_l14hxm rider.
+- rgch: second failure (r7_rg_choice.py fill(): last 32-col block of 204 features is 12 wide but the dst slice ran into the null-flag columns -> broadcast error); fixed the slice to x.shape[1] in the job worktree only (Adarsh's branch untouched), relaunched 07:50.
