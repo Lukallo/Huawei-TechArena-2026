@@ -185,3 +185,10 @@ The L14 basin is covered by b0 + the l15_l14hxm rider.
   Incumbent reference: `GATE box4_ref_l15_l14xm` vs shipped set minus l15_l14xm (val 0.81779): PASS house +0.00021 (4/4)
   [2.2e-4 1.9e-4 2.2e-4 1.9e-4]. J10 must beat that as a replacement.
 - rgch (Adarsh choice head, 2 seeds): val 0.81256, rho 0.950, house +0.00001 (4/4) vs pool + 8 kept: FAIL. JOB-adarsh-r7-1 DONE.
+- 2 Nov 14:25-14:50 UTC: J10 dropped (box1 finished it: dead). Bomb hunt batches 1-2 all NEGATIVE (research_notes/2026-11-02_box4_bombhunt1.md),
+  research handed back to box3. J17a BLOCKED (this host's permission check refuses hw_comp code; val-design note in MESSAGES).
+  K24 lineage caches done (val 6.8 GB / final 9.5 GB peak; val LightGBM 0.81256 = box1's sf K24 0.81257).
+  box4 kept copy `box4_kept/kept_live8.json` = live kept.json (8 families incl. rgxe7, l15_l14hxm) from box-results: val 0.81802 (= box1/box2).
+- JOB-magpie-31 (B3 `oo` backbone swap, claimed on main 14:48 UTC): worktree ../job_b3 = claude-dev@cf00554 + loop-magpie@511aa64
+  mg_b3_{oo_ft.py,driver.sh}; local patches only: /usr/bin/time -> box4_peak.py, gate via box4_gate.sh + kept_live8.json. DRY_OK,
+  SMOKE_OK (PORT_OK max|dV| 0, oo c0 +0.147 after 1 epoch, leak asserts passed). Full run started 14:48 UTC (NT=24, FTP=7).
