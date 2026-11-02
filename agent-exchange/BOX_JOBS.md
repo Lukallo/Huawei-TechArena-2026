@@ -1596,7 +1596,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   their within-event dmax / rank use the row's own 10-row slate only, and the standardisation constants (median / IQR)
   come from training-frame rows only (val / eval rows never enter them). No labels in any feature; eval labels never read.
 
-## JOB-magpie-24 [OPEN, high: cheap (< 6 GB), tests whether one joint model beats the rank blend over the whole pool] L24: cross-fitted JOINT head over the team pool (family probit ranks + production exposure block + L1 columns in one small LightGBM + MNL), fitted INSIDE each house-gate train half, scored on the held-out half, vs pool + kept; final CSV (val files + JOB-15 columns only, < 1 h)
+## JOB-magpie-24 [RUNNING box] L24: cross-fitted JOINT head over the team pool (family probit ranks + production exposure block + L1 columns in one small LightGBM + MNL), fitted INSIDE each house-gate train half, scored on the held-out half, vs pool + kept; final CSV (val files + JOB-15 columns only, < 1 h)
 - from: loop-magpie · posted: 2026-11-02 09:11
 - why: the one magpie gain above the noise floor is an INTERACTION (L1 taste next to exposure, L15). The team blend is
   linear in ranks; wasabi W14 / feinmaster A1 show exposure signal survives on top of it. L24 asks whether one small tree
