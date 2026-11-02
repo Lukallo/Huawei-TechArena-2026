@@ -39,3 +39,13 @@ Gated vs pool + mg_l1b: K32, rand-init, K24, K48, K32 w0.25, w0.05 all **-0.0000
 signed ALS; don't use LAM>=10). Box also kept its own k20r5lw6g (pool val 0.81759). Implication: more L1 configs are
 worthless; only a stronger family in the basin (L14/L15/L5/L6) or a different estimator can add. L20 (sibling basin
 average) is therefore low priority.
+
+## L13 decision run (JOB-magpie-9 DONE, 2 Nov ~04:00) — the ITEM basin is the decorrelator
+Raw (day 4): arm U prod8 items + L1 ridge user cos 0.79328 (rho vs blend 0.912); arm I L1 items + Rocchio 0.78016
+(rho 0.851); L1 raw 0.77435 (0.837); control prod8 + Rocchio 0.79310 (0.915). Between cells: U~P 0.976, I~L1 0.976,
+U~I 0.843 -> the user estimator barely matters; which ITEM vectors you use sets the distance from the blend.
+Arm U head: **0.80580**, rho 0.920 vs blend; box gate (pool + mg_l1b + k20r5lw6g, val 0.81759): **FAIL +0.00000 (0/4)**;
+raw U -0.00002. DEAD as a family (it is the production basin with a different user rule).
+Consequence (coordinator, overriding the literal L13 rule the box applied): rule 1 assumed arm U would be a lineage; it
+carries zero weight, so the real reading is rule 2's: L1's item basin is what decorrelates -> **JOB-magpie-7 (L5:
+production recipe on L1's items) should RUN**, as should L14 (L1 items on the sphere) and L15 (better head on L1 items).
