@@ -78,3 +78,16 @@ Decorrelated but far too weak (Caruana weight 0/48). Files data/box/riaz_*_{va,e
 - k16r5c35g: alone 0.81441, Spearman 0.962, FAIL house -0.00000 (2/4).
 - J6 H1di: h1di_mf alone 0.5276, FAIL (0/4).
 - autokeep 11-01 20:00: KEPT k20r5lw6g w=8. Re-gate vs pool+kept: GATE k20r5lw6g_re: PASS house +0.00008 (4/4), fixed-weight w=8. kept k20r5lw6g w 8.0: pool val 0.81752 -> 0.81759 folds [1.4e-04 2.0e-05 9.0e-05 3.0e-05]
+
+## Overnight gates 1 Nov 19:00-20:20 (house rule vs pool + kept)
+Kept: **k20r5lw6g w=8** (autokeep 20:00): pool val 0.81752 -> **0.81759**, folds [+1.4e-4 +2e-5 +9e-5 +3e-5]. Kept total +0.00012.
+E (all alone 0.8141-0.8152, rho 0.956-0.967): k24g +0.00001, k14lw6g +0.00000, k20lw6g +0.00003 (4/4), k14r5c35g, k16r5c35g,
+k20r5c35g, k24r5g, k18r5g, k16r5g, k20r5g all +0.00000..+0.00001: FAIL. Only r0.5c0.5 + lw0.6 at K20 passed.
+B (K24 ablations): noexpo 0.81272 -0.00000, post +0.00001, rawtaste +0.00000, fttaste +0.00002, rates +0.00001,
+noinit +0.00001, hist +0.00001: all FAIL (dropping a block does not decorrelate enough: rho 0.956-0.960).
+C: k24c_d48 0.81178 -0.00000, k24c_evw 0.81402 +0.00000: FAIL.
+magpie grid (vs pool + mg_l1b): K32 / rand-init / K24 / K48 / K32w0.25 / w0.05: -0.00002..+0.00000 FAIL (siblings
+correlate 0.80-0.90 with mg_l1b); lam10 configs broken (alone 0.66).
+J6 H1di: item2vec 0.7183 rho 0.628 FAIL; MF 0.5276 FAIL. Ife-Ojo BLOCKED (code not in repo).
+Next: lw0.6/1.0 x r0.5c0.5 lineages k16r5lw6, k24r5lw6, k14r5lw6, k20r5lw10; magpie jobs 14,9,13,5,... and
+adarsh-r7-1, wasabi-1/2 via agents; ATU stage 2 resumed.
