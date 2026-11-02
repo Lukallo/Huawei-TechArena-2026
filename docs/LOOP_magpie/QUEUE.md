@@ -239,7 +239,7 @@ cheap prototype test, build spec, leak note. The discoverer appends; the gate ex
 - **Leak note.** Pairs come from slates with e_ts < c only (their own labels are pre-cutoff); history rows h_ts < c; the
   scored slate contributes only its 10 items as columns, never a pair (no label). Eval dummy labels never read.
 
-## L9 [OPEN, rank 5, after L6-L8 raw numbers] Estimator-diverse column pack ("L1x"): one head over L1 (ridge), L7 (posterior), L8 (pairwise), L3 (click-only iALS, mg_l3_clickals.py), L2 (exact-likelihood refinement) and a soft-impute convex fit of the same signed matrix
+## L9 [CODED 2 Nov: mg_l9_adapters.py (mg_head adapters l2 l3 l7 l8 l12 l14 + pack merge) + mg_l9_driver.sh, job draft JOB-magpie-L9 in JOBS_DRAFT.md; run after JOB-magpie-15; L7 optional (L7_CACHE_DIR); soft-impute not built; untested, smoke first] Estimator-diverse column pack ("L1x"): one head over L1 (ridge), L7 (posterior), L8 (pairwise), L3 (click-only iALS, mg_l3_clickals.py), L2 (exact-likelihood refinement) and a soft-impute convex fit of the same signed matrix
 - **Mechanism.** rglgb's strength over our raw-column heads comes from feeding THREE factorisations (WALS, ALS, SVD) and
   generative choice features to one LightGBM (204 columns). L9 does the same inside L1's basin: for each cutoff, the raw
   dot/cos/variance/history columns of every observed-only estimator we have, plus a sixth, soft-impute (nuclear-norm

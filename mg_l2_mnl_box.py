@@ -41,7 +41,7 @@ import torch.nn.functional as TF
 
 E = os.environ.get
 D = E("DATA_DIR", "data"); C4 = 1737676800; C7 = C4 + 3 * 86400; DAY = 86400
-MODE = E("MODE", "head"); assert MODE in ("head", "final"), MODE
+MODE = E("MODE", "head"); assert MODE in ("head", "final", "lib"), MODE   # lib: mg_head.py adapter import, runs nothing
 SMOKE = int(E("SMOKE", 0)); SMOKE_U = int(E("SMOKE_U", 2000))
 K = int(E("K", 16)); A = float(E("A", 0.3)); LAM = float(E("LAM", 3.0)); WS = float(E("WS", 0.1))
 SW = int(E("SW", 2 if SMOKE else 20)); INIT = E("INIT", "svd")

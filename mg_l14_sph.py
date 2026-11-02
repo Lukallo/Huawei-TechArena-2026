@@ -49,7 +49,7 @@ from scipy.stats import rankdata
 from sklearn.metrics import roc_auc_score
 
 D = E("DATA_DIR", "data"); C4 = 1737676800; C3 = C4 - 86400; C7 = C4 + 3 * 86400; DAY = 86400
-MODE = E("MODE", "raw"); assert MODE in ("raw", "head", "final"), MODE
+MODE = E("MODE", "raw"); assert MODE in ("raw", "head", "final", "lib"), MODE   # lib: mg_head.py adapter import, runs nothing
 SMOKE = int(E("SMOKE", 0)); SMOKE_N = int(E("SMOKE_N", 2000))
 KFIT = int(E("K", 16)); A = float(E("A", 0.3)); LAM = float(E("LAM", 3.0))
 WS = float(E("WS", 0.25)); SW = int(E("SW", 2 if SMOKE else 20)); BIAS = int(E("BIAS", 0)); HCUT = int(E("HCUT", 1))

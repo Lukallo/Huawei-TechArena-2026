@@ -64,7 +64,7 @@ from scipy.stats import rankdata
 from sklearn.metrics import roc_auc_score
 
 D = E("DATA_DIR", "data"); C4 = 1737676800; C7 = C4 + 3 * 86400; DAY = 86400
-MODE = E("MODE", "head"); assert MODE in ("head", "final"), MODE
+MODE = E("MODE", "head"); assert MODE in ("head", "final", "lib"), MODE   # lib: mg_head.py adapter import, runs nothing
 SMOKE_N = int(E("SMOKE_N", 2000))
 K = int(E("K", 8 if SMOKE else 24))
 ITERS = int(E("ITERS", 6 if SMOKE else 60))

@@ -152,6 +152,8 @@ class L1(ModuleAdapter):
 # Later lineages: subclass ModuleAdapter (module = "mg_l14_sph", "mg_l2_mnl_box", ...), reuse L1.columns when the script
 # keeps mg_l1_sals' fit/event_features signatures, else call its own fit + frame functions and return (X, names, rows).
 ADAPTERS = {"l1": L1}
+for _m in filter(None, os.environ.get("MG_ADAPTERS", "").split(",")):   # extra adapter modules (e.g. mg_l9_adapters):
+    importlib.import_module(_m).register(sys.modules[__name__])          # register(H) adds H.ModuleAdapter subclasses
 
 
 # ====================================================================== STEP=cols

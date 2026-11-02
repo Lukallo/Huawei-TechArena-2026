@@ -49,7 +49,7 @@ SW = int(os.environ.get("SW", 2 if SMOKE else 25)); INIT = os.environ.get("INIT"
 A = float(os.environ.get("A", 0.3)); WS = float(os.environ.get("WS", 0.1)); L1LAM = float(os.environ.get("L1LAM", 3.0))
 L1SW = int(os.environ.get("L1SW", 2 if SMOKE else 10))
 HCUT = int(os.environ.get("HCUT", 1)); SEED = int(os.environ.get("SEED", 0)); CH = 20000
-assert INIT in ("l1", "svd", "rand") and 0.0 <= DAMP < 1.0 and IBIAS in (0, 1) and MODE in ("head", "final")
+assert INIT in ("l1", "svd", "rand") and 0.0 <= DAMP < 1.0 and IBIAS in (0, 1) and MODE in ("head", "final", "lib")   # lib: mg_head.py adapter import
 TAG = os.environ.get("TAG", f"K{K}_l{LAM}_wh{WH}_n{NOCLK}_d{DAMP}_b{IBIAS}_p{PNORM}_{INIT}")
 OUTN = os.environ.get("OUTN", "mg_l8") + ("_smoke" if SMOKE else "")
 PCH = max(10000, int(4e7 // ((K + 1) ** 2)))   # pair chunk: <= ~320 MB of float64 outer products
