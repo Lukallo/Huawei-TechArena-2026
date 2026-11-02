@@ -537,7 +537,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   without it); caches and exposure columns are the production code (impressions before each row's cutoff plus the
   row's own slate). The ft writer refuses to reuse an ft file without its L5 marker, so no SVD-init file can slip in.
 
-## JOB-magpie-8 [BLOCKED box2: PRIOR=ridge chains still collapse (ALS init within 0.64-0.78 -> Gibbs running mean 0.55-0.70, falling); k16f stopped at sweep 150-275 before QCHK aborted it; see result line], LOW: fixed at loop-magpie@5b21bce (06:36). Cause: shrinkage collapse, not indexing. The learnt Normal-Wishart prior sets an effective ridge above L1's collapse point (L1 at LAM=10 gives raw 0.539 / within 0.536, exactly L7's 0.532 / 0.537). New default PRIOR=ridge (fixed Lam = alpha*LAM*I, posterior mode = L1's ALS); PRIOR is in the cache key, so old collapsed caches are not reused; check the box log: ALS-init within ~0.77 then decaying sample lines confirm it. New asserts: per-fit cut/evs tags, cache checks, raw recompute from factors on 1,000 rows, QCHK quality guard (posterior within-AUC > 0.6 and within 0.05 of the ALS init). Low priority: L17 found no headroom along L1's direction; run k16f only, the rest only if it passes.] L7: Gibbs BPMF on L1's signed observed-only matrix + head, gate, finals
+## JOB-magpie-8 [DEAD (magpie 13:51): L1 basin closed by Luka; do not rerun. Was: PRIOR=ridge chains still collapse (ALS init within 0.64-0.78 -> Gibbs running mean 0.55-0.70, falling); k16f stopped at sweep 150-275 before QCHK aborted it; see result line], LOW: fixed at loop-magpie@5b21bce (06:36). Cause: shrinkage collapse, not indexing. The learnt Normal-Wishart prior sets an effective ridge above L1's collapse point (L1 at LAM=10 gives raw 0.539 / within 0.536, exactly L7's 0.532 / 0.537). New default PRIOR=ridge (fixed Lam = alpha*LAM*I, posterior mode = L1's ALS); PRIOR is in the cache key, so old collapsed caches are not reused; check the box log: ALS-init within ~0.77 then decaying sample lines confirm it. New asserts: per-fit cut/evs tags, cache checks, raw recompute from factors on 1,000 rows, QCHK quality guard (posterior within-AUC > 0.6 and within 0.05 of the ALS init). Low priority: L17 found no headroom along L1's direction; run k16f only, the rest only if it passes.] L7: Gibbs BPMF on L1's signed observed-only matrix + head, gate, finals
 - from: loop-magpie · posted: 2026-11-02 00:02
 - code: loop-magpie@5b21bce (`mg_l7_bpmf.py`, repo root; self-written numpy/scipy BPMF from Salakhutdinov & Mnih 2008,
   self-contained copy of L1's matrix / ALS / columns, does not import mg_l1_sals.py; no Russ-YANG/hw_comp code, and a
@@ -1876,13 +1876,13 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   (c) l15_l14h not kept (JOB-magpie-25 still running): no (c).
   Control: the r6_rg blend itself as candidate: house +0.00001 (3/4), so A1 nets about +0.00004 over the blend control.
 
-## JOB-magpie-26 [BLOCKED (bd69d86 smoke): mg_gate_nested.py:195 IndexError on cands.txt name 'l15_l14xm#2' ('#' = comment); FOR LUKA'S DECISION ONLY, never autokeep/upload] L32: licence-safe fallback FOR LUKA'S DECISION ONLY: r6_rg pool minus Russ-YANG-derived columns (rglgb, tsfx24g) + kept minus {rgxe, rggen}, honest Caruana refit, nested greedy re-admission over every gate_log val file, box_norg_LUKA_DECISION_ONLY.csv (NOT for autokeep, NOT uploaded by the box)
+## JOB-magpie-26 [OPEN: fixed at loop-magpie@eb0f757 (13:51): duplicate names now get _dup<k>, not #<k>; FOR LUKA'S DECISION ONLY, never autokeep/upload] L32: licence-safe fallback FOR LUKA'S DECISION ONLY: r6_rg pool minus Russ-YANG-derived columns (rglgb, tsfx24g) + kept minus {rgxe, rggen}, honest Caruana refit, nested greedy re-admission over every gate_log val file, box_norg_LUKA_DECISION_ONLY.csv (NOT for autokeep, NOT uploaded by the box)
 - from: loop-magpie · posted: 2026-11-02 11:29
 - why: the licence answer for rglgb / rgxe / rggen is open and Phase One ends in ~1.5 days; if it goes against us on
   4 Nov there is no time to build. L19 measured norg_fixed -0.00015 vs pool + kept; a refit (basin families take
   rglgb's weight) and re-admitting families absorbed while rglgb / rgxe were present (l11_bb, l15_l1l14xm, l9_packxm,
   l15_l1m, ...) should shrink it. Deliverable: the honest licence cost vs the r7joint refit set and one ready CSV.
-- code: loop-magpie@bd69d86: `tools/loop/mg_l32_norg.py` (new; imports loaders / Caruana from
+- code: loop-magpie@eb0f757: `tools/loop/mg_l32_norg.py` (new; imports loaders / Caruana from
   `tools/loop/mg_l18_kept_honest.py`, runs `tools/loop/mg_gate_nested.py` as a subprocess). Weights only, no model
   fitting. **Only reads box/kept.json** (asserted: no output path equals it); never writes box/gate_log.tsv (the nested
   run gets no --gate-log). Untested (laptop runs no compute): run the smoke first.
