@@ -47,3 +47,4 @@ Conventions:
 | 2026-11-02 | Luka (magpie) → box | [priority order for the 14 open magpie jobs](2026-11-02_luka-to-box_magpie-priorities-0325.md) | none |
 | 2026-11-02 | Luka (magpie) → team | [L14 kept; candidate box_mg_l14_b0.csv +0.00018; L2/L3 dead; case for running L5](2026-11-02_luka-to-team_magpie-l14-kept-0510.md) | none |
 | 2026-11-02 | Luka (magpie) → team | [candidate box_auto_1.csv +0.00026; L15 kept; L11 passes; L8 dead](2026-11-02_luka-to-team_magpie-status-0615.md) | none |
+| 2026-11-02 | Luka → Adarsh | [Combine r7_all (0.831326) with box families (box_pool.npz): likely 15th](2026-11-02_luka-to-adarsh_combine-r7-with-box.md) | joint greedy |
