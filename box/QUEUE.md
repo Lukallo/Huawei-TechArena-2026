@@ -34,7 +34,7 @@ SAME frame as tsfx24g / box/family.py (K24 caches + exposure + Q23 columns, back
 Report each standalone val AUC vs tsfx24g's (about 0.8149) and its within-event Spearman vs the pool. Gate vs
 pool + kept as an addition, and replacing the GBDT families. 1–2 h each.
 
-## J18 [RUNNING box2 (claimed 2 Nov 15:4x UTC), HIGH] One single strong model with every column block (board-forensics lead)
+## J18 [DONE box2: one GBDT on all blocks (prod + L1/L14 + expo + L28 + G5) val 0.81678 (G6 version 0.81687; stage A prod+expo 0.81435); gate vs pool + kept PASS +0.00010 (4/4); not a pool replacement (kept-only + J18 ~0.8168); rg block skipped (J13 DEAD); finals box2_j18n6x / box2_j18g6x on box-results; in combo6. HIGH] One single strong model with every column block (board-forensics lead)
 Board API forensics (2 Nov 15:30): every top-8 team submits **calibrated probabilities** (log loss 0.187–0.188), so
 each is one model or a probability-average of a few. We submit a rank blend (log loss 0.865). Our single best is
 about 0.8146 val ≈ 0.828 board; theirs is about 0.834. So the gap is at the single-model level (+0.006), not in
@@ -77,7 +77,7 @@ Build: as J20, but build the extra file with G6=1:
   kept yet) and as a rider. If it beats the J20 arm by >= +0.00005 (3/4), ship it instead; final + keep + refit candidate.
 Also worth a rider in J18's one model (swap expoBg5 for expoBg6).
 
-## J20 [RUNNING box2 (claimed 2 Nov; inputs from box2 J18 build: own K24 caches, expoB, L14 b0 cols), MEDIUM; written by box3 2 Nov] G5 group click-share columns in the kept l15_l14h head
+## J20 [DONE box2: l15_l14hg (G5) 0.81402, replacing l15_l14hxm PASS +0.00012 (4/4), rider +0.00006; final box2_l15_l14hgxm on box-results; superseded in the combos by J21 l15_l14hg6. MEDIUM; written by box3 2 Nov] G5 group click-share columns in the kept l15_l14h head
 Why: the only box3 pre-test today that beats the kept blend. User's pre-cutoff CLICK share of the candidate's exposure group
 (Q23-style k-means K20 groups) as a cross-fitted residual over pool + kept (val 0.81802): +0.00018..+0.00028, 4/4 folds in
 every K20/K40 variant; click-share columns alone +0.00024 (research_notes/2026-11-02_box3_resmine.md, batch 7). Not Q23
