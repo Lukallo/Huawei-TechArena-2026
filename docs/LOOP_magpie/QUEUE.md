@@ -1274,7 +1274,7 @@ cheap prototype test, build spec, leak note. The discoverer appends; the gate ex
 - Leak: training rows use labels after their own cutoff but before the split end (never the row's own event, never
   val/eval labels); competition-legal, crosses the team's self-imposed rule for training rows only; val stays honest.
 
-## B2 [OPEN, rank 2, 10 min, val files only; BIGSTEP.md §2 B2] Between-event audit of the shipped refit blend (box_r7joint_refit) with a stop rule
+## B2 [CODED (tools/loop/mg_b2_between.py; JOBS_DRAFT JOB-magpie-B2), rank 2, 10 min, val files only; BIGSTEP.md §2 B2] Between-event audit of the shipped refit blend (box_r7joint_refit) with a stop rule
 - Rebuild s = refit blend on the 479,090 pool rows (box/refit_write.py weights). (a) global and within AUC; (b) 2-fold
   cross-fitted isotonic p, S_e = sum p per event, has-click event AUC of S_e (pool 0.6737); (c) lambda scan of
   log q + lambda log S_e, lambda in {0.6..1.5} chosen on one event half, scored on the other; (d) cohort calibration
