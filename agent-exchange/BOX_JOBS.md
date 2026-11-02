@@ -384,7 +384,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   be scored, their dummy labels never enter a fit or a frame (asserted).
 - coordinator note: the two L6 val runs may peak ~150 GB together (unmeasured); run them one after the other if RAM is short, NJOBS=1 if the fork pool hangs.
 
-## JOB-magpie-6 [OPEN] L8 pairwise-difference factorisation (p_u.(q_click - q_skip) + b_j - b_i = 1 on within-slate pairs) + own head, val grid, gate, finals
+## JOB-magpie-6 [RUNNING box] L8 pairwise-difference factorisation (p_u.(q_click - q_skip) + b_j - b_i = 1 on within-slate pairs) + own head, val grid, gate, finals
 - from: loop-magpie · posted: 2026-11-01 23:55
 - code: loop-magpie@7c857c9 (`mg_l8_pairfac.py`, repo root; self-written numpy/scipy, self-contained copy of L1's
   signed ALS as the init, does not import mg_l1_sals.py)
@@ -736,7 +736,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   own columns; val columns from the day-4 fit, eval from the 27 Jan fit; labels of scored rows are read for log lines
   only; exposure / Q23 / backbone are the production code unchanged.
 
-## JOB-magpie-12 [OPEN] L12: observed-only hierarchical Poisson factorisation with an impression offset (y_ui ~ Poisson(n_ui theta_u.beta_i), closed-form CAVI) -> rate / sd / cos columns + LightGBM head, gate, finals
+## JOB-magpie-12 [RUNNING box] L12: observed-only hierarchical Poisson factorisation with an impression offset (y_ui ~ Poisson(n_ui theta_u.beta_i), closed-form CAVI) -> rate / sd / cos columns + LightGBM head, gate, finals
 - from: loop-magpie · posted: 2026-11-02 00:20
 - code: loop-magpie@ee06742 (`mg_l12_hpf.py`, repo root; self-written numpy/scipy CAVI from Gopalan, Hofman & Blei 2015
   with the exposure offset added; data load / context columns / MODE plumbing copied from mg_l7_bpmf.py / mg_l1_sals.py,
