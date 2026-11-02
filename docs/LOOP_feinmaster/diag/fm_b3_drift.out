@@ -1,0 +1,20 @@
+[    5s] joint b14 baseline within 0.7891; a-rate 0.629
+  time d0-1 vs d2-3    items clicks [5,10) n  14084: mean cos(VA,VB) 0.3998
+  time d0-1 vs d2-3    items clicks [10,20) n   4958: mean cos(VA,VB) 0.6278
+  time d0-1 vs d2-3    items clicks [20,40) n    931: mean cos(VA,VB) 0.7953
+  time d0-1 vs d2-3    items clicks [40,1000000000) n     61: mean cos(VA,VB) 0.8887
+  time d0-1 vs d2-3    users clicks [4,8) n  12471: mean cos(UA,UB) 0.3915
+  time d0-1 vs d2-3    users clicks [8,16) n   6779: mean cos(UA,UB) 0.6120
+  time d0-1 vs d2-3    users clicks [16,1000000000) n   2591: mean cos(UA,UB) 0.8148
+  time d0-1 vs d2-3    val within: V_A 0.6967 V_B 0.6989 | U_A 0.6665 U_B 0.6694
+[  216s] time d0-1 vs d2-3 done
+  random halves        items clicks [5,10) n  14084: mean cos(VA,VB) 0.4015
+  random halves        items clicks [10,20) n   4958: mean cos(VA,VB) 0.6332
+  random halves        items clicks [20,40) n    931: mean cos(VA,VB) 0.8022
+  random halves        items clicks [40,1000000000) n     61: mean cos(VA,VB) 0.8944
+  random halves        users clicks [4,8) n  12476: mean cos(UA,UB) 0.3933
+  random halves        users clicks [8,16) n   6780: mean cos(UA,UB) 0.6112
+  random halves        users clicks [16,1000000000) n   2591: mean cos(UA,UB) 0.8155
+  random halves        val within: V_A 0.6986 V_B 0.6983 | U_A 0.6705 U_B 0.6681
+[  472s] random halves done
+fm_peak: Maximum resident set size 1.00 GB, wall 477s, exit 0

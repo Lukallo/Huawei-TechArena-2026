@@ -235,3 +235,25 @@ empty 0, delay48 5.3. A = extras in the profile sum/count only; B = also in the 
   family gates (no fitted g) give the same picture (+0.00017/+0.00018 net r6, +0.00007/+0.00008 box).
 - Leak: U, V fit only on events/impressions/labels with ts < C4 plus history clicks h_ts < T0; every pool row is at/after C4; no
   pool-row slate or label enters the fit; labels only in the gate. Verdict: **FB2.3 DONE (pass)** -> QUEUE_A A2.
+
+## A2 built (2 Nov 15:30-15:58, fm-builder): joint MAP b14 eval scores, two CSVs KEPT
+- Eval fit `fm_a2_joint.py 14 2 ev` / `9 2 ev` (driver `logs_feinmaster/driver_a2.sh`): all 686,824 train events (< C7) with slates + clicks;
+  warm-up = train histories h_ts < T0 (577,679 keys) + eval.npz histories (all 708,389 strictly before their eval event; 708,384 keys,
+  pre-T0 345,376 of which 98.99% already in train warm-up; [T0, C7) 363,008 keys, **match to labelled train clicks 100.000%**, none >= C7)
+  -> 3,489 new warm-up keys (pre-T0 clicks). Start V = sphfit `data/sphfit_c1737676800_k24_lw.npy` (C4; no C7 sphfit cache exists).
+  Peaks b14 1.48 GB / 272 s, b9 1.46 GB / 348 s. Outputs `data/fm_joint_b14_ev.npy`, `data/fm_joint_b9_ev.npy` (eval.npz row order),
+  U/V caches `data/fm_b2_joint_b{14,9}_ev_{U,V}.npy`.
+- Sanity (`fm_a2_combine.py`, 0.36 GB): b14 eval sd 0.3605 / val 0.3611; zero rows 0.56% / 0.68%; eval users with no event/click 294 of
+  52,939 (0.56%) vs val 325 of 47,909. Within-event Spearman vs r6_rg blend: b14 eval 0.866 vs val 0.878; b9 eval 0.891 vs val 0.896.
+- Combos: eval.npz is 52,939 contiguous 10-row r_ev blocks (checked); cen by r_ev group == block cen (asserted). Val files reproduce
+  exactly with g = 0.105 (a1joint14) and g = 0.08875 (a1boxjoint14, logged as 0.0888; eval uses 0.08875). `data/fm_a1joint14_ev.npy`,
+  `data/fm_a1boxjoint14_ev.npy`; within Spearman vs A1 eval 0.9907 / val 0.9912.
+- Gates (driver `driver_a2g.sh`): r6_rg a1joint14 **+0.00056 [56 48 57 63]e-5 4/4** (A1 alone +0.00024 -> +0.00032 over A1 file, net +0.00028),
+  full-val Caruana {a1joint14 48} -> `submission_feinmaster_a1joint14.csv` (fmtcheck OK, Spearman vs exporesid CSV 0.9987), peak 0.53 GB.
+  box_auto_2 a1boxjoint14 **+0.00027 [25 23 29 31]e-5 4/4** (a1box alone +0.00007 -> +0.00020, net +0.00016), peak 0.64 GB ->
+  `submission_feinmaster_a1boxjoint14.csv` = rank(fm_a1boxjoint14_ev)/(n+1) in r_rowid order (fmtcheck OK, Spearman vs a1box CSV 0.9991).
+- CAVEAT: g (0.105 / 0.08875) was chosen once on all val labels; the no-g family gates (+0.00018 net r6, +0.00008 net box over A1) are the
+  conservative figures. The box file clears the +0.00015 CSV bar only on the g-fitted number.
+- Leak: eval U, V use train events/impressions/labels (all < C7 <= every eval event) plus history clicks strictly before each eval event
+  (prediction-time input; the [T0, C7) ones are exactly the labelled train clicks, deduped); eval slates and eval labels never enter the
+  fit; val labels used only in the gates. Verdict: **A2 KEPT** (both CSVs).

@@ -1,0 +1,24 @@
+[    5s] joint b14 baseline within 0.7891; a-rate 0.629
+  noise control over A1+joint14                -0.000022 folds [ 0.e+00  0.e+00  1.e-05 -1.e-04] (2/4 > 0) g [0.0, -0.01, -0.01, -0.02]
+[  106s] outer 0: nll -4297850 |V| q05/50/95 [1. 1. 1.] cos(V,V0) 0.990
+[  197s] outer 1: nll -4316198 |V| q05/50/95 [1. 1. 1.] cos(V,V0) 0.984
+   val within-ll eps 0.00 beta x0.5: -2.1180
+   val within-ll eps 0.00 beta x0.75: -2.7024
+   val within-ll eps 0.00 beta x1.0: -3.3773
+   val within-ll eps 0.05 beta x0.5: -1.9839
+   val within-ll eps 0.05 beta x0.75: -2.2456
+   val within-ll eps 0.05 beta x1.0: -2.4518
+   val within-ll eps 0.10 beta x0.5: -1.9320
+   val within-ll eps 0.10 beta x0.75: -2.1273
+   val within-ll eps 0.10 beta x1.0: -2.2800
+   val within-ll eps 0.20 beta x0.5: -1.8813
+   val within-ll eps 0.20 beta x0.75: -2.0072
+   val within-ll eps 0.20 beta x1.0: -2.1076
+   val within-ll eps 0.30 beta x0.5: -1.8638
+   val within-ll eps 0.30 beta x0.75: -1.9483
+   val within-ll eps 0.30 beta x1.0: -2.0189
+  mix eps0.1: within 0.7856 (dir 0.7856) global 0.7864 | rho-within vs blend +0.903 vs joint14 +0.977
+  mix eps0.1 over A1                           +0.000219 folds [0.0002  0.00029 0.00015 0.00023] (4/4 > 0) g [0.09, 0.085, 0.095, 0.09]
+  mix eps0.1 over A1+joint14                   -0.000002 folds [ 0.e+00 -0.e+00 -1.e-05  0.e+00] (1/4 > 0) g [0.0, -0.005, 0.005, -0.005]
+  mix eps0.1 minus joint14, over A1+joint14    -0.000011 folds [-2.e-05 -2.e-05  0.e+00  0.e+00] (0/4 > 0) g [0.005, -0.005, 0.0, 0.0]
+fm_peak: Maximum resident set size 1.20 GB, wall 262s, exit 0

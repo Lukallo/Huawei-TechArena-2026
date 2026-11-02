@@ -1,0 +1,7 @@
+15:32:20 start fm_b3_drift (attempt 1, peak 3 GB, free 24.81 GB)
+15:40:16 done fm_b3_drift
+15:42:16 start fm_b3_mix10 (attempt 1, peak 3 GB, free 25.34 GB)
+15:46:38 done fm_b3_mix10
+15:46:38 start fm_b3_rad20 (attempt 1, peak 3 GB, free 25.83 GB)
+15:51:16 done fm_b3_rad20
+15:51:16 start fm_b3_mix25 (attempt 1, peak 3 GB, free 26.41 GB)

@@ -1,0 +1,5 @@
+15:37:47 start gate_a2_r6 (attempt 1, peak 1.5 GB, free 22.93 GB)
+15:39:48 start gate_a2_box (attempt 1, peak 1.5 GB, free 22.90 GB)
+15:46:15 done gate_a2_r6
+15:50:06 done gate_a2_box
+15:50:06 DRIVER_A2G finished

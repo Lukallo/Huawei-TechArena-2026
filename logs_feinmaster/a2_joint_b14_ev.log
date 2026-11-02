@@ -1,0 +1,11 @@
+[    0s] start V /home/reddy/Huawei-TechArena-2026/data/sphfit_c1737676800_k24_lw.npy
+[    1s] mode ev: events 686824 of 686824
+[    3s] eval history clicks 708389, strictly before their event 1.000000
+[    4s] eval hist keys 708384: pre-T0 345376 (in train warm-up 0.9899), [T0,C7) 363008 -> match to labelled train clicks 1.000000, >= C7 0
+[    6s] warm-up keys: train 577679 + eval-new 3489
+[   57s] outer 0 after U: loglik 2233679
+[  118s] outer 0 after V: loglik 2484014  |V| median 1.000 cos(V,V0) mean 0.951
+[  182s] outer 1 after U: loglik 2537118
+[  267s] outer 1 after V: loglik 2556718  |V| median 1.000 cos(V,V0) mean 0.934
+[  267s] wrote data/fm_joint_b14_ev.npy: sd 0.3605, zero rows 2940, eval users with U=0 294 of 52939
+fm_peak: Maximum resident set size 1.48 GB, wall 272s, exit 0

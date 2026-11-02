@@ -21,7 +21,7 @@ order to eval.npz r_rowid order. Write `data/fm_exporesid_ev.npy` (eval.npz orde
 **Leak.** Impressions only (labels never read for features); base < cutoff, own slate, history (given at prediction time) h_ts < T0.
 **Built (2 Nov 00:33, fm-builder).** `fm_a1_exporesid.py va|ev`; outputs `data/fm_exporesid_{va,ev}.npy`, `submission_feinmaster_exporesid.csv`. Eval history [T0, C7) 100% base impressions. Peaks val 1.31 GB, eval 1.75 GB, gate 0.58 GB. fm_gate +0.00024 4/4 (net +0.00020). KEPT.
 
-## A2 [OPEN] joint MAP family: cos(U_u, V_i) of the joint MAP (users AND items on S^7), from FB2.3
+## A2 [KEPT: submission_feinmaster_a1joint14.csv (r6 +0.00056 4/4, net +0.00028 over A1), submission_feinmaster_a1boxjoint14.csv (box +0.00027 4/4, net +0.00016)] joint MAP family: cos(U_u, V_i) of the joint MAP (users AND items on S^7), from FB2.3
 **Source.** FB2.3 (RESULTS.md "FB2.3 gated"). fm_gate: one column A1 + 0.105 cen(u.v_b14) +0.00056 4/4 on r6_rg vs A1 alone +0.00024
 (**+0.00032 [34 26 33 34]e-5 4/4 over A1, net +0.00028**); on box_auto_2 a1box + 0.0888 cen(b14) +0.00027 vs +0.00007 (+0.00020 4/4, net +0.00016).
 As a separate family: b14 +0.00022 / b9 +0.00021 over A1 (r6), +0.00012 / +0.00011 over a1box. Beta 14 gated best; b9 second.

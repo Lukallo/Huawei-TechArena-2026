@@ -1,0 +1,25 @@
+[    4s] joint b14 baseline within 0.7891; a-rate 0.629
+  noise control over A1+joint14                -0.000022 folds [ 0.e+00  0.e+00  1.e-05 -1.e-04] (2/4 > 0) g [0.0, -0.01, -0.01, -0.02]
+[  112s] outer 0: nll -11341978 |V| q05/50/95 [2.152 3.    3.   ] cos(V,V0) 0.993
+[  202s] outer 1: nll -11410634 |V| q05/50/95 [2.098 3.    3.   ] cos(V,V0) 0.989
+   val within-ll eps 0.00 beta x0.5: -4.7506
+   val within-ll eps 0.00 beta x0.75: -6.9605
+   val within-ll eps 0.00 beta x1.0: -9.2033
+   val within-ll eps 0.05 beta x0.5: -2.7208
+   val within-ll eps 0.05 beta x0.75: -2.9354
+   val within-ll eps 0.05 beta x1.0: -3.0516
+   val within-ll eps 0.10 beta x0.5: -2.4811
+   val within-ll eps 0.10 beta x0.75: -2.6383
+   val within-ll eps 0.10 beta x1.0: -2.7234
+   val within-ll eps 0.20 beta x0.5: -2.2439
+   val within-ll eps 0.20 beta x0.75: -2.3485
+   val within-ll eps 0.20 beta x1.0: -2.4053
+   val within-ll eps 0.30 beta x0.5: -2.1186
+   val within-ll eps 0.30 beta x0.75: -2.1942
+   val within-ll eps 0.30 beta x1.0: -2.2354
+  rad kappa20: within 0.7837 (dir 0.7832) global 0.7844 | rho-within vs blend +0.891 vs joint14 +0.984
+  rad kappa20 over A1                          +0.000253 folds [0.00032 0.00016 0.00027 0.00027] (4/4 > 0) g [0.09, 0.095, 0.09, 0.09]
+  rad kappa20 over A1+joint14                  -0.000004 folds [-1.e-05 -1.e-05  0.e+00  0.e+00] (0/4 > 0) g [-0.005, 0.01, 0.0, 0.0]
+  rad kappa20 minus joint14, over A1+joint14   -0.000004 folds [ 0.e+00 -2.e-05  0.e+00 -0.e+00] (0/4 > 0) g [0.0, 0.01, 0.0, 0.005]
+  item norm alone, over A1+joint14             -0.000009 folds [ 2.e-05  1.e-05 -8.e-05  1.e-05] (3/4 > 0) g [-0.005, -0.005, -0.015, -0.005]
+fm_peak: Maximum resident set size 1.07 GB, wall 278s, exit 0

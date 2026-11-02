@@ -1,0 +1,8 @@
+eval layout: 10-row contiguous blocks per r_ev True | events 52939 == blocks 52939 | rows/event all 10 True
+val a1joint14: implied g 0.10500, max |file - (base + g_hat cen)| 6.11e-16
+val a1boxjoint14: implied g 0.08875, max |file - (base + g_hat cen)| 5.00e-16
+b14: eval sd 0.3605 mean +0.0131 zeros 0.0056 | val sd 0.3611 mean +0.0141 zeros 0.0068
+   eval users 52939, users with all-zero score (no event/click) 294 (0.0056); val users 47909, zero 325
+b14: within Spearman vs r6_rg blend: eval 0.8664 | val 0.8777
+within Spearman eval: a1joint14 vs A1 0.9907 (val 0.9912); a1boxjoint14 vs a1box 0.9923
+fm_peak: Maximum resident set size 0.36 GB, wall 9s, exit 0
