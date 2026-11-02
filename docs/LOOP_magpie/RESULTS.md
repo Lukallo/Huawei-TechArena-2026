@@ -203,3 +203,6 @@ box3/box4 on the bomb hunt (box4 batch 1 negative: off-log clicks, item-CTR drif
 
 ## B3 outside-option fine-tune as K24 backbone (JOB-magpie-31, box4) — DEAD
 net +0.00004 (4/4) vs same-recipe control, below the +0.00015 bar; no finals.
+
+> **BOARD (2 Nov 17:40, laptop): `box2_r7joint_a2.csv` = 0.832010**, +0.00023 over 0.831780 (predicted +0.00028, carry 0.82x). Team best.
+> 15th 0.832491 (gap -0.00048). Live on the boxes: G5/G6 group click-share columns (box3), J18 single all-blocks model, J19-J21.
