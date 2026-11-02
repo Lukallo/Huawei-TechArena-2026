@@ -22,5 +22,5 @@ if 'SEED0' not in s:
     s=s.replace('        prm["seed"] = sd\n','        prm["seed"] = sd + int(os.environ.get("SEED0", 0))  # box6 local edit: seed offset\n'); open(p,'w').write(s)
 P
 git diff --stat
-BOX=$B VDIR=$B/$D VPRE=v_ FDIR=$B/$D ARMS="l15_l14h l15_l1l14" FINAL_ARMS="l15_l1" CP=22 NT=16 ARM_P=2 nohup bash mg_l15_driver.sh run > box/logs/box6_l15_run.out 2>&1 &
+mkdir -p box/logs; BOX=$B VDIR=$B/$D VPRE=v_ FDIR=$B/$D ARMS="l15_l14h l15_l1l14" FINAL_ARMS="l15_l1" CP=22 NT=16 ARM_P=2 nohup bash mg_l15_driver.sh run > box/logs/box6_l15_run.out 2>&1 &
 cd $B; bash box/drivers/box6_j22.sh $WT box/work/k20 box6_j18k20g6

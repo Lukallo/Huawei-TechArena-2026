@@ -284,3 +284,7 @@ Own caches: K24 (box/drivers/box6_fam2.sh k24 24; val 6.1 GB / final 9.3 GB peak
   +0.00001 within vs bar +0.0030). **JOB-magpie-34 B13 DEAD** (LEAKTEST OK; X - calib -0.00008, 0/4). JOB-magpie-39 B18
   (GROW x1.42 day-6 check) running.
 - JOB-magpie-30 (B5 nested re-admission, 106 candidates vs pool + 8 kept, box1): VERDICT DEAD, outer +0.00002 (SE 0.00001), null max +0.00000, re-admitted none; B6 dead with it. Report box/b5_readmit.md (box-results).
+- **JOB-magpie-37 B17** (11-way slate-MNL + outside option mixed with binary as a LightGBM custom objective, inside the production
+  K24 exposure family; loop-magpie@42df5ad after box6 reported the cross-frame event-id assert): **DEAD.** Control m=0 0.81436;
+  m 0.3 / 0.7 / 1 = 0.81412 / 0.81278 / 0.81153 (-0.00023 / -0.00158 / -0.00283, each 0/4 folds, bootstrap CIs all below 0);
+  MNL arms early-stop at 50-100 rounds. Best arm gate vs pool + kept -0.00001 (1/4). ~17 min, ~6 GB per family. Details on main BOX_JOBS.
