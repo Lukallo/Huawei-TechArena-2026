@@ -415,3 +415,16 @@ Gate: s0 = fm_a1joint14_va (A1 + 0.105 cen(j14)), Gate.one 4 user folds; noise -
 - Watch 22:58: board Learn2RecSmartly #18 0.832010 -> **0.832088** (+0.000078; leaderboard fetches 22:43 / 22:58). New box2_a2_combo6.csv (22:41): rank corr vs box2_r7joint_a2 0.99941, vs combo4 0.99994, vs refit 0.99803 -> contains A2. The new best is an A2 combo (which file is not recorded on main). No A2-free new base, no BOX_JOBS request.
 - Gate request 2 Nov ~23:05 (Nihal): box2_a2_combo4 vs box2_r7joint_a2 with fm_gate. NOT RUN: both are eval-only CSVs (529,390 eval rows, no labels); fm_gate needs val scores in pool va_rowidx order. No combo4 val scores or recipe on box-results / box-candidates / BOX_JOBS (main checked 23:05). Label-free only: rank corr combo4 vs box2_r7joint_a2 0.99950, vs combo3 0.99996, vs refit 0.99813. Needs combo4's va scores (or its recipe) from the box.
 - JOB-feinmaster-3 posted on main 3e51460 (Nihal 23:20): combo4 / combo6 val scores (pool va_rowidx order) or a box house gate vs box2_r7joint_a2, and which file scored 0.832088. Local gate staged: QUEUE_A A4 WAITING, logs_feinmaster/driver_c46.sh.
+
+## A4: box2_a2_combo4 / combo6 vs box2_r7joint_a2 (2 Nov 23:19-23:25, coordinator; JOB-feinmaster-3 box2 export box2_a2_combos_va.zip; driver_c46, logs gate_c46_*.log)
+- Inputs: box val scores (pool va_rowidx order, asserted; box a2_va vs local fm_a2r7_va corr 0.99999994, max |d| 0.15). IN-SAMPLE (Caruana-48 weights
+  fit on all val): a2 0.81856, combo4 0.81879, combo6 0.81880. Each = probit(rank(blend)) + R + 0.105 J on its own base (combo bases add box2_l15_l14hg6
+  (J21 G6) 10/48, box2_j18g6x 5-6, box4/box5 MNL+G6, rgxe 9).
+- fm_gate, base = box_r7joint_refit pool, same folds: a2 +0.00032 [33 26 33 36]e-5; combo4 +0.00055 [58 45 54 62]e-5 (standalone 0.81879, Spearman vs
+  blend 0.9885); combo6 +0.00056 [61 47 55 63]e-5 (0.81880, 0.9878). **combo4 - a2 +0.00023 [25 19 21 26]e-5 4/4; combo6 - a2 +0.00024
+  [28 21 22 27]e-5 4/4** -> keep PASS, CSV bar PASS, team-note bar (+0.0005) not reached.
+- Box honest numbers (both sets refit by Caruana on each train half, scored on the test half): combo4 - a2 +0.00024 [28 21 22 27]e-5, combo6 - a2
+  +0.00026 [29 20 23 31]e-5, combo3 +0.00024, all 4/4. Local (in-sample weights) and honest agree within 0.00002.
+- Board: 0.832010 = box2_r7joint_a2.csv (box laptop note 17:40); 0.832088 file unknown to box2 (Luka uploads). combo4/combo6 expected about
+  +0.00023..0.00026 over 0.832010 at 1:1 carry, i.e. ~0.83224-0.83227.
+- CSVs: the box files box2_a2_combo4.csv / box2_a2_combo6.csv on box-candidates (eval rebuilt exactly from the same weights, box2); no local copy.

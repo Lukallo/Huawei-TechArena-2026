@@ -5,8 +5,8 @@
 cd "$(dirname "$(readlink -f "$0")")/.." || exit 1
 . tools/loop/fm_ramgate.sh
 BP=$HOME/fm_pool_r7/pool_box_r7joint_refit; RV=data/fm_pool_rva.npy; C=$HOME/fm_combo_va
-for k in combo4 combo6; do
+for k in a2 combo4 combo6; do
   [ -f $C/${k}_va.npy ] || { echo "$(date +%T) missing $C/${k}_va.npy"; continue; }
-  run_bg gate_$k logs_feinmaster/gate_$k.log 1.5 POOL=$BP.npz POOL_W=$BP.json python3 fm_peak.py python3 -u tools/loop/fm_gate.py $k:$C/${k}_va.npy:$RV
+  run_bg gate_c46_$k logs_feinmaster/gate_c46_$k.log 1.5 POOL=$BP.npz POOL_W=$BP.json python3 fm_peak.py python3 -u tools/loop/fm_gate.py $k:$C/${k}_va.npy:$RV
 done
 wait; echo "$(date +%T) DRIVER_C46 finished"
