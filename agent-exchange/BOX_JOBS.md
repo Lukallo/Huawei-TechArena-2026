@@ -1800,3 +1800,5 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
 - resources: export seconds to minutes, < 2 GB; gate minutes.
 - leak check: no new features; existing kept-family files and A1 (features from impressions before each cutoff, own slate,
   history with h_ts < T0; labels never used for features).
+
+- 2026-11-02 11:07 box QUEUE J8: Adarsh's rggen + rgxe rebuilt on the box (6822198, rg4 frames from JOB-adarsh-r7-1) and kept (house +0.00006 4/4 each vs pool + box kept). Candidates on box-candidates: **box_r7joint.csv** (fixed weights, val 0.81798 = +0.00051 over r6_rg, 4/4) and **box_r7joint_refit.csv** (Caruana-refit weights, held-out +0.00021 over the fixed blend 4/4; rgxe replaces rglgb). box_pool.npz updated (7 families).
