@@ -1,0 +1,12 @@
+13:24:11 start lft_k24_d4 (attempt 1, peak 4 GB, free 26.46 GB)
+13:26:04 done lft_k24_d4
+13:26:11 start fm_b1_bayes_replica_r (attempt 1, peak 4 GB, free 26.45 GB)
+13:29:04 start lsph_k24_d4 (attempt 1, peak 4 GB, free 22.52 GB)
+13:32:53 done lsph_k24_d4
+13:37:53 start fm_b1_ceiling_r (attempt 1, peak 7 GB, free 21.01 GB)
+13:38:52 done fm_b1_ceiling_r
+13:55:59 FAILED fm_b1_bayes_replica_r, tail:
+  File "numpy/random/_generator.pyx", line 899, in numpy.random._generator.Generator.choice
+ValueError: Probabilities do not sum to 1. See Notes section of docstring for more information.
+fm_peak: Maximum resident set size 7.27 GB, wall 1788s, exit 1
+13:55:59 start fm_b1_bayes_replica_r (attempt 2, peak 4 GB, free 26.23 GB)

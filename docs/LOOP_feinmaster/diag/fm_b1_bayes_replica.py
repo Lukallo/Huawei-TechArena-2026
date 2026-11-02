@@ -89,7 +89,7 @@ def item_side(NIT=6000, M=61, CH=40):
     pmn = pm / (np.linalg.norm(pm, axis=1, keepdims=True) + 1e-9)
     # Bayes predictive for the test slates: E over each item's posterior independently of softmax -> approximate by
     # sampling 64 posterior draws per item (independent across items) and averaging the softmax probs
-    D = 64; draws = np.stack([G[rng.choice(S, D, p=W[i].astype(np.float64) / W[i].sum())] for i in range(NIT)])   # (NIT,D,8)
+    D = 64; draws = np.stack([G[rng.choice(S, D, p=(lambda w: w / w.sum())(W[i].astype(np.float64)))] for i in range(NIT)])   # (NIT,D,8)
     sd = BETA * np.einsum("nd,njkd->njk", ut, draws[idx]); pr = np.exp(sd) / (np.exp(B0) + np.exp(sd).sum(1, keepdims=True))
     out = {"oracle": st, "plug-in clicker mean": np.einsum("nd,njd->nj", ut, plug[idx]), "rocchio 0.8": np.einsum("nd,njd->nj", ut, roc[idx]),
            "MAP (clicks+skips)": np.einsum("nd,njd->nj", ut, mapv[idx]), "post. mean dir": np.einsum("nd,njd->nj", ut, pmn[idx]),
