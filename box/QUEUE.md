@@ -40,6 +40,12 @@ what pays.
 - Also gate each pipeline's **sub-models** as separate families (e.g. ATU's choice model alone, its MF score alone).
   A single component can be more decorrelated than their blend.
 
+## J7 [STANDING] Ship kept families to Adarsh's combined team greedy (runs 3 Nov)
+After every new keep: `python box/export_pool.py box_pool.npz`, then
+`python box/ghrel.py upload box-results box_pool.npz` and the same for `box_pool.json`. Append one line to
+BOX_JOBS.md on main: "box_pool.npz updated: <families>, house deltas <...>". Same row format as Adarsh's r6_rg pool
+zip, so his greedy reads it directly. **A family that isn't exported doesn't make the final file.**
+
 ## J1 [RUNNING box via fam2.sh lineages: k24 + k16r5 etc., see RESULTS] Prep K24 and K16 (fine-tune + leak-free sphere refit), days 1–7
 `KS="24 16" P=14 bash box/drivers/prep.sh`. 14 independent (K, day) jobs, about 4 threads and 3–5 GB each.
 
