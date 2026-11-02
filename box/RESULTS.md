@@ -293,4 +293,4 @@ Own caches: K24 (box/drivers/box6_fam2.sh k24 24; val 6.1 GB / final 9.3 GB peak
   cols, loop-magpie@d874297), seeds 11-13, NR 600: alone **0.81679**, within-event Spearman vs pool 0.969 (K20 is no more decorrelated
   than K24's 0.968; val Spearman vs the K24 twin 0.9966); house **+0.00006 (4/4)** [4 7 7 5]e-5, fixed w8 +0.00008 (4/4), weight
   7.8/48. Under the bar alone; combo input. Peak 9.6 GB, 9 min val. box-results: box6_j18k20g6x_va.npy + box6_j18k20g6_Rva.npy;
-  final (NR 850) building.
+  final (NR 850, 18 min, 18.6 GB) box6_j18k20g6x_ev.npy + box6_j18k20g6_Rev.npy, eval Spearman vs box2_j18n6x 0.9977. **J22 DONE.**
