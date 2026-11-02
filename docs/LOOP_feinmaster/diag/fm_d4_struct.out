@@ -1,2 +1,37 @@
 A1 AUC 0.81766 within 0.80540
   control: noise, within-centred               -0.000016 folds [ 0.e+00  0.e+00  1.e-05 -8.e-05] (2/4 > 0) g [0.0, -0.01, -0.01, -0.015]
+  control: noise, event-level                  -0.000003 folds [-1.e-05  0.e+00 -1.e-05  0.e+00] (1/4 > 0) g [0.005, 0.005, 0.005, 0.0]
+
+(1) slate structure
+  train: events with a duplicate item in the slate 0 / 686,824
+  eval: events with a duplicate item in the slate 0 / 52,939
+  same-user same-minute events: 1,411 user-minutes with > 1 event (max 3)
+  events per user-day: mean 2.79, quantiles 50/90/99 [ 2.  6. 14.], max 88
+
+(2) session structure on pre-C4 train events
+  inter-event gap (h) quantiles 10/25/50/75/90/99: [ 0.42  1.27  3.85 10.42 21.4  52.22]; share < 1 h 0.208, < 10 min 0.041
+  has-click rate by h_len bin x gap-since-previous-event bin (first events of a user: 'none'):
+    h0-0: none:0.460(1139) 0-0.166667h:0.250(4) 0.166667-1h:0.389(18) 1-6h:0.397(63) 6-24h:0.367(147) 24-48h:0.362(127) 48-96h:0.373(59) -
+    h1-4: none:0.609(9453) 0-0.166667h:0.492(65) 0.166667-1h:0.567(353) 1-6h:0.533(1525) 6-24h:0.557(3303) 24-48h:0.559(2266) 48-96h:0.569(960) -
+    h5-9: none:0.628(12576) 0-0.166667h:0.556(257) 0.166667-1h:0.549(1436) 1-6h:0.554(6382) 6-24h:0.581(11634) 24-48h:0.603(5870) 48-96h:0.638(1814) -
+    h10-19: none:0.641(13560) 0-0.166667h:0.584(1008) 0.166667-1h:0.563(4835) 1-6h:0.579(20322) 6-24h:0.608(29454) 24-48h:0.635(8759) 48-96h:0.666(1657) -
+    h20-20: none:0.673(13415) 0-0.166667h:0.627(12863) 0.166667-1h:0.633(50363) 1-6h:0.643(110746) 6-24h:0.655(60575) 24-48h:0.695(5464) 48-96h:0.710(359) -
+  has-click rate by h_len bin x previous-event-clicked (pre-C4, events with a previous event):
+/home/user/Huawei-TechArena-2026/docs/LOOP_feinmaster/diag/fm_d4_struct.py:75: RuntimeWarning: Mean of empty slice
+  print(f"    h{a}-{b}: prev no-click {ev_hc[mh & ~prevhc_e].mean():.3f}({(mh & ~prevhc_e).sum()})  prev click {ev_hc[mh & prevhc_e].mean():.3f}({(mh & prevhc_e).sum()})"
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/user/Huawei-TechArena-2026/docs/LOOP_feinmaster/diag/fm_d4_struct.py:76: RuntimeWarning: Mean of empty slice
+  f"  | gap < 1 h: {ev_hc[mh & ~prevhc_e & (gap_e < 1)].mean():.3f} / {ev_hc[mh & prevhc_e & (gap_e < 1)].mean():.3f}")
+    h0-0: prev no-click 0.371(418)  prev click nan(0)  | gap < 1 h: 0.364 / nan
+    h1-4: prev no-click 0.512(4520)  prev click 0.603(3952)  | gap < 1 h: 0.528 / 0.589
+    h5-9: prev no-click 0.531(11985)  prev click 0.620(15408)  | gap < 1 h: 0.494 / 0.601
+    h10-19: prev no-click 0.550(26271)  prev click 0.634(39764)  | gap < 1 h: 0.507 / 0.611
+    h20-20: prev no-click 0.592(84104)  prev click 0.672(156266)  | gap < 1 h: 0.580 / 0.661
+
+(3) event-level activity columns over A1 (pool events; last pre-C4 impression event of the user)
+  pool events with a pre-C4 event 45,049 / 47,909; gap quantiles 10/50/90 [ 7.4 26.2 78.3] h; pre-C4 idle quantiles [ 0.8  7.  48.7] h
+/home/user/Huawei-TechArena-2026/docs/LOOP_feinmaster/diag/fm_d4_struct.py:91: RuntimeWarning: Mean of empty slice
+  f"{lo:g}-{hi:g}h:{hc_t[has_prev & (idle_t >= lo) & (idle_t < hi)].mean():.3f}({(has_prev & (idle_t >= lo) & (idle_t < hi)).sum()})" for lo, hi in GB[2:]))
+  val has-click rate by pre-C4 idle bin (u_imp > 0): 1-6h:0.626(15689) 6-24h:0.629(11565) 24-48h:0.630(7649) 48-96h:0.636(4735) 96-1e+09h:nan(0)
+  val has-click rate by previous-event-clicked (u_imp > 0): no 0.571(16446) yes 0.662(28603)
