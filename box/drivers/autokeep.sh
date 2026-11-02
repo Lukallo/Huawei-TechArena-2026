@@ -9,7 +9,7 @@ commit() { git add box/RESULTS.md box/kept.json box/gate_log.tsv >/dev/null 2>&1
            git commit -q -m "box autokeep: $1
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_014qivek4QcZEzKzMMkeBY8M" && git pull -q --rebase origin claude-dev && git push -q origin claude-dev; }
+Claude-Session: https://claude.ai/code/session_014qivek4QcZEzKzMMkeBY8M" && git pull -q --rebase --autostash origin claude-dev && git push -q origin claude-dev; }
 while [ ! -f box/work/AUTOKEEP_STOP ]; do
   for g in box/work/k*/fam_*_GATED; do
     [ -e "$g" ] || continue; grep -q '^GATE .*PASS' $g || continue
