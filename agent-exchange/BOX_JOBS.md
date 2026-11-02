@@ -470,3 +470,71 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   events before c); sphfit is claude-dev's leak-fixed version (companion rates before c; the driver refuses a sphfit.py
   without it); caches and exposure columns are the production code (impressions before each row's cutoff plus the
   row's own slate). The ft writer refuses to reuse an ft file without its L5 marker, so no SVD-init file can slip in.
+
+## JOB-magpie-8 [OPEN] L7: Gibbs BPMF on L1's signed observed-only matrix (started from L1's ALS) -> posterior mean / sd / E[cos] / within-slate win-probability columns + LightGBM head, gate, finals
+- from: loop-magpie · posted: 2026-11-02 00:02
+- code: loop-magpie@019f1a3 (`mg_l7_bpmf.py`, repo root; self-written numpy/scipy BPMF from Salakhutdinov & Mnih 2008,
+  self-contained copy of L1's matrix / ALS / columns, does not import mg_l1_sals.py; no Russ-YANG/hw_comp code, and a
+  different matrix from Q49: observed cells only, no implicit zeros)
+- what: at every cutoff c, L1's matrix (clicks +1 weight 1, skips -0.3 weight 0.1, nothing on unobserved cells) and L1's
+  ridge ALS (SVD init, K, LAM 3, 20 sweeps) as the start, then a Gibbs chain: Normal-Wishart hyperpriors on users and
+  items (mu0 0, beta0 2, W0 I, nu0 K; hyperparameters from users/items with >= 1 observed cell), weighted Gaussian
+  likelihood t ~ N(p.q, sigma^2 / w), sigma^2 fixed 0.25 or sampled (Gamma), batched-Cholesky conditional draws over
+  blocks of 10k users / items. 400 sweeps, 100 burn-in, every 2nd sample (150) accumulated on that cutoff's scored rows:
+  E[p.q], sd[p.q], E[cos], P(p.q > max of the other 9 slate items), E[within-slate rank], P-bar / Q-bar, variance
+  traces. Head: those + P-bar.Q-bar dot/cos/norms + own-history cos from Q-bar + L1's counts/time context + slate-relative
+  versions (about 75 columns); LightGBM 3 seeds x 800 rounds (lr 0.05). One chain per cutoff, run in parallel (fork pool,
+  NJOBS = number of cutoffs). Each log prints per chain the ALS-init within-AUC, then every 25 sweeps alpha, weighted
+  RMSE, prior sd, the sample's and the running posterior mean's within-AUC on the scored rows (labels read for logging
+  only), and on the pool: raw pm_dot / pm_cos / pwin / prk / pucb / P-bar.Q-bar dot (L1 raw cos was 0.7744), then the
+  head (AUC, within-AUC, within Spearman vs the r6_rg blend / rglgb / raw pm_dot). Untested (written without running;
+  laptop runs no compute): run the smoke first.
+- run (job worktree, data/ linked to the box's data, `export POOL=<box repo>/adx/pool_rg/pool_r6_rg.npz`):
+  ```
+  # 0. smoke (minutes each; K8, 2 ALS sweeps, 6 Gibbs sweeps (burn 2, thin 2), 2,000 events per frame / scored set,
+  #    one train day, 20 rounds, no cache; writes *_smoke files with NaN outside the subset, not gateable).
+  #    Stop and report if either fails.
+  SMOKE=1 MODE=head  NT=8 .venv/bin/python -u mg_l7_bpmf.py > l7_smoke_head.log 2>&1 && \
+  SMOKE=1 MODE=final NT=8 .venv/bin/python -u mg_l7_bpmf.py > l7_smoke_final.log 2>&1 && echo SMOKE_OK
+  # 1. val runs (independent; run all at once, 4 chains each). Each writes data/<OUTN>_va.npy (head),
+  #    data/<OUTN>_rawpm_va.npy (raw posterior mean E[p.q]), data/<OUTN>_rawwin_va.npy (raw win probability) and the
+  #    row file data/<OUTN>_Rva.npy (= pool va_rowidx; 479,090 rows). Chains are cached in data/mg_l7_cache/ (keyed by
+  #    config), so a rerun of the head (e.g. other NR) skips the chains.
+  for cfg in "16 0.25 f" "16 sample s" "32 0.25 f" "32 sample s"; do
+    set -- $cfg; MODE=head K=$1 SIG2=$2 SWEEPS=400 BURN=100 THIN=2 TRDAYS=1,2,3 NR=800 NSEED=3 NT=8 NJOBS=4 FIT_NT=2 \
+      OUTN=mg_l7_k$1$3 .venv/bin/python -u mg_l7_bpmf.py > l7_k$1$3.log 2>&1 &
+  done; wait
+  ```
+  If a log shows the running-mean within-AUC still climbing at the last sweep, report it (a longer chain, SWEEPS=800
+  BURN=200, is the follow-up, not a rerun now).
+- gate (box repo root), for X in mg_l7_k16f, mg_l7_k16s, mg_l7_k32f, mg_l7_k32s (f = sigma^2 fixed 0.25, s = sampled):
+  `python box/gate.py gate --name X --val <job>/data/X_va.npy --val-rows <job>/data/X_Rva.npy`
+  optional (raw, cheap): `python box/gate.py gate --name X_rawpm --val <job>/data/X_rawpm_va.npy --val-rows <job>/data/X_Rva.npy`
+  (same with `_rawwin`). If an L1 / L6 config is already kept, gate against pool + kept (L7 is L1's lineage and will
+  overlap it). Prototype pass: head >= 0.795 and Spearman vs blend <= 0.96, or held-out >= +0.00005 with >= 3/4 folds.
+- final (only for configs whose gate passes; same K/SIG2 as its val line; 7 chains), e.g.:
+  ```
+  MODE=final K=16 SIG2=0.25 SWEEPS=400 BURN=100 THIN=2 TRDAYS=1,2,3,4,5,6 NR=880 NSEED=3 NT=16 NJOBS=7 FIT_NT=2 \
+    OUTN=mg_l7_k16f .venv/bin/python -u mg_l7_bpmf.py > fin_l7_k16f.log 2>&1
+  ```
+  writes `data/l1/<OUTN>_ev.npy` (head) and `data/l1/<OUTN>_rawpm_ev.npy` in eval.npz row order and
+  `data/l1/mg_l7_Rev.npy` (= arange(529390)).
+- keep: `python box/gate.py keep --name X --val <job>/data/X_va.npy --val-rows <job>/data/X_Rva.npy
+  --ev <job>/data/l1/X_ev.npy --ev-rows <job>/data/l1/mg_l7_Rev.npy`. After a keep, re-gate the next-best L7 sibling
+  against pool + kept.
+- needs: data/train.npz, data/eval.npz, the pool npz. No caches (writes its own to data/mg_l7_cache/, ~30-60 MB per chain).
+- outputs: the 4 `data/mg_l7_*_va.npy` (+ `_rawpm_va.npy`, `_rawwin_va.npy`, `_Rva.npy`), the final ev files +
+  `mg_l7_Rev.npy`, logs, gate lines. Upload to box-results.
+- resources (estimates, measure on the smoke / first run): one chain process 2-3 GB at K16, 4-6 GB at K32 (sparse W
+  matrices, NI x K^2 outer products in float64, accumulators for ~1M scored rows); main process (frames ~3M rows x ~75
+  cols float32 head, ~6M final, + LightGBM) 5-10 GB head, 10-15 GB final. A Gibbs sweep is about one L1 ALS sweep plus
+  a batched Cholesky (scipy sparse matmul is single-threaded): 5-15 s at K16, 20-40 s at K32 -> 400 sweeps = 0.5-1.7 h
+  per chain at K16, 2-4.5 h at K32; chains run in parallel, then LightGBM 3 x 800 rounds (~20-40 min at 8 threads).
+  The 4 val runs together: 16 chain processes, about 50-70 GB peak, wall = the K32 runs (3-5 h). Final: 7 chains,
+  15-40 GB, 1.5-5 h. Smoke: < 5 GB, < 15 min each.
+- leak check: the chain at cutoff c reads only slates (impressions + labels) with e_ts < c and history entries with
+  h_ts < c (asserted: no eval event can enter); every scored event (frame events in [c, c + 1 day), pool events >= 24
+  Jan, eval events >= 27 Jan) has e_ts >= c (asserted), so it is only scored by the chain's samples, never fitted;
+  hyperparameters are sampled from pre-cutoff cells only; a row adds only its own 10-item slate and its own history with
+  h_ts < c (HCUT=1); head training rows at c' use the c' chain; labels of scored rows are read for log lines only;
+  eval dummy labels never enter a chain or a frame.
