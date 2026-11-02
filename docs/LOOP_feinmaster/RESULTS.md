@@ -149,3 +149,11 @@ empty 0, delay48 5.3. A = extras in the profile sum/count only; B = also in the 
   pre-C4 events; training-event skips from the user's earlier events only; val histories asserted < C4; val labels only via the cross-fit g.
 - **Verdict: DEAD.** The real sphere vectors read the h 1-4 cohort almost as well as the blend (0.7253 vs 0.7377), but they carry no order the blend
   lacks, and cohort-matched parameters do not improve that order.
+
+## Round 4 close (2 Nov ~10:25, coordinator): area spent; A1 is the loop result
+- Discoverer round 4 (`diag/fm_d4_*.py`, 46 columns over A1, noise control -0.000016): F14 (delay shift) and F15 (session/activity,
+  new-user history timing) DEAD; F16 (val 2.2x as cold-item-heavy as eval) DEAD as an item, logged as a cross-loop note for the
+  final greedy; F13 (F9 recency term under eval weights +0.000052) DEAD by coordinator decision (standard gate +0.00004 < +0.00005).
+- A1 carries to eval: eval-cohort-weighted +0.000178, cohort x item-evidence weighted +0.000171, all 4/4 (unweighted +0.000193).
+- Loop result: `submission_feinmaster_exporesid.csv` (A1, fm_gate +0.00024 4/4, +0.00020 net), payload on main
+  (agent-exchange 2026-11-02_nihal-to-adarsh_a1-exporesid.zip).

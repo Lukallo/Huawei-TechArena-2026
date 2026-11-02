@@ -215,7 +215,7 @@ carries it). 1.60 GB, 350 s.
      re-read of the dead F9 recency term under eval cohort weights (F13). Verdict: THE AREA IS SPENT within the claim; A1 is the loop's result, and it
      carries to eval's mix (+0.000171 to +0.000184 eval-weighted vs +0.000193 val; its information source is flat in delay to 144 h on the far split). -->
 
-## F13 [OPEN, low priority: coordinator decision, not a gate pass] F9 recency term re-read under the eval cohort mix (+0.000052 4/4 eval-weighted vs +0.000036 val)
+## F13 [DEAD: coordinator decision 2 Nov (Nihal): +0.00004 over A1 under the standard gate < +0.00005; not built] F9 recency term re-read under the eval cohort mix (+0.000052 4/4 eval-weighted vs +0.000036 val)
 **Mechanism.** The recency-weighted exposure profile (F9, `data/fm_d3_geom2_best_va.npy` = A1 + 0.015-0.02 cen(cos_rec96 - ex_cos_old)) gains at
 long delays (F9: 48-72 h +0.00010 in-sample, 0-12 h +0.00002). Eval holds 2.03x val's share of delay >= 48 h events and 9.4% beyond 72 h, so the
 val gate under-weights exactly the cells where this term acts. Re-weighting val events to the eval cell mix (delay bin x h_len bin x new-user;
