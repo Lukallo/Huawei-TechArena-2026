@@ -36,7 +36,7 @@ Use Q28-style early-stopped rounds and a 2–4 seed bag. Report its standalone v
 ≥ 0.8175 (the pool's level). Then gate it against pool + kept as an addition and as a replacement for the whole
 pool. This differs from magpie's L24 (a joint head over family *ranks*): here the raw columns go into one model.
 
-## J20 [OPEN, MEDIUM, box1 (has the K24 caches + JOB-magpie-25's expoB and L14 column files) or any box with them; written by box3 2 Nov] G5 group click-share columns in the kept l15_l14h head
+## J20 [RUNNING box2 (claimed 2 Nov; inputs from box2 J18 build: own K24 caches, expoB, L14 b0 cols), MEDIUM; written by box3 2 Nov] G5 group click-share columns in the kept l15_l14h head
 Why: the only box3 pre-test today that beats the kept blend. User's pre-cutoff CLICK share of the candidate's exposure group
 (Q23-style k-means K20 groups) as a cross-fitted residual over pool + kept (val 0.81802): +0.00018..+0.00028, 4/4 folds in
 every K20/K40 variant; click-share columns alone +0.00024 (research_notes/2026-11-02_box3_resmine.md, batch 7). Not Q23
