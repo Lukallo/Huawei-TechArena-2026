@@ -642,3 +642,57 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
 - leak check: val labels only, in event halves as the house rule; the nested selection is made on the outer train half
   only and scored on the untouched test half, which removes the select-and-score-on-the-same-folds leak; no eval
   labels or eval files are read. No VAL_DAY=5/6 leg (that would need the Russ-YANG pipeline; not part of this job).
+
+## JOB-magpie-11 [OPEN] L11: L1's signed-ALS column block inside the production exposure family (box/family.py recipe on the K24 caches), arms with / without backbone + a no-L1 reference
+- from: loop-magpie · posted: 2026-11-02 00:20
+- code: recipe = claude-dev@62636aa (62636aa when written; r5b_expo.py, box/family.py, box/gate.py), **plus four
+  files copied in from loop-magpie@be73236**: `mg_l1_sals.py` (unchanged, imported as a library), `mg_l11_cols.py`,
+  `mg_l11_family.py`, `mg_l11_driver.sh`. No existing file is edited; no Russ-YANG/hw_comp code.
+- what: rglgb's route (several factorisations inside one GBDT) for L1. (1) `mg_l11_cols.py`, one process per cutoff
+  day: fits L1's signed observed-only ALS (JOB-magpie-1 config K16 INIT=svd WS=0.1 LAM=3 SW=20 A=0.3) at c_d and scores
+  exactly the cache rows whose own cutoff is c_d: training block d of the val cache (days 1-3) / final cache (days 1-6),
+  recovered from `Rtr` as box/family.py does, plus all val rows (day-4 fit) / all eval rows (27 Jan fit). Saves
+  `data_l11/mg_l11_{val,final}_c{d}.npz` keyed by train-row (eval.npz row) index. Asserts: block count, c_d <= e_ts < end,
+  whole 10-row events, complete join. (2) `mg_l11_family.py` = box/family.py (claude-dev@0468ba9) unchanged except the
+  41 `l1_*` columns (dotf, cosf, pvar, dot_ucb, norms, history cosines and their slate-relative versions) joined by row
+  index after the kept base columns, a gain-rank SANITY line, and outputs in the job dir. Arms: `l11_bb` (backbone init),
+  `l11_nobb` (NOINIT=1), `l11_ref` (NOL1=1: the same run without the L1 block, the apples-to-apples reference).
+- needs: **waits for the box's own K24 caches (its J2)**. The driver auto-detects them: fam2.sh layout
+  `$BOX/box/work/k24/{v_*,final_*}` (with VAL_CACHE_DONE / FINAL_CACHE_DONE), else caches.sh layout `$BOX/data/s4b24_*` +
+  `$BOX/data_fb24/final_*`; override with `VDIR= VPRE= FDIR=`. `run` polls every 5 min and starts the val leg / final leg
+  as soon as each cache exists. Caches are read only. Also: the box .venv, data/{train,eval,meta}.npz,
+  adx/pool_rg/pool_r6_rg.npz (mg_l1_sals reads it at import), box/kept.json. The exposure cache `expo_{val,final}.npz` is
+  reused from box/work/k24 if family.py already built it there, else built once into <job>/box/work/l11.
+- run (Linux bash):
+  ```
+  git fetch origin claude-dev loop-magpie; git worktree add ../job_l11 62636aa
+  for f in mg_l1_sals.py mg_l11_cols.py mg_l11_family.py mg_l11_driver.sh; do git show be73236:$f > ../job_l11/$f; done
+  cd ../job_l11; export BOX=<box repo root>
+  bash mg_l11_driver.sh dry      # links .venv + data/*.npz, compiles, prints which K24 caches exist -> DRY_OK
+  bash mg_l11_driver.sh smoke    # needs the val cache: L1 cols (SW=2, 2,000 events/cutoff) for val days 1-4 + final
+                                 # days 6-7, exposure cache, family val SMOKE (20 rounds) -> SMOKE_OK (10-40 min,
+                                 # mostly the exposure cache, which the run then reuses)
+  nohup bash mg_l11_driver.sh run > box/logs/l11_driver.out 2>&1 &    # resumable
+  ```
+  Stop and report if dry or smoke fails. `run`: val leg (4 col fits in parallel -> expo -> JOINCHECK -> 3 arms val in
+  parallel -> gate each from $BOX) and final leg (7 col fits in parallel -> expo -> JOINCHECK) run concurrently, then the
+  3 finals (FINAL=all; `FINAL=pass` restricts to gate passes).
+- gate: done by the driver from $BOX: `box/gate.py gate --name l11_X --val <job>/box/work/l11/fam_l11_X_pva_bag.npy
+  --val-rows <job>/box/work/l11/fam_l11_X_Rva.npy` for X in bb, nobb, ref. Please paste `box/logs/l11_summary.txt`
+  (VAL bag AUC, SANITY gain-rank line, gate folds per arm). Read l11_bb vs l11_ref (the L1 block's own effect, same
+  recipe) before the pool delta. If the SANITY line says STOP-CHECK (best L1 column below gain rank 60), report and do
+  not keep. Keep the better passing L1 arm: `gate.py keep --name l11_X --val ... --val-rows ... --ev
+  <job>/box/work/l11/l1/fam_l11_X_ev.npy --ev-rows <job>/box/work/l11/fam_l11_X_Rev.npy --w <best>`; if lsfx24g-like
+  overlap makes both fail, report the l11_bb - l11_ref standalone delta anyway (L10 decides replacements).
+- outputs per arm: `box/work/l11/fam_l11_X_pva_bag.npy` + `fam_l11_X_Rva.npy` (VAL_DAY=4, train-row indices),
+  `box/work/l11/l1/fam_l11_X_ev.npy` + `fam_l11_X_Rev.npy` (eval.npz row indices), `fam_l11_X_GATED`, logs. Upload the
+  va/ev/row files and `l11_summary.txt` to box-results.
+- resources (estimates; measure on the first run): L1 col process 3-6 GB, 10-25 min at 4 threads (val 4 + final 7 at
+  once: < 60 GB); exposure cache (if not reused) ~20-40 min per mode; family val per arm ~40 min at 12 threads, 10-15 GB
+  (the L1 block adds ~1-2 GB); final ~1 h. ARM_P=3: about 3-4 h wall after the caches land, < 100 GB peak.
+- leak check: the L1 fit at c_d reads train impressions/labels with e_ts < c_d and history with h_ts < c_d only (final:
+  eval events appended as in mg_l1_sals MODE=final, all e_ts >= 27 Jan, dummy labels never fitted); every scored event
+  has c_d <= e_ts (asserted) and adds only its own slate and its own history with h_ts < c_d (HCUT=1); each cache row
+  takes the columns of its own block's cutoff (a row in two blocks gets each block's fit), the same rule as the cache's
+  own columns; val columns from the day-4 fit, eval from the 27 Jan fit; labels of scored rows are read for log lines
+  only; exposure / Q23 / backbone are the production code unchanged.

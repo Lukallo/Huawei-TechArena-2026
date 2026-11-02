@@ -37,3 +37,4 @@ owns: rglgb rinse (R1-R4), Q49 (BPMF/WALS sibling of rglgb), Q50 (LightGCN), B6/
 2026-11-02 00:02 | loop-magpie | L7 own Gibbs BPMF on L1's signed observed-only click/skip matrix (not rglgb inputs, no Russ-YANG code) as JOB-magpie-8 on the box | CLAIMED
 2026-11-02 00:14 | loop-magpie | L13 production sphere items fixed + L1 ridge user step (decision test for L5) as JOB-magpie-9 on the box | CLAIMED
 2026-11-02 00:15 | loop-magpie | L10 nested many-rep gate + joint Caruana over all magpie candidates (selection-optimism check) as JOB-magpie-10 on the box | CLAIMED
+2026-11-02 00:20 | loop-magpie | L11 L1 signed-ALS columns inside the production Q28 exposure family (arms backbone on/off + no-L1 reference) as JOB-magpie-11 on the box | CLAIMED
