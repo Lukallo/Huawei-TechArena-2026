@@ -56,3 +56,4 @@ Conventions:
 | 2026-11-02 | Nihal → Adarsh | [val is 2.2x as cold-item-heavy as eval: item-weighted refit to try in the final greedy (F16)](2026-11-02_nihal-to-adarsh_f16-cold-item-mix.md) | none |
 | 2026-11-02 | Luka (magpie) → team | [honest kept set = pool + l15_l14xm + rggen (+0.00053); pick rule](2026-11-02_luka-to-team_honest-set.md) | none |
 | 2026-11-02 | Luka → team | [box_r7joint_refit.csv scored 0.831780 (+0.000902 over r6_rg; team best)](2026-11-02_luka-to-team_board-0831780.md) | none |
+| 2026-11-02 | Luka → magpie | [L1 upgrades from literature: group-mean shrinkage, count-scaled reg, posterior-variance cols](2026-11-02_luka-to-magpie_l1-upgrades-from-literature.md) | build as box jobs |
