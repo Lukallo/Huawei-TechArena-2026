@@ -157,3 +157,10 @@ empty 0, delay48 5.3. A = extras in the profile sum/count only; B = also in the 
 - A1 carries to eval: eval-cohort-weighted +0.000178, cohort x item-evidence weighted +0.000171, all 4/4 (unweighted +0.000193).
 - Loop result: `submission_feinmaster_exporesid.csv` (A1, fm_gate +0.00024 4/4, +0.00020 net), payload on main
   (agent-exchange 2026-11-02_nihal-to-adarsh_a1-exporesid.zip).
+
+## Round 5 close + box request (2 Nov ~11:20, coordinator)
+- Round 5: F17-F20 DEAD (best F18 taste x re-show +0.000018 4/4); area spent (rounds 1-5: 138 columns, 20 F items, A1 the only pass).
+- Fresh-eyes bomb protocol triggered (rounds 4 and 5 both "spent"): `fm-bomb-1` running.
+- A1 overlap with the box_auto_2 riders can't be measured here (their val/eval files aren't outside the box). Requested via
+  BOX_JOBS `JOB-feinmaster-1` (main 1dfaea8): `pool_box_auto_2.zip` on release `box-results` + house gate of exporesid vs pool + kept.
+  When it lands: point fm_cohorts.POOL / fm_gate.py POOL at it and re-gate A1 (fm_d3_common.Gate with s0 = box blend + A1 terms).
