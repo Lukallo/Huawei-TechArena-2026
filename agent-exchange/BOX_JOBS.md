@@ -602,3 +602,43 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   A row's own history enters only its own columns (HCUT=1: h_ts < c); head frames at c' use the c' fit and c' file;
   slate-relative columns use only the row's own 10 candidates; eval rows (>= 27 Jan, asserted) carry dummy labels never read.
 
+
+## JOB-magpie-10 [OPEN] L10: honest selection over the magpie siblings: nested many-rep house gate + one joint Caruana over all magpie val files (val files only, CPU minutes)
+- from: loop-magpie · posted: 2026-11-02 00:15
+- code: loop-magpie@fb42801 (`tools/loop/mg_gate_nested.py`, new file; reads the box's pool/kept/train like
+  `box/gate.py`, edits nothing). Untested (written without running; laptop runs no compute): run the smoke first.
+- when: AFTER the other magpie jobs (JOB-magpie-1/2 L1 grid, L3, L2, L6, L8, L5, L7) have written their VAL_DAY=4 val
+  files; it takes whatever exists at run time, so rerun it (same command) each time a new batch lands. No finals needed.
+- what: base = r6_rg pool columns + every family in `box/kept.json`; candidates = every magpie val file (rows aligned to
+  the pool by train-row index; row files resolved next to each file: `<OUTN>_Rva.npy`, `mg_l1_Rva.npy`, `mg_l2_Rva.npy`,
+  `mg_l6_Rva.npy` for `mg_l6mnl`, ...; raw-column and smoke files skipped). House rule (Caruana 48 steps refit on event
+  halves; reps 0-1 = box/gate.py's folds) over 20 reps x 2 halves: (a) per-candidate paired gate, mean delta, SE across
+  reps, folds > 0, plus a within-event-permuted null per candidate (max over candidates = chance best-of-N); (b) nested:
+  on each outer train half (10 reps) the inner house gate picks the best passing candidate (and greedily adds more),
+  refit on the train half, scored on the test half (honest delta next to the optimistic inner delta); (c) one joint
+  Caruana over pool + kept + ALL candidates vs pool on the same halves: joint delta and each candidate's mean weight.
+- run (box repo root; magpie jobs write into the box's data/ through their data/ links, so `data/mg_*_va.npy` holds
+  them; L5 writes under its own worktree):
+  ```
+  git fetch origin loop-magpie && mkdir -p tools/loop && git show fb42801:tools/loop/mg_gate_nested.py > tools/loop/mg_gate_nested.py
+  ls data/mg_*_va.npy ../job_l5/box/work/*/fam_*_pva_bag.npy 2>/dev/null     # what will be gated
+  # 0. smoke (2 candidates, 2 reps, 16 steps; minutes). Stop and report if it fails.
+  .venv/bin/python -u tools/loop/mg_gate_nested.py --smoke --cand 'data/mg_*_va.npy' > l10_smoke.log 2>&1 && echo SMOKE_OK
+  # 1. full run (quote the globs; add --cand 'VA@ROWS' for any file whose row file is elsewhere)
+  .venv/bin/python -u tools/loop/mg_gate_nested.py --cand 'data/mg_*_va.npy' \
+    --cand '../job_l5/box/work/*/fam_*_pva_bag.npy' --reps 20 --nested-reps 10 --inner-reps 2 --null \
+    --nested-mode greedy --jobs 48 --out box/gate_nested_l10.tsv --gate-log box/gate_log.tsv > l10_nested.log 2>&1
+  ```
+  If the magpie val files were fetched from box-results instead (`gh release download box-results --pattern "mg_*"
+  -D box_out/magpie`), use `--cand 'box_out/magpie/mg_*_va.npy'` (the `_Rva.npy` files must be in the same directory).
+- outputs: `l10_nested.log` (table + summary), `box/gate_nested_l10.tsv` (one row per candidate),
+  `box/gate_nested_l10.summary.tsv`, `box/gate_nested_l10.folds.tsv`, NESTED lines in `box/gate_log.tsv`. Please post
+  the summary block (nested best-pass outer vs inner, optimism, joint delta, joint weights) and upload the TSVs + log
+  to box-results. Decision use: keep only what the nested outer / joint numbers support; the joint weights say which
+  siblings to keep together.
+- resources: one Caruana per process, 1 BLAS thread, ~0.5-1 GB per process (240k rows x up to ~60 columns float64
+  ranks). About 2R(N+1) + 2R*N(null) + 4*2*RN*(N+1) + 2R fits; at N = 30 candidates, R = 20, RN = 10: ~5,000 fits of
+  5-60 s -> ~15-25 CPU-h, ~25-40 min wall on 48 processes (greedy rounds add a few minutes). Smoke < 10 min.
+- leak check: val labels only, in event halves as the house rule; the nested selection is made on the outer train half
+  only and scored on the untouched test half, which removes the select-and-score-on-the-same-folds leak; no eval
+  labels or eval files are read. No VAL_DAY=5/6 leg (that would need the Russ-YANG pipeline; not part of this job).
