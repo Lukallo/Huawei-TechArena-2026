@@ -1128,3 +1128,129 @@ cheap prototype test, build spec, leak note. The discoverer appends; the gate ex
 - **Box resources.** Val/eval files only, < 4 GB, < 30 min total (L19 ~10 min, audit ~5 min per run).
 - **Leak note.** Reads val labels only inside L19's bootstrap and the house folds; eval files are compared with each other
   and with the r6_rg CSV (no eval labels exist); writes only under box/work/l19 and box/work/l30, never kept.json.
+
+## L31 [OPEN, rank 1; discoverer R9, 2 Nov; ~1 h code, ~30-40 min box] Honest blend-method bake-off for the final file: bagged + shrunk Caruana (steps 48/96/192, rank vs probit, all-kept vs stability-selected columns), every arm scored on the SAME nested outer test halves, then one command writes `box_r7joint_bag.csv` with the winning recipe
+- **Why now.** The refit alone carried +0.0002..+0.0005 on the board (box_r7joint_refit 0.831780). Where it came from is
+  visible in the weights: fixed weights gave rglgb 16/80 and rgxe 4/80; the refit gave rgxe 8/48 and rglgb 0 (rgxe is
+  rglgb + our exposure columns, so a strict superset). The gate's fixed weights can only ADD a family, never shrink an
+  incumbent, so every superset family we keep leaves this gap on the table. The remaining question is how to fit the
+  weights with the least variance: one Caruana-48 on full val quantises 17 columns to 1/48 and picks noise columns (L18:
+  four kept families have drop-one +0.00000 but still receive steps). Caruana's own remedy was bagged selection; L18's
+  rider already measured bag-of-inner minus FIXED +0.00010 SE 0.00002 (17/20) on the autokeep set, but never bag minus
+  FIT-ON-TRAIN on the r7joint set, which is the number that decides. Adarsh's R8 claim covers probit-z and 96 steps in
+  HIS team greedy: this item measures them on the box's set (Luka's file) and hands him the numbers; it does not make a
+  team file.
+- **Mechanism (weights only, no model fitting).** Base = pool + kept.json (17 columns, incl. rgxe/rggen). 20 reps x 2
+  outer event halves (`mg_gate_nested` masks), `--inner-reps 4` (8 inner halves per outer train half). Record the Caruana
+  PATH once per fold key at 192 steps (the chosen column per step; steps are nested, so the 48- and 96-step weights are
+  prefixes: no extra fits). Arms, all scored on the outer test half vs the reference arm R = fit-on-train, 48 steps, rank
+  columns, all 17: (a) steps 96 / 192; (b) bag = mean step counts over the 8 inner halves of THIS outer train half (never
+  other reps: their train halves overlap this test half); (c) shrink w = (1-lam) w_fit + lam w_fixed, lam in {0.25, 0.5,
+  0.75}, w_fixed = the pool/kept weights scaled to the same total; (d) probit: columns ndtri(rank/(n+1)) before Caruana
+  (AUC of the blend is unchanged by a monotone map of the blend, not of the columns, so this is a real arm); (e) column
+  set: all 17 / L18-honest + rgxe (pool + l15_l14xm + rggen + rgxe) / stability-selected = columns with >= 2 steps in
+  >= 6 of the 8 inner fits of that outer fold (selected inside the fold, so honest), bagged weights over the survivors.
+  Output: one table (arm, mean delta vs R, SE over reps, n > 0 / 40) + the same table vs FIXED so it ties to the
+  refit_write number (+0.00021). Pick rule: the arm with the best mean whose SE-adjusted lower bound beats R; ties go to
+  the lower-variance arm (bag > fit). Then `box/refit_write.py` gets `--steps S --bag H --shrink lam --probit --cols
+  SET`: the winning recipe fit on FULL val (bag = mean step counts over H = 16 random event halves of val, scored
+  nowhere: it is the write step) -> `box_r7joint_bag.csv`; print rank corr vs box_r7joint_refit.csv and run
+  `mg_l19_pick.py --file bag=... --file refit=... --pair bag,refit` for the paired public/private SE. Same single command
+  reruns when rgxe seeds 1+2 (j8_seeds) replace the rgxe column: the refit must be redone then anyway.
+- **Expected held-out vs the current refit (fit-on-train, 48, rank, all).** bag +0.00003..+0.00008 (17 columns at rho
+  >= 0.95 is exactly where Caruana reports bagging helps; P(>= +0.00005) 0.5); 96/192 steps +0.00000..+0.00003; shrink
+  +0.00000..+0.00003 (lam 0.25 likely best; lam 0.75 negative); probit -0.00003..+0.00003 (report to Adarsh either way);
+  stability set +-0.00003 (its value is private variance, which val cannot show). Combined best arm vs R: **+0.00005
+  expected, P(>= +0.00010) 0.25, P(>= +0.00005) 0.5**; P(the bagged file scores higher than the single refit on the
+  PRIVATE board) ~0.65 by the variance argument even when the outer halves cannot separate them. Board carry 1.0x
+  (L19). If every arm is within +-0.00003 of R: write nothing new, report "single refit is enough", and the result still
+  settles the method for every later candidate CSV.
+- **Coder sketch (~1 h).** New `tools/loop/mg_l31_blendbake.py` (~180 lines) importing the loaders / masks / `caruana`
+  from `mg_l18_kept_honest.py` and `mg_gate_nested.py`: 1. `caruana_path(X, y, 192)` returns the chosen-column list;
+  weights for S steps = bincount(path[:S]). 2. fold keys as mg_gate_nested (outer (r, h), inner (r, h, i)); one process
+  pool over keys x {rank, probit} (`--jobs`); cache paths to `box/work/l31/paths.npz`. 3. the arm table from cached paths
+  (pure numpy, seconds), `box/l31_blendbake.md` + `.tsv`. 4. `box/refit_write.py`: add `--steps`, `--bag H`, `--shrink
+  lam`, `--probit`, `--cols all|honest|stable|name,name` (~40 lines; default behaviour unchanged = the current refit).
+  Smoke: `--smoke` = 2 reps, 48 steps, prints the table. No change to gate.py, kept.json or autokeep.
+- **Box resources.** Val files only. Fits: 20 x 2 outer + 20 x 2 x 8 inner = 360 paths x 2 transforms at 192 steps
+  (~4x a 48-step fit, 1-2 min each) = ~12-24 CPU-h -> 30-40 min on 24-48 processes, < 2 GB per worker; the write step
+  16 full-val fits, ~5 min. If time is short: `--inner-reps 2`, no probit arm (halves it).
+- **Leak note.** Val labels only, in event halves as the house gate; every weight is fit on an outer train half (or its
+  inner halves) and scored on the test half; the full-val fit is used only to write the CSV from already-kept finals
+  (eval columns blended, no eval labels exist). Nothing here touches kept.json; the CSV is a candidate for Luka's pick.
+
+## L32 [OPEN, rank 2; discoverer R9, 2 Nov; ~0.5 h code, ~30-45 min box; FILE FOR LUKA'S DECISION ONLY] Licence-safe fallback built the same way: pool minus Russ-YANG-derived columns (rglgb; tsfx24g if it embeds rg columns) + kept minus {rgxe, rggen}, refit with L31's winning recipe, PLUS a nested greedy over every magpie val file vs that base (the L1 basin replaces rglgb's decorrelation), with the licence cost measured against box_r7joint_refit
+- **Why now.** Phase One ends in ~1.5 days and the licence question for rglgb / rgxe / rggen is open; the 5-6 Nov
+  reproducibility check needs declared, licensed third-party code. If the answer goes against us on 4 Nov there is no
+  time to build; the file must exist now. The cost is smaller than it looks: L19 measured `norg_fixed` (pool + 6 kept,
+  rglgb out, fixed weights) at **0.81782 vs 0.81797 = -0.00015**, because the magpie L1-basin families (l15_l14xm,
+  l15_l1xm, mg_l14_b0, mg_l1b) substitute for rglgb's decorrelation (L13: the ITEM basin is what decorrelates). Two
+  things that fixed weights cannot do should shrink it further: (i) a refit gives the basin families the weight rglgb
+  held (16/80), and (ii) magpie families that were ABSORBED with rglgb present (l11_bb 0.8156 standalone, l15_l1l14xm,
+  l9_packxm 0.81370, l15_l1m, mg_l13u 0.8058) may re-enter against a base that no longer has rglgb. The deliverable is
+  the number Luka compares with 15th place (0.831467) and one ready CSV.
+- **Mechanism.** Two drop lists: strict = rglgb, tsfx24g (README: tsfx24g carries rglgb columns; w = 1/48, so it costs
+  ~0), rgxe, rggen; lenient = rglgb, rgxe, rggen (coordinator confirms the list with Adarsh; k20r5lw6g and the l15 heads
+  use OUR exposure block, not Russ-YANG code). For each: (1) fixed-weight val (renormalised) and the L31 recipe refit,
+  held-out vs the full r7joint refit on the same outer halves = the honest licence cost; (2) `mg_gate_nested.py
+  --nested-mode greedy --greedy-max 6 --reps 20` with base = norg set, candidates = every gate_log val file (PASS and
+  FAIL, magpie siblings + box families; L10/L18 machinery, dedup by real path): the nested outer delta = honest value of
+  re-admitting families vs the norg base; adopt the families the nested greedy picks in >= 15/20 outer reps; (3) refit
+  (L31 recipe) over norg base + re-admitted families -> `box_norg_refit_LUKA_DECISION_ONLY.csv` (strict list; lenient
+  as a second file only if the two differ by > +0.00005); (4) `mg_l19_pick.py --file norg=... --file refit=... --pair
+  norg,refit --B 400`: paired public/private SE of the licence cost, so Luka knows whether the board can even see it.
+  `mg_l19_pick.py --norg` already does (1) with a full-val Caruana and writes the CSV; check that `--norg-drop` also
+  removes KEPT names (its help says pool column names; if not, 2 lines in the keep_idx filter), then (2)-(4) are new.
+- **Expected.** norg fixed 0.81782 (measured, lenient-ish); norg refit **0.8179..0.8181** (+0.0001..+0.0003 from
+  re-weighting toward the basin families); re-admission +0.00005..+0.00020 (P(nested greedy picks >= 1 family) 0.6;
+  l11_bb and l15_l1l14xm are the likely ones); total **0.8180..0.8183 vs the r7joint refit's honest ~0.8182: licence
+  cost -0.0003..0.0000**, board ~0.8314..0.8317, i.e. still at or near 15th. P(cost <= -0.0005, the file would lose
+  the place) 0.15. P(this file becomes the final upload) = P(licence goes against us) ~0.3-0.4, which is why it ranks 2.
+- **Coder sketch (~30 min).** `tools/loop/mg_l32_norg.sh` (box repo root): writes `box/work/l32/kept_norg.json` (kept.json
+  minus the drop names; never touches kept.json) and a pool json with the dropped pool columns removed (`weights` keys
+  only; mg_gate_nested takes `--pool-json`); runs mg_gate_nested nested-greedy vs that base over `--cands` built from
+  gate_log.tsv as mg_l18_kept_honest does; a 30-line Python tail picks the stable families, calls refit_write with
+  `--pool-json/--kept` overrides (add the two flags, ~10 lines) and L31's recipe flags, then mg_l19_pick for the pair.
+  Smoke: `--smoke` sizes as mg_gate_nested. Label every output `LUKA_DECISION_ONLY`; nothing goes to box-candidates.
+- **Box resources.** Val files only; nested greedy with ~30 candidates x 20 reps x (4 inner + 1 outer) ~ 20-30 CPU-h ->
+  30-45 min on 48 processes (`--greedy-max 6`, `--nested-reps 10` halves it); refits minutes; L19 pair ~5 min. < 2 GB
+  per worker.
+- **Leak note.** Val labels only, event halves; re-admission is selected inside outer train halves and scored on test
+  halves (the optimism is what the nested number subtracts); the CSV blends already-built eval columns of our own
+  families (no eval labels, no Russ-YANG code or columns in the strict file). Decision file for Luka; never uploaded or
+  kept by an agent.
+
+## L33 [OPEN, rank 3 (rider on L31's fits if box time is short); discoverer R9, 2 Nov; ~0.5 h code, ~10 min box] Private-board risk audit of the refit: optimism (in-sample 0.81830 vs nested held-out), decomposition into the rglgb->rgxe swap vs the rest, early/late temporal cross-fit of the weights, and the L19 paired SE of refit vs fixed; a written fall-back rule (single refit -> bagged/shrunk weights) if any check fails
+- **Why now.** The refit's gain is the largest single step we have shipped on weights alone; the board confirmed it
+  once (carry ~1.25x, inside one board SE). What is NOT known: how much of in-sample 0.81830 is selection optimism
+  (fixed 0.81798 + held-out +0.00021 = ~0.81819 honest, so ~+0.00011 of the in-sample figure is air; this should be
+  stated as a number next to the file), whether the gain is one structural swap (robust) or many small reweights
+  (fragile), and whether weights fit on VAL_DAY=4 events are stable across the day (the eval cutoff is a different day;
+  within-day drift is the only proxy we can measure).
+- **Mechanism (weights only).** (1) Optimism: in-sample AUC of the fit-on-train weights on their own train half minus
+  their AUC on the test half, over L31's 40 outer folds, next to the fixed blend's train-test gap (its weights were not
+  fit here, so its gap is the pure half-to-half shift): optimism = refit gap minus fixed gap. (2) Swap arm: fixed weights
+  with rglgb's 16 moved to rgxe (one parameter, no fitting) scored on the same test halves: if it carries >= 2/3 of the
+  +0.00021, the refit's gain is structural and the private risk is the rgxe family's own eval mapping (L30's audit), not
+  the weights. (3) Temporal: split val events by e_ts median (early / late half of day 4; `train.npz` e_ts through
+  va_rowidx -> r_ev), fit Caruana-48 on early, score late (and the reverse), vs fixed on the same rows; report the
+  cross-scored delta and the L1 distance between early and late weight vectors next to the same distance between two
+  random halves: drift > 2x the random distance = weights are not stationary within a day -> prefer the bagged/shrunk
+  recipe (L31). (4) `mg_l19_pick.py --file refit=... --file fixed=... --pair refit,fixed --B 400`: paired SE_public /
+  SE_private of refit minus fixed and P(private < 0 | true d = +0.00021); the same for bag vs refit once L31 has a file.
+  (5) Rule written into `box/l33_refit_risk.md`: ship the single refit if optimism <= 0.5 x held-out gain AND the
+  early/late cross-fit is >= +0.00005 (both directions) AND P(private < 0) <= 0.05; otherwise ship L31's bagged/shrunk
+  file; either way the in-sample 0.8183 is never quoted as the expected value, the held-out one is.
+- **Expected.** Optimism +0.00008..+0.00015 (17 columns, 48 steps; consistent with 0.81830 - 0.81819); swap arm carries
+  +0.00010..+0.00018 of the +0.00021 (P(>= 2/3) 0.6); early/late cross-fit +0.00008..+0.00018 both directions, weight
+  drift ~1.0-1.5x random (P(fails) 0.15); paired SE_public ~0.00008, SE_private ~0.00005 -> P(private refit < fixed)
+  < 0.01 at d = +0.00021. P(the audit changes which file is uploaded) ~0.15; the value is the number next to the file and
+  a rule instead of a guess, with +0.0000 expected on val by construction.
+- **Coder sketch (~30 min).** `tools/loop/mg_l33_refit_risk.py` (~120 lines) reusing L31's cached paths (`box/work/l31/
+  paths.npz`) for (1); (2) is 10 lines on the fixed blend; (3) loads `data/train.npz` e_ts for the pool's va_rowidx and
+  runs 2 Caruana-48 fits (+ 4 random-half controls); (4) is a `mg_l19_pick.py` call. Standalone fallback if L31 has not
+  run: 10 reps of fit-on-train / test (10 min). Output `box/l33_refit_risk.md`.
+- **Box resources.** Val files only, < 2 GB, ~10 min (2 + 4 Caruana fits, one L19 bootstrap); seconds if L31's cache
+  exists.
+- **Leak note.** Val labels only; the temporal split uses e_ts of val events (no eval labels); nothing is written to
+  kept.json or any CSV; it reads the two existing candidate files' val blends only.
