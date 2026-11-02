@@ -37,7 +37,9 @@ env (cols): LEAKTEST=1 -> refit with every label / non-own slate item / history 
 env (head): XCOLS (cache columns, regex, default `^(ex_|ui_imp|u_exp_|i_imp$|u_imp$|u_since_last_imp)`), NOEXPO=1 (no
      cache exposure columns and no expo block: the exposure-effect control), NOLIN=1 (exposure-only control), LDROP
      (regex, drop lineage columns), NSEED 4, NR 900, NR_FINAL (= NR), LR 0.03, LEAVES 63, MINDATA 300, NT, MNL=0 to skip
-     the net, MNL_SEEDS 1, MNL_EP 6, MNL_H 128, MNL_LR 1e-3, MNL_BS 1024 (events), POOL (pool npz: extra report lines).
+     the net, MNL_SEEDS 1, MNL_EP 6, MNL_H 128, MNL_LR 1e-3, MNL_BS 1024 (events), POOL (pool npz: extra report lines),
+     XPROD=1 (L25: taste x exposure products / differences + their within-event _dmax/_rk, xprod_cols; XPROD_T, XPROD_E
+     regexes; computed only from columns already in the row and its own slate, train-frame median/IQR).
 Leak: STEP=cols fits at c_d read only slates with e_ts < c_d and history with h_ts < c_d (inside the lineage's own fit;
 final mode appends the eval events, all e_ts >= 27 Jan with dummy labels); every scored event has e_ts >= c_d (asserted);
 a scored row adds only its own slate and its own history with h_ts < c_d (HCUT=1); LEAKTEST randomises everything at or
@@ -431,6 +433,54 @@ def pool_report(Rte, yte, S):
             f"vs blend {within_spearman(v, blend):.4f} vs rglgb {within_spearman(v, rg):.4f}")
 
 
+def xprod_cols(Xtr, Xte, FN):
+    """L25 (XPROD=1): for taste columns T (regex XPROD_T) and exposure columns E (regex XPROD_E) already in the frame:
+    T*E and T-E after per-column robust standardisation (median / IQR of the TRAINING frame rows only, NaN-safe), each
+    with its within-event _dmax and _rk over the row's own 10-row slate; plus raw l1_cosf * xp_ex_nimp (ex_nimp is
+    already log1p(count)) and l1_pvar * xp_ex_nimp. Pure functions of the same row's / own slate's columns: no new data,
+    leak status = the inputs'. Both frames are whole 10-row events (asserted in run_head)."""
+    XT = os.environ.get("XPROD_T", r"^l1_(cosf|dotf|cosf_sm|hmean_cos)$")
+    XE = os.environ.get("XPROD_E", r"^(xp_ex_cos|xp_ex1_17|xp_ex_nimp|ui_imp)$")
+    ti = [j for j, n in enumerate(FN) if re.search(XT, n)]; ei = [j for j, n in enumerate(FN) if re.search(XE, n)]
+    log(f"XPROD: taste {[FN[j] for j in ti]} x exposure {[FN[j] for j in ei]} (XPROD_T {XT!r}, XPROD_E {XE!r})")
+    assert ti and ei, "XPROD: no taste or no exposure column matched (check names in the frame line)"
+    assert Xtr.shape[0] % 10 == 0 and Xte.shape[0] % 10 == 0
+
+    def robust(j):
+        with np.errstate(all="ignore"):
+            q1, md, q3 = np.nanpercentile(Xtr[:, j].astype(np.float64), [25, 50, 75])
+        iqr = q3 - q1 if np.isfinite(q3 - q1) and q3 - q1 > 1e-9 else 1.0
+        md = md if np.isfinite(md) else 0.0
+        return [((X[:, j].astype(np.float64) - md) / iqr) for X in (Xtr, Xte)]
+
+    def slate(v):
+        from scipy.stats import rankdata
+        M = v.reshape(-1, 10)
+        with np.errstate(all="ignore"):
+            dmax = (M - np.fmax.reduce(M, axis=1, keepdims=True)).ravel()
+        return [v, dmax, (rankdata(M, axis=1) / 10).ravel()]
+
+    Z = {j: robust(j) for j in ti + ei}
+    out_tr, out_te, names = [], [], []
+    for a in ti:
+        for b in ei:
+            for op, f in (("mul", np.multiply), ("sub", np.subtract)):
+                base = f"xx_{FN[a]}_{op}_{FN[b]}"
+                for s, (vtr, vte) in zip(("", "_dmax", "_rk"),
+                                         zip(slate(f(Z[a][0], Z[b][0])), slate(f(Z[a][1], Z[b][1])))):
+                    out_tr.append(vtr.astype(F32)); out_te.append(vte.astype(F32)); names.append(base + s)
+    for t, e in (("l1_cosf", "xp_ex_nimp"), ("l1_pvar", "xp_ex_nimp")):
+        if t in FN and e in FN:
+            a, b = FN.index(t), FN.index(e)
+            out_tr.append((Xtr[:, a] * Xtr[:, b]).astype(F32)); out_te.append((Xte[:, a] * Xte[:, b]).astype(F32))
+            names.append(f"xx_{t}_raw_{e}")
+    del Z
+    Ptr = np.column_stack(out_tr); del out_tr
+    Pte = np.column_stack(out_te); del out_te
+    log(f"XPROD: {len(names)} columns, non-finite train cells {int((~np.isfinite(Ptr)).sum())}")
+    return Ptr, Pte, names
+
+
 def run_head():
     global EXPO_NAMES
     from scipy.stats import norm
@@ -490,8 +540,14 @@ def run_head():
         tr = np.flatnonzero(oke); log(f"SMOKE: {len(tr):,} training rows with lineage columns")
         assert len(tr) > 0
     Xtr, ytr = Xtr[tr], ytr[tr]
+    nxx = 0
+    if int(os.environ.get("XPROD", 0)):        # L25: explicit taste x exposure columns from columns already in the row
+        Ptr, Pte, pnames = xprod_cols(Xtr, Xte, FN)
+        nxx = len(pnames); FN = FN + pnames; EXPO_NAMES |= set(pnames)
+        assert len(set(FN)) == len(FN), "duplicate feature names after XPROD"
+        Xtr = np.hstack([Xtr, Ptr]); Xte = np.hstack([Xte, Pte]); del Ptr, Pte
     log(f"frame: {len(ytr):,} rows ctr {ytr.mean():.4f}, {len(FN)} columns "
-        f"({len(lnames)} lineage + {len(xnames)} cache exposure + {len(enames)} expo)")
+        f"({len(lnames)} lineage + {len(xnames)} cache exposure + {len(enames)} expo + {nxx} XPROD)")
     NR = int(os.environ.get("NR", 20 if SMOKE else 900))
     if HMODE == "final":
         NR = int(os.environ.get("NR_FINAL", NR))

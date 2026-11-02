@@ -925,7 +925,7 @@ cheap prototype test, build spec, leak note. The discoverer appends; the gate ex
   that scores it); the full-val fit is used for EVAL rows only, where val labels are legitimate training data (all < 27 Jan).
   No eval labels anywhere. The gate artefact (W0 fitted on full val) is reported and subtracted, as feinmaster does.
 
-## L25 [OPEN, rank 2; discoverer R7, 2 Nov; ~0.5 h code, ~2 h box] Explicit cross-basis taste x exposure columns in the L15 head (head step only, no refits): products, differences and within-event forms of L1's taste columns with the production exposure columns, as `XPROD=1` in mg_head.run_head; arm `l15_l1xp` vs the kept `l15_l1xm`
+## L25 [CODED (mg_head.py XPROD=1 xprod_cols, driver arm l15_l1xp, job draft JOB-magpie-L25), rank 2; discoverer R7, 2 Nov; ~0.5 h code, ~2 h box] Explicit cross-basis taste x exposure columns in the L15 head (head step only, no refits): products, differences and within-event forms of L1's taste columns with the production exposure columns, as `XPROD=1` in mg_head.run_head; arm `l15_l1xp` vs the kept `l15_l1xm`
 - **Mechanism.** L15's gain needs the exposure block NEXT TO L1's columns (0.80160 with, 0.79703 without; gate +0.00016 vs
   -0.00000), so the GBDT is learning taste x exposure interactions with axis-aligned splits, which approximate products and
   differences of two columns badly (many leaves per interaction, min_data 300 starves them). Give the head the forms directly:

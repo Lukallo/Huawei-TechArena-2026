@@ -8,6 +8,7 @@
 # a0/K16 and only fill unset keys), l15_l14_nox (its no-exposure control), l15_l1l14 (L1 + L14 columns in one head: the
 # two lineages' column files merged per day by `mg_l9_adapters.py pack` into $CDR/l1l14, exact-copy columns dropped).
 # Composite lineage = lin_parts; cols run per part, the pack runs after them (val and final), resumable.
+# L25 arm (opt-in): l15_l1xp = l15_l1 + XPROD=1 (explicit taste x exposure columns in the head; same L1 column files).
 # SMOKE_LIN (default l1): the lineage the smoke runs (l14, or l1l14 = both parts + a SMOKE pack of the val days).
 #
 # Run from a job worktree = claude-dev@<CLAUDE_DEV_COMMIT> with mg_l1_sals.py, mg_l11_family.py (only its EXPO_ONLY path,
@@ -61,6 +62,7 @@ export -f vready fready find_val find_fin
 
 # arm -> "LIN=<lineage> <head env>"
 arm_env() { case $1 in l15_l1) echo "LIN=l1";; l15_l1_nox) echo "LIN=l1 NOEXPO=1";; l15_l1_nolin) echo "LIN=l1 NOLIN=1";;
+            l15_l1xp) echo "LIN=l1 XPROD=1";;
             l15_l14) echo "LIN=l14";; l15_l14_nox) echo "LIN=l14 NOEXPO=1";; l15_l1l14) echo "LIN=l1l14";;
             *) echo "unknown arm $1" >&2; return 1;; esac; }
 arm_lin() { arm_env $1 | tr ' ' '\n' | sed -n 's/^LIN=//p'; }
