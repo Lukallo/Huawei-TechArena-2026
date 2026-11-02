@@ -1507,7 +1507,7 @@ Shared harness: `box/box3_resmine.py` shallow arm (7 leaves, min 2000, R250/R500
 J20 `box2_l15_l14hgxm_va.npy`, 4 event folds, pool rows (479,090; 47,909 first events, 30,145 clicked). Leak rule for
 all three: labels and impressions < the row's cutoff + the row's own slate; eval slates only as label-free impressions.
 
-### B12 [OPEN, rank 1; PANEL §6/§4; ~1 h code, < 30 min box (torch CPU, any box)] Exposure sampler fitted by its own likelihood: Poisson / log-linear MF of the impression matrix as a replacement for the sqrt-normalised SVD in r5b_expo
+### B12 [CODED: mg_b12_poisexpo.py + mg_b12_driver.sh, JOBS_DRAFT JOB-magpie-B12 (not posted); rank 1; PANEL §6/§4; ~1 h code, < 30 min box (torch CPU, any box)] Exposure sampler fitted by its own likelihood: Poisson / log-linear MF of the impression matrix as a replacement for the sqrt-normalised SVD in r5b_expo
 - Mechanism. The exposure channel is the stack's largest (+0.00175 family, +0.0067 in the l15 head) and every family
   reads it through one estimator: `r5b_expo.exposure_feats` = svds(k 24) of the row/col^0.5-normalised impression
   counts, factor 0 dropped, cos(e_u, f_i). That is a Gaussian approximation to Poisson-sparse counts. The sampler form

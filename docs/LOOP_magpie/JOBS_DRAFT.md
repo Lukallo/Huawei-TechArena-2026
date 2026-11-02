@@ -1812,3 +1812,65 @@
   r5b_expo; scored rows have e_ts >= c (asserted). Smoke LEAKTEST flips every post-cutoff label and scrambles the items
   of every post-cutoff non-target impression and requires unchanged columns (max |diff| <= 1e-6). Final mode: train
   rows < C7 only; eval slates only as label-free target impressions. Clean under the team rule.
+
+## JOB-magpie-B12 [OPEN] any box with torch + the r6_rg pool + box/kept.json (a K24 lineage cache only for stage 2): B12 the exposure sampler fitted by its own likelihood: Poisson / softmax MF (rank 23 + user and item offsets, all cells) of r5b_expo's pre-cutoff impression matrix instead of its sqrt-normalised SVD; pre-test = within-AUC alone (box4 mixexpo rows, PASS >= 0.5796) + box3 resmine residual over pool + kept (PASS >= +0.00010 4/4); on PASS the same-name drop-in exposure block in one K24 family vs a same-recipe control, paired net gate (~15-30 min pre-test; stage 2 ~1 h val, finals ~1.5 h only on a family PASS)
+- from: loop-magpie · posted: <YYYY-MM-DD HH:MM>
+- code: recipe from claude-dev@<CLAUDE_DEV_COMMIT> (r5b_expo.py, box/family.py; box/gate.py and box/kept.json are read
+  from $BOX), plus two new files copied in from loop-magpie@<COMMIT>: `mg_b12_poisexpo.py`, `mg_b12_driver.sh`. No
+  existing file is edited. Untested (written without running; the laptop runs no compute): dry (runs a synthetic
+  SELFTEST: gradients vs autograd, Newton fold-in convergence, recovery of a planted model) and smoke first.
+- what (QUEUE.md B12, PANEL.md B12): every exposure family reads one estimator, r5b_expo = svds k24 of the row/col^0.5
+  normalised impression matrix, factor 0 dropped. `mg_b12_poisexpo.py` fits the SAME matrix (train impressions with
+  e_ts < c + each user's first scored slate; CNT=bin = r5b's unique pairs, CNT=raw = counts) as
+  n_ui ~ Poisson(exp(a_u + b_i + e_u.f_i)), rank 23 (= r5b's 23 used factors, b_i in factor 0's role), full likelihood
+  over all cells: a_u profiled out, the zero cells enter through the exact per-user normaliser sum_i exp(b_i + e_u.f_i)
+  computed in 2,048-user chunks (never the dense matrix). Alternating: per-user Newton E-step (exact Hessian, stored,
+  refreshed every 4 epochs, step halving) + one Adam sweep over user chunks for F, b; 25 epochs; ridge LAMU = LAMI = 1;
+  init = r5b SVD factors 1..23, b = log pop. Factors rotated to the E F' singular basis. Per scored row: e = Newton
+  fold-in on that event's own counts (user's base impressions + own slate; zero init) -> 7 exm columns (exm_cos,
+  exm_dot, exm_rate = b_i + e.f_i, within rank / gap, |e|, log n_imp) and the 38 r5b column names (slot 0 = 0,
+  slots 1-23 = Poisson factors) as a drop-in. Pre-test arms: k24 (MAIN), k16, k24raw.
+- run (Linux bash):
+  ```
+  git fetch origin claude-dev loop-magpie; git worktree add ../job_b12 <CLAUDE_DEV_COMMIT>
+  for f in mg_b12_poisexpo.py mg_b12_driver.sh; do git show <COMMIT>:$f > ../job_b12/$f; done
+  cd ../job_b12; export BOX=<box repo root>         # .venv (torch), data/{train,eval,meta}.npz, adx/pool_rg/, box/kept.json
+  bash mg_b12_driver.sh dry                         # inputs, compile, SELFTEST_OK, FAMSRC cache files, kept names -> DRY_OK
+  bash mg_b12_driver.sh smoke                       # base, 1-epoch k24 fitarm + eval (20 rounds) + stage-2 test-block build
+                                                    # vs production (if FAMSRC) -> SMOKE_OK (~10 min; numbers not readable)
+  nohup bash mg_b12_driver.sh run > box/logs/b12_driver.out 2>&1 &     # 3 arms P=3 x NT=16, eval, stage 2 only on PASS
+  ```
+  Stop and report if dry or smoke fails, or if eval prints **REPRO_MISMATCH** (r5b ex_cos on the pool rows must give
+  the box4 mixexpo 0.5696 within, else the harness rows differ) or **BASE_NOTE** (kept.json lacks J20
+  box2_l15_l14hgxm: set BASE=<npy of the blend incl. J20, pool row order> and rerun eval only, or report the reading as
+  over the current kept blend). Fit logs print J per impression per epoch: it must fall; a rising J = stop and report.
+  Env: ARMS, MAIN (k24), P (3), NT (16), FAMSRC (default $BOX/box/work/k24: a K24 lineage dir with v_* / final_* cache
+  files), FAMLINK / FAMENV (extra files / env if the production family uses EXTRA columns), SIB (the kept K24 family to
+  leave out for the replacement reading), BUILD / FINAL (pass|all|none), fit knobs EPOCHS LR LAMU LAMI NFOLD CH.
+- verdict (stdout `VERDICT B12:`, box/logs/b12_summary.txt): **PASS: MAIN exm_cos within >= r5b ex_cos + 0.010
+  (0.5796) AND residual (shallow, R250) >= +0.00010 with 4/4 folds**; **DEAD: within < +0.003 over the SVD or residual
+  < +0.00005**; PARK otherwise (rider for any rebuild). The residual of the r5b 7-column control and the k16 / k24raw
+  arms and the fold vs profile drop-in ex_cos are printed for reading only (PASS is judged on MAIN alone).
+- stage 2 (automatic on PASS; `BUILD=all` or `bash mg_b12_driver.sh build` by hand): dirs `b12ctl24` and `b12pe24` link
+  the FAMSRC cache files; ctl uses the production expo_val.npz (linked, or built there with EXPO_ONLY), the arm an
+  expo_val.npz from `mg_b12_poisexpo.py build` (one Poisson fit per frame cutoff day 1-3 + C4, same rows and names,
+  Q23 columns copied from production). box/family.py MODE=val in both (FNT threads), `box/gate.py gate` from $BOX
+  (pool + kept, appended to box/gate_log.tsv), then `mg_b12_poisexpo.py net` = arm minus control per house half:
+  **B12 FAMILY VERDICT PASS >= +0.00010 with 4/4**. With SIB set, both are also gated against pool + kept minus SIB
+  (a loo dir with its own kept.json and gate log; $BOX/box/kept.json is never written) = the replacement reading the
+  spec asks for. Finals (expo final build days 1-6 + C7, family.py final for arm and ctl) only on a family PASS; the
+  driver prints the keep command and does not run it (Luka keeps).
+- outputs: `box/work/b12/pre_{k24,k16,k24raw}.npz` + `.json` (columns, fit history, within), `box/work/b12/eval.log`,
+  `box/logs/b12_summary.txt` (paste it whole); stage 2: `box/work/b12pe24/expo_val.npz` (+ `.b12` marker with every fit
+  history), `box/work/{b12pe24,b12ctl24}/fam_N_pva_bag.npy` + `fam_N_Rva.npy` + `fam_N_GATED` (+ `_loo`),
+  `box/work/b12/family_net*.txt`; finals `box/work/N/l1/fam_N_ev.npy` + `final_Rev.npy`. Upload the fam_* va/ev/row
+  files and b12_summary.txt to box-results.
+- resources (estimates; measure on the run): one fit = 25 epochs over 54k x 50k logits in 2,048-user chunks + per-user
+  23 x 23 Hessians, ~8-12 min at 16 threads, ~3-5 GB; 3 arms in parallel ~15-20 min, 48 threads, < 15 GB; eval incl. the
+  r5b svds and 2 x 4 shallow LightGBM fits ~5 min. Stage 2: 4 fits (~40 min) + 2 family.py val (~10-20 min each, in
+  parallel) + 2 gates; finals 7 fits (~1-1.5 h) + 2 family.py final.
+- leak check: every fit reads the impressions (user, item; never the label) of train rows with e_ts < c plus the first
+  scored slate of each user (r5b_expo matrix exactly; first_event_mask; the pool / eval sets have one event per user,
+  asserted); scored events have e_ts >= c (asserted); a row's user vector is a fold-in on base impressions < c + its
+  own slate only (the fit's own user vectors are never used for features). Labels are read for metrics and log lines
+  only. Final mode: train rows < C7 + eval slates as label-free impressions, as production. Clean under the team rule.
