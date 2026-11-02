@@ -191,3 +191,8 @@ JOB-magpie-26 unblocked at bd69d86 (resolve_rows maps mg_head arm suffixes x/m/x
 ## B2 between-event audit (JOB-magpie-28, box2) — STOP
 All three bars FAIL (lambda scan, cohort calibration, S_e has-click AUC): the shipped blend is at the between-event optimum.
 No event-level / P(any) work can pay. L7 (JOB-magpie-8) closed: ridge-prior chains still collapse; L1 basin closed.
+
+## B1 OOF item vectors for training frames (JOB-magpie-29, box2) — DEAD
+event-fold arm -0.00021, user-fold -0.00029, sanity (day-3 vectors) -0.00347. Cleaner training-frame taste features hurt: the model needs
+training rows whose feature noise matches eval rows. Big-step round 1 (B1-B4): no lever left. Box fleet: box1 queue done, box2 idle,
+box3/box4 on the bomb hunt (box4 batch 1 negative: off-log clicks, item-CTR drift, has-click vs delay, contextual taste).
