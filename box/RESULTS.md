@@ -289,3 +289,8 @@ Own caches: K24 (box/drivers/box6_fam2.sh k24 24; val 6.1 GB / final 9.3 GB peak
   m 0.3 / 0.7 / 1 = 0.81412 / 0.81278 / 0.81153 (-0.00023 / -0.00158 / -0.00283, each 0/4 folds, bootstrap CIs all below 0);
   MNL arms early-stop at 50-100 rounds. Best arm gate vs pool + kept -0.00001 (1/4). ~17 min, ~6 GB per family. Details on main BOX_JOBS.
 - **JOB-magpie-39 B18: KEEP GROW x1.42** (day-6 split: bag flat x1.0..x1.6 within +-0.00002; order stable). Table in BOX_JOBS on main.
+- **J22a** `box6_j18k20g6x` = the same J18 + G6 recipe on box6's own **K20** lineage (box6_fam2.sh k20 20 + K20 expo + its own L1/L14/expoB
+  cols, loop-magpie@d874297), seeds 11-13, NR 600: alone **0.81679**, within-event Spearman vs pool 0.969 (K20 is no more decorrelated
+  than K24's 0.968; val Spearman vs the K24 twin 0.9966); house **+0.00006 (4/4)** [4 7 7 5]e-5, fixed w8 +0.00008 (4/4), weight
+  7.8/48. Under the bar alone; combo input. Peak 9.6 GB, 9 min val. box-results: box6_j18k20g6x_va.npy + box6_j18k20g6_Rva.npy;
+  final (NR 850) building.

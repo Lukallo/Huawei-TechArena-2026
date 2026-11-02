@@ -188,3 +188,4 @@ time	name	val	alone	rho_within	pool_val	verdict
 11-02 12:23	box5_k16g6	box/work/k16/fam_box5_k16g6_pva_bag.npy	0.81504	0.956	0.81802	FAIL house +0.00002 (4/4)
 11-02 12:26	box5_k20g6	box/work/k20/fam_box5_k20g6_pva_bag.npy	0.81478	0.955	0.81802	FAIL house +0.00001 (4/4)
 11-02 13:18	mg_b17_m03	/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/box/work/k24/fam_mg_b17_m03_pva_bag.npy	0.81416	0.954	0.81802	FAIL house -0.00001 (1/4)
+11-02 13:35	box6_j18k20g6x	/home/dcvetkovic/work/perftest/box6_jobs/j18k20/box/work/l15/box6_j18k20g6x_va.npy	0.81679	0.969	0.81802	PASS house +0.00006 (4/4), fixed-weight w=8
