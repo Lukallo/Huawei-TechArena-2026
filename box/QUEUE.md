@@ -28,6 +28,33 @@ Build:
    bagged version (L33).
 Claim it in LOOP_CLAIMS (box1, rgxl1). Expected +0.0001 to +0.0003, P 0.4.
 
+## J15 [OPEN, MEDIUM, any idle executor (box6?); written by box3 2 Nov] Rebuild YASASHWI70/techarena_ctr (new public repo, board 0.8234) as a decorrelated lineage, J6 recipe
+Why: the only bomb-sized gain so far was a public pipeline rebuilt on our split (rglgb, +0.0014). This repo appeared on 2 Nov
+12:47 UTC (one commit 40a4cab), after the J6 team-name search. Its own lineage: a 12-d iALS start (clicks +, skips -, weak
+unseen weight, heavy users down-weighted), an event-softmax taste model (user = mean of clicked item vectors + learned multiple
+of the skipped mean, 11-way softmax, per-user temperature, per-dimension weights, lazy row-Adam), and stack8's three variants
+we don't have in that form: item click-degree confidence (`--idg 1`), per-activity-tier taste weights (`--tierw 1`) and a
+per-user L-BFGS refit (`--fit 30`). Stack = XGB d6 + XGB d5 + LGB rank-averaged over pseudo-cutoffs. Honest odds: their
+board is below ATU (0.8258, dead) and their iALS is WALS-like (Russ-YANG has WALS), so expect rho 0.93-0.96 vs the pool;
+P(pass) about 0.2, gain +0.0001..+0.0004 if it passes. **No LICENSE file**: same status as Russ-YANG, so L32's licence-safe
+fallback applies (Luka decides at the final pick).
+Build (J6 rules: only our own runs of their code, never their prediction files; change only paths, threads, cutoffs):
+1. `git clone https://github.com/YASASHWI70/techarena_ctr box/ext/yasashwi` at 40a4cab. Read the code first (network calls,
+   deletes, subprocesses). Own venv or the box venv (needs numpy>=2, xgboost>=2, lightgbm>=4, torch>=2.2, CPU build).
+2. Val run on our split: `python box/mksplit.py data_v4` (raw CSVs needed), then point their `prepare` at
+   `data_v4/train.csv` + `data_v4/evaluation.csv`. Their pseudo-cutoffs are Jan 22-26 for the full train; on data_v4 the
+   train ends Jan 24 (C4), so shift every pseudo-cutoff by -2 days (or -3; keep at least one stacker cutoff) and say which.
+   Run `main.py submit` with the stack8 variant list in their README (`--rounds pipeline/stack8_rounds.json`); save their
+   predictions for data_v4/evaluation.csv. About 1.5-3 h on CPU (their timing); measure peak RAM (README: ~16 GB).
+3. Final run on the real train.csv/evaluation.csv, the same command, unshifted cutoffs.
+4. `python box/ext2fam.py yasashwi <val_pred.csv> <eval_pred.csv>`, then `python box/gate.py gate` against pool + kept
+   (house bar +0.00010, 4/4). Report standalone AUC, within-event Spearman vs the pool and the verdict.
+5. Also gate sub-models as separate families (J6 note: one component can be more decorrelated than the blend). In order:
+   the best single taste model with stack8 options (i12t / i12tf / i12t1, `--tierw 1 --idg 1 --fit 30`); i12u (plain
+   iALS-start taste model); their iALS factors' dot score alone. Their model outputs are cached in `cache/models/` per
+   cutoff, so this needs no retraining.
+Prefix files with your box prefix; results in RESULTS.md under your box heading; claim in LOOP_CLAIMS (main).
+
 ## J13 [RUNNING box2 (claimed 2 Nov), MEDIUM] Russ-YANG columns inside our exposure bag (Adarsh's R4; reverse cross-pollination)
 Adarsh's QUEUE_A R4 (never run, "waiting for spec"): rg's `wals9_dotavg*`, `wals8b_*`, `gen_p`, `gen_dot` as extra
 columns in our tsfx24g-style exposure bag (box/family.py on the K24 caches).
