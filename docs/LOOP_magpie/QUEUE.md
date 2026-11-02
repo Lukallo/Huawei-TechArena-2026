@@ -182,7 +182,7 @@ cheap prototype test, build spec, leak note. The discoverer appends; the gate ex
   enters only its own columns; frame rows at cutoff c are events in [c, c + 1 day) scored with the c fits; eval dummy labels
   are never read.
 
-## L7 [OPEN, rank 3] Bayesian signed observed-only MF (Gibbs BPMF on L1's matrix): posterior-mean and exact posterior-variance columns, initialised at L1's ALS solution
+## L7 [CODED: mg_l7_bpmf.py, box job draft JOB-magpie-L7 in JOBS_DRAFT.md] Bayesian signed observed-only MF (Gibbs BPMF on L1's matrix): posterior-mean and exact posterior-variance columns, initialised at L1's ALS solution
 - **Mechanism.** Same observed-cell data as L1 (clicks +1, skips -0.3 at weight 0.1, nothing on unobserved cells), but
   instead of one ridge point estimate, a Gibbs sampler: p_u ~ N(mu_P, Lam_P^-1), q_i ~ N(mu_Q, Lam_Q^-1) with Normal-Wishart
   hyperpriors (Salakhutdinov-Mnih BPMF), observation noise sigma^2 fixed at 0.25 (arm: sampled). The per-user conditional is
