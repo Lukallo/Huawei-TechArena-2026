@@ -152,3 +152,8 @@ Winner's curse best of 2/3/5/10 uploads +0.00006/9/13/17. Rule: pick by honest v
 
 ## L20 basin consolidation (JOB-magpie-19) — DEAD
 mg_basin 0.80566 / mg_basin_w 0.80752 / mg_basin_k 0.79777: all +0.00000 (0/4).
+
+## L21 trimmed L5 (JOB-magpie-20) — DEAD
+L1-basin items inside the full production recipe: l5k16e0 0.81542 (rho 0.966) -0.00001; l5k16e4 0.81556 (0.968) -0.00001; sphfit-only arms
+l5k16e0_sf 0.81330 / e4_sf 0.81353 (0.957) +0.00000; all 0/4. The production recipe pulls L1 items back into its own
+basin (rho 0.96-0.97): strong but not decorrelated. The decorrelated route is the light upgraded head (l15_l14xm, rho 0.931).
