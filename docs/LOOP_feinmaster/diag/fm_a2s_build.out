@@ -1,0 +1,14 @@
+s0 vs A2 j14 rho 1.000000
+s0: within 0.7891  rho vs s0 1.0000  | fixed A2 over refit +0.000259 folds [0.00029 0.00035 0.00019 0.00021]
+  s0: J cross-fit over refit + R               +0.000257 folds [0.00032 0.00022 0.00018 0.00029] (4/4 > 0) g [0.095, 0.1, 0.105, 0.095]
+s1: within 0.7884  rho vs s0 0.9941  | fixed A2 over refit +0.000253 folds [0.00028 0.00032 0.00022 0.00019]
+  s1: J cross-fit over refit + R               +0.000251 folds [0.00031 0.00019 0.00022 0.00028] (4/4 > 0) g [0.09, 0.1, 0.1, 0.095]
+s2: within 0.7880  rho vs s0 0.9940  | fixed A2 over refit +0.000254 folds [0.00034 0.00033 0.00018 0.00017]
+  s2: J cross-fit over refit + R               +0.000249 folds [0.00036 0.0002  0.00017 0.00026] (4/4 > 0) g [0.09, 0.1, 0.105, 0.095]
+s3: within 0.7888  rho vs s0 0.9941  | fixed A2 over refit +0.000248 folds [0.00024 0.00033 0.00022 0.0002 ]
+  s3: J cross-fit over refit + R               +0.000246 folds [0.00028 0.0002  0.00022 0.00029] (4/4 > 0) g [0.095, 0.1, 0.1, 0.09]
+s4: within 0.7892  rho vs s0 0.9940  | fixed A2 over refit +0.000284 folds [0.00033 0.00035 0.00023 0.00023]
+  s4: J cross-fit over refit + R               +0.000279 folds [0.00037 0.00021 0.00022 0.00031] (4/4 > 0) g [0.095, 0.105, 0.11, 0.1]
+avg: within 0.7897  rho vs s0 0.9990  | fixed A2 over refit +0.000268 folds [0.0003  0.00035 0.00021 0.00021]
+  avg: J cross-fit over refit + R              +0.000265 folds [0.00034 0.00021 0.00021 0.0003 ] (4/4 > 0) g [0.095, 0.105, 0.105, 0.1]
+fm_peak: Maximum resident set size 0.21 GB, wall 69s, exit 0

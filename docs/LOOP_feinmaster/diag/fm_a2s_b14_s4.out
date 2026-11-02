@@ -1,0 +1,11 @@
+[   52s] outer 0 after U: loglik 3260250
+[  100s] outer 0 after V: loglik 3531660  |V| median 1.000 cos(V,V0) mean 0.946
+   joint dir within 0.7880 global 0.7884 | ball within 0.7880 | rho-within vs A1 +0.906
+[  139s] outer 1 after U: loglik 3585220
+[  176s] outer 1 after V: loglik 3604814  |V| median 1.000 cos(V,V0) mean 0.927
+   joint dir within 0.7892 global 0.7897 | ball within 0.7892 | rho-within vs A1 +0.906
+[  176s] wrote data/fm_a2b_b14_o2_s4_n0.1_va.npy (pool row order, unit-norm cos)
+  noise control                                -0.000016 folds [ 0.e+00  0.e+00  1.e-05 -8.e-05] (2/4 > 0) g [0.0, -0.01, -0.01, -0.015]
+  joint MAP dir u.v b14                        +0.000314 folds [0.00039 0.00028 0.00025 0.00033] (4/4 > 0) g [0.105, 0.11, 0.115, 0.11]
+  joint MAP ball u.v b14                       +0.000301 folds [0.00037 0.00026 0.00025 0.00032] (4/4 > 0) g [0.105, 0.11, 0.115, 0.11]
+fm_peak: Maximum resident set size 1.24 GB, wall 213s, exit 0

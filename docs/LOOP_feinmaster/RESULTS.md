@@ -404,3 +404,8 @@ Gate: s0 = fm_a1joint14_va (A1 + 0.105 cen(j14)), Gate.one 4 user folds; noise -
   current best is an A2 file (which one is not recorded on main). No A2-free new base -> no BOX_JOBS request. Heartbeat (job 259ad25b) carries
   the watch until the deadline.
 - (C) A2 seed stability: driver_a2s (4 seeds, start V = sphfit + 0.1 N) -> driver_a2sg (fm_gate over the r7joint refit pool per seed + average).
+- (C) result (21:14, `diag/fm_a2s_build.py`, drivers a2s / a2sg, gates `gate_a2s_*.log`): joint MAP b14 OUTER 2, s0 = sphfit start (A2), s1-s4 =
+  sphfit + 0.1 N; each as S + R + 0.105 cen(j) over the box_r7joint_refit pool, fm_gate net of the control [4 2 3 5]e-5:
+  s0 +0.00028 [29 24 30 31]e-5, s1 +0.00028 [28 24 30 29], s2 +0.00028 [29 25 31 29], s3 +0.00028 [27 25 28 30], s4 +0.00030 [31 26 30 33], all 4/4;
+  **spread over 5 fits: min +0.00028, median +0.00028, max +0.00030, sd 0.00001.** Over A1 (residual): +0.000278..+0.000314; rank corr vs s0 0.994.
+  Average of 5: net +0.00029 4/4; minus A2 +0.000005 [1 1 1 -1]e-5 (3/4) -> FAIL the +0.00005 bar: no new CSV. Fits 1.25 GB / ~4 min; gates 0.6 GB.

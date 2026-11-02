@@ -1,0 +1,10 @@
+a2s_s3                   standalone val 0.81855 | within-event Spearman vs r6_rg blend 0.9913, vs rgxe 0.9480
+pool r6_rg full-val (fixed weights) 0.81830  (Adarsh: 0.81747)
+  fold done: cand 0.81763 base 0.81732
+  fold done: cand 0.81943 base 0.81916
+  fold done: cand 0.81804 base 0.81773
+  fold done: cand 0.81895 base 0.81860
+held-out greedy, cand: 0.81851  (folds [0.81763 0.81943 0.81804 0.81895])
+held-out greedy, base: 0.81820  (folds [0.81732 0.81916 0.81773 0.8186 ])
+cand vs base +0.00031 folds [0.00031 0.00027 0.00031 0.00035] (4/4 > 0)
+fm_peak: Maximum resident set size 0.55 GB, wall 290s, exit 0

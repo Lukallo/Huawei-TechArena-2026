@@ -1,0 +1,15 @@
+21:03:17 start a2s_build (attempt 1, peak 2 GB, free 26.46 GB)
+21:04:27 done a2s_build
+21:04:27 start gate_a2s_s0 (attempt 1, peak 1.5 GB, free 26.49 GB)
+21:05:26 start gate_a2s_s1 (attempt 1, peak 1.5 GB, free 25.97 GB)
+21:06:24 start gate_a2s_s4 (attempt 1, peak 1.5 GB, free 25.45 GB)
+21:07:22 start gate_a2s_s3 (attempt 1, peak 1.5 GB, free 24.97 GB)
+21:08:21 start gate_a2s_s2 (attempt 1, peak 1.5 GB, free 24.46 GB)
+21:08:37 done gate_a2s_s0
+21:09:19 start gate_a2s_avg (attempt 1, peak 1.5 GB, free 24.43 GB)
+21:10:06 done gate_a2s_s1
+21:11:16 done gate_a2s_s4
+21:12:13 done gate_a2s_s3
+21:12:58 done gate_a2s_s2
+21:13:39 done gate_a2s_avg
+21:13:39 DRIVER_A2SG finished
