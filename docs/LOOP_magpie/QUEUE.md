@@ -1359,7 +1359,8 @@ cheap prototype test, build spec, leak note. The discoverer appends; the gate ex
 - Expected +0.00003..+0.00010; P(>= +0.00015) 0.15. Leak: clean (same recipes). Lowest priority of the three; never
   ahead of B3 or J12-J14.
 
-## B20 [OPEN] Multi-level taste-code click share (scout idea 1, extends box3's G5/G6 group click share)
+## B20 [DEAD: covered by G6] Multi-level taste-code click share (scout idea 1, extends box3's G5/G6 group click share)
+- **DEAD (B20 coder, 11-02).** box3 G6 (box/box3_g5.py g6_cols) already is multi-level: taste k-means K32/128/512 on L1 item vectors + exposure K10/20/40/80, user click share/lift/rank/dmax per level with a global-share prior; box3 batches 10-11 found the remaining B20 pieces (code-level item CTR, per-user CTR per taste/exposure code) add 0..+0.00002 over G6 (MESSAGES 16:51, 16:55).
 - **Mechanism.** G5/G6 (box3, G5 +0.0002 4/4) add click-share columns for ONE grouping (~20 exposure groups). Build a
   coarse-to-fine hierarchy over the item vectors at each cutoff (hierarchical k-means on the L14 / production sphere
   items: e.g. 8 / 32 / 128 / 512 codes, or residual quantisation), and for every level the user-level and global
