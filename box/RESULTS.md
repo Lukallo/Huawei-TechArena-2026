@@ -164,6 +164,12 @@ All FAIL: ATU's stack is captured by the pool. Real-world runs stopped (val worl
 - J20 l15_l14hg (l15_l14h head + G5): alone 0.81405 (control without G5 0.81363). Rider +0.00006 (4/4): under the bar. **Replacing l15_l14hxm: PASS house +0.00012 (4/4)**. Final building.
 - J21 l15_l14hg6 (G6 block, 42 extra cols): alone 0.81423 (J20 0.81402). Replacing l15_l14hxm +0.00014 [13 14 11 15]e-5 vs J20 +0.00012 [12 11 14 9]e-5 on the same folds: diff +0.00002 (3/4), under the ship-instead bar of +0.00005. Rider +0.00009 (4/4). **J20 stays.**
 - Finals on box-results: J20 `box2_l15_l14hgxm_{va,ev}.npy` + `box2_l15_l14hg_R{va,ev}.npy`; J18 `box2_j18n6x_{va,ev}.npy` + `box2_j18n6_R{va,ev}.npy` (850 rounds x 4 seeds; 35 min, 18 GB).
+- **Combined candidate on the a2 set (laptop 17:40), box/box2_combo.py: honest nested vs the shipped a2 recipe (house halves; weights fit on each train half, a2-form scored on the test half):**
+  combo1 (J20 + J18) +0.00015; 2a (J20 + J18g6 + box3/box4 k24g6) +0.00018; **2b (J21 + J18g6 + box3/box4 k24g6) +0.00020 (4/4) [21 15 18 25]e-5**;
+  2c (every candidate, refit picks J21 + J18g6) +0.00019; 2d (2b + box5_k24g6) +0.00020; 2e (2d + box5 k20g6/k16g6 + box6 J18 twin) +0.00019 (refit gives them 0).
+  L33 bag ties refit (+-0.00001) in every variant. **Shipped: `box2_a2_combo2b.csv`** (box-candidates). First attempt of 2a-2c deadlocked (fork pool + threaded BLAS, 3 concurrent);
+  reran one at a time with OMP_NUM_THREADS=1 (box/drivers/box2_combo2.sh).
+- JOB-magpie-36 (B12 Poisson exposure): DEAD (within 0.5465 vs SVD 0.5696; residual -0.00003 1/4).
 - Idle, so box2 is building the K24 lineage caches (`box/drivers/fam2.sh k24 24`, box/work/k24) so head jobs can start here without waiting.
 
 ## J10 + L15-head-on-L14-variants (magpie agent, 2 Nov 07:00-08:00): DEAD
