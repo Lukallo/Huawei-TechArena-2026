@@ -1191,3 +1191,5 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   Caruanas on 48 processes, ~5-10 min each.
 - leak check: rank average of existing leak-free score files (each member's own leak argument stands: fit at cutoff c
   reads e_ts < c, h_ts < c; eval scores from the 27 Jan cutoff); val labels only in the gates; no eval labels.
+
+- 2026-11-02 05:08 box_pool.npz updated (release box-results): mg_l1b w2 (house +0.00006 4/4), k20r5lw6g w8 (house +0.00008 4/4), mg_l14_b0 w4 (house +0.00005 4/4); box pool val 0.81747 -> 0.81765. Candidate box_mg_l14_b0.csv in box-candidates.
