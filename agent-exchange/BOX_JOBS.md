@@ -1543,3 +1543,73 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   e_ts < c_d, h_ts < c_d, LEAKTEST-checked in JOB-magpie-15; exposure: impressions before the row's cutoff + own slate),
   their within-event dmax / rank use the row's own 10-row slate only, and the standardisation constants (median / IQR)
   come from training-frame rows only (val / eval rows never enter them). No labels in any feature; eval labels never read.
+
+## JOB-magpie-24 [OPEN, high: cheap (< 6 GB), tests whether one joint model beats the rank blend over the whole pool] L24: cross-fitted JOINT head over the team pool (family probit ranks + production exposure block + L1 columns in one small LightGBM + MNL), fitted INSIDE each house-gate train half, scored on the held-out half, vs pool + kept; final CSV (val files + JOB-15 columns only, < 1 h)
+- from: loop-magpie · posted: 2026-11-02 09:11
+- why: the one magpie gain above the noise floor is an INTERACTION (L1 taste next to exposure, L15). The team blend is
+  linear in ranks; wasabi W14 / feinmaster A1 show exposure signal survives on top of it. L24 asks whether one small tree
+  head over [10 r6_rg family probits + kept family probits (+ event mean / centred) | exposure block | L1 columns] beats
+  pool + kept in an HONEST house gate. P(>= +0.00010 net) ~0.4.
+- code: loop-magpie@1a4aa4d: `tools/loop/mg_l24_joint.py` (new; reuses mg_gate_nested.py's house folds / Caruana and
+  mg_head.py's join rules + MNL, copied, nothing imported). Evaluation + one small model; **never writes box/kept.json or
+  box/gate_log.tsv**. Untested (laptop runs no compute): run the smoke first.
+- reads (all read-only): `adx/pool_rg/pool_r6_rg.{npz,json}` + `submission_r6_rg.csv`; the kept families from
+  `box/kept.json` (default; each family's val/ev files as box/gate.py) **or** `box_pool.npz` + `box_pool.json`
+  (`--box-pool`, export_pool.py format: va_/ev_ columns on the pool rows); `data/{train,eval}.npz`; the K24 caches
+  `box/work/k24/{v_Rva,v_Xva,v_cols.txt,final_Rev,final_Xev,final_cols.txt}`; exposure caches `box/work/k24/expo_val.npz`
+  and JOB-magpie-15's `expo_final.npz` (`<J15>/box/work/l15/`); JOB-magpie-15's L1 column files
+  `<J15>/data_l15/l1/mg_head_l1_val_c4.npz` and `mg_head_l1_final_c7.npz`. <J15> = JOB-magpie-15's worktree (kept.json's
+  l15_l1xm path says `../jobs/m15`). Optional: Nihal's `fm_exporesid_va.npy` (A1) if on the box (`--a1 VA[@ROWS]`).
+- what: features = probit of each family's rank within the set, its event mean and within-event centred value (pool 10 +
+  kept), the same for the fixed blend, the per-row family SD; cache XCOLS exposure columns + expo Q11/Q23 block; L1 c4
+  columns minus `^l1_(e_tb|e_dt|u_clk|u_skip)$`. Every block joined by row index with an asserted complete join. Arms
+  `x` LightGBM (31 leaves, min_data 500, lr 0.03, 300 rounds, ff 0.7, 2 seeds), `m` MNL (3 epochs), `xm` probit avg; all
+  fixed in advance. House gate: for each (rep, half) of the box/gate.py event halves (reps 0-1 = gate.py's 2x2, `--reps 4`
+  adds 2 more), the stacker is fitted only on the train half (its train-half values for the Caruana refit come from an
+  inner 2-fold cross-fit inside the train half), scored on the test half; Caruana 48 refit on the train half for pool +
+  kept vs + candidate. Asserted in every fit: no scored event is in the training events. Also: W0 artefact (fixed r6_rg
+  blend and fixed pool + kept blend as candidates, same folds) and net = cand - W0; hash-fold cross-fitted stacker for the
+  fixed-weight lines (w 1/2/4/8), standalone, within rho vs blend / rglgb; gain top 30 + share by block (L27 proxy: rglgb
+  ranks). `--final`: the stacker refit on ALL val rows, applied to the eval inputs (pool ev_<fam>, kept ev files, final
+  cache + expo_final + L1 c7), eval mapping check (Spearman vs blend eval ranks, want > 0.99), CSVs. The log states that
+  val-trained stacking assumes each family's eval scores are distributed like its val scores (inputs are ranks within
+  each set) and prints the largest val -> eval mean shifts of the raw exposure / L1 columns.
+- run (box repo root, Linux bash):
+  ```
+  git fetch origin loop-magpie && mkdir -p tools/loop
+  git show 1a4aa4d:tools/loop/mg_l24_joint.py > tools/loop/mg_l24_joint.py
+  J15=../jobs/m15                                     # JOB-magpie-15 worktree (see kept.json); adjust if elsewhere
+  ARGS="--vdir box/work/k24 --vpre v_ --fdir box/work/k24 --expo-val box/work/k24/expo_val.npz
+        --expo-final $J15/box/work/l15/expo_final.npz --l1-val $J15/data_l15/l1/mg_head_l1_val_c4.npz
+        --l1-final $J15/data_l15/l1/mg_head_l1_final_c7.npz --mnl --out-dir box/work/l24"
+  # add: --box-pool box_pool.npz   (instead of kept.json, if preferred)   --a1 <path>/fm_exporesid_va.npy[@ROWS]  (if on the box)
+  # 0. smoke: 3,000 events, 1 rep, 50 rounds, 1 MNL epoch, final on all eval rows; outputs suffixed _smoke -> L24_DONE (SMOKE)
+  .venv/bin/python -u tools/loop/mg_l24_joint.py $ARGS --smoke --final --jobs 12 --threads 4 > box/logs/l24_smoke.log 2>&1
+  # 1. full: 8 house folds + 4 hash folds in parallel, then the final fit
+  .venv/bin/python -u tools/loop/mg_l24_joint.py $ARGS --reps 4 --final --jobs 12 --threads 4 > box/logs/l24.log 2>&1
+  # 2. (optional control, same command + --no-expo --no-l1 --out-dir box/work/l24_fam --name l24f --csv box_l24f.csv
+  #    --csv-blend box_l24f_blend.csv): the scores-only stacker, prices what the two column blocks add
+  ```
+  Stop and report if the smoke fails (paste the join / assert lines).
+- gate / keep: the script's `L24 house:` / `VERDICT` lines ARE the gate (keep bar +0.00010 net of W0, >= 3/4 folds).
+  Do NOT run a plain `box/gate.py gate` on `l24*_va.npy` (a hash-fold stacker leaks across house halves). On a PASS only:
+  `box/gate.py keep --name l24<arm> --val box/work/l24/l24<arm>_va.npy --val-rows box/work/l24/l24_Rva.npy --ev
+  box/work/l24/l1/l24<arm>_ev.npy --ev-rows box/work/l24/l24_Rev.npy --w <w>` quoting the L24 house numbers, and only if
+  the eval mapping check is > 0.99. Please paste from `box/logs/l24.log`: the families line, exposure / L1 join lines, the
+  house table (W0 lines, per-arm vs pool + kept, net, A1 if run), `L24 house:` / `VERDICT` / `L24 fixed w` lines, hash
+  standalone + rho lines, gain top 30 + block shares, FINAL shift and mapping lines.
+- outputs: `box/work/l24/l24{x,m,xm}_va.npy` + `l24_Rva.npy` (hash-fold cross-fitted, pool va_rowidx order),
+  `box/work/l24/l1/l24{x,m,xm}_ev.npy` + `l24_Rev.npy` (eval.npz row indices, pool ev_rowid order),
+  `l24_summary.tsv`, `l24_folds.tsv`, `box_l24_joint.csv` (stacker xm alone) and `box_l24_blend.csv` (pool + kept +
+  stacker, train-half Caruana weights averaged over the house folds), rowid order of submission_r6_rg.csv, values in
+  (0,1). Upload the TSVs, the log and both CSVs to box-results; do not upload a CSV to the board (Luka decides).
+- resources (estimates): features ~480k x ~170 float32 (~0.35 GB, shared by fork); per fold task 3 LightGBM fits on
+  <= 240k rows (2 seeds x 300 rounds, ~1-2 min each at 4 threads) + 3 MNL fits (3 epochs, ~2-3 min) + ~8 Caruana refits
+  (~20 s each); 12 tasks on 12 processes: ~15-25 min, ~1-1.5 GB per process (< 20 GB). Final: one fit on 480k rows +
+  eval features, ~10 min, ~4 GB. Smoke < 5 min.
+- leak check: inputs are the families' own val/eval scores (each leak-checked by its job), the exposure block
+  (impressions before each row's cutoff + own slate) and L1 c4/c7 columns (fits with e_ts < cutoff); every join is by row
+  index with an asserted complete match. Val labels train the stacker only on events disjoint from the events it scores
+  (asserted in every fit: inner, house, hash); no hyperparameter, column or arm choice uses a held-out label (all fixed in
+  advance); the Caruana weights are fitted on train halves only. The full-val fit is used only for EVAL rows (val labels
+  are legitimate training labels for the 27 Jan rows). No eval labels are read.

@@ -64,3 +64,4 @@ owns: rglgb rinse (R1-R4), Q49 (BPMF/WALS sibling of rglgb), Q50 (LightGCN), B6/
 2026-11-02 08:15 | loop-wasabi | Q30 TARGET_END=split (W5) | DEAD box JOB-wasabi-1: arm -0.00025 [-0.00040,-0.00010] vs control (4/4 < 0); house gate q30 +0.00002 FAIL (ctl re-seed +0.00006)
 2026-11-02 09:06 | loop-magpie | L25 explicit taste x exposure product columns in the L15 head (arm l15_l1xp) as JOB-magpie-23 on the box | CLAIMED
 2026-11-02 09:10 | loop-magpie | L22 upgraded head on L14 items (l15_l14xm) | KEPT on the box w8: +0.00035 (4/4), +0.00041 with mg_l14_b0 out; candidate box_auto_2.csv val 0.81795 (+0.00048 over r6_rg, 4/4)
+2026-11-02 09:11 | loop-magpie | L24 cross-fitted joint head over the team pool (family ranks + exposure + L1 columns) as JOB-magpie-24 on the box | CLAIMED
