@@ -4,6 +4,9 @@ Banners (newest first): BOARD lines, `CANDIDATE CSV` lines, `CANDIDATE BOMB` lin
 newest last: id, script, standalone AUC, Spearman vs blend / rglgb, held-out delta + folds, cohort breakdown, peak RAM,
 leak argument, verdict.
 
+> **CANDIDATE CSV (2 Nov 00:33, fm-builder, A1 expo_resid):** `submission_feinmaster_exporesid.csv`, fm_gate **+0.00024 [0.00022 0.00022 0.00024 0.00029] 4/4**,
+> **net +0.00020** after the +0.00004 artefact; fmtcheck OK; not uploaded (Nihal uploads). Val 0.81747 -> 0.81767 (full-val Caruana).
+
 > **START (1 Nov 22:40):** base = r6_rg pool, board 0.830878, val full-val 0.81747 (fixed weights). Gap to 15th +0.0006.
 
 ## F4 (1 Nov ~23:00, fm-discoverer round 1, `diag/fm_d1_between.py`, `diag/fm_d1_hasclick.py`): pool-level between-event recombination. DEAD by diagnostic
@@ -96,3 +99,21 @@ empty 0, delay48 5.3. A = extras in the profile sum/count only; B = also in the 
   user's earlier events; val histories asserted < C4; val labels only through the cross-fit g.
 - **Verdict: DEAD for the proxy** (+0.000006). Not a test of lsphfit's sphere vectors; with real vectors the open question is only whether
   per-k parameters differ, and the per-k Rocchio fit here moved within AUC by <= 0.003 at every k.
+
+## A1 expo_resid (2 Nov 00:20-00:33, fm-builder, `fm_a1_exporesid.py`, drivers 6-8, logs `logs_feinmaster/fm_a1_{va,ev}.log`, `gate_exporesid.log`, `csv_exporesid.log`): KEPT, CANDIDATE CSV
+- Score s = probit(rank(pool blend, fixed W0)) + 0.03·cen(ex_cos_old) + 0.02·cen(ex_cos_B - ex_cos_old), fixed g (no refit).
+  Val `data/fm_exporesid_va.npy` (pool order, RVA `data/fm_pool_rva.npy`): corr vs the F1 OOF `fm_f1_joint_va.npy` 0.999998; in-sample 0.81747 -> 0.81766.
+- Eval `data/fm_exporesid_ev.npy` (eval.npz order): cutoff C7, base = all 6,868,240 train rows (asserted < C7), targets 529,390 rows /
+  52,939 events (all first events, all e_ts >= C7). Eval history 708,389 entries: < T0 345,380 (extras, 46,739 users); [T0, C7) 363,009,
+  **CHECK: 100.0000% already base impressions** (no dedup needed); >= C7 0. Residual sd 0.0371 vs offset sd 1.0.
+- Eval mapping sanity: Spearman(eval blend term, `submission_r6_rg.csv`) **0.99999999999998**; final score vs that CSV 0.99928.
+- **fm_gate:** standalone 0.81766, within Spearman vs blend 0.9924 / rglgb 0.9391; **+0.00024 [0.00022 0.00022 0.00024 0.00029] 4/4**, passed.py PASS;
+  **net of the +0.00004 artefact +0.00020** (>= CSV +0.00015). Cohorts: as F1 joint (new user 0.7494/0.7309 -> 0.7499/0.7313; empty
+  0.5778/0.5592 -> 0.5803/0.5688; h 1-4 0.7487/0.7377 -> 0.7491/0.7370; delay48 unchanged 0.7919/0.7771).
+- **CSV:** fm_gate `--csv` re-runs full-val Caruana on pool + exporesid (same procedure the held-out gate measures): weights {rglgb 2, exporesid 46},
+  full-val 0.81767, so the file is rank(46·rk(exporesid) + 2·rk(rglgb)), not exactly the bare blend+residual; Spearman of the written CSV vs
+  the direct blend+residual eval score 0.99996. Written: `submission_feinmaster_exporesid.csv` (the Caruana version = what was gated); fmtcheck OK.
+- Peaks (fm_peak.py getrusage): val 1.31 GB / 39 s, eval 1.75 GB / 64 s, gate 0.58 GB / 197 s, csv 0.58 GB / 262 s.
+- **Leak:** labels never read for features; base impressions < cutoff (C4 val, C7 eval = all train), own slate, history entries h_ts < T0
+  (given at prediction time; [T0, C) entries checked to be base impressions already; none >= C). g1/g2 fixed from F1's cross-fit on val. No eval labels.
+- **Verdict: KEPT** (+0.00024 4/4, net +0.00020).
