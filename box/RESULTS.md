@@ -162,6 +162,8 @@ All FAIL: ATU's stack is captured by the pool. Real-world runs stopped (val worl
 - **Candidate `box2_r7joint_a2.csv`** (JOB-feinmaster-2): refit set + feinmaster A2 (S + R + 0.105 J). House gate over the shipped refit set +0.00032 (4/4) vs control +0.00004, so net **+0.00028**; honest cross-fit residual of J +0.00026 (4/4), noise +0.00000. On box-candidates.
 - J18 (one GBDT: all production cols + L1/L14 + expo + L28 + G5; no rg yet): val **0.81678** at 600 rounds x 4 seeds (stage A prod+expo family 0.81435). Gate vs pool + kept: **PASS house +0.00010 (4/4)**, fixed w8 +0.00010 (4/4). Instead of the pool: kept-only base 0.81648 -> +0.00028, so it does not replace the pool. Final building (850 rounds).
 - J20 l15_l14hg (l15_l14h head + G5): alone 0.81405 (control without G5 0.81363). Rider +0.00006 (4/4): under the bar. **Replacing l15_l14hxm: PASS house +0.00012 (4/4)**. Final building.
+- J21 l15_l14hg6 (G6 block, 42 extra cols): alone 0.81423 (J20 0.81402). Replacing l15_l14hxm +0.00014 [13 14 11 15]e-5 vs J20 +0.00012 [12 11 14 9]e-5 on the same folds: diff +0.00002 (3/4), under the ship-instead bar of +0.00005. Rider +0.00009 (4/4). **J20 stays.**
+- Finals on box-results: J20 `box2_l15_l14hgxm_{va,ev}.npy` + `box2_l15_l14hg_R{va,ev}.npy`; J18 `box2_j18n6x_{va,ev}.npy` + `box2_j18n6_R{va,ev}.npy` (850 rounds x 4 seeds; 35 min, 18 GB).
 - Idle, so box2 is building the K24 lineage caches (`box/drivers/fam2.sh k24 24`, box/work/k24) so head jobs can start here without waiting.
 
 ## J10 + L15-head-on-L14-variants (magpie agent, 2 Nov 07:00-08:00): DEAD

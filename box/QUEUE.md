@@ -36,7 +36,7 @@ Use Q28-style early-stopped rounds and a 2–4 seed bag. Report its standalone v
 ≥ 0.8175 (the pool's level). Then gate it against pool + kept as an addition and as a replacement for the whole
 pool. This differs from magpie's L24 (a joint head over family *ranks*): here the raw columns go into one model.
 
-## J21 [RUNNING box2 (claimed 2 Nov), MEDIUM; written by box3 2 Nov] G6 arm of J20: richer group click-share block in the l15_l14h head
+## J21 [DONE box2: G6 arm l15_l14hg6xm 0.81423, replacing l15_l14hxm +0.00014 (4/4) vs J20 +0.00012 on the same folds (diff +0.00002, under the +0.00005 bar); rider +0.00009 (4/4). J20 stays the arm to ship. MEDIUM; written by box3 2 Nov] G6 arm of J20: richer group click-share block in the l15_l14h head
 Why: J20 (G5 in the head) PASSED replacing l15_l14hxm (+0.00012, 4/4, box2). Batch 9 (research_notes/2026-11-02_box3_resmine.md)
 extends G5 as a val residual over pool + kept: exposure groups at K10/20/40/80 + taste groups (k-means on unit L1 item vectors,
 K32/128/512) = +0.00035 (4/4) vs +0.00023 for G5's click part. So expect about +0.0001 over the J20 arm; P(beats J20) ~0.4.
