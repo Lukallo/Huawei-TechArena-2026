@@ -4,6 +4,8 @@ CANDIDATE box_mg_l14_b0.csv (1 Nov 23:05): pool + mg_l1b w2 + k20r5lw6g w8 + mg_
 
 CANDIDATE box_auto_1.csv (autokeep 11-02 00:09): pool ['tsfx24g', 'mnlx_lsf_k24_seed0', 'mnlx_tsf_k16_seed0', 'mnlx_tsf_k20_seed0', 'mnlx_warm_k12_seed0', 'tsfxw14g', 'tsfx20g', 'tsfx16g', 'lsfx24g', 'rglgb'] + kept ['mg_l1b:2.0', 'k20r5lw6g:8.0', 'mg_l14_b0:4.0', 'l15_l1xm:4.0']: val 0.81773 folds [0.81419 0.81946 0.82061 0.81669]
 
+CANDIDATE box_auto_2.csv (autokeep 11-02 03:00): pool ['tsfx24g', 'mnlx_lsf_k24_seed0', 'mnlx_tsf_k16_seed0', 'mnlx_tsf_k20_seed0', 'mnlx_warm_k12_seed0', 'tsfxw14g', 'tsfx20g', 'tsfx16g', 'lsfx24g', 'rglgb'] + kept ['mg_l1b:2.0', 'k20r5lw6g:8.0', 'mg_l14_b0:4.0', 'l15_l1xm:4.0', 'l15_l14xm:8.0']: val 0.81795 folds [0.8144  0.81969 0.82091 0.81683]
+
 Newest candidate CSV lines go at the top: `CANDIDATE <file>: <families kept>, held-out <delta> (<k>/4), val <auc>`.
 Below them, one section per idea: claim time, what ran (driver, log), standalone AUC, within-event Spearman,
 the gate verdict, and KEPT/DEAD.

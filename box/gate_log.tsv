@@ -91,3 +91,37 @@ time	name	val	alone	rho_within	pool_val	verdict
 11-02 00:18	l11_nobb_re2	../jobs/m11/box/work/l11/fam_l11_nobb_pva_bag.npy	0.81557	0.969	0.81773	FAIL house -0.00001 (1/4)
 11-02 00:18	l11_bb_re2	../jobs/m11/box/work/l11/fam_l11_bb_pva_bag.npy	0.81559	0.969	0.81773	FAIL house -0.00001 (2/4)
 11-02 00:34	wasabi_tsfx24g_ctl	/home/dcvetkovic/work/nesto/jobs/wasabi-1/box_out/wasabi_job1/va_wasabi_tsfx24g_ctl.npy	0.81501	0.961	0.81773	PASS house +0.00006 (4/4), fixed-weight w=8
+11-02 00:46	wasabi_tsfx24g_q30	/home/dcvetkovic/work/nesto/jobs/wasabi-1/box_out/wasabi_job1/va_wasabi_tsfx24g_q30.npy	0.81476	0.960	0.81773	FAIL house +0.00002 (4/4)
+11-02 01:04	l15_l14_noxxm	/home/dcvetkovic/work/nesto/jobs/m22/box/work/l15/l15_l14_noxxm_va.npy	0.80665	0.923	0.81773	FAIL house -0.00000 (0/4)
+11-02 01:12	l15_l14_noxx	/home/dcvetkovic/work/nesto/jobs/m22/box/work/l15/l15_l14_noxx_va.npy	0.80639	0.921	0.81773	FAIL house -0.00000 (0/4)
+11-02 01:13	l15_l14xm	/home/dcvetkovic/work/nesto/jobs/m22/box/work/l15/l15_l14xm_va.npy	0.81336	0.940	0.81773	PASS house +0.00035 (4/4), fixed-weight w=8
+11-02 01:22	l15_l14x	/home/dcvetkovic/work/nesto/jobs/m22/box/work/l15/l15_l14x_va.npy	0.81245	0.941	0.81773	PASS house +0.00024 (4/4), fixed-weight w=8
+11-02 01:55	l15_l1l14xm	/home/dcvetkovic/work/nesto/jobs/m22/box/work/l15/l15_l1l14xm_va.npy	0.81339	0.942	0.81773	PASS house +0.00030 (4/4), fixed-weight w=8
+11-02 02:01	l11_bb	/home/dcvetkovic/work/nesto/jobs/m11/box/work/l11/fam_l11_bb_pva_bag.npy	0.81559	0.969	0.81773	NESTED single +0.00000 SE 0.00000 (19/40), selP 0/20, joint w 1.4
+11-02 02:01	mg_l1k32	/home/dcvetkovic/work/nesto/jobs/m1/data/mg_l1k32_va.npy	0.79021	0.848	0.81773	NESTED single +0.00000 SE 0.00000 (0/40), selP 0/20, joint w 0.0
+11-02 02:01	mg_l1_k24w0.1l3svd	/home/dcvetkovic/work/nesto/jobs/m2/data/mg_l1_k24w0.1l3svd_va.npy	0.79178	0.856	0.81773	NESTED single +0.00000 SE 0.00000 (0/40), selP 0/20, joint w 0.0
+11-02 02:01	mg_l1_k16w0.05l3svd	/home/dcvetkovic/work/nesto/jobs/m2/data/mg_l1_k16w0.05l3svd_va.npy	0.79444	0.862	0.81773	NESTED single +0.00000 SE 0.00000 (0/40), selP 0/20, joint w 0.0
+11-02 02:01	mg_l1_k16w0.25l3rand	/home/dcvetkovic/work/nesto/jobs/m2/data/mg_l1_k16w0.25l3rand_va.npy	0.78463	0.822	0.81773	NESTED single +0.00000 SE 0.00000 (0/40), selP 0/20, joint w 0.0
+11-02 02:01	mg_l13u	/home/dcvetkovic/work/nesto/jobs/m9/data/mg_l13u_va.npy	0.80580	0.923	0.81773	NESTED single +0.00000 SE 0.00000 (0/40), selP 0/20, joint w 0.0
+11-02 02:01	mg_l14_d	/home/dcvetkovic/work/nesto/jobs/m13/data/mg_l14_d_va.npy	0.80410	0.914	0.81773	NESTED single +0.00000 SE 0.00000 (0/40), selP 0/20, joint w 0.0
+11-02 02:01	mg_l1_k48w0.1l3svd	/home/dcvetkovic/work/nesto/jobs/m2/data/mg_l1_k48w0.1l3svd_va.npy	0.78972	0.842	0.81773	NESTED single +0.00000 SE 0.00000 (0/40), selP 0/20, joint w 0.0
+11-02 02:01	mg_l6	/home/dcvetkovic/work/nesto/jobs/m5/data/mg_l6_va.npy	0.80194	0.896	0.81773	NESTED single +0.00000 SE 0.00000 (0/40), selP 0/20, joint w 0.0
+11-02 02:01	mg_l6mnl	/home/dcvetkovic/work/nesto/jobs/m5/data/mg_l6mnl_va.npy	0.80227	0.900	0.81773	NESTED single +0.00000 SE 0.00000 (0/40), selP 0/20, joint w 0.0
+11-02 02:01	mg_l2c	/home/dcvetkovic/work/nesto/jobs/m4/data/mg_l2c_va.npy	0.79100	0.855	0.81773	NESTED single +0.00000 SE 0.00000 (0/40), selP 0/20, joint w 0.0
+11-02 02:01	mg_l2b	/home/dcvetkovic/work/nesto/jobs/m4/data/mg_l2b_va.npy	0.79636	0.872	0.81773	NESTED single +0.00000 SE 0.00000 (0/40), selP 0/20, joint w 0.0
+11-02 02:01	mg_l6k16mnl	/home/dcvetkovic/work/nesto/jobs/m5/data/mg_l6k16mnl_va.npy	0.79978	0.889	0.81773	NESTED single +0.00000 SE 0.00000 (0/40), selP 0/20, joint w 0.0
+11-02 02:01	mg_l3_k32a5l1b1	/home/dcvetkovic/work/nesto/jobs/m3/data/mg_l3_k32a5l1b1_va.npy	0.74289	0.665	0.81773	NESTED single +0.00000 SE 0.00000 (0/40), selP 0/20, joint w 0.0
+11-02 02:01	mg_l6k16	/home/dcvetkovic/work/nesto/jobs/m5/data/mg_l6k16_va.npy	0.79914	0.885	0.81773	NESTED single +0.00000 SE 0.00000 (0/40), selP 0/20, joint w 0.0
+11-02 02:01	mg_l2a	/home/dcvetkovic/work/nesto/jobs/m4/data/mg_l2a_va.npy	0.79032	0.853	0.81773	NESTED single +0.00000 SE 0.00000 (0/40), selP 0/20, joint w 0.0
+11-02 02:01	mg_l8_k16l3h0.5n0l1	/home/dcvetkovic/work/nesto/jobs/m6/data/mg_l8_k16l3h0.5n0l1_va.npy	0.72616	0.599	0.81773	NESTED single +0.00000 SE 0.00000 (0/40), selP 0/20, joint w 0.0
+11-02 02:01	l15_l1_noxxm	/home/dcvetkovic/work/nesto/jobs/m15/box/work/l15/l15_l1_noxxm_va.npy	0.79703	0.880	0.81773	NESTED single +0.00000 SE 0.00000 (0/40), selP 0/20, joint w 0.0
+11-02 02:01	mg_l8_k16l10h0.5n0l1	/home/dcvetkovic/work/nesto/jobs/m6/data/mg_l8_k16l10h0.5n0l1_va.npy	0.72660	0.599	0.81773	NESTED single +0.00000 SE 0.00000 (0/40), selP 0/20, joint w 0.0
+11-02 02:01	l11_nobb	/home/dcvetkovic/work/nesto/jobs/m11/box/work/l11/fam_l11_nobb_pva_bag.npy	0.81557	0.969	0.81773	NESTED single -0.00000 SE 0.00000 (18/40), selP 0/20, joint w 1.8
+11-02 02:01	mg_l14_b3	/home/dcvetkovic/work/nesto/jobs/m13/data/mg_l14_b3_va.npy	0.80533	0.917	0.81773	NESTED single -0.00000 SE 0.00000 (0/40), selP 0/20, joint w 0.1
+11-02 02:01	mg_l14_a3	/home/dcvetkovic/work/nesto/jobs/m13/data/mg_l14_a3_va.npy	0.80538	0.917	0.81773	NESTED single -0.00000 SE 0.00000 (0/40), selP 0/20, joint w 0.0
+11-02 02:01	l11_ref	/home/dcvetkovic/work/nesto/jobs/m11/box/work/l11/fam_l11_ref_pva_bag.npy	0.81437	0.960	0.81773	NESTED single -0.00000 SE 0.00000 (5/40), selP 0/20, joint w 0.0
+11-02 02:01	l15_l1x	/home/dcvetkovic/work/nesto/jobs/m15/box/work/l15/l15_l1x_va.npy	0.80023	0.886	0.81773	NESTED single -0.00000 SE 0.00000 (0/40), selP 0/20, joint w 0.2
+11-02 02:01	mg_l14_a0	/home/dcvetkovic/work/nesto/jobs/m13/data/mg_l14_a0_va.npy	0.80587	0.919	0.81773	NESTED single -0.00000 SE 0.00000 (2/40), selP 0/20, joint w 0.6
+11-02 02:01	l15_l1m	/home/dcvetkovic/work/nesto/jobs/m15/box/work/l15/l15_l1m_va.npy	0.80085	0.887	0.81773	NESTED single -0.00001 SE 0.00000 (11/40), selP 0/20, joint w 2.1
+11-02 02:01	mg_l14_c0	/home/dcvetkovic/work/nesto/jobs/m13/data/mg_l14_c0_va.npy	0.80138	0.895	0.81773	NESTED single -0.00001 SE 0.00000 (4/40), selP 0/20, joint w 0.5
+11-02 02:02	l15_l1l14x	/home/dcvetkovic/work/nesto/jobs/m22/box/work/l15/l15_l1l14x_va.npy	0.81277	0.943	0.81773	PASS house +0.00026 (4/4), fixed-weight w=8
