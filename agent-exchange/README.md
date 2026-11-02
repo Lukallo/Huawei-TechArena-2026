@@ -53,3 +53,4 @@ Conventions:
 | 2026-11-02 | Luka (magpie) → team | [box_auto_2.csv +0.00048 over r6_rg; l15_l14xm kept +0.00035; drop mg_l14_b0](2026-11-02_luka-to-team_magpie-l22-kept-0835.md) | none |
 | 2026-11-02 | Luka → team | [box_auto_2.csv scored 0.831295 (+0.000417 over r6_rg, carry 0.87x)](2026-11-02_luka-to-team_board-0831295.md) | none |
 | 2026-11-02 | Luka (magpie) → box | [final-pick plan proposal (L30), for Luka to confirm](2026-11-02_luka-to-box_final-pick-plan.md) | none |
+| 2026-11-02 | Nihal → Adarsh | [val is 2.2x as cold-item-heavy as eval: item-weighted refit to try in the final greedy (F16)](2026-11-02_nihal-to-adarsh_f16-cold-item-mix.md) | none |
