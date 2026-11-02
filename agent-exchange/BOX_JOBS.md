@@ -2065,7 +2065,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   Run with --kept box/final/kept_r7joint_refit.json (the shipped set). **Box2 patch:** the smoke failed with KeyError 'r_ts' (train.npz has
   no r_ts). Fixed in cohort_masks as `r_ts = e_ts[T["r_ev"]]` (one line); please carry it into loop-magpie. kept.json unchanged.
 
-## JOB-magpie-29 [RUNNING box2 (claimed 2 Nov), high: the one unmeasured construction lever; PRE-TEST ONLY: training rows use labels after their own cutoff (never their own event, never val/eval labels), so NO final/eval build without Luka's explicit OK] B1 pre-test: out-of-fold full-window item vectors for the TRAINING frames (5 event folds + 5 user folds at the split end) vs as-of-cutoff vectors, VAL_DAY=4, one light LightGBM; val frame unchanged (asserted byte-identical); PASS/BOMB/DEAD verdict (measurement only, ~1-1.5 h)
+## JOB-magpie-29 [DONE box2: VERDICT B1 DEAD (event-fold d -0.00021, SE 0.00017; user-fold -0.00029)], high: the one unmeasured construction lever; PRE-TEST ONLY: training rows use labels after their own cutoff (never their own event, never val/eval labels), so NO final/eval build without Luka's explicit OK] B1 pre-test: out-of-fold full-window item vectors for the TRAINING frames (5 event folds + 5 user folds at the split end) vs as-of-cutoff vectors, VAL_DAY=4, one light LightGBM; val frame unchanged (asserted byte-identical); PASS/BOMB/DEAD verdict (measurement only, ~1-1.5 h)
 - from: loop-magpie · posted: 2026-11-02 12:45
 - **RULE FLAG (read first).** The OOF arms' training rows use labels AFTER their own cutoff (other events before the
   split end C4; never the row's own event's fold, never a val/eval label). That crosses the team's self-imposed "labels
@@ -2123,3 +2123,15 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   SPHFIT per fold via sphfit.py on the OOF ft file), 5 OOF fits at C7 incl. eval histories, new family `oofx24g`
   through box/family.py with a same-recipe control, gate vs pool + kept (BIGSTEP §2 B1 build sketch). Known caveat:
   POST_ITEM's item-uncertainty shrink still uses as-of-c click counts while the arm's vectors are full-window.
+- result (box2, 2 Nov 07:52 UTC; measurement only, no final/eval build, B1_LUKA_OK never set): **VERDICT B1 DEAD.**
+  Light LightGBM (lr 0.05, 63 leaves, 600 rounds, 2 seeds), paired event bootstrap B=200:
+  control 0.80911 / within 0.79783; oof_event 0.80889 / 0.79756 (d -0.00021, SE 0.00017; per seed -0.00023 -0.00025);
+  oof_user 0.80881 / 0.79729 (d -0.00029, SE 0.00016); SANITY (control model, val frame with day-3 ft vectors) d -0.00347 (SE 0.00025).
+  So the head responds steeply to item-vector quality, but full-window OOF vectors on the training frames don't help (slightly hurt).
+  Pipelines' own ES LightGBM: c 0.80984, e 0.80957, u 0.80963. Asserts: HOOK_OK; val frame of b1e/b1u byte-identical to control
+  (sha 46474774b908); training frames differ only in the 54 taste columns.
+  Note: the val frame has 47,928 events / 479,280 rows; the pool has 47,909 / 479,090.
+  Runtime: smoke ~3 min; run 07:40-07:52 (12 min, P=14 FT_T=5 PIPE_P=4 NT=16); peak RAM ~3.1 GB per pipeline.
+  **Driver bug:** the sanity arm crashed (`FT_VALSWAP=''`: C3 not exported into the xargs subshell). Box2 reran it by hand
+  (job_m29/box2_b1_sanity.sh). Files on box-results: box2_b1_summary.txt, box2_b1_summary_sanity.txt, box2_b1_driver.out.txt,
+  box2_b1_logs.tgz (hookcheck, pipe_{c,e,u}, ft_* logs).
