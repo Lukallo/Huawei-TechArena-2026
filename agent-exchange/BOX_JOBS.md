@@ -1370,7 +1370,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   VAL_DAY=4, the same as picking an arm by its gate. Eval dummy labels never enter a fit or a frame.
 
 
-## JOB-magpie-22 [OPEN, HIGH: JOB-magpie-15's l15_l1xm passed +0.00015; same head on L14's items] **HIGH PRIORITY** L22: the L15 head pack (mg_head.py) on mg_l14_b0's columns (+ control without exposure, + L1 + L14 columns in one head); gate vs pool + kept and with mg_l14_b0 out of the base, final for passing arms
+## JOB-magpie-22 [RUNNING box (dry/smoke)] **HIGH PRIORITY** L22: the L15 head pack (mg_head.py) on mg_l14_b0's columns (+ control without exposure, + L1 + L14 columns in one head); gate vs pool + kept and with mg_l14_b0 out of the base, final for passing arms
 - from: loop-magpie · posted: 2026-11-02 05:34
 - why high: JOB-magpie-15 showed the upgraded head on L1's columns + the production exposure block gives `l15_l1xm`
   standalone 0.80160, rho 0.878, gate PASS +0.00015 (4/4), and that it FAILS without the exposure block. mg_l14_b0 is
