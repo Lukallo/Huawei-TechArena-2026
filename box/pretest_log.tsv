@@ -54,3 +54,5 @@
 11-03 05:22	box3_mnlx_g6r25s01_early_c10b4	box/work/box3/v_box3_mnlx_g6r25s01_va_early.npy	box/work/box3/repro/c10b4/combo10bag4_va.npy	0.81729	0.969	0.81903	house +0.00004 (4/4) folds [4.e-05 5.e-05 6.e-05 2.e-05], cand weight 6.8/48
 11-03 05:22	box6_j26k24r18g_c10b4	../box6_tmp/r10/box6_j26k24r18g_va.npy	../box6_dl/box2_combo10bag4_va.npy	0.81776	0.973	0.81903	house +0.00007 (4/4) folds [8.e-05 5.e-05 8.e-05 4.e-05], cand weight 8.8/48
 11-03 05:22	box6_j26k24r18gs4_c10b4	../box6_tmp/r10/box6_j26k24r18gs4_va.npy	../box6_dl/box2_combo10bag4_va.npy	0.81782	0.974	0.81903	house +0.00007 (4/4) folds [8.e-05 6.e-05 9.e-05 5.e-05], cand weight 9.0/48
+11-03 05:54	box4_mnlx_g6s23_vs_combo10	box/work/k24/v_box4_mnlx_g6s23_va.npy	box/work/combo10/combo10_va.npy	0.81499	0.956	0.81903	house -0.00000 (0/4) folds [ 0. -0. -0.  0.], cand weight 0.5/48
+11-03 05:54	box4_mnlx_g6s23r25_vs_combo10	box/work/k24r25/v_box4_mnlx_g6s23r25_va.npy	box/work/combo10/combo10_va.npy	0.81734	0.970	0.81903	house +0.00005 (4/4) folds [3.e-05 6.e-05 5.e-05 4.e-05], cand weight 6.5/48
