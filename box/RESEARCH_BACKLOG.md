@@ -12,6 +12,11 @@ Mark items `[running: who]`, `[dead: one-line result]` or `[pass: ...]`. Add new
 - R25 R18 + estimator views [PASS on NLL: post-hoc V = unit(0.65 R18g + 0.0875 align(sALS16) + 0.2625 align(l1PQ)) = R6 NLL 1.72833 vs R18g 1.73109 (-0.00276, both folds), within 0.79790; box/r25_*.py; the twin-trained-mixer variant is weaker/noisy → fast lane + finals]
 
 ## Next (in priority order)
+- **R32 repeat-click responsibility** (Heckman state dependence) [running: laptop agent]: in the item evidence (R10 fit / R18 features / sALS), weight repeat-item clicks by the taste share exp(s)/(exp(s)+e^g·...) so the repeat bonus isn't counted as taste; the repeat set is seeded by warm-ups.
+- **R33 empirical-Bayes prior from real data** (Efron g-modelling) [running: laptop agent]: is the real item-vector distribution non-uniform on S^7? (eigenvalues of E[vv^T], k-means inertia vs matched-noise uniform on 40+-click items). If yes: a vMF-mixture prior for low-count items and/or retrain the R18 mixer on a twin with that prior.
+- **R34 lapse / 3PL check** [running: laptop agent]: excess true clicks at within-slate ranks 8-10 vs the model's own predicted rank histogram; if present, fit eps and re-estimate items with lapse responsibilities.
+- **R35 precision-matrix fusion of R18 + sALS** (BDA meta-analysis) [next: after R28]: per-item 8x8 Fisher (ALS) + the twin-regressed net residual precision → matrix-weighted average instead of R25's scalar 0.65.
+(Curriculum sweep 3 Nov: #1 missing-slate warm-ups = R10 (done); #7 position = dead (flat slot CTR); #5 anisotropic Laplace ~ R17 (weak); #8 spectral MoM low prior.)
 - **R30 R25 robustness** [PASS: day 3 R25 -0.00607 vs R18g -0.00214 (gain holds, bigger); shipped weights w.65 s.25 ≈ optimal at both cuts (w.6 ties); SKW adds nothing → keep the R25 recipe as is]
 - **R31 improve the sALS views themselves** [running: magpie]: R10-style warm-up pseudo-choices and/or the R18 mixer applied to the sALS16 / l1PQ fits before averaging; score R25' on the R6 harness at days 3 and 4
 - **R28 more averaging views (sALS variants, FT, other-K sphfit, MF, WALS) on top of R25** [running: laptop agent]
