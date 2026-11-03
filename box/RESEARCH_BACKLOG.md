@@ -39,6 +39,11 @@ Mark items `[running: who]`, `[dead: one-line result]` or `[pass: ...]`. Add new
 - **R104 POST-BLEND CORRECTIONS** [running: box1]: (1) blend self-calibration (isotonic on the blend's event-mean probit vs event has-click, event-level offset); (2) z-probit / isotonic-probit Caruana blend instead of ranks, judged on TOTAL with the offsets.
 - **R105 user x context has-click lift as an offset** [dead magpie 22:26: time bucket -0.000011, day type ~0, tb x dt -0.000010; the signal is the overall rate (R102)]
 - **R106 posterior-predictive has-click column** [running: magpie]: P_e(any click) averaged over f24's samples, event-level offset, residualised on f24's event mean and R102.
+- **R109 item-side posterior predictive at fixed beta 14** [running: magpie + box5]
+- **R110 ITEM INTERCEPTS behind the real-data posterior drift** [running: box1 + magpie]: (a) sd(b_i) real vs twin (confirm at >= 0.15 / <= 0.05; prior evidence: item CTR excess var 1.58e-4 real vs 0.74e-4 twin); (b) Langevin with b_i (EB prior, centred) + sampled c_u, beta fixed, scored vs R45's bar +0.0010.
+- **R111 if R110 fails** [queued]: H4 empty-history outside constant (real has-click 0.429 vs twin 0.548), H5 dynamic exposure sampler after a click (persistence 0.085 vs 0.074).
+- **R112 user-user co-click CF row offset** [running: box4]
+- **R78 conditional-logit GBDT (K24) as offset** [dead box4 23:12: 90 % of its event mean explained by f24 / R102 / r95clogit]
 - **R98 OFFSET SWEEP of existing members** [running: box4, osprey's script]: + slate nets A / B (offset added) / C (moved from blend to offset); EASE within-event offset; R84s4, R86 DCN, R87 LR, l15_l14c0m, rgxg6c / r9192, R95, R97 D6/D24 (demeaned), with the between/within split.
 - **R100 GATED OFFSETS** [dead box2 21:49: per-bucket g +0.00001 (2/4) over the scalar 0.07]: g per user-click bucket (0 / 1-5 / 6-20 / >20) x item-click bucket (0-3 / >3), shrunk n/(n + 2000); collapse to 2x2 if buckets are thin. Bar: >= 3/4 buckets same sign and +0.00002 over the scalar g.
 - **R63b combo14b vs combo14a** [box1, when 14b's val side exists]: event-level paired bootstrap (B 10k, events resampled), P(delta > 0) on full / private-like / public-like halves.
