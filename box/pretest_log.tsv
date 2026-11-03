@@ -16,3 +16,5 @@
 11-02 22:39	box4_j47_vs_combo10	box/work/k24avg/v_box4_j47_va.npy	box/work/combo10/combo10_va.npy	0.81717	0.973	0.81903	house +0.00000 (4/4) folds [1.e-05 0.e+00 0.e+00 1.e-05], cand weight 2.2/48
 11-02 22:39	box4_j26a4s_vs_combo10	box/work/k24/v_box4_j26a4s_va.npy	box/work/combo10/combo10_va.npy	0.81710	0.974	0.81903	house +0.00000 (2/4) folds [ 0. -0.  0.  0.], cand weight 0.8/48
 11-02 22:39	box4_j47d_vs_combo10	box/work/k24avg/v_box4_j47d_va.npy	box/work/combo10/combo10_va.npy	0.81741	0.974	0.81903	house +0.00001 (4/4) folds [0.e+00 1.e-05 1.e-05 0.e+00], cand weight 2.8/48
+11-02 22:41	box4_j47_vs_combo10	/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/box/work/k24avg/v_box4_j47_va.npy	box/work/combo10/combo10_va.npy	0.81717	0.973	0.81903	house +0.00000 (4/4) folds [1.e-05 0.e+00 0.e+00 1.e-05], cand weight 2.2/48
+11-02 22:41	box4_j26a4s_vs_combo10	/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/box/work/k24/v_box4_j26a4s_va.npy	box/work/combo10/combo10_va.npy	0.81710	0.974	0.81903	house +0.00000 (2/4) folds [ 0. -0.  0.  0.], cand weight 0.8/48
