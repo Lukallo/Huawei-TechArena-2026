@@ -4,7 +4,7 @@ Luka's laptop session writes the code and the jobs; the box session runs them, i
 (`nohup bash <driver> > box/logs/<name>.out 2>&1 &`). Status words: OPEN / RUNNING / DONE / KEPT / DEAD. The box
 updates the status here and logs numbers in RESULTS.md. Jobs without a dependency on each other run at the same time.
 
-## J44 [OPEN, HIGH; magpie 3 Nov 03:20] sphfit (+) signed-ALS vector average in one production family (cycle 5 tournament winner)
+## J46 [RUNNING box3 (3 Nov 03:25), HIGH; magpie cycle-5 tournament winner; renumbered from a duplicate J44] sphfit (+) signed-ALS vector average in one production family (cycle 5 tournament winner)
 Spec + evidence: docs/LOOP_magpie/CYCLE5_TOURNEY.md, script tools/loop/mg_c5_avgsals.py, both on loop-magpie@a911469 (`git show origin/loop-magpie:tools/loop/mg_c5_avgsals.py > tools/loop/mg_c5_avgsals.py`).
 Twin: avg(sphfit, sALS) +0.0016 light-recipe global over sphfit (3 sALS seeds +0.0016..+0.0017; feature union only +0.0006; avg(sphfit, FT) 0).
 Real VAL_DAY=4 stage-within (Rocchio user, 21,980 single-click events): K14 0.80165 -> 0.80324 (+0.00158 +- 0.00039, 4/4 folds), K20 +0.0019, K24 +0.0022. The stage gate from J40f (>= +0.0010) is already passed.
