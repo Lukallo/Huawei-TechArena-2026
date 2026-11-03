@@ -14,3 +14,4 @@ box2_a2_combo14a.csv	0.832621	2026-11-03 21:54	Luka upload; new best public, +0.
 box2_a2_combo14b.csv	0.832620	2026-11-03 22:33	Luka upload; = combo14a (0.832621) within noise (honest +0.00002 over 14a); md5 e2b8669a
 box2_PROBE_P1.csv	0.832615	2026-11-03 22:48	Luka probe; = 14a with delay-tempered f24 (tau48 c4.5) instead of fm_f24; -0.000006 vs 14a = no-info band; md5 c2a8e4dd
 box2_PROBE_P2_r102.csv	0.832664	2026-11-03 22:48	Luka probe; NEW BEST public; = 14a + 0.02 R102 user has-click offset; +0.000043 vs 14a (honest +0.00003); md5 e1ba85f7
+box2_PROBE_P3.csv	0.832655	2026-11-03 22:51	Luka probe; = P2 with tempered f24 instead of fm_f24; -0.000009 vs P2, additive with P1 (P3-14a +0.000034 vs P1+P2 sum +0.000037); md5 11fbd53e
