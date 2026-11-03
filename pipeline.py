@@ -335,7 +335,7 @@ def build(c, D, evs, with_label):
             Vs = (Vs / (np.linalg.norm(Vs, axis=1, keepdims=True) + 1e-9) * 3.0).astype(F32)
             if USE_SPHFIT:
                 # sphere vectors fitted directly against the scoring-time user (sphfit.py), same cutoff and config
-                Vs = (np.load(f"{DATA}/sphfit_c{int(c)}_k{K_SVD}_lw.npy") * 3.0).astype(F32)
+                Vs = (np.load(f"{DATA}/sphfit_c{int(c)}_k{K_SVD}{os.environ.get('SPHFIT_TAG', '_lw')}.npy") * 3.0).astype(F32)
             if USE_SPH2:
                 # soft projection: sphere-8 plus the next 3 components at half weight (validated +0.0017 within-event)
                 Vs2 = np.concatenate([Vs, (0.5 * (Vc_ @ Wfull[SPH_D:SPH_D + 3].T)).astype(F32)], 1)
