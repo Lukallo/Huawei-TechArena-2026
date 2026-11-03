@@ -9,6 +9,23 @@ Spec: research_notes/2026-11-03_box3_fable5.md. In osprey's own J18 worktree (fr
 box2_j18_head.sh val <name> EXPO_EXTRA=expoBg6_val.npz` (adapt the paths to box6's worktree). Bar: m ≥ 0.8160 and xm ≥ x + 0.0005,
 then gate replacing box2_j18g6x on the combo8 set. P ~0.35, +0.00005..+0.00015.
 
+## J40 [RUNNING box3 (audit) + box4/box5 (builds), 3 Nov 02:10, HIGH] Dead-idea re-audit: re-test ideas killed by proxies, now with full compute
+Luka's question: were ideas killed without proper tests? Many were killed by CHEAP PROXIES, not full builds. With 6 × 96 cores, re-test
+the most promising properly against **combo9** (its blind spots differ from the pools they were first gated on).
+Step 1 (box3, ~45 min): from box/RESULTS.md, gate_log, docs/LOOP_CLAIMS.md (main), and Adarsh's docs/R5_LOOP/RESULTS.md + QUEUE*.md
+(origin/adarsh-p-p-pushed-that), list ideas whose death verdict came from:
+  (a) a linear/logistic residual or within-event-AUC proxy only (never a production family);
+  (b) laptop subsamples (e.g. EASE on the top 12k items = 45% coverage), single seeds, or ≤100-round smoke runs;
+  (c) twin-based verdicts (Adarsh: the early twins used a popularity-only sampler, so twin ceilings are suspect);
+  (d) gates against older, weaker pools (before exposure / G6 / J26);
+  (e) correlation-based gain estimates instead of real builds (e.g. ACTOR-ALCHEMIST "≤ +0.0001");
+  (f) near misses: the A1 'oo' e48 embedding (0.7875 / rho 0.942), H5 per-item utility scale (+0.001 in-scorer),
+      Q25 generator-exact MNL (strong alone), first-event-only targets as a separate family, and others you find.
+Rank them by (prior strength × decorrelation × how weak the original test was). Write research_notes/2026-11-03_box3_reaudit.md.
+Step 2: the top ~6–10 become full production families (exposure + G6 where they apply, 2 seeds, real rounds) on box4/box5 (and
+box1 between pre-tests), each gated vs pool + live kept and checked as a residual over combo9 (box1's engine). Post each result.
+Leak rule and house gate as always.
+
 ## J37 [DONE box4 01:46: 4-seed alone 0.81710, vs kept +0.00025 (4/4) = 2-seed +0.00026; on top of 2-seed -0.00001 (1/4): no gain, files box4_j26a4s_* on box-results] 4-seed J26a K24 (seeds 0–3): combo8's largest member (w 12/48)
 Gate vs pool + kept and as a replacement for the 2-seed file. Seed averaging trims private-board variance. Upload as box4_j26a4s_*.
 
