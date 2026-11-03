@@ -107,12 +107,13 @@ if R10 != "base":                      # the user's own exposure mix: their pre-
 log(f"sphfit c={c} K={P.K_SVD}: train events {len(tr_ev):,}, dev {len(dv_ev):,}, slate-less clicks {len(w_u):,}")
 
 BOOT = int(os.environ.get("BOOT", 0))
-if BOOT:   # R16 user-level Poisson bootstrap of the fit (events and warm-up pseudo-events), dev set untouched
-    _rb = np.random.default_rng(1000 + BOOT); _cnt = _rb.poisson(1.0, NU)
-    tr_ev = np.repeat(tr_ev, _cnt[eu[tr_ev]]); _wr = np.repeat(np.arange(len(w_u)), _cnt[w_u])
-    w_u, w_c = w_u[_wr], w_c[_wr]
-    out = out.replace(".npy", f"_boot{BOOT}.npy")
-    log(f"  R16 bootstrap {BOOT}: train events {len(tr_ev):,}, warm {len(w_u):,}")
+WEV = np.ones(len(T["e_ts"]), np.float32); WW = np.ones(len(w_u), np.float32)
+if BOOT:   # R16 weighted likelihood bootstrap: Exp(1) weights on training events and warm-up pseudo-choices
+    _rb = np.random.default_rng(1000 + BOOT)
+    WEV[tr_ev] = _rb.exponential(1.0, len(tr_ev)); WW = _rb.exponential(1.0, len(w_u)).astype(np.float32)
+    out = out.replace(".npy", f"_wboot{BOOT}.npy")
+    log(f"  R16 weighted bootstrap {BOOT}: Exp(1) weights on {len(tr_ev):,} events and {len(w_u):,} warm-up choices")
+WEV_t = torch.as_tensor(WEV); WW_t = torch.as_tensor(WW)
 tt = torch.as_tensor
 cu_t, ci_t, su_t, si_t, ncl_t, nsk_t = tt(cu), tt(ci), tt(su), tt(si), tt(ncl), tt(nsk)
 V = torch.nn.Parameter(tt(V0.copy()))
@@ -144,7 +145,7 @@ def ev_loss(Q, S, ev):
     q = user(Q, S, u, own, torch.where(tt(yev[ev] == 0), C, torch.full_like(C, -1)))
     z = beta * torch.einsum("bd,bkd->bk", q, V[C]) + gam * tt(rep[ev])
     z = torch.cat([z, (c0 + c1 * chat_t[u])[:, None]], 1)
-    return torch.nn.functional.cross_entropy(z, cp)
+    return (torch.nn.functional.cross_entropy(z, cp, reduction="none") * WEV_t[tt(ev)]).mean()
 
 
 def warm_loss(Q, S, idx):
@@ -153,7 +154,7 @@ def warm_loss(Q, S, idx):
     z = (betaw if XWB else beta) * torch.einsum("bd,bkd->bk", q, V[C])
     if R10 == "umix_nc":
         z = torch.cat([z, (c0 + c1 * chat_t[u])[:, None]], 1)
-    return torch.nn.functional.cross_entropy(z, torch.zeros(len(z), dtype=torch.long))
+    return (torch.nn.functional.cross_entropy(z, torch.zeros(len(z), dtype=torch.long), reduction="none") * WW_t[tt(idx)]).mean()
 
 
 vev = P.first_events(c, P.T0 + 7 * P.DAY); vev = vev[has[vev]]
