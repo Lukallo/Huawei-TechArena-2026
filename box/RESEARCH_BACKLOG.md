@@ -5,7 +5,7 @@ Mark items `[running: who]`, `[dead: one-line result]` or `[pass: ...]`. Add new
 
 ## Running
 - R10 swap combo (box2): every R10 twin swapped into combo10 at once [dead: +0.00002 (2/4) over combo10bag4; R10 closed]
-- R16 bootstrap posterior averaging of the taste fit, scoring by the mean over B=16-32 refits [running: magpie, fits on box1]
+- R16 bootstrap posterior averaging of the taste fit, scoring by the mean over B=16-32 refits [dead: Poisson AND Exp(1) WLB bags x16 are both worse than the single R10 fit (NLL -0.00207 vs -0.00235); the curve flattens at M=8]
 - R17 item-uncertainty scoring [dead: flat; the pipeline already integrates item uncertainty via POST_ITEM A8(2*clicks); swapping in skips or CTR-smoothed precision changes nothing]
 - L1 literature: sparse MNL-MF estimators [pass: report in; #1 = WLB Exp(1) weights → R16 tips, #2 = full-Bayes HMC → R23, #3 vMF predictive (already in the pipeline), #4 warm-up q_u denominator (= R10), #5 cross-fitting (our frames are already out-of-sample)]
 - R19+R20 per-item adaptive mixing / split-half reliability on the R6 harness [running: laptop agent]
@@ -16,7 +16,7 @@ Mark items `[running: who]`, `[dead: one-line result]` or `[pass: ...]`. Add new
    exposure group, warm-up clickers) to its TRUE vector, with loss = cos to truth or the choice NLL under true users.
    Same for users. Apply the trained net to real evidence → new U/V → R6 harness → item2cols fast lane. Supervised
    denoising beats hand-made MAP if the twin is faithful.
-0. **R23 TWIN BAYES CEILING AT OUR DATA VOLUME** [queued: magpie after R16]: full-posterior MALA/HMC over U, V on the twin with the true b, g, c; posterior-predictive scoring. If it's ≤ +0.002 over sphfit, estimator work is exhausted.
+0. **R23 TWIN BAYES CEILING AT OUR DATA VOLUME** [running: magpie]: full-posterior MALA/HMC over U, V on the twin with the true b, g, c; posterior-predictive scoring. If it's ≤ +0.002 over sphfit, estimator work is exhausted.
 2. **R19 per-item adaptive estimator mixing:** [running: laptop agent, with R20] J46 mixed sphfit / sALS with one global weight 0.65. Fit the weight as a
    function of the item's evidence (clicks, skips, warm-up share), cross-fitted (or learned on the twin).
 3. **R20 split-half reliability shrinkage (noise2noise):** split each item's events into 2 halves, fit 2 vectors, and use
