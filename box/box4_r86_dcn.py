@@ -28,6 +28,7 @@ t0 = time.time(); say = lambda *a: print(f"[{time.time() - t0:5.0f}s]", *a, flus
 MODE = os.environ.get("MODE", "val"); F = os.environ["FRAMES"]; PFX = os.environ.get("PFX", "r84v_"); SEED = int(os.environ.get("SEED", 1))
 OUT = os.environ.get("OUT", "box/work/box4_r86"); os.makedirs(OUT, exist_ok=True); NT = int(os.environ.get("NT", 48))
 EPOCHS = int(os.environ.get("EPOCHS", 12)); BS = int(os.environ.get("BS", 4096)); DEPTH = int(os.environ.get("DEPTH", 3))
+LR = float(os.environ.get("LR", 1e-3)); DRP = float(os.environ.get("DROP", 0.1)); WD = float(os.environ.get("WD", 1e-5)); TAG = os.environ.get("TAG", "")
 torch.manual_seed(SEED); np.random.seed(SEED); torch.set_num_threads(NT)
 CUT = 1737676800 if MODE == "val" else 1737936000
 SCORE = f"{F}/{PFX}score_{CUT}_{'val' if MODE == 'val' else 'eval'}_0.parquet"
@@ -69,7 +70,7 @@ class DCN(nn.Module):
     def __init__(self, n):
         super().__init__()
         self.cross = nn.ModuleList([nn.Linear(n, n) for _ in range(DEPTH)])
-        self.deep = nn.Sequential(nn.Linear(n, 512), nn.GELU(), nn.Dropout(0.1), nn.Linear(512, 256), nn.GELU(), nn.Dropout(0.1))
+        self.deep = nn.Sequential(nn.Linear(n, 512), nn.GELU(), nn.Dropout(DRP), nn.Linear(512, 256), nn.GELU(), nn.Dropout(DRP))
         self.out = nn.Linear(n + 256, 1)
 
     def forward(self, x0):
@@ -87,7 +88,7 @@ def predict(m, X, bs=65536):
     return np.concatenate(o)
 
 
-m = DCN(nf); opt = torch.optim.AdamW(m.parameters(), lr=1e-3, weight_decay=1e-5); n = len(Xa)
+m = DCN(nf); opt = torch.optim.AdamW(m.parameters(), lr=LR, weight_decay=WD); n = len(Xa)
 best, best_state, bad = 1e9, None, 0
 for ep in range(EPOCHS):
     m.train(); perm = torch.randperm(n); tot = 0.0; te = time.time()
@@ -113,7 +114,7 @@ if MODE == "val":
     pp = pl.DataFrame({"rowid": keys}).join(pl.DataFrame({"rowid": rv, "pred": pv.astype(float)}), on="rowid", how="left")["pred"].to_numpy().astype(float)
     miss = np.isnan(pp).mean(); assert miss < 1e-3, f"pool val rows missing {miss}"
     pp = np.where(np.isnan(pp), np.nanmedian(pp), pp)
-    np.save(f"{OUT}/r86_val_seed{SEED}.npy", pp.astype(np.float32))
+    np.save(f"{OUT}/r86{TAG}_val_seed{SEED}.npy", pp.astype(np.float32))
     say(f"pool-order val AUC {roc_auc_score(P['y_va'], pp):.5f} (missing filled {miss:.1e}) -> {OUT}/r86_val_seed{SEED}.npy")
 else:
     np.save(f"{OUT}/r86_ev_seed{SEED}.npy", pv.astype(np.float32)); np.save(f"{OUT}/r86_ev_rowid.npy", rv.astype(str))
