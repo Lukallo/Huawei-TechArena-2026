@@ -23,7 +23,7 @@ FT="FT_LOGW=0.3 FT_EPOCHS=16"
 BASE="PSKIP=1 BACKBONE=1 BB_COL=postU_pclick UCU=1 JOINT=1 POST_FIT=1 POST_ITEM=1 POST=1 RATES=1 NOCAL=1 OE=1 KAPPA=1 SPH=1 BAG=1 MF=1 FT=1 EV=1 CACHE_X=1 TARGETS=all SPHFIT=1 PIPE_SEED=3 $FT"
 export OMP_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 MKL_NUM_THREADS=8
 cval() { [ -f $A/VAL_CACHE_DONE ] || { env $BASE SPHFIT_TAG=_avgsals K_SVD=24 VAL_DAY=4 CACHE_PRE=v_ N_THREADS=8 DATA_DIR=$A $PK python pipeline.py val > $A/val.log 2>&1 && [ -f $A/v_Xva.npy ] && touch $A/VAL_CACHE_DONE; }; }
-cfin() { [ -f $A/FINAL_CACHE_DONE ] || { env $BASE SPHFIT_TAG=_avgsals K_SVD=24 N_THREADS=8 DATA_DIR=$A/F PRED_OUT=$A/l1/sf_ev.npy $PK python pipeline.py final > $A/final.log 2>&1 && for f in $A/F/final_*; do ln -sf F/$(basename $f) $A/$(basename $f); done && touch $A/FINAL_CACHE_DONE; }; }
+cfin() { [ -f $A/FINAL_CACHE_DONE ] || { env $BASE SPHFIT_TAG=_avgsals K_SVD=24 N_THREADS=8 DATA_DIR=$A/F PRED_OUT=$A/l1/sf_ev.npy $PK python pipeline.py final > $A/final.log 2>&1 && for f in $A/F/final_*; do ln -sf F/$(basename $f) $A/$(basename $f); done && printf "K_SVD=24\nSPHFIT_TAG=_avgsals\n" > $A/final_meta.txt && touch $A/FINAL_CACHE_DONE; }; }   # final_meta: r5b_slatenet_expo Q31 guard
 say "caches"; cval & cfin & wait
 [ -f $A/VAL_CACHE_DONE ] && [ -f $A/FINAL_CACHE_DONE ] || { say "cache build failed ($A/val.log, $A/final.log)"; exit 1; }
 grep -h "VAL LightGBM AUC" $A/val.log | tail -1 | sed 's/^/  avgsals cache /'; grep -h "VAL LightGBM AUC" $K24/val.log | tail -1 | sed 's/^/  production cache /'
