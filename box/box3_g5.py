@@ -91,7 +91,7 @@ def g6_cols(cut, tgt_u, tgt_i, tgt_ev, train, evalz=None, EXK=(10, 20, 40, 80), 
     if TAK:
         for k_, v_ in dict(K="16", A="0.3", LAM="3", WS="0.1", SW="20", INIT="svd", POOL="adx/pool_rg/pool_r6_rg.npz").items():
             os.environ.setdefault(k_, v_)
-        src = subprocess.run(["git", "show", "origin/loop-magpie:mg_l1_sals.py"], capture_output=True, text=True, check=True).stdout
+        src = subprocess.run(["git", "show", os.environ.get("MG_SALS_REF", "089c3b0") + ":mg_l1_sals.py"], capture_output=True, text=True, check=True).stdout
         g = {"__name__": "mg_l1"}; exec(src.split("def event_features")[0], g)
         Q = g["fit"](cut)["Q"].astype(np.float64); Qn = Q / (np.linalg.norm(Q, axis=1, keepdims=True) + 1e-9)
         for K in TAK:
