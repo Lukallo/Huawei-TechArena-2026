@@ -21,3 +21,11 @@ cross-host note are as in **box/final/MANIFEST_combo8.md**; only the differences
 box2's `box2_combo_va.py` run on box3 with md5-identical inputs (all 18 families matched md5.tsv): Caruana weights identical to
 box2's; eval max |d| 1.1e-5 (one rank step), rank corr 1.00000000; **not byte-identical across hosts** (BLAS reduction order, as
 for combo8). Fix agreed (laptop 01:42): fixed-order elementwise sum; box2 rebuilds combo9 with it, box3 then re-verifies here.
+
+## Cross-host byte identity: CONFIRMED (box3, 3 Nov ~02:35 UTC)
+Fresh venv on box3 (a different host, same CPU model) from box2's pinned environment (`box/final/requirements-lock.txt` /
+box-results `box2_env_combo9.txt`: Python 3.12.15, numpy 2.5.4, scipy 1.18.1, pandas 3.1.0, scikit-learn 1.9.1, scipy-openblas
+0.3.34; torch not needed for the blend), box2's deterministic `box/box2_combo_va.py` (wblend fixed-order sum) with WRITE=, inputs
+md5-checked against the bundle's md5.tsv: rebuilt combo9 CSV md5 **04fc9b9ffd51d136891197fb5728885a** = shipped. In box3's old env
+(Python 3.9, numpy 2.0.2, scipy 1.13.1) the same script is one rank step off (max |d| 1.1e-5), so the lock file is required.
+Re-run recipe: `python3.12 -m venv .venv && .venv/bin/pip install -r box/final/requirements-lock.txt`, then the commands above.

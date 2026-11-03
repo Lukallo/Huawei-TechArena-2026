@@ -67,3 +67,11 @@ the pool zip). Downloaded and md5'd by box3 on 3 Nov into `box/work/box3/manifes
 - Order: fam2.sh K24 (and K16 for box5's member) caches -> expo (family.py EXPO) -> per-family steps above -> box2_combo.py.
 - External code: rgxe/rggen depend on Russ-YANG/hw_comp@3af1b2d (L32 licence-safe fallback exists: pool + kept without them).
 - Determinism: LightGBM bags and MNL nets are seeded (seeds listed); fam2.sh caches reproduce byte-identically (J11 check).
+
+## Cross-host byte identity: CONFIRMED (box3, 3 Nov ~02:35 UTC)
+Fresh venv on box3 (a different host, same CPU model) from box2's pinned environment (`box/final/requirements-lock.txt` /
+box-results `box2_env_combo9.txt`: Python 3.12.15, numpy 2.5.4, scipy 1.18.1, pandas 3.1.0, scikit-learn 1.9.1, scipy-openblas
+0.3.34; torch not needed for the blend), box2's deterministic `box/box2_combo_va.py` (wblend fixed-order sum) with WRITE=, inputs
+md5-checked against the bundle's md5.tsv: rebuilt combo9 CSV md5 **04fc9b9ffd51d136891197fb5728885a** = shipped. In box3's old env
+(Python 3.9, numpy 2.0.2, scipy 1.13.1) the same script is one rank step off (max |d| 1.1e-5), so the lock file is required.
+Re-run recipe: `python3.12 -m venv .venv && .venv/bin/pip install -r box/final/requirements-lock.txt`, then the commands above.
