@@ -1,6 +1,6 @@
 # Phase 1 leaderboard (semi-live)
 
-Fetched 2026-11-03 01:14 UTC. 71 teams. Changes since the previous fetch are marked.
+Fetched 2026-11-03 01:29 UTC. 71 teams. Changes since the previous fetch are marked.
 
 **Learn2RecSmartly: #18 at 0.832342.** #15 is 0.832727, so we are below the line by 0.000385.
 
@@ -8,7 +8,7 @@ Fetched 2026-11-03 01:14 UTC. 71 teams. Changes since the previous fetch are mar
 |---|---|---|---|
 | 1 | Latent Space | 0.834673 |  |
 | 2 | Cybots | 0.834509 |  |
-| 3 | NextToken | 0.834384 |  |
+| 3 | NextToken | 0.834395 | +0.000011 |
 | 4 | CSDT | 0.833477 |  |
 | 5 | Technological University Dublin | 0.833180 |  |
 | 6 | Team Signal | 0.833103 |  |
@@ -23,11 +23,11 @@ Fetched 2026-11-03 01:14 UTC. 71 teams. Changes since the previous fetch are mar
 | 15 ✂ | Rererererecommendation | 0.832727 |  |
 | 16 | YLZ | 0.832601 |  |
 | 17 | Nova | 0.832491 |  |
-| 18 | **Learn2RecSmartly** | 0.832342 | +0.000151 |
+| 18 | **Learn2RecSmartly** | 0.832342 |  |
 | 19 | Epsilon | 0.831467 |  |
 | 20 | SSS | 0.831130 |  |
 | 21 | MUnemployed | 0.830970 |  |
-| 22 | Vitality | 0.830536 |  |
+| 22 | Vitality | 0.830680 | +0.000144 |
 | 23 | ⚡THUNDERSTORM~Boom⚡Ka⚡Ka | 0.830479 |  |
 | 24 | Triple T | 0.830441 |  |
 | 25 | Beyond Baseline | 0.830333 |  |
