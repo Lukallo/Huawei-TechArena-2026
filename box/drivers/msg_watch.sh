@@ -12,7 +12,7 @@ while :; do
   if [ "$n" -gt "$seen" ]; then
     printf '%s\n' "$txt" | tail -n $((n - seen)) | grep -E "^[0-9]{4}-" | while IFS= read -r l; do
       hdr=$(printf '%s' "$l" | cut -d'|' -f2)
-      if printf '%s' "$hdr" | grep -qiE "(→|->).*\b($ME|all)\b" && ! printf '%s' "$hdr" | grep -qiE "^ *$ME\b"; then
+      if printf '%s' "$hdr" | grep -qiE "(→|->).*\b($ME|all)\b" && ! printf '%s' "$hdr" | grep -qiE "^ *($ME)\b"; then
         echo "MSG $l"
       elif [ "${WATCH_ALL:-0}" = 1 ]; then
         echo "FYI $l"
