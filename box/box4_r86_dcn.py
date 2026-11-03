@@ -50,6 +50,8 @@ parts = [load(TRS[0])]; cols = parts[0][3]; parts += [load(p, cols) for p in TRS
 Xtr = np.concatenate([p[2] for p in parts]); ytr = np.concatenate([p[1] for p in parts]); del parts
 rv, yv, Xv, _ = load(SCORE, cols)
 say(f"{MODE}: train frames {len(TRS)}: {len(ytr) // 10:,} events, {len(cols)} cols; score {len(rv) // 10:,} events")
+ninf = int(np.isinf(Xtr).sum()); Xtr[np.isinf(Xtr)] = np.nan; Xv[np.isinf(Xv)] = np.nan   # +-inf in some rg cols -> missing
+say(f"+-inf cells in training frames set to NaN: {ninf:,}")
 miss_tr, miss_v = np.isnan(Xtr), np.isnan(Xv); mc = miss_tr.any(0)
 qt = QuantileTransformer(n_quantiles=2000, output_distribution="normal", subsample=1_000_000, random_state=0, copy=False)
 qt.fit(Xtr[np.random.default_rng(0).choice(len(Xtr), min(1_000_000, len(Xtr)), replace=False)])
