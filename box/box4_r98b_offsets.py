@@ -47,7 +47,7 @@ if BASE == "14b":
 EX = {k: rankdata(load_col(*p)) / len(y) for k, p in EXTRA.items()}
 RKB = np.column_stack([RK] + [EX[k] for k in EXTRA]); namesB = names + list(EXTRA)
 F24 = load_col(f"{R89}/fm_f24_va.npy")
-R102 = load_col(f"{R89}/box3_r102_va.npy") if BASE == "P2" else 0.0   # P2 = 14a + 0.02 R102 (box3, standardised)
+R102 = load_col(f"{R89}/box3_r102_va.npy") if BASE in ("P2", "P4") else 0.0   # P2 = 14a + 0.02 R102 (box3, standardised)
 zst = lambda v: (lambda q: (q - q.mean()) / q.std())(norm.ppf(rankdata(v) / (len(v) + 1)))
 CANDS = {"box6_r84s4(offset)": EXTRA["box6_r84s4"], "box3_r87lr": (f"{R89}/box3_r87lr_va.npy", f"{R89}/box3_r87lr_Rva.npy"),
          "box4_r86": (f"{R89}/box4_r86_va.npy", f"{R89}/box4_r86_Rva.npy"), "l15_l14c0m": (f"{R89}/l15_l14c0m_va.npy", f"{R89}/l15_l14c0_Rva.npy"),
@@ -68,6 +68,16 @@ emean = lambda v: (np.bincount(evinv, weights=v) / cnt)[evinv]
 CZ = {}
 for k, p in CANDS.items():
     z = zst(load_col(*p)); m = emean(z); CZ[k] = (z, m, z - m)
+# P4 = P2 + the shipped box5_r95clogit split offset (box4 R98 recommendation, Marsellus 23:02): 0.147 m + 0.059 (z - m)
+z95 = zst(load_col(f"{R89}/box5_r95clogit_va.npy", f"{R89}/box5_r95clogit_Rva.npy")); m95 = emean(z95)
+OFF95 = (0.147 * m95 + 0.059 * (z95 - m95)) if BASE == "P4" else 0.0
+if os.environ.get("STAIR"):   # staircase: the candidate's event mean residualised on the f24 / R102 / r95clogit event means (OLS over events)
+    Xe = np.column_stack([np.ones(len(evk))] + [np.bincount(evinv, weights=v) / cnt for v in (F24, (R102 if np.ndim(R102) else np.zeros(len(y))), z95)])
+    for k in list(CZ):
+        z, m, d = CZ[k]; me = np.bincount(evinv, weights=m) / cnt; beta = np.linalg.lstsq(Xe, me, rcond=None)[0]
+        mr = (me - Xe @ beta)[evinv]; mr = mr / (mr.std() + 1e-12) * m.std()
+        print(f"STAIR {k}: event-mean R^2 on (f24, R102, r95) {1 - ((me - Xe @ beta) ** 2).sum() / ((me - me.mean()) ** 2).sum():.3f}, beta {np.round(beta, 3)}", flush=True)
+        CZ[k] = (mr + d, mr, d)
 GRID = np.r_[0.0, 0.01, 0.02, 0.03, 0.05, 0.07, 0.1, 0.15, 0.2]
 rng = np.random.default_rng(0); HALVES = []
 for _ in range(2):
@@ -87,7 +97,7 @@ def half_base(args):
     w = caruana(X[tr], y[tr]); b = wblend(X, w); out = np.empty(len(y))
     for msk in (tr, ~tr):
         idx = np.flatnonzero(msk); out[msk] = post(b[msk], idx)
-    return out + 0.07 * F24 + 0.02 * R102
+    return out + 0.07 * F24 + 0.02 * R102 + OFF95
 
 
 def pick1(base, v, tr):
@@ -140,7 +150,7 @@ def run_cand(k):
 
 
 if __name__ == "__main__":
-    SHIP = load_col(f"{R89}/box2_combo14a_va.npy") if BASE == "14a" else (load_col(f"{R89}/box2_PROBE_P2_va.npy") if BASE == "P2" else load_col(os.environ["SHIP_VA"]))
+    SHIP = load_col(f"{R89}/box2_combo14a_va.npy") if BASE == "14a" else (load_col(f"{R89}/box2_PROBE_P2_va.npy") + (OFF95 if BASE == "P4" else 0.0) if BASE in ("P2", "P4") else load_col(os.environ["SHIP_VA"]))
     with mp.get_context("fork").Pool(8) as P:
         BASES = P.map(half_base, [(h, None) for h in range(4)]); BASES_NOR84 = P.map(half_base, [(h, "box6_r84s4") for h in range(4)])
     BASE_TE = [roc_auc_score(y[~HALVES[h]], BASES[h][~HALVES[h]]) for h in range(4)]
