@@ -4,11 +4,15 @@ Luka's laptop session writes the code and the jobs; the box session runs them, i
 (`nohup bash <driver> > box/logs/<name>.out 2>&1 &`). Status words: OPEN / RUNNING / DONE / KEPT / DEAD. The box
 updates the status here and logs numbers in RESULTS.md. Jobs without a dependency on each other run at the same time.
 
-## J47d [APPROVED box4 (starts ~04:40 when J47's nets free the cores; done ~05:10)] avgsals K24 cache + J43's rare-item cols in one J26 net
+## J49 [RUNNING box5 (3 Nov 04:45), robustness] 4-seed box5_j40dk16 (seeds 2,3 added): combo10's largest member (w 16/48)
+Gate as a replacement on combo10's set (expect ±0.00001). Upload as box5_j40dk16a4s_*. box2: if it's within 0.00001, ship combo10bag4
+(combo10bag with the 4-seed K16) by 06:15 UTC; it becomes the 06:45 pick by box3's lower-variance rule.
+
+## J47d [DEAD over combo10 box4 04:39: avgsals + rare-item cols in one J26 K24 net alone 0.81741 (best single), +0.00001 (4/4), absorbed] avgsals K24 cache + J43's rare-item cols in one J26 net
 Both of tonight's wins in one net (box/work/box4_j40dk24/mx_d_* inputs on the avgsals cache, rows identical). Gates: over combo10, vs kept,
 over kept + j26a4s, and REPLACING box5_j40dk16 / box4_j26a4s. 2 seeds, finals if it passes; box2 folds it into combo12 by 06:15 UTC.
 
-## J47 [RUNNING box4 (claimed 3 Nov 03:15 UTC; avgsals vectors + K24 cache rebuild start now, nets after J43)] avgsals vectors inside the J26 MNL net (K24, box3's own lineage)
+## J47 [DEAD over combo10 box4 04:39: avgsals in J26 K24 alone 0.81717, +0.00000 (4/4) w 2.2/48 (absorbed, rho 0.974)] avgsals vectors inside the J26 MNL net (K24, box3's own lineage)
 The J46 vectors (sphfit ⊕ signed-ALS average, lstsq-aligned, w 0.65; builder from magpie, see MESSAGES) replace the sphere/sphfit-derived
 inputs of a J26 arm-a net (G6 + L14 + expo) on box4's K24 lineage (box4_j26.sh recipe). 2 seeds, gated over combo10 as an addition and
 replacing box4_j26a4s. Runs in parallel with box4's J46 family as a deliberate gamble (deadline 06:15 UTC).
