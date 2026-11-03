@@ -1,6 +1,6 @@
 # Phase 1 leaderboard (semi-live)
 
-Fetched 2026-11-03 00:13 UTC. 71 teams. Changes since the previous fetch are marked.
+Fetched 2026-11-03 00:28 UTC. 71 teams. Changes since the previous fetch are marked.
 
 **Learn2RecSmartly: #18 at 0.832191.** #15 is 0.832601, so we are below the line by 0.000410.
 
@@ -13,7 +13,7 @@ Fetched 2026-11-03 00:13 UTC. 71 teams. Changes since the previous fetch are mar
 | 5 | Technological University Dublin | 0.833180 |  |
 | 6 | Team Signal | 0.833103 |  |
 | 7 | What?! | 0.833077 |  |
-| 8 | prjkt-avengers | 0.833063 | +0.000040 |
+| 8 | prjkt-avengers | 0.833063 |  |
 | 9 | Slopify⁶⁷ | 0.833052 |  |
 | 10 | access-1 | 0.833008 |  |
 | 11 | free lunch | 0.832977 |  |
@@ -41,7 +41,7 @@ Fetched 2026-11-03 00:13 UTC. 71 teams. Changes since the previous fetch are mar
 | 33 | M-IRE | 0.827868 |  |
 | 34 | HalluciNation | 0.827483 |  |
 | 35 | Conversion | 0.827458 |  |
-| 36 | The Clanker Program | 0.827405 | +0.000003 |
+| 36 | The Clanker Program | 0.827405 |  |
 | 37 | 404 Found | 0.826942 |  |
 | 38 | the recommenders | 0.826069 |  |
 | 39 | ClickBait | 0.826030 |  |
@@ -61,8 +61,8 @@ Fetched 2026-11-03 00:13 UTC. 71 teams. Changes since the previous fetch are mar
 | 53 | DCU_IT | 0.820503 |  |
 | 54 | ChaiScript | 0.819799 |  |
 | 55 | SPB | 0.819759 |  |
-| 56 | UCD Hack Club | 0.819557 |  |
-| 57 | Ctrl + Predict | 0.819061 |  |
+| 56 | Ctrl + Predict | 0.819629 | +0.000568 |
+| 57 | UCD Hack Club | 0.819557 |  |
 | 58 | UOG | 0.817241 |  |
 | 59 | Algorithmic Frontier: Generative Sequential Recommendation | 0.816794 |  |
 | 60 | giv us j*b | 0.815077 |  |
