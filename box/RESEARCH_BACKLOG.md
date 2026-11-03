@@ -11,7 +11,7 @@ Mark items `[running: who]`, `[dead: one-line result]` or `[pass: ...]`. Add new
 - R19+R20 per-item adaptive mixing / split-half reliability on the R6 harness [running: laptop agent]
 
 ## Next (in priority order)
-1. **R18 AMORTISED ESTIMATOR TRAINED ON THE TWIN.** [running: osprey] The twin matches real data (R1), and there the truth is known. Train a
+1. **R18 AMORTISED ESTIMATOR TRAINED ON THE TWIN.** [running: osprey; POSITIVE on NLL: real R6 harness -0.00499 vs production (-0.00263 over R10), within 0.79656; fast lane running on box6 + box3] The twin matches real data (R1), and there the truth is known. Train a
    net that maps an item's raw evidence (clicker user vectors, skipper vectors in clicked / no-click events, counts,
    exposure group, warm-up clickers) to its TRUE vector, with loss = cos to truth or the choice NLL under true users.
    Same for users. Apply the trained net to real evidence → new U/V → R6 harness → item2cols fast lane. Supervised
