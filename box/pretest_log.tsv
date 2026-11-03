@@ -20,3 +20,4 @@
 11-02 22:41	box4_j26a4s_vs_combo10	/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/box/work/k24/v_box4_j26a4s_va.npy	box/work/combo10/combo10_va.npy	0.81710	0.974	0.81903	house +0.00000 (2/4) folds [ 0. -0.  0.  0.], cand weight 0.8/48
 11-03 01:11	box4_r4_vs_combo10	box/work/box4_r4/box4_r4_va.npy	box/work/combo10/combo10_va.npy	0.81761	0.977	0.81903	house -0.00000 (1/4) folds [-2.e-05  0.e+00  1.e-05 -0.e+00], cand weight 2.5/48
 11-03 01:11	box4_r4_rk_vs_combo10	box/work/box4_r4/box4_r4_rk_va.npy	box/work/combo10/combo10_va.npy	0.81761	0.977	0.81903	house -0.00000 (1/4) folds [-2.e-05  0.e+00  0.e+00 -0.e+00], cand weight 2.2/48
+11-03 01:06	box5_r5d8_vs_combo10bag4	/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/box/work/k16/fam_box5_r5d8_pva_bag.npy	box/work/combo10/combo10bag4_va.npy	0.81477	0.961	0.81903	house +0.00000 (0/4) folds [0. 0. 0. 0.], cand weight 0.0/48
