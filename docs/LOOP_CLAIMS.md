@@ -129,3 +129,4 @@ owns: rglgb rinse (R1-R4), Q49 (BPMF/WALS sibling of rglgb), Q50 (LightGCN), B6/
 2026-11-02 23:54 | loop-magpie | B15/B16 J18 config pair, backbone, pruning | PARK: +0.00028 single, replacement +0.00001 (3/4)
 2026-11-02 23:54 | loop-magpie | B18 final round multiplier | DONE: keep x1.42
 2026-11-02 23:54 | loop-magpie | B9 joint taste+exposure+repeat MAP | DEAD: A2 reproduced, extensions +0.00000
+2026-11-03 00:34 | loop-magpie | combo6 error audit by cohort | DONE: no level miscalibration; weak cohorts light users + rare items; fixes J28 (G6u) and J29 (clicker centroid) both FAIL
