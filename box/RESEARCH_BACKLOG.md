@@ -12,6 +12,11 @@ Mark items `[running: who]`, `[dead: one-line result]` or `[pass: ...]`. Add new
 - R25 R18 + estimator views [PASS on NLL: post-hoc V = unit(0.65 R18g + 0.0875 align(sALS16) + 0.2625 align(l1PQ)) = R6 NLL 1.72833 vs R18g 1.73109 (-0.00276, both folds), within 0.79790; box/r25_*.py; the twin-trained-mixer variant is weaker/noisy → fast lane + finals]
 
 ## Next (in priority order)
+**ROUND 4 (17:3x, Luka: full speed, new model families):**
+- **R73 SLATE TRANSFORMER (listwise, PRM-style)** [running: osprey]
+- **R74 HISTORY ATTENTION (DIN-style, learned item embeddings)** [running: box4]
+- **R75 FEATURE-UNION GBDT (+ lambdarank variant)** [running: box5 + box3]
+- **R76 CONTEXT-AWARE STACKER (learned second level with user-type context)** [running: box2]
 - **R53 MISSPECIFICATION ANATOMY** [V side dead box4 12:51 (every refit epoch from R25 walks back, with or without beta_u / item bias); SCALARS REAL: held-out NLL T -0.00248 (t1 +0.051), B -0.00235 (b +0.168), TB -0.00472, TDB -0.00798 (drift/thin-history -0.0033 beyond TB) → into the nets: R53n (box1), R54 (osprey), R55 drift cols (box4)]: slice table of NLL excess under R25 (popularity, item age, user activity, taste drift, repeats, hour/day, slate composition, no-click); add the top missing term(s) (item bias, drifting user, per-user temperature) and refit from R25; R6 [a] bar -0.0010 at days 4 and 3. [box4 12:51: step 1 slice table posted; step 2 V refit under T/TB likelihood DEAD (day 3 best ep1 -0.0037 vs R25 -0.0063; day 4 -0.0057 vs -0.0077); point-user scalars held-out TB -0.0047, +drift -0.0080 NLL → for the nets (R53n)]
 - **R55 DRIFT COLUMNS** [built box4; no member gains from them (R53n v2, R54, R56)]: per-row u_drift / u_thin / u_late_cos for box1's K24 lineage → R53n v2 + R54.
 - **R53n TASTE x EVIDENCE PRODUCTS in J26** [dead box1: v1 0.81791 / v2 (+drift) 0.81784 alone; over combo13 +0.00001 (3/4) both]
