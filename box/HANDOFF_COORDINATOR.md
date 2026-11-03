@@ -46,3 +46,9 @@ R1, R4-R9, R12-R17, R19-R22, R24 (66 near-misses together = +0.00002), R26, R27 
 - **Every 30 min (heartbeat):** fetch; act on box/MESSAGES.md lines → laptop/all; verify new box-candidates CSVs.
 - **Every 20 min (research keepalive):** every researcher has a job; update the backlog.
 - **Luka:** wants research non-stop, more curriculum / literature sweeps (they've been useful), and a better result. Phase 1 closes **4 Nov 23:59 Dublin**.
+
+## UPDATE 11:45 UTC: R45 real-data result (box4)
+FAIL at the bar, but positive: POINT(R25) 0.82046 vs **POINT+PP 0.82112 = +0.00066 (4/4: +30 +75 +69 +86 e-5)**. PP alone is much worse (0.79486): on real data the chain DRIFTS away from R25 (cos(V, init) 0.79) into a worse region. Next (cloud coordinator):
+1. Anchor the posterior: add a vMF prior centred on the R25 vectors (kappa_i ~ evidence-scaled), or a short chain from the R25 init (burn small, thin), so the samples are spread AROUND R25 instead of drifting.
+2. Re-score POINT+PP; the bar stays +0.0010.
+3. If 1-2 work, the box1/box3 pre-staged chains need a rerun with the anchored version; meanwhile hold or kill them per box4/box1/box3.
