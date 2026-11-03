@@ -60,6 +60,7 @@ for K, grp in GRP.items():
 # ---------------- harness pieces (as box3_g6.py, base = combo6)
 BASE = os.environ.get("BASE", "../box6_dl/combos/x/combo6_va.npy")
 base = np.load(BASE); assert len(base) == len(y)
+base = pd.Series(base).rank().values / len(base)   # combo6 is an a2-form (probit) blend with negatives: use its rank scale in (0, 1]
 zb = norm.ppf((pd.Series(base).rank().values - 0.5) / len(base))
 ZB = np.c_[zb, zb ** 2, base - pd.Series(base).groupby(ev).transform("max").values, np.log(pd.Series(base).groupby(ev).transform("sum").values)]
 fa = lambda s_: np.array([roc_auc_score(y[fold == f], s_[fold == f]) for f in range(4)])

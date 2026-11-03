@@ -329,3 +329,9 @@ Own caches: K24 (box/drivers/box6_fam2.sh k24 24; val 6.1 GB / final 9.3 GB peak
   SEEDS 1,2, NMAX 960. Day 6 (VAL_DAY=6, 5 frames, 351,380 rows / 35,138 events): control 0.83532 -> G6 0.83544, **+0.00012**,
   event folds [+32 +4 -15 +28]e-5 (3/4), within rho G6 vs ctl 0.991. Same seeds on day 4: 0.81444 -> 0.81464, **+0.00019** (3/4).
   Gain keeps its sign at ~0.6x the day-4 size. Day-6 G6 extras 13.7 min / 5.1 GB; each arm 10 min / 9-10 GB.
+- **J28 G6u** (box6; box/box6_j28.py = box3_g6.py harness exec'd unchanged to its G6 columns, base = box2's combo6 val on its
+  rank scale since the a2-form blend has negatives): **FAIL**. Base calib AUC 0.81885; within-slate h_len<=4 0.7266 (3,803 clicked
+  events), u_imp<=30 0.7714 (11,012). G6 (A) over combo6 +0.00004 (R250). User-prior arms vs A: B (EX clk/lift/rk replaced)
+  -0.00003 / -0.00006 (R250/R500), C (added) -0.00002 / -0.00003, each 1/4 folds; h_len<=4 within-slate deltas -0.0004..+0.0002
+  (bar +0.002). The u-prior click shares correlate 0.99 with the global-prior ones (pseudo-count 2 swamps the prior), so the light-
+  user gap is not in this column. Light users stay Bayes-limited. 3.5 min, 2.4 GB.
