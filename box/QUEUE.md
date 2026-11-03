@@ -31,6 +31,14 @@ items over the user's clicks < cutoff, leave-one-out), (b) full 50k-item EASE on
 inverse fits in RAM) scored as sum over the event's pre-cutoff history items, + within-event rank; append to the J26 exposure-branch
 inputs (box3_mnlx_inputs.py + your J26 builder), seeds 0,1; gate as a replacement for box5_j26k16a in combo9 and as an addition.
 
+## J44 [RUNNING osprey/box6 (3 Nov 03:12)] Rare-item cols (J40d block) in the J21 G6 head (l15_l14hg6, w 6/48 in combo9)
+The J40d block (box/box5_j40d_cols.py: clicker centroids + full 50k EASE per cutoff) as EXPO_EXTRA in the l15 head on osprey's K24
+worktree. Gate replacing the head on combo10's set. Finals if it passes; send the files to box2.
+
+## J45 [RUNNING box1 (3 Nov 03:12)] Rare-item cols in the rg LightGBM: rgxg6 + J40d block per rg4 frame ("rgxg6r"), replacing rgxg6
+Compute box5_j40d_cols.py's columns at the rg frame cutoffs for the frame rows (rowid-keyed, like rgg6_frames), --extra, 7 seeds if it
+passes. Gate replacing rgxg6 on combo10's set.
+
 ## J43 [RUNNING box4 = K24 (02:55, box/box5_j40d_cols.py + box5_j40d.sh on box4's K24 J26 inputs); box5 = K20 version] J40d on K24: rare-item cols in the J26a K24 net, replacing box4_j26a
 Same recipe as box5_j40dk16 (the per-cutoff rare-item cols already exist on box5: J29 clicker centroids + full 50k EASE). box4 has the
 J26 K24 inputs and builder (box4_j26.sh); box5 ships the rare-item col files to box4 via box-results, or builds K24 itself; whoever is
