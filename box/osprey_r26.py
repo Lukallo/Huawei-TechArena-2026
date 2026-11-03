@@ -137,18 +137,22 @@ def evaluate():
     Ev = first_events(eu, ets, C4, T0 + 7 * DAY); Ev = Ev[nclk[eu[Ev]] > 0]
     Ue = eu[Ev]; Ce = C[Ev]; Ye = Y[Ev]; Re = REP[Ev].astype(float); has = Ye.any(1); single = Ye.sum(1) == 1; nE = len(Ev)
     F = np.einsum("nkd,nd->nk", V[Ce], U[Ue]); X = np.stack([F, Re], 2); Xo = np.c_[np.ones(nE), chat[Ue]]; yo = (~has).astype(float)
+    if os.environ.get("BFILE"):   # osprey R80: + an item-intercept term (fitted coefficient); BFILE=lc uses log1p(item clicks < C4)
+        bf = os.environ["BFILE"]
+        bv = np.log1p(np.bincount(ci, minlength=NI)).astype(float) if bf == "lc" else np.load(bf).astype(float).ravel()
+        X = np.concatenate([X, bv[Ce][..., None]], 2)
     fold = np.arange(nE) % 2
     def nll(th, idx, per=False):
-        z = X[idx] @ th[:2]; z0 = Xo[idx] @ th[2:]; m = np.maximum(z.max(1), z0)
+        k_ = X.shape[2]; z = X[idx] @ th[:k_]; z0 = Xo[idx] @ th[k_:]; m = np.maximum(z.max(1), z0)
         ll = (z * Ye[idx]).sum(1) + z0 * yo[idx] - (m + np.log(np.exp(z - m[:, None]).sum(1) + np.exp(z0 - m)))
         return -ll if per else -ll.mean()
     out = np.zeros(nE)
     for f in (0, 1):
         trn, te = np.flatnonzero(fold != f), np.flatnonzero(fold == f)
-        th = minimize(nll, np.r_[1.0, 1.0, 0.5, 1.0], args=(trn,), method="L-BFGS-B").x; out[te] = nll(th, te, True)
+        th = minimize(nll, np.r_[1.0, 1.0, [0.0] * (X.shape[2] - 2), 0.5, 1.0], args=(trn,), method="L-BFGS-B").x; out[te] = nll(th, te, True)
     s_, y_ = F[single], Ye[single]; sp_ = s_[y_][:, None]
     w = float((((s_ < sp_) & ~y_).sum(1) + 0.5 * ((s_ == sp_) & ~y_).sum(1)).mean() / 9)
-    tag = os.environ.get("UFILE", "form (a) mean dir")
+    tag = os.environ.get("UFILE", "form (a) mean dir") + (" + b:" + os.path.basename(os.environ["BFILE"]) if os.environ.get("BFILE") else "")
     say(f"eval events {nE:,}: NLL {out.mean():.5f}  within {w:.5f}  [{os.path.basename(tag)}]")
     np.save(os.environ.get("NLL_OUT", "/dev/null") if os.environ.get("NLL_OUT") else os.devnull, out) if os.environ.get("NLL_OUT") else None
 
