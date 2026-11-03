@@ -236,3 +236,6 @@ B11 (JOB-35) unblocked at a354823 (event-contiguity assert).
 - R30 (box1): R25 holds at day 3 (-0.00607 vs R18g -0.00214 NLL); shipped weights ~optimal at days 3 and 4; R22 SKW adds nothing (x0.1 -0.00765 vs -0.00764). R25 ships as is.
 - R23 (box4, twin, TRUE params in the sampler): posterior-predictive t_s over 100 Langevin samples 0.83578 global vs sphfit t_s 0.82972 (+0.0061), within +0.0058; posterior-mean direction ~ sphfit (items 1-10 cos 0.750 vs 0.757). R23b clean test (PARAMS=est / NOISE=0 arms) posted to box4.
 - R31 (a) warm-up pseudo-skips in sALS: DEAD (-0.00512 vs -0.00513 at 0.05; worse at 0.25). (b) R18 mixer on sALS views: box1.
+
+## 2026-11-03 22:37 UTC: R102 KEPT
+- R102 per-user beta-binomial has-click event offset (tools/loop/mg_r102_bb.py, TAU 0): box3 real gate on combo14a members + 0.07 f24: ADD honest +0.00003 [5 4 5 -2]e-5 (3/4), median g 0.02, bootstrap P(>0) 0.99, p10 +0.00002 -> combo15 at g 0.0198. SWAP for f24 -0.00006 (0/4). Files box3_r102_{va,ev}.npy on box-results.
