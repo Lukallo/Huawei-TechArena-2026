@@ -78,7 +78,7 @@ def cols(S, u, t, c):
 
 cache = {}
 for f in FR:
-    stem = os.path.basename(f)[5:-8]; c = int(re.search(r"train_(\d+)_", stem).group(1)) if stem.startswith("train_") else (C4 if "val_0" in stem else C7)
+    stem = os.path.basename(f)[5:-8]; c = int(re.search(r"train_(\d+)_", stem).group(1)) if stem.startswith("train_") else (C7 if "eval_0" in stem else C4)
     d = pl.read_parquet(f, columns=["rowid"]); rid = d["rowid"].to_numpy().astype(str)
     if "eval_0" in stem:
         p = ix_ev.get_indexer(rid); assert (p >= 0).all(); u, t = ev_user[p], ev_ts[p]
