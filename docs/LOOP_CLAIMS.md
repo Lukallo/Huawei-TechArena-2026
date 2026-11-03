@@ -174,3 +174,5 @@ owns: rglgb rinse (R1-R4), Q49 (BPMF/WALS sibling of rglgb), Q50 (LightGCN), B6/
 2026-11-03 22:38 | loop-magpie | R107 time-based click rate event offset: +0.000008 (4/4) over f24 + R102 stand-in, below +0.000015 | DEAD
 2026-11-03 22:52 | loop-magpie | R101 delay-tempered f24 (c 4.5, tau 48): board probes P1 -0.000006, P3-P2 -0.000009 (both <= 0); combo15 keeps plain fm_f24 | DEAD
 2026-11-03 23:14 | loop-magpie | R109 item-side vMF posterior predictive at b14 (paired with f24 user samples): swap +0.000016..+0.000020 (3/4), at/under kill line +0.00002 | DEAD
+2026-11-03 23:27 | loop-magpie | R114 slate-match event offset (mean/max cos of the slate to the user): +0.000018 on stand-in; osprey's R113 gate on P4 absorbs the source rawcos files (-0.00001) | DEAD
+2026-11-03 23:27 | loop-magpie | R110 follow-ups: dual-role item intercept (corr with log imps -0.12 real / -0.18 twin) and c_u by warm-up count (twin shows the same rise: estimator artifact) | DEAD
