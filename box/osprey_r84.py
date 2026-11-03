@@ -20,8 +20,9 @@ from sklearn.metrics import roc_auc_score
 t0 = time.time(); say = lambda *a: print(f"[{time.time() - t0:5.0f}s]", *a, flush=True)
 F = os.environ["FRAMES"]; SEED = int(os.environ.get("SEED", 0)); EPOCHS = int(os.environ.get("EPOCHS", 8)); OUT = os.environ.get("OUT", F)
 torch.manual_seed(SEED); np.random.seed(SEED); torch.set_num_threads(int(os.environ.get("N_THREADS", 20)))
-VAL = f"{F}/score_1737676800_val_0.parquet"
-TRS = sorted(set(glob.glob(f"{F}/train_*_day_1737676800.parquet") + glob.glob(f"{F}/train_*_first_1737676800.parquet")))
+MODE = os.environ.get("MODE", "val"); SC = "1737676800" if MODE == "val" else "1737936000"   # final: score frame = the eval events
+VAL = f"{F}/score_{SC}_val_0.parquet" if MODE == "val" else f"{F}/score_{SC}_eval_0.parquet"
+TRS = sorted(set(glob.glob(f"{F}/train_*_day_{SC}.parquet") + glob.glob(f"{F}/train_*_first_{SC}.parquet")))
 assert TRS and os.path.exists(VAL), (TRS, VAL)
 DROP = {"rowid", "event", "user", "clicked", "label", "y", "target"}
 
@@ -32,7 +33,7 @@ def load(p, cols=None):
     if cols is None:
         cols = [c for c, t in d.schema.items() if c not in DROP and t.is_numeric()]
     X = d.select([pl.col(c).cast(pl.Float32) for c in cols]).to_numpy()
-    return d["rowid"].cast(pl.String).to_numpy(), d["clicked"].to_numpy().astype(np.int8), X, cols
+    return d["rowid"].cast(pl.String).to_numpy(), d["clicked"].fill_null(0).to_numpy().astype(np.int8), X, cols
 
 
 parts = [load(p) for p in TRS]; cols = parts[0][3]
@@ -42,9 +43,19 @@ rv, yv, Xv, _ = load(VAL, cols)
 say(f"train frames {len(TRS)}: {len(ytr) // 10:,} events, {len(cols)} cols; val {len(yv) // 10:,} events")
 tf = lambda a: np.sign(a) * np.log1p(np.abs(a))
 miss_tr, miss_v = np.isnan(Xtr), np.isnan(Xv)
-Xtr, Xv = tf(np.nan_to_num(Xtr)), tf(np.nan_to_num(Xv))
-mu, sd = Xtr.mean(0), Xtr.std(0) + 1e-6
-Xtr = np.clip((Xtr - mu) / sd, -5, 5); Xv = np.clip((Xv - mu) / sd, -5, 5)
+if os.environ.get("TRANSFORM") == "rankgauss":   # R84b: per-column quantile -> standard normal, fitted on the training frames
+    from scipy.special import erfinv
+    Xtr, Xv = np.nan_to_num(Xtr), np.nan_to_num(Xv); qs = np.linspace(0, 1, 1001); zq = np.sqrt(2) * erfinv(np.clip(2 * qs - 1, -0.999, 0.999))
+    for j in range(Xtr.shape[1]):
+        q = np.quantile(Xtr[::7, j], qs); q, ui = np.unique(q, return_index=True)
+        if len(q) < 2:
+            Xtr[:, j] = 0; Xv[:, j] = 0; continue
+        Xtr[:, j] = np.interp(Xtr[:, j], q, zq[ui]); Xv[:, j] = np.interp(Xv[:, j], q, zq[ui])
+    say("rank-gauss transform done")
+else:
+    Xtr, Xv = tf(np.nan_to_num(Xtr)), tf(np.nan_to_num(Xv))
+    mu, sd = Xtr.mean(0), Xtr.std(0) + 1e-6
+    Xtr = np.clip((Xtr - mu) / sd, -5, 5); Xv = np.clip((Xv - mu) / sd, -5, 5)
 mc = miss_tr.any(0)
 Xtr = np.hstack([Xtr, miss_tr[:, mc]]).astype(np.float16); Xv = np.hstack([Xv, miss_v[:, mc]]).astype(np.float16)
 nf = Xtr.shape[1]; say(f"features {nf} (+{int(mc.sum())} missing flags)")
@@ -62,7 +73,7 @@ class Net(nn.Module):
         self.nc = nn.Sequential(nn.Linear(2 * d, 64), nn.GELU(), nn.Linear(64, 1))
 
     def forward(self, x):
-        tok = self.feat(x.float()); z = self.slate(tok)
+        tok = self.feat(x.float()); z = tok if os.environ.get("NOATT") else self.slate(tok)   # R84b NOATT=1: no cross-candidate attention
         out = self.head(torch.cat([z, tok], -1)).squeeze(-1)
         return torch.cat([out, self.nc(torch.cat([z.mean(1), z.max(1).values], -1))], 1)
 
@@ -82,7 +93,15 @@ for ep in range(EPOCHS):
     for s in range(0, n, bs):
         i = perm[s:s + bs]; loss = nn.functional.cross_entropy(m(Xtr_t[i]), tgt[i])
         opt.zero_grad(); loss.backward(); nn.utils.clip_grad_norm_(m.parameters(), 1.0); opt.step(); sched.step(); tot += loss.item() * len(i)
-    pv = predict(m, Xv_t); np.save(f"{OUT}/r84_frameval_seed{SEED}.npy", pv); say(f"epoch {ep + 1}/{EPOCHS} loss {tot / n:.5f} ({time.time() - te:.0f}s)  frame-val AUC {roc_auc_score(yv, pv):.5f}")
+    if MODE == "val" or ep == EPOCHS - 1:
+        pv = predict(m, Xv_t); np.save(f"{OUT}/r84{os.environ.get('VARIANT', '')}_frame{MODE}_seed{SEED}.npy", pv)
+    say(f"epoch {ep + 1}/{EPOCHS} loss {tot / n:.5f} ({time.time() - te:.0f}s)" + (f"  frame-val AUC {roc_auc_score(yv, pv):.5f}" if MODE == "val" else ""))
+if MODE == "final":   # eval rowid order (data/eval.npz r_rowid), Rev = arange
+    rid = np.load("data/eval.npz")["r_rowid"].astype(str)
+    pe = pl.DataFrame({"rowid": rid}).join(pl.DataFrame({"rowid": rv, "pred": pv}), on="rowid", how="left")["pred"].to_numpy().astype(float)
+    me = np.isnan(pe).mean(); say(f"eval rows matched {1 - me:.5f}"); assert me < 1e-3
+    pe = np.where(np.isnan(pe), np.nanmedian(pe), pe); np.save(f"{OUT}/r84{os.environ.get('VARIANT', '')}_ev_seed{SEED}.npy", pe); np.save(f"{OUT}/r84_Rev.npy", np.arange(len(rid)))
+    print("R84_FINAL_DONE"); raise SystemExit
 # map to the pool val rows (as box/drivers/j24.sh: train.csv rowid[va_rowidx])
 P = np.load("adx/pool_rg/pool_r6_rg.npz")
 rid = pl.scan_csv("train.csv", schema_overrides={"rowid": pl.String}).select("rowid").collect()["rowid"].to_numpy()
@@ -91,5 +110,5 @@ pp = pl.DataFrame({"rowid": keys}).join(pl.DataFrame({"rowid": rv, "pred": pv}),
 miss = np.isnan(pp).mean(); say(f"pool val rows matched {1 - miss:.4f}")
 assert miss < 1e-3, "too many pool val rows missing from the frame"
 pp = np.where(np.isnan(pp), np.nanmedian(pp), pp); say(f"filled {int(np.isnan(pp).sum() + round(miss * len(pp)))} missing pool rows (same-minute tie-breaks, as box5) with the median")
-np.save(f"{OUT}/r84_val_seed{SEED}.npy", pp); say(f"pool-order val AUC {roc_auc_score(P['y_va'], pp):.5f} -> {OUT}/r84_val_seed{SEED}.npy")
+np.save(f"{OUT}/r84{os.environ.get('VARIANT', '')}_val_seed{SEED}.npy", pp); say(f"pool-order val AUC {roc_auc_score(P['y_va'], pp):.5f} -> {OUT}/r84_val_seed{SEED}.npy")
 print("R84_DONE")
