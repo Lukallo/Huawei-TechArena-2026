@@ -22,7 +22,7 @@ EOF
 mkdir -p $W/a2parts && cp ../fm2/a2parts/{a1terms,j14cen}_{va,ev}.npy $W/a2parts/
 cp box/box2_combo.py box/box2_combo_va.py box/box2_repro_zip.sh $W/
 md5sum $CSV > $W/csv.md5
-{ echo "python: $(.venv/bin/python -V 2>&1)"; echo "os: $(uname -srm)"; echo "
+{ echo "python: $(.venv/bin/python -V 2>&1)"; echo "os: $(uname -srm)"; echo "## pip freeze"; .venv/bin/pip freeze; } > $W/env.txt
 cat > $W/COMMANDS.md <<EOF
 # $TAG reproduction (box2, claude-dev@$(git rev-parse --short HEAD))
 - CSV: $CSV, md5 $(cut -d' ' -f1 $W/csv.md5)
