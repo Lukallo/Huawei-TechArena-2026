@@ -188,6 +188,44 @@ def audit(C, yv, scores):
 
 C, _, expo = build_cohorts("data", y)
 say("real cohorts ready")
+if os.environ.get("TWIN_PIPE"):   # CYCLE2b H0: our light pipeline on the twin (same rows, twin clicks) vs combo6 on real
+    from sklearn.metrics import roc_auc_score as auc_
+    vp = np.load(os.environ["TWIN_PIPE"], allow_pickle=False)
+    vrows = vp["rows"].ravel().astype(np.int64)
+    tp = align(vp["p"].ravel().astype(np.float64), vrows)
+    ptrue = np.load(f"{TWIN}/truth.npz", allow_pickle=False)["p_train"][ri].astype(np.float64)
+    Ct, yt, _ = build_cohorts(TWIN, None, expo)
+    assert np.array_equal(align(vp["y"].ravel().astype(np.float64), vrows).astype(np.int8), yt)
+    keys = ("h_len", "item_pre_clk", "user_pre_imp", "repeat")
+    Rr = audit({k: C[k] for k in keys}, y, {"combo6": M["combo6"]})
+    Tt = audit({k: Ct[k] for k in keys}, yt, {"twin_pipe": tp, "twin_true_p": ptrue})
+    for k, s in (("real combo6", M["combo6"]), ("twin pipe", tp), ("twin true p", ptrue)):
+        yy = y if k.startswith("real") else yt
+        print(f"{k:12s} global AUC {auc_(yy, s):.5f} within-slate {within_slate(s, yy, np.ones(n, bool))[0]:.5f}")
+    for cname in keys:
+        print(f"\n== {cname}: bin | rows real/twin | ratio real c6 / twin pipe / twin true | in-cohort AUC | within-slate")
+        a, b = pd.DataFrame(Rr[cname]), pd.DataFrame(Tt[cname])
+        for lab in a.bin.unique():
+            r = a[a.bin == lab].iloc[0]
+            tq = b[(b.bin == lab) & (b.model == "twin_pipe")].iloc[0]; tt = b[(b.bin == lab) & (b.model == "twin_true_p")].iloc[0]
+            print(f"  {lab:10s} {r.row_share:.3f}/{tq.row_share:.3f} | {r.ratio:.3f} / {tq.ratio:.3f} / {tt.ratio:.3f} | "
+                  f"{r.auc_in:.4f} / {tq.auc_in:.4f} / {tt.auc_in:.4f} | {r.within_slate:.4f} / {tq.within_slate:.4f} / {tt.within_slate:.4f}")
+        print("  real combo6 cell AUC:", Rr[f"{cname}__cells"]["auc"])
+        print("  twin pipe cell AUC:  ", Tt[f"{cname}__cells"]["auc"])
+    # H0c eval shares: eval rows with h_len <= 4; eval candidates with <= 5 (u, i, ts)-deduped clicks before C7
+    T_ = np.load("data/train.npz", allow_pickle=False); E_ = np.load("data/eval.npz", allow_pickle=False)
+    C7 = int(E_["e_ts"].min())
+    assert T_["e_ts"].max() < C7
+    hl_e = np.diff(E_["h_off"])[E_["r_ev"]]
+    hu_ = np.r_[np.repeat(T_["e_user"], np.diff(T_["h_off"])), np.repeat(E_["e_user"], np.diff(E_["h_off"]))]
+    hi_ = np.r_[T_["h_item"], E_["h_item"]]; ht_ = np.r_[T_["h_ts"], E_["h_ts"]]; k_ = ht_ < C7; c_ = T_["r_click"] == 1
+    cl7 = pd.DataFrame({"u": np.r_[hu_[k_], T_["r_user"][c_]], "i": np.r_[hi_[k_], T_["r_item"][c_]],
+                        "t": np.r_[ht_[k_], T_["e_ts"][T_["r_ev"][c_]]]}).drop_duplicates()
+    icl7 = np.bincount(cl7.i.values, minlength=50000)[E_["r_item"]]
+    print(f"\nH0c eval shares: rows h_len<=4 {(hl_e <= 4).mean():.4f} (h_len 0 {(hl_e == 0).mean():.4f}); "
+          f"candidates <=5 pre-C7 clicks {(icl7 <= 5).mean():.4f}")
+    print(f"     val (pool rows) shares: h_len<=4 {(C['h_len'][0] <= 1).mean():.4f}; item_pre_clk<=5 {(C['item_pre_clk'][0] <= 2).mean():.4f}")
+    raise SystemExit
 if os.environ.get("FAM") == "1":   # per-family within-slate / in-cohort AUC on the weak cohorts (pool families + J18/combo6)
     fams = {k: Z[f"va_{k}"].astype(np.float64) for k in W0}; fams.update(M)
     for cname, bins_ in [("h_len", [1, 3]), ("user_pre_imp", [0, 1]), ("item_pre_clk", [1, 2, 4]), ("repeat", [1]),

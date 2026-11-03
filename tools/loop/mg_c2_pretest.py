@@ -33,11 +33,18 @@ e_user, e_ts, h_off, h_item, h_ts = T["e_user"], T["e_ts"], T["h_off"], T["h_ite
 assert r_user.max() < NU and r_item.max() < NI and h_item.max() < NI
 y = Z["y_va"].astype(int); vri = Z["va_rowidx"]; ev = r_ev[vri]; n = len(vri)
 vu = r_user[vri].astype(np.int64); vi = r_item[vri].astype(np.int64)
-fold = (ev.astype(np.int64) * np.int64(2654435761) % 2**32) % 4
+FSALT = int(os.environ.get("FSALT", 0))
+fold = (ev.astype(np.int64) * np.int64(2654435761) % 2**32) % 4 if FSALT == 0 else np.random.default_rng(FSALT).integers(0, 4, len(e_ts))[ev]
 assert np.array_equal(np.load("audit_dl/dl1/ex/va_rowidx.npy"), vri)
 assert (e_ts[ev] >= C4).all() and (np.diff(ev.reshape(-1, 10), axis=1) == 0).all()
 assert np.array_equal(y, r_click[vri])
-c6 = np.load("audit_dl/dl1/ex/combo6_va.npy").astype(np.float64); base = pd.Series(c6).rank().values / n
+BASE = os.environ.get("BASE", "combo6")
+if BASE in ("combo8", "combo9"):
+    assert np.array_equal(np.load(f"audit_dl/{BASE}/x/va_rowidx.npy", allow_pickle=False), vri)
+    c6 = np.load(f"audit_dl/{BASE}/x/{BASE}_va.npy", allow_pickle=False).astype(np.float64).ravel()
+else:
+    c6 = np.load("audit_dl/dl1/ex/combo6_va.npy", allow_pickle=False).astype(np.float64)
+assert len(c6) == n; base = pd.Series(c6).rank().values / n
 
 # ---------------- pre-C4 information only
 pre_ev = e_ts < C4; pre = pre_ev[r_ev]
@@ -138,13 +145,87 @@ def wauc(sc, emask=None):
 for c in ("k20_own", "k20_nb", "k20_bl", "kpop_nb", "k20_sk"):
     print(f"standalone within {c:9s} all {wauc(D[c].values):.4f} light {wauc(D[c].values, light_ev):.4f}")
 
+# ======================================================================== CYCLE 2b additions (CYCLE2_FABLE H1/H2)
+# J29 clicker-centroid columns (box/box3_j29.py recipe) + H2 clicker-agreement concentration kappa_i, both from the same
+# deduped pre-C4 click log and the C4 K24 sphere-8 item vectors (sphfit_c1737676800_k24_lw.npy, J29's lineage).
+from scipy.special import ive
+V8 = np.load("data/sphfit_c1737676800_k24_lw.npy").astype(np.float64); DV = V8.shape[1]
+unit = lambda X: X / (np.linalg.norm(X, axis=1, keepdims=True) + 1e-12)
+V8 = unit(V8)
+Usum = np.zeros((NU, DV)); np.add.at(Usum, cu, V8[ci]); U8 = unit(Usum)
+Si = np.zeros((NI, DV)); np.add.at(Si, ci, U8[cu]); n_i = n_clk_i.copy()        # sum of clickers' unit vectors
+ownc = np.isin(vu * NI + vi, key)                                                # scored user clicked i before C4 (LOO)
+Sl = Si[vi] - np.where(ownc[:, None], U8[vu], 0.0); nl = n_i[vi] - ownc
+has = nl > 0; ccv = unit(Sl)
+ftc = (U8[vu] * V8[vi]).sum(1)
+D["cc_cos"] = np.where(has, (U8[vu] * ccv).sum(1), np.nan); D["cc_n"] = nl
+D["cc_gap"] = D.cc_cos - ftc; D["cc_rk"] = D.groupby("e")["cc_cos"].rank(pct=True)
+CC = ["cc_cos", "cc_n", "cc_gap", "cc_rk"]
+
+
+def kap_from(Snorm, nn):
+    """sph_kappa estimator (dim 8) with a bias-corrected resultant (E|sum|^2 = n under uniform: rho^2 = (nR^2-1)/(n-1));
+    the uncorrected R = 1 at n = 1 would give every single-clicker item the largest confidence."""
+    R = np.where(nn > 0, Snorm / np.maximum(nn, 1), 0.0)
+    rc = np.sqrt(np.clip((nn * R ** 2 - 1) / np.maximum(nn - 1, 1), 0, 0.98 ** 2)) * (nn >= 2)
+    k = rc * (DV - rc ** 2) / (1 - rc ** 2) * nn / (nn + 3)
+    A_ = ive(DV / 2, np.maximum(k, 1e-6)) / ive(DV / 2 - 1, np.maximum(k, 1e-6))
+    return R, rc, k, A_
+
+
+Rr, Rc, Ki, Ai = kap_from(np.linalg.norm(Sl, axis=1), nl)                      # LOO, per row
+_, _, Kall, Aall = kap_from(np.linalg.norm(Si, axis=1), n_i)                     # item-level, for history weights
+A8 = lambda k: ive(DV / 2, np.maximum(k, 1e-6)) / ive(DV / 2 - 1, np.maximum(k, 1e-6))
+Aicl = A8(2 * n_i)                                                               # production form A8(2 x icl)
+cu3 = np.r_[hu[hk], r_user[ck]].astype(np.int64); ci3 = np.r_[h_item[hk], r_item[ck]].astype(np.int64)
+k3 = pd.DataFrame({"u": cu3, "i": ci3, "t": cts}).drop_duplicates()
+clicks_i = np.bincount(k3.i.values, minlength=NI).astype(float)                  # (u, i, ts)-deduped clicks
+D["i_R"] = Rr; D["i_Rc"] = Rc; D["i_kap"] = Ki; D["i_A"] = Ai; D["ft_cos"] = ftc; D["ft_cos_A"] = Ai * ftc
+D["ft_cos_Aicl"] = A8(2 * nl) * ftc
+D["i_rep_frac"] = np.where(clicks_i[vi] > 0, 1 - n_i[vi] / np.maximum(clicks_i[vi], 1), np.nan)
+D["i_nl"] = nl
+KI = ["i_R", "i_Rc", "i_kap", "i_A", "ft_cos", "ft_cos_A", "ft_cos_Aicl", "i_rep_frac", "i_nl"]
+
+
+def log_cd(k):
+    k = np.maximum(k, 1e-6); return (DV / 2 - 1) * np.log(k) - (np.log(ive(DV / 2 - 1, k)) + k)
+
+
+BT = 6.7
+for tg, W_, Ac in (("icl", Aicl, A8(2 * nl)), ("kap", Aall, Ai)):
+    Mu = np.zeros((NU, DV)); np.add.at(Mu, cu, V8[ci] * W_[ci][:, None]); Mu *= BT  # user Rocchio, weighted history
+    Mr = Mu[vu] - np.where(ownc[:, None], BT * W_[vi][:, None] * V8[vi], 0.0)        # drop own click of the candidate
+    k1 = np.linalg.norm(Mr, axis=1); k2 = np.linalg.norm(Mr + BT * Ac[:, None] * V8[vi], axis=1)
+    D[f"pp_{tg}"] = log_cd(k1) - log_cd(k2); D[f"u_res_{tg}"] = k1 / BT / np.maximum(n_clk_u[vu], 1)
+    D[f"pp_{tg}_rk"] = D.groupby("e")[f"pp_{tg}"].rank(pct=True)
+D["pp_diff"] = D.pp_kap - D.pp_icl
+KU = ["pp_icl", "pp_kap", "pp_diff", "u_res_icl", "u_res_kap", "pp_icl_rk", "pp_kap_rk"]
+rare_row = n_clk_i[vi] <= 5
+say(f"cc/kappa columns ready; own-click rows {ownc.mean():.4f}, 0-LOO-clicker rows {(~has).mean():.4f}, "
+    f"kappa median (n>=2) {np.median(Ki[nl >= 2]):.2f}, A median {np.median(Ai[nl >= 2]):.3f}")
+for c in ("cc_cos", "ft_cos", "ft_cos_A", "ft_cos_Aicl", "pp_icl", "pp_kap"):
+    v_ = np.nan_to_num(D[c].values, nan=-9)
+    print(f"standalone within {c:11s} all {wauc(v_):.4f} light {wauc(v_, light_ev):.4f} rare {wauc(v_, rare_ev):.4f}")
+
 zb = norm.ppf((pd.Series(base).rank().values - 0.5) / n)
 ZB = np.c_[zb, zb ** 2, base - g(base).transform("max").values, np.log(g(base).transform("sum").values)]
 P = dict(objective="binary", learning_rate=0.01, num_leaves=7, min_data_in_leaf=2000, feature_fraction=0.8,
-         bagging_fraction=0.8, bagging_freq=1, lambda_l2=10, num_threads=NT, verbose=-1, seed=0)
+         bagging_fraction=0.8, bagging_freq=1, lambda_l2=10, num_threads=NT, verbose=-1, seed=int(os.environ.get("SEED", 0)))
 RS = (250, 500)
 fa = lambda sc: np.array([roc_auc_score(y[fold == f], sc[fold == f]) for f in range(4)])
 lr_ = np.repeat(light_ev, 10)
+sig = lambda z: 1 / (1 + np.exp(-z))
+esum = lambda p: p.reshape(-1, 10).sum(1).repeat(10)
+B0 = np.zeros(n)                                     # per-fold calibrated base logit (OOF)
+for f in range(4):
+    tr, te = fold != f, fold == f
+    B0[te] = LogisticRegression(C=100, max_iter=500).fit(ZB[tr], y[tr]).decision_function(ZB[te])
+p0 = sig(B0); S0 = esum(p0)
+
+
+def proj(z1):
+    """share-only: keep the calibrated base's event sums, take within-event shares from the residual model."""
+    p1 = sig(z1); return S0 * p1 / esum(p1)
 
 
 def cv(cols_):
@@ -152,29 +233,62 @@ def cv(cols_):
     for f in range(4):
         tr, te = fold != f, fold == f; lr = LogisticRegression(C=100, max_iter=500).fit(ZB[tr], y[tr])
         a, b = lr.decision_function(ZB[tr]), lr.decision_function(ZB[te])
-        if not cols_:
-            for r_ in RS: oof[r_][te] = b
-            continue
         bst = lgb.train(P, lgb.Dataset(D.loc[tr, cols_].values, y[tr], init_score=a), max(RS))
         for r_ in RS: oof[r_][te] = b + bst.predict(D.loc[te, cols_].values, num_iteration=r_, raw_score=True)
     return oof
 
 
-arms = {"cal": [], "G": ARM["G"], "N": ARM["N"], "NB": ARM["NB"], "G+N": ARM["G"] + ARM["N"], "P": ARM["P"],
-        "S": ARM["S"], "N+P+S": sorted(set(ARM["N"] + ARM["P"] + ARM["S"]))}
-O = {}
+AR = os.environ.get("ARMS", "cc,N,NB,P,S,cc+N,K,KU,K+cc")
+defs = {"cc": CC, "N": ARM["N"], "NB": ARM["NB"], "P": ARM["P"], "S": ARM["S"], "cc+N": CC + ARM["N"],
+        "K": KI, "KU": KI + KU, "K+cc": KI + CC, "U": KU,
+        "K0": ["ft_cos", "ft_cos_Aicl", "i_rep_frac", "i_nl"], "Kk": ["i_R", "i_Rc", "i_kap", "i_A", "ft_cos_A"],
+        "NB+cc": ARM["NB"] + CC, "NB+cc+N": ARM["NB"] + CC + ARM["N"]}
+arms = {k: defs[k] for k in AR.split(",") if k}
+ref = B0; a0 = roc_auc_score(y, ref); f0 = fa(ref); rr_ = rare_row
+w0 = {k: wauc(ref, m) for k, m in (("all", None), ("light", light_ev), ("rare", rare_ev))}
+print(f"\ncombo6 raw {roc_auc_score(y, c6):.5f}; calibrated control {a0:.5f} folds {np.round(f0, 5)}; within all "
+      f"{w0['all']:.5f} light {w0['light']:.5f} rare {w0['rare']:.5f}; light-row {roc_auc_score(y[lr_], ref[lr_]):.5f} "
+      f"rare-row {roc_auc_score(y[rr_], ref[rr_]):.5f} (rare rows {rr_.mean():.4f})")
+assert np.allclose(proj(B0), p0)                     # projected control == calibrated control
+
+
+def rep(tag, sc):
+    df = fa(sc) - f0
+    print(f"{tag:22s} global {roc_auc_score(y, sc) - a0:+.5f} folds {np.round(df * 1e5).astype(int)} ({(df > 0).sum()}/4) | "
+          f"within all {wauc(sc) - w0['all']:+.5f} light {wauc(sc, light_ev) - w0['light']:+.5f} rare "
+          f"{wauc(sc, rare_ev) - w0['rare']:+.5f} | light-row {roc_auc_score(y[lr_], sc[lr_]) - roc_auc_score(y[lr_], ref[lr_]):+.5f} "
+          f"rare-row {roc_auc_score(y[rr_], sc[rr_]) - roc_auc_score(y[rr_], ref[rr_]):+.5f}", flush=True)
+
+
 for k_, c_ in arms.items():
-    O[k_] = cv(c_); say(f"arm {k_} done ({len(c_)} cols)")
-print(f"\ncombo6 raw {roc_auc_score(y, c6):.5f}; within all {wauc(base):.5f} light {wauc(base, light_ev):.5f} "
-      f"rare {wauc(base, rare_ev):.5f}; light-row global {roc_auc_score(y[lr_], c6[lr_]):.5f}")
-for r_ in RS:
-    ref = O["cal"][r_]; a0 = roc_auc_score(y, ref); f0 = fa(ref)
-    print(f"R{r_} cal AUC {a0:.5f} within all {wauc(ref):.5f} light {wauc(ref, light_ev):.5f} rare {wauc(ref, rare_ev):.5f}")
-    for k_ in arms:
-        if k_ == "cal": continue
-        sc = O[k_][r_]; df = fa(sc) - f0
-        print(f"R{r_} {k_:6s}-cal global {roc_auc_score(y, sc) - a0:+.5f} folds {np.round(df * 1e5).astype(int)} "
-              f"({(df > 0).sum()}/4) | within all {wauc(sc) - wauc(ref):+.5f} light {wauc(sc, light_ev) - wauc(ref, light_ev):+.5f} "
-              f"rare {wauc(sc, rare_ev) - wauc(ref, rare_ev):+.5f} | light-row global "
-              f"{roc_auc_score(y[lr_], sc[lr_]) - roc_auc_score(y[lr_], ref[lr_]):+.5f}")
+    O = cv(c_)
+    for r_ in RS:
+        rep(f"R{r_} {k_} plain", O[r_]); rep(f"R{r_} {k_} proj", proj(O[r_]))
+    say(f"arm {k_} done ({len(c_)} cols)")
+
+# ---------------- share-only pool mix (no new columns): pool within-shares on repeat / off-top-group rows, combo6 sums
+W0 = {'tsfx24g': 1, 'mnlx_lsf_k24_seed0': 4, 'mnlx_tsf_k16_seed0': 5, 'mnlx_tsf_k20_seed0': 3, 'mnlx_warm_k12_seed0': 2,
+      'tsfxw14g': 1, 'tsfx20g': 2, 'tsfx16g': 8, 'lsfx24g': 6, 'rglgb': 16}
+rkf = lambda v: pd.Series(v).rank().values / len(v)
+pool = rkf(sum(w * rkf(Z[f"va_{k}"].astype(np.float64)) for k, w in W0.items()))
+zq = norm.ppf((pd.Series(pool).rank().values - 0.5) / n)
+ZQ = np.c_[zq, zq ** 2, pool - g(pool).transform("max").values, np.log(g(pool).transform("sum").values)]
+Q0 = np.zeros(n)
+for f in range(4):
+    tr, te = fold != f, fold == f
+    Q0[te] = LogisticRegression(C=100, max_iter=500).fit(ZQ[tr], y[tr]).decision_function(ZQ[te])
+print(f"pool raw {roc_auc_score(y, pool):.5f} calibrated {roc_auc_score(y, Q0):.5f}; within all {wauc(pool):.5f}")
+# repeat = candidate in the event's own history (the row's own event input); cand_top = candidate in the user's top
+# pre-C4 exposure group (K20; the audit's definition, same recipe as mg_error_audit.build_cohorts)
+hl_ = np.diff(h_off)[ev[::10]]
+hidx = np.concatenate([np.arange(h_off[e_], h_off[e_ + 1]) for e_ in ev[::10]])
+hkey_ = np.repeat(np.arange(len(hl_)), hl_).astype(np.int64) * NI + h_item[hidx]
+isrep = np.isin(np.repeat(np.arange(len(hl_)), 10).astype(np.int64) * NI + vi, hkey_)
+UG = np.zeros((NU, 20)); np.add.at(UG, (bu, GR[20][bi]), 1); tot = UG.sum(1)
+ctop = (GR[20][vi] == UG.argmax(1)[vu]) & (tot[vu] > 0); offtop = ~ctop
+print(f"repeat rows {isrep.mean():.4f}, off-top-group rows {offtop.mean():.4f}")
+lp = np.log(p0) - np.log(S0); q = sig(Q0); lq = np.log(q) - np.log(esum(q))
+for seg, m in (("repeat", isrep), ("offtop", offtop), ("rep|off", isrep | offtop), ("all", np.ones(n, bool))):
+    for w in (0.25, 0.5, 1.0):
+        l_ = lp + w * m * (lq - lp); e_ = np.exp(l_); rep(f"mix {seg} w{w}", S0 * e_ / esum(e_))
 say("done")
