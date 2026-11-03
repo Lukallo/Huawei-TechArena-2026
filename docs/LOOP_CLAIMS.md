@@ -163,3 +163,5 @@ owns: rglgb rinse (R1-R4), Q49 (BPMF/WALS sibling of rglgb), Q50 (LightGCN), B6/
 2026-11-03 08:51 | loop-magpie | R8 item side: posterior-mean items (-0.0038 NLL, same axis as absorbed J46, -0.0009 on top), EM refit (+0.005), free sharpness (+0.009), higher-dim (+0.04..+0.07); transductive not run (rule; no new clicks) | DEAD
 2026-11-03 09:36 | loop-magpie | R13 item-to-item transitions / 1h co-clicks from last 1-3 clicks: within 0.50-0.52, residual over combo9 0/4 | DEAD
 2026-11-03 10:36 | loop-magpie | R15 generator identification (no public match; RecSim-NG-style MNL choice layer ~60%) + SARDINE boredom columns: no boredom (same-group recency raises CTR), residual over combo9 -0.00003 | DEAD
+2026-11-03 09:35 | loop-magpie | R16 bootstrap-bagged sphfit (Poisson and Exp(1) WLB, x16, posterior-predictive taste mean): worse than the single R10 fit (-0.00207 vs -0.00235 NLL, box1) | DEAD
+2026-11-03 09:35 | loop-magpie | R10+ variants (per-user c_u in denominator -0.00236 best; group-mix companions, separate warm beta ~0) — small, R10 swap closed at +0.00002 | DEAD
