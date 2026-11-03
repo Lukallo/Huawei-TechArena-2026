@@ -1,14 +1,14 @@
 # Phase 1 leaderboard (semi-live)
 
-Fetched 2026-11-03 00:28 UTC. 71 teams. Changes since the previous fetch are marked.
+Fetched 2026-11-03 00:44 UTC. 71 teams. Changes since the previous fetch are marked.
 
-**Learn2RecSmartly: #18 at 0.832191.** #15 is 0.832601, so we are below the line by 0.000410.
+**Learn2RecSmartly: #18 at 0.832191.** #15 is 0.832727, so we are below the line by 0.000536.
 
 | # | Team | Score | Change |
 |---|---|---|---|
 | 1 | Latent Space | 0.834673 |  |
 | 2 | Cybots | 0.834509 |  |
-| 3 | NextToken | 0.834362 |  |
+| 3 | NextToken | 0.834384 | +0.000022 |
 | 4 | CSDT | 0.833477 |  |
 | 5 | Technological University Dublin | 0.833180 |  |
 | 6 | Team Signal | 0.833103 |  |
@@ -16,13 +16,13 @@ Fetched 2026-11-03 00:28 UTC. 71 teams. Changes since the previous fetch are mar
 | 8 | prjkt-avengers | 0.833063 |  |
 | 9 | Slopify⁶⁷ | 0.833052 |  |
 | 10 | access-1 | 0.833008 |  |
-| 11 | free lunch | 0.832977 |  |
-| 12 | PROMETHEUS | 0.832845 |  |
-| 13 | P3 Labs | 0.832748 |  |
-| 14 | Rererererecommendation | 0.832727 |  |
-| 15 ✂ | YLZ | 0.832601 |  |
-| 16 | Nova | 0.832491 |  |
-| 17 | The Dark Triad | 0.832415 |  |
+| 11 | The Dark Triad | 0.832982 | +0.000567 |
+| 12 | free lunch | 0.832977 |  |
+| 13 | PROMETHEUS | 0.832845 |  |
+| 14 | P3 Labs | 0.832748 |  |
+| 15 ✂ | Rererererecommendation | 0.832727 |  |
+| 16 | YLZ | 0.832601 |  |
+| 17 | Nova | 0.832491 |  |
 | 18 | **Learn2RecSmartly** | 0.832191 |  |
 | 19 | Epsilon | 0.831467 |  |
 | 20 | SSS | 0.831130 |  |
@@ -61,7 +61,7 @@ Fetched 2026-11-03 00:28 UTC. 71 teams. Changes since the previous fetch are mar
 | 53 | DCU_IT | 0.820503 |  |
 | 54 | ChaiScript | 0.819799 |  |
 | 55 | SPB | 0.819759 |  |
-| 56 | Ctrl + Predict | 0.819629 | +0.000568 |
+| 56 | Ctrl + Predict | 0.819629 |  |
 | 57 | UCD Hack Club | 0.819557 |  |
 | 58 | UOG | 0.817241 |  |
 | 59 | Algorithmic Frontier: Generative Sequential Recommendation | 0.816794 |  |
