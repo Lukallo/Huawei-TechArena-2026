@@ -177,3 +177,4 @@ owns: rglgb rinse (R1-R4), Q49 (BPMF/WALS sibling of rglgb), Q50 (LightGCN), B6/
 2026-11-03 23:27 | loop-magpie | R114 slate-match event offset (mean/max cos of the slate to the user): +0.000018 on stand-in; osprey's R113 gate on P4 absorbs the source rawcos files (-0.00001) | DEAD
 2026-11-03 23:27 | loop-magpie | R110 follow-ups: dual-role item intercept (corr with log imps -0.12 real / -0.18 twin) and c_u by warm-up count (twin shows the same rise: estimator artifact) | DEAD
 2026-11-03 23:30 | loop-magpie | R110 item intercepts as the cause of the real-data posterior drift (box1 chains with b_i prior 0.2/0.3: cos(V, init) 0.790 = R45 without b_i; sd(b) stays at the prior) | DEAD
+2026-11-03 23:40 | loop-magpie | R102b R102 with warm-up-bucket / empty-history covariate prior: swap -0.000013 (1/4) | DEAD
