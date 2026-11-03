@@ -142,6 +142,18 @@ if __name__ == "__main__":
     print(f"combo{BASE} base (+0.07 f24) test-half AUC {np.round(BASE_TE, 5)} mean {np.mean(BASE_TE):.5f}; shipped val side AUC "
           f"{roc_auc_score(y, SHIP):.5f}; candidates {list(CZ)}", flush=True)
     SHIP_BOOT = wauc_boot(SHIP)
+    if os.environ.get("JOINT"):   # JOINT=a,b,c: MEAN offsets stacked in that order, g's picked sequentially on each train half
+        order = os.environ["JOINT"].split(","); cum = {h: BASES[h].copy() for h in range(4)}; gsum = np.zeros(len(order))
+        for i, k in enumerate(order):
+            m = CZ[k][1]; ds = []
+            for h in range(4):
+                tr = HALVES[h]; te = ~tr; g = pick1(cum[h], m, tr); gsum[i] += g / 4; cum[h] = cum[h] + g * m
+                ds.append(roc_auc_score(y[te], cum[h][te]) - BASE_TE[h])
+            ds = np.array(ds)
+            print(f"JOINT MEAN +{k:16s} cumulative {ds.mean():+.5f} ({int((ds > 0).sum())}/4) {np.round(ds * 1e5).astype(int)}e-5  g_bar {gsum[i]:.3f}", flush=True)
+        full = SHIP + sum(gsum[i] * CZ[k][1] for i, k in enumerate(order)); bt = wauc_boot(full) - SHIP_BOOT
+        print(f"JOINT bootstrap on the shipped 14a val side: P(d>0) {(bt > 0).mean():.3f} p10 {np.percentile(bt, 10):+.6f} mean {bt.mean():+.6f}")
+        print("R98B_DONE"); raise SystemExit
     with mp.get_context("fork").Pool(min(len(CZ), 9)) as P:
         allrows = sum(P.map(run_cand, list(CZ)), [])
     df = pd.DataFrame(allrows); pd.set_option("display.width", 250); pd.set_option("display.max_colwidth", 40)
