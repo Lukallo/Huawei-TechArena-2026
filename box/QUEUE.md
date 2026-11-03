@@ -9,6 +9,10 @@ The J46 vectors (sphfit ⊕ signed-ALS average, lstsq-aligned, w 0.65; builder f
 inputs of a J26 arm-a net (G6 + L14 + expo) on box4's K24 lineage (box4_j26.sh recipe). 2 seeds, gated over combo10 as an addition and
 replacing box4_j26a4s. Runs in parallel with box4's J46 family as a deliberate gamble (deadline 06:15 UTC).
 
+## J48 [RUNNING box2 (3 Nov 03:40), TOP] combo11 = combo10 with box4_j40dk24 REPLACING box4_j26a4s (+ box5's K20 J43 when it lands)
+Deterministic refit + L33 bag; honest nested vs combo10 and vs a2; repro zip + env; box3 re-verifies byte identity. Ship if ≥ +0.00005 over
+combo10 (it then becomes the 06:45 pick by box3's rule); inputs landing after 06:15 UTC wait.
+
 ## J46 [RUNNING box3 (final assignment 03:35; box4 withdrew), HIGH; magpie cycle-5 tournament winner] sphfit (+) signed-ALS vector average in one production family (cycle 5 tournament winner)
 Spec + evidence: docs/LOOP_magpie/CYCLE5_TOURNEY.md, script tools/loop/mg_c5_avgsals.py, both on loop-magpie@a911469 (`git show origin/loop-magpie:tools/loop/mg_c5_avgsals.py > tools/loop/mg_c5_avgsals.py`).
 Twin: avg(sphfit, sALS) +0.0016 light-recipe global over sphfit (3 sALS seeds +0.0016..+0.0017; feature union only +0.0006; avg(sphfit, FT) 0).
@@ -52,7 +56,7 @@ worktree. Gate replacing the head on combo10's set. Finals if it passes; send th
 Compute box5_j40d_cols.py's columns at the rg frame cutoffs for the frame rows (rowid-keyed, like rgg6_frames), --extra, 7 seeds if it
 passes. Gate replacing rgxg6 on combo10's set.
 
-## J43 [DONE box4 = K24 03:39: PASS as replacement +0.00012 (4/4) over kept + box4_j26a, vs kept +0.00038, over combo10 +0.00000 as addition; box4_j40dk24_* on box-results; box5 = K20 version] J40d on K24: rare-item cols in the J26a K24 net, replacing box4_j26a
+## J43 [K24 PASS box4 03:35 as replacement: box4_j40dk24 alone 0.81734, over kept + box4_j26a +0.00012 (4/4) → combo11; K20 (box5) running] J40d on K24: rare-item cols in the J26a K24 net, replacing box4_j26a
 Same recipe as box5_j40dk16 (the per-cutoff rare-item cols already exist on box5: J29 clicker centroids + full 50k EASE). box4 has the
 J26 K24 inputs and builder (box4_j26.sh); box5 ships the rare-item col files to box4 via box-results, or builds K24 itself; whoever is
 faster. Gate replacing box4_j26a on combo10's set. 2 seeds, finals if it passes.
