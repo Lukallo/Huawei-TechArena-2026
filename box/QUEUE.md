@@ -52,7 +52,7 @@ worktree. Gate replacing the head on combo10's set. Finals if it passes; send th
 Compute box5_j40d_cols.py's columns at the rg frame cutoffs for the frame rows (rowid-keyed, like rgg6_frames), --extra, 7 seeds if it
 passes. Gate replacing rgxg6 on combo10's set.
 
-## J43 [RUNNING box4 = K24 (02:55, box/box5_j40d_cols.py + box5_j40d.sh on box4's K24 J26 inputs); box5 = K20 version] J40d on K24: rare-item cols in the J26a K24 net, replacing box4_j26a
+## J43 [DONE box4 = K24 03:39: PASS as replacement +0.00012 (4/4) over kept + box4_j26a, vs kept +0.00038, over combo10 +0.00000 as addition; box4_j40dk24_* on box-results; box5 = K20 version] J40d on K24: rare-item cols in the J26a K24 net, replacing box4_j26a
 Same recipe as box5_j40dk16 (the per-cutoff rare-item cols already exist on box5: J29 clicker centroids + full 50k EASE). box4 has the
 J26 K24 inputs and builder (box4_j26.sh); box5 ships the rare-item col files to box4 via box-results, or builds K24 itself; whoever is
 faster. Gate replacing box4_j26a on combo10's set. 2 seeds, finals if it passes.
