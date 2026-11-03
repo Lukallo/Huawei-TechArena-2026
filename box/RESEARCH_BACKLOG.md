@@ -16,6 +16,9 @@ Mark items `[running: who]`, `[dead: one-line result]` or `[pass: ...]`. Add new
 - **R55 DRIFT COLUMNS** [running: box4]: per-row u_drift / u_thin / u_late_cos for box1's K24 lineage → R53n v2 + R54.
 - **R53n TASTE x EVIDENCE PRODUCTS in J26** [running: box1, v1 without drift]
 - **R54 MULTIPLICATIVE PER-USER GATE in the MNL net** [dead osprey 13:22: clean A/B vs the identical ungated J26 on R18g K24 (gate on R55 g_nu/g_drift/g_thin + b g_ni): alone 0.81784 vs 0.81782, over combo13 +0.00000 (2/4) both; the J26 token already carries the counts and head2 is an MLP, so the net learns evidence-dependent sharpness itself]
+- **R54 MULTIPLICATIVE PER-USER GATE** [dead osprey 13:20: gated vs identical ungated J26 = noise (+0.00003/seed); over combo13 tie]
+- **R56 DRIFT COLS IN THE GBDT FAMILY (K16)** [dead box5 13:21: 0.81705 vs 0.81705; over combo13 +0.00000]
+- **R57 combo13 RESIDUAL ANATOMY** [running: box2 13:2x]: where is combo13 wrong (slices by user activity, item age/pop, hours since cut, repeats, member disagreement); decides the next round.
 - **R52 MULTI-VIEW NET** [running: box1]: J26-K24 R25 net + R18g/production sph cols as extra inputs; bar = beat box1_j26k24r25 over combo10bag4 by +0.00005.
 - **R45 REAL-DATA POSTERIOR SAMPLING** [FAIL box4 11:45: POINT(R25) 0.82046 → POINT+PP 0.82112 = +0.00066 (4/4, under +0.0010); PP only -0.0256, PMEAN -0.0170: the chain drifts off R25 (cos 0.79) into the weaker plain-MNL geometry. Chains killed; c1 + c4 samples on box-results]
 - **R45b ANCHORED CHAIN** [dead box1 12:21: k0 5 / 20 / short chain: POINT+PP +0.00066 / +0.00041 / +0.00048; PP+PPX+ni over the ni control +0.00035 / +0.00020 / +0.00019; anchoring fixes PMEAN drift (k20 +0.00021) but the spread adds no signal]: vMF anchor prior on V at the R25 init, kappa_i = k0(1+n_clicks_i), k0 5/20; or a short chain from R25. Score POINT+PP, bar +0.0010.
