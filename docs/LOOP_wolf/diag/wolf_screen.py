@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Wolf fast offset screen on the FIXED P2 val side (combo14a + 0.07 fm_f24 + 0.02 R102, pool va_rowidx order).
+"""Wolf fast offset screen on the FIXED P4 val side (P2 + R95 clogit split offset; since 23:30 3 Nov, was P2), pool va_rowidx order.
 Not the formal gate (no Caruana refit per half: the base is box2_PROBE_P2_va.npy as shipped), but same house halves
 (rng(0), 2 reps x 2 halves by event), g picked on the train half, scored on the test half, 1000-event bootstrap at the median g.
   python wolf_screen.py NEW_va.npy [NEW2_va.npy ...]      (env BASE= to override, GRID=neg to allow negative g)
@@ -8,7 +8,7 @@ Arms: ADD (g z), MEAN (g event-mean z), DEMEAN (g (z - event mean)). Prints corr
 import os, sys, numpy as np
 BR = os.environ.get('BR', '/home/user/br'); POOL = os.environ.get('POOL', '/home/user/cdev/adx/pool_rg/pool_r6_rg.npz')
 y = np.load(POOL)['y_va'].astype(np.int8); N = len(y); E = N // 10
-base = np.load(os.environ.get('BASE', f'{BR}/box2_PROBE_P2_va.npy')).astype(np.float64)
+base = np.load(os.environ.get('BASE', f'{BR}/box2_PROBE_P4_va.npy')).astype(np.float64)
 F = np.load(f'{BR}/fm_f24_va.npy').astype(np.float64); R = np.load(f'{BR}/box3_r102_va.npy').astype(np.float64)
 evm = lambda v: v.reshape(E, 10).mean(1)
 
