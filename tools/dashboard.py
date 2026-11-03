@@ -56,12 +56,33 @@ def parse_messages(text):
 
 
 def parse_jobs(text, pat):
+    """Job headings plus a timestamp: the job's 'posted: YYYY-MM-DD HH:MM' line, else a 'claimed ...' time in the status."""
     jobs = []
     for line in text.splitlines():
         m = re.match(pat, line)
         if m:
-            jobs.append({"id": m.group(1), "status": m.group(2), "title": m.group(3).strip()})
+            jobs.append({"id": m.group(1), "status": m.group(2), "title": m.group(3).strip(), "when": ""})
+            c = re.search(r"claimed\s+(\d+ \w+ )?(\d\d:\d\d)", m.group(2))
+            if c:
+                jobs[-1]["when"] = f"claimed {(c.group(1) or '').strip()} {c.group(2)}".replace("  ", " ")
+        elif jobs and not jobs[-1]["when"]:
+            p = re.search(r"posted:\s*(\d{4}-\d\d-\d\d \d\d:\d\d)", line)
+            if p:
+                jobs[-1]["when"] = p.group(1)[5:]
     return jobs
+
+
+BADGES = [("dead", ("dead", "fail", "absorbed")), ("blocked", ("blocked",)), ("parked", ("park", "on hold")),
+          ("running", ("running",)), ("done", ("done", "kept", "pass")), ("standing", ("standing",)),
+          ("waiting", ("waiting",)), ("open", ("open",))]
+
+
+def badge(status):
+    s = status.lower()
+    for name, keys in BADGES:
+        if any(k in s for k in keys):
+            return name
+    return "other"
 
 
 def owners(status):
@@ -144,7 +165,9 @@ def render():
         jl = "".join(f"<li><b>{e(j['id'])}</b> {e(j['title'][:90])}</li>" for j in running) or "<li class=muted>no claimed RUNNING job</li>"
         if last:
             head = f"<span class='dot {dot(last['t'], now)}'></span><b>{a}</b> <span class=muted>last post {ago(last['t'], now)}</span>"
-            body = f"<p class=msg>{e(last['msg'][:420])}{'…' if len(last['msg']) > 420 else ''}</p>"
+            mt = last["msg"]
+            body = (f"<p class=msg>{e(mt)}</p>" if len(mt) <= 360 else
+                    f"<details class=msg><summary>{e(mt[:360])}… <span class=more>more</span></summary>{e(mt[360:])}</details>")
         else:
             head = f"<span class='dot bad'></span><b>{a}</b> <span class=muted>no posts</span>"; body = ""
         L = S.get("load", {}).get(a)
@@ -170,17 +193,24 @@ def render():
                  "".join(f"<td>{e(c.replace('**', ''))}</td>" for c in cells(l)) + "</tr>" for l in near)
     gates = "".join(f"<tr class={'pass' if 'PASS' in g[6] else 'fail'}><td>{e(g[0])}</td><td>{e(g[1])}</td><td>{e(g[3])}</td><td>{e(g[4])}</td><td>{e(g[6])}</td></tr>"
                     for g in reversed(S["gates"]))
-    def jobrows(js):
+    order = {"running": 0, "open": 1, "waiting": 2, "blocked": 3, "standing": 4, "parked": 5, "done": 6, "dead": 7, "other": 8}
+    def jobrows(js, sort):
+        rows = [(badge(j["status"]), j) for j in js]
+        if sort:
+            rows.sort(key=lambda x: order[x[0]])
         out = []
-        for j in js:
-            st = j["status"].lower()
-            cls = "run" if "running" in st else ("dead" if any(w in st for w in ("dead", "fail", "blocked", "park")) else ("done" if "done" in st or "kept" in st else "open"))
-            out.append(f"<tr class={cls}><td>{e(j['id'])}</td><td>{e(j['status'][:70])}</td><td>{e(j['title'][:80])}</td></tr>")
-        return "".join(out)
-    q = jobrows(S["queue"]); ib = jobrows(S["inbox"][-14:])
+        for b, j in rows:
+            own = ", ".join(sorted(owners(j["status"]))) or "–"
+            detail = re.sub(r"^\s*(RUNNING|OPEN|DONE|DEAD|BLOCKED|STANDING|WAITING|PARK\w*|KEPT)\b[^,:;)]*[,:;]?\s*", "", j["status"], flags=re.I)
+            out.append(f"<tr class=b-{b}><td><b>{e(j['id'])}</b></td><td><span class='pill p-{b}'>{b.upper()}</span></td>"
+                       f"<td>{e(own)}</td><td class=nowrap>{e(j['when'])}</td><td>{e(j['title'][:110])}"
+                       f"{'<div class=detail>' + e(detail[:220]) + '</div>' if detail.strip() else ''}</td></tr>")
+        hdr = "<tr><th>job</th><th>status</th><th>box</th><th>when</th><th>title / detail</th></tr>"
+        return hdr + "".join(out)
+    q = jobrows(S["queue"], True); ib = jobrows(S["inbox"][-16:][::-1], False)
     cands = "".join(f"<tr><td>{e(n)}</td><td>{e(t[:16].replace('T', ' '))}</td></tr>" for n, t in S["cands"][:8])
     ours = " → ".join(s for _, s in S["ours"][-8:])
-    feed = "".join(f"<tr><td>{m['t']:%H:%M}</td><td>{e(m['from_raw'])} → {e(m['to'])}</td><td>{e(m['msg'][:260])}</td></tr>" for m in reversed(msgs[-12:]))
+    feed = "".join(f"<tr><td class=nowrap>{m['t']:%d %b %H:%M}</td><td class=nowrap>{e(m['from_raw'])} → {e(m['to'])}</td><td class=full>{e(m['msg'])}</td></tr>" for m in reversed(msgs[-15:]))
     return f"""
 <header><h1>TechArena fleet</h1><span class=muted>refreshed {S['updated']:%H:%M:%S} UTC · page reloads every 60 s {('· <b class=bad-t>' + e(S['error']) + '</b>') if S['error'] else ''}</span></header>
 <section class=board><h2>Board</h2><p class=big>{e(summary.replace('**', ''))}</p><p class=muted>our history: {e(ours)}</p>
@@ -205,7 +235,7 @@ table{border-collapse:collapse;width:100%;background:var(--card);border:1px soli
 td,th{padding:4px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}tr.us td{background:var(--us);font-weight:600}
 tr.run td{background:var(--run)}tr.dead td{background:var(--dead);color:var(--muted)}tr.pass td{background:var(--pass)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media (max-width:900px){.two{grid-template-columns:1fr}}
-.feed td:first-child{white-space:nowrap}.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:6px 0 2px}.bar span{display:block;height:100%}.top{margin:2px 0 0;padding-left:16px;font-size:12px;color:var(--muted)}</style></head><body>@@BODY@@</body></html>"""
+.feed td:first-child{white-space:nowrap}.nowrap{white-space:nowrap}.full{white-space:pre-wrap;word-break:break-word}.detail{font-size:12px;color:var(--muted);margin-top:2px}.more{color:var(--muted);font-size:12px}details.msg summary{cursor:pointer;list-style:none}.pill{display:inline-block;padding:1px 7px;border-radius:9px;font-size:11px;font-weight:700;letter-spacing:.3px;color:#fff}.p-running{background:#2563eb}.p-open{background:#0d9488}.p-waiting{background:#a16207}.p-blocked{background:#dc2626}.p-standing{background:#6b7280}.p-parked{background:#9333ea}.p-done{background:#16a34a}.p-dead{background:#9ca3af}.p-other{background:#6b7280}tr.b-dead td{color:var(--muted)}tr.b-running td{background:var(--run)}.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:6px 0 2px}.bar span{display:block;height:100%}.top{margin:2px 0 0;padding-left:16px;font-size:12px;color:var(--muted)}</style></head><body>@@BODY@@</body></html>"""
 
 
 class H(BaseHTTPRequestHandler):
