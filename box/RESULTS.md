@@ -346,3 +346,4 @@ Own caches: K24 (box/drivers/box6_fam2.sh k24 24; val 6.1 GB / final 9.3 GB peak
   PASS +0.00026 (4/4) [29 17 28 30]e-5 w 16.0/48; vs kept + box4_mnlx_g6s23 (0.81816) PASS +0.00012 (4/4) [13 8 14 14]e-5 w 14.8/48.
   Arm b (+ L28 expoB 7 = 163 cols): alone 0.81705, +0.00026 / +0.00011 (4/4): expoB adds nothing. box-results box4_j26{a,b}_{va,Rva,ev,Rev}.npy.
   Peaks: L14 cols 2.0-2.6 GB each, expoB 2.3 GB, nets as J23. 55 min wall.
+- J24 rgxg6 (box1, G6 per rg4 frame + rgx in the rg LightGBM, 7 seeds): rgxg6: alone 0.81423  within-event Spearman vs pool 0.955  (pool val 0.81802) | replacing rgxe: GATE rgxg6_norgxe: PASS house +0.00022 (4/4), fixed-weight w=8 | addition: GATE rgxg6: PASS house +0.00014 (4/4), fixed-weight w=8 | PASS: val + eval files ../jobs/j8/out_j8/{va,ev}_rgxg6.npy (rows pool_Rva / pool_Rev) ready to keep / combo

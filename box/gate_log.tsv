@@ -206,3 +206,4 @@ time	name	val	alone	rho_within	pool_val	verdict
 11-02 17:14	box3_mnlx_g6b_va_seed1	box/work/k24/v_box3_mnlx_g6b_va_seed1.npy	0.81486	0.950	0.81802	PASS house +0.00012 (4/4), fixed-weight w=8
 11-02 17:19	box3_mnlx_g6bs01_va	box/work/k24/v_box3_mnlx_g6bs01_va.npy	0.81494	0.950	0.81802	PASS house +0.00012 (4/4), fixed-weight w=8
 11-02 18:48	box5_j26k16a_vs_live8	/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/box/work/k16/v_box5_j26k16a_va.npy	0.81720	0.966	0.81802	PASS house +0.00024 (4/4), fixed-weight w=8
+11-02 18:36	rgxg6	/home/dcvetkovic/work/nesto/jobs/j8/out_j8/va_rgxg6.npy	0.81423	0.955	0.81802	PASS house +0.00014 (4/4), fixed-weight w=8
