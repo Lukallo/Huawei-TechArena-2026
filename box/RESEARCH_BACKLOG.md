@@ -18,7 +18,8 @@ Mark items `[running: who]`, `[dead: one-line result]` or `[pass: ...]`. Add new
 - **R54 MULTIPLICATIVE PER-USER GATE in the MNL net** [dead osprey 13:22: clean A/B vs the identical ungated J26 on R18g K24 (gate on R55 g_nu/g_drift/g_thin + b g_ni): alone 0.81784 vs 0.81782, over combo13 +0.00000 (2/4) both; the J26 token already carries the counts and head2 is an MLP, so the net learns evidence-dependent sharpness itself]
 - **R54 MULTIPLICATIVE PER-USER GATE** [dead osprey 13:20: gated vs identical ungated J26 = noise (+0.00003/seed); over combo13 tie]
 - **R56 DRIFT COLS IN THE GBDT FAMILY (K16)** [dead box5 13:21: 0.81705 vs 0.81705; over combo13 +0.00000]
-- **R65 SIMULATOR SIDE-CHANNEL HUNT** [running: osprey 14:2x]: do item/user ids, first-seen times, exposure groups predict the R25 vectors (permutation z)? If yes → prior for rare items / cold users.
+- **R66 TWIN v4 WITH THE R53 MISFIT → retrain R18** [running: osprey 14:2x]: add per-user temperature / popularity bonus / drift to the twin; fidelity = R38 must fail on v4 like on real; retrain the R18 mixer; R6 bar -0.0010 vs R18g.
+- **R65 SIDE CHANNELS** [dead osprey 14:22: item/user first-seen time, exposure group z < 1.5 (user exposure group +3.5 = known weak link); id-order skipped per INSTRUCTIONS.md]: do item/user ids, first-seen times, exposure groups predict the R25 vectors (permutation z)? If yes → prior for rare items / cold users.
 - **R64 MULTI-INTEREST USERS** [dead osprey 14:19: every mixture score loses to the centroid at C3/C4 → single-interest generator]: cluster each user's clicked R25 vectors (K 1-4), features max / LSE / last-click interest / gap vs centroid; light recipe + R6, bar +0.0010; then cols → family + net.
 - **R63 SHIP-RISK AUDIT** [running: box1]: bootstrap P(combo13 > combo10bag4), P(combo13s > combo13), public/private-size subsets.
 - **R62 TRAINING-BLOCK RECENCY** [dead osprey 14:09: newest-weighted 0.81470 / drop-oldest 0.81467 vs ctl 0.81469]
