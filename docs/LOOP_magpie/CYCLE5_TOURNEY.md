@@ -96,3 +96,8 @@ content is reproduced up to float jitter. From now on, real-data writes go to OU
 
 ## Cycle 8 (magpie)
 - H8 estimator-disagreement / avg-vector columns (ad_s, ad_gap, ad_icos, ad_q, ad_qgap, ad_rk; tools/loop/mg_c8_pretest.py ARMS=AD BASE=combo9): standalone within ad_s 0.7949; residual over combo9 R250 -0.00004 (1/4), R500 -0.00010 (0/4); within rare +0.0036..+0.0043 but global down (J29 pattern). DEAD.
+
+## Cycle 9 (Fable: CYCLE9_FABLE.md, between-event signal; tools/loop/mg_c9_pretest.py, BASE=combo9)
+- H2 segment c_u prior: kill rule hit (K20 group has-click sd 0.0038 = 1.0x binomial SE; no segment structure in c_u); standalone event AUC gp20 0.511, knn 0.514, taste-kNN control 0.500. Residual GP - UC0: R250 +0.00003, R500 +0.00006 (3/4). DEAD.
+- H1 user x time-bucket / day-type has-click lift: udt_lift standalone 0.578 (0.646 on n_ev>=20) but residual UTB - UC0 R250 -0.00001, R500 -0.00001 (absorbed by the base). DEAD.
+- H3 (reference-dependent outside option, P 0.10, same channel) not run after H1/H2.
