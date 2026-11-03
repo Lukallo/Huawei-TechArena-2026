@@ -14,7 +14,7 @@ say() { echo "$(date -u '+%F %T') UTC $*"; }
 say "R66 R38 check on $W/$TW"
 if [ ! -f $TW/train.npz ]; then
   sed "s#^OUT = 'work_c4/twin3'#OUT = '$TW'#" tools/loop/mg_c4_twin3_fmt.py > tools/loop/box4_fmt_$N.py
-  grep -q "^OUT = '$TW'" tools/loop/box4_fmt_$N.py && ! grep -q "twin3" tools/loop/box4_fmt_$N.py || { echo "fmt patch: twin3 path still present"; grep -n twin3 tools/loop/box4_fmt_$N.py; exit 1; }
+  grep -q "^OUT = '$TW'" tools/loop/box4_fmt_$N.py && ! grep -v "^\s*#" tools/loop/box4_fmt_$N.py | grep -q "work_c4/twin3" || { echo "fmt patch: twin3 data path still present"; grep -n "work_c4/twin3" tools/loop/box4_fmt_$N.py; exit 1; }
   say "(a) format"; $PK python -u tools/loop/box4_fmt_$N.py > $L/box4_r66_${N}_fmt.log 2>&1
 fi
 [ -f $TW/ft_c${C4}_k14_r0.4_c0.35_e8.npz ] || { say "(b) K14 FT"; DATA_DIR=$TW K_SVD=14 N_THREADS=24 $PK python -u build_ft.py 4 > $L/box4_r66_${N}_ft.log 2>&1; }
