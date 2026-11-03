@@ -1,0 +1,53 @@
+section	item	mean	se	pos	n	ok	house_d
+2x2	weighted fit - unweighted fit | WEIGHTED metric	-2.21912e-05	8.13131e-06	14	40		
+2x2	weighted fit - unweighted fit | plain metric	-2.64334e-05	7.3435e-06	13	40		
+2x2	unweighted fit - fixed | weighted metric	0.000278469	1.10838e-05	40	40		
+2x2	weighted fit - fixed | weighted metric	0.000256277	1.61804e-05	39	40		
+2x2	unweighted fit - fixed | plain metric	0.000229707	1.06345e-05	40	40		
+2x2	weighted fit - fixed | plain metric	0.000203274	1.34854e-05	37	40		
+drop_one_u	mg_l1b	0	0	0	40	False	
+drop_one_u	k20r5lw6g	2.57251e-05	4.41106e-06	34	40	False	
+drop_one_u	mg_l14_b0	0	0	0	40	False	
+drop_one_u	l15_l1xm	-3.839e-06	3.43344e-06	16	40	False	
+drop_one_u	l15_l14xm	-3.8636e-06	1.52215e-06	1	40	False	
+drop_one_u	rggen	3.59567e-05	3.94002e-06	36	40	False	
+drop_one_u	rgxe	9.29158e-05	3.29281e-06	40	40	True	
+drop_one_u	l15_l14hxm	4.02808e-05	3.83142e-06	35	40	False	
+drop_one_w	mg_l1b	0	0	0	40	False	
+drop_one_w	k20r5lw6g	1.2006e-05	4.00234e-06	27	40	False	
+drop_one_w	mg_l14_b0	0	0	0	40	False	
+drop_one_w	l15_l1xm	-7.30133e-06	2.72455e-06	5	40	False	
+drop_one_w	l15_l14xm	-9.81645e-06	3.75785e-06	5	40	False	
+drop_one_w	rggen	3.37906e-05	5.01045e-06	34	40	False	
+drop_one_w	rgxe	8.39211e-05	4.00812e-06	39	40	True	
+drop_one_w	l15_l14hxm	2.0504e-05	5.80868e-06	30	40	False	
+b5_u	k20r5lw10g	2.91254e-05	3.19973e-06			False	2.09006e-05
+b5_u	J13_rgx15	2.81296e-05	3.52171e-06			False	2.36979e-05
+b5_u	J13_rgx	2.2739e-05	3.51508e-06			False	2.38462e-05
+b5_u	B_rates	1.1798e-07	1.13971e-06			False	3.95621e-06
+b5_u	mg_l14_a0	0	0			False	0
+b5_u	k14r5g	0	0			False	0
+b5_u	B_noinit	-1.06799e-07	5.74621e-07			False	0
+b5_u	B_post	-1.12162e-06	1.23146e-06			False	0
+b5_u	k24g	-1.15366e-06	1.09945e-06			False	4.71876e-07
+b5_u	k20lw6g	-1.19162e-06	1.54128e-06			False	0
+b5_u	B_noexpo	-2.28328e-06	1.59064e-06			False	3.59538e-07
+b5_u	B_fttaste	-2.33688e-06	2.04779e-06			False	-3.27527e-07
+b5_u	B_hist	-2.43654e-06	1.00562e-06			False	8.89978e-07
+b5_u	atu40_lgb	-6.89774e-06	2.98318e-06			False	5.33679e-06
+b5_w	J13_rgx15	3.02371e-05	6.34277e-06			False	4.62675e-05
+b5_w	k20r5lw10g	3.00308e-05	3.45977e-06			False	3.03578e-05
+b5_w	J13_rgx	2.79183e-05	5.73753e-06			False	4.70487e-05
+b5_w	k14r5g	0	0			False	0
+b5_w	mg_l14_a0	0	0			False	0
+b5_w	B_rates	-2.41554e-07	1.95113e-06			False	1.08561e-06
+b5_w	B_noexpo	-9.60589e-07	6.80814e-07			False	0
+b5_w	k20lw6g	-1.30781e-06	1.89484e-06			False	2.98482e-06
+b5_w	B_fttaste	-1.42552e-06	2.61161e-06			False	1.48984e-05
+b5_w	B_noinit	-2.91351e-06	2.49078e-06			False	-1.70784e-06
+b5_w	B_post	-3.42077e-06	2.52279e-06			False	4.31526e-06
+b5_w	B_hist	-5.14387e-06	2.48522e-06			False	-6.06147e-07
+b5_w	k24g	-5.2505e-06	2.48807e-06			False	-1.27499e-06
+b5_w	atu40_lgb	-5.95308e-06	3.07858e-06			False	0
+blend	new - current weighted	1.33288e-05	2.19314e-05				
+blend	new - current plain	-2.12075e-05	1.94735e-05				
