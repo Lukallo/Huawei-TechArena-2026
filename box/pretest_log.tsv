@@ -98,3 +98,8 @@
 11-03 14:00	r87lr_s0_c13s	box/work/r87/r87lr_va_seed0.npy	box/work/box3/repro/c13s/box2_combo13s_va.npy	0.80826	0.914	0.81913	house -0.00000 (1/4) folds [-2.e-05  0.e+00 -1.e-05  1.e-05], cand weight 1.2/48
 11-03 14:00	r87fm_s0_c13s	box/work/r87/r87fm_va_seed0.npy	box/work/box3/repro/c13s/box2_combo13s_va.npy	0.77971	0.801	0.81913	house -0.00001 (0/4) folds [-3.e-05  0.e+00 -1.e-05  0.e+00], cand weight 0.5/48
 11-03 14:11	r87fmreg_s0_c13s	box/work/r87/r87fmreg_va_seed0.npy	box/work/box3/repro/c13s/box2_combo13s_va.npy	0.80382	0.903	0.81913	house -0.00002 (0/4) folds [-5.e-05  0.e+00 -3.e-05  0.e+00], cand weight 1.0/48
+11-03 12:08	box1_r77cat	box/work/r77/r77_va.npy	box/work/combo13/combo13_va.npy	0.81701	0.975	0.81912	house +0.00000 (0/4) folds [0. 0. 0. 0.], cand weight 0.0/48
+11-03 12:12	box1_r78mnl	box/work/r78/r78_va.npy	box/work/combo13/combo13_va.npy	0.81723	0.973	0.81912	house -0.00000 (1/4) folds [-1.e-05  0.e+00 -0.e+00  1.e-05], cand weight 2.2/48
+11-03 13:12	rgxg6r25_vs_combo13	/home/dcvetkovic/work/nesto/jobs/j8/out_j8/va_rgxg6r25.npy	box/work/combo13/combo13_va.npy	0.81720	0.971	0.81912	house +0.00001 (2/4) folds [-1.e-05  2.e-05  3.e-05 -1.e-05], cand weight 4.2/48
+11-03 15:26	box1_rgxg6c	box/work/r90/box1_rgxg6c_va.npy	box/work/combo13/combo13_va.npy	0.81413	0.950	0.81912	house -0.00001 (0/4) folds [-1.e-05  0.e+00 -2.e-05  0.e+00], cand weight 1.2/48
+11-03 15:29	box1_rgxg6r9192	box/work/r9192/box1_rgxg6r9192_va.npy	box/work/combo13/combo13_va.npy	0.81422	0.950	0.81912	house -0.00000 (1/4) folds [-0.e+00  1.e-05 -2.e-05  0.e+00], cand weight 1.5/48
