@@ -31,6 +31,14 @@ items over the user's clicks < cutoff, leave-one-out), (b) full 50k-item EASE on
 inverse fits in RAM) scored as sum over the event's pre-cutoff history items, + within-event rank; append to the J26 exposure-branch
 inputs (box3_mnlx_inputs.py + your J26 builder), seeds 0,1; gate as a replacement for box5_j26k16a in combo9 and as an addition.
 
+## J41 [RUNNING osprey/box6 (3 Nov 02:30)] New estimator class 1: graph propagation (LightGCN-style) on the signed click/skip + warm-up graph
+Screen first on the val rows: within ≥ 0.80 standalone and rho ≤ 0.95 vs combo9, else stop. If it passes: columns in a no-backbone
+K24 family + G6 (box4 builds), gated over combo9.
+
+## J42 [RUNNING box4 (3 Nov 02:30)] New estimator class 2: Mult-VAE / RecVAE with skips as explicit negatives (+ warm-up clicks)
+The old Mult-DAE kill was clicks-only and weak. Train per cutoff on pre-cutoff data only (the leak rule), user input = clicked +1 /
+skipped −w, decoder over items. Screen as J41 (within ≥ 0.80, rho ≤ 0.95 vs combo9 on the val rows); then the same family build path.
+
 ## J40e [RUNNING box1 (3 Nov 02:10), HIGH: only re-audit item with +0.0003 reach] Q49: BPMF tau 0.01 / WALS-16 factor sibling of rgxg6
 From magpie's J40 half (docs/LOOP_magpie/J40_REAUDIT.md on loop-magpie@3146d8f, exact spec there). Adarsh's Q49, never run; he's out
 of credits, so the team takes it (run his scripts read-only; never push to his branch). rg LightGBM + our exposure + G6, 2 seeds, on
