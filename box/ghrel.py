@@ -42,18 +42,32 @@ def release(tag, create=False):
         return json.load(call(f"{API}/releases", body, "POST", ctype="application/json"))
 
 
+def assets(rel):
+    """Every asset of a release, paginated (box2 3 Nov: the release object's own 'assets' list is truncated, it missed
+    l15_l14b3xm_ev.npy at 930 assets, so downloads silently skipped it and uploads could not replace a file it left out)."""
+    out, p = [], 1
+    while True:
+        page = json.load(call(f"{API}/releases/{rel['id']}/assets?per_page=100&page={p}"))
+        if not page:
+            return out
+        out += page; p += 1
+
+
 cmd, tag = sys.argv[1], sys.argv[2]
 if cmd == "download":
-    for a in release(tag)["assets"]:
+    found = 0
+    for a in assets(release(tag)):
         if len(sys.argv) > 3 and a["name"] != sys.argv[3]:
             continue
         with call(a["url"], accept="application/octet-stream") as r, open(a["name"], "wb") as f:
             while chunk := r.read(1 << 20):
                 f.write(chunk)
-        print("downloaded", a["name"], a["size"])
+        print("downloaded", a["name"], a["size"]); found += 1
+    if len(sys.argv) > 3 and not found:
+        sys.exit(f"not found on release {tag}: {sys.argv[3]}")
 elif cmd == "upload":
     path = sys.argv[3]; name = os.path.basename(path); rel = release(tag, create=True)
-    for a in rel["assets"]:
+    for a in assets(rel):
         if a["name"] == name:
             call(a["url"], method="DELETE")
     up = rel["upload_url"].split("{")[0] + f"?name={name}"
