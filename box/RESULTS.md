@@ -354,3 +354,5 @@ Own caches: K24 (box/drivers/box6_fam2.sh k24 24; val 6.1 GB / final 9.3 GB peak
   0.81710, rho 0.966, vs pool + live kept +0.00022 (4/4) [25 15 26 24]e-5 w 14.8/48; over kept + box6_mnlx_g6k20s23 (w8) +0.00012
   (4/4)**. Arm b (+expoB) +0.00022 / +0.00011: expoB adds nothing (as K24). box-results box6_j26k20{a,b}_{va,Rva,ev,Rev}.npy
   (Rva = K20 v_Rva, Rev = final_Rev). Then box6 -> **osprey** (single-model research, box/OSPREY.md).
+- 3 Nov 01:09 UTC: **J26c K24 (J26a + box1 rg cols) FAIL the laptop bar**: alone 0.81760 (strongest single), vs kept +0.00028 (4/4), but on top of
+  kept + box4_j26a +0.00003 (3/4) [-3 6 5 4]e-5 (bar +0.00005 4/4). Finals stopped at epoch 3/8. box-results box4_j26c_{va,Rva}.npy (val only).

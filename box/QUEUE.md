@@ -60,7 +60,7 @@ per-day columns** (`mg_l15_driver.sh` / box2_J18_RECIPE.md steps for the L1/L14 
 - Arms: (a) G6 + L14; (b) G6 + L14 + L28 expoB.
 - Gate vs pool + kept **replacing** the same-K G6 MNL family, and as an addition.
 - box4 K24 first; if it passes, box5 does K16 and box6 does K20.
-- Then J26c: add the rg columns from J25 once they are on box-results. **[RUNNING box4 (claimed 3 Nov 00:49 UTC): K24 arm a + box1's 16 rg cols]**
+- Then J26c: add the rg columns from J25 once they are on box-results. **[DONE box4: J26c alone 0.81760, vs kept +0.00028 (4/4) but on top of kept + J26a +0.00003 (3/4): FAIL the +0.00005 bar, no finals]**
 
 ## J27 [RUNNING box2 (claimed 3 Nov; same rg files as J25, J21 inputs local), MEDIUM] Russ-YANG WALS/gen columns inside the kept l15_l14hg6 head (the last untried cell)
 The head that carries weight 10/48 in combo6 (J21's l15_l14hg6) + the rg columns at our cutoffs (box1's J13 files, once
