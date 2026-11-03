@@ -17,8 +17,7 @@ Companion to `MANIFEST_combo10.md` (weights, blend command). Covers the two Russ
 - box1 code on claude-dev: `box/rgg6_frames.py` + `box/drivers/j24.sh` (commit cbff9e3), `box/box3_g5.py` (`g6_cols`).
   **`g6_cols` reads `origin/loop-magpie:mg_l1_sals.py` at run time.** The blob used for the shipped frames is
   **4e99ad28202de01ae030b10b00630692a7344694** (last change loop-magpie 089c3b0, 1 Nov 23:37 UTC; frames built 2 Nov).
-  To rebuild exactly, check that `git rev-parse origin/loop-magpie:mg_l1_sals.py` still prints that hash, or replace the
-  `git show origin/loop-magpie:mg_l1_sals.py` call by `git show 089c3b0:mg_l1_sals.py`.
+  **Pinned by the laptop 3 Nov 06:48 UTC:** box3_g5.py now reads `089c3b0:mg_l1_sals.py` (env MG_SALS_REF overrides).
 
 ## Rebuild chain (box repo root unless noted; leak rule: every column at a frame's cutoff uses data strictly before it)
 1. rg4 frames + gen features (`box/drivers/job_adarsh-r7-1.sh`, steps prep / gen / lgb_val / lgb_sub): hw_comp
