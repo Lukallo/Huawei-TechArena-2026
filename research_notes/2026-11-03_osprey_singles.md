@@ -96,3 +96,19 @@ signed block -0.00005 / -0.00010, all graph cols -0.00005 / -0.00009.
 Reading: decorrelated (rho 0.02-0.26) but far too weak (within 0.59 vs the 0.80 bar). The click graph is sparse (~15 clicks per
 item), so item-kNN neighbourhoods are noise at this depth; propagating further smooths toward the low-rank (SVD/ALS) view combo9
 already has, and a trained LightGCN is MF with a graph prior. STOP per the screen rule; no family build.
+
+## p6: impression-aware user profiles in fixed bases (box/osprey_profiles.py; laptop 02:29 lead, cheap version) — DEAD
+box3_g6.py bases exec'd unchanged (L1 taste Qn K16 at C4; exposure-SVD Fi K24). Profiles from pre-C4 clicks (98% of users) and
+skips (92%); 109 s, 2.2 GB.
+| column | within | AUC | rho vs combo9 |
+|---|---|---|---|
+| ta_c (taste click profile) | 0.7737 | 0.7707 | +0.816 |
+| ta_s (taste SKIP profile) | 0.4797 | 0.4806 | -0.062 |
+| ta_cs (click - skip) | 0.7702 | 0.7566 | +0.819 |
+| ex_c (exposure click profile) | 0.5774 | 0.5877 | +0.177 |
+| ex_s / ex_cs | 0.5558 / 0.5561 | | +0.144 / +0.106 |
+Residual over combo9: taste skip block -0.00008 / -0.00017 (R250/500), exposure click block -0.00010 / -0.00019, all -0.00005 / -0.00014.
+Reading: in a fixed basis the skip set carries no taste signal (0.48) and subtracting it hurts; the signed ALS already takes the
+useful part. The TRAINED version (user = mean clicked vecs + learned multiple of the skip mean, 11-way softmax, per-user temperature)
+is J15's YASASHWI70 taste model: osprey gates it (J15 step 5) when box1's final lands; box/osprey_yasmap.py maps its saved outputs to
+rowids without running their code.
