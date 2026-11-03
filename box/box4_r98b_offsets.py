@@ -59,6 +59,8 @@ CANDS = {"box6_r84s4(offset)": EXTRA["box6_r84s4"], "box3_r87lr": (f"{R89}/box3_
 if BASE == "14b":
     CANDS.pop("l15_l14c0m")                                     # a member of 14b
 CANDS = {k: p for k, p in CANDS.items() if os.path.exists(p[0]) and (p[1] is None or os.path.exists(p[1]))}
+for spec in [x for x in os.environ.get("XCANDS", "").split(",") if x]:   # name:va_file:rva_file (in R89)
+    nm, va, rv = spec.split(":"); CANDS[nm] = (f"{R89}/{va}", f"{R89}/{rv}")
 if os.environ.get("CAND"):
     CANDS = {k: p for k, p in CANDS.items() if k in os.environ["CAND"].split(",")}
 evk, evinv = np.unique(ev_of, return_inverse=True); cnt = np.bincount(evinv)
