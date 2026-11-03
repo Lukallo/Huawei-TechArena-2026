@@ -9,7 +9,7 @@ Spec: research_notes/2026-11-03_box3_fable5.md. In osprey's own J18 worktree (fr
 box2_j18_head.sh val <name> EXPO_EXTRA=expoBg6_val.npz` (adapt the paths to box6's worktree). Bar: m ≥ 0.8160 and xm ≥ x + 0.0005,
 then gate replacing box2_j18g6x on the combo8 set. P ~0.35, +0.00005..+0.00015.
 
-## J37 [RUNNING box4 (3 Nov 01:17)] 4-seed J26a K24 (seeds 0–3): combo8's largest member (w 12/48)
+## J37 [DONE box4 01:46: 4-seed alone 0.81710, vs kept +0.00025 (4/4) = 2-seed +0.00026; on top of 2-seed -0.00001 (1/4): no gain, files box4_j26a4s_* on box-results] 4-seed J26a K24 (seeds 0–3): combo8's largest member (w 12/48)
 Gate vs pool + kept and as a replacement for the 2-seed file. Seed averaging trims private-board variance. Upload as box4_j26a4s_*.
 
 ## J38 [RUNNING box5 (3 Nov 01:17)] 4-seed J26a K16 (seeds 0–3), same as J37 on K16
