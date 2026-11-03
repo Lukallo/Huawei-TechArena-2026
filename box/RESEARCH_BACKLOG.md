@@ -12,9 +12,9 @@ Mark items `[running: who]`, `[dead: one-line result]` or `[pass: ...]`. Add new
 - R25 extend the R18 mixer with estimator views (aligned sALS, FT, three-view) trained on the twin [running: laptop agent]
 
 ## Next (in priority order)
-- **R27 R18 v2** [running: osprey]: train the item mixer on the twin with a CHOICE-NLL loss (true users, true b/g/c) instead of cos; richer invariants / small MLP; train over 2-3 twin seeds (avoid twin overfit); optionally 2 refinement passes (re-pool the evidence with the new V). Don't overlap R25 (laptop agent: extra estimator views).
+- **R27 R18 v2** [small pass: multi-seed (3 twins) mixer real NLL 1.73058 vs 1.73084; 2nd pass dead; box1 has the _r18msb1 vectors for d1-7]: train the item mixer on the twin with a CHOICE-NLL loss (true users, true b/g/c) instead of cos; richer invariants / small MLP; train over 2-3 twin seeds (avoid twin overfit); optionally 2 refinement passes (re-pool the evidence with the new V). Don't overlap R25 (laptop agent: extra estimator views).
 - **R26 USER-SIDE R18 mixer** [dead-ish: twin cos +0.0010, real NLL small, likely absorbed]: the same twin-trained equivariant mixer for USERS: views = Rocchio mean of the clicked items (R18 V), skipped-item means split by event type, warm-up vs in-window click means, the exposure-profile vector; invariants = counts, recency, pairwise cos; target = true u. Apply to real → R6 harness (users are form (a)) → fast lane.
-1. **R18 AMORTISED ESTIMATOR TRAINED ON THE TWIN.** [running: osprey; POSITIVE on NLL: real R6 harness -0.00499 vs production (-0.00263 over R10), within 0.79656; fast lane running on box6 + box3] The twin matches real data (R1), and there the truth is known. Train a
+1. **R18 AMORTISED ESTIMATOR TRAINED ON THE TWIN.** [absorbed as a single add: K24 family 0.81609 (+0.0014 alone), +0.00029 vs pool+kept, +0.00000 (3/4) over combo10bag4; SWAP-ALL test pending on box2 (needs box5 K16/K20/J40d + osprey J26 R18 twins)] The twin matches real data (R1), and there the truth is known. Train a
    net that maps an item's raw evidence (clicker user vectors, skipper vectors in clicked / no-click events, counts,
    exposure group, warm-up clickers) to its TRUE vector, with loss = cos to truth or the choice NLL under true users.
    Same for users. Apply the trained net to real evidence → new U/V → R6 harness → item2cols fast lane. Supervised
@@ -31,6 +31,7 @@ Mark items `[running: who]`, `[dead: one-line result]` or `[pass: ...]`. Add new
 6. Whatever L1 (literature) ranks top.
 
 ## Dead today (don't re-propose)
+R24 kitchen sink: 66 near-miss members added at once = +0.00002 over combo10bag4 (small gains do NOT add up).
 R1 twin fidelity, R4 single LGB, R5 dims, R6 user forms, R7 drift, R8 item variants (EM / sharpness / 16-D), R9 delay,
 R12 (realistic ceiling ~0.8340), R13 transitions, R14 small deltas, R15 simulator ID / boredom; laptop audits (no leaks,
 blend scaling optimal); R10 single-member additions absorbed.
