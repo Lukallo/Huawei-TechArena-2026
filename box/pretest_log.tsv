@@ -2,3 +2,4 @@
 11-02 19:56	box3_j40a_j26c	box/work/box3/manifest/box4_j26c_va.npy	box/work/box3/repro/c9/combo9_va.npy	0.81760	0.975	0.81893	house +0.00002 (4/4) folds [0.e+00 3.e-05 1.e-05 3.e-05], cand weight 5.2/48
 11-02 19:57	box3_j40a_j26a	box/work/box3/manifest/box4_j26a_va.npy	box/work/box3/repro/c9/combo9_va.npy	0.81708	0.974	0.81893	house -0.00000 (2/4) folds [ 0.e+00 -1.e-05  0.e+00  0.e+00], cand weight 1.2/48
 11-02 19:59	box4_selfcheck_combo9	box/work/combo9/combo9_va.npy	box/work/combo9/combo9_va.npy	0.81893	1.000	0.81893	house +0.00000 (0/4) folds [0. 0. 0. 0.], cand weight 0.0/48
+11-02 20:08	box3_j40c_evalw	box/work/k24/fam_box3_k24g6_evalw_pva_bag.npy	box/work/box3/repro/c9/combo9_va.npy	0.81427	0.958	0.81893	house +0.00000 (0/4) folds [0. 0. 0. 0.], cand weight 0.0/48
