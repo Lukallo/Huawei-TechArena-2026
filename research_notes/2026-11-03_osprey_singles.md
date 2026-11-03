@@ -79,3 +79,20 @@ best recent swap). So the remaining structural lever is NEW INFORMATION, i.e. an
 - the outside YASASHWI70 lineage (J15: built and prepared, blocked only on Luka's permission to run outside code on some box);
 - a new estimator of the user/item vectors that is not ALS/SVD/sphere-FT (the WALS lesson again), screened by rho vs combo9
   BEFORE a family is built.
+
+## p5 = J41: graph propagation on the signed click/skip graph (box/osprey_graph.py) — STOP at the screen
+Training-free GF-CF / linear-LightGCN form, graph as of C4 (clicks: histories + clicked train rows < C4, deduped, binary, 737,954
+edges; skips: shown-not-clicked train rows < C4, capped at 3, 3,653,151 edges), symmetric degree normalisation, 3-hop item-item
+scores per val row; 82 s, 1.6 GB. Base = combo9 val (box2_combo9_va.npy; within 0.8067, AUC 0.81893).
+| column | within-slate AUC | AUC | within rho vs combo9 |
+|---|---|---|---|
+| g_cc (co-clickers clicked i) | 0.5940 | 0.5959 | +0.263 |
+| g_cs (co-clickers skipped i) | 0.5471 | 0.5501 | +0.059 |
+| g_sc (co-skippers clicked i) | 0.5685 | 0.5611 | +0.078 |
+| g_ss | 0.5311 | 0.5197 | +0.018 |
+| g_sig = z(cc) - z(cs) | 0.5332 | 0.5302 | +0.063 |
+Residual over combo9 (cross-fitted LightGBM from combo9's calibrated init, gate folds): g_cc+rk -0.00002 / -0.00004 (R250/500),
+signed block -0.00005 / -0.00010, all graph cols -0.00005 / -0.00009.
+Reading: decorrelated (rho 0.02-0.26) but far too weak (within 0.59 vs the 0.80 bar). The click graph is sparse (~15 clicks per
+item), so item-kNN neighbourhoods are noise at this depth; propagating further smooths toward the low-rank (SVD/ALS) view combo9
+already has, and a trained LightGCN is MF with a graph prior. STOP per the screen rule; no family build.
