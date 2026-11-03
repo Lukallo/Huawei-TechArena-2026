@@ -126,3 +126,24 @@ Reading: the clicks-only shrink buys +0.0016 within overall but crushes rare-cli
 scores toward 0; counting skips as weak precision recovers most of that (0.67-0.71) but the overall effect is +0.0001 within /
 +0.00006 pooled at best, because rare-clicked events are a small share and J40d's rare-item columns are already in combo10. The
 item-uncertainty axis is saturated; MC / Laplace forms would refine the same A_i. No fast lane spent.
+
+# R18 amortised item estimator (osprey, box/osprey_r18.py; twin v3 regenerated on box6) — POSITIVE on held-out NLL
+Twin v3 = magpie's mg_c4_twin3.py unchanged (one local Linux mem() for its Windows guard), seeded; Vhat cos 0.8330 (= magpie).
+Same estimation chain on twin and real: K24 FT recipe (build_ft FT_LOGW 0.3 FT_EPOCHS 16) + R10 umix_nc w1.5 sphfit at C4.
+Rotation-equivariant mixer v = unit(sum_k alpha_k(invariants) f_k), f = {Vhat, LOO clicker-profile mean, skipper means in clicked /
+no-click events, warm-up clicker mean}, invariants = log counts, norms, pairwise cos; target = truth Procrustes-rotated into Vhat's
+frame. Twin 5-fold item-held-out CV cos to truth 0.8300 -> 0.8339 (6-20 clicks 0.8243 -> 0.8289; 21+ 0.9243 -> 0.9279; 1-5 flat);
+mean weights clk 0.54, vhat 0.17, skips / warm slightly negative. Applied to REAL R10 w1.5 features (no real labels): magpie R6
+harness NLL 1.73100 (guarded 1.73109) vs R10 w1.5 1.73363 vs production 1.73599; within 0.79656 vs 0.79637 vs 0.79539.
+Zero-click guard: items with no logged click before the cutoff keep Vhat (the twin has none, the mixer could flip them).
+Val fast lanes (box6 + box3) and K16/K20 (box5) running; vectors sphfit_c<cut>_k24_r18{,g}.npy, mixer box6_r18_model.pt.
+
+# R26 user-side mixer (osprey, box/osprey_r26.py) — small NLL gain, flat within, likely absorbed
+Same idea for users on twin v3 (items = R18 on the twin), views = clicked-item mean (all / warm-up / in-window), skipped-item means
+(clicked / no-click events), exposure profile; invariants = log counts, hours since last click, norms, pairwise cos; target = true U
+rotated by the item Procrustes. Twin CV cos to true u 0.8085 -> 0.8095 (+0.0010; +0.001-0.0013 per activity band, light users flat);
+mean weights clk 0.82, expo -0.16, the rest ~0. Real (osprey_r26.py eval = a copy of the R6 harness form (a) that takes any user matrix;
+it reproduces magpie's numbers to a constant +0.0005 offset from his HMAX cap: production 1.73543, R18g 1.73084): R18g items + R26
+users NLL 1.73032 (-0.00052 vs form (a) users), within 0.79664 (-0.00003). The mixer mostly subtracts the exposure profile, which
+combo10's exposure block (ex_cos etc.) already prices. Plug-in point if ever wanted: pipeline.py builds the user taste as Qa / Qb
+Rocchio means (sph_* / post* features, ~l.341-356); a hook would load a U file there in place of Qa / Qs_sum. Not built: gain too small.
