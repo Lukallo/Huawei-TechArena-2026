@@ -130,3 +130,18 @@ va_rowidx. Gate: box/drivers/box6_gate.sh vs the exact combo9 set.
 Reading: the outside lineage IS decorrelated (iALS dot rho 0.80, the most different families screened tonight) but 0.004-0.04 weaker
 than combo9's members, and at that strength the refit gives them <= 0.5/48. Same lesson from the other side: 'different' without
 'strong' is absorbed too. Nothing tonight met both bars (alone >= 0.810, rho <= 0.95).
+
+## J44: J40d rare-item cols (clicker centroids + full 50k EASE) in the J21 G6 head — FAIL as a replacement (absorbed)
+box5_j40d_cols.py unchanged on box6 K24 (LAM 1000; 7 cutoffs, ~5 min / 20 GB each), merged with expoBg6 (42 + 7 = 49 extra cols),
+J21 head recipe (box2_jg_head.sh: LIN=l14, NSEED 6, MNL_SEEDS 3) in osprey's K24 worktree, 11 min val.
+Val: x 0.81546, m 0.81657, **xm 0.81669 (J21 xm 0.81423: +0.0025 standalone)**. Gates on the exact combo10 set (18 fam, md5-checked):
+| candidate | base | alone | rho vs base | house |
+|---|---|---|---|---|
+| J44 xm | combo10 - J21 (17) | 0.81672 | 0.972 | +0.00002 (4/4), w 6.2 |
+| J44 m  | combo10 - J21 (17) | 0.81659 | 0.968 | +0.00004 (3/4), w 7.5 |
+| J21 itself (reference) | combo10 - J21 (17) | 0.81426 | **0.946** | +0.00001 (2/4), w 4.8 |
+| J44 xm | combo10 (18) | 0.81672 | 0.973 | +0.00001 (3/4) |
+Net replace = +0.00001 (xm) / +0.00003 (m), under the +0.00005 ship-instead bar; no finals. Reading: combo10 already holds the J40d
+information (box5_j40dk16 at 16/48), and adding it to J21 moves combo10's most decorrelated heavy member (rho 0.946) toward the rest
+(0.972): stronger alone, less useful in the mix. Cross-pollinating an already-included block is absorbed. Val files on box-results:
+box6_j44_{l14hg6rxm_va, l14hg6rm_va, l14hg6r_Rva}.npy (K24 v_Rva rows).

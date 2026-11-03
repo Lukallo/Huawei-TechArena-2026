@@ -34,3 +34,7 @@
 11-02 21:03	yas_iaf2_c9	/home/dcvetkovic/work/perftest/box6_dl/yas/fam/yas_iaf2_va.npy	0.77321	0.804	0.81825	FAIL house +0.00000 (0/4)
 11-02 21:03	yas_iafu_c9	/home/dcvetkovic/work/perftest/box6_dl/yas/fam/yas_iafu_va.npy	0.77565	0.811	0.81825	FAIL house -0.00001 (0/4)
 11-02 21:09	yas_t7a_c9	/home/dcvetkovic/work/perftest/box6_dl/yas/fam/yas_t7a_va.npy	0.79796	0.892	0.81825	FAIL house +0.00000 (0/4)
+11-02 22:12	j21_ref_c10	/home/dcvetkovic/work/perftest/box6_dl/c8/files/box2_l15_l14hg6xm_va.npy	0.81426	0.946	0.81818	FAIL house +0.00001 (2/4)
+11-02 22:12	j44xm_add_c10	/home/dcvetkovic/work/perftest/box6_jobs/j18k24/box/work/l15/osp_l14hg6rxm_va.npy	0.81672	0.973	0.81828	FAIL house +0.00001 (3/4)
+11-02 22:12	j44xm_repl_c10	/home/dcvetkovic/work/perftest/box6_jobs/j18k24/box/work/l15/osp_l14hg6rxm_va.npy	0.81672	0.972	0.81818	FAIL house +0.00002 (4/4)
+11-02 22:12	j44m_repl_c10	/home/dcvetkovic/work/perftest/box6_jobs/j18k24/box/work/l15/osp_l14hg6rm_va.npy	0.81659	0.968	0.81818	FAIL house +0.00004 (3/4)

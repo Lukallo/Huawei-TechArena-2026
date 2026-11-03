@@ -48,7 +48,7 @@ items over the user's clicks < cutoff, leave-one-out), (b) full 50k-item EASE on
 inverse fits in RAM) scored as sum over the event's pre-cutoff history items, + within-event rank; append to the J26 exposure-branch
 inputs (box3_mnlx_inputs.py + your J26 builder), seeds 0,1; gate as a replacement for box5_j26k16a in combo9 and as an addition.
 
-## J44 [RUNNING osprey/box6 (3 Nov 03:12)] Rare-item cols (J40d block) in the J21 G6 head (l15_l14hg6, w 6/48 in combo9)
+## J44 [FAIL osprey 3 Nov 04:10: xm 0.81669 alone (J21 0.81423) but replacing J21 on combo10 +0.00002 (4/4) vs J21 itself +0.00001 on the same base = net +0.00001 (m net +0.00003): absorbed, combo10 has J40d via box5_j40dk16; no finals; val files box6_j44_* on box-results] Rare-item cols (J40d block) in the J21 G6 head (l15_l14hg6, w 6/48 in combo9)
 The J40d block (box/box5_j40d_cols.py: clicker centroids + full 50k EASE per cutoff) as EXPO_EXTRA in the l15 head on osprey's K24
 worktree. Gate replacing the head on combo10's set. Finals if it passes; send the files to box2.
 
