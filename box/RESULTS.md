@@ -549,3 +549,5 @@ Own caches: K24 (box/drivers/box6_fam2.sh k24 24; val 6.1 GB / final 9.3 GB peak
 - **R84s4 as an offset instead of a member:** SPLIT +0.00005 4/4 on the P2 base (no bootstrap on this arm); the member form remains the shipped one.
 - **P4:** unchanged from box4's 22:57 line — r95clogit SPLIT, shrunk x0.980: **0.147 x m + 0.059 x (z-m)** (1-param 0.083 x m). This run confirms it with median g and adds no new candidate.
 - Files: `research_notes/2026-11-03_box6_r98_P2.tsv`; script `box/box6_r98_p2.py`. Watchers + box6 beacon restarted (23:57Z line).
+- 3 Nov 23:12 UTC: **R98 offsets (box4)**: weak members carry ONE between-event signal (event mean of z); DEMEAN = 0 always. Best carrier box5_r95clogit:
+  +0.00006 4/4 on 14a, split +0.00005 4/4 (P 0.98) on P2 → **P4 = P2 + 0.147 m + 0.059 (z - m)**. On P4: R78 dead (90 % of its event mean = r95clogit's).
