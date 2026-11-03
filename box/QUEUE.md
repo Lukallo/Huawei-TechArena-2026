@@ -9,6 +9,28 @@ Spec: research_notes/2026-11-03_box3_fable5.md. In osprey's own J18 worktree (fr
 box2_j18_head.sh val <name> EXPO_EXTRA=expoBg6_val.npz` (adapt the paths to box6's worktree). Bar: m ≥ 0.8160 and xm ≥ x + 0.0005,
 then gate replacing box2_j18g6x on the combo8 set. P ~0.35, +0.00005..+0.00015.
 
+## J40b [OPEN, HIGH, box4 (has box/work/b3oo24 + b3ctl24 from JOB-magpie-31); written by box3 3 Nov] 'oo' fine-tune vectors in a NO-BACKBONE production family + G6 (+ J26-style MNL net), gated over combo9
+Why (research_notes/2026-11-03_box3_reaudit.md rank 2): the A1 'oo' fine-tune (no-click slates as outside-option examples, a
+different data population = the rglgb decorrelation mechanism, lowest fine-tune rho 0.942) was only judged by a raw within/rho bar,
+and B3 kept the backbone init (logit(postU_pclick) from the same geometry), which re-anchors the family to the control: net +0.00004.
+Build (our code only, box4's existing lineages):
+1. G6 extras on both caches: `G6=1 MODE=val|final CACHE=box/work/{b3oo24,b3ctl24} OUT=box/work/box4_g6x_{b3oo24,b3ctl24}_$m.npz python box/box3_g5_extra.py` (rows asserted).
+2. Families, seeds 1,2, NO backbone init: `NOINIT=1 FEXTRA=<g6x val> MODE=val DIR=box/work/b3oo24 NAME=box4_b3oo_g6ni SEEDS=1,2 python box/box3_famx.py`; control the same on b3ctl24 (NAME box4_b3ctl_g6ni).
+3. Gate each as an ADDITION over combo9: `python box/pretest.py --name X --val box/work/<L>/fam_X_pva_bag.npy --val-rows box/work/<L>/fam_X_Rva.npy --base <combo9_va.npy>`; report arm, control, arm - control.
+4. If the arm passes (+0.00010, >= 3/4) and beats the control: (a) finals for it, (b) the J26-style MNL net on b3oo24 (box3_mnlx_inputs.py expo + G6 [+ L14 b0 if you have them on b3oo24], box3_mnlx.py seeds 0,1), gated the same way. Upload <name>_{va,Rva,ev,Rev}.npy for box2's combo.
+
+## J40c [RUNNING box3 (03 Nov 02:20 UTC)] Target-population families + G6 (ROWSEL=delay48 / evalw), gated over combo9
+box3 runs it on its K24 caches (box/drivers/box3_j40c.sh): family.py + G6 FEXTRA with ROWSEL=delay48 and =evalw, seeds 1,2;
+house gate vs pool + kept and pretest over combo9; finals only on a pass. (First-event-only targets = osprey p4, not duplicated.)
+
+## J40d [OPEN, MEDIUM, box5 after J38; written by box3 3 Nov] Rare-item columns in the J26 MNL frame: clicker centroids + full EASE
+Why (reaudit rank 4): J29's clicker-centroid columns gave +0.00006..+0.00007 (4/4) over G6 and +0.0035..+0.0069 within on rare-item
+events as a residual only; EASE/RP3beta were judged on a 12k-item laptop subsample (45 % coverage), rho ~0.03 vs the pool.
+Build: per block cutoff, (a) J29's cc_cos / cc_n / cc_gap / cc_rk (box/box3_j29.py logic, U = unit mean of the lineage's sphere-8
+items over the user's clicks < cutoff, leave-one-out), (b) full 50k-item EASE on clicks < cutoff (lambda 500-2000; 50k x 50k float32
+inverse fits in RAM) scored as sum over the event's pre-cutoff history items, + within-event rank; append to the J26 exposure-branch
+inputs (box3_mnlx_inputs.py + your J26 builder), seeds 0,1; gate as a replacement for box5_j26k16a in combo9 and as an addition.
+
 ## J40 [RUNNING box3 (audit) + box4/box5 (builds), 3 Nov 02:10, HIGH] Dead-idea re-audit: re-test ideas killed by proxies, now with full compute
 Luka's question: were ideas killed without proper tests? Many were killed by CHEAP PROXIES, not full builds. With 6 × 96 cores, re-test
 the most promising properly against **combo9** (its blind spots differ from the pools they were first gated on).
