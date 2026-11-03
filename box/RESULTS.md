@@ -468,3 +468,5 @@ Own caches: K24 (box/drivers/box6_fam2.sh k24 24; val 6.1 GB / final 9.3 GB peak
   sphfit (0.83539 vs 0.83038); true params add only +0.0004; est-param MAP alone -0.0027 (all gain = averaging). Over magpie's +0.002 bar.
 - 3 Nov 11:45 UTC: **R45 real-data Langevin (C4) FAIL**: POINT (R25 K24) 0.82046 / PP only 0.79486 (-0.0256) / PMEAN 0.80348 / POINT+PP 0.82112
   (+0.00066, 4/4, bar +0.0010). The posterior drifts from R25 into a weaker geometry; the twin's +0.005 was vs plain lsphfit. Pre-stage chains killed.
+- 3 Nov 12:00 UTC: **R40 R25 twin of box4_mnlx_g6s23** (J23 MNL + G6 on the _r25gb1 K24 cache): alone 0.81734 (orig 0.81499), over combo10 as addition
+  +0.00005 (4/4) w 6.5/48; val + ev box4_mnlx_g6s23r25_{va,Rva,ev,Rev}.npy on box-results for the combo14 swap.
