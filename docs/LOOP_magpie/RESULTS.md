@@ -223,3 +223,6 @@ B11 (JOB-35) unblocked at a354823 (event-contiguity assert).
 - J28 G6u (light users, box6): FAIL. User-prior arms vs G6 control: B -0.00003/-0.00006, C -0.00002/-0.00003 (R250/R500), 1/4 folds. Closed: G6 prior absorbed by ex_cos/e_u.
 - J29 clicker-centroid columns (rare items, box3): FAIL. Within-slate on rare-item events +0.0035/+0.0069 but global -0.00000/-0.00008.
 - Reading: both weak cohorts are information-limited (Bayes); no cohort lever is left. combo6 (board 0.832191) stands.
+
+## J46/J47 (sphfit+sALS average) box results
+- 04:14 box4 J47: K24 cache-level LightGBM val avgsals 0.81402 vs production 0.81256 (+0.00146), same recipe/rows. Nets + gates over combo10 pending.
