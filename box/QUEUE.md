@@ -60,7 +60,7 @@ inputs (box3_mnlx_inputs.py + your J26 builder), seeds 0,1; gate as a replacemen
 The J40d block (box/box5_j40d_cols.py: clicker centroids + full 50k EASE per cutoff) as EXPO_EXTRA in the l15 head on osprey's K24
 worktree. Gate replacing the head on combo10's set. Finals if it passes; send the files to box2.
 
-## J45 [RUNNING box1 (3 Nov 03:12)] Rare-item cols in the rg LightGBM: rgxg6 + J40d block per rg4 frame ("rgxg6r"), replacing rgxg6
+## J45 [DEAD box1 3 Nov: rgxg6rare (J40d rare-item cols per rg4 frame + rgx + G6, 7 seeds) alone 0.81680 rho 0.969; replacing rgxe +0.00019 (4/4) < rgxg6 +0.00022; over combo9 +0.00001: absorbed] Rare-item cols in the rg LightGBM: rgxg6 + J40d block per rg4 frame ("rgxg6r"), replacing rgxg6
 Compute box5_j40d_cols.py's columns at the rg frame cutoffs for the frame rows (rowid-keyed, like rgg6_frames), --extra, 7 seeds if it
 passes. Gate replacing rgxg6 on combo10's set.
 
@@ -77,7 +77,7 @@ K24 family + G6 (box4 builds), gated over combo9.
 The old Mult-DAE kill was clicks-only and weak. Train per cutoff on pre-cutoff data only (the leak rule), user input = clicked +1 /
 skipped −w, decoder over items. Screen as J41 (within ≥ 0.80, rho ≤ 0.95 vs combo9 on the val rows); then the same family build path.
 
-## J40e [RUNNING box1 (3 Nov 02:10), HIGH: only re-audit item with +0.0003 reach] Q49: BPMF tau 0.01 / WALS-16 factor sibling of rgxg6
+## J40e [DEAD box1 3 Nov: BPMF step-0 rho 0.957 STOP; WALS-16 cheap form rgxg6w16 alone 0.81416 rho 0.953, replacing rgxe +0.00021 (= rgxg6 +0.00022), over combo9 -0.00000: absorbed] Q49: BPMF tau 0.01 / WALS-16 factor sibling of rgxg6
 From magpie's J40 half (docs/LOOP_magpie/J40_REAUDIT.md on loop-magpie@3146d8f, exact spec there). Adarsh's Q49, never run; he's out
 of credits, so the team takes it (run his scripts read-only; never push to his branch). rg LightGBM + our exposure + G6, 2 seeds, on
 box1's rg4 frames (r7_rg_lgbx.py + j24.sh / rgg6_frames.py). **Step 0:** BPMF vs WALS within-Spearman ≤ 0.95, else stop. Gate over
