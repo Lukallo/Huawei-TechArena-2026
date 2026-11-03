@@ -68,3 +68,4 @@ R24 kitchen sink: 66 near-miss members added at once = +0.00002 over combo10bag4
 R1 twin fidelity, R4 single LGB, R5 dims, R6 user forms, R7 drift, R8 item variants (EM / sharpness / 16-D), R9 delay,
 R12 (realistic ceiling ~0.8340), R13 transitions, R14 small deltas, R15 simulator ID / boredom; laptop audits (no leaks,
 blend scaling optimal); R10 single-member additions absorbed.
+- **R61a BLEND SPACE** [dead osprey 14:0x: combo13's 18 members + pool, Caruana-48 refit IN each space on the house halves (gate rng(0)), same probit(rank)+R+0.105J post: rank 0.81907 / probit(rank) 0.81908 (+0.00001, 3/4) / logit(isotonic, train-half fit) 0.81906 (-0.00001, 2/4); weights near-identical across spaces. Member scale differences cost nothing between events. box/osprey_r61_space.py]
