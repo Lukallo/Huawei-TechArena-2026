@@ -1,6 +1,6 @@
 # Phase 1 leaderboard (semi-live)
 
-Fetched 2026-11-03 05:29 UTC. 71 teams. Changes since the previous fetch are marked.
+Fetched 2026-11-03 09:03 UTC. 71 teams. Changes since the previous fetch are marked.
 
 **Learn2RecSmartly: #18 at 0.832342.** #15 is 0.832727, so we are below the line by 0.000385.
 
@@ -14,14 +14,14 @@ Fetched 2026-11-03 05:29 UTC. 71 teams. Changes since the previous fetch are mar
 | 6 | prjkt-avengers | 0.833126 |  |
 | 7 | Team Signal | 0.833103 |  |
 | 8 | What?! | 0.833077 |  |
-| 9 | Slopify⁶⁷ | 0.833052 |  |
-| 10 | access-1 | 0.833032 | +0.000024 |
-| 11 | The Dark Triad | 0.832982 |  |
+| 9 | access-1 | 0.833062 | +0.000030 |
+| 10 | The Dark Triad | 0.833055 | +0.000073 |
+| 11 | Slopify⁶⁷ | 0.833052 |  |
 | 12 | free lunch | 0.832977 |  |
 | 13 | PROMETHEUS | 0.832845 |  |
 | 14 | P3 Labs | 0.832748 |  |
 | 15 ✂ | Rererererecommendation | 0.832727 |  |
-| 16 | YLZ | 0.832601 |  |
+| 16 | YLZ | 0.832606 | +0.000005 |
 | 17 | Nova | 0.832491 |  |
 | 18 | **Learn2RecSmartly** | 0.832342 |  |
 | 19 | Epsilon | 0.831467 |  |
@@ -43,8 +43,8 @@ Fetched 2026-11-03 05:29 UTC. 71 teams. Changes since the previous fetch are mar
 | 35 | Conversion | 0.827458 |  |
 | 36 | The Clanker Program | 0.827405 |  |
 | 37 | 404 Found | 0.826942 |  |
-| 38 | the recommenders | 0.826069 |  |
-| 39 | ClickBait | 0.826030 |  |
+| 38 | ClickBait | 0.826906 | +0.000876 |
+| 39 | the recommenders | 0.826168 | +0.000099 |
 | 40 | Elevated | 0.825825 |  |
 | 41 | HackBots | 0.825658 |  |
 | 42 | SignalRank – Lean Sequential Recommender | 0.825657 |  |
@@ -58,9 +58,9 @@ Fetched 2026-11-03 05:29 UTC. 71 teams. Changes since the previous fetch are mar
 | 50 | Git happens | 0.822934 |  |
 | 51 | Six Six Six | 0.822039 |  |
 | 52 | LocalPulse | 0.821705 |  |
-| 53 | DCU_IT | 0.820503 |  |
-| 54 | ChaiScript | 0.819799 |  |
-| 55 | SPB | 0.819759 |  |
+| 53 | SPB | 0.820601 | +0.000842 |
+| 54 | DCU_IT | 0.820503 |  |
+| 55 | ChaiScript | 0.819799 |  |
 | 56 | Ctrl + Predict | 0.819629 |  |
 | 57 | UCD Hack Club | 0.819557 |  |
 | 58 | UOG | 0.817241 |  |
@@ -70,9 +70,9 @@ Fetched 2026-11-03 05:29 UTC. 71 teams. Changes since the previous fetch are mar
 | 62 | UnevenGradient | 0.811629 |  |
 | 63 | Huawei TUDers | 0.810459 |  |
 | 64 | limerick_legends | 0.808849 |  |
-| 65 | ANAtropy | 0.806421 |  |
-| 66 | GCDstud | 0.805514 |  |
-| 67 | Overfitters | 0.793618 |  |
+| 65 | Overfitters | 0.807828 | +0.014210 |
+| 66 | ANAtropy | 0.806421 |  |
+| 67 | GCDstud | 0.805514 |  |
 | 68 | EVA-1 | 0.787601 |  |
 | 69 | TCD Top-K | 0.785750 |  |
 | 70 | Messi | 0.638143 |  |
