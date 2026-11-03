@@ -1,0 +1,31 @@
+# Research backlog (Marsellus keeps magpie / osprey / laptop agents busy from this list; top = next)
+
+Rule (Luka, 3 Nov): research runs NON-STOP. When a researcher reports, it gets the next item at once.
+Mark items `[running: who]`, `[dead: one-line result]` or `[pass: ...]`. Add new ideas at the right priority.
+
+## Running
+- R10 swap combo (box2): every R10 twin swapped into combo10 at once [running: box2]
+- R16 bootstrap posterior averaging of the taste fit, scoring by the mean over B=16-32 refits [running: magpie, fits on box1]
+- R17 item-uncertainty scoring (Laplace / vMF kappa_i per item, E_v[softmax]) [running: osprey]
+- L1 literature: sparse MNL-MF estimators, top 5 with recipes [running: laptop agent]
+
+## Next (in priority order)
+1. **R18 AMORTISED ESTIMATOR TRAINED ON THE TWIN.** The twin matches real data (R1), and there the truth is known. Train a
+   net that maps an item's raw evidence (clicker user vectors, skipper vectors in clicked / no-click events, counts,
+   exposure group, warm-up clickers) to its TRUE vector, with loss = cos to truth or the choice NLL under true users.
+   Same for users. Apply the trained net to real evidence → new U/V → R6 harness → item2cols fast lane. Supervised
+   denoising beats hand-made MAP if the twin is faithful.
+2. **R19 per-item adaptive estimator mixing:** J46 mixed sphfit / sALS with one global weight 0.65. Fit the weight as a
+   function of the item's evidence (clicks, skips, warm-up share), cross-fitted (or learned on the twin).
+3. **R20 split-half reliability shrinkage (noise2noise):** split each item's events into 2 halves, fit 2 vectors, and use
+   cos(v_a, v_b) as a per-item reliability; shrink toward the exposure-group / popularity prior by that reliability.
+4. **R21 spectral / method-of-moments MNL** (Luce spectral ranking, tensor MoM) as a decorrelated item estimator, then
+   averaged with sphfit (the averaging axis is the only one that has paid).
+5. **R22 exposure-propensity-weighted skips:** skips of items unlikely to be shown carry more information (IPW over the
+   sampler mix) in the R10 fit.
+6. Whatever L1 (literature) ranks top.
+
+## Dead today (don't re-propose)
+R1 twin fidelity, R4 single LGB, R5 dims, R6 user forms, R7 drift, R8 item variants (EM / sharpness / 16-D), R9 delay,
+R12 (realistic ceiling ~0.8340), R13 transitions, R14 small deltas, R15 simulator ID / boredom; laptop audits (no leaks,
+blend scaling optimal); R10 single-member additions absorbed.
