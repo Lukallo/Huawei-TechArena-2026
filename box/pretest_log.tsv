@@ -5,3 +5,4 @@
 11-02 20:08	box3_j40c_evalw	box/work/k24/fam_box3_k24g6_evalw_pva_bag.npy	box/work/box3/repro/c9/combo9_va.npy	0.81427	0.958	0.81893	house +0.00000 (0/4) folds [0. 0. 0. 0.], cand weight 0.0/48
 11-02 20:15	box4_b3oo_g6ni	/home/dcvetkovic/work/perftest/job_b3/box/work/b3oo24/fam_box4_b3oo_g6ni_pva_bag.npy	box/work/combo9/combo9_va.npy	0.81468	0.956	0.81893	house -0.00000 (0/4) folds [ 0.e+00 -1.e-05 -0.e+00  0.e+00], cand weight 0.8/48
 11-02 20:15	box4_b3ctl_g6ni	/home/dcvetkovic/work/perftest/job_b3/box/work/b3ctl24/fam_box4_b3ctl_g6ni_pva_bag.npy	box/work/combo9/combo9_va.npy	0.81455	0.959	0.81893	house +0.00000 (0/4) folds [0. 0. 0. 0.], cand weight 0.0/48
+11-02 20:34	box5_j40dk16_vs_combo9	/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/box/work/k16/v_box5_j40dk16_va.npy	box/work/combo9/combo9_va.npy	0.81749	0.972	0.81893	house +0.00005 (4/4) folds [6.e-05 4.e-05 5.e-05 4.e-05], cand weight 7.0/48
