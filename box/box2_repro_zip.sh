@@ -30,6 +30,7 @@ cat > $W/COMMANDS.md <<EOF
 - base pool: adx/pool_rg/pool_r6_rg.npz (setup.sh), md5 $(md5sum adx/pool_rg/pool_r6_rg.npz | cut -d' ' -f1)
 - form: probit(rank(Caruana-48 full-val refit blend of pool + kept.json, gate.py rank-normalised columns)) + R + 0.105 J, eval written as rank/(n+1)
 - environment: box/final/requirements-lock.txt (python 3.12.15 + pinned pip freeze); env.txt in this zip
+- recipe: $([ -n "${BAG:-}" ] && echo "L33 bag over ${BAG} event halves (BAG=${BAG} for box2_combo_va.py; box2_combo.py PICK=bag)" || echo "single Caruana-48 refit (PICK=refit)")
 - honest nested + CSV: \`OMP_NUM_THREADS=1 .venv/bin/python box/box2_combo.py --kept-combo $KEPT --out $CSV --nb 16 --jobs 60\`
   (the CSV uses the recipe its HONEST lines picked: refit or L33 bag over 16 halves; meta.json holds the full-val REFIT weights)
 - val side + eval rebuild check: \`.venv/bin/python box/box2_combo_va.py OUT $TAG=$KEPT:$CSV\` (export.log)

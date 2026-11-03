@@ -48,7 +48,16 @@ for s in specs:
     name, rest = s.split("=", 1); kp, csv = (rest.split(":") + [None])[:2]
     G.kept = json.load(open(kp)); Sv, Se = G.pool("va"), G.pool("ev"); names = list(Sv)
     Xv = np.column_stack([Sv[n][0] for n in names]); Xe = np.column_stack([Se[n][0] for n in names])
-    w = caruana(Xv, G.y)
+    NB = int(os.environ.get("BAG", 0))   # BAG=16: L33 bag = mean Caruana-48 counts over NB random event halves of all val
+    if NB:                               # (identical halves and order to box2_combo.py's 'full' bag: default_rng(1000 + b))
+        evr = np.arange(len(G.y))[::10]; ws = []
+        for b in range(NB):
+            r = np.random.default_rng(1000 + b).random(len(evr)) < 0.5
+            sub = np.zeros(len(G.y), bool); sub[np.repeat(evr[r], 10) + np.tile(np.arange(10), r.sum())] = True
+            ws.append(caruana(Xv[sub], G.y[sub]))
+        w = np.mean(ws, 0)
+    else:
+        w = caruana(Xv, G.y)
     f = lambda X, m: norm.ppf(rankdata(wblend(X, w)) / (len(X) + 1)) + R[m] + 0.105 * J[m]
     va, ev = f(Xv, "va"), f(Xe, "ev")
     np.save(f"{out}/{name}_va.npy", va.astype(np.float64))
@@ -61,7 +70,7 @@ for s in specs:
         p = rankdata(ev) / (len(ev) + 1)
         o = pd.DataFrame({"rowid": G.erid.astype(str), "predicted_probability": p}).set_index("rowid").loc[sub.rowid].reset_index()
         o.to_csv(os.environ["WRITE"], index=False, float_format="%.7f")
-    meta[name] = {"kept": kp, "weights": {n: int(x) for n, x in zip(names, w) if x}, "val_auc_in_sample": float(roc_auc_score(G.y, va))}
+    meta[name] = {"kept": kp, "weights": {n: round(float(x), 4) for n, x in zip(names, w) if x}, "recipe": ("bag%d" % NB) if NB else "refit", "val_auc_in_sample": float(roc_auc_score(G.y, va))}
     print(f"{name}: in-sample val AUC {meta[name]['val_auc_in_sample']:.5f}, weights {meta[name]['weights']}{chk}", flush=True)
 np.save(f"{out}/va_rowidx.npy", G.vri); json.dump(meta, open(f"{out}/meta.json", "w"), indent=1)
 print("EXPORT_OK")
