@@ -17,6 +17,15 @@ Reading: width, dropout and averaging move the net by <= 1e-4; every arm peaks a
 Structural note: in SlateNet the exposure inputs go through their own MLP whose scalar is ADDED to the candidate logit, so the
 exposure / G6 / L14 block cannot interact with the cache taste features. p2 tests explicit taste x exposure products.
 
-## p2: taste x exposure interaction block (box/osprey_inter.py, box/drivers/osprey_p2.sh) — running
+## p2: taste x exposure interaction block (box/osprey_inter.py, box/drivers/osprey_p2.sh) — DEAD; EMA + 6 epochs +0.00023
 +30 cols on the exposure branch: 5 taste (sph_full, ft_full, svd_full_cos, mf_score, postU_pclick) x 3 exposure (ex_cos, ex1_17,
-g_lpi), standardised on train, raw and event-centred products. Arms: x, x+EMA, EMA 6 epochs, x+EMA 6 epochs.
+g_lpi), standardised on train, raw and event-centred products.
+| arm | per-epoch val | final | vs ctl 0.81690 | vs its no-x twin |
+|---|---|---|---|---|
+| e6 = EMA 0.999, 6 epochs | .81114 .81579 .81676 .81706 .81714 .81713 | **0.81713** | **+0.00023** | |
+| xe6 = x + EMA, 6 epochs | .81254 .81608 .81678 .81700 .81707 .81707 | 0.81707 | +0.00017 | -0.00006 vs e6 |
+| xe = x + EMA, 8 epochs | ... .81708 .81707 .81702 .81694 | 0.81694 | +0.00004 | -0.00007 vs EMA (p1) |
+| x | .81589 .81607 .81615 .81666 .81685 .81684 .81680 .81679 | 0.81679 | -0.00011 | -0.00011 vs ctl |
+Reading: explicit taste x exposure products cost 6-11e-5 in every pairing, so the additive exposure branch is NOT the ceiling
+(the slate encoder already gets what it needs from the cache taste cols). The one gain is EMA with the run ended at the p1
+peak (6 epochs): +0.00023 single-seed, 25% less compute. Seed-1 confirmation running.
