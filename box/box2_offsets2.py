@@ -46,7 +46,10 @@ def caruana(Xm, yy, steps=48):
     return cnt
 
 
-ref_of = lambda w: norm.ppf(rankdata(wblend(X, w)) / (N + 1)) + R + 0.105 * J + (0.0 if SELF else 0.07 * F)
+XTRA = 0.0
+for one in [x for x in os.environ.get("EXTRA", "").split(",") if x]:   # EXTRA='va.npy:g,...': further fixed offsets in REF (e.g. 0.02 R102)
+    pth, gg = one.rsplit(":", 1); XTRA = XTRA + float(gg) * np.load(pth).astype(np.float64).ravel()
+ref_of = lambda w: norm.ppf(rankdata(wblend(X, w)) / (N + 1)) + R + 0.105 * J + (0.0 if SELF else 0.07 * F) + XTRA
 GR = np.round(np.arange(0, 0.141, 0.01), 3)
 rng = np.random.default_rng(0); splits = []
 for rep in range(2):
