@@ -401,3 +401,5 @@ Own caches: K24 (box/drivers/box6_fam2.sh k24 24; val 6.1 GB / final 9.3 GB peak
   EASE / clicker columns as features inside the MNL net work where EASE as a standalone estimator did not (J42).
   Files box5_j40dk16_{va,Rva,ev,Rev}.npy on box-results (Rva = v_Rva 479,280; Rev = final_Rev 529,390, checked).
 - J15 YASASHWI70 stack8 (box1): box1_yas: alone 0.80921  within-event Spearman vs pool 0.930  (pool val 0.81802) | GATE box1_yas: FAIL house +0.00000 (0/4) | eval file: box/ext/yasashwi/submissions/box6_yas_final.csv
+- 3 Nov 03:35 UTC: **J43 K24 (J40d rare-item cols in the J26a K24 net) PASS as replacement**: alone 0.81734; vs kept +0.00038 (4/4);
+  over kept + box4_j26a +0.00012 (4/4) [11 14 10 13]e-5; over combo9 +0.00005, over combo10 +0.00000 as additions. box4_j40dk24_* on box-results.
