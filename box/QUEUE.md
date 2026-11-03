@@ -23,13 +23,18 @@ Build (our code only, box4's existing lineages):
 box3 runs it on its K24 caches (box/drivers/box3_j40c.sh): family.py + G6 FEXTRA with ROWSEL=delay48 and =evalw, seeds 1,2;
 house gate vs pool + kept and pretest over combo9; finals only on a pass. (First-event-only targets = osprey p4, not duplicated.)
 
-## J40d [DONE box5 02:52: PASS as a REPLACEMENT for box5_j26k16a: +0.00014 (4/4) over pool + kept + 2-seed J26a K16 (w 18.5/48); +0.00039 (4/4) vs pool + kept (J26a: +0.00024); over combo9 as an addition +0.00005 (4/4); alone 0.81749 (J26a 0.81720); box5_j40dk16_* on box-results], MEDIUM; written by box3 3 Nov] Rare-item columns in the J26 MNL frame: clicker centroids + full EASE
+## J40d [PASS box5 3 Nov 02:53 AS REPLACEMENT: rare-item cols (clicker centroids + full 50k EASE) in J26a K16 = box5_j40dk16 alone 0.81749, over kept + box5_j26k16a +0.00014 (4/4); → combo10], MEDIUM; written by box3 3 Nov] Rare-item columns in the J26 MNL frame: clicker centroids + full EASE
 Why (reaudit rank 4): J29's clicker-centroid columns gave +0.00006..+0.00007 (4/4) over G6 and +0.0035..+0.0069 within on rare-item
 events as a residual only; EASE/RP3beta were judged on a 12k-item laptop subsample (45 % coverage), rho ~0.03 vs the pool.
 Build: per block cutoff, (a) J29's cc_cos / cc_n / cc_gap / cc_rk (box/box3_j29.py logic, U = unit mean of the lineage's sphere-8
 items over the user's clicks < cutoff, leave-one-out), (b) full 50k-item EASE on clicks < cutoff (lambda 500-2000; 50k x 50k float32
 inverse fits in RAM) scored as sum over the event's pre-cutoff history items, + within-event rank; append to the J26 exposure-branch
 inputs (box3_mnlx_inputs.py + your J26 builder), seeds 0,1; gate as a replacement for box5_j26k16a in combo9 and as an addition.
+
+## J43 [RUNNING box5 (+ box4 help), 3 Nov 02:55, HIGH] J40d on K24: rare-item cols in the J26a K24 net, replacing box4_j26a
+Same recipe as box5_j40dk16 (the per-cutoff rare-item cols already exist on box5: J29 clicker centroids + full 50k EASE). box4 has the
+J26 K24 inputs and builder (box4_j26.sh); box5 ships the rare-item col files to box4 via box-results, or builds K24 itself; whoever is
+faster. Gate replacing box4_j26a on combo10's set. 2 seeds, finals if it passes.
 
 ## J41 [DEAD osprey 3 Nov 02:28 at the screen: 3-hop signed graph within 0.53–0.59 (rho 0.06–0.26 vs combo9): too weak, ~15 clicks/item, same failure as EASE] New estimator class 1: graph propagation (LightGCN-style) on the signed click/skip + warm-up graph
 Screen first on the val rows: within ≥ 0.80 standalone and rho ≤ 0.95 vs combo9, else stop. If it passes: columns in a no-backbone
