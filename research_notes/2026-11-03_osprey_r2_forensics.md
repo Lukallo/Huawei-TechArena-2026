@@ -147,3 +147,13 @@ it reproduces magpie's numbers to a constant +0.0005 offset from his HMAX cap: p
 users NLL 1.73032 (-0.00052 vs form (a) users), within 0.79664 (-0.00003). The mixer mostly subtracts the exposure profile, which
 combo10's exposure block (ex_cos etc.) already prices. Plug-in point if ever wanted: pipeline.py builds the user taste as Qa / Qb
 Rocchio means (sph_* / post* features, ~l.341-356); a hook would load a U file there in place of Qa / Qs_sum. Not built: gain too small.
+
+# R27 R18 v2 (osprey) — second pass DEAD; multi-seed mixer a small upgrade
+- Second pass (features rebuilt from R18 items, a pass-2 mixer trained on the twin the same way): twin CV 0.8365 -> 0.8356 (-0.0009;
+  pass-1's in-sample output already 0.8365 vs its CV 0.8339), mean weight on the pass-1 vector 0.78; real NLL 1.73098 vs R18g 1.73084
+  (osprey_r26.py eval). Iteration is saturated.
+- Multi-seed: twin v3 regenerated with TWIN_SEED 7 and 8 (local env hooks in mg_c4_twin3.py / _fmt.py, defaults unchanged; same truth,
+  new simulated noise; Vhat cos 0.8330 each), each through the same chain (K24 FT + R10 w1.5 sphfit). Mixer trained on the 3 seeds
+  pooled (each in its own Procrustes frame; the same item held out in every seed): twin CV 0.8301 -> 0.8349 (+0.0047 vs +0.0039
+  single-seed; 1-5 clicks 0.6474 -> 0.6537, 6-20 0.8248 -> 0.8298, 21+ 0.9244 -> 0.9278). Real: NLL 1.73058 / within 0.79687 vs R18g
+  1.73084 / 0.79667 (-0.00026 NLL, +0.0002 within). Mixer on box-results: box6_r18ms_model.pt. Not yet tried: choice-NLL loss.

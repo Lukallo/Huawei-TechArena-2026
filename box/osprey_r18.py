@@ -81,14 +81,19 @@ class Mixer:
 def train():
     import torch
     torch.manual_seed(0); torch.set_num_threads(int(os.environ.get("NT", 16)))
-    z = np.load(os.environ["FEAT"]); F = torch.tensor(z["F"]); c = torch.tensor(z["counts"])
-    tr = np.load(os.environ["TRUTH"]); Vt = unit(tr["V"].astype(np.float64)); Vh = unit(z["F"][:, 0].astype(np.float64))
-    U_, _, Wt = np.linalg.svd(Vt.T @ Vh); Rm = U_ @ Wt                    # Procrustes: Vt @ Rm ~ Vh
-    Y = torch.tensor(unit(Vt @ Rm), dtype=torch.float32)
+    feats = os.environ["FEAT"].split(","); truths = os.environ["TRUTH"].split(",")
+    truths = truths * len(feats) if len(truths) == 1 else truths
+    Fs, cs, Ys = [], [], []
+    for fp, tp in zip(feats, truths):                                  # several twin seeds pooled; each in its own Vhat frame
+        z = np.load(fp); tr = np.load(tp); Vt = unit(tr["V"].astype(np.float64)); Vh = unit(z["F"][:, 0].astype(np.float64))
+        U_, _, Wt = np.linalg.svd(Vt.T @ Vh); Rm = U_ @ Wt                # Procrustes: Vt @ Rm ~ Vh
+        Fs.append(z["F"]); cs.append(z["counts"]); Ys.append(unit(Vt @ Rm))
+    F = torch.tensor(np.concatenate(Fs)); c = torch.tensor(np.concatenate(cs)); Y = torch.tensor(np.concatenate(Ys), dtype=torch.float32)
+    say(f"pooled {len(feats)} twin feature set(s): {len(F):,} item rows")
     s = invariants(F, c); mu, sd = s.mean(0), s.std(0) + 1e-6; s = (s - mu) / sd
     base = (torch.nn.functional.normalize(F[:, 0], dim=-1) * Y).sum(1)
     say(f"twin: Procrustes-aligned truth; cos(Vhat, truth) mean {base.mean():.4f}; invariants {s.shape[1]}")
-    fold = torch.tensor(np.random.default_rng(0).integers(0, 5, len(F)))
+    fold = torch.tensor(np.tile(np.random.default_rng(0).integers(0, 5, NI), len(F) // NI))   # same item held out in every seed
     oof = torch.zeros(len(F)); models = []
     for f in range(5):
         m = Mixer(s.shape[1], F.shape[1]); opt = torch.optim.Adam(m.net.parameters(), lr=3e-3, weight_decay=1e-5)
