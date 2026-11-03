@@ -101,7 +101,7 @@ if MODE == "val":
     ypool = P["y_va"] if "y_va" in P else None
     log(f"VAL r87{MODEL} seed {SEED}: frame AUC {roc_auc_score(yte, p):.5f}; pool rows {len(pp):,}, {miss.sum()} filled"
         + (f", pool AUC {roc_auc_score(ypool, pp):.5f}" if ypool is not None else ""))
-    np.save(f"{OUT}/r87{MODEL}{os.environ.get("TAG", "")}_va_seed{SEED}.npy", pp.astype(np.float32)); np.save(f"{OUT}/r87_Rva.npy", va)
+    np.save(f"{OUT}/r87{MODEL}{os.environ.get('TAG', '')}_va_seed{SEED}.npy", pp.astype(np.float32)); np.save(f"{OUT}/r87_Rva.npy", va)
 else:
     np.save(f"{OUT}/r87{MODEL}_ev_seed{SEED}.npy", p.astype(np.float32)); np.save(f"{OUT}/r87_ev_rowid.npy", rte.astype(str))
     log(f"FINAL r87{MODEL} seed {SEED}: {len(p):,} eval rows")
