@@ -278,7 +278,18 @@ def _varm(a):   # cycle 5: ARMS=V=<path.npy> scores any item-vector file through
 def _warm(a):   # W=<p1>|<p2>: taste blocks of both vector files side by side (feature union, no averaging)
     p1, p2 = a[2:].split('|'); t1 = taste_feats(unit(np.load(p1).astype(np.float64)).astype(F32)); t2 = taste_feats(unit(np.load(p2).astype(np.float64)).astype(F32))
     return run('W:' + os.path.basename(p1)[:-4] + '+' + os.path.basename(p2)[:-4], {**t1, **{k + '_2': v for k, v in t2.items()}}, EXPO_EST, CU_EST)
-res = [_varm(a) if a.startswith('V=') else _warm(a) if a.startswith('W=') else ARMS[a]() for a in sel]
+def _sarm(a):   # R16: S=<glob> mean over files of each taste column (posterior-predictive score average)
+    import glob as _g
+    fs = sorted(_g.glob(a[2:])); T_ = [taste_feats(unit(np.load(f).astype(np.float64)).astype(F32)) for f in fs]
+    return run(f'S:{len(fs)} files', {k: np.mean([t[k] for t in T_], 0).astype(F32) for k in T_[0]}, EXPO_EST, CU_EST)
+def _parm(a):   # R23: P=<npz> posterior-predictive mean taste term over samples (single taste column t_s)
+    z = np.load(a[2:]); Us, Vs = z['U'], z['V']
+    ts = np.mean([np.einsum('nd,nd->n', Us[k][vu].astype(np.float32), Vs[k][vi].astype(np.float32)) for k in range(len(Us))], 0).astype(F32)
+    return run(f'P:{len(Us)} posterior samples', {'t_s': ts}, EXPO_EST, CU_EST)
+def _qarm(a):   # matched control: single t_s column from a vector file with Rocchio users
+    Vq = unit(np.load(a[2:]).astype(np.float64)).astype(F32); Uq = unit(user_sum(Lu, Li, Vq)).astype(F32)
+    return run('Q:' + os.path.basename(a[2:])[:-4] + ' t_s only', taste_feats(Vq, Uq), EXPO_EST, CU_EST)
+res = [_varm(a) if a.startswith('V=') else _warm(a) if a.startswith('W=') else _sarm(a) if a.startswith('S=') else _parm(a) if a.startswith('P=') else _qarm(a) if a.startswith('Q=') else ARMS[a]() for a in sel]
 b0 = res[0]
 print('\narm, MNL global, MNL within, GBDT global, GBDT within, gain global, gain within (vs first arm)')
 for r in res:
