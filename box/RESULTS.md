@@ -348,3 +348,9 @@ Own caches: K24 (box/drivers/box6_fam2.sh k24 24; val 6.1 GB / final 9.3 GB peak
   Arm b (+ L28 expoB 7 = 163 cols): alone 0.81705, +0.00026 / +0.00011 (4/4): expoB adds nothing. box-results box4_j26{a,b}_{va,Rva,ev,Rev}.npy.
   Peaks: L14 cols 2.0-2.6 GB each, expoB 2.3 GB, nets as J23. 55 min wall.
 - J24 rgxg6 (box1, G6 per rg4 frame + rgx in the rg LightGBM, 7 seeds): rgxg6: alone 0.81423  within-event Spearman vs pool 0.955  (pool val 0.81802) | replacing rgxe: GATE rgxg6_norgxe: PASS house +0.00022 (4/4), fixed-weight w=8 | addition: GATE rgxg6: PASS house +0.00014 (4/4), fixed-weight w=8 | PASS: val + eval files ../jobs/j8/out_j8/{va,ev}_rgxg6.npy (rows pool_Rva / pool_Rev) ready to keep / combo
+- **J26 K20** (box6; box/drivers/box6_j26k20.sh = box4_j26.sh on box6's K20, reusing box6's K20 L14 b0 cols + expoB from J22a and the
+  G6-only g6x from J23; inputs a 156 / b 163 cols, 0 non-finite): val seeds 0/1 a 0.81690 / 0.81689, b 0.81683 / 0.81692 (~10 min,
+  4.8 GB each; per-epoch val peaks at epoch 6 ~0.8170 then flattens). 2-seed avg (seed corr val 0.997, ev 0.998): **arm a alone
+  0.81710, rho 0.966, vs pool + live kept +0.00022 (4/4) [25 15 26 24]e-5 w 14.8/48; over kept + box6_mnlx_g6k20s23 (w8) +0.00012
+  (4/4)**. Arm b (+expoB) +0.00022 / +0.00011: expoB adds nothing (as K24). box-results box6_j26k20{a,b}_{va,Rva,ev,Rev}.npy
+  (Rva = K20 v_Rva, Rev = final_Rev). Then box6 -> **osprey** (single-model research, box/OSPREY.md).
