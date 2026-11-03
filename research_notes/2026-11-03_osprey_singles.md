@@ -112,3 +112,21 @@ Reading: in a fixed basis the skip set carries no taste signal (0.48) and subtra
 useful part. The TRAINED version (user = mean clicked vecs + learned multiple of the skip mean, 11-way softmax, per-user temperature)
 is J15's YASASHWI70 taste model: osprey gates it (J15 step 5) when box1's final lands; box/osprey_yasmap.py maps its saved outputs to
 rowids without running their code.
+
+## J15 step 5: YASASHWI70 sub-models gated vs combo9 (osprey) — all DEAD
+Inputs: box1's VAL world (box-results box1_yas_v4_<variant>_1737676800_0.npy, data_v4 frame = pool val rows). Mapped without their
+cache or code: their World orders rows by event (train events first); data_v4/evaluation.csv is event-contiguous, so eval row r sits
+at World index n_train_rows + r (checked: indices are exactly 3,928,310 + [0, 479,089], unique); then data_v4/val_rowids.csv -> pool
+va_rowidx. Gate: box/drivers/box6_gate.sh vs the exact combo9 set.
+| variant | alone | rho vs combo9 | house | weight |
+|---|---|---|---|---|
+| stack8 | 0.80921 | 0.927 | -0.00000 (0/4) | 0.2 |
+| i12tf / i12t / i12t1 (tier + degree [+ refit]) | 0.80474 / 0.80408 / 0.80407 | 0.910 / 0.910 / 0.909 | -0.00000..-0.00001 | 0.5 |
+| i12l / i12u / i12s2 / i12a / i13u | 0.8026-0.8033 | 0.905-0.909 | -0.00001 | 0.2-0.5 |
+| i12b / i12c | 0.80179 / 0.80071 | 0.900 / 0.899 | -0.00000 / +0.00000 | 0.5 / 0 |
+| t7a / i11u / t3c / d12a / d12drop | 0.7902-0.7980 | 0.876-0.892 | ~0 | 0-0.2 |
+| n40 | 0.77913 | 0.828 | +0.00000 | 0 |
+| iaf / iafu / iaf2 (iALS dot) | 0.77701 / 0.77565 / 0.77321 | 0.812 / 0.811 / 0.804 | ~0 | 0-0.2 |
+Reading: the outside lineage IS decorrelated (iALS dot rho 0.80, the most different families screened tonight) but 0.004-0.04 weaker
+than combo9's members, and at that strength the refit gives them <= 0.5/48. Same lesson from the other side: 'different' without
+'strong' is absorbed too. Nothing tonight met both bars (alone >= 0.810, rho <= 0.95).
