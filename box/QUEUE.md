@@ -35,7 +35,7 @@ inputs (box3_mnlx_inputs.py + your J26 builder), seeds 0,1; gate as a replacemen
 Screen first on the val rows: within ≥ 0.80 standalone and rho ≤ 0.95 vs combo9, else stop. If it passes: columns in a no-backbone
 K24 family + G6 (box4 builds), gated over combo9.
 
-## J42 [RUNNING box4 (3 Nov 02:30)] New estimator class 2: Mult-VAE / RecVAE with skips as explicit negatives (+ warm-up clicks)
+## J42 [STOP box4 02:33: Mult-VAE (skips as negatives) within 0.607, rho 0.200 vs combo9 at epoch 5 (bar 0.80)] New estimator class 2: Mult-VAE / RecVAE with skips as explicit negatives (+ warm-up clicks)
 The old Mult-DAE kill was clicks-only and weak. Train per cutoff on pre-cutoff data only (the leak rule), user input = clicked +1 /
 skipped −w, decoder over items. Screen as J41 (within ≥ 0.80, rho ≤ 0.95 vs combo9 on the val rows); then the same family build path.
 
