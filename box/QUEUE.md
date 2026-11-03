@@ -8,7 +8,7 @@ updates the status here and logs numbers in RESULTS.md. Jobs without a dependenc
 Gate as a replacement on combo10's set (expect ±0.00001). Upload as box5_j40dk16a4s_*. box2: if it's within 0.00001, ship combo10bag4
 (combo10bag with the 4-seed K16) by 06:15 UTC; it becomes the 06:45 pick by box3's lower-variance rule.
 
-## J47d [DEAD over combo10 box4 04:39: avgsals + rare-item cols in one J26 K24 net alone 0.81741 (best single), +0.00001 (4/4), absorbed] avgsals K24 cache + J43's rare-item cols in one J26 net
+## J47d [DONE box4 04:40: absorbed over combo10: J47 alone 0.81717 +0.00000 (4/4), J47d (avgsals + J40d inputs) alone 0.81741 +0.00001 (4/4); avgsals cache GBDT +0.00146 but MNL net ~+0.0001] avgsals K24 cache + J43's rare-item cols in one J26 net
 Both of tonight's wins in one net (box/work/box4_j40dk24/mx_d_* inputs on the avgsals cache, rows identical). Gates: over combo10, vs kept,
 over kept + j26a4s, and REPLACING box5_j40dk16 / box4_j26a4s. 2 seeds, finals if it passes; box2 folds it into combo12 by 06:15 UTC.
 

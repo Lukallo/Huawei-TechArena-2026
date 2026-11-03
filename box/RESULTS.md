@@ -410,3 +410,6 @@ Own caches: K24 (box/drivers/box6_fam2.sh k24 24; val 6.1 GB / final 9.3 GB peak
   Gates: vs pool + kept **+0.00036 (4/4)** w 18.5/48; **over kept + 2-seed box5_j26k20a +0.00013 (4/4)** [13 12 13 12]e-5 w 17.5/48;
   over combo9 as a pure addition +0.00004 (4/4) w 6.5/48. Files box5_j40dk20_{va,Rva,ev,Rev}.npy on box-results (checked).
   J40d rare-item cols now PASS as replacements on all three lineages: K16 +0.00014 (box5), K24 +0.00012 (box4), K20 +0.00013 (box5).
+- 3 Nov 04:40 UTC: **J47 / J47d absorbed over combo10**: avgsals K24 cache (magpie's sphfit (+) signed-ALS average) lifts the cache GBDT 0.81256 -> 0.81402
+  (+0.00146), but inside the J26 MNL net only ~+0.0001 (J47 alone 0.81717; J47d with J43's rare-item inputs 0.81741, best single so far);
+  over combo10 +0.00000 / +0.00001 (4/4). J47 finals finishing for completeness; J47d finals not built (closed by the laptop).
