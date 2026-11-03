@@ -19,14 +19,14 @@ Mark items `[running: who]`, `[dead: one-line result]` or `[pass: ...]`. Add new
    exposure group, warm-up clickers) to its TRUE vector, with loss = cos to truth or the choice NLL under true users.
    Same for users. Apply the trained net to real evidence → new U/V → R6 harness → item2cols fast lane. Supervised
    denoising beats hand-made MAP if the twin is faithful.
-0. **R23 TWIN BAYES CEILING AT OUR DATA VOLUME** [running: magpie]: full-posterior MALA/HMC over U, V on the twin with the true b, g, c; posterior-predictive scoring. If it's ≤ +0.002 over sphfit, estimator work is exhausted.
+0. **R23 TWIN BAYES CEILING AT OUR DATA VOLUME** [moved to box4 (the laptop chain was killed by the memory reaper at 2500/3000; interim: posterior wide, cos 0.684 still rising vs sphfit 0.757)]: full-posterior MALA/HMC over U, V on the twin with the true b, g, c; posterior-predictive scoring. If it's ≤ +0.002 over sphfit, estimator work is exhausted.
 2. **R19 per-item adaptive estimator mixing:** [running: laptop agent, with R20] J46 mixed sphfit / sALS with one global weight 0.65. Fit the weight as a
    function of the item's evidence (clicks, skips, warm-up share), cross-fitted (or learned on the twin).
 3. **R20 split-half reliability shrinkage (noise2noise):** split each item's events into 2 halves, fit 2 vectors, and use
    cos(v_a, v_b) as a per-item reliability; shrink toward the exposure-group / popularity prior by that reliability.
 4. **R21 spectral / method-of-moments MNL** (Luce spectral ranking, tensor MoM) as a decorrelated item estimator, then
    averaged with sphfit (the averaging axis is the only one that has paid).
-5. **R22 exposure-propensity-weighted skips:** skips of items unlikely to be shown carry more information (IPW over the
+5. **R22 exposure-propensity-weighted skips:** [running: magpie] skips of items unlikely to be shown carry more information (IPW over the
    sampler mix) in the R10 fit.
 6. Whatever L1 (literature) ranks top.
 
