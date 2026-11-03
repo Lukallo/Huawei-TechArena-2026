@@ -16,3 +16,10 @@ cache recipes as in box/final/MANIFEST_combo8.md and MANIFEST_combo9.md; differe
 `box2_a2_combo10r.csv` md5 eca457cb07f475a5235cf33fdb4080a1: combo9 set + box4_j26a4s, box5_j26k16a4s; L33 bag over 16 event halves
 (BAG=16). Cross-host byte identity CONFIRMED on box3 (pinned 3.12 env, BAG=16 WRITE=, bag-mask fix applied): rebuilt md5 = shipped.
 This is the first cross-host check of the BAG recipe, the same path as combo10bag.
+
+## combo10bag (06:45 FILE per the pick rule: bag within 0.00001 of the refit)
+`box2_a2_combo10bag.csv` md5 **b8329b817be443f2b3ef83071d0ac1d2**: the combo10 set (same 18 families, md5s identical to combo10's md5.tsv),
+L33 bag over 16 event halves (BAG=16), deterministic wblend. Honest nested vs a2 +0.00049 (4/4) vs the refit's +0.00050 (box2).
+Repro: `box2_combo10bag_repro.zip`; `BAG=16 WRITE=<out.csv> .venv/bin/python box/box2_combo_va.py OUT combo10bag=<kept.json>:box2_a2_combo10bag.csv`
+(script with the bag half-mask fix, claude-dev after 03:24 UTC). **Cross-host byte identity CONFIRMED on box3** (pinned 3.12 env): rebuilt md5 = shipped;
+box2 confirmed the same on its host.
