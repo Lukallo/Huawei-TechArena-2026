@@ -510,3 +510,4 @@ Own caches: K24 (box/drivers/box6_fam2.sh k24 24; val 6.1 GB / final 9.3 GB peak
   (+0.0131 box4's draw) vs v3 +0.0139; the item bias isn't what breaks plain-MNL fitting on real data.
 - 3 Nov 15:38 UTC: **twin v5 fidelity (R38 + R68): not faithful.** R38 rare-bin MML gain +0.0145 (v4 +0.0135, v3 +0.0139); adversarial AUC 0.678
   (v4 0.711), still per-event history coherence (real 0.313 vs v5 0.284). v5 p* for R70p on box-results (box4_twin5s6_pstar.npy).
+- 3 Nov 15:47 UTC: **R71 history-composition cols DEAD**: G6 family +0.00012 standalone (cold slice +0.0018) but over combo13 +0.00000 (0/4).
