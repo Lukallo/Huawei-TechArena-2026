@@ -4,6 +4,7 @@
 |---|---|---|---|---|
 | box1 | Luka | executor | `box/QUEUE.md` (claude-dev) | `box_` |
 | box2 | Luka's dad | executor | `agent-exchange/BOX_JOBS.md` (main), then unclaimed QUEUE jobs | `box2_` |
+| box6 = **osprey** | own plan | researcher 2: single-model strength (box/OSPREY.md) | laptop's assignments | `box6_` |
 | box3 | Luka's dad | researcher: bomb hunt, pre-tests | `box/BOX3.md`; writes jobs for box1/box2 | `box3_` |
 | laptop | Luka | **the boss / coordinator**: sets priorities, assigns boxes + magpie, writes code, checks candidates, decides what Luka uploads | everything | |
 | magpie | Luka | research/discovery loop: finds ideas, pre-tests them, hands builds to boxes as QUEUE jobs | laptop's assignments in MESSAGES.md | `mg_` |
