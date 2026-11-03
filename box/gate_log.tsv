@@ -234,3 +234,4 @@ time	name	val	alone	rho_within	pool_val	verdict
 11-03 02:07	i2c_r10_g6	box/work/i2c_r10/fam_i2c_r10_g6_pva_bag.npy	0.81527	0.955	0.81802	PASS house +0.00013 (4/4), fixed-weight w=8
 11-03 02:13	i2c_r10w15_g6	box/work/i2c_r10w15/fam_i2c_r10w15_g6_pva_bag.npy	0.81537	0.954	0.81802	PASS house +0.00016 (4/4), fixed-weight w=8
 11-03 02:18	i2c_lw_r10umix_nc_w1_g6	box/work/i2c_lw_r10umix_nc_w1/fam_i2c_lw_r10umix_nc_w1_g6_pva_bag.npy	0.81518	0.955	0.81802	PASS house +0.00010 (4/4), fixed-weight w=8
+11-03 02:19	i2c_lw_g6	box/work/i2c_lw/fam_i2c_lw_g6_pva_bag.npy	0.81469	0.953	0.81802	PASS house +0.00005 (4/4), fixed-weight w=8
