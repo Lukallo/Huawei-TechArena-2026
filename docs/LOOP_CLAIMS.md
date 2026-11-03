@@ -160,3 +160,4 @@ owns: rglgb rinse (R1-R4), Q49 (BPMF/WALS sibling of rglgb), Q50 (LightGCN), B6/
 2026-11-03 06:20 | loop-magpie | C9 between-event: user x time/day-type has-click lift (-0.00001), exposure-segment c_u prior (no segment structure, +0.00003 3/4), H3 not run | DEAD
 2026-11-03 07:36 | loop-magpie | R1 twin fidelity: gaps = cold-start no-click (h_len 0) and item intercepts; both priced by combo9 (R1E -0.00001, R1I -0.00003) | DEAD
 2026-11-03 08:06 | loop-magpie | R6 user/utility forms (multi-interest K=2..4, soft-max/max over history, distance, length-kept, recency half-life): all lose to mean direction by +0.009..+0.16 NLL on real held-out events | DEAD
+2026-11-03 08:51 | loop-magpie | R8 item side: posterior-mean items (-0.0038 NLL, same axis as absorbed J46, -0.0009 on top), EM refit (+0.005), free sharpness (+0.009), higher-dim (+0.04..+0.07); transductive not run (rule; no new clicks) | DEAD
