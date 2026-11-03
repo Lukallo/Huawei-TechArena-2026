@@ -151,3 +151,4 @@ owns: rglgb rinse (R1-R4), Q49 (BPMF/WALS sibling of rglgb), Q50 (LightGCN), B6/
 2026-11-03 03:23 | loop-magpie | C5 joint 11-way MNL U+V, WALS-16, sALS alone, avg(sphfit, FT), feature-union as taste estimators (twin cos/recipe below sphfit) | DEAD
 2026-11-03 04:20 | loop-magpie | C5 E1-E4 (vMF posterior query, item-reliability query weights, plug-in/true c_u in sphfit, FT evidence regularisation): twin 1-10 cos -0.0002..+0.0006 vs bar +0.005 | DEAD
 2026-11-03 04:20 | loop-magpie | C6 H3 sALS user factor in the user query (+0.0003 stage), H4 sphfit refit from the average (halves gain), H5 FT-side averaging (0 on top), per-bucket weights, 3-way averages | DEAD
+2026-11-03 04:30 | loop-magpie | J46 avgsals K24 production family: +0.00140 standalone, over combo10 +0.00000 (absorbed); J47 net version pending | DEAD
