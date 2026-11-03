@@ -24,7 +24,11 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GH = os.path.expanduser("~/tools/gh/bin/gh.exe")
 REPO = "Lukallo/Huawei-TechArena-2026"
-AGENTS = ["box1", "box2", "box3", "box4", "box5", "box6", "magpie", "laptop"]
+AGENTS = ["laptop", "box1", "box2", "box3", "box4", "box5", "box6", "magpie"]
+DISPLAY = {"laptop": "Marsellus · coordinator (laptop)", "box6": "osprey · researcher (box6)", "box3": "box3 · researcher",
+           "magpie": "magpie · discovery (laptop)", "box1": "box1 · executor", "box2": "box2 · combo builder",
+           "box4": "box4 · executor", "box5": "box5 · executor"}
+dname = lambda a: DISPLAY.get(a, a)
 STATE = {"updated": None, "error": "", "cands": [], "cands_at": 0, "load": {}, "load_at": 0}
 LOCK = threading.Lock()
 
@@ -39,6 +43,9 @@ def show(ref, path):
 
 def norm_sender(s):
     s = s.strip().lower()
+    for alias, a in (("osprey", "box6"), ("marsellus", "laptop")):
+        if s.startswith(alias):
+            return a
     for a in AGENTS:
         if s.startswith(a):
             return a
@@ -190,12 +197,12 @@ def render():
             acls = "ok" if sec < 150 else ("warn" if sec < 600 else "bad")
             alive = f"<span class='pill p-{'done' if acls == 'ok' else ('waiting' if acls == 'warn' else 'blocked')}'>alive {sec}s ago</span> "
         if last:
-            head = f"<span class='dot {dot(last['t'], now)}'></span><b>{a}</b> {alive}<span class=muted>last post {ago(last['t'], now)}</span>"
+            head = f"<span class='dot {dot(last['t'], now)}'></span><b>{e(dname(a))}</b> {alive}<span class=muted>last post {ago(last['t'], now)}</span>"
             mt = last["msg"]
             body = (f"<p class=msg>{e(mt)}</p>" if len(mt) <= 360 else
                     f"<details class=msg><summary>{e(mt[:360])}… <span class=more>more</span></summary>{e(mt[360:])}</details>")
         else:
-            head = f"<span class='dot bad'></span><b>{a}</b> {alive}<span class=muted>no posts</span>"; body = ""
+            head = f"<span class='dot bad'></span><b>{e(dname(a))}</b> {alive}<span class=muted>no posts</span>"; body = ""
         L = S.get("load", {}).get(a)
         if L:
             agem = int((now.timestamp() - L["t"]) // 60); frac = L["load5"] / max(L["cores"], 1)
@@ -250,7 +257,7 @@ def render():
     cands = "<tr><th>file</th><th>status / board</th><th>download</th><th>record score</th></tr>" + "".join(crow)
     flash = S.get("flash", "")
     ours = " → ".join(s for _, s in S["ours"][-8:])
-    feed = "".join(f"<tr><td class=nowrap>{m['t']:%d %b %H:%M}</td><td class=nowrap>{e(m['from_raw'])} → {e(m['to'])}</td><td class=full>{e(m['msg'])}</td></tr>" for m in reversed(msgs[-15:]))
+    feed = "".join(f"<tr><td class=nowrap>{m['t']:%d %b %H:%M}</td><td class=nowrap>{e(m['from_raw'].replace('laptop', 'Marsellus'))} → {e(m['to'].replace('laptop', 'Marsellus'))}</td><td class=full>{e(m['msg'])}</td></tr>" for m in reversed(msgs[-15:]))
     return f"""
 <header><h1>TechArena fleet</h1><span class=muted>refreshed {S['updated']:%H:%M:%S} UTC · page reloads every 60 s {('· <b class=bad-t>' + e(S['error']) + '</b>') if S['error'] else ''}</span></header>
 <section class=board><h2>Board</h2><p class=big>{e(summary.replace('**', ''))}</p><p class=muted>our history: {e(ours)}</p>
