@@ -12,6 +12,7 @@ Mark items `[running: who]`, `[dead: one-line result]` or `[pass: ...]`. Add new
 - R25 extend the R18 mixer with estimator views (aligned sALS, FT, three-view) trained on the twin [running: laptop agent]
 
 ## Next (in priority order)
+- **R26 USER-SIDE R18 mixer** [running: osprey]: the same twin-trained equivariant mixer for USERS: views = Rocchio mean of the clicked items (R18 V), skipped-item means split by event type, warm-up vs in-window click means, the exposure-profile vector; invariants = counts, recency, pairwise cos; target = true u. Apply to real → R6 harness (users are form (a)) → fast lane.
 1. **R18 AMORTISED ESTIMATOR TRAINED ON THE TWIN.** [running: osprey; POSITIVE on NLL: real R6 harness -0.00499 vs production (-0.00263 over R10), within 0.79656; fast lane running on box6 + box3] The twin matches real data (R1), and there the truth is known. Train a
    net that maps an item's raw evidence (clicker user vectors, skipper vectors in clicked / no-click events, counts,
    exposure group, warm-up clickers) to its TRUE vector, with loss = cos to truth or the choice NLL under true users.
