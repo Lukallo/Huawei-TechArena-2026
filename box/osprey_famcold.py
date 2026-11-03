@@ -1,0 +1,22 @@
+#!/usr/bin/env python3
+"""osprey R61(b): box/box3_famx.py (FEXTRA = G6, unchanged) plus ROWSEL=coldw: training rows whose event has h_len <= COLD_H (default 4)
+get weight COLD_W (default 3), all others 1. Tests whether the cold slice is limited by its share of the training rows.
+  COLD_W=3 ROWSEL=coldw FEXTRA=... MODE=val DIR=box/work/k24 NAME=... python box/osprey_famcold.py
+"""
+import os
+import sys
+
+here = os.path.dirname(os.path.abspath(__file__))
+src = open(os.path.join(here, "box3_famx.py")).read()
+old = "elif ROWSEL:\n    raise SystemExit"
+new = ('elif ROWSEL == "coldw":\n'
+       '    _T = np.load("data/train.npz"); _hl = np.diff(_T["h_off"])[_T["r_ev"][Rtr]]\n'
+       '    _c = _hl <= int(os.environ.get("COLD_H", 4)); wts = np.where(_c, float(os.environ.get("COLD_W", 3)), 1.0).astype(F32)\n'
+       '    say(f"  coldw: {_c.mean():.3f} of training rows cold (h_len <= {os.environ.get(\'COLD_H\', 4)}), weight {os.environ.get(\'COLD_W\', 3)}")\n'
+       'elif ROWSEL:\n    raise SystemExit')
+# box3_famx.py exec's family.py's source after its own patch; patch that source string inside it
+assert src.count('src = open(os.path.join(here, "family.py")).read()') == 1
+src = src.replace('src = open(os.path.join(here, "family.py")).read()',
+                  'src = open(os.path.join(here, "family.py")).read()\nassert src.count(%r) == 1\nsrc = src.replace(%r, %r)' % (old, old, new))
+sys.argv[0] = os.path.join(here, "box3_famx.py")
+exec(compile(src, os.path.join(here, "box3_famx.py"), "exec"), {"__name__": "__main__", "__file__": os.path.join(here, "box3_famx.py")})
