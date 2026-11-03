@@ -21,7 +21,7 @@ c = int(sys.argv[1]); F = "/home/dcvetkovic/work/nesto/jobs/adarsh-r7-1/data/rg/
 TRAIN_CSV = "/home/dcvetkovic/work/nesto/jobs/adarsh-r7-1/data/rg/repo/train.csv"
 frames = [(t, e) for e in (1737676800, 1737936000) for t in ("day", "first") if c < e and os.path.exists(f"{F}/rg4_{c}_{t}_{e}.parquet")]
 frames += [(t, 0) for t in ("val", "eval") if os.path.exists(f"{F}/rg4_{c}_{t}_0.parquet")]
-todo = [(t, e) for t, e in frames if not os.path.exists(f"{F}/rgxg6rare_{c}_{t}_{e}.parquet")]
+todo = [(t, e) for t, e in frames if not os.path.exists(f"{F}/rgxg6rare_{c}_{t}_{e}.parquet") and os.path.exists(f"{F}/rgxg6_{c}_{t}_{e}.parquet")]
 if not todo:
     say(f"cutoff {c}: nothing to do"); sys.exit(0)
 Tz = np.load("data/train.npz"); Ez = np.load("data/eval.npz")
