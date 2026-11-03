@@ -11,3 +11,8 @@ cache recipes as in box/final/MANIFEST_combo8.md and MANIFEST_combo9.md; differe
   box/drivers/box5_j40d.sh, appended to the K16 J26 MNL inputs, seeds 0,1); box4_j26a4s (J37: J26a K24 seeds 0-3) and box5_j26k16a4s (J38, weight 0).
 - **Cross-host byte identity CONFIRMED** (box3, fresh Python 3.12 venv from the lock file, box2's deterministic box2_combo_va.py WRITE=,
   all 18 members md5-checked): rebuilt md5 ea3f3feff4dc2d8a8c39dd7a16c21c8e = shipped.
+
+## combo10r (variance-trimmed variant, superseded by combo10 / combo10bag)
+`box2_a2_combo10r.csv` md5 eca457cb07f475a5235cf33fdb4080a1: combo9 set + box4_j26a4s, box5_j26k16a4s; L33 bag over 16 event halves
+(BAG=16). Cross-host byte identity CONFIRMED on box3 (pinned 3.12 env, BAG=16 WRITE=, bag-mask fix applied): rebuilt md5 = shipped.
+This is the first cross-host check of the BAG recipe, the same path as combo10bag.
