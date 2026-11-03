@@ -53,8 +53,8 @@ for s in specs:
         evr = np.arange(len(G.y))[::10]; ws = []
         for b in range(NB):
             r = np.random.default_rng(1000 + b).random(len(evr)) < 0.5
-            sub = np.zeros(len(G.y), bool); sub[np.repeat(evr[r], 10) + np.tile(np.arange(10), r.sum())] = True
-            ws.append(caruana(Xv[sub], G.y[sub]))
+            half = np.zeros(len(G.y), bool); half[np.repeat(evr[r], 10) + np.tile(np.arange(10), r.sum())] = True
+            ws.append(caruana(Xv[half], G.y[half]))
         w = np.mean(ws, 0)
     else:
         w = caruana(Xv, G.y)
