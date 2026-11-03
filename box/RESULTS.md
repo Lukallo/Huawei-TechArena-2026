@@ -564,3 +564,8 @@ Own caches: K24 (box/drivers/box6_fam2.sh k24 24; val 6.1 GB / final 9.3 GB peak
 - Files: `research_notes/2026-11-03_box6_r98_P2.tsv`; script `box/box6_r98_p2.py`. Watchers + box6 beacon restarted (23:57Z line).
 - 3 Nov 23:12 UTC: **R98 offsets (box4)**: weak members carry ONE between-event signal (event mean of z); DEMEAN = 0 always. Best carrier box5_r95clogit:
   +0.00006 4/4 on 14a, split +0.00005 4/4 (P 0.98) on P2 → **P4 = P2 + 0.147 m + 0.059 (z - m)**. On P4: R78 dead (90 % of its event mean = r95clogit's).
+
+## box6 (osprey) — R111 H4/H5, real vs twin v3 (3 Nov 23:4x UTC)
+- **H4 empty-history outside constant** (joint-MAP b14 U/V, beta 14, gamma/c_E/c_N ML on events < C4): real empty 0.436 / non-empty 0.630, c_E 6.727 c_N 6.440, **c_E-c_N +0.287**; twin v3 0.540 / 0.628, c_E 6.066 c_N 6.426, **-0.360**. Real > twin by +0.65 logit; box4's Rocchio/K14 estimator gave +0.971 vs +0.741 (+0.23). Raw gap and direction robust; twin's c sign estimator-sensitive. NLL gain 7e-6/event real, 1.1e-5 twin → fidelity item, not a blend lever.
+- **H5 persistence**: 342,688 consecutive event pairs / 43,464 users. Real: has_t +0.0833 (se .0019), a_t1 +0.1344 (se .0013), interaction -0.0079 (se .0016). Twin v3: has_t +0.0687 (se .0019), a_t1 +0.1344, interaction -0.0063. Twin reproduces alignment exactly, understates persistence by +0.0146 (5.4 SE). Tables `research_notes/2026-11-03_box6_r111_h4.tsv` / `_h5.tsv`; script `box/box6_r111.py`.
+- **R115 proposal (not started):** last-event has-click offset; event-level 1[previous event clicked], probit, P4, staircase+bootstrap; expected +0.00001..+0.00003.
