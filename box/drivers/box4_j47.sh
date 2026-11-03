@@ -35,7 +35,7 @@ for f in ("v_Rtr", "v_Rva", "final_Rtr", "final_Rev"):
 print("ROWS_OK: k24avg cache rows == k24 (J26 arm-a inputs reusable)")
 PY
 # 3. nets (wait for J43's nets to finish so the cores are free)
-while pgrep -f "TAG=box4_j40dk24" >/dev/null || [ -n "$(ps -u $USER -o args | grep 'box3_mnlx.py' | grep -v grep | head -1)" ]; do sleep 30; done
+# (J43 finished before this point; the earlier wait loop matched its own launcher shell and never exited: removed)
 net() { s=$1; m=$2
   if [ $m = val ]; then [ -f $A/v_${T}_va_seed$s.npy ] || EXPO_TR=$J/mx_a_tr.npy EXPO_VA=$J/mx_a_va.npy LOSS=mnl SEED=$s TAG=$T \
       DATA_DIR=$A CACHE_PRE=v_ N_THREADS=22 $PK python box/box3_mnlx.py val > box/logs/${T}_s$s.log 2>&1
