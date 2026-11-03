@@ -1,6 +1,6 @@
 # Phase 1 leaderboard (semi-live)
 
-Fetched 2026-11-03 10:48 UTC. 71 teams. Changes since the previous fetch are marked.
+Fetched 2026-11-03 11:03 UTC. 71 teams. Changes since the previous fetch are marked.
 
 **Learn2RecSmartly: #18 at 0.832342.** #15 is 0.832727, so we are below the line by 0.000385.
 
@@ -11,7 +11,7 @@ Fetched 2026-11-03 10:48 UTC. 71 teams. Changes since the previous fetch are mar
 | 3 | NextToken | 0.834438 |  |
 | 4 | CSDT | 0.833477 |  |
 | 5 | Technological University Dublin | 0.833180 |  |
-| 6 | The Dark Triad | 0.833170 | +0.000115 |
+| 6 | The Dark Triad | 0.833170 |  |
 | 7 | prjkt-avengers | 0.833157 |  |
 | 8 | Team Signal | 0.833103 |  |
 | 9 | What?! | 0.833077 |  |
@@ -31,7 +31,7 @@ Fetched 2026-11-03 10:48 UTC. 71 teams. Changes since the previous fetch are mar
 | 23 | ⚡THUNDERSTORM~Boom⚡Ka⚡Ka | 0.830479 |  |
 | 24 | Triple T | 0.830441 |  |
 | 25 | Beyond Baseline | 0.830333 |  |
-| 26 | Success | 0.829594 |  |
+| 26 | Success | 0.829834 | +0.000240 |
 | 27 | Rustaceans | 0.829556 |  |
 | 28 | Recommended For You | 0.829311 |  |
 | 29 | Yeepee | 0.829117 |  |
@@ -49,7 +49,7 @@ Fetched 2026-11-03 10:48 UTC. 71 teams. Changes since the previous fetch are mar
 | 41 | HackBots | 0.825658 |  |
 | 42 | SignalRank – Lean Sequential Recommender | 0.825657 |  |
 | 43 | VNAI | 0.825513 |  |
-| 44 | DCU_IT | 0.824804 | +0.001063 |
+| 44 | DCU_IT | 0.824804 |  |
 | 45 | MCMF | 0.824783 |  |
 | 46 | BotProof Rec | 0.824635 |  |
 | 47 | Orbit | 0.824300 |  |
