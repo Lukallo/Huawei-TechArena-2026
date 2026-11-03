@@ -24,3 +24,8 @@ Seed 0: full K32 A5 +0.0000317 [5.5 0.9 6.0 0.3] 4/4 P 0.920; lift K32 A5 +0.000
 lift K128 A5 -0.0000201. **k-means seeds 1/2/3 of full K32 A5: -0.0000055 / -0.0000042 / -0.0000141** → seed 0 was partition luck.
 5-seed averages (log r): K16 -0.0000052 (2/4); K32 +0.0000110 (3/4) P 0.77; K64 +0.0000187 [1.9 1.8 1.8 2.0] 4/4 P 0.841 p10 -6e-6 (sub-bar).
 Event corr F24 0.02-0.19, R102 0.36-0.39. Lesson: re-screen any single-partition / single-seed pass on other seeds before posting.
+
+## W5 item quality intercepts inside the joint MNL (U, V fixed) — DEAD (23:45, diag/wolf_icpt.py) — base now P4
+EB prior s 0.132 (raw sd 0.513, noise var 0.246 on 50+-showing items), posterior sd(b) 0.039, corr with log showings -0.57.
+b row: alone 0.4958; ADD -0.0000014 (1/4); MEAN +0.0000034 (3/4, g < 0) P 0.93; DEMEAN -0.0000128. dlp (log p with b - without):
+ADD +0.0000070 4/4 at g -0.01 (wrong sign for a quality term), P 0.73. Nothing near the bar.
