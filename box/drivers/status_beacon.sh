@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Status beacon for the dashboard: every 5 min, upload box/logs/<BOX>.json (load, cores, RAM, disk, python jobs, top
+# Status beacon for the dashboard: every INT s (default 60), upload box/logs/<BOX>.json (load, cores, RAM, disk, python jobs, top
 # processes) as an asset of release `box-status` (overwritten, no commits).
 #   BOX=box1 nohup bash box/drivers/status_beacon.sh > box/logs/beacon.out 2>&1 &
 cd "$(git rev-parse --show-toplevel)"; PY=.venv/bin/python; [ -x "$PY" ] || PY=python3
@@ -25,5 +25,5 @@ json.dump({"box": box, "t": int(time.time()), "cores": cores, "load1": l1, "load
            "disk_free_gb": round(du.free / 2**30), "python_procs": npy, "top": top}, open(out, "w"))
 EOF
   cp "$F" "/tmp/$BOX.json" 2>/dev/null; $PY box/ghrel.py upload box-status "$F" > /dev/null 2>&1 || echo "$(date +%T) upload failed"
-  sleep 300
+  sleep "${INT:-60}"
 done

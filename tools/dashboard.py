@@ -112,7 +112,7 @@ def refresh():
             STATE["cands_at"] = time.time()
         except Exception:
             pass
-    if time.time() - STATE["load_at"] > 120 and os.path.exists(GH):
+    if time.time() - STATE["load_at"] > 50 and os.path.exists(GH):
         d = os.path.join(ROOT, "box", "logs", "status_dl"); os.makedirs(d, exist_ok=True)
         subprocess.run([GH, "release", "download", "box-status", "--repo", REPO, "--pattern", "*.json", "--dir", d, "--clobber"],
                        capture_output=True, text=True)
@@ -183,13 +183,19 @@ def render():
         last = mine[-1] if mine else None
         running = [j for j in jobs_all if "running" in j["status"].lower() and a in owners(j["status"])]
         jl = "".join(f"<li><b>{e(j['id'])}</b> {e(j['title'][:90])}</li>" for j in running) or "<li class=muted>no claimed RUNNING job</li>"
+        Lb = S.get("load", {}).get(a)
+        alive = ""
+        if Lb:
+            sec = int(now.timestamp() - Lb["t"])
+            acls = "ok" if sec < 150 else ("warn" if sec < 600 else "bad")
+            alive = f"<span class='pill p-{'done' if acls == 'ok' else ('waiting' if acls == 'warn' else 'blocked')}'>alive {sec}s ago</span> "
         if last:
-            head = f"<span class='dot {dot(last['t'], now)}'></span><b>{a}</b> <span class=muted>last post {ago(last['t'], now)}</span>"
+            head = f"<span class='dot {dot(last['t'], now)}'></span><b>{a}</b> {alive}<span class=muted>last post {ago(last['t'], now)}</span>"
             mt = last["msg"]
             body = (f"<p class=msg>{e(mt)}</p>" if len(mt) <= 360 else
                     f"<details class=msg><summary>{e(mt[:360])}… <span class=more>more</span></summary>{e(mt[360:])}</details>")
         else:
-            head = f"<span class='dot bad'></span><b>{a}</b> <span class=muted>no posts</span>"; body = ""
+            head = f"<span class='dot bad'></span><b>{a}</b> {alive}<span class=muted>no posts</span>"; body = ""
         L = S.get("load", {}).get(a)
         if L:
             agem = int((now.timestamp() - L["t"]) // 60); frac = L["load5"] / max(L["cores"], 1)
