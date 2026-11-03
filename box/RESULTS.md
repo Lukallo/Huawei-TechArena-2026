@@ -341,3 +341,8 @@ Own caches: K24 (box/drivers/box6_fam2.sh k24 24; val 6.1 GB / final 9.3 GB peak
   +G6 0.83557 (n* 1160/1000): **d +0.00010, event folds [4 13 4 21]e-5 (4/4)**, within rho 0.991. Per member at 600 rounds
   (cfg/seed): 0/1 +0.00010, 0/2 +0.00006, 1/1 +0.00014, 1/2 +0.00005 (all > 0). **G6 HOLDS on day 6 on a second lineage**, at about
   half its day-4 size (box3 K24 day 4 +0.00035; box5 K24 day 6 +0.00012, 3/4). Families 17-18 min, 8.6 / 9.9 GB.
+- 3 Nov 00:40 UTC: **J26 K24 (all-blocks MNL net: G6 MNL exposure net + L14 b0 per-day cols) PASS**, driver box4_j26.sh + box4_j26_inputs.py.
+  Arm a (expo 51 + G6 35 + L14 70 = 156 cols): seeds 0.81690/0.81687, 2-seed alone 0.81708, rho 0.965; GATE vs pool + live kept (0.81802)
+  PASS +0.00026 (4/4) [29 17 28 30]e-5 w 16.0/48; vs kept + box4_mnlx_g6s23 (0.81816) PASS +0.00012 (4/4) [13 8 14 14]e-5 w 14.8/48.
+  Arm b (+ L28 expoB 7 = 163 cols): alone 0.81705, +0.00026 / +0.00011 (4/4): expoB adds nothing. box-results box4_j26{a,b}_{va,Rva,ev,Rev}.npy.
+  Peaks: L14 cols 2.0-2.6 GB each, expoB 2.3 GB, nets as J23. 55 min wall.
