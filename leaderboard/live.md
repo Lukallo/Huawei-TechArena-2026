@@ -1,14 +1,14 @@
 # Phase 1 leaderboard (semi-live)
 
-Fetched 2026-11-03 00:44 UTC. 71 teams. Changes since the previous fetch are marked.
+Fetched 2026-11-03 01:14 UTC. 71 teams. Changes since the previous fetch are marked.
 
-**Learn2RecSmartly: #18 at 0.832191.** #15 is 0.832727, so we are below the line by 0.000536.
+**Learn2RecSmartly: #18 at 0.832342.** #15 is 0.832727, so we are below the line by 0.000385.
 
 | # | Team | Score | Change |
 |---|---|---|---|
 | 1 | Latent Space | 0.834673 |  |
 | 2 | Cybots | 0.834509 |  |
-| 3 | NextToken | 0.834384 | +0.000022 |
+| 3 | NextToken | 0.834384 |  |
 | 4 | CSDT | 0.833477 |  |
 | 5 | Technological University Dublin | 0.833180 |  |
 | 6 | Team Signal | 0.833103 |  |
@@ -16,14 +16,14 @@ Fetched 2026-11-03 00:44 UTC. 71 teams. Changes since the previous fetch are mar
 | 8 | prjkt-avengers | 0.833063 |  |
 | 9 | Slopify⁶⁷ | 0.833052 |  |
 | 10 | access-1 | 0.833008 |  |
-| 11 | The Dark Triad | 0.832982 | +0.000567 |
+| 11 | The Dark Triad | 0.832982 |  |
 | 12 | free lunch | 0.832977 |  |
 | 13 | PROMETHEUS | 0.832845 |  |
 | 14 | P3 Labs | 0.832748 |  |
 | 15 ✂ | Rererererecommendation | 0.832727 |  |
 | 16 | YLZ | 0.832601 |  |
 | 17 | Nova | 0.832491 |  |
-| 18 | **Learn2RecSmartly** | 0.832191 |  |
+| 18 | **Learn2RecSmartly** | 0.832342 | +0.000151 |
 | 19 | Epsilon | 0.831467 |  |
 | 20 | SSS | 0.831130 |  |
 | 21 | MUnemployed | 0.830970 |  |
