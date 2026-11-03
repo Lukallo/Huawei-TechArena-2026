@@ -128,6 +128,26 @@ def refresh():
                      updated=dt.datetime.now(dt.timezone.utc), error="")
 
 
+SCORES = os.path.join(ROOT, "box", "board_scores.tsv")
+
+
+def read_scores():
+    try:
+        return {r["name"]: r for r in csv.DictReader(open(SCORES, encoding="utf-8"), delimiter="	")}
+    except Exception:
+        return {}
+
+
+def write_score(name, score):
+    rows = read_scores()
+    rows[name] = {"name": name, "board": f"{float(score):.6f}", "recorded_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M"),
+                  "note": rows.get(name, {}).get("note", "")}
+    with open(SCORES, "w", encoding="utf-8", newline="") as f:
+        w = csv.DictWriter(f, ["name", "board", "recorded_utc", "note"], delimiter="	"); w.writeheader()
+        for r in sorted(rows.values(), key=lambda r: r["recorded_utc"]):
+            w.writerow({k: r.get(k, "") for k in ["name", "board", "recorded_utc", "note"]})
+
+
 def loop():
     while True:
         try:
@@ -208,7 +228,21 @@ def render():
         hdr = "<tr><th>job</th><th>status</th><th>box</th><th>when</th><th>title / detail</th></tr>"
         return hdr + "".join(out)
     q = jobrows(S["queue"], True); ib = jobrows(S["inbox"][-16:][::-1], False)
-    cands = "".join(f"<tr><td>{e(n)}</td><td>{e(t[:16].replace('T', ' '))}</td></tr>" for n, t in S["cands"][:8])
+    scores = read_scores(); local = set(os.listdir(ROOT))
+    crow = []
+    for n, t in S["cands"]:
+        sc = scores.get(n)
+        st = (f"<span class='pill p-done'>UPLOADED</span> <b>{e(sc['board'])}</b> <span class=muted>{e(sc['recorded_utc'][5:])} {e(sc['note'])}</span>"
+              if sc else "<span class='pill p-open'>NOT UPLOADED</span>")
+        gh = f"https://github.com/{REPO}/releases/download/box-candidates/{n}"
+        have = n in local
+        crow.append(f"<tr><td><b>{e(n)}</b><div class=detail>{e(t[:16].replace('T', ' '))} UTC</div></td><td>{st}</td>"
+                    f"<td class=nowrap><a href='{gh}'>GitHub</a> · <a href='/fetch?name={e(n)}'>{'re-save' if have else 'save to folder'}</a>"
+                    f"{' <span class=muted>(in folder)</span>' if have else ''}</td>"
+                    f"<td><form method=post action=/record class=rec><input type=hidden name=name value='{e(n)}'>"
+                    f"<input name=score size=9 placeholder='0.83xxxx' value='{e(sc['board']) if sc else ''}'><button>save</button></form></td></tr>")
+    cands = "<tr><th>file</th><th>status / board</th><th>download</th><th>record score</th></tr>" + "".join(crow)
+    flash = S.get("flash", "")
     ours = " → ".join(s for _, s in S["ours"][-8:])
     feed = "".join(f"<tr><td class=nowrap>{m['t']:%d %b %H:%M}</td><td class=nowrap>{e(m['from_raw'])} → {e(m['to'])}</td><td class=full>{e(m['msg'])}</td></tr>" for m in reversed(msgs[-15:]))
     return f"""
@@ -216,8 +250,8 @@ def render():
 <section class=board><h2>Board</h2><p class=big>{e(summary.replace('**', ''))}</p><p class=muted>our history: {e(ours)}</p>
 <table>{lb}</table></section>
 <h2>Boxes and agents</h2><div class=grid>{''.join(cards)}</div>
-<div class=two><section><h2>Latest gates</h2><table><tr><th>time</th><th>family</th><th>alone</th><th>ρ</th><th>verdict</th></tr>{gates}</table></section>
-<section><h2>Candidates (box-candidates)</h2><table>{cands}</table></section></div>
+<section><h2>Latest gates</h2><table><tr><th>time</th><th>family</th><th>alone</th><th>ρ</th><th>verdict</th></tr>{gates}</table></section>
+<section><h2>Candidates (box-candidates)</h2>{('<p class=flash>' + e(flash) + '</p>') if flash else ''}<table>{cands}</table></section>
 <div class=two><section><h2>Queue (claude-dev)</h2><table>{q}</table></section><section><h2>Team inbox (main, latest)</h2><table>{ib}</table></section></div>
 <section><h2>Message feed</h2><table class=feed>{feed}</table></section>"""
 
@@ -235,11 +269,39 @@ table{border-collapse:collapse;width:100%;background:var(--card);border:1px soli
 td,th{padding:4px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}tr.us td{background:var(--us);font-weight:600}
 tr.run td{background:var(--run)}tr.dead td{background:var(--dead);color:var(--muted)}tr.pass td{background:var(--pass)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media (max-width:900px){.two{grid-template-columns:1fr}}
-.feed td:first-child{white-space:nowrap}.nowrap{white-space:nowrap}.full{white-space:pre-wrap;word-break:break-word}.detail{font-size:12px;color:var(--muted);margin-top:2px}.more{color:var(--muted);font-size:12px}details.msg summary{cursor:pointer;list-style:none}.pill{display:inline-block;padding:1px 7px;border-radius:9px;font-size:11px;font-weight:700;letter-spacing:.3px;color:#fff}.p-running{background:#2563eb}.p-open{background:#0d9488}.p-waiting{background:#a16207}.p-blocked{background:#dc2626}.p-standing{background:#6b7280}.p-parked{background:#9333ea}.p-done{background:#16a34a}.p-dead{background:#9ca3af}.p-other{background:#6b7280}tr.b-dead td{color:var(--muted)}tr.b-running td{background:var(--run)}.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:6px 0 2px}.bar span{display:block;height:100%}.top{margin:2px 0 0;padding-left:16px;font-size:12px;color:var(--muted)}</style></head><body>@@BODY@@</body></html>"""
+.feed td:first-child{white-space:nowrap}.nowrap{white-space:nowrap}.flash{background:var(--pass);padding:6px 10px;border-radius:6px}.rec input{width:90px}a{color:#2563eb}.full{white-space:pre-wrap;word-break:break-word}.detail{font-size:12px;color:var(--muted);margin-top:2px}.more{color:var(--muted);font-size:12px}details.msg summary{cursor:pointer;list-style:none}.pill{display:inline-block;padding:1px 7px;border-radius:9px;font-size:11px;font-weight:700;letter-spacing:.3px;color:#fff}.p-running{background:#2563eb}.p-open{background:#0d9488}.p-waiting{background:#a16207}.p-blocked{background:#dc2626}.p-standing{background:#6b7280}.p-parked{background:#9333ea}.p-done{background:#16a34a}.p-dead{background:#9ca3af}.p-other{background:#6b7280}tr.b-dead td{color:var(--muted)}tr.b-running td{background:var(--run)}.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:6px 0 2px}.bar span{display:block;height:100%}.top{margin:2px 0 0;padding-left:16px;font-size:12px;color:var(--muted)}</style></head><body>@@BODY@@</body></html>"""
 
 
 class H(BaseHTTPRequestHandler):
+    def _back(self, msg):
+        with LOCK:
+            STATE["flash"] = msg
+        self.send_response(303); self.send_header("Location", "/"); self.end_headers()
+
+    def do_POST(self):
+        from urllib.parse import parse_qs
+        n = int(self.headers.get("Content-Length", 0)); q = parse_qs(self.rfile.read(n).decode("utf-8"))
+        name = q.get("name", [""])[0]; score = q.get("score", [""])[0].strip()
+        if self.path == "/record" and name in {c for c, _ in STATE["cands"]}:
+            try:
+                v = float(score); assert 0.5 < v < 1
+                write_score(name, v); return self._back(f"recorded {name}: {v:.6f}")
+            except Exception:
+                return self._back(f"not a valid score: {score!r}")
+        return self._back("unknown request")
+
     def do_GET(self):
+        from urllib.parse import urlparse, parse_qs
+        u = urlparse(self.path)
+        if u.path == "/fetch":
+            name = parse_qs(u.query).get("name", [""])[0]
+            if name not in {c for c, _ in STATE["cands"]}:
+                return self._back("unknown candidate")
+            r = subprocess.run([GH, "release", "download", "box-candidates", "--repo", REPO, "--pattern", name, "--dir", ROOT, "--clobber"],
+                               capture_output=True, text=True)
+            return self._back(f"saved {name} to the project folder" if r.returncode == 0 else f"download failed: {r.stderr[:200]}")
+        if u.path != "/":
+            self.send_response(404); self.end_headers(); return
         body = PAGE.replace("@@BODY@@", render()).encode("utf-8")
         self.send_response(200); self.send_header("Content-Type", "text/html; charset=utf-8")
         self.send_header("Content-Length", str(len(body))); self.end_headers(); self.wfile.write(body)
