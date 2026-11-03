@@ -2368,7 +2368,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   exposure weights there use pre-cutoff train impressions only (stricter than r5b_expo, which also adds the target
   slates). mg_head LEAKTEST covers the head columns. Clean under the team rule.
 
-## JOB-magpie-33 [RUNNING box1 (claimed 3 Nov 01:45 UTC); val files only] box1 (needs its val files: pool, kept, every gate_log val file): B10 eval-item-mix weighted selection: val rows re-weighted to eval item-click mix (F16 0.219/0.485/1.157/2.718, label-free), then house gate, drop-one, nested Caruana and B5 re-admission unweighted vs weighted on the SAME folds; candidate box_b10_evw.csv only if the weighted recipe changes the blend (val files only, ~45-75 min at --jobs 48)
+## JOB-magpie-33 [DONE box1: DEAD (weighted fit -0.00002 14/40, no flips; report box/b10_evalmix.md)]; val files only] box1 (needs its val files: pool, kept, every gate_log val file): B10 eval-item-mix weighted selection: val rows re-weighted to eval item-click mix (F16 0.219/0.485/1.157/2.718, label-free), then house gate, drop-one, nested Caruana and B5 re-admission unweighted vs weighted on the SAME folds; candidate box_b10_evw.csv only if the weighted recipe changes the blend (val files only, ~45-75 min at --jobs 48)
 - from: loop-magpie · posted: 2026-11-02 17:53 · for: **box1**
 - when: AFTER JOB-magpie-30 (B5) has reported (same box, same CPU; B10 re-runs B5 on the near-bar list only).
 - code: loop-magpie@62e2ea8: `tools/loop/mg_b10_evalmix.py` (new) + additive `--weights <npy>` (default off: unchanged
