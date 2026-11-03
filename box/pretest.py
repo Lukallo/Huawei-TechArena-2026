@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""box1 PRE-TEST ENGINE: gate a candidate val file against a fixed base blend (default combo9's val side), house rule
+"""box1 PRE-TEST ENGINE: gate a candidate val file against a fixed base blend (default combo10bag4 val side), house rule
 as box/gate.py (Caruana-48 refit on random event halves, 2 reps x 2 halves; candidate set = [base, cand] vs [base]),
 plus standalone AUC, within-event Spearman vs the base, and fixed-weight deltas.
   python box/pretest.py --name X --val X_va.npy [--val-rows X_Rva.npy] [--base box/work/combo9/combo9_va.npy]
@@ -15,7 +15,7 @@ from sklearn.metrics import roc_auc_score
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--name", required=True); ap.add_argument("--val", required=True); ap.add_argument("--val-rows")
-ap.add_argument("--base", default="box/work/combo9/combo9_va.npy"); ap.add_argument("--weights", default="0.05,0.1,0.2,0.3")
+ap.add_argument("--base", default="box/work/combo10/combo10_va.npy"); ap.add_argument("--weights", default="0.05,0.1,0.2,0.3")
 a = ap.parse_args()
 Z = np.load("adx/pool_rg/pool_r6_rg.npz"); y = Z["y_va"].astype(int); vri = Z["va_rowidx"]
 ev = np.load("data/train.npz")["r_ev"][vri]
