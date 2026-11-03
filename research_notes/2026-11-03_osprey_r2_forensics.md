@@ -157,3 +157,10 @@ Rocchio means (sph_* / post* features, ~l.341-356); a hook would load a U file t
   pooled (each in its own Procrustes frame; the same item held out in every seed): twin CV 0.8301 -> 0.8349 (+0.0047 vs +0.0039
   single-seed; 1-5 clicks 0.6474 -> 0.6537, 6-20 0.8248 -> 0.8298, 21+ 0.9244 -> 0.9278). Real: NLL 1.73058 / within 0.79687 vs R18g
   1.73084 / 0.79667 (-0.00026 NLL, +0.0002 within). Mixer on box-results: box6_r18ms_model.pt. Not yet tried: choice-NLL loss.
+R18 downstream (K24 val fast lane, production family + G6, seeds 1,2; control _lw 0.81465 / 0.81470):
+| run | bag | vs pool + kept | over combo10bag4 |
+|---|---|---|---|
+| box6 _r18 | 0.81603 (+0.00138) | +0.00026 (4/4) | -0.00001 (2/4), w 2.5 |
+| box3 _r18 | 0.81609 (+0.00139) | +0.00029 (4/4) | +0.00000 (3/4), w 3.0 |
+Absorbed like R10 (the biggest single-family standalone gain of the day, 2.8x R10's, still 0 over combo10bag4): combo10bag4's many
+families already average out the item noise R18 removes. Open routes: R18 inside the J40d-K16 net (box5), an all-twins R18 swap combo.
