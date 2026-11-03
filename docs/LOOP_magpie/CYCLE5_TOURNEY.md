@@ -59,3 +59,16 @@ I ran `lsphfit.py` on real data with DATA_DIR=data. That overwrote `data/sphfit_
 run_sf.sh). Restored by re-running the original command (`VAL_DAY=4 K_SVD=14 FT_LOGW=0.3 FT_EPOCHS=16 N_THREADS=12
 python sphfit.py` in the main folder). Both scripts give the same vectors (max |diff| 7e-7), so the original
 content is reproduced up to float jitter. From now on, real-data writes go to OUT_DIR=work_c5 only.
+
+## Follow-ups (3 Nov ~03:40-04:10)
+- Renumbered **J46** (box4 builds, K24 family). J47 (box3) puts the same vectors inside a J26 MNL net. The builder is on claude-dev
+  at tools/loop/mg_c5_avgsals.py (drop `-P` on Python < 3.11). claude-dev pipeline.py:338 reads SPHFIT_TAG inline.
+- Three-way ask: the J26 net has no learned item embeddings (SlateNet use_items=False). Real stage vs the 2-way
+  (sph .65 + sALS .35): +WALS-16 -0.00036, +sALS K32 -0.00013, +sALS A1.0 -0.00118. Multi-K sphfit average (K14..28) + sALS:
+  +0.00030 +- 0.00021 over sph24 + sALS (rider only, not worth a separate build).
+- **E4 dead** (FT epoch curve, twin K14 lw0.3, 1-10 / 31+ cos): e2 0.7506/0.9468, e4 0.7524/0.9479, e8 0.7547/0.9488,
+  e16 0.7556/0.9480, e32 0.7524/0.9452. The rare bucket peaks no earlier than the popular one, so there is no
+  evidence-dependent over-fit to regularise.
+- **E3 dead** (tools/loop/mg_c5_sphcu.py SF_CU): sphfit with the TRUE per-user outside utility: 1-10 cos +0.0001,
+  stage within 0.81824 vs 0.81845; plug-in: +0.0001 / 0.81836. Dev loss drops (1.405 -> 1.367 true / 1.317 plug-in) but the
+  item vectors do not improve: the offset absorbs no-click variance that never reached the item directions.

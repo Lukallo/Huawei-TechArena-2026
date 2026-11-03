@@ -188,6 +188,10 @@ ENT['avg_sph_ft'] = cached('avg_sph_ft', ent_avg(['sphfit', 'ftprod'], 'sphfit')
 ENT['avg_sph_ft_sals'] = cached('avg_sph_ft_sals', ent_avg(['sphfit', 'ftprod', 'sals16'], 'sphfit'))
 for _w in (0.35, 0.65):
     ENT[f'swavg{_w}'] = cached(f'swavg{_w}', ent_wavg('sphfit', 'sals16', _w))
+for _e in (2, 4, 8, 32):
+    ENT[f'ftlw_e{_e}'] = cached(f'ftlw_e{_e}', ent_file(f'{D}/ft_c{C4}_k14_r0.4_c0.35_e{_e}_lw0.3.npz'))
+for _cu in ('none', 'true', 'plugin'):
+    ENT[f'sphcu_{_cu}'] = cached(f'sphcu_{_cu}', ent_file(f'{O}/sphfit_c{C4}_k14_lw_cu{_cu}.npy'))
 ENT['truth'] = lambda: Vt
 
 sel = os.environ.get('ENT', ','.join(ENT)).split(',')
