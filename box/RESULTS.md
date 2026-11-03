@@ -430,3 +430,17 @@ Own caches: K24 (box/drivers/box6_fam2.sh k24 24; val 6.1 GB / final 9.3 GB peak
   Files box5_j40dk16_4s_{va,Rva,ev,Rev}.npy on box-results (uploaded 05:08, before the replacement gate, for box2's 06:15 lock).
 - 3 Nov 07:11 UTC: **R4: single calibrated LightGBM on the full K24 union (327 cols), 7 seeds** alone 0.81761 (best single model), logloss 0.19111,
   well calibrated; but < combo10 0.81903 and over combo10 -0.00000 (1/4). One model does not beat the rank blend. No finals.
+- **R5 (laptop 06:56): sphere-dimension sweep of the sphfit taste block, K16 lineage = CLOSED, D=8 is the optimum** (the
+  generator's dimension). box/drivers/box5_r5.sh: per D its own lineage box/work/k16d<D> (K16 ft vectors linked, sphfit.py SPH_D=D
+  days 1-4, pipeline.py val with fam2 BASE + SPH_D=D from its own run dir).
+
+  | D | sphfit day-4 dev loss | sphfit within-AUC | pipeline LightGBM val AUC |
+  |---|---|---|---|
+  | 6 | 1.577 | 0.7550 | 0.80049 |
+  | **8 (prod)** | 1.445 | **0.7937** | **0.81246** |
+  | 10 | 1.434 | 0.7876 | 0.80474 |
+  | 12 | 1.430 | 0.7816 | 0.80059 |
+  | 16 | 1.429 | 0.7702 | FAILED: vMF log-normaliser underflow (pipeline.py:359, ive(7, kappa) -> 0) -> NaN features |
+
+  More dims fit the sphfit loss better but rank slates worse; every D != 8 loses 0.008-0.012 in the pipeline. D=8 control family
+  0.81473, over combo10bag4 +0.00000 (0/4). D6/10/12 families stopped at 07:18 when the laptop closed R5 (not needed).
