@@ -569,3 +569,8 @@ Own caches: K24 (box/drivers/box6_fam2.sh k24 24; val 6.1 GB / final 9.3 GB peak
 - **H4 empty-history outside constant** (joint-MAP b14 U/V, beta 14, gamma/c_E/c_N ML on events < C4): real empty 0.436 / non-empty 0.630, c_E 6.727 c_N 6.440, **c_E-c_N +0.287**; twin v3 0.540 / 0.628, c_E 6.066 c_N 6.426, **-0.360**. Real > twin by +0.65 logit; box4's Rocchio/K14 estimator gave +0.971 vs +0.741 (+0.23). Raw gap and direction robust; twin's c sign estimator-sensitive. NLL gain 7e-6/event real, 1.1e-5 twin → fidelity item, not a blend lever.
 - **H5 persistence**: 342,688 consecutive event pairs / 43,464 users. Real: has_t +0.0833 (se .0019), a_t1 +0.1344 (se .0013), interaction -0.0079 (se .0016). Twin v3: has_t +0.0687 (se .0019), a_t1 +0.1344, interaction -0.0063. Twin reproduces alignment exactly, understates persistence by +0.0146 (5.4 SE). Tables `research_notes/2026-11-03_box6_r111_h4.tsv` / `_h5.tsv`; script `box/box6_r111.py`.
 - **R115 proposal (not started):** last-event has-click offset; event-level 1[previous event clicked], probit, P4, staircase+bootstrap; expected +0.00001..+0.00003.
+
+## box6 (osprey) — R115 F1/F2 pre-filter (3 Nov 23:5x UTC)
+- **F1 counts+recency (29 K24 cols):** val AUC 0.6061 / 0.6066 seeds 0/1 (n* 200), 2-seed event-mean partial corr after P4/f24/R102/r95 **-0.050**, corr with r95 0.159 → pre-filter FAIL (needs >=0.10), no gate.
+- **F2 expo+G6+slate (51 expo cols):** val AUC 0.5915 / 0.5914 (n* 200), partial **-0.012**, corr r95 0.192, event-mean sd 0.11 → pre-filter FAIL, no gate.
+- Val files `box6_r115_f1_va.npy` / `box6_r115_f2_va.npy` on box-results; script `box/box6_r115_f1f2.py`; table `research_notes/2026-11-03_box6_r115_f1f2.tsv`.
