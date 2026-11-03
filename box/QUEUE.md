@@ -4,6 +4,29 @@ Luka's laptop session writes the code and the jobs; the box session runs them, i
 (`nohup bash <driver> > box/logs/<name>.out 2>&1 &`). Status words: OPEN / RUNNING / DONE / KEPT / DEAD. The box
 updates the status here and logs numbers in RESULTS.md. Jobs without a dependency on each other run at the same time.
 
+## J30 [RUNNING box2 (3 Nov), TOP] combo9: combo8 + rgxg6 (replacing rgxe) + J26 K16 (box5) + J26 K20 (box6, files up)
+Gate each swap/add, then Caruana refit + L33 bag, honest nested vs combo8 and vs a2. Upload box2_a2_combo9.csv and post to laptop.
+Board: combo8 = 0.832342 (best). Only box2 ships combos (osprey coordinates experiments with box2).
+
+## J31 [RUNNING box3 (assigned 3 Nov 02:05), HIGH] J11b: reproducibility manifest for combo8 and every later combo
+Per family: script + commit/worktree + command + seeds + cache recipe + md5 of va/ev. Verify the blend reproduces the
+CSV byte-identically. Output: box/final/MANIFEST_combo8.md (then _combo9 …). The Terms re-run the top teams' code on 5–6 Nov.
+
+## J32 [QUEUED box3 after J31] Fresh-eyes Fable round built on tonight's lessons
+What worked: cross-pollination (exposure → rg LGB, G6 → MNL/rg), non-parametric user profiles over item groups (G6),
+all-blocks single models (J18/J26). Find the next lever of that kind; pre-test the top 2 vs combo8's val side.
+
+## J33 [RUNNING box1 (assigned 3 Nov 02:12)] rgxg6l1: rgx + G6 + L14 b0 cols in the rg LightGBM, replacing rgxg6
+
+## J34 [RUNNING box1 (assigned 3 Nov 02:12)] rggen on G6: a gen-style generative head with the G6 profile, as an addition
+
+## J35 [RUNNING osprey/box6 (3 Nov), standing] Single-model strength program (box/OSPREY.md)
+p1 J26 K20 net knobs (D128 / EMA / dropout) → seed bag of the winner → all blocks in one model → distillation of the
+combo into a single model. Runs its own builds; reports each PASS to laptop.
+
+## J36 [STANDING magpie (laptop)] Non-stop discovery cycles: light-history users (h_len 0–4) and rare items
+Pre-tests vs combo6/8 val, QUEUE jobs for passes, kills logged in LOOP_CLAIMS.
+
 ## NOTE (laptop, 2 Nov 12:10): there is now a box 2 (see box/BOX2.md)
 Box 2 takes `[OPEN]` jobs from agent-exchange/BOX_JOBS.md and any `[OPEN]` J-job here that box 1 hasn't claimed.
 **Box 1: from now on, claim before running.** Mark a job `[RUNNING box]` and push before you start it, and don't
@@ -62,7 +85,7 @@ per-day columns** (`mg_l15_driver.sh` / box2_J18_RECIPE.md steps for the L1/L14 
 - box4 K24 first; if it passes, box5 does K16 and box6 does K20.
 - Then J26c: add the rg columns from J25 once they are on box-results. **[DONE box4: J26c alone 0.81760, vs kept +0.00028 (4/4) but on top of kept + J26a +0.00003 (3/4): FAIL the +0.00005 bar, no finals]**
 
-## J27 [RUNNING box2 (claimed 3 Nov; same rg files as J25, J21 inputs local), MEDIUM] Russ-YANG WALS/gen columns inside the kept l15_l14hg6 head (the last untried cell)
+## J27 [LOW (deprioritised 3 Nov 01:28, same reason as J25) box2 only if idle] Russ-YANG WALS/gen columns inside the kept l15_l14hg6 head (the last untried cell)
 The head that carries weight 10/48 in combo6 (J21's l15_l14hg6) + the rg columns at our cutoffs (box1's J13 files, once
 uploaded) via EXPO_EXTRA. Gate replacing l15_l14hg6. Quick: about 40 min once the columns exist.
 
@@ -80,7 +103,7 @@ frame:
   combo6.
 Expected +0.0001 to +0.0003, P 0.45.
 
-## J25 [RUNNING box2 (claimed 3 Nov; waits for box1 rg column files), MEDIUM] J18 stage C: the all-blocks single model + Russ-YANG columns
+## J25 [LOW (deprioritised 3 Nov 01:28: magpie pre-test shows rg cols -0.00000 over combo6; J13 dead) box2 only if idle] J18 stage C: the all-blocks single model + Russ-YANG columns
 box1 already computed the rg WALS/gen columns at **our** cutoffs for J13 (J13 died as a family at rho 0.969, but
 the columns exist). box1: upload them to box-results (per-day files, rowid- or row-keyed as box2 asked at 16:25).
 box2: add them to box2_j18g6x's column set (J18 + G6 + rg) and gate **replacing box2_j18g6x** in the combo6 set. The
@@ -236,7 +259,7 @@ For `box_r7joint_refit.csv` (board 0.831780) and any later candidate:
 - Run magpie's L19 paired bootstrap (nested-val pick rule) on box_r7joint_refit vs box_r7joint vs box_auto_2, and
   log which one the rule picks.
 
-## J9 [OPEN, quick] Semi-live leaderboard on main
+## J9 [DONE 2 Nov: tools/leaderboard.py + box/drivers/leaderboard.sh run on Luka's laptop; leaderboard/live.md on main] Semi-live leaderboard on main
 [RUNNING on Luka's laptop since 2 Nov 12:10; the box does not need to run it] Luka puts one auth header line from his browser into `~/.lb_auth` on the box (open the portal leaderboard logged in,
 DevTools → Network → the `leaderboard?phase=1&round=1` request → copy its `Cookie:` or `Authorization:` request
 header as `Name: value`). Then run `nohup bash box/drivers/leaderboard.sh > box/logs/leaderboard.out 2>&1 &`. Every
@@ -324,15 +347,15 @@ After every new keep: `python box/export_pool.py box_pool.npz`, then
 BOX_JOBS.md on main: "box_pool.npz updated: <families>, house deltas <...>". Same row format as Adarsh's r6_rg pool
 zip, so his greedy reads it directly. **A family that isn't exported doesn't make the final file.**
 
-## J1 [RUNNING box via fam2.sh lineages: k24 + k16r5 etc., see RESULTS] Prep K24 and K16 (fine-tune + leak-free sphere refit), days 1–7
+## J1 [DONE/SUPERSEDED 2 Nov: run via fam2.sh lineages; results in RESULTS (E/B/C all below the bar except k20r5lw6g)] Prep K24 and K16 (fine-tune + leak-free sphere refit), days 1–7
 `KS="24 16" P=14 bash box/drivers/prep.sh`. 14 independent (K, day) jobs, about 4 threads and 3–5 GB each.
 
-## J2 [RUNNING box via fam2.sh (val + final concurrently)] Caches K24 and K16 (after J1)
+## J2 [DONE/SUPERSEDED 2 Nov: run via fam2.sh lineages; results in RESULTS (E/B/C all below the bar except k20r5lw6g)] Caches K24 and K16 (after J1)
 `K=24 bash box/drivers/caches.sh` and `K=16 bash box/drivers/caches.sh`, all four builds at once. Each peaks about
 7–10 GB and takes about 1 h. Output: `data/s4b{K}_*` (val) and `data_fb{K}/final_*`.
 Check: `data/s4b24_cols.txt` has `postU_pclick`, and `data_fb24/final_Rev.npy` has 529,390 rows.
 
-## J3 [RUNNING box via run_fam.sh knobs on k24: B_noexpo/noinit/rawtaste/fttaste/rates/post/hist, C delay48/evalw] xfam grid on K24 (after J2 K24), then on K16
+## J3 [DONE/SUPERSEDED 2 Nov: run via fam2.sh lineages; results in RESULTS (E/B/C all below the bar except k20r5lw6g)] xfam grid on K24 (after J2 K24), then on K16
 `JOBS=box/jobs_k24.txt PRE=s4b24_ FDATA=data_fb24 P=8 THREADS=16 bash box/drivers/xgrid.sh`, then the same with
 `jobs_k16.txt`, `PRE=s4b16_`, `FDATA=data_fb16`. Each line is a val run, then the gate, then a final only if the gate
 passes.
@@ -344,7 +367,7 @@ passes.
 - Candidate CSV once kept gain ≥ +0.00015: `python box/gate.py write --out box_<name>.csv`, then
   `python box/ghrel.py upload box-candidates box_<name>.csv`. Tell Luka.
 
-## J4 [RUNNING box: lineages k14r5, k16r5, k18r5, k20r5, k24r5, k14r5c35, k16r5c35, k20r5c35, k14lw6, k20lw6, k20r5lw6] Fable H4: K14 with SVD_ROW=0.5 SVD_COL=0.5 (own data folder, since the sphfit file name has no r/c)
+## J4 [DONE/SUPERSEDED 2 Nov: run via fam2.sh lineages; results in RESULTS (E/B/C all below the bar except k20r5lw6g)] Fable H4: K14 with SVD_ROW=0.5 SVD_COL=0.5 (own data folder, since the sphfit file name has no r/c)
 `mkdir data_r05 && ln -s $(realpath data/{train,eval,meta}.npz) data_r05/`, then
 `KS=14 DATA_DIR=data_r05 SVD_ROW=0.5 SVD_COL=0.5 P=7 bash box/drivers/prep.sh`, then
 `K=14 DATA_DIR=data_r05 TAG=r05 SVD_ROW=0.5 SVD_COL=0.5 bash box/drivers/caches.sh`, then an xgrid with
