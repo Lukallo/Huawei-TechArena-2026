@@ -47,6 +47,7 @@ if BASE == "14b":
 EX = {k: rankdata(load_col(*p)) / len(y) for k, p in EXTRA.items()}
 RKB = np.column_stack([RK] + [EX[k] for k in EXTRA]); namesB = names + list(EXTRA)
 F24 = load_col(f"{R89}/fm_f24_va.npy")
+R102 = load_col(f"{R89}/box3_r102_va.npy") if BASE == "P2" else 0.0   # P2 = 14a + 0.02 R102 (box3, standardised)
 zst = lambda v: (lambda q: (q - q.mean()) / q.std())(norm.ppf(rankdata(v) / (len(v) + 1)))
 CANDS = {"box6_r84s4(offset)": EXTRA["box6_r84s4"], "box3_r87lr": (f"{R89}/box3_r87lr_va.npy", f"{R89}/box3_r87lr_Rva.npy"),
          "box4_r86": (f"{R89}/box4_r86_va.npy", f"{R89}/box4_r86_Rva.npy"), "l15_l14c0m": (f"{R89}/l15_l14c0m_va.npy", f"{R89}/l15_l14c0_Rva.npy"),
@@ -58,6 +59,8 @@ CANDS = {"box6_r84s4(offset)": EXTRA["box6_r84s4"], "box3_r87lr": (f"{R89}/box3_
 if BASE == "14b":
     CANDS.pop("l15_l14c0m")                                     # a member of 14b
 CANDS = {k: p for k, p in CANDS.items() if os.path.exists(p[0]) and (p[1] is None or os.path.exists(p[1]))}
+if os.environ.get("CAND"):
+    CANDS = {k: p for k, p in CANDS.items() if k in os.environ["CAND"].split(",")}
 evk, evinv = np.unique(ev_of, return_inverse=True); cnt = np.bincount(evinv)
 emean = lambda v: (np.bincount(evinv, weights=v) / cnt)[evinv]
 CZ = {}
@@ -82,7 +85,7 @@ def half_base(args):
     w = caruana(X[tr], y[tr]); b = wblend(X, w); out = np.empty(len(y))
     for msk in (tr, ~tr):
         idx = np.flatnonzero(msk); out[msk] = post(b[msk], idx)
-    return out + 0.07 * F24
+    return out + 0.07 * F24 + 0.02 * R102
 
 
 def pick1(base, v, tr):
@@ -135,7 +138,7 @@ def run_cand(k):
 
 
 if __name__ == "__main__":
-    SHIP = load_col(f"{R89}/box2_combo14a_va.npy") if BASE == "14a" else load_col(os.environ["SHIP_VA"])
+    SHIP = load_col(f"{R89}/box2_combo14a_va.npy") if BASE == "14a" else (load_col(f"{R89}/box2_PROBE_P2_va.npy") if BASE == "P2" else load_col(os.environ["SHIP_VA"]))
     with mp.get_context("fork").Pool(8) as P:
         BASES = P.map(half_base, [(h, None) for h in range(4)]); BASES_NOR84 = P.map(half_base, [(h, "box6_r84s4") for h in range(4)])
     BASE_TE = [roc_auc_score(y[~HALVES[h]], BASES[h][~HALVES[h]]) for h in range(4)]
