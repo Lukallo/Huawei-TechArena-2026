@@ -429,3 +429,12 @@ Gate: s0 = fm_a1joint14_va (A1 + 0.105 cen(j14)), Gate.one 4 user folds; noise -
   +0.00023..0.00026 over 0.832010 at 1:1 carry, i.e. ~0.83224-0.83227.
 - CSVs: the box files box2_a2_combo4.csv / box2_a2_combo6.csv on box-candidates (eval rebuilt exactly from the same weights, box2); no local copy.
 - Watch 23:58: board **0.832191** (#18; #15 0.832601, gap +0.000410). BOX_JOBS 125fd64 (laptop for Luka): box2_r7joint_a2 = 0.832010; box2_a2_combo2b = 0.832088 (+0.000078 vs a2, 0.4x of honest +0.00020); **box2_a2_combo6 = 0.832191** (+0.000181 vs a2, 0.70x of honest +0.00026; our fm_gate +0.00024); combo3/combo4 not uploaded. Current best contains A2: no BOX_JOBS request.
+
+## 3 Nov morning catch-up + discovery round 7 start (coordinator, 10:45)
+- Board (leaderboard/live.md 09:48): Learn2RecSmartly **#18 0.832342** (= box2_a2_combo8; combo9 0.832334, combo10bag4 0.832311); #15 0.832727 (gap 0.000385).
+  Per laptop 06:53 these are within public noise (SE ~0.0001). Pick rule (box3 carry audit): inverse-variance of honest-0.00003 and public;
+  combo10bag4 E[private vs a2] +0.00043. Since then combo13 (R18 swaps: box3_i2c_r18gb1_g6, box5_r18_k20g6, box6_j26k24r18) honest vs a2 +0.00060 4/4,
+  +0.00010/+0.00011 over combo10bag4 on every fold (box2 10:29); shippable build in progress (evals ~10:45-11:25). R25 vectors (another -0.00276 NLL) being tried.
+- G6 holds at day 6 on two lineages (K24 +0.00012 3/4, K20 +0.00010 4/4). J26 K24 all-blocks MNL net PASS +0.00026 4/4 (box4). Magpie error audit:
+  no cohort-level miscalibration; excess loss in h_len 0-4 users and rare items. J28 (G6u) FAIL, J29 (clicker centroids) FAIL.
+- Round 7 discoverer spawned (Nihal): base combo6 (~/fm_combo_va/combo6_va.npy); second reading over combo10bag4 (box2_combo10bag4_va.npy from box-results).
