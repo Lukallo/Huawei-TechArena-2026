@@ -23,7 +23,9 @@ Mark items `[running: who]`, `[dead: one-line result]` or `[pass: ...]`. Add new
 - **R82 HISTORY CUT AT THE CUTOFF** [dead box1 18:5x: val/eval rows are first events, so no post-cut history by construction; the TARGETS=all extra train rows changed: 0.81237 vs 0.81238]
 - **R74 DIN** [dead box4 18:31: free ids memorise (0.8118 ep1 → 0.79); grounded +0.0004 standalone, 0 over combo13]
 - **R80 ITEM INTERCEPTS** [dead osprey 18:24: b_i = popularity, already in members]
-- **R81 NEW-FAMILY SINGLES ADDED TOGETHER** [running: box2]
+- **R83 R25 TASTE INTO THE rg FRAMES** [dead box1/box2 19:21: +0.0015 standalone (7 seeds 0.8169-0.8170 vs rgxg6 0.8153-0.8154), as ADD +0.00001, as SWAP for rgxg6 -0.00005 (0/4): rgxg6's blend value is being taste-free]
+- **R84 rg-FRAME LEARNERS** [CatBoost dead box5 19:09 (0.81350 < rgxg6 0.81423); net osprey running]
+- **R81 NEW-FAMILY SINGLES ADDED TOGETHER** [dead box2 18:54: all four +0.00061 vs combo13s +0.00060]
 - **R53 MISSPECIFICATION ANATOMY** [V side dead box4 12:51 (every refit epoch from R25 walks back, with or without beta_u / item bias); SCALARS REAL: held-out NLL T -0.00248 (t1 +0.051), B -0.00235 (b +0.168), TB -0.00472, TDB -0.00798 (drift/thin-history -0.0033 beyond TB) → into the nets: R53n (box1), R54 (osprey), R55 drift cols (box4)]: slice table of NLL excess under R25 (popularity, item age, user activity, taste drift, repeats, hour/day, slate composition, no-click); add the top missing term(s) (item bias, drifting user, per-user temperature) and refit from R25; R6 [a] bar -0.0010 at days 4 and 3. [box4 12:51: step 1 slice table posted; step 2 V refit under T/TB likelihood DEAD (day 3 best ep1 -0.0037 vs R25 -0.0063; day 4 -0.0057 vs -0.0077); point-user scalars held-out TB -0.0047, +drift -0.0080 NLL → for the nets (R53n)]
 - **R55 DRIFT COLUMNS** [built box4; no member gains from them (R53n v2, R54, R56)]: per-row u_drift / u_thin / u_late_cos for box1's K24 lineage → R53n v2 + R54.
 - **R53n TASTE x EVIDENCE PRODUCTS in J26** [dead box1: v1 0.81791 / v2 (+drift) 0.81784 alone; over combo13 +0.00001 (3/4) both]
