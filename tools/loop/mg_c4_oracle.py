@@ -273,7 +273,12 @@ ARMS = {
 sel = os.environ.get('ARMS', ','.join(ARMS)).split(',')
 pt = P_true[VE].ravel()
 log(f'TRUE-p ceiling: global {roc_auc_score(vy, pt):.5f} within {wauc(pt):.5f}')
-res = [ARMS[a]() for a in sel]
+def _varm(a):   # cycle 5: ARMS=V=<path.npy> scores any item-vector file through the same recipe
+    pth = a[2:]; return run(os.path.basename(pth)[:-4], taste_feats(unit(np.load(pth).astype(np.float64)).astype(F32)), EXPO_EST, CU_EST)
+def _warm(a):   # W=<p1>|<p2>: taste blocks of both vector files side by side (feature union, no averaging)
+    p1, p2 = a[2:].split('|'); t1 = taste_feats(unit(np.load(p1).astype(np.float64)).astype(F32)); t2 = taste_feats(unit(np.load(p2).astype(np.float64)).astype(F32))
+    return run('W:' + os.path.basename(p1)[:-4] + '+' + os.path.basename(p2)[:-4], {**t1, **{k + '_2': v for k, v in t2.items()}}, EXPO_EST, CU_EST)
+res = [_varm(a) if a.startswith('V=') else _warm(a) if a.startswith('W=') else ARMS[a]() for a in sel]
 b0 = res[0]
 print('\narm, MNL global, MNL within, GBDT global, GBDT within, gain global, gain within (vs first arm)')
 for r in res:

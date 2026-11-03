@@ -1,0 +1,61 @@
+# Cycle 5: taste-estimator tournament on the twin, then real-data stage check (3 Nov, magpie)
+
+Coordinator ask: score every item/user taste estimator on twin v3, where the truth is known, by item cos-to-truth
+(by click bucket), user cos-to-truth, and the light recipe's global AUC. Harness: `tools/loop/mg_c5_tourney.py`
+(entrants and scoring) + `tools/loop/mg_c4_oracle.py` with `ARMS=V=<file>` / `W=<f1>|<f2>` (recipe AUC, 4 event folds,
+SEEDS 2-3). Every entrant uses twin data with ts < C4 only. The truth is used only to score (the k->8 gauge map is
+fitted on items with >= 31 click cells). Fresh-eyes proposals (E1-E4, not yet run): `CYCLE5_FABLE.md`.
+
+## Twin table (item cos 1-10 / 11-30 / 31+ clicks; user cos 1-5 / 6-20 / 21+; recipe = light recipe GBDT global AUC)
+
+| entrant | item 1-10 | 11-30 | 31+ | user 1-5 | 6-20 | 21+ | recipe global |
+|---|---|---|---|---|---|---|---|
+| FT e8 (cycle-4 baseline) | 0.7518 | 0.8741 | 0.9467 | 0.6017 | 0.8215 | 0.9208 | 0.81625 |
+| production FT (lw0.3, e16) | 0.7556 | 0.8764 | 0.9480 | 0.6039 | 0.8237 | 0.9224 | 0.81913 |
+| sphfit (production stage) | 0.7574 | 0.8773 | 0.9485 | 0.6055 | 0.8252 | 0.9233 | **0.83436** |
+| signed ALS K16 (L1 form) | 0.7506 | 0.8716 | 0.9423 | 0.5995 | 0.8221 | 0.9226 | 0.81421 |
+| signed ALS K8 / K24 | 0.7019 / 0.7480 | | | | | | |
+| WALS K16 (implicit) | 0.7475 | 0.8708 | 0.9417 | 0.5978 | 0.8184 | 0.9187 | 0.79359 |
+| joint 11-way MNL U+V (lr .01 / .002) | 0.7383 / 0.7508 | | | | | | (overfits after epoch 2) |
+| avg(FT, sALS) | 0.7621 | 0.8815 | 0.9505 | 0.6060 | 0.8263 | 0.9246 | 0.83308 |
+| avg(FT, FT e8) (control) | 0.7548 | | | | | | 0.81883 |
+| feature union FT + sALS (no averaging) | | | | | | | 0.82703 |
+| **avg(sphfit, sALS) w 0.5** | 0.7624 | 0.8816 | 0.9506 | 0.6067 | 0.8269 | 0.9248 | **0.83594 (+0.00158)** |
+| avg(sphfit, sALS seed 1 / seed 2) | 0.7624 / 0.7623 | | | | | | +0.00170 / +0.00161 |
+| avg(sphfit, sALS) w 0.65 | 0.7626 | 0.8818 | 0.9511 | 0.6071 | 0.8269 | 0.9247 | +0.00163 |
+| avg(sphfit, FT, sALS) | 0.7627 | | | | | | +0.00174 |
+| avg(sphfit, FT) (control) | 0.7571 | | | | | | +0.00006 |
+| feature union sphfit + sALS | | | | | | | +0.00061 |
+| truth | 1 | 1 | 1 | 0.6639 | 0.8604 | 0.9402 | (cycle 4: +0.063) |
+
+Readings:
+- No single estimator beats production FT/sphfit on cos. Only AVERAGING with the signed-ALS vectors does, and only
+  members with different error structure count: averaging two FT variants, or sphfit with FT, gives 0.
+  sALS fits skips as explicit negatives, and FT/sphfit fit a softmax over the slate.
+- The recipe AUC mostly tracks the geometry the scorer uses, not cos-to-truth. sphfit is +0.015 over FT at +0.0018 cos,
+  and avg(FT, sALS) is +0.014. Over sphfit (production), the average adds +0.0016 global / +0.0013-0.0016 within.
+  That is twice the gain from giving the head both vector sets as separate features (+0.0006).
+- Twin stage metric (Rocchio user within-event AUC on single-click val events): sphfit 0.81846, avg(sphfit, sALS) 0.81996 /
+  0.82032 (seeds), FT 0.80231, avg(FT, sALS) 0.81524.
+
+## Real data (VAL_DAY=4 cutoff, leak-free: cells < C4; 21,980 first single-click events in [C4, C4+1d))
+
+Stage within (same metric, `work_c5/stage_real.py`):
+- FT prod K14 0.78847; sALS K16 0.78127; avg(FT, sALS) 0.80164 (+0.0132, same as the twin's +0.013)
+- sphfit K14 0.80165; avg(sphfit, sALS) w 0.5 0.80306, **w 0.65 0.80324 (+0.00158 +- 0.00039 paired, folds +0.0014
+  +0.0027 +0.0015 +0.0008)**, w 0.8 0.80252; sALS seeds 1/2: 0.80323 / 0.80334; existing L1 PQ (W0.1 svd) 0.80330
+- K24: sphfit 0.80063 -> 0.80283 (+0.0022); K20: 0.80081 -> 0.80273 (+0.0019)
+
+The twin's prediction transfers almost exactly. The stage gate J40f used (sphfit within >= +0.0010) is passed at
+K14/K20/K24. Build: `tools/loop/mg_c5_avgsals.py` (J44 on box/QUEUE.md).
+
+Pricing: on the twin, +0.0015 stage gave +0.0016 recipe global over a light recipe. Through the full r6_rg family and
+the combo9 blend expect a lot less (other families already carry L1 cols as features: l15_l1xm). Honest range over
+combo9: +0.0000..+0.0004. It is the first estimator-side change in cycles 1-5 that moves the production taste stage
+by more than noise on real data.
+
+## Incident (my error, repaired)
+I ran `lsphfit.py` on real data with DATA_DIR=data. That overwrote `data/sphfit_c1737676800_k14_lw.npy` (28 Oct,
+run_sf.sh). Restored by re-running the original command (`VAL_DAY=4 K_SVD=14 FT_LOGW=0.3 FT_EPOCHS=16 N_THREADS=12
+python sphfit.py` in the main folder). Both scripts give the same vectors (max |diff| 7e-7), so the original
+content is reproduced up to float jitter. From now on, real-data writes go to OUT_DIR=work_c5 only.
