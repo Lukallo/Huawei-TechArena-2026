@@ -37,6 +37,8 @@ for f, k in zip(trf, n):
 assert at == len(pick)
 xte = te.select(cols).to_numpy().astype(np.float32)
 say(f"{MODE}: reference {X.shape} sampled from {N:,} train rows ({y.mean():.4f} click rate), test {xte.shape}")
+for A in (X, xte):
+    A[~np.isfinite(A)] = np.nan
 med = np.nanmedian(X, 0); med[np.isnan(med)] = 0
 for A in (X, xte):
     r, c = np.where(np.isnan(A)); A[r, c] = med[c]
