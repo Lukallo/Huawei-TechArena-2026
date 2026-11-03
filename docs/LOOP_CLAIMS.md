@@ -170,3 +170,4 @@ owns: rglgb rinse (R1-R4), Q49 (BPMF/WALS sibling of rglgb), Q50 (LightGCN), B6/
 2026-11-03 22:35 | loop-magpie | R101 delay-tempered f24 (c 4.5, tau 48 h): swap +0.000027 (3/4) on combo9 stand-in, eval-weighted +0.000014; probe P1 on the board (box2) | CLAIMED
 2026-11-03 22:35 | loop-magpie | R102 per-user beta-binomial has-click event offset (no decay): +0.000049 (4/4) over combo9+0.07 f24 stand-in; real gate box2/box3 | CLAIMED
 2026-11-03 22:35 | loop-magpie | R105 user x context has-click lift offset; R106 Jensen gap (+0.000008 4/4) / posterior variance of P(any) | DEAD
+2026-11-03 22:37 | loop-magpie | R102 per-user beta-binomial has-click event offset: box3 real gate ADD +0.00003 (3/4), bootstrap P 0.99 -> combo15 (g 0.0198) | KEPT
