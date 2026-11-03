@@ -134,3 +134,7 @@ owns: rglgb rinse (R1-R4), Q49 (BPMF/WALS sibling of rglgb), Q50 (LightGCN), B6/
 2026-11-03 01:02 | loop-magpie | C1 16 Russ-YANG columns (box1_rgcols_val_c4) as a residual over combo6 | DEAD: -0.00000 (2/4, 1/4); J26c not worth a box
 2026-11-03 01:18 | loop-magpie | C2 2-hop neighbour group-profile borrowing for light users (N, NB) | DEAD: +0.00001..+0.00005 (<= 3/4) over combo6
 2026-11-03 01:18 | loop-magpie | C2 popularity-decile and skip-share group profiles | DEAD: -0.00000..-0.00014 global (within-cohort up, global down as J29)
+2026-11-03 01:49 | loop-magpie | C2b cohort program (light users, rare items) | CLOSED: twin pipeline shows the same cohort loss ratios as real (h_len0 1.29 vs 1.34; items 1-2 clicks 1.18 vs 1.22) = estimator noise, not missing information
+2026-11-03 01:49 | loop-magpie | C2b H1 share-only projection of cohort columns; share-only pool mix | DEAD: +0.00002 over plain, cohort columns not rescued
+2026-11-03 01:49 | loop-magpie | C2b H2 clicker-agreement item concentration kappa | DEAD: rare-item within +0.005..+0.007 but global -0.00003..-0.00013
+2026-11-03 01:49 | loop-magpie | C2b NB + clicker-centroid columns | BELOW BAR: +0.00008 (4/4) over combo9, post-hoc selection; not queued
