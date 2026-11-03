@@ -165,3 +165,8 @@ owns: rglgb rinse (R1-R4), Q49 (BPMF/WALS sibling of rglgb), Q50 (LightGCN), B6/
 2026-11-03 10:36 | loop-magpie | R15 generator identification (no public match; RecSim-NG-style MNL choice layer ~60%) + SARDINE boredom columns: no boredom (same-group recency raises CTR), residual over combo9 -0.00003 | DEAD
 2026-11-03 09:35 | loop-magpie | R16 bootstrap-bagged sphfit (Poisson and Exp(1) WLB, x16, posterior-predictive taste mean): worse than the single R10 fit (-0.00207 vs -0.00235 NLL, box1) | DEAD
 2026-11-03 09:35 | loop-magpie | R10+ variants (per-user c_u in denominator -0.00236 best; group-mix companions, separate warm beta ~0) — small, R10 swap closed at +0.00002 | DEAD
+2026-11-03 22:35 | loop-magpie | R96 repeats beyond the 20-click window: only 123 recoverable val rows (0.03%) | DEAD
+2026-11-03 22:35 | loop-magpie | R101 F24++ (a) cold priors / history gating, (b) c_u posteriors (incl. Fisher sd), drift prior, warm-up weight != 1, per-user beta (true sd ~0.12) | DEAD
+2026-11-03 22:35 | loop-magpie | R101 delay-tempered f24 (c 4.5, tau 48 h): swap +0.000027 (3/4) on combo9 stand-in, eval-weighted +0.000014; probe P1 on the board (box2) | CLAIMED
+2026-11-03 22:35 | loop-magpie | R102 per-user beta-binomial has-click event offset (no decay): +0.000049 (4/4) over combo9+0.07 f24 stand-in; real gate box2/box3 | CLAIMED
+2026-11-03 22:35 | loop-magpie | R105 user x context has-click lift offset; R106 Jensen gap (+0.000008 4/4) / posterior variance of P(any) | DEAD
