@@ -400,3 +400,4 @@ Own caches: K24 (box/drivers/box6_fam2.sh k24 24; val 6.1 GB / final 9.3 GB peak
   So J40d carries J26a's information plus ~+0.00014 of its own: in a combo it should REPLACE box5_j26k16a (box2's refit decides).
   EASE / clicker columns as features inside the MNL net work where EASE as a standalone estimator did not (J42).
   Files box5_j40dk16_{va,Rva,ev,Rev}.npy on box-results (Rva = v_Rva 479,280; Rev = final_Rev 529,390, checked).
+- J15 YASASHWI70 stack8 (box1): box1_yas: alone 0.80921  within-event Spearman vs pool 0.930  (pool val 0.81802) | GATE box1_yas: FAIL house +0.00000 (0/4) | eval file: box/ext/yasashwi/submissions/box6_yas_final.csv
