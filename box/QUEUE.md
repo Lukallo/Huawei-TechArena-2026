@@ -4,7 +4,7 @@ Luka's laptop session writes the code and the jobs; the box session runs them, i
 (`nohup bash <driver> > box/logs/<name>.out 2>&1 &`). Status words: OPEN / RUNNING / DONE / KEPT / DEAD. The box
 updates the status here and logs numbers in RESULTS.md. Jobs without a dependency on each other run at the same time.
 
-## J49 [RUNNING box5 (3 Nov 04:45), robustness] 4-seed box5_j40dk16 (seeds 2,3 added): combo10's largest member (w 16/48)
+## J49 [DONE box5 05:18: box5_j40dk16_4s (seeds 0-3) alone 0.81753, +0.00038 (4/4) vs kept; REPLACEMENT over kept + 2-seed box5_j40dk16 -0.00000 (2/4) = same information, variance-only; files on box-results 05:08], robustness] 4-seed box5_j40dk16 (seeds 2,3 added): combo10's largest member (w 16/48)
 Gate as a replacement on combo10's set (expect ±0.00001). Upload as box5_j40dk16a4s_*. box2: if it's within 0.00001, ship combo10bag4
 (combo10bag with the 4-seed K16) by 06:15 UTC; it becomes the 06:45 pick by box3's lower-variance rule.
 
