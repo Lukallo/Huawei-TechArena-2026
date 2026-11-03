@@ -101,7 +101,7 @@ for recipe in ("refit", "bag"):
     w = wts("co", "full", recipe)
     print(f"full-val {recipe} weights: { {n: round(float(x), 2) for n, x in zip(nco, w) if x} }; in-sample a2-form "
           f"{roc_auc_score(y, a2form(Xco, w, R['va'], J['va'])):.5f} (a2 {roc_auc_score(y, a2form(Xa2, wts('a2', 'full', 'refit'), R['va'], J['va'])):.5f})")
-pick = max(res, key=lambda r: res[r].mean())
+pick = os.environ.get("PICK") or max(res, key=lambda r: res[r].mean())   # PICK=refit: deterministic, reproducible by box2_combo_va.py
 w = wts("co", "full", pick); ev = a2form(Eco, w, R["ev"], J["ev"])
 p = rankdata(ev) / (len(ev) + 1)
 sub = pd.read_csv("box_r7joint_refit.csv")
