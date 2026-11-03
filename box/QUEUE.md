@@ -266,7 +266,6 @@ Build:
 Claim it in LOOP_CLAIMS (box1, rgxl1). Expected +0.0001 to +0.0003, P 0.4.
 
 ## J15 [DEAD 3 Nov: stack8 (box1) alone 0.80921 rho 0.927 house 0/4; all 20 sub-models gated by osprey vs combo9: alone 0.773-0.805, rho 0.80-0.91, house <= +0.00000, weight <= 0.5/48 (iALS dot rho 0.80 = most decorrelated, too weak). research_notes/2026-11-03_osprey_singles.md] Rebuild YASASHWI70/techarena_ctr (new public repo, board 0.8234) as a decorrelated lineage, J6 recipe
-## J15 [DEAD box1+osprey 3 Nov: stack8 alone 0.80921 rho 0.92, house -0.00000 vs combo9 and +0.00000 vs pool+kept; all 20 sub-models DEAD (osprey step 5: best i12tf 0.8047 rho 0.91; iALS dot rho 0.80 weight ~0); final-world run stopped (not needed)] Rebuild YASASHWI70/techarena_ctr (new public repo, board 0.8234) as a decorrelated lineage, J6 recipe
 Why: the only bomb-sized gain so far was a public pipeline rebuilt on our split (rglgb, +0.0014). This repo appeared on 2 Nov
 12:47 UTC (one commit 40a4cab), after the J6 team-name search. Its own lineage: a 12-d iALS start (clicks +, skips -, weak
 unseen weight, heavy users down-weighted), an event-softmax taste model (user = mean of clicked item vectors + learned multiple
