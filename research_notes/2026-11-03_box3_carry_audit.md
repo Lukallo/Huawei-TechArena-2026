@@ -80,6 +80,11 @@ Today's answer: **combo6 (its L33 bag if available)**.
 - box5, K24 lineage, seeds 1,2, family.py + B18 day-6 hooks + famx FEXTRA (control reproduces B18's day-6 k24g, 0.83532):
   day 6 (5 frames, 35,138 events) 0.83532 -> 0.83544, **+0.00012** (folds +32/+4/-15/+28 e-5, 3/4), within rho 0.991;
   same lineage and seeds at day 4: +0.00019 (3/4). G6 keeps its sign at about 0.6x its day-4 size. **Holds.**
-- box6, K20 lineage: pending.
-Reading for the pick: the G6-driven part of the combos' gain may carry at ~0.6x-1x; the public result already pulls combo6's
+- box6, K20 lineage (2nd lineage, 3 Nov 00:30): day 6 control 0.83546 -> G6 0.83557, **+0.00010** (folds +4/+13/+4/+21 e-5, 4/4),
+  every cfg x seed member > 0 (+0.00005..+0.00014). **Holds.**
+- Both lineages: the sign holds at day 6 at roughly 1/3-1/2 of the day-4 size (box3 K24 day 4 +0.00035; box5's own day-4
+  delta on its lineage +0.00019). Expect combo6's G6 share to carry at reduced size, not to reverse. Every candidate except a2
+  carries G6, so this does not change the ranking among combos; it lowers the expected gain over a2 somewhat (the public
+  result, +0.000181, already sits at that lower level).
+Reading for the pick (after box5 only): the G6-driven part of the combos' gain may carry at ~0.6x-1x; the public result already pulls combo6's
 posterior to +0.00022, which is consistent with that. No change to the pick.
