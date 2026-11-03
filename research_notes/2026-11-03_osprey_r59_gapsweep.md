@@ -56,3 +56,25 @@ structure that the generator lacks. Every applicable family is already in the me
 generator's own parameters (taste, repeat, c_u), where the fleet has been working; candidates 2-3 (c_u evidence for the between-event
 part) are the best matched to the pooled-AUC structure. Recommendation for R58: match 2 / 3 against box2's R57 slices; run 1 only if
 R57 shows a ui-repeat-exposure slice off.
+
+## R58 column spec (osprey 13:3x, for box4 to build, box5 to test)
+Format as R55: box/work/r58/cold_{val,final}.npz with Ftr / Ate float32 (n, 6), names, Rtr / Rte = box1's K24 lineage rows
+({v_Rtr, v_Rva} / {final_Rtr, final_Rev}). Training block d: c = c_d = T0 + d days; test rows: c = C4 (val) / C7 (final).
+Label evidence = train rows with e_ts < c only (the row's own block is never used); "clicks" = deduped (user, item) from histories
+(h_ts < c) plus train clicks (e_ts < c), as in R55. COLD at a past row = that event's h_len <= 4 (history length incl. warm-up).
+Smoothing: Beta prior of strength m = 20 toward the cold-population CTR p0_cold(c) (and p0_all(c) for the all-users rate).
+
+| # | name | definition (all < c) | targets |
+|---|---|---|---|
+| 1 | g_ictr_cold | (clicks_i,cold + 20 p0_cold) / (imps_i,cold + 20): item CTR among COLD users' impressions | (a) |
+| 2 | g_ictr_cold_lr | log(g_ictr_cold / i_ctr_sm), i_ctr_sm the same smoothing over all users: does the item over/under-perform with cold users | (a) |
+| 3 | g_i2i_first | the target user's first min(4, h_len) history items a (from the scored event's own history, allowed); co-click lift of the candidate j given a: mean_a [ n_users(a & j) / n_users(a) ] / (n_users(j) / N_active), log1p; users counted from the click log < c, the target user excluded | (b) |
+| 4 | g_ictr_cold_grp | item CTR among cold users of the target's exposure cluster (k-means 32 on the r5b_expo user profile e at c, which includes the target slate, as the expo family does) in the 24 h before c; smoothed toward g_ictr_cold with m = 10 | (c) |
+| 5 | g_pany_cold | event-level: P(event has a click) among past events in the same (h_len bucket {0,1,2,3-4,5-9,10-19,20}, pre-imp bucket {0,1-30,31+}, time_bucket) cell, m = 50 toward the bucket's h_len rate. The between-event part (pooled AUC = between-event pairs) | R59 (2) |
+| 6 | g_warm_rate | the user's warm-up click rate: n_hist(h_ts < T0) / max(1 day, span of those clicks in days); 0 with a flag value -1 when no warm-up clicks. Evidence on c_u for users with no train rows | R59 (3) |
+
+Leak checks for box4: assert per block that every label used has e_ts < c and every history timestamp used for OTHER users < c; the
+scored row contributes only its own history (cols 3, 6) and its own slate (col 4, via the expo profile). Test (box5): FEXTRA = G6 + these
+6 on K24 vs G6, pretest over combo13, and the within-slate + pooled AUC on the cold slice (h_len <= 4) with box3's r3 script.
+Priors: 1-2 ~10% (the GBDT has i_ctr and h_len to cross), 3 ~15% (co-click lift is the one genuinely other-user taste signal for
+users whose own taste estimate is at the Bayes limit, though svd/sph already encode co-occurrence), 5 ~15%, 4 and 6 ~10%.
