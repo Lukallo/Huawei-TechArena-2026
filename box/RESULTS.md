@@ -506,3 +506,5 @@ Own caches: K24 (box/drivers/box6_fam2.sh k24 24; val 6.1 GB / final 9.3 GB peak
   box5_r58{all6,c14}_k24g6_{va,Rva} on box-results.
 - 3 Nov 14:18 UTC: **R60** box4_mnlx_g6s23 → 4 seeds (box4_mnlx_g6s23s4 on box-results; val 0.81495 → 0.81499; over combo13 -0.00000). **R61b** noimp
   training-row weights (k 1 / 3) in the K24 G6 family: standalone -0.0001 / -0.0003, cold slice within noise, over combo13 +0.00000: DEAD.
+- 3 Nov 14:55 UTC: **R66 R38 fidelity on twin v4 (item quality s 0.3): FAILS** (still too easy): MML rare-bin gain over avgsals +0.0135 on osprey's v4
+  (+0.0131 box4's draw) vs v3 +0.0139; the item bias isn't what breaks plain-MNL fitting on real data.
