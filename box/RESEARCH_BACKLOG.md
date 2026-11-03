@@ -19,7 +19,7 @@ Mark items `[running: who]`, `[dead: one-line result]` or `[pass: ...]`. Add new
 - **R76 CONTEXT-AWARE STACKER** [dead box2 18:18: = fixed Caruana]
 - **R77 CATBOOST UNION** [absorbed box1: 0.81701 alone, +0.00000]
 - **R78 MNL-OBJECTIVE GBDT** [= B17, absorbed: 0.81723 alone]
-- **R79 HALF-DAY TRAINING CUTOFFS (STEP_H 12)** [running: box1]
+- **R79 HALF-DAY TRAINING CUTOFFS** [dead box1 18:3x: single LGB 0.81247 (STEP_H 12, 3.95M rows) vs 0.81258 (24 h)]
 - **R80 ITEM INTERCEPTS IN THE SPHERE FIT** [running: osprey]
 - **R81 NEW-FAMILY SINGLES ADDED TOGETHER** [running: box2]
 - **R53 MISSPECIFICATION ANATOMY** [V side dead box4 12:51 (every refit epoch from R25 walks back, with or without beta_u / item bias); SCALARS REAL: held-out NLL T -0.00248 (t1 +0.051), B -0.00235 (b +0.168), TB -0.00472, TDB -0.00798 (drift/thin-history -0.0033 beyond TB) → into the nets: R53n (box1), R54 (osprey), R55 drift cols (box4)]: slice table of NLL excess under R25 (popularity, item age, user activity, taste drift, repeats, hour/day, slate composition, no-click); add the top missing term(s) (item bias, drifting user, per-user temperature) and refit from R25; R6 [a] bar -0.0010 at days 4 and 3. [box4 12:51: step 1 slice table posted; step 2 V refit under T/TB likelihood DEAD (day 3 best ep1 -0.0037 vs R25 -0.0063; day 4 -0.0057 vs -0.0077); point-user scalars held-out TB -0.0047, +drift -0.0080 NLL → for the nets (R53n)]
