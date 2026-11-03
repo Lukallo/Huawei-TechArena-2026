@@ -38,6 +38,7 @@ trf = sorted(glob.glob(f"{FR}/*train_*_{SC}.parquet")); tef = glob.glob(f"{FR}/*
 te = load(tef[0]); cols = [c for c in te.columns if c not in meta]
 parts = [load(f) for f in trf]
 X = np.vstack([p.select(cols).to_numpy().astype(np.float32) for p in parts]); y = np.concatenate([p["clicked"].to_numpy() for p in parts]).astype(np.float64)
+EPS = float(os.environ.get("EPS", 0)); YT = (1 - EPS) * y + EPS / 11   # R115cal (4): label smoothing over the 11 options
 W = 1.0 + float(os.environ.get("WRARE", 0)) * np.concatenate([p["_rare"].to_numpy() for p in parts]).astype(np.float64)   # F4 event weight
 del parts
 xte = te.select(cols).to_numpy().astype(np.float32)
@@ -51,7 +52,7 @@ def slate_p(f):
 
 
 def fobj(preds, ds):
-    p = slate_p(preds); return W * (p - y), W * np.maximum(p * (1 - p), 1e-4)
+    p = slate_p(preds); return W * (p - YT), W * np.maximum(p * (1 - p), 1e-4)
 
 
 P = json.load(open("box/rg_params.json")); P.pop("_rounds"); P.pop("_seed_keys", None); P.pop("objective")
@@ -82,6 +83,8 @@ if MODE == "val":
     miss = np.isnan(pos.astype(float)); assert miss.mean() < 5e-4; pos = np.where(miss, 0, pos).astype(np.int64)
     assert np.array_equal(yte[pos][~miss], P_["y_va"].astype(int)[~miss]), "labels differ after the rowid map"
     q = p[pos].copy(); q[miss] = np.median(p); np.save(f"{OUT}/{NAME}_va.npy", q); np.save(f"{OUT}/{NAME}_Rva.npy", vri)
+    for tg, k in (("raw", n), ("rawhalf", max(1, n // 2))):   # R115cal: RAW utilities f = log p - log p_out at n* and n*/2, pool order
+        f = bst.predict(xte, num_iteration=k, raw_score=True) + F0; r = f[pos].copy(); r[miss] = np.median(f); np.save(f"{OUT}/{NAME}_{tg}_va.npy", r)
     json.dump({"nstar": n, "auc": float(roc_auc_score(yte, p))}, open(f"{OUT}/{NAME}_nstar.json", "w"))
 else:
     n = int(round(json.load(open(f"{OUT}/{NAME}_nstar.json"))["nstar"] * 1.42)); bst = lgb.train(P, dtr, n)
