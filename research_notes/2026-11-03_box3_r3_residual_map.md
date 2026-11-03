@@ -38,3 +38,11 @@ combo10 vs combo6 in-cohort: +0.0001..+0.0004 everywhere (uniform), +0.0017 on 1
 4. Answer to R3's question: no single segment holds a reachable share of the 0.0024. The structurally large axes (user evidence,
    item rarity) are Bayes-limited given the logged clicks; the one real-vs-twin discrepancy (delay) doesn't respond to the
    information we have. What #1 models that we don't is unlikely to be a segment fix.
+
+## Correction (07:10 UTC, after osprey R9 / R7)
+Point 3 above is superseded. osprey R9: the long-delay gap is user-activity SELECTION. Long-delay first events are mostly light users
+(1-4 pre-C4 clicks 23.0 % vs 7.7 %; 20+ clicks 12.5 % vs 48.7 %); standardising for activity explains +91 % of the within-slate gap,
+and within an activity level the delay groups match (1-4 clicks 0.7378 / 0.7369, 20+ 0.8364 / 0.8340). osprey R7: no taste drift
+(only a constant ~6-7 % weaker signal from warm-up clicks). So R3's delay axis is the user-evidence axis seen through delay, not a
+separate real-vs-twin gap; the twin's lower delay ratios come from its own simulated activity mix. Net R3 answer: one axis, user
+evidence (light users), holds the excess, and it sits at the Bayes limit of the logged clicks.
