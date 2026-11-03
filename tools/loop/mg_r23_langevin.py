@@ -36,6 +36,20 @@ log(f'events < C4 {len(pre):,} (has-click {Yp.any(1).mean():.4f}); warm-up choic
 V0 = unit(np.load(f'{D_}/sphfit_c{C4}_k14_lw.npy').astype(np.float64)) if os.path.exists(f'{D_}/sphfit_c{C4}_k14_lw.npy') else unit(np.load('work_c5/V_sphfit.npy').astype(np.float64))
 key = np.unique(np.r_[np.repeat(Up, 10)[Yp.ravel()] * NI + Cp[Yp], Wu * NI + wclk]); U0 = unit(user_sum(key // NI, key % NI, V0))
 U0[np.linalg.norm(U0, axis=1) < 0.5] = unit(rng.standard_normal(((np.linalg.norm(U0, axis=1) < 0.5).sum(), 8)))
+PMODE = os.environ.get('PARAMS', 'true')
+if PMODE == 'est':   # clean test: no truth parameters. beta, gamma, outside c0 + c1 * logit(user no-click rate) fitted by ML on events
+    # < C4 with the truth-free init (sphfit V, Rocchio U); exposure utility dropped (sphfit has none); warm-up companions as before.
+    from scipy.optimize import minimize
+    _n = np.bincount(Up, minlength=NU).astype(float); _k = np.bincount(Up, weights=~Yp.any(1), minlength=NU)
+    _r0 = _k.sum() / _n.sum(); _rt = (_k + 5 * _r0) / (_n + 5); chat = np.log(_rt / (1 - _rt))
+    F0 = np.einsum('nd,nkd->nk', U0[Up], V0[Cp]); yo = (~Yp.any(1)).astype(float)
+    def nll_(th):
+        z = th[0] * F0 + th[1] * Rp; z0 = th[2] + th[3] * chat[Up]; m = np.maximum(z.max(1), z0)
+        return -((z * Yp).sum(1) + z0 * yo - (m + np.log(np.exp(z - m[:, None]).sum(1) + np.exp(z0 - m)))).mean()
+    th = minimize(nll_, np.array([5.0, 0.3, 1.0, 1.0]), method='L-BFGS-B').x
+    P = dict(P, beta=float(th[0]), gamma=float(th[1]))
+    Xp = np.zeros_like(Xp); Xw = np.zeros_like(Xw); cu = (th[2] + th[3] * chat).astype(np.float32)
+    log(f'PARAMS=est: beta {th[0]:.3f} gamma {th[1]:.3f} c0 {th[2]:.3f} c1 {th[3]:.3f} (true beta {json.loads(str(TR["params"]))["beta"]:.3f}); exposure term dropped')
 tt = lambda a: torch.as_tensor(a)
 XU = tt((U0 * np.sqrt(8)).astype(np.float32)).requires_grad_(); XV = tt((V0 * np.sqrt(8)).astype(np.float32)).requires_grad_()
 Cp_t, Yp_t, Up_t, Rp_t, Xp_t = tt(Cp), tt(Yp.astype(np.float32)), tt(Up), tt(Rp), tt(Xp)
@@ -70,5 +84,5 @@ for it in range(BURN + STEPS):
     if it % 50 == 0 or it == BURN + STEPS - 1:
         cur = (unit(XV.detach().numpy().astype(np.float64)), unit(XU.detach().numpy().astype(np.float64)))
         log(f'it {it}: loglik {float(ll):.1f} | current sample cos {cosr(cur[0], cur[1])}' + (f' | running mean cos {cosr(mV, mU)}' if ns else ''))
-np.savez('work_c5/r23_samples.npz', U=np.stack(SU), V=np.stack(SV), mU=(mU / ns).astype(np.float32), mV=(mV / ns).astype(np.float32))
+np.savez(os.environ.get('OUTS', 'work_c5/r23_samples.npz'), U=np.stack(SU), V=np.stack(SV), mU=(mU / ns).astype(np.float32), mV=(mV / ns).astype(np.float32))
 log(f'saved {len(SU)} samples; posterior-mean cos items/users: {cosr(mV, mU)}')
