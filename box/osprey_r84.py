@@ -98,7 +98,7 @@ for ep in range(EPOCHS):
     say(f"epoch {ep + 1}/{EPOCHS} loss {tot / n:.5f} ({time.time() - te:.0f}s)" + (f"  frame-val AUC {roc_auc_score(yv, pv):.5f}" if MODE == "val" else ""))
 if MODE == "final":   # eval rowid order (data/eval.npz r_rowid), Rev = arange
     rid = np.load("data/eval.npz")["r_rowid"].astype(str)
-    pe = pl.DataFrame({"rowid": rid}).join(pl.DataFrame({"rowid": rv, "pred": pv}), on="rowid", how="left")["pred"].to_numpy().astype(float)
+    pe = pl.DataFrame({"rowid": rid}).join(pl.DataFrame({"rowid": rv.astype(str), "pred": pv}), on="rowid", how="left")["pred"].to_numpy().astype(float)
     me = np.isnan(pe).mean(); say(f"eval rows matched {1 - me:.5f}"); assert me < 1e-3
     pe = np.where(np.isnan(pe), np.nanmedian(pe), pe); np.save(f"{OUT}/r84{os.environ.get('VARIANT', '')}_ev_seed{SEED}.npy", pe); np.save(f"{OUT}/r84_Rev.npy", np.arange(len(rid)))
     print("R84_FINAL_DONE"); raise SystemExit
@@ -106,7 +106,7 @@ if MODE == "final":   # eval rowid order (data/eval.npz r_rowid), Rev = arange
 P = np.load("adx/pool_rg/pool_r6_rg.npz")
 rid = pl.scan_csv("train.csv", schema_overrides={"rowid": pl.String}).select("rowid").collect()["rowid"].to_numpy()
 keys = rid[P["va_rowidx"]].astype(str)
-pp = pl.DataFrame({"rowid": keys}).join(pl.DataFrame({"rowid": rv, "pred": pv}), on="rowid", how="left")["pred"].to_numpy().astype(float)
+pp = pl.DataFrame({"rowid": keys}).join(pl.DataFrame({"rowid": rv.astype(str), "pred": pv}), on="rowid", how="left")["pred"].to_numpy().astype(float)
 miss = np.isnan(pp).mean(); say(f"pool val rows matched {1 - miss:.4f}")
 assert miss < 1e-3, "too many pool val rows missing from the frame"
 pp = np.where(np.isnan(pp), np.nanmedian(pp), pp); say(f"filled {int(np.isnan(pp).sum() + round(miss * len(pp)))} missing pool rows (same-minute tie-breaks, as box5) with the median")
