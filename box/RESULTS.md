@@ -370,3 +370,4 @@ Own caches: K24 (box/drivers/box6_fam2.sh k24 24; val 6.1 GB / final 9.3 GB peak
   `box5_j26k16{a,b}_{va,Rva,ev,Rev}.npy` (Rva = v_Rva 479,280; Rev = final_Rev 529,390, checked). Wall: L14 cols + inputs 7 min,
   val nets 10 min, final nets ~25 min, 4 gates ~50 min.
 - J24c rggen on G6 (box1: 11-way MLP head over gen_dot/gen_p + 35 G6 cols on the rg4 frames, 3 seeds, val): rggeng6: alone 0.80617  within-event Spearman vs pool 0.892  (pool val 0.81802) | addition: GATE rggeng6: PASS house +0.00009 (4/4), fixed-weight w=8
+- rggeng6 7-seed finals (box1): rggeng6_7: alone 0.80627  within-event Spearman vs pool 0.893  (pool val 0.81802) | GATE rggeng6_7: PASS house +0.00009 (4/4), fixed-weight w=8; files box1_rggeng6_* on box-results
