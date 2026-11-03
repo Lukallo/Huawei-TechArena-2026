@@ -1,0 +1,74 @@
+[
+ {
+  "name": "mg_l1b",
+  "val": "/home/dcvetkovic/work/perftest/jobs/m1/data/mg_l1b_va.npy",
+  "val_rows": "/home/dcvetkovic/work/perftest/jobs/m1/data/mg_l1_Rva.npy",
+  "ev": "/home/dcvetkovic/work/perftest/jobs/m2/data/l1/mg_l1b_ev.npy",
+  "ev_rows": "/home/dcvetkovic/work/perftest/jobs/m2/data/l1/mg_l1_Rev.npy",
+  "w": 2.0
+ },
+ {
+  "name": "k20r5lw6g",
+  "val": "/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/box/work/k20r5lw6/fam_k20r5lw6g_pva_bag.npy",
+  "val_rows": "/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/box/work/k20r5lw6/fam_k20r5lw6g_Rva.npy",
+  "ev": "/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/box/work/k20r5lw6/l1/fam_k20r5lw6g_ev.npy",
+  "ev_rows": "/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/box/work/k20r5lw6/final_Rev.npy",
+  "w": 8.0
+ },
+ {
+  "name": "mg_l14_b0",
+  "val": "/home/dcvetkovic/work/perftest/jobs/m13/data/mg_l14_b0_va.npy",
+  "val_rows": "/home/dcvetkovic/work/perftest/jobs/m13/data/mg_l1_Rva.npy",
+  "ev": "/home/dcvetkovic/work/perftest/jobs/m13/data/l1/mg_l14_b0_ev.npy",
+  "ev_rows": "/home/dcvetkovic/work/perftest/jobs/m13/data/l1/mg_l1_Rev.npy",
+  "w": 4.0
+ },
+ {
+  "name": "l15_l1xm",
+  "val": "/home/dcvetkovic/work/perftest/jobs/m15/box/work/l15/l15_l1xm_va.npy",
+  "val_rows": "/home/dcvetkovic/work/perftest/jobs/m15/box/work/l15/l15_l1_Rva.npy",
+  "ev": "/home/dcvetkovic/work/perftest/jobs/m15/box/work/l15/l1/l15_l1xm_ev.npy",
+  "ev_rows": "/home/dcvetkovic/work/perftest/jobs/m15/box/work/l15/l15_l1_Rev.npy",
+  "w": 4.0
+ },
+ {
+  "name": "l15_l14xm",
+  "val": "/home/dcvetkovic/work/perftest/jobs/m22/box/work/l15/l15_l14xm_va.npy",
+  "val_rows": "/home/dcvetkovic/work/perftest/jobs/m22/box/work/l15/l15_l14_Rva.npy",
+  "ev": "/home/dcvetkovic/work/perftest/jobs/m22/box/work/l15/l1/l15_l14xm_ev.npy",
+  "ev_rows": "/home/dcvetkovic/work/perftest/jobs/m22/box/work/l15/l15_l14_Rev.npy",
+  "w": 8.0
+ },
+ {
+  "name": "rggen",
+  "val": "/home/dcvetkovic/work/perftest/jobs/j8/out_j8/va_rggen.npy",
+  "val_rows": "/home/dcvetkovic/work/perftest/jobs/j8/out_j8/pool_Rva.npy",
+  "ev": "/home/dcvetkovic/work/perftest/jobs/j8/out_j8/ev_rggen.npy",
+  "ev_rows": "/home/dcvetkovic/work/perftest/jobs/j8/out_j8/pool_Rev.npy",
+  "w": 2.0
+ },
+ {
+  "name": "rgxe",
+  "val": "/home/dcvetkovic/work/perftest/jobs/j8/out_j8/va_rgxe7.npy",
+  "val_rows": "/home/dcvetkovic/work/perftest/jobs/j8/out_j8/pool_Rva.npy",
+  "ev": "/home/dcvetkovic/work/perftest/jobs/j8/out_j8/ev_rgxe7.npy",
+  "ev_rows": "/home/dcvetkovic/work/perftest/jobs/j8/out_j8/pool_Rev.npy",
+  "w": 4.0
+ },
+ {
+  "name": "l15_l14hxm",
+  "val": "/home/dcvetkovic/work/perftest/jobs/m25/box/work/l15/l15_l14hxm_va.npy",
+  "val_rows": "/home/dcvetkovic/work/perftest/jobs/m25/box/work/l15/l15_l14h_Rva.npy",
+  "ev": "/home/dcvetkovic/work/perftest/jobs/m25/box/work/l15/l1/l15_l14hxm_ev.npy",
+  "ev_rows": "/home/dcvetkovic/work/perftest/jobs/m25/box/work/l15/l15_l14h_Rev.npy",
+  "w": 4.0
+ },
+ {
+  "name": "box5_mnlx_g6s01_k20",
+  "w": 8.0,
+  "val": "/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/box/work/k20/v_box5_mnlx_g6s01_k20_va.npy",
+  "val_rows": "/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/box/work/k20/v_Rva.npy",
+  "ev": "/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/box/work/k20/box5_mnlx_g6s01_k20_ev.npy",
+  "ev_rows": "/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/box/work/k20/final_Rev.npy"
+ }
+]
