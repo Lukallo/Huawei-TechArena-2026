@@ -51,7 +51,7 @@ def excos(U, I):
 
 
 # ---- L1 fit with offset hook
-src = subprocess.run(["git", "show", "origin/loop-magpie:mg_l1_sals.py"], capture_output=True, text=True, check=True).stdout
+src = subprocess.run(["git", "show", os.environ.get("MG_SALS_REF", "089c3b0") + ":mg_l1_sals.py"], capture_output=True, text=True, check=True).stdout
 hook = "    T = np.concatenate([np.ones(len(pos)), -A * np.ones(len(skp))])\n"
 assert hook in src
 src = src.replace(hook, hook + "    T = OFFSET_HOOK(U, I, T, np.concatenate([np.ones(len(pos)), WS * np.ones(len(skp))]))\n")

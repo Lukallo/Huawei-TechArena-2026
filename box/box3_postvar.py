@@ -21,7 +21,7 @@ from sklearn.metrics import roc_auc_score
 
 for k, v in dict(K="16", A="0.3", LAM="3", WS="0.1", SW="20", INIT="svd", POOL="adx/pool_rg/pool_r6_rg.npz").items():
     os.environ.setdefault(k, v)
-src = subprocess.run(["git", "show", "origin/loop-magpie:mg_l1_sals.py"], capture_output=True, text=True, check=True).stdout
+src = subprocess.run(["git", "show", os.environ.get("MG_SALS_REF", "089c3b0") + ":mg_l1_sals.py"], capture_output=True, text=True, check=True).stdout
 g = {"__name__": "mg_l1"}; exec(src.split("def event_features")[0], g)
 t0 = time.time(); C4 = g["C4"]; NI, NU, K, LAM = g["NI"], g["NU"], g["K"], g["LAM"]
 F = g["fit"](C4)
