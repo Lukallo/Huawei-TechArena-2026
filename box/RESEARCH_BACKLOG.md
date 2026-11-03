@@ -18,7 +18,9 @@ Mark items `[running: who]`, `[dead: one-line result]` or `[pass: ...]`. Add new
 - **R54 MULTIPLICATIVE PER-USER GATE in the MNL net** [dead osprey 13:22: clean A/B vs the identical ungated J26 on R18g K24 (gate on R55 g_nu/g_drift/g_thin + b g_ni): alone 0.81784 vs 0.81782, over combo13 +0.00000 (2/4) both; the J26 token already carries the counts and head2 is an MLP, so the net learns evidence-dependent sharpness itself]
 - **R54 MULTIPLICATIVE PER-USER GATE** [dead osprey 13:20: gated vs identical ungated J26 = noise (+0.00003/seed); over combo13 tie]
 - **R56 DRIFT COLS IN THE GBDT FAMILY (K16)** [dead box5 13:21: 0.81705 vs 0.81705; over combo13 +0.00000]
-- **R61b COLD-USER UPWEIGHTING in one GBDT family** [running: osprey spec, box4 run]
+- **R63 SHIP-RISK AUDIT** [running: osprey]: bootstrap P(combo13 > combo10bag4), P(combo13s > combo13), public/private-size subsets.
+- **R62 TRAINING-BLOCK RECENCY** [dead osprey 14:09: newest-weighted 0.81470 / drop-oldest 0.81467 vs ctl 0.81469]
+- **R61b COLD-USER UPWEIGHTING** [h_len arms dead osprey 14:00 (w3 -0.0003, w8 -0.0008 standalone); no-imp arms box4 pending]
 - **R61a BLEND SPACE** [dead osprey 13:49: rank / probit / calibrated logit Caruana within ±0.00002]
 - **R60 ROBUSTNESS (seed-bag combo13 members → combo13s)** [running: box5 r18j40dk16 4s, box3 i2c_r18gb1_g6 4s, box4 mnlx_g6s23 4s; rgxg6 already 7 seeds]
 - **R58 COLD-USER POPULATION SIGNAL** [dead: GBDT box5 13:43 over combo13 +0.00000 (0/4); net arm box1 14:05 alone 0.81785, over combo13 +0.00001 (3/4)]: item CTR among cold users / first-click item-to-item / exposure-group cold CTR, < cut.
