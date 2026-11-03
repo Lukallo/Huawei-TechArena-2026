@@ -74,3 +74,12 @@ not closable by any file choice; it needs new held-out gains of that size.
 4. Re-check G6 robustness before the last upload: the day-6 G6 vs control results (box5 K24, box6 K20) must show the same
    +0.0003 bag lift; if G6 vanishes at day 6, fall back to a2's family set + the non-G6 members.
 Today's answer: **combo6 (its L33 bag if available)**.
+
+## 4. G6 day-6 robustness (pick-rule item 4)
+
+- box5, K24 lineage, seeds 1,2, family.py + B18 day-6 hooks + famx FEXTRA (control reproduces B18's day-6 k24g, 0.83532):
+  day 6 (5 frames, 35,138 events) 0.83532 -> 0.83544, **+0.00012** (folds +32/+4/-15/+28 e-5, 3/4), within rho 0.991;
+  same lineage and seeds at day 4: +0.00019 (3/4). G6 keeps its sign at about 0.6x its day-4 size. **Holds.**
+- box6, K20 lineage: pending.
+Reading for the pick: the G6-driven part of the combos' gain may carry at ~0.6x-1x; the public result already pulls combo6's
+posterior to +0.00022, which is consistent with that. No change to the pick.
