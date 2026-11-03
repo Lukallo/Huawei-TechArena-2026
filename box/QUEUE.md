@@ -19,7 +19,7 @@ Build (our code only, box4's existing lineages):
 3. Gate each as an ADDITION over combo9: `python box/pretest.py --name X --val box/work/<L>/fam_X_pva_bag.npy --val-rows box/work/<L>/fam_X_Rva.npy --base <combo9_va.npy>`; report arm, control, arm - control.
 4. If the arm passes (+0.00010, >= 3/4) and beats the control: (a) finals for it, (b) the J26-style MNL net on b3oo24 (box3_mnlx_inputs.py expo + G6 [+ L14 b0 if you have them on b3oo24], box3_mnlx.py seeds 0,1), gated the same way. Upload <name>_{va,Rva,ev,Rev}.npy for box2's combo.
 
-## J40c [RUNNING box3 (03 Nov 02:20 UTC)] Target-population families + G6 (ROWSEL=delay48 / evalw), gated over combo9
+## J40c [DONE box3 02:40: DEAD. delay48 alone 0.81191 rho 0.942 house -0.00000 (0/4), n* 70-100 (too few targets); evalw alone 0.81427 rho 0.951 house +0.00004 (4/4) vs pool+kept but +0.00000 (weight 0/48) over combo9. No finals] Target-population families + G6 (ROWSEL=delay48 / evalw), gated over combo9
 box3 runs it on its K24 caches (box/drivers/box3_j40c.sh): family.py + G6 FEXTRA with ROWSEL=delay48 and =evalw, seeds 1,2;
 house gate vs pool + kept and pretest over combo9; finals only on a pass. (First-event-only targets = osprey p4, not duplicated.)
 
