@@ -45,6 +45,7 @@ P = [
      '            _v = np.load(_p).astype(np.float32) if (_b > 0 and os.path.exists(_p)) else np.zeros((NI, 8), np.float32)\n'
      '            _v = _v / (np.linalg.norm(_v, axis=1, keepdims=True) + 1e-9); _Vs.append(np.r_[_v, np.zeros((1, 8), np.float32)])\n'
      '        self.register_buffer("V0", torch.from_numpy(np.stack(_Vs)))   # (8 cut days, NI + 1, 8)\n'
+     '        self.item.weight.requires_grad_(not os.environ.get("R73_FREEZE"))   # R73_FREEZE=1: no id delta (pure grounded path)\n'
      '        self.q = nn.Parameter(torch.zeros(8)); self.Pc = nn.Linear(8, d); self.Pu = nn.Linear(8, d); self.adot = nn.Parameter(torch.tensor(1.0))\n'),
     ('    def forward(self, x, cand, hist, gap, xe):\n        B = x.shape[0]; x = x.float(); xe = xe.float()\n'
      '        if not self.use_items:  # features-only: no per-item parameters to memorise\n            tok = self.feat(x)\n',
