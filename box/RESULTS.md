@@ -324,3 +324,8 @@ Own caches: K24 (box/drivers/box6_fam2.sh k24 24; val 6.1 GB / final 9.3 GB peak
   parallel at 12 threads: 33 min wall + gates. Files on box-results `box5_mnlx_g6s01_{k16,k20}_{va,Rva,ev,Rev}.npy` (Rva =
   v_Rva 479,280; Rev = final_Rev 529,390, checked). box2's combo6 (box2_a2_combo6.csv, honest +0.00026 vs a2) keeps
   box5_mnlx_g6s01_k16 at refit weight 6/48; K20 MNLs (box5's, box6's) were duplicates there.
+- **G6 day-6 robustness check (box3 request 23:32 UTC): G6 HOLDS.** box5 K24 lineage, same code path for both arms
+  (box/box5_famx_d6.py = family.py + mg_b18_nscale's 3 day-6 patches + box3_famx FEXTRA; control = B18's day-6 k24g exactly),
+  SEEDS 1,2, NMAX 960. Day 6 (VAL_DAY=6, 5 frames, 351,380 rows / 35,138 events): control 0.83532 -> G6 0.83544, **+0.00012**,
+  event folds [+32 +4 -15 +28]e-5 (3/4), within rho G6 vs ctl 0.991. Same seeds on day 4: 0.81444 -> 0.81464, **+0.00019** (3/4).
+  Gain keeps its sign at ~0.6x the day-4 size. Day-6 G6 extras 13.7 min / 5.1 GB; each arm 10 min / 9-10 GB.
