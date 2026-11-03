@@ -460,3 +460,4 @@ Own caches: K24 (box/drivers/box6_fam2.sh k24 24; val 6.1 GB / final 9.3 GB peak
   R10 INSIDE the J40d K16 MNL net (box/drivers/box5_r10j40d.sh: J40d's mx_d inputs, cache = R10 w1.5 K16, rows identical, seeds 0,1):
   val 0.81749 / 0.81737 vs production J40d 0.81735 / 0.81723 (+0.00014 each), rank corr 0.9977; over combo10bag4 +0.00002 (4/4,
   w 5.8/48); as a REPLACEMENT over kept + box5_j40dk16 +0.00005 (3/4) = FAIL. Same as osprey's K24 J26 net (+0.00001).
+- R16 (magpie bootstrap sphfit, box1 K24 @C4): Poisson BAG x16 vs w1.5 control +0.00029 [a] / +0.00039 [a+c]; weighted-likelihood BAG x16 +0.00028 / +0.00032 (M curve 1/2/4/8/16 converges to the control from above). FAIL (bar -0.002).
