@@ -218,3 +218,8 @@ B11 (JOB-35) unblocked at a354823 (event-contiguity assert).
 - B18 round multiplier (JOB-39, box5): KEEP x1.42 (best x1.6 +0.00001); family order stable day 4 vs day 6.
 - B9 joint taste+exposure+repeat MAP (JOB-40, box2): DEAD, A2 reproduced exactly but every extension +0.00000 / -0.00004.
 - B10 eval-mix selection (JOB-33): still open. L-line stopped (Luka 3 Nov); single task = combo6 error audit.
+
+## Error-audit fixes (3 Nov ~00:30 UTC)
+- J28 G6u (light users, box6): FAIL. User-prior arms vs G6 control: B -0.00003/-0.00006, C -0.00002/-0.00003 (R250/R500), 1/4 folds. Closed: G6 prior absorbed by ex_cos/e_u.
+- J29 clicker-centroid columns (rare items, box3): FAIL. Within-slate on rare-item events +0.0035/+0.0069 but global -0.00000/-0.00008.
+- Reading: both weak cohorts are information-limited (Bayes); no cohort lever is left. combo6 (board 0.832191) stands.
