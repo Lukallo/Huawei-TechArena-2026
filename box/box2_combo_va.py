@@ -50,11 +50,15 @@ for s in specs:
     Xv = np.column_stack([Sv[n][0] for n in names]); Xe = np.column_stack([Se[n][0] for n in names])
     NB = int(os.environ.get("BAG", 0))   # BAG=16: L33 bag = mean Caruana-48 counts over NB random event halves of all val
     if NB:                               # (identical halves and order to box2_combo.py's 'full' bag: default_rng(1000 + b))
-        evr = np.arange(len(G.y))[::10]; ws = []
-        for b in range(NB):
+        evr = np.arange(len(G.y))[::10]
+
+        def _half_fit(b):   # one half-fit; identical result serial or forked (Caruana is deterministic elementwise numpy)
             r = np.random.default_rng(1000 + b).random(len(evr)) < 0.5
             half = np.zeros(len(G.y), bool); half[np.repeat(evr[r], 10) + np.tile(np.arange(10), r.sum())] = True
-            ws.append(caruana(Xv[half], G.y[half]))
+            return caruana(Xv[half], G.y[half])
+        import multiprocessing as _mp
+        with _mp.get_context("fork").Pool(min(NB, int(os.environ.get("BAG_JOBS", NB)))) as _pool:
+            ws = _pool.map(_half_fit, range(NB))   # map keeps b order, so the mean is summed in the same order
         w = np.mean(ws, 0)
     else:
         w = caruana(Xv, G.y)
