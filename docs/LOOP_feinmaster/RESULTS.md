@@ -468,3 +468,4 @@ Gate: s0 = fm_a1joint14_va (A1 + 0.105 cen(j14)), Gate.one 4 user folds; noise -
   combo or team greedy at g 0.07.
 - Leak: the val posterior uses only events e_ts < C4 (labels + slates) and history clicks h_ts < T0. Val labels enter only AUCs and the cross-fitted g.
   Eval: train events (< C7 <= every eval event) plus eval history clicks strictly before each eval event; no eval labels.
+- A5/F24 posted (Nihal 3 Nov): note main d444da4 `agent-exchange/2026-11-03_nihal-to-box2-adarsh_f24-column.md` + README row; release box-results assets fm_f24_va.npy (pool va_rowidx order), fm_f24_ev.npy (eval.npz order), fm_f24_ev_evrowid.npy (pool ev_rowid order), standardised float32. Ask: include in combo13's greedy (base + 0.07 f24) or gate on the box.

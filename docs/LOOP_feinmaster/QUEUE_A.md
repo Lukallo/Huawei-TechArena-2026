@@ -64,7 +64,7 @@ team note if net >= +0.0005):
 3. If the box runs the house gate instead, record its folds as given. Record which file scored 0.832088 if answered.
 4. RESULTS.md section, commit on loop-feinmaster, report net / folds / verdict.
 
-## A5 [OPEN] F24 user predictive log p (fm-executor 3 Nov ~11:30; gated over combo6 / combo10bag4 / combo8; eval side BUILT)
+## A5 [WAITING: posted to box2/Adarsh, main d444da4; files fm_f24_{va,ev,ev_evrowid}.npy on box-results] F24 user predictive log p (fm-executor 3 Nov ~11:30; gated over combo6 / combo10bag4 / combo8; eval side BUILT)
 **Column.** zc = std(log mean_k p_k): the user posterior-predictive row probability (vMF IS on S^7 under the joint b14 MNL, c = 3.5, outside
 option), averaged over 3 runs (K96/kappa 0.7/s0, K96/0.5/s2, K192/0.7/s1), then log, then standardised over the scored rows. ONE uncentred
 global column. **Use g = 0.07** on the probit-offset blend scale (base sd about 1.10): final = base + 0.07 * zc.
