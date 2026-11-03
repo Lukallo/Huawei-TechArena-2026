@@ -48,7 +48,7 @@ combo9 (box/pretest.py) as an addition and replacing rgxg6.
 ## J40f [DEAD box4 3 Nov 02:23 at the stage gate: bu +0.0001, is +0.0000 V-only (box2 independent: identical); no caches] sphfit-stage bundle (magpie J40 rank 2): per-user beta_u (Q7), per-item scale lambda 30 (H5), exposure offset (Q35, only if J40b/c don't cover it)
 One K24 family rebuild vs a same-recipe control. Stage gate: sphfit within ≥ +0.0010 or split-half c_AB ≥ +0.010 before building caches. P 0.2.
 
-## J40g [box1 engine, quick] Q14 SGNS item2vec column block (near miss +0.000095 4/4, rho 0.78; killed vs an old pool)
+## J40g [DEAD box1 3 Nov 02:32: SGNS sg16 within 0.746, rho 0.69 vs combo9, residual -0.00005/-0.00011 (0/4); skip-negative arm -0.00003 (2/4); no builds] Q14 SGNS item2vec column block (near miss +0.000095 4/4, rho 0.78; killed vs an old pool)
 box1 resmine-style residual over combo9 (15 min). Only if ≥ +0.00010: EXTRA in the K24 family / J18 / J21 head.
 
 ## J40 [RUNNING box3 (audit) + box4/box5 (builds), 3 Nov 02:10, HIGH] Dead-idea re-audit: re-test ideas killed by proxies, now with full compute
