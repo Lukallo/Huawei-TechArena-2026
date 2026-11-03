@@ -487,3 +487,14 @@ Own caches: K24 (box/drivers/box6_fam2.sh k24 24; val 6.1 GB / final 9.3 GB peak
   8c167c2e8372795eca7e8dfbf1481a05, drift_final.npz md5 87bfb947b069732e03110f469aa15dbc. box3_famx on the K16 R25 cache, SEEDS 3,4:
   control (G6) 0.81705 vs drift (G6 + 5 drift cols) 0.81705; standalone drift - control -0.00000 (folds +3 -10 -4 +11 e-5, 2/4);
   over combo13 both +0.00000 (0/4, w 0). Under the +0.00005 gate, so step (3) (drift in the J26-K16 net) not run.
+- **R58 (cold-user population signal, osprey's spec, box4's cols md5 7bf32ed2 / d271ba1f) in the GBDT family on box5's K24 = DEAD.**
+  box3_famx on box5's K24 cache (rows asserted = box4's), SEEDS 1,2, FEXTRA = G6 (+) R58, vs control box5_k24g6s12 (G6, SEEDS 1,2);
+  box/box5_r58_eval.py (h_len = diff(h_off)[r_ev], within-slate on clicked events):
+
+  | arm | standalone d | within h_len 0 (243 ev) | h_len 1-4 (3,560) | h_len <= 4 | h_len 5+ | over combo13 |
+  |---|---|---|---|---|---|---|
+  | all6 (0.81475) | +0.00007 | -0.0087 | +0.0004 | -0.0002 | +0.0000 | +0.00000 (0/4, w 0) |
+  | c14 = cols 1-4 (0.81466) | -0.00002 | -0.0032 | +0.0005 | +0.0002 | +0.0001 | +0.00000 (0/4, w 0) |
+
+  Control 0.81468. The cold users' within-slate ordering doesn't move (h_len 0 has only 243 clicked events: noise). Files
+  box5_r58{all6,c14}_k24g6_{va,Rva} on box-results.
