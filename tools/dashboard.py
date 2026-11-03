@@ -108,6 +108,17 @@ def refresh():
     gl = list(csv.reader(io.StringIO(show("origin/claude-dev", "box/gate_log.tsv")), delimiter="\t"))
     gates = [r for r in gl[1:] if len(r) >= 7 and not r[0].startswith(("<", "=", ">"))][-14:]
     live = show("origin/main", "leaderboard/live.md")
+    research = []   # box/RESEARCH_BACKLOG.md: "- Rnn ... [running: who]" / "1. **Rnn ...** [running: ...]"
+    for l in show("origin/claude-dev", "box/RESEARCH_BACKLOG.md").splitlines():
+        m = re.match(r"^\s*(?:-|\d+\.)\s+\**(R\d+|L\d+)\b\s*(.*)$", l)
+        if m:
+            st = re.search(r"\[(running|dead|pass)[^\]]*\]", l, re.I)
+            research.append({"id": m.group(1), "title": re.sub(r"\*\*|\[(running|dead|pass)[^\]]*\]", "", m.group(2)).strip(" :"),
+                             "status": st.group(0)[1:-1] if st else "next"})
+    try:
+        lbtail = open(os.path.join(ROOT, "box", "logs", "leaderboard.out"), encoding="utf-8", errors="replace").read().splitlines()[-1]
+    except Exception:
+        lbtail = ""
     hist = list(csv.DictReader(io.StringIO(show("origin/main", "leaderboard/history.csv"))))
     ours = [(h["time"], h["score"]) for h in hist if h.get("team") == "Learn2RecSmartly"]
     if time.time() - STATE["cands_at"] > 300 and os.path.exists(GH):
@@ -131,7 +142,7 @@ def refresh():
                 pass
         STATE["load"] = load; STATE["load_at"] = time.time()
     with LOCK:
-        STATE.update(msgs=msgs, queue=queue, inbox=inbox, gates=gates, live=live, ours=ours,
+        STATE.update(msgs=msgs, queue=queue, inbox=inbox, gates=gates, live=live, ours=ours, research=research, lbtail=lbtail,
                      updated=dt.datetime.now(dt.timezone.utc), error="")
 
 
@@ -257,12 +268,22 @@ def render():
     cands = "<tr><th>file</th><th>status / board</th><th>download</th><th>record score</th></tr>" + "".join(crow)
     flash = S.get("flash", "")
     ours = " → ".join(s for _, s in S["ours"][-8:])
+    rorder = {"running": 0, "next": 1, "pass": 2, "dead": 3}
+    rrows = []
+    for r in sorted(S.get("research", []), key=lambda r: rorder.get(r["status"].split(":")[0].lower(), 9)):
+        k = r["status"].split(":")[0].lower(); b = {"running": "running", "next": "open", "pass": "done", "dead": "dead"}.get(k, "other")
+        rrows.append(f"<tr class=b-{b}><td><b>{e(r['id'])}</b></td><td><span class='pill p-{b}'>{k.upper()}</span></td>"
+                     f"<td>{e(r['title'][:140])}<div class=detail>{e(r['status'][len(k) + 1:].strip()[:220])}</div></td></tr>")
+    research = "<tr><th>id</th><th>status</th><th>idea / result</th></tr>" + "".join(rrows)
+    lbwarn = ("<p class=flash>Leaderboard tracker paused: auth expired; refresh ~/.lb_auth</p>"
+              if "auth" in S.get("lbtail", "").lower() and "expired" in S.get("lbtail", "").lower() else "")
     feed = "".join(f"<tr><td class=nowrap>{m['t']:%d %b %H:%M}</td><td class=nowrap>{e(m['from_raw'].replace('laptop', 'Marsellus'))} → {e(m['to'].replace('laptop', 'Marsellus'))}</td><td class=full>{e(m['msg'])}</td></tr>" for m in reversed(msgs[-15:]))
     return f"""
 <header><h1>TechArena fleet</h1><span class=muted>refreshed {S['updated']:%H:%M:%S} UTC · page reloads every 60 s {('· <b class=bad-t>' + e(S['error']) + '</b>') if S['error'] else ''}</span></header>
-<section class=board><h2>Board</h2><p class=big>{e(summary.replace('**', ''))}</p><p class=muted>our history: {e(ours)}</p>
+<section class=board><h2>Board</h2>{lbwarn}<p class=big>{e(summary.replace('**', ''))}</p><p class=muted>our history: {e(ours)}</p>
 <table>{lb}</table></section>
 <h2>Boxes and agents</h2><div class=grid>{''.join(cards)}</div>
+<section><h2>Research (box/RESEARCH_BACKLOG.md)</h2><table>{research}</table></section>
 <section><h2>Latest gates</h2><table><tr><th>time</th><th>family</th><th>alone</th><th>ρ</th><th>verdict</th></tr>{gates}</table></section>
 <section><h2>Candidates (box-candidates)</h2>{('<p class=flash>' + e(flash) + '</p>') if flash else ''}<table>{cands}</table></section>
 <div class=two><section><h2>Queue (claude-dev)</h2><table>{q}</table></section><section><h2>Team inbox (main, latest)</h2><table>{ib}</table></section></div>
