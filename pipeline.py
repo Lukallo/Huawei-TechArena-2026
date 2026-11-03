@@ -101,16 +101,23 @@ def count_keys(k, w=None):
     return uk, c, s
 
 
-def padded_hist(D, evs):
-    """Right-aligned (newest last) history matrices for events evs; -1 / 0 padding."""
+def padded_hist(D, evs, cut=None):
+    """Right-aligned (newest last) history matrices for events evs; -1 / 0 padding.
+    cut (R82, HIST_CUT=1): keep only history entries with h_ts < cut, as the official eval histories end at the cutoff
+    (histories are time-ascending within an event, so this keeps a prefix)."""
     off = D["h_off"]
     n = len(evs)
     H = np.full((n, HL), -1, np.int32)
     HT = np.zeros((n, HL), np.int64)
-    ln = (off[evs + 1] - off[evs]).astype(np.int64)
+    if cut is None:
+        end = off[evs + 1].astype(np.int64)
+    else:
+        P = np.r_[0, np.cumsum(D["h_ts"] < cut)]
+        end = off[evs].astype(np.int64) + (P[off[evs + 1]] - P[off[evs]])
+    ln = (end - off[evs]).astype(np.int64)
     for j in range(HL):  # j-th from the end
         has = ln > j
-        src = off[evs[has] + 1] - 1 - j
+        src = end[has] - 1 - j
         H[has, HL - 1 - j] = D["h_item"][src]
         HT[has, HL - 1 - j] = D["h_ts"][src]
     return H, HT, ln
@@ -185,7 +192,7 @@ def build(c, D, evs, with_label):
     F["i_nusers"] = i_nusers[it]
 
     # --- own history
-    H, HT, hlen = padded_hist(D, evs)
+    H, HT, hlen = padded_hist(D, evs, cut=c if (env_on("HIST_CUT") and D is not E) else None)
     Hr, HTr = H[ev_local], HT[ev_local]
     te = D["e_ts"][evs]
     F["h_len"] = hlen[ev_local].astype(F32)
@@ -737,7 +744,7 @@ def starter_scores(c, D, rows):
     X.sum_duplicates(); X.data[:] = 1
     pop = np.sqrt(np.asarray(X.sum(0)).ravel())
     evs = np.unique(D["r_ev"][rows])
-    H, _, _ = padded_hist(D, evs)
+    H, _, _ = padded_hist(D, evs, cut=c if (env_on("HIST_CUT") and D is not E) else None)
     out = np.zeros(len(rows))
     XT = X.T.tocsr()
     ev_local = np.searchsorted(evs, D["r_ev"][rows])
