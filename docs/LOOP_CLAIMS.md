@@ -157,3 +157,4 @@ owns: rglgb rinse (R1-R4), Q49 (BPMF/WALS sibling of rglgb), Q50 (LightGCN), B6/
 2026-11-03 05:25 | loop-magpie | J47/J47d avgsals inside J26 nets: best single 0.81741 but over combo10 +0.00001 (absorbed, rho 0.973) | DEAD
 2026-11-03 05:35 | loop-magpie | B10 eval-mix weighted blend fit (JOB-magpie-33, box1): -0.00002 weighted, blend +0.00001 (SE 0.00002) | DEAD
 2026-11-03 05:40 | loop-magpie | J40e Q49 WALS-16 sibling of rgxg6 (re-audit): +0.00021 vs J24 base, over combo9 -0.00000 (1/4) | DEAD
+2026-11-03 06:20 | loop-magpie | C9 between-event: user x time/day-type has-click lift (-0.00001), exposure-segment c_u prior (no segment structure, +0.00003 3/4), H3 not run | DEAD
