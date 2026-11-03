@@ -83,3 +83,13 @@ content is reproduced up to float jitter. From now on, real-data writes go to OU
 - H5 FT-side averaging as well (twin recipe, sphere + FT feature blocks): sph+FT 0.83441; avgsph+FT 0.83609 (+0.00168);
   avgsph+avgFT 0.83597. Nothing on top of the sphere-side average. DEAD (J46 already captures it).
 - Per-bucket averaging weight (real stage): all variants -0.0001..-0.0004 vs flat 0.65. DEAD.
+
+## Cycle 7 (Fable: docs/LOOP_magpie/CYCLE7_FABLE.md, light-history users)
+- H1 cohort-calibrated skip term in the user query (real stage, work_c5/h1_skip.py; events per click bucket 0 / 1-3 / 4-10 /
+  11-30 / 31+: 95 / 1441 / 5373 / 12815 / 2256). On the J46 avg vectors, production (a 0.8, k 50) vs clicks-only is -0.0005;
+  the best grid point a 0.4 k 200 is +0.00077 (SE 0.00028) over production, ALL of it in the 11-30 / 31+ buckets; the 1-3 and
+  4-10 buckets move <= 0.0005 either way. Same on sphfit alone (+0.00054). 0-click users: the skip-only direction gives
+  0.52 vs 0.50 on 95 events. Not a light-user lever. The heavy-user part is a global retune of a query whose skip mean
+  already enters the GBDT as its own feature, so it is expected absorbed. DEAD.
+- H2 (rare-history query blend, P 0.15) and H3 (uncertainty-scaled base-rate tilt, P 0.05-0.1) not run: below the
+  cycle's bar on Fable's own pricing.
