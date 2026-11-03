@@ -144,3 +144,5 @@ owns: rglgb rinse (R1-R4), Q49 (BPMF/WALS sibling of rglgb), Q50 (LightGCN), B6/
 2026-11-03 02:03 | loop-magpie | J40 re-audit (magpie half: L/B + Adarsh Q/H/R) | DONE: top Q49 (never run, needs laptop go), sphfit bundle, Q14 item2vec; posted to MESSAGES
 2026-11-03 02:14 | loop-magpie | C4 scoring/submission mechanics, eval transductive structure, board-val shift | DEAD/CLEAN: combo8 zero ties; all label-free eval structure in production or null (item2vec = J40g); board - val +0.0134 +- 0.00008 over 10 uploads
 2026-11-03 02:23 | loop-magpie | J40f sphfit-stage bundle (Q7 per-user weights, H5 per-item scale) | DEAD at the stage gate (box4): within ctrl 0.7930, bu 0.7931 (+0.0001), is 0.7930 (+0.0000) vs bar +0.0010; box2 independent run identical
+2026-11-03 02:34 | loop-magpie | J40g Q14 SGNS item2vec block (+ L4 skips-as-negatives) residual over combo9 | DEAD (box1): sg16 -0.00005/-0.00011 (0/4), sg16l4 -0.00003/-0.00007; within rho vs combo9 0.693 but co-click order adds nothing
+2026-11-03 02:34 | loop-magpie | J40e Q49 BPMF arm | STOPPED at step 0 (box1): BPMF vs WALS within rho 0.9574 > 0.95; WALS-16 arm pending
