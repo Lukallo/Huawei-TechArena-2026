@@ -37,7 +37,7 @@ of credits, so the team takes it (run his scripts read-only; never push to his b
 box1's rg4 frames (r7_rg_lgbx.py + j24.sh / rgg6_frames.py). **Step 0:** BPMF vs WALS within-Spearman ≤ 0.95, else stop. Gate over
 combo9 (box/pretest.py) as an addition and replacing rgxg6.
 
-## J40f [OPEN, next free executor] sphfit-stage bundle (magpie J40 rank 2): per-user beta_u (Q7), per-item scale lambda 30 (H5), exposure offset (Q35, only if J40b/c don't cover it)
+## J40f [RUNNING box2 (claimed 3 Nov ~02:25 UTC; SF_BU + SF_ISCALE arms, SF_EXPO only if box3 says J40b/c lack W1)] sphfit-stage bundle (magpie J40 rank 2): per-user beta_u (Q7), per-item scale lambda 30 (H5), exposure offset (Q35, only if J40b/c don't cover it)
 One K24 family rebuild vs a same-recipe control. Stage gate: sphfit within ≥ +0.0010 or split-half c_AB ≥ +0.010 before building caches. P 0.2.
 
 ## J40g [box1 engine, quick] Q14 SGNS item2vec column block (near miss +0.000095 4/4, rho 0.78; killed vs an old pool)
