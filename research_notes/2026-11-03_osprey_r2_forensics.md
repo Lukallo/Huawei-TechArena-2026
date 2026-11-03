@@ -107,3 +107,22 @@ Downstream (all 4 val cutoffs refit < each cutoff):
 Reading: R10 is a REAL item-side improvement (held-out NLL -0.0024 at w1.5; +0.0005-0.0006 in a family, +0.0002 in the J26 net, K16/K20
 the same per box5), and the first live signal of the day, but combo10bag4 already holds that information (its J26 / J40d nets and the
 avgsals line, as J46/J47): net over combo10bag4 is -0.00001..+0.00001 by every route. Open: box5's R10 w1.5 inside the J40d K16 net.
+
+# R17 item-uncertainty scoring (osprey, box/osprey_itemunc.py) — a rare-item tradeoff, flat overall; no fast lane
+The pipeline ALREADY integrates item uncertainty: POST_ITEM=1 (production flags) shrinks the expected item vector by the vMF mean
+resultant length A8(2 * clicks_i) inside the vMF posterior predictive c8(k_u)/c8(|M_u + b A_i v_i|). R17's new information is a
+per-item precision that also counts impressions. Reproduced that score exactly on the pool val rows (b 6.7, c0 3.9) and swapped only A_i;
+12 s, 1.2 GB. Within-slate (clicked events) all / events whose CLICKED item has <= 5 pre-C4 clicks, and pooled AUC of p_click:
+| A_i | production vectors | R10 w1.5 vectors |
+|---|---|---|
+| 1 (no item shrink) | 0.7929 / 0.7227 / 0.79841 | 0.7935 / 0.7225 / 0.79913 |
+| A8(2 n_clk) (production) | 0.7945 / 0.6446 / 0.79957 | 0.7950 / 0.6437 / 0.80026 |
+| A8(2 (n_clk + 0.05 n_skip)) | **0.7946 / 0.6713 / 0.79963** | 0.7951 / 0.6710 / **0.80034** |
+| A8(2 (n_clk + 0.1 n_skip)) | 0.7944 / 0.6836 / 0.79950 | **0.7953** / 0.6862 / 0.80021 |
+| A8(2 (n_clk + 0.2 n_skip)) | 0.7942 / 0.6983 / 0.79925 | 0.7950 / 0.6975 / 0.79997 |
+| A8(2 (n_clk + 0.5 n_skip)) | 0.7937 / 0.7097 / 0.79889 | 0.7946 / 0.7094 / 0.79961 |
+| A8(2 n_imp ctr_i) | 0.7890 / 0.6114 / 0.79416 | 0.7893 / 0.6104 / 0.79483 |
+Reading: the clicks-only shrink buys +0.0016 within overall but crushes rare-clicked events (0.723 -> 0.645) by pulling rare items'
+scores toward 0; counting skips as weak precision recovers most of that (0.67-0.71) but the overall effect is +0.0001 within /
++0.00006 pooled at best, because rare-clicked events are a small share and J40d's rare-item columns are already in combo10. The
+item-uncertainty axis is saturated; MC / Laplace forms would refine the same A_i. No fast lane spent.
