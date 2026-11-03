@@ -428,3 +428,5 @@ Own caches: K24 (box/drivers/box6_fam2.sh k24 24; val 6.1 GB / final 9.3 GB peak
   average of seeds 0-3 = box5_j40dk16_4s: alone 0.81753 (2-seed 0.81749), vs pool + kept +0.00038 (4/4) w 20.0/48 (2-seed +0.00039);
   as a REPLACEMENT over kept + 2-seed box5_j40dk16: -0.00000 (2/4) = same information, the swap only trims seed variance.
   Files box5_j40dk16_4s_{va,Rva,ev,Rev}.npy on box-results (uploaded 05:08, before the replacement gate, for box2's 06:15 lock).
+- 3 Nov 07:11 UTC: **R4: single calibrated LightGBM on the full K24 union (327 cols), 7 seeds** alone 0.81761 (best single model), logloss 0.19111,
+  well calibrated; but < combo10 0.81903 and over combo10 -0.00000 (1/4). One model does not beat the rank blend. No finals.
