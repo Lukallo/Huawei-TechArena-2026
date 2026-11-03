@@ -179,3 +179,4 @@ owns: rglgb rinse (R1-R4), Q49 (BPMF/WALS sibling of rglgb), Q50 (LightGCN), B6/
 2026-11-03 23:30 | loop-magpie | R110 item intercepts as the cause of the real-data posterior drift (box1 chains with b_i prior 0.2/0.3: cos(V, init) 0.790 = R45 without b_i; sd(b) stays at the prior) | DEAD
 2026-11-03 23:40 | loop-magpie | R102b R102 with warm-up-bucket / empty-history covariate prior: swap -0.000013 (1/4) | DEAD
 2026-11-03 23:46 | loop-magpie | R118 warm-up generator: taste same (cos 0.887 vs twin 0.883); repeat-source gap real +0.25 log-odds beyond twin but offset absorbed (+0.000001) | DEAD
+2026-11-03 23:49 | loop-magpie | R119 Fable offset trio: user has-click lift by repeat-in-slate stratum (+0.000001), by session-start (-0.000008), item other-click slate rate (-0.000009) | DEAD
