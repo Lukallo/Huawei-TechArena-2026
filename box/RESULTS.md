@@ -466,3 +466,5 @@ Own caches: K24 (box/drivers/box6_fam2.sh k24 24; val 6.1 GB / final 9.3 GB peak
   TRUE generator params (sphfit arm estimates them). Logs box4_r23_*.log on box-results.
 - 3 Nov 11:15 UTC: **R23b clean test (one twin)**: posterior predictive with ESTIMATED params +0.0050 global / +0.0050 within over the full-feature
   sphfit (0.83539 vs 0.83038); true params add only +0.0004; est-param MAP alone -0.0027 (all gain = averaging). Over magpie's +0.002 bar.
+- 3 Nov 11:45 UTC: **R45 real-data Langevin (C4) FAIL**: POINT (R25 K24) 0.82046 / PP only 0.79486 (-0.0256) / PMEAN 0.80348 / POINT+PP 0.82112
+  (+0.00066, 4/4, bar +0.0010). The posterior drifts from R25 into a weaker geometry; the twin's +0.005 was vs plain lsphfit. Pre-stage chains killed.
