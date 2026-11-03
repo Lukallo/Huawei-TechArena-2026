@@ -5,7 +5,7 @@ parquet with rowid, event, user, clicked + feature_cols in r7_rg_lgbx's order, f
 """
 import os, sys
 import polars as pl
-mode, out = sys.argv[1], os.path.abspath(sys.argv[2]); os.makedirs(out, exist_ok=True)
+mode, out = sys.argv[1], os.path.abspath(sys.argv[2]); os.makedirs(out, exist_ok=True); EX = sys.argv[3] if len(sys.argv) > 3 else "rgxg6"
 RG = os.path.join(os.getcwd(), "data", "rg", "repo"); os.chdir(RG); sys.path.insert(0, RG)
 import train_lgb as T
 from features import feature_cols
@@ -13,7 +13,7 @@ tr, sc = T.frame_specs(mode, 3, "both", 1737676800)
 cols = None
 for s in tr + [sc]:
     df = T.add_gen(pl.read_parquet(T.frame_path("rg4", *s)), s[0])
-    x = pl.read_parquet(T.frame_path("rgxg6", *s)); n0 = len(df); df = df.join(x, on="rowid", how="left"); assert len(df) == n0
+    x = pl.read_parquet(T.frame_path(EX, *s)); n0 = len(df); df = df.join(x, on="rowid", how="left"); assert len(df) == n0
     df = T.add_event_aggs(df); c = feature_cols(df); cols = cols or c; assert c == cols
     name = f"{'score' if s == sc else 'train'}_{s[0]}_{s[1]}_{s[2]}.parquet"
     df.select(["rowid", "event", "user", "clicked"] + cols).with_columns(pl.col(cols).cast(pl.Float32)).write_parquet(os.path.join(out, name))
