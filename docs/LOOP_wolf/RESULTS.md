@@ -30,9 +30,17 @@ EB prior s 0.132 (raw sd 0.513, noise var 0.246 on 50+-showing items), posterior
 b row: alone 0.4958; ADD -0.0000014 (1/4); MEAN +0.0000034 (3/4, g < 0) P 0.93; DEMEAN -0.0000128. dlp (log p with b - without):
 ADD +0.0000070 4/4 at g -0.01 (wrong sign for a quality term), P 0.73. Nothing near the bar.
 
-## W6 user PP under a ROW-BINARY LOGISTIC joint model (different likelihood) — ALIVE on screen (00:0x, diag/wolf_logitpp.py)
+## W6 user PP under a ROW-BINARY LOGISTIC joint model (different likelihood) — ALIVE on screen (23:3x, diag/wolf_logitpp.py)
 P(click) = sigmoid(a + BL u.v), u, v on the unit ball of R^8, every impression a Bernoulli row + warm-ups as positives; joint MAP
 (4 outer FISTA blocks from the b14 V), a -2.76; user vMF Laplace/IS posterior (kappa median 21.7, K 96).
 BL 6: alone PP 0.77732, plug-in 0.77267 (F24 0.791). Row corr F24 0.815 / 0.781, event corr F24 0.354 / 0.175, R102 -0.04 / 0.01.
 On P4: plug ADD +0.0000191 [1.0 2.7 2.1 1.9] 4/4 g 0.025 P 0.910 p10 +1.2e-6; PP ADD +0.0000160 [-3.5 4.2 2.2 3.5] 3/4 g 0.035 P 0.939 p10 +5.5e-6.
 (MEAN ~0; the gain is mostly within-event + row level.) Robustness: BL 4 / 9 running.
+W6 robustness (r10 joint start, sampling seed 0): PP ADD on P4: BL4 +0.0000186 [0.3 2.8 2.8 1.6] 4/4 P 0.905 p10 +3e-7 (alone 0.78599);
+BL6 +0.0000160 3/4 P 0.939; BL9 +0.0000129 3/4 P 0.934 (alone 0.75980). Plug-in BL4 +0.0000099 4/4 P 0.80. Consistent ~+0.000015.
+
+## Discoverer round 1 (Fable fresh-eyes, 23:00-23:35): 5 hypotheses, 14 columns, ALL DEAD — see QUEUE.md (its W0-W6 numbering)
+Split-half reliabilities: per-user has-click r +0.018, clicked slot +0.013, item x tb lift -0.003, item exposure targeting +0.072,
+item exposure diversity +0.076, user history coherence +0.118. Screens: coherence (gate) 0 / -0.0000347; item / slate targeting
+-0.0000004 / -0.0000042; user / item exposure diversity 0 / -0.0000164; item repeat bonus -0.0000072; item x time bucket -0.0000032.
+Verdict: no new trait beyond taste / popularity / repeat; remaining headroom is estimation (F24-type).

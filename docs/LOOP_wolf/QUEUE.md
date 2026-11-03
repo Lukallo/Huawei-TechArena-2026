@@ -53,3 +53,27 @@ random +0.001; sd over items 0.042, split-half r +0.072).
   ADD    honest +0.0000000 folds [0.0, 0.0, 0.0, 0.0] g 0 (no bootstrap)
   MEAN   honest -0.0000004 folds [-0.9, 0.0, 0.3, 0.4] (2/4) g -> 0.02; boot P 0.706 p10 -0.0000041
   DEMEAN honest +0.0000000 folds [0.0, 0.0, 0.0, 0.0] g 0 (no bootstrap)
+W3b GRID=neg rerun (negative g allowed): == w3b_coh_va.npy ADD / MEAN honest -0.0000347 folds [0.0, 0.0, -9.5, -4.4] g [0, 0, 0.02, -0.01] -> 0;
+  DEMEAN honest +0.0000000 (0/4) g -0.14 on all folds, boot P 0.000 (coherence is constant within an event: DEMEAN is a no-op). DEAD.
+W4b slate-side version (own val slate's mean u.v minus the user's pre-C4 impression mean, event level; w4_slatetarget_va.npy; rerun alone on the
+P4 base after the 23:28 switch): == AUC alone 0.53391; event corr F24 +0.211 R102 -0.096; row corr F24 +0.081; between-var share 1.000
+  ADD    honest -0.0000042 folds [0.0, -0.6, 0.0, -1.1] (0/4) g [0, 0.01, 0, 0.01] -> 0.005; boot P 0.751 p10 -0.0000029
+  MEAN   honest -0.0000042 folds [0.0, -0.6, 0.0, -1.1] (0/4) g -> 0.005; boot P 0.751 p10 -0.0000029
+  DEMEAN honest +0.0000000 g 0 (no bootstrap)                                                                      DEAD.
+
+## W5 [DEAD] Sampler-side exposure DIVERSITY traits, label-free (disc_w5_expodiv.py; GRID=neg)
+Mechanism: the sampler re-shows items to the same users (item distinct-users/impressions 0.982 global, corr with item CTR -0.41: the repeat
+pool); per-item d_i (shrunk, split-half r +0.076) as a row offset; per-user d_u (distinct items / impressions incl. the own val slate) as an
+event offset (has-click by d_u tercile 0.658 / 0.624 / 0.609 = a repeat/h_len proxy the base already holds).
+== w5_userdiv_va.npy: AUC alone 0.48938; event corr F24 +0.108 R102 -0.154; row corr F24 +0.041; between-var share 1.000
+  ADD / MEAN honest +0.0000000 g 0 on all folds; DEMEAN no-op (constant within event)
+== w5_itemdiv_va.npy: AUC alone 0.48479; event corr F24 -0.005 R102 -0.003; row corr F24 -0.002; between-var share 0.109
+  ADD    honest -0.0000164 folds [0.0, -0.6, -6.0, 0.0] (0/4) g [0, -0.01, -0.02, 0] -> -0.005; boot P 0.679 p10 -0.0000052
+  MEAN   honest -0.0000100 folds [-0.1, 0.0, -1.7, -2.2] (0/4) g -> 0.005; boot P 0.600 p10 -0.0000017
+  DEMEAN honest -0.0000107 folds [0.0, -0.1, -4.1, 0.0] (0/4) g -> -0.005; boot P 0.725 p10 -0.0000044
+
+## W6 [DEAD at the diagnostic] Per-user slate-position (slot) click trait
+Global slot CTR is flat; per-user mean clicked slot split-half r = +0.013 (1,862 users with >= 8 clicks per half). Not screened.
+
+Note (wolf discoverer): all screens above except W4b ran before the 23:28 switch, i.e. on the P2 val side (box2_PROBE_P2_va.npy); W3b's
+gate columns also use P2 as the base they stretch. Numbering W0-W6 here is the discoverer's; it does not match the coordinator's W1/W3/W4 items.
