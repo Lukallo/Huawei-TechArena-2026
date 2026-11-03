@@ -47,7 +47,17 @@ def pp_feats(path):
     m_ = (b * E_).max(0); lme = (m_ + np.log(np.exp(b * E_ - m_).mean(0))) / b
     mean = acc / S; sd = np.sqrt(np.maximum(acc2 / S - mean ** 2, 0))
     log(f'PP: {S} samples, beta {b:.3f}; corr(pp_ts, pp_lme) {np.corrcoef(mean, lme)[0, 1]:.4f}')
-    return {'pp_ts': mean.astype(F32), 'pp_lme': lme.astype(F32), 'pp_sh': (sh / S).astype(F32), 'pp_sd': sd.astype(F32)}, z
+    out = {'pp_ts': mean.astype(F32), 'pp_lme': lme.astype(F32), 'pp_sh': (sh / S).astype(F32), 'pp_sd': sd.astype(F32)}
+    if os.environ.get('PPX'):   # R47: uncertainty summaries of the per-sample slate softmax (sweep idea 1, BALD-style)
+        Z = (b * E_).reshape(S, -1, 10); Z = Z - Z.max(2, keepdims=True); P = np.exp(Z); P /= P.sum(2, keepdims=True)   # S x nv x 10
+        Pm = P.mean(0); H_m = -(Pm * np.log(Pm + 1e-12)).sum(1); H_s = -(P * np.log(P + 1e-12)).sum(2).mean(0)
+        rk = (-Z).argsort(2).argsort(2).astype(F32)   # 0 = top of its slate
+        top = (rk == 0).mean(0)
+        out.update(ppx_q10=np.quantile(P, 0.1, axis=0).ravel().astype(F32), ppx_q90=np.quantile(P, 0.9, axis=0).ravel().astype(F32),
+                   ppx_top=top.ravel().astype(F32), ppx_rk=rk.mean(0).ravel().astype(F32),
+                   ppx_bald=np.repeat(H_m - H_s, 10).astype(F32), ppx_hm=np.repeat(H_m, 10).astype(F32))
+        log(f'PPX: BALD MI mean {float((H_m - H_s).mean()):.4f}, top-share mean {float(top.mean()):.4f}')
+    return out, z
 
 def expo_est():
     G, lab, ni = basis(Iu, Ii); lab0 = np.maximum(lab, 0)
@@ -90,16 +100,34 @@ def run(name, taste, expo):
                           lgb.Dataset(feats[tr], vy[tr], init_score=z1[tr]), 300)
             p2[te] += 1 / (1 + np.exp(-(z1[te] + m.predict(feats[te], raw_score=True)))) / SEEDS
     fa = [roc_auc_score(vy[rf == f], p2[rf == f]) for f in range(4)]
-    r = dict(name=name, mg=roc_auc_score(vy, p1), mw=wauc(p1), g=roc_auc_score(vy, p2), w=wauc(p2), folds=fa)
+    r = dict(name=name, mg=roc_auc_score(vy, p1), mw=wauc(p1), g=roc_auc_score(vy, p2), w=wauc(p2), folds=fa, p2=p2)
     log(f"{name:28s} MNL global {r['mg']:.5f} within {r['mw']:.5f} | +GBDT global {r['g']:.5f} within {r['w']:.5f}"); return r
 EX = expo_est(); log('exposure block done')
 res = [run('POINT ' + os.path.basename(os.environ['VPOINT']), point_feats(np.load(os.environ['VPOINT']), 'pt'), EX)]
 if os.environ.get('SAMPLES'):
-    PP, z = pp_feats(os.environ['SAMPLES'])
+    PP, z = pp_feats(os.environ['SAMPLES']); PPX_ = {k: PP.pop(k) for k in list(PP) if k.startswith('ppx_')}
     res.append(run('PP only', PP, EX))
     res.append(run('POINT + PP', {**point_feats(np.load(os.environ['VPOINT']), 'pt'), **PP}, EX))
     res.append(run('PMEAN (sample-mean dirs)', point_feats(z['mV'], 'pm'), EX))
+    if os.environ.get('PPX'):
+        ni_ = {'ni': np.log1p(np.bincount(Li, minlength=NI))[vi].astype(F32)}
+        res.append(run('POINT + ni (control)', {**point_feats(np.load(os.environ['VPOINT']), 'pt'), **ni_}, EX))
+        res.append(run('POINT + PP + PPX + ni', {**point_feats(np.load(os.environ['VPOINT']), 'pt'), **PP, **PPX_, **ni_}, EX))
 b0 = res[0]
 print('\narm, +GBDT global, within, gain global vs POINT (fold gains), gain within')
 for r in res:
     print(f"{r['name']:28s} {r['g']:.5f} {r['w']:.5f} {r['g'] - b0['g']:+.5f} ({' '.join(f'{(a - c) * 1e5:+.0f}' for a, c in zip(r['folds'], b0['folds']))}) {r['w'] - b0['w']:+.5f}")
+
+# R48 (sweep idea 2): where does each arm's gain over POINT sit? within-AUC delta by user click count / clicked-item click count
+uc = n_clk[vu].reshape(-1, 10)[:, 0]; icl = np.bincount(Li, minlength=NI)
+def wauc_rows(sc, rows):
+    S_ = sc.reshape(-1, 10)[rows]; Yv = Y[VE][rows]; ok = Yv.sum(1) == 1; s_, yv = S_[ok], Yv[ok]; sp_ = s_[yv][:, None]; neg = ~yv
+    return float(((((s_ < sp_) & neg).sum(1) + 0.5 * ((s_ == sp_) & neg).sum(1)) / neg.sum(1)).mean()), int(ok.sum())
+if len(res) > 1:
+    ci = np.full(nv, -1); one = Y[VE].sum(1) == 1; ci[one] = icl[C[VE][one][Y[VE][one]]]
+    B = [('user clk 0-10', uc <= 10), ('user 11-20', (uc > 10) & (uc <= 20)), ('user 21-40', (uc > 20) & (uc <= 40)), ('user 41+', uc > 40),
+         ('item clk 0-3', (ci >= 0) & (ci <= 3)), ('item 4-15', (ci > 3) & (ci <= 15)), ('item 16-60', (ci > 15) & (ci <= 60)), ('item 61+', ci > 60)]
+    print('\nwithin-AUC delta vs POINT by bucket (x1e5; n events)')
+    for nm, rows in B:
+        a0, n0 = wauc_rows(b0['p2'], rows)
+        print(f'{nm:14s} n {n0:6d} ' + ' | '.join(f"{r['name'][:18]} {(wauc_rows(r['p2'], rows)[0] - a0) * 1e5:+.0f}" for r in res[1:]))
