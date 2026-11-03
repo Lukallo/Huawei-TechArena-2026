@@ -438,3 +438,33 @@ Gate: s0 = fm_a1joint14_va (A1 + 0.105 cen(j14)), Gate.one 4 user folds; noise -
 - G6 holds at day 6 on two lineages (K24 +0.00012 3/4, K20 +0.00010 4/4). J26 K24 all-blocks MNL net PASS +0.00026 4/4 (box4). Magpie error audit:
   no cohort-level miscalibration; excess loss in h_len 0-4 users and rare items. J28 (G6u) FAIL, J29 (clicker centroids) FAIL.
 - Round 7 discoverer spawned (Nihal): base combo6 (~/fm_combo_va/combo6_va.npy); second reading over combo10bag4 (box2_combo10bag4_va.npy from box-results).
+
+## F24 gated (fm-executor, 3 Nov 11:05-11:30; `diag/fm_f24_gate.py` -> `fm_f24_gate.out`, driver_f24a, peak 0.42 GB, 709 s)
+- Column zc = std(log mean_k p_k) over the 3 cached fm_d7_bayes runs (run-to-run corr of log p 0.995-0.996; corr with mean_k std(log p_k) 0.9998;
+  standalone AUC 0.79109; Spearman vs base +0.896). Residual = base + g*zc on the probit-offset blend scale; fm_d3_common.Gate.one (4 folds, seed 0;
+  val has one event per user, so event folds = user folds).
+- Seed-0 folds, cross-fitted g / fixed g 0.07:
+  - combo6 (0.81880): **+0.000090 [9 4 9 13]e-5 4/4** (g 0.07-0.08) / +0.000091 4/4.
+  - combo10bag4 (0.81903): **+0.000085 [10 4 8 12]e-5 4/4** / +0.000087 4/4.
+  - combo8 (0.81888; box-results, Rva == pool va_rowidx checked): **+0.000090 4/4** / +0.000092 4/4.
+  - Fixed g 0.05 / 0.09 over combo6: +0.000083 / +0.000088 (flat optimum).
+  - Single runs over combo6: +0.000085 / +0.000089 / +0.000081 (reproduces the discoverer).
+  - Noise controls: global x3 -0.000026..+0.000003, within -0.000004.
+- Fold-draw robustness (cross-fitted): seed 1 +0.000079..+0.000084 (3-4/4); seed 2 +0.000088..+0.000091 (4/4). A 4th random draw (by user id)
+  gives +0.000064..+0.000066 at only **2/4** ([15 -3 19 -6]e-5); fixed 0.07 there +0.000086..+0.000091 (2/4). The mean holds at about +0.00008-9,
+  but the per-fold SE is about 1e-4, so the 4/4 count is partly fold luck.
+- Cohorts (base -> +0.07 zc, AUC / within):
+  - combo6:
+    - new_user 0.75021/0.73116 -> 0.75007/0.73165.
+    - empty 0.58075/0.56744 -> 0.58092/0.56927.
+    - h1_4 0.75035/0.73745 -> 0.75018/0.73786.
+    - delay48 0.79268/0.77764 -> 0.79293/0.77738.
+  - The other two bases show the same pattern. The gain is cross-event placement of mid/heavy users, not the weak cohorts: cohort AUC -0.00015
+    in new_user / h1_4.
+- Time robustness: skipped. The F6 far-split caches (data/fm_f6_c1.npz) hold only scores, not the C1 joint U/V, so the harness can't be reused directly.
+- Eval side built (`diag/fm_f24_ev.py`, driver_f24b, peak 2.28 GB, 44 s): `data/fm_f24_ev.npy` (eval.npz order, standardised) and `data/fm_f24_va.npy`
+  (pool order). Raw log p sd eval 4.654 vs val 4.662, quantiles match within 0.05, QQ Spearman 1.0000.
+- Verdict: **keep PASS** over all three bases. Alone it is below the CSV bar (+0.00015), so no CSV was written. It goes to QUEUE_A as A5, to ride the next
+  combo or team greedy at g 0.07.
+- Leak: the val posterior uses only events e_ts < C4 (labels + slates) and history clicks h_ts < T0. Val labels enter only AUCs and the cross-fitted g.
+  Eval: train events (< C7 <= every eval event) plus eval history clicks strictly before each eval event; no eval labels.

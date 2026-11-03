@@ -1,0 +1,98 @@
+run-to-run corr of log p: [[1.0, 0.9954, 0.9961], [0.9954, 1.0, 0.9964], [0.9961, 0.9964, 1.0]]
+corr(zc_meanlog, zc_logmean) 0.99982; standalone AUC zc_logmean 0.79109
+combo8 Rva == pool va_rowidx: OK
+
+=== base combo6: AUC 0.81880, sd 1.1010, rho(zc, base) +0.8961
+ event folds seed 0 (base fold AUCs [0.81893 0.81937 0.81883 0.81809])
+  noise control global #0                      -0.000017 folds [ 0.e+00 -1.e-05 -2.e-05 -3.e-05] (0/4 > 0) g [0.0, 0.005, 0.005, -0.005]
+  noise control global #1                      -0.000004 folds [-1.e-05  0.e+00  0.e+00  0.e+00] (0/4 > 0) g [0.005, 0.0, 0.0, 0.0]
+  noise control global #2                      +0.000003 folds [-0.e+00  1.e-05  0.e+00  0.e+00] (3/4 > 0) g [-0.005, -0.005, -0.005, -0.005]
+  noise control within                         -0.000003 folds [ 0.e+00  0.e+00  0.e+00 -1.e-05] (0/4 > 0) g [0.0, 0.0, 0.0, 0.005]
+  single run K96_ks0.7_s0                      +0.000085 folds [8.0e-05 3.0e-05 1.0e-04 1.3e-04] (4/4 > 0) g [0.07, 0.08, 0.07, 0.07]
+  single run K96_ks0.5_s2                      +0.000089 folds [1.0e-04 4.0e-05 8.0e-05 1.3e-04] (4/4 > 0) g [0.075, 0.08, 0.075, 0.07]
+  single run K192_ks0.7_s1                     +0.000081 folds [8.0e-05 3.0e-05 8.0e-05 1.3e-04] (4/4 > 0) g [0.07, 0.08, 0.075, 0.065]
+  zc = mean_k std(log p_k)                     +0.000087 folds [9.0e-05 4.0e-05 9.0e-05 1.3e-04] (4/4 > 0) g [0.075, 0.08, 0.075, 0.07]
+  zc = std(log mean_k p_k)  [build]            +0.000090 folds [9.0e-05 4.0e-05 9.0e-05 1.3e-04] (4/4 > 0) g [0.075, 0.08, 0.075, 0.07]
+  zc build                                     +0.000083 folds [8.0e-05 5.0e-05 8.0e-05 1.1e-04] (4/4 > 0) g fixed 0.05
+  zc build                                     +0.000091 folds [9.0e-05 5.0e-05 9.0e-05 1.3e-04] (4/4 > 0) g fixed 0.07
+  zc build                                     +0.000088 folds [9.0e-05 3.0e-05 9.0e-05 1.4e-04] (4/4 > 0) g fixed 0.09
+ event folds seed 1
+  zc build (cross-fitted g)                    +0.000084 folds [7.0e-05 1.8e-04 1.0e-05 8.0e-05] (4/4 > 0) g [0.08, 0.06, 0.085, 0.075]
+  zc build                                     +0.000093 folds [7.0e-05 1.9e-04 3.0e-05 8.0e-05] (4/4 > 0) g fixed 0.07
+ event folds seed 2
+  zc build (cross-fitted g)                    +0.000091 folds [1.0e-04 1.3e-04 1.1e-04 3.0e-05] (4/4 > 0) g [0.075, 0.07, 0.075, 0.08]
+  zc build                                     +0.000093 folds [1.0e-04 1.3e-04 1.1e-04 4.0e-05] (4/4 > 0) g fixed 0.07
+ USER-grouped folds
+  noise control global                         -0.000010 folds [ 0.e+00 -2.e-05 -2.e-05  0.e+00] (0/4 > 0) g [0.0, -0.005, 0.005, 0.0]
+  zc build (cross-fitted g)                    +0.000066 folds [ 1.5e-04 -3.0e-05  1.9e-04 -5.0e-05] (2/4 > 0) g [0.065, 0.09, 0.055, 0.09]
+  zc build                                     +0.000091 folds [ 1.5e-04 -0.0e+00  2.3e-04 -1.0e-05] (2/4 > 0) g fixed 0.07
+cohort     events       combo6 AUC    combo6 within      +0.07zc AUC   +0.07zc within
+all         47909          0.81880          0.80640          0.81889          0.80655
+new_user     2860          0.75021          0.73116          0.75007          0.73165
+empty         552          0.58075          0.56744          0.58092          0.56927
+h1_4         5894          0.75035          0.73745          0.75018          0.73786
+delay48      3973          0.79268          0.77764          0.79293          0.77738
+
+=== base combo10bag4: AUC 0.81903, sd 1.1009, rho(zc, base) +0.8953
+ event folds seed 0 (base fold AUCs [0.81912 0.81953 0.81918 0.8183 ])
+  noise control global #0                      -0.000026 folds [ 0.e+00 -1.e-05 -2.e-05 -7.e-05] (0/4 > 0) g [0.0, 0.005, 0.005, -0.01]
+  noise control global #1                      +0.000000 folds [0. 0. 0. 0.] (0/4 > 0) g [0.0, 0.0, 0.0, 0.0]
+  noise control global #2                      +0.000003 folds [-0.e+00  1.e-05  0.e+00  0.e+00] (3/4 > 0) g [-0.005, -0.005, -0.005, -0.005]
+  noise control within                         -0.000004 folds [ 0.e+00  0.e+00  0.e+00 -1.e-05] (0/4 > 0) g [0.0, 0.0, 0.0, 0.005]
+  single run K96_ks0.7_s0                      +0.000081 folds [9.0e-05 3.0e-05 9.0e-05 1.2e-04] (4/4 > 0) g [0.07, 0.075, 0.07, 0.065]
+  single run K96_ks0.5_s2                      +0.000082 folds [1.0e-04 4.0e-05 7.0e-05 1.2e-04] (4/4 > 0) g [0.065, 0.08, 0.075, 0.065]
+  single run K192_ks0.7_s1                     +0.000076 folds [9.0e-05 3.0e-05 7.0e-05 1.2e-04] (4/4 > 0) g [0.065, 0.075, 0.07, 0.06]
+  zc = mean_k std(log p_k)                     +0.000082 folds [9.0e-05 4.0e-05 8.0e-05 1.2e-04] (4/4 > 0) g [0.07, 0.075, 0.07, 0.065]
+  zc = std(log mean_k p_k)  [build]            +0.000085 folds [1.0e-04 4.0e-05 8.0e-05 1.2e-04] (4/4 > 0) g [0.075, 0.075, 0.075, 0.065]
+  zc build                                     +0.000079 folds [8.0e-05 5.0e-05 7.0e-05 1.1e-04] (4/4 > 0) g fixed 0.05
+  zc build                                     +0.000087 folds [1.0e-04 5.0e-05 8.0e-05 1.3e-04] (4/4 > 0) g fixed 0.07
+  zc build                                     +0.000083 folds [1.0e-04 3.0e-05 7.0e-05 1.3e-04] (4/4 > 0) g fixed 0.09
+ event folds seed 1
+  zc build (cross-fitted g)                    +0.000079 folds [6.0e-05 1.7e-04 1.0e-05 7.0e-05] (4/4 > 0) g [0.075, 0.055, 0.08, 0.075]
+  zc build                                     +0.000088 folds [6.e-05 2.e-04 2.e-05 7.e-05] (4/4 > 0) g fixed 0.07
+ event folds seed 2
+  zc build (cross-fitted g)                    +0.000088 folds [1.0e-04 1.2e-04 1.0e-04 3.0e-05] (4/4 > 0) g [0.07, 0.07, 0.07, 0.08]
+  zc build                                     +0.000090 folds [1.0e-04 1.2e-04 1.0e-04 4.0e-05] (4/4 > 0) g fixed 0.07
+ USER-grouped folds
+  noise control global                         -0.000010 folds [ 0.e+00 -3.e-05 -1.e-05  0.e+00] (0/4 > 0) g [0.0, -0.005, 0.005, 0.0]
+  zc build (cross-fitted g)                    +0.000064 folds [ 1.4e-04 -3.0e-05  2.0e-04 -6.0e-05] (2/4 > 0) g [0.065, 0.085, 0.055, 0.09]
+  zc build                                     +0.000086 folds [ 1.4e-04 -0.0e+00  2.3e-04 -2.0e-05] (2/4 > 0) g fixed 0.07
+cohort     events  combo10bag4 AUC combo10bag4 within      +0.07zc AUC   +0.07zc within
+all         47909          0.81903          0.80676          0.81911          0.80677
+new_user     2860          0.75067          0.73281          0.75054          0.73324
+empty         552          0.58139          0.57385          0.58162          0.57156
+h1_4         5894          0.75058          0.73755          0.75042          0.73826
+delay48      3973          0.79312          0.77800          0.79336          0.77809
+
+=== base combo8: AUC 0.81888, sd 1.1009, rho(zc, base) +0.8955
+ event folds seed 0 (base fold AUCs [0.8191  0.81937 0.81892 0.81815])
+  noise control global #0                      -0.000016 folds [ 0.e+00 -1.e-05 -2.e-05 -3.e-05] (0/4 > 0) g [0.0, 0.005, 0.005, -0.005]
+  noise control global #1                      +0.000000 folds [0. 0. 0. 0.] (0/4 > 0) g [0.0, 0.0, 0.0, 0.0]
+  noise control global #2                      +0.000003 folds [-0.e+00  1.e-05 -0.e+00  0.e+00] (2/4 > 0) g [-0.005, -0.005, -0.005, -0.005]
+  noise control within                         -0.000004 folds [ 0.e+00  0.e+00  0.e+00 -1.e-05] (0/4 > 0) g [0.0, 0.0, 0.0, 0.005]
+  single run K96_ks0.7_s0                      +0.000085 folds [8.0e-05 3.0e-05 1.0e-04 1.2e-04] (4/4 > 0) g [0.07, 0.08, 0.07, 0.065]
+  single run K96_ks0.5_s2                      +0.000088 folds [1.0e-04 5.0e-05 8.0e-05 1.3e-04] (4/4 > 0) g [0.07, 0.08, 0.075, 0.065]
+  single run K192_ks0.7_s1                     +0.000083 folds [9.0e-05 3.0e-05 8.0e-05 1.3e-04] (4/4 > 0) g [0.07, 0.08, 0.07, 0.065]
+  zc = mean_k std(log p_k)                     +0.000086 folds [9.0e-05 4.0e-05 9.0e-05 1.3e-04] (4/4 > 0) g [0.07, 0.08, 0.075, 0.065]
+  zc = std(log mean_k p_k)  [build]            +0.000090 folds [1.0e-04 4.0e-05 9.0e-05 1.3e-04] (4/4 > 0) g [0.075, 0.08, 0.075, 0.07]
+  zc build                                     +0.000083 folds [9.0e-05 5.0e-05 8.0e-05 1.1e-04] (4/4 > 0) g fixed 0.05
+  zc build                                     +0.000092 folds [1.0e-04 5.0e-05 9.0e-05 1.3e-04] (4/4 > 0) g fixed 0.07
+  zc build                                     +0.000088 folds [9.0e-05 4.0e-05 9.0e-05 1.4e-04] (4/4 > 0) g fixed 0.09
+ event folds seed 1
+  zc build (cross-fitted g)                    +0.000083 folds [ 7.0e-05  1.8e-04 -0.0e+00  8.0e-05] (3/4 > 0) g [0.075, 0.06, 0.09, 0.075]
+  zc build                                     +0.000093 folds [8.e-05 2.e-04 2.e-05 8.e-05] (4/4 > 0) g fixed 0.07
+ event folds seed 2
+  zc build (cross-fitted g)                    +0.000090 folds [1.0e-04 1.3e-04 1.0e-04 2.0e-05] (4/4 > 0) g [0.07, 0.07, 0.07, 0.085]
+  zc build                                     +0.000093 folds [1.0e-04 1.3e-04 1.0e-04 4.0e-05] (4/4 > 0) g fixed 0.07
+ USER-grouped folds
+  noise control global                         -0.000010 folds [ 0.e+00 -2.e-05 -1.e-05  0.e+00] (0/4 > 0) g [0.0, -0.005, 0.005, 0.0]
+  zc build (cross-fitted g)                    +0.000065 folds [ 1.5e-04 -3.0e-05  1.9e-04 -6.0e-05] (2/4 > 0) g [0.065, 0.09, 0.055, 0.09]
+  zc build                                     +0.000090 folds [ 1.6e-04 -0.0e+00  2.3e-04 -2.0e-05] (2/4 > 0) g fixed 0.07
+cohort     events       combo8 AUC    combo8 within      +0.07zc AUC   +0.07zc within
+all         47909          0.81888          0.80665          0.81897          0.80676
+new_user     2860          0.75032          0.73098          0.75016          0.73275
+empty         552          0.58003          0.56699          0.58026          0.56836
+h1_4         5894          0.75025          0.73777          0.75008          0.73858
+delay48      3973          0.79274          0.77773          0.79299          0.77796
+[  708s] done; saved data/fm_f24_va.npy (std(log mean_k p_k), pool row order)
+fm_peak: Maximum resident set size 0.42 GB, wall 709s, exit 0

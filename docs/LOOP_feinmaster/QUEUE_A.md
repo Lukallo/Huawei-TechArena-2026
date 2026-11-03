@@ -63,3 +63,22 @@ team note if net >= +0.0005):
    Keep >= +0.00005 with >= 3/4 folds; CSV >= +0.00015; team note >= +0.0005 -> tell Nihal BEFORE posting anything to main.
 3. If the box runs the house gate instead, record its folds as given. Record which file scored 0.832088 if answered.
 4. RESULTS.md section, commit on loop-feinmaster, report net / folds / verdict.
+
+## A5 [OPEN] F24 user predictive log p (fm-executor 3 Nov ~11:30; gated over combo6 / combo10bag4 / combo8; eval side BUILT)
+**Column.** zc = std(log mean_k p_k): the user posterior-predictive row probability (vMF IS on S^7 under the joint b14 MNL, c = 3.5, outside
+option), averaged over 3 runs (K96/kappa 0.7/s0, K96/0.5/s2, K192/0.7/s1), then log, then standardised over the scored rows. ONE uncentred
+global column. **Use g = 0.07** on the probit-offset blend scale (base sd about 1.10): final = base + 0.07 * zc.
+**Gate (Gate.one, event folds seed 0 = one event per user, so user folds; g cross-fitted / fixed 0.07):** combo6 +0.000090 / +0.000091 (4/4);
+combo10bag4 +0.000085 / +0.000087 (4/4); combo8 +0.000090 / +0.000092 (4/4). Fold seeds 1, 2: +0.000079..+0.000093 (3-4/4). A 4th fold draw:
++0.000064..+0.000066 cross-fitted, 2/4 (folds +1.5e-4 / -3e-5 / +1.9e-4 / -6e-5). Noise controls -0.000026..+0.000003.
+Keep PASS; below the CSV bar (+0.00015) on its own: ride it into the next combo / team greedy, do not ship it alone.
+**Files.** Val: `data/fm_f24_va.npy` (pool va_rowidx row order, 479,090, already standardised). Eval: `data/fm_f24_ev.npy` (eval.npz row
+order, 529,390, standardised over the eval rows) + `data/fm_f24_ev_lp.npy` (raw log mean p).
+**Eval build (done, `docs/LOOP_feinmaster/diag/fm_f24_ev.py`, driver_f24b, peak 2.28 GB, 44 s).** U, V = `data/fm_b2_joint_b14_ev_{U,V}.npy` (C7 fit);
+posterior likelihood: all train events (< C7) with their exact 11-way MNL + warm-up keys = train histories h_ts < T0 plus eval.npz history clicks
+strictly before their own eval event, deduped against the train warm-up and labelled train clicks (the A2 recipe; +3,489 eval keys). Same 3 runs.
+Sanity: raw log p sd eval 4.654 vs val 4.662 (ratio 0.998), mean -6.826 vs -6.847, quantiles 1/10/50/90/99% match within 0.05, QQ Spearman 1.0000,
+std-column QQ max |diff| 0.007; run-to-run corr 0.994-0.995 (val 0.995-0.996); eval users with U = 0: 294 of 52,939.
+**Leak.** Val: posterior from events e_ts < C4 (labels + slates) and history clicks h_ts < T0; val labels only in AUCs / cross-fitted g. Eval: train
+events all < C7 <= every eval event; eval history clicks strictly before each eval event (one eval event per user); eval slates only as scored
+candidates; no eval labels.
