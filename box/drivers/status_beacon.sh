@@ -13,7 +13,9 @@ mem = {}
 for line in open("/proc/meminfo"):
     k, v = line.split(":"); mem[k] = int(v.split()[0]) * 1024
 du = shutil.disk_usage(".")
-ps = subprocess.run(["ps", "-eo", "pcpu,rss,etime,args", "--sort=-pcpu"], capture_output=True, text=True).stdout.splitlines()[1:]
+import getpass
+ps = subprocess.run(["ps", "-u", getpass.getuser(), "-o", "pcpu,rss,etime,args", "--sort=-pcpu"],
+                    capture_output=True, text=True).stdout.splitlines()[1:]   # own processes only (shared servers)
 top = []
 for p in ps[:6]:
     f = p.split(None, 3)
