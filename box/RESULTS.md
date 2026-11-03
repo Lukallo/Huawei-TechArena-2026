@@ -444,3 +444,19 @@ Own caches: K24 (box/drivers/box6_fam2.sh k24 24; val 6.1 GB / final 9.3 GB peak
 
   More dims fit the sphfit loss better but rank slates worse; every D != 8 loses 0.008-0.012 in the pipeline. D=8 control family
   0.81473, over combo10bag4 +0.00000 (0/4). D6/10/12 families stopped at 07:18 when the laptop closed R5 (not needed).
+- **R10 (osprey's warm-up-click choice-likelihood item refit, umix_nc) on box5's K16 + K20: real standalone gain, ABSORBED by
+  combo10bag4** (as K24 on box3/osprey). box/drivers/box5_r10.sh (w1.0) / box5_r10w.sh (w1.5): vectors refit at cutoffs d1-7
+  (each < its cutoff), R11 fast lane generalised to the lineage (own lineage dir, pipeline val SPHFIT_TAG, family + G6 seeds 1,2).
+
+  | arm | pipeline single LGB | family + G6 bag | vs pool + kept | over combo10bag4 |
+  |---|---|---|---|---|
+  | K16 _lw control (box5_k16g6) | 0.81246 | 0.81500 | +0.00002 (4/4) | +0.00000 (0/4), w 0 |
+  | K16 R10 w1.0 | 0.81310 | 0.81555 | +0.00007 (4/4) | +0.00000 (0/4), w 0 |
+  | K16 R10 w1.5 | 0.81319 | 0.81564 | +0.00011 (4/4) | -0.00000 (0/4), w 0.5 |
+  | K20 _lw control (box5_k20g6) | 0.81255 | 0.81473 | +0.00001 (4/4) | +0.00000 (0/4), w 0 |
+  | K20 R10 w1.0 | 0.81320 | 0.81532 | +0.00005 (4/4) | -0.00000 (0/4), w 0.2 |
+  | K20 R10 w1.5 | 0.81331 | 0.81546 | +0.00009 (4/4) | -0.00001 (0/4), w 0.8 |
+
+  R10 INSIDE the J40d K16 MNL net (box/drivers/box5_r10j40d.sh: J40d's mx_d inputs, cache = R10 w1.5 K16, rows identical, seeds 0,1):
+  val 0.81749 / 0.81737 vs production J40d 0.81735 / 0.81723 (+0.00014 each), rank corr 0.9977; over combo10bag4 +0.00002 (4/4,
+  w 5.8/48); as a REPLACEMENT over kept + box5_j40dk16 +0.00005 (3/4) = FAIL. Same as osprey's K24 J26 net (+0.00001).
