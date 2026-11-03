@@ -1,6 +1,6 @@
 # Phase 1 leaderboard (semi-live)
 
-Fetched 2026-11-03 09:33 UTC. 71 teams. Changes since the previous fetch are marked.
+Fetched 2026-11-03 09:48 UTC. 71 teams. Changes since the previous fetch are marked.
 
 **Learn2RecSmartly: #18 at 0.832342.** #15 is 0.832727, so we are below the line by 0.000385.
 
@@ -11,7 +11,7 @@ Fetched 2026-11-03 09:33 UTC. 71 teams. Changes since the previous fetch are mar
 | 3 | NextToken | 0.834438 |  |
 | 4 | CSDT | 0.833477 |  |
 | 5 | Technological University Dublin | 0.833180 |  |
-| 6 | prjkt-avengers | 0.833126 |  |
+| 6 | prjkt-avengers | 0.833157 | +0.000031 |
 | 7 | Team Signal | 0.833103 |  |
 | 8 | What?! | 0.833077 |  |
 | 9 | access-1 | 0.833062 |  |
@@ -33,7 +33,7 @@ Fetched 2026-11-03 09:33 UTC. 71 teams. Changes since the previous fetch are mar
 | 25 | Beyond Baseline | 0.830333 |  |
 | 26 | Success | 0.829594 |  |
 | 27 | Rustaceans | 0.829556 |  |
-| 28 | Recommended For You | 0.829311 | +0.000033 |
+| 28 | Recommended For You | 0.829311 |  |
 | 29 | Yeepee | 0.829117 |  |
 | 30 | Tensor Titans | 0.828987 |  |
 | 31 | MYS | 0.828894 |  |
@@ -65,7 +65,7 @@ Fetched 2026-11-03 09:33 UTC. 71 teams. Changes since the previous fetch are mar
 | 57 | UCD Hack Club | 0.819557 |  |
 | 58 | UOG | 0.817241 |  |
 | 59 | Algorithmic Frontier: Generative Sequential Recommendation | 0.816794 |  |
-| 60 | Overfitters | 0.816133 | +0.008305 |
+| 60 | Overfitters | 0.816133 |  |
 | 61 | giv us j*b | 0.815077 |  |
 | 62 | this is our awesome project | 0.813736 |  |
 | 63 | UnevenGradient | 0.811629 |  |
