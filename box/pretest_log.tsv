@@ -28,3 +28,5 @@
 11-03 02:13	i2c_r10w15_g6_c10b4	box/work/i2c_r10w15/fam_i2c_r10w15_g6_pva_bag.npy	box/work/box3/repro/c10b4/combo10bag4_va.npy	0.81537	0.960	0.81903	house -0.00001 (0/4) folds [-1.e-05  0.e+00  0.e+00 -1.e-05], cand weight 1.0/48
 11-03 02:18	i2c_lw_r10umix_nc_w1_g6_c10b4	box/work/i2c_lw_r10umix_nc_w1/fam_i2c_lw_r10umix_nc_w1_g6_pva_bag.npy	../box6_dl/box2_combo10bag4_va.npy	0.81518	0.960	0.81903	house -0.00001 (0/4) folds [ 0.e+00  0.e+00  0.e+00 -2.e-05], cand weight 0.5/48
 11-03 02:20	i2c_lw_g6_c10b4	box/work/i2c_lw/fam_i2c_lw_g6_pva_bag.npy	../box6_dl/box2_combo10bag4_va.npy	0.81469	0.958	0.81903	house +0.00000 (0/4) folds [0. 0. 0. 0.], cand weight 0.0/48
+11-03 02:27	osp_j26ctl_c10b4	box/work/osp_r10/j26ctl_va.npy	../box6_dl/box2_combo10bag4_va.npy	0.81704	0.972	0.81903	house +0.00000 (3/4) folds [ 1.e-05 -0.e+00  0.e+00  0.e+00], cand weight 2.0/48
+11-03 02:27	osp_j26r10_c10b4	box/work/osp_r10/j26r10_va.npy	../box6_dl/box2_combo10bag4_va.npy	0.81725	0.972	0.81903	house +0.00001 (4/4) folds [1.e-05 2.e-05 2.e-05 1.e-05], cand weight 4.0/48

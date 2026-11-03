@@ -81,3 +81,29 @@ Reading: val is each user's FIRST event after the cutoff, so users first seen >=
 almost never lack history; no new items after the cutoff). So the 'delay' gap is the light-user Bayes limit again (R3 / p7), not a
 time effect, and eval's 2x long-delay share just means more light users. Transductive item evidence from eval slates is not
 warranted (no cold items to fix).
+
+# R10 warm-up clicks as choices (osprey; box/osprey_sphfit_r10.py = sphfit.py with only the warm-up pseudo-events changed)
+Production sphfit already uses the slate-less clicks as pseudo-events (clicked vs 9 companions by GLOBAL impression rate, 10-way, no
+outside option, weight 0.5). R10_MODE umix = companions from the USER's own pre-cutoff impression rows; umix_nc = + the no-click
+outside option c0. Held-out on magpie's R6 harness (mg_r6_forms.py @d78aaa8; 47,376 first events days 4-6, form (a) mean-dir user):
+| item vectors (K24, day-4 cut) | NLL | dNLL vs prod | within AUC |
+|---|---|---|---|
+| production | 1.73599 | | 0.79539 |
+| base (reproduction) | 1.73599 | 0 | 0.79539 |
+| umix w0.5 | 1.73548 | -0.00051 | 0.79541 |
+| umix_nc w0.5 | 1.73498 | -0.00101 | 0.79541 |
+| umix_nc w1.0 | 1.73406 | -0.00193 | 0.79594 |
+| **umix_nc w1.5** | **1.73363** | **-0.00236** | **0.79637** |
+| umix_nc w2.0 | 1.73779 | +0.00180 | 0.79429 (refit early-stopped, unstable) |
+(sphfit's own internal within metric read the opposite way: it uses q - alpha*skip with alpha drifting 0.8 -> 2.2; not comparable.)
+Downstream (all 4 val cutoffs refit < each cutoff):
+| test | standalone | vs pool + kept | over combo10bag4 |
+|---|---|---|---|
+| K24 family + G6, _lw control (box6 / box3) | 0.81465 / 0.81470 | +0.00005 / +0.00007 | +0.00000 / +0.00000 |
+| K24 family + G6, R10 w1.0 (box6 / box3) | 0.81514 / 0.81523 | +0.00010 / +0.00013 (4/4) | -0.00001 / -0.00001 (0/4) |
+| K24 family + G6, R10 w1.5 (box3) | 0.81533 | +0.00016 (4/4) | -0.00001 (0/4) |
+| K24 J26 net (expo+G6+L14), production cache, seeds 0/1 | 0.81686 / 0.81681 | | +0.00000 (3/4), w 2.0 |
+| K24 J26 net, R10 w1.0 cache, seeds 0/1 | 0.81702 / 0.81707 | | +0.00001 (4/4), w 4.0 |
+Reading: R10 is a REAL item-side improvement (held-out NLL -0.0024 at w1.5; +0.0005-0.0006 in a family, +0.0002 in the J26 net, K16/K20
+the same per box5), and the first live signal of the day, but combo10bag4 already holds that information (its J26 / J40d nets and the
+avgsals line, as J46/J47): net over combo10bag4 is -0.00001..+0.00001 by every route. Open: box5's R10 w1.5 inside the J40d K16 net.
