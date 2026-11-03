@@ -6,7 +6,7 @@ set -e; cd "$(dirname "$0")/../.."; . .venv/bin/activate
 S=box/work/k24; A=box/work/k24avg; W=box/work/box3
 echo "== J46 start $(date -u +%T)"
 # 1. avgsals vectors next to the production sphfit files (new files only)
-DATA_DIR=$S K=24 IN_TAG=_lw OUT_TAG=_avgsals DAYS=1,2,3,4,5,6,7 OMP_NUM_THREADS=12 python -P tools/loop/mg_c5_avgsals.py > box/logs/box3_j46_avgsals.log 2>&1
+DATA_DIR=$S K=24 IN_TAG=_lw OUT_TAG=_avgsals DAYS=1,2,3,4,5,6,7 OMP_NUM_THREADS=12 python tools/loop/mg_c5_avgsals.py > box/logs/box3_j46_avgsals.log 2>&1
 ls $S/sphfit_c*_k24_avgsals.npy | wc -l
 # 2. lineage dir with the prep files linked (fam2.sh then skips build_ft/sphfit) + caches with SPHFIT_TAG=_avgsals
 mkdir -p $A/F
