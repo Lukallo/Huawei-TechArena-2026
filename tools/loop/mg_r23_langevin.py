@@ -77,7 +77,7 @@ SU, SV = [], []; mU = np.zeros((NU, 8)); mV = np.zeros((NI, 8)); ns = 0
 for it in range(BURN + STEPS):
     lp, ll = logpost(); gU, gV = torch.autograd.grad(lp, [XU, XV])
     with torch.no_grad():
-        XU += eU * gU + torch.sqrt(2 * eU) * torch.randn_like(XU); XV += eV * gV + torch.sqrt(2 * eV) * torch.randn_like(XV)
+        NZ_ = float(os.environ.get('NOISE', 1)); XU += eU * gU + NZ_ * torch.sqrt(2 * eU) * torch.randn_like(XU); XV += eV * gV + NZ_ * torch.sqrt(2 * eV) * torch.randn_like(XV)   # NOISE=0: MAP ascent
     if it >= BURN:
         u = unit(XU.detach().numpy().astype(np.float64)); v = unit(XV.detach().numpy().astype(np.float64)); mU += u; mV += v; ns += 1
         if (it - BURN) % THIN == 0: SU.append(u.astype(np.float16)); SV.append(v.astype(np.float16))
