@@ -28,4 +28,21 @@ g_lpi), standardised on train, raw and event-centred products.
 | x | .81589 .81607 .81615 .81666 .81685 .81684 .81680 .81679 | 0.81679 | -0.00011 | -0.00011 vs ctl |
 Reading: explicit taste x exposure products cost 6-11e-5 in every pairing, so the additive exposure branch is NOT the ceiling
 (the slate encoder already gets what it needs from the cache taste cols). The one gain is EMA with the run ended at the p1
-peak (6 epochs): +0.00023 single-seed, 25% less compute. Seed-1 confirmation running.
+peak (6 epochs): +0.00023 seed 0, +0.00013 seed 1 (0.81702 vs 0.81689): ~+0.00018, 25% less compute.
+
+## J39 = J18m (box3 Fable-5 pick 1): mg_head MNL arm on the J18 all-blocks frame — strongest single, DEAD on combo8
+box6 K24 J18 worktree (loop-magpie@d874297; J22b frame + expoBg6: 345 cols, 3.16M rows), MNL=1 MNL_SEEDS=3 NSEED=1 NR=600, 6 min,
+23.3 GB. Val: x 0.81658, **m 0.81701** (bar 0.8160 ok), **xm 0.81736** (+0.00078 over x; bar +0.0005 ok): the best single model
+we have (J26 K20 0.81710, J18g6 4-seed 0.81682). Gates on the exact combo8 set (16 families from box2_combo8_repro.zip, every file
+md5-checked against its md5.tsv; box/drivers/box6_gate.sh, house refit):
+| candidate | base | alone | rho vs base | house |
+|---|---|---|---|---|
+| m  | pool + combo8 (16) | 0.81704 | 0.977 | +0.00000 (2/4) |
+| xm | pool + combo8 (16) | 0.81739 | 0.982 | +0.00000 (3/4) |
+| m  | combo8 - box2_j18g6x (15) | 0.81704 | 0.976 | +0.00000 (3/4) |
+| xm | combo8 - box2_j18g6x (15) | 0.81739 | 0.981 | +0.00000 (2/4) |
+| box2_j18g6x (reference) | combo8 - box2_j18g6x (15) | 0.81691 | 0.979 | -0.00000 (1/4) |
+**Reading (the important one): combo8 has absorbed the all-blocks feature space.** J18g6 itself is worth 0 to its own combo (weight 2/48),
+and +0.0005 of single-model strength in that space (J39 xm) still adds 0. So "stronger single -> combo" fails once the single's
+rho vs the combo is >= ~0.975; what moves combo8 is information it lacks (rho vs combo8 <~0.96), not strength.
+Implication for osprey: stop polishing J18/J26 (p1, p2, J39 all say the same); look for models that rank differently.
