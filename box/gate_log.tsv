@@ -258,3 +258,5 @@ time	name	val	alone	rho_within	pool_val	verdict
 11-03 05:47	box5_r25_k16g6	/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/box/work/i2c_r25_k16/fam_box5_r25_k16g6_pva_bag.npy	0.81710	0.969	0.81802	PASS house +0.00015 (4/4), fixed-weight w=8
 11-03 06:18	box5_r25j40dk16b_vs_live8_plus_r18j40dk16	/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/box/work/i2c_r25_k16/v_box5_r25j40dk16b_va.npy	0.81793	0.970	0.81825	FAIL house +0.00001 (3/4)
 11-03 06:20	box1_j26k24r25	box/work/i2c_r25gb1/v_box1_j26k24r25_va.npy	0.81791	0.968	0.81802	PASS house +0.00045 (4/4), fixed-weight w=8
+11-03 06:25	box5_r25j40dk16b4_vs_live8_plus_r18j40dk16	/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/box/work/i2c_r25_k16/v_box5_r25j40dk16b4_va.npy	0.81797	0.971	0.81825	FAIL house +0.00002 (4/4)
+11-03 06:29	box5_r25mnlx_g6_k16_vs_live8_plus_mnlg6	/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/box/work/i2c_r25_k16/v_box5_r25mnlx_g6_k16_va.npy	0.81737	0.969	0.81816	PASS house +0.00018 (4/4), fixed-weight w=8
