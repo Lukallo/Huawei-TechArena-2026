@@ -154,3 +154,4 @@ owns: rglgb rinse (R1-R4), Q49 (BPMF/WALS sibling of rglgb), Q50 (LightGCN), B6/
 2026-11-03 04:30 | loop-magpie | J46 avgsals K24 production family: +0.00140 standalone, over combo10 +0.00000 (absorbed); J47 net version pending | DEAD
 2026-11-03 04:55 | loop-magpie | C7 light-history users: cohort-calibrated skip term in the user query (light buckets +-0.0005, gain only in heavy users and absorbable), H2/H3 below bar | DEAD
 2026-11-03 05:20 | loop-magpie | C8 H8 sphfit/sALS disagreement + avg-vector columns as residual over combo9: R250 -0.00004 (1/4), R500 -0.00010 (0/4); rare within +0.004, global down | DEAD
+2026-11-03 05:25 | loop-magpie | J47/J47d avgsals inside J26 nets: best single 0.81741 but over combo10 +0.00001 (absorbed, rho 0.973) | DEAD
