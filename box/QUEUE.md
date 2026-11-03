@@ -406,7 +406,7 @@ Build (box3 resmine harness = `box/box3_g6.py`, unchanged except the arms):
 - **Budget:** box3_g6.py's EX + TA blocks are about 4 GB and ~10 min (plus the 1-min L1 fit). The new columns add
   seconds.
 
-## J29 [OPEN, LOW (P 0.10), < 30 min] Clicker-centroid taste columns for rare candidate items
+## J29 [RUNNING box3 (claimed 3 Nov 00:21 UTC), LOW (P 0.10), < 30 min] Clicker-centroid taste columns for rare candidate items
 Why: the audit's second weak cohort is candidate items with ≤ 5 pre-C4 clicks:
 - 6.3% of rows, 5.7% of pairs and 6.6% of the loss; ratio 1.13–1.35 vs twin ~1.0.
 - The rare-positive × popular-negative cell (item 3–5 vs 11+) has AUC 0.735 vs the twin's 0.881, a gap 2.3× the
