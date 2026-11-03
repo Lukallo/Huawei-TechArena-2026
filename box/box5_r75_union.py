@@ -55,13 +55,23 @@ Xtr = np.load(f"{DIR}/{pre}Xtr.npy", mmap_mode="r"); Xte = np.load(f"{DIR}/{'v_X
 ex = np.load(f"{DIR}/expo_{MODE}.npz"); assert len(ex["Ftr"]) == len(Rtr) and len(ex["Ate"]) == len(Rte), "expo rows"
 fx = np.load(os.environ["FX"])
 assert str(fx["mode"]) == MODE and np.array_equal(fx["Rtr"], Rtr) and np.array_equal(fx["Rte"], Rte), "FX rows != cache rows"
-names = cols + [f"expo_{i}" for i in range(ex["Ftr"].shape[1])] + [str(n) for n in fx["names"]]
+names = (cols + ([f"expo_{n}" for n in ex["names"]] if "names" in ex.files else [f"expo_{i}" for i in range(ex["Ftr"].shape[1])])) + [str(n) for n in fx["names"]]
 F = np.empty((len(Rtr), len(names)), np.float32); nc = len(cols)
 for s in range(0, len(Rtr), 500000):
     F[s:s + 500000, :nc] = Xtr[s:s + 500000]
 F[:, nc:nc + ex["Ftr"].shape[1]] = ex["Ftr"]; F[:, nc + ex["Ftr"].shape[1]:] = fx["Ftr"]
 FT = np.hstack([Xte.astype(np.float32), ex["Ate"].astype(np.float32), fx["Ate"].astype(np.float32)])
 init_tr = logit(F[:, cb].astype(np.float64)); init_te = logit(FT[:, cb].astype(np.float64))
+import re
+DROPRE = os.environ.get("DROPRE", "")      # R85b: drop columns whose (block-prefixed) name matches; NOINIT=1 no backbone init
+if int(os.environ.get("NOEXPO", 0)):
+    DROPRE = "|".join(x for x in (DROPRE, "^expo_") if x)
+if DROPRE:
+    kc = np.array([j for j, n in enumerate(names) if not re.search(DROPRE, n)])
+    say(f"DROPRE {DROPRE!r}: keep {len(kc)} of {len(names)}: {[names[j] for j in kc]}")
+    F = F[:, kc]; FT = FT[:, kc]; names = [names[j] for j in kc]; nc = sum(1 for j in kc if j < nc)
+if int(os.environ.get("NOINIT", 0)):
+    init_tr = np.zeros(len(F)); init_te = np.zeros(len(FT))
 say(f"{MODE} {CFG} s{SEED}: train {F.shape}, test {FT.shape} (cache {nc} + expo {ex['Ftr'].shape[1]} + FX {fx['Ftr'].shape[1]})")
 prm = dict(objective="binary", bagging_fraction=0.8, bagging_freq=1, lambda_l2=10, verbose=-1, num_threads=NT, seed=SEED, max_bin=255)
 prm.update(CFGS[CFG])
@@ -76,10 +86,7 @@ if MODE == "val":
     json.dump({"best_iter": bi, "auc": float(roc_auc_score(yte, p))}, open(f"{W}/nstar_{CFG}_s{SEED}.json", "w"))
     imp = mdl.feature_importance("gain"); top = np.argsort(-imp)[:15]
     say(f"VAL {CFG} s{SEED}: best iter {bi}, AUC {roc_auc_score(yte, p):.5f}; top gain " + ", ".join(names[i] for i in top))
-    blocks = {"cache": slice(0, nc), "expo": slice(nc, nc + ex["Ftr"].shape[1]), "fx": slice(nc + ex["Ftr"].shape[1], len(names))}
-    say("gain share " + ", ".join(f"{k} {imp[v].sum() / imp.sum():.3f}" for k, v in blocks.items()))
-    fxn = [str(n) for n in fx["names"]]; fi = imp[blocks["fx"]]
-    say("FX top gain " + ", ".join(f"{fxn[i]} {fi[i] / imp.sum():.4f}" for i in np.argsort(-fi)[:20]))
+    say("top gain share " + ", ".join(f"{names[i]} {imp[i] / imp.sum():.4f}" for i in np.argsort(-imp)[:25]))
 else:
     VW = os.environ.get("VW", W)
     its = [json.load(open(f"{VW}/{f}"))["best_iter"] for f in os.listdir(VW) if f.startswith(f"nstar_{CFG}_s")]
