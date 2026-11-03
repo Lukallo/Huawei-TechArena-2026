@@ -15,7 +15,7 @@ from sklearn.metrics import roc_auc_score
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--name", required=True); ap.add_argument("--val", required=True); ap.add_argument("--val-rows")
-ap.add_argument("--base", default="box/work/combo10/combo10_va.npy"); ap.add_argument("--weights", default="0.05,0.1,0.2,0.3")
+ap.add_argument("--base", default="box/work/combo13/combo13_va.npy"); ap.add_argument("--weights", default="0.05,0.1,0.2,0.3")
 a = ap.parse_args()
 Z = np.load("adx/pool_rg/pool_r6_rg.npz"); y = Z["y_va"].astype(int); vri = Z["va_rowidx"]
 ev = np.load("data/train.npz")["r_ev"][vri]
