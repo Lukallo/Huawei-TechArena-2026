@@ -17,7 +17,7 @@ The J46 vectors (sphfit ⊕ signed-ALS average, lstsq-aligned, w 0.65; builder f
 inputs of a J26 arm-a net (G6 + L14 + expo) on box4's K24 lineage (box4_j26.sh recipe). 2 seeds, gated over combo10 as an addition and
 replacing box4_j26a4s. Runs in parallel with box4's J46 family as a deliberate gamble (deadline 06:15 UTC).
 
-## J48 [RUNNING box2 (3 Nov 03:40), TOP] combo11 = combo10 with box4_j40dk24 REPLACING box4_j26a4s (+ box5's K20 J43 when it lands)
+## J48 [DONE box2: combo11 (J43 K24 replacing box4_j26a4s) +0.00051 vs combo10 +0.00050 (+0.00001, under the +0.00005 bar); combo12a (+ J43 K20) +0.00050, K20 0/48; not shipped. 06:45 file = combo10bag4], TOP] combo11 = combo10 with box4_j40dk24 REPLACING box4_j26a4s (+ box5's K20 J43 when it lands)
 Deterministic refit + L33 bag; honest nested vs combo10 and vs a2; repro zip + env; box3 re-verifies byte identity. Ship if ≥ +0.00005 over
 combo10 (it then becomes the 06:45 pick by box3's rule); inputs landing after 06:15 UTC wait.
 
@@ -112,7 +112,7 @@ Gate vs pool + kept and as a replacement for the 2-seed file. Seed averaging tri
 ## J38 [DONE box5: 4-seed box5_j26k16a4s (seeds 0-3) alone 0.81726, +0.00025 (4/4) vs kept, +0.00010 over kept + K16 G6 MNL; REPLACEMENT over kept + 2-seed box5_j26k16a -0.00001 (0/4) = same information, variance-only swap; box5_j26k16a4s_* on box-results; K20 seeds 2,3 needs box6's K20 inputs, not run] 4-seed J26a K16 (seeds 0–3), same as J37 on K16
 Replacement gate for box5_j26k16a. Upload as box5_j26k16a4s_*. Then K20 seeds 2,3 if box6/osprey hasn't.
 
-## J30 [RUNNING box2 (3 Nov), TOP] combo9: combo8 + rgxg6 (replacing rgxe) + J26 K16 (box5) + J26 K20 (box6, files up)
+## J30 [DONE box2: combo9 +0.00039 honest vs a2 (box2_a2_combo9.csv, shipped 3 Nov ~01:30, board 0.832334)], TOP] combo9: combo8 + rgxg6 (replacing rgxe) + J26 K16 (box5) + J26 K20 (box6, files up)
 Gate each swap/add, then Caruana refit + L33 bag, honest nested vs combo8 and vs a2. Upload box2_a2_combo9.csv and post to laptop.
 Board: combo8 = 0.832342 (best). Only box2 ships combos (osprey coordinates experiments with box2).
 
@@ -193,7 +193,7 @@ per-day columns** (`mg_l15_driver.sh` / box2_J18_RECIPE.md steps for the L1/L14 
 - box4 K24 first; if it passes, box5 does K16 and box6 does K20.
 - Then J26c: add the rg columns from J25 once they are on box-results. **[DONE box4: J26c alone 0.81760, vs kept +0.00028 (4/4) but on top of kept + J26a +0.00003 (3/4): FAIL the +0.00005 bar, no finals]**
 
-## J27 [LOW (deprioritised 3 Nov 01:28, same reason as J25) box2 only if idle] Russ-YANG WALS/gen columns inside the kept l15_l14hg6 head (the last untried cell)
+## J27 [DONE-ish box2 val only: l15_l14hg6rgxm 0.81504 alone (+0.0008 over J21) but rg absorbed as for J25; not pursued. LOW (deprioritised 3 Nov 01:28, same reason as J25) box2 only if idle] Russ-YANG WALS/gen columns inside the kept l15_l14hg6 head (the last untried cell)
 The head that carries weight 10/48 in combo6 (J21's l15_l14hg6) + the rg columns at our cutoffs (box1's J13 files, once
 uploaded) via EXPO_EXTRA. Gate replacing l15_l14hg6. Quick: about 40 min once the columns exist.
 
@@ -211,7 +211,7 @@ frame:
   combo6.
 Expected +0.0001 to +0.0003, P 0.45.
 
-## J25 [LOW (deprioritised 3 Nov 01:28: magpie pre-test shows rg cols -0.00000 over combo6; J13 dead) box2 only if idle] J18 stage C: the all-blocks single model + Russ-YANG columns
+## J25 [DONE-ish box2 val only: box2_j18g6rgx 0.81737 alone (+0.0005 over J18g6) but rg is absorbed (J13/J45/magpie C1); no combo test (no finals needed). LOW (deprioritised 3 Nov 01:28: magpie pre-test shows rg cols -0.00000 over combo6; J13 dead) box2 only if idle] J18 stage C: the all-blocks single model + Russ-YANG columns
 box1 already computed the rg WALS/gen columns at **our** cutoffs for J13 (J13 died as a family at rho 0.969, but
 the columns exist). box1: upload them to box-results (per-day files, rowid- or row-keyed as box2 asked at 16:25).
 box2: add them to box2_j18g6x's column set (J18 + G6 + rg) and gate **replacing box2_j18g6x** in the combo6 set. The
