@@ -12,6 +12,8 @@ Mark items `[running: who]`, `[dead: one-line result]` or `[pass: ...]`. Add new
 - R25 R18 + estimator views [PASS on NLL: post-hoc V = unit(0.65 R18g + 0.0875 align(sALS16) + 0.2625 align(l1PQ)) = R6 NLL 1.72833 vs R18g 1.73109 (-0.00276, both folds), within 0.79790; box/r25_*.py; the twin-trained-mixer variant is weaker/noisy → fast lane + finals]
 
 ## Next (in priority order)
+- **R30 R25 robustness at another cutoff (day 3) + R22 SKW on top of R25** [running: magpie]
+- **R28 more averaging views (sALS variants, FT, other-K sphfit, MF, WALS) on top of R25** [running: laptop agent]
 - **R27 R18 v2** [small pass: multi-seed (3 twins) mixer real NLL 1.73058 vs 1.73084; 2nd pass dead; box1 has the _r18msb1 vectors for d1-7]: train the item mixer on the twin with a CHOICE-NLL loss (true users, true b/g/c) instead of cos; richer invariants / small MLP; train over 2-3 twin seeds (avoid twin overfit); optionally 2 refinement passes (re-pool the evidence with the new V). Don't overlap R25 (laptop agent: extra estimator views).
 - **R26 USER-SIDE R18 mixer** [dead-ish: twin cos +0.0010, real NLL small, likely absorbed]: the same twin-trained equivariant mixer for USERS: views = Rocchio mean of the clicked items (R18 V), skipped-item means split by event type, warm-up vs in-window click means, the exposure-profile vector; invariants = counts, recency, pairwise cos; target = true u. Apply to real → R6 harness (users are form (a)) → fast lane.
 1. **R18 AMORTISED ESTIMATOR TRAINED ON THE TWIN.** [absorbed as a single add: K24 family 0.81609 (+0.0014 alone), +0.00029 vs pool+kept, +0.00000 (3/4) over combo10bag4; SWAP-ALL test pending on box2 (needs box5 K16/K20/J40d + osprey J26 R18 twins)] The twin matches real data (R1), and there the truth is known. Train a
@@ -26,7 +28,7 @@ Mark items `[running: who]`, `[dead: one-line result]` or `[pass: ...]`. Add new
    cos(v_a, v_b) as a per-item reliability; shrink toward the exposure-group / popularity prior by that reliability.
 4. **R21 spectral / method-of-moments MNL** (Luce spectral ranking, tensor MoM) as a decorrelated item estimator, then
    averaged with sphfit (the averaging axis is the only one that has paid).
-5. **R22 exposure-propensity-weighted skips:** [running: magpie] skips of items unlikely to be shown carry more information (IPW over the
+5. **R22 exposure-propensity-weighted skips:** [dead: SKW+offset through R18 = -0.0003 over R18g, under the -0.001 bar] skips of items unlikely to be shown carry more information (IPW over the
    sampler mix) in the R10 fit.
 6. Whatever L1 (literature) ranks top.
 
