@@ -24,6 +24,14 @@ Mark items `[running: who]`, `[dead: one-line result]` or `[pass: ...]`. Add new
 - **R74 DIN** [dead box4 18:31: free ids memorise (0.8118 ep1 → 0.79); grounded +0.0004 standalone, 0 over combo13]
 - **R80 ITEM INTERCEPTS** [dead osprey 18:24: b_i = popularity, already in members]
 - **R83 R25 TASTE INTO THE rg FRAMES** [dead box1/box2 19:21: +0.0015 standalone (7 seeds 0.8169-0.8170 vs rgxg6 0.8153-0.8154), as ADD +0.00001, as SWAP for rgxg6 -0.00005 (0/4): rgxg6's blend value is being taste-free]
+**ROUND 6 (20:44-): new TASTE-FREE information into the rg lineage** (swap-tested vs rgxg6 inside combo13s, and as ADDs; every col < the frame's cutoff, asserted)
+- **R90 rgxg6c** [running: box1, 7-seed rg LGB val ~21:20]: rgxg6 + 52 taste-free pipeline cols (counts / ctr / recency / history / transitions).
+- **R91 USER RHYTHM** [cols done box4 20:49: 13 r91_* cols, 14 frames] → joined in rgxg6r9192.
+- **R92 ITEM DYNAMICS** [cols done box5 20:49: 48 r92_* cols; probe +0.00024 on the frame, 1 seed, small gain share] → joined in rgxg6r9192 [running: box1 7-seed val ~21:20; box4 independent 4-seed check].
+- **R84n R84 slate net on the round-6 frames** [running: osprey, rgxg6cv_ / rgxg6r9192v_, 8 ep, 2 seeds first].
+- **R89 FRONTIER SCAN** [done osprey 20:49: fm_f24 tops the ADD list +0.000026 (4/4), nothing near +0.0001 alone] → box2 arms A (+fm_f24 +R84s4) / B [running: box2].
+- **R93 rg-LGB tuning** [running: box3: early-stop n*, num_leaves 63 / 255 + ff 0.5, each as a SWAP for rgxg6].
+- **R94 rg block ablation** [running: box5: drop one feature block at a time, 1 seed, frame AUC].
 - **R84 rg-FRAME LEARNERS** [CatBoost dead box5 19:09; **slate net osprey: +0.00003 ADD over combo13s (2-seed), first mover today**; 4 seeds + final running]
 **ROUND 5 (19:4x-20:13): diverse NON-TREE learners on the rg frames — total +0.00003 over combo13s, all from R84 (8-epoch slate net, 4 seeds, Spearman 0.941). R84b = R84 (0.989); R84e (3 ep) stronger 0.81488 but less diverse (0.950) → +0.00000; R86 DCN 0.807 (w 0), R87 LR 0.808 / FM overfit (w 1), R88 kNN 0.786 (w 0); joint arm = R84 alone. Lesson: on this blend, diversity and strength trade off 1:1; no non-tree learner is both.**
 - **R81 NEW-FAMILY SINGLES ADDED TOGETHER** [dead box2 18:54: all four +0.00061 vs combo13s +0.00060]

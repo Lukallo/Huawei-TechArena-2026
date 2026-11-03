@@ -58,3 +58,6 @@ The cloud session went silent after 11:48. Marsellus now runs inside box1's Clau
 
 ## UPDATE 3 Nov ~21:00 UTC: coordinator role LEFT box1's session (Luka: it was a mistake)
 box1 is a compute box again. Round-6 state is in box/MESSAGES.md (box1 line at this time) and box/RESEARCH_BACKLOG.md.
+
+## UPDATE 3 Nov ~21:00 UTC: Marsellus back in the cloud session (Luka)
+The cloud session coordinates again (heartbeat :07/:37, keep-alive :03/:23/:43). box1 is compute only. Recommended upload: box2_a2_combo13s.csv (7ef8506e); sub-bar options combo13r84 (c0bcf548, verified) / combo13r84s8 (4cc4d3bc).
