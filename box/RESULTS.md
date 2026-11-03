@@ -464,3 +464,5 @@ Own caches: K24 (box/drivers/box6_fam2.sh k24 24; val 6.1 GB / final 9.3 GB peak
 - 3 Nov 10:41 UTC: **R23 (twin v3 Langevin ceiling)**: posterior-mean cos ~= sphfit (items 1-10/11-30/31+ 0.750/0.880/0.952 vs 0.757/0.877/0.948);
   posterior-predictive (100 samples) vs sphfit t_s in the oracle: +0.0061 global / +0.0058 within (0.83578 vs 0.82972). CAVEAT: sampler uses the
   TRUE generator params (sphfit arm estimates them). Logs box4_r23_*.log on box-results.
+- 3 Nov 11:15 UTC: **R23b clean test (one twin)**: posterior predictive with ESTIMATED params +0.0050 global / +0.0050 within over the full-feature
+  sphfit (0.83539 vs 0.83038); true params add only +0.0004; est-param MAP alone -0.0027 (all gain = averaging). Over magpie's +0.002 bar.
