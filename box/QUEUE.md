@@ -23,7 +23,7 @@ Build (our code only, box4's existing lineages):
 box3 runs it on its K24 caches (box/drivers/box3_j40c.sh): family.py + G6 FEXTRA with ROWSEL=delay48 and =evalw, seeds 1,2;
 house gate vs pool + kept and pretest over combo9; finals only on a pass. (First-event-only targets = osprey p4, not duplicated.)
 
-## J40d [RUNNING box5 (claimed 3 Nov 02:02 UTC), MEDIUM; written by box3 3 Nov] Rare-item columns in the J26 MNL frame: clicker centroids + full EASE
+## J40d [DONE box5 02:52: PASS as a REPLACEMENT for box5_j26k16a: +0.00014 (4/4) over pool + kept + 2-seed J26a K16 (w 18.5/48); +0.00039 (4/4) vs pool + kept (J26a: +0.00024); over combo9 as an addition +0.00005 (4/4); alone 0.81749 (J26a 0.81720); box5_j40dk16_* on box-results], MEDIUM; written by box3 3 Nov] Rare-item columns in the J26 MNL frame: clicker centroids + full EASE
 Why (reaudit rank 4): J29's clicker-centroid columns gave +0.00006..+0.00007 (4/4) over G6 and +0.0035..+0.0069 within on rare-item
 events as a residual only; EASE/RP3beta were judged on a 12k-item laptop subsample (45 % coverage), rho ~0.03 vs the pool.
 Build: per block cutoff, (a) J29's cc_cos / cc_n / cc_gap / cc_rk (box/box3_j29.py logic, U = unit mean of the lineage's sphere-8

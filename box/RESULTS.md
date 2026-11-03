@@ -384,3 +384,19 @@ Own caches: K24 (box/drivers/box6_fam2.sh k24 24; val 6.1 GB / final 9.3 GB peak
   box/work/q14/{sg16,sg16l4}_val.npz (NaN where no seen history; not finite-filled). Standalone cos-to-mean-history within 0.7459 / 0.7451
   (L4), within-event Spearman vs combo9 0.693 / 0.695. Residual over combo9 (box/q14_pretest.py, J29 harness, 4 event folds):
   sg16 R250 -0.00005 (0/4), R500 -0.00011 (0/4); sg16l4 R250 -0.00003 (2/4), R500 -0.00007 (1/4). Bar +0.00010 (4/4): FAIL, no builds.
+- **J40d K16 (re-audit rank 4): rare-item columns in the J26a MNL frame = PASS as a replacement for box5_j26k16a.**
+  Per block cutoff d1-7 on box5's K16 lineage (box/box5_j40d_cols.py; all clicks / history < c, scored rows >= c, asserted):
+  J29 clicker centroids with the lineage's sphere-8 items at c (cc_cos / cc_n / cc_gap / cc_rk, leave-one-out) + a full 50k-item
+  EASE on the distinct (user, item) clicks < c (lambda 1000, Cholesky float64; score = sum over the event's history items < c,
+  + within-event rank + history count). 9 min / 20 GB per cutoff, 7 in parallel. Appended to J26a K16 inputs (156 + 7 = 163 cols),
+  MNL nets seeds 0,1 (box/drivers/box5_j40d.sh): val 0.81735 / 0.81723, 2-seed alone 0.81749 (J26a K16 0.81720), seed corr 0.997.
+
+  | gate | delta | folds | weight /48 |
+  |---|---|---|---|
+  | vs pool + live kept (0.81802) | +0.00039 | 4/4 [42 30 38 44]e-5 | 19.8 (J26a K16 here: +0.00024) |
+  | **over pool + kept + 2-seed box5_j26k16a (0.81819): replacement** | **+0.00014** | **4/4** [13 15 15 13]e-5 | 18.5 |
+  | over combo9 (box/pretest.py; J26a K16 still inside) | +0.00005 | 4/4 | 7.0 |
+
+  So J40d carries J26a's information plus ~+0.00014 of its own: in a combo it should REPLACE box5_j26k16a (box2's refit decides).
+  EASE / clicker columns as features inside the MNL net work where EASE as a standalone estimator did not (J42).
+  Files box5_j40dk16_{va,Rva,ev,Rev}.npy on box-results (Rva = v_Rva 479,280; Rev = final_Rev 529,390, checked).
