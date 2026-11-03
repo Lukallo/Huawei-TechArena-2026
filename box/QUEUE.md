@@ -4,7 +4,12 @@ Luka's laptop session writes the code and the jobs; the box session runs them, i
 (`nohup bash <driver> > box/logs/<name>.out 2>&1 &`). Status words: OPEN / RUNNING / DONE / KEPT / DEAD. The box
 updates the status here and logs numbers in RESULTS.md. Jobs without a dependency on each other run at the same time.
 
-## J46 [RUNNING box3 (3 Nov 03:25), HIGH; magpie cycle-5 tournament winner; renumbered from a duplicate J44] sphfit (+) signed-ALS vector average in one production family (cycle 5 tournament winner)
+## J47 [RUNNING box3 (3 Nov 03:30), HIGH] avgsals vectors inside the J26 MNL net (K24, box3's own lineage)
+The J46 vectors (sphfit ⊕ signed-ALS average, lstsq-aligned, w 0.65; builder from magpie, see MESSAGES) replace the sphere/sphfit-derived
+inputs of a J26 arm-a net (G6 + L14 + expo) on box3's K24 lineage (box4_j26.sh recipe). 2 seeds, gated over combo10 as an addition and
+replacing box4_j26a4s. Runs in parallel with box4's J46 family as a deliberate gamble (deadline 06:15 UTC).
+
+## J46 [RUNNING box4 (claimed 03:13 before the 03:25 reassignment; box4 keeps it) HIGH; magpie cycle-5 tournament winner] sphfit (+) signed-ALS vector average in one production family (cycle 5 tournament winner)
 Spec + evidence: docs/LOOP_magpie/CYCLE5_TOURNEY.md, script tools/loop/mg_c5_avgsals.py, both on loop-magpie@a911469 (`git show origin/loop-magpie:tools/loop/mg_c5_avgsals.py > tools/loop/mg_c5_avgsals.py`).
 Twin: avg(sphfit, sALS) +0.0016 light-recipe global over sphfit (3 sALS seeds +0.0016..+0.0017; feature union only +0.0006; avg(sphfit, FT) 0).
 Real VAL_DAY=4 stage-within (Rocchio user, 21,980 single-click events): K14 0.80165 -> 0.80324 (+0.00158 +- 0.00039, 4/4 folds), K20 +0.0019, K24 +0.0022. The stage gate from J40f (>= +0.0010) is already passed.
