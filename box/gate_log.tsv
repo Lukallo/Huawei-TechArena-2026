@@ -215,3 +215,6 @@ time	name	val	alone	rho_within	pool_val	verdict
 11-02 20:02	box5_j26k16a4_vs_live8_plus_j26a2	/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/box/work/k16/v_box5_j26k16a4_va.npy	0.81726	0.970	0.81819	FAIL house -0.00001 (0/4)
 11-02 20:03	box3_k24g6_delay48	box/work/k24/fam_box3_k24g6_delay48_pva_bag.npy	0.81195	0.942	0.81802	FAIL house -0.00000 (0/4)
 11-02 20:05	box3_k24g6_evalw	box/work/k24/fam_box3_k24g6_evalw_pva_bag.npy	0.81427	0.951	0.81802	FAIL house +0.00004 (4/4)
+11-02 19:23	rggeng6	/home/dcvetkovic/work/nesto/jobs/j8/out_j8/va_rggeng6.npy	0.80617	0.892	0.81802	PASS house +0.00009 (4/4), fixed-weight w=8
+11-02 19:37	rggeng6_7	/home/dcvetkovic/work/nesto/jobs/j8/out_j8/va_rggeng6_7.npy	0.80627	0.893	0.81802	PASS house +0.00009 (4/4), fixed-weight w=8
+11-02 20:41	box1_yas	data/box/box1_yasv_va.npy	0.80921	0.930	0.81802	FAIL house +0.00000 (0/4)
