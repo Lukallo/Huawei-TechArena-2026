@@ -1,0 +1,30 @@
+[    3s] events < C4 392831, warm-up clicks 577679
+[    3s] kappa quantiles [  0.3  19.5  76.3 177.1 283.8]
+[   15s] IS done: ESS quantiles [ 22.2  82.8 113.  132. ] of K=192
+standalone global AUC: plug-in log p 0.78798, Bayes pred 0.79094, combo6 0.81880; within: plug 0.7891, Bayes 0.7893, post-mean u.v 0.7896
+event P(any) AUC for has-click: 0.6155; corr(lp, plug) 0.9545
+
+Residuals over combo6 (base fold AUCs [0.81893 0.81937 0.81883 0.81809]):
+  noise control (within)                       -0.000021 folds [ 0.e+00  0.e+00  1.e-05 -1.e-04] (2/4 > 0) g [0.0, -0.01, -0.01, -0.02]
+  noise control (global)                       -0.000007 folds [ 1.e-05 -7.e-05  1.e-05  1.e-05] (3/4 > 0) g [0.005, 0.015, 0.005, 0.005]
+  plug-in log p (uncentred, F22 control)       +0.000005 folds [ 1.e-05 -2.e-05  1.e-05  2.e-05] (3/4 > 0) g [0.02, 0.03, 0.02, 0.015]
+  Bayes predictive log p (uncentred)           +0.000081 folds [8.0e-05 3.0e-05 8.0e-05 1.3e-04] (4/4 > 0) g [0.07, 0.08, 0.075, 0.065]
+  Bayes log p - plug-in log p (uncentred)      +0.000052 folds [5.e-05 7.e-05 6.e-05 4.e-05] (4/4 > 0) g [0.025, 0.02, 0.025, 0.025]
+  Bayes predictive p (uncentred)               +0.000007 folds [ 1.e-05 -1.e-05 -0.e+00  3.e-05] (2/4 > 0) g [0.015, 0.015, 0.015, 0.01]
+  cen(Bayes log p) within                      +0.000004 folds [ 2.e-05 -2.e-05 -0.e+00  1.e-05] (2/4 > 0) g [0.015, 0.03, 0.02, 0.015]
+  cen(posterior-mean u . v) within             -0.000002 folds [ 0.e+00 -0.e+00 -1.e-05  0.e+00] (1/4 > 0) g [0.0, 0.01, 0.01, 0.005]
+  event log P(any) Bayes (between only)        +0.000002 folds [-4.e-05  3.e-05 -0.e+00  2.e-05] (2/4 > 0) g [0.015, 0.01, 0.015, 0.005]
+  event log P(any) Bayes - plug-in             -0.000003 folds [ 0.e+00 -1.e-05  0.e+00  0.e+00] (0/4 > 0) g [0.0, -0.005, 0.0, 0.0]
+cohort     events       combo6 AUC    combo6 within    +Bayes lp AUC +Bayes lp within
+all         47909          0.81880          0.80640          0.81888          0.80654
+new_user     2860          0.75021          0.73116          0.75002          0.73147
+empty         552          0.58075          0.56744          0.58056          0.56836
+h1_4         5894          0.75035          0.73745          0.75015          0.73780
+delay48      3973          0.79268          0.77764          0.79291          0.77742
+h0_4         6446          0.74221          0.72659          0.74194          0.72697
+  cohort new_user: residual on cohort rows only   Bayes lp x 1[new_user]                       -0.000005 folds [-2.e-05  0.e+00 -0.e+00  0.e+00] (1/4 > 0) g [0.035, 0.02, 0.025, 0.0]
+  cohort empty: residual on cohort rows only   Bayes lp x 1[empty]                          +0.000000 folds [-0.  0.  0.  0.] (3/4 > 0) g [0.01, 0.01, 0.01, 0.005]
+  cohort h1_4: residual on cohort rows only   Bayes lp x 1[h1_4]                           -0.000010 folds [-1.e-05  0.e+00 -1.e-05 -1.e-05] (1/4 > 0) g [0.02, 0.005, 0.02, -0.01]
+  cohort delay48: residual on cohort rows only   Bayes lp x 1[delay48]                        +0.000000 folds [-2.e-05  1.e-05  1.e-05  0.e+00] (3/4 > 0) g [0.03, 0.015, 0.015, 0.02]
+[  263s] done
+fm_peak: Maximum resident set size 1.80 GB, wall 266s, exit 0

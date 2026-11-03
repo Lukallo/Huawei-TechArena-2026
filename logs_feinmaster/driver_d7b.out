@@ -1,0 +1,8 @@
+10:50:03 start d7_bayes_ks5 (attempt 1, peak 2.0 GB, free 26.48 GB)
+10:53:03 start d7_bayes_s1 (attempt 1, peak 2.0 GB, free 25.47 GB)
+10:54:20 done d7_bayes_ks5
+10:55:03 start d7_bayes_c10 (attempt 1, peak 2.0 GB, free 25.19 GB)
+10:57:29 done d7_bayes_s1
+10:59:17 done d7_bayes_c10
+10:59:17 start d7_item (attempt 1, peak 4.0 GB, free 26.48 GB)
+11:02:41 done d7_item

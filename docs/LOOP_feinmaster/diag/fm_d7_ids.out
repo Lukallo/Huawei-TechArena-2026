@@ -1,0 +1,12 @@
+item id lag   1: mean cos -0.00183 (se 0.00159), mean |cos| 0.29309, n 49654
+item id lag   2: mean cos -0.00027 (se 0.00159), mean |cos| 0.29181, n 49652
+item id lag  10: mean cos +0.00080 (se 0.00159), mean |cos| 0.29256, n 49644
+item id lag 100: mean cos +0.00142 (se 0.00158), mean |cos| 0.29023, n 49554
+item random pairs : mean cos -0.00000, mean |cos| 0.29092
+item 1000-id block centroid norm mean 0.0306 (iid expectation ~0.0316)
+user id lag   1: mean cos -0.00150 (se 0.00159), mean |cos| 0.29290, n 49792
+user id lag   2: mean cos +0.00082 (se 0.00158), mean |cos| 0.29151, n 49799
+user id lag  10: mean cos -0.00062 (se 0.00158), mean |cos| 0.29085, n 49787
+user id lag 100: mean cos -0.00298 (se 0.00158), mean |cos| 0.29012, n 49694
+user random pairs : mean cos -0.00136, mean |cos| 0.29175
+user 1000-id block centroid norm mean 0.0332 (iid expectation ~0.0316)

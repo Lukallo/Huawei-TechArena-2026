@@ -455,3 +455,68 @@ as a column gives -0.000009 (3/4, noise level). No item-scale structure was foun
 - Nothing joint-MAP-adjacent reaches +0.00005 over A1+A2. Every refit variant's u.v lands within the jitter floor of j14 (+-0.00004; identical-refit replace +0.000021).
 - Exposure is not a click term given taste (a = 0.013). The outside option is flat in time and its MLE level hurts U. Light-cohort beta or prior changes are at noise.
 - A2 (constant c = 3.5, beta 14, ball, no prior) is the local optimum of this family.
+
+<!-- fm-discoverer round 7 (3 Nov ~11:05, Fable, `diag/fm_d7_*`, drivers d7a, d7b). Gate: fm_d3_common.Gate.one over s0 = combo6_va (4 user folds, seed 0); noise controls -0.000021 (within) / -0.000007 (global). -->
+
+## F24 [OPEN: +0.000085 4/4 over combo6 (seeds/K/kappa +0.000081..+0.000089 4/4; over combo10bag4 +0.000081 4/4)] User posterior-PREDICTIVE click probability (importance-sampled user uncertainty in the joint b14 MNL) as one uncentred global column
+**Mechanism.** A2 and every pool family score with point estimates of u. Under the MNL with outside option the calibrated row probability is p_i = E_{u|data}[exp(14 u.v_i) / (sum_j exp(14 u.v_j) + e^c)]. Posterior width differs a lot between users (Laplace kappa 1%-99%: 0.3-284), so the predictive moves rows of different events by different amounts. That is a cross-event (global AUC) correction which neither a within-centred column nor an event-level P(any) carries. The plug-in log p is the F22 control and stays at noise. Per user, the posterior on S^7 (uniform prior; likelihood = the pre-C4 events' exact 11-way MNL + warm-up clicks as 14 u.v; V fixed at the joint b14 MAP) is sampled by self-normalised IS from a vMF at the MAP direction (kappa = 0.7 x tangent Laplace curvature, K = 96; ESS median 57).
+**Evidence (`diag/fm_d7_bayes.py`; `fm_d7_bayes.out`, `fm_d7_bayes_K192_s1.out`, `fm_d7_bayes_ks0.5_s2.out`, `fm_d7_bayes_c10.out`; peak 1.32 GB, 252 s).**
+- Standalone global AUC: plug-in log p 0.78823, Bayes predictive 0.79096; within-event unchanged (0.7893 / 0.7884).
+- Residual over combo6, column std(log p_pred) (uncentred):
+  - K96 / kappa 0.7 / seed 0: **+0.000085 [8 3 10 13]e-5 (4/4)**, g 0.07-0.08.
+  - K192 / seed 1: +0.000081 (4/4).
+  - kappa 0.5 / seed 2: +0.000089 (4/4).
+  - Over box2_combo10bag4: +0.000081 [9 3 9 12]e-5 (4/4).
+- Controls and decompositions over combo6:
+  - Plug-in log p: +0.000012 / +0.000005 / +0.000005 (3/4, 4/4).
+  - Bayes - plug-in log p: +0.000027 to +0.000073 (3-4/4).
+  - Within-centred predictive: +0.000006 (3/4).
+  - Event log P(any) (between only): +0.000003 (2/4).
+  - Predictive p (not log): +0.000008.
+  - The gain needs the log-probability row column. Its within part and its event part are each at noise alone.
+- Item-side uncertainty (F25) adds nothing on top: joint user x item +0.000083 vs user-only +0.000072 in the same K64 run.
+**Cohorts (`fm_d7_bayes.out`; cohort AUC / within for combo6 -> +F24 OOF).**
+- all 0.81880 / 0.80640 -> 0.81888 / 0.80658.
+- new_user 0.75021 / 0.73116 -> 0.74997 / 0.73165.
+- empty 0.58075 / 0.56744 -> 0.58060 / 0.57019.
+- h1_4 0.75035 / 0.73745 -> 0.75015 / 0.73795.
+- delay48 0.79268 / 0.77764 -> 0.79294 / 0.77769.
+- The column restricted to a cohort's rows is at or below noise: new_user -0.000005, empty +0.000000, h1_4 -0.000009 (0/4), delay48 -0.000000.
+- So the gain is the cross-event placement of mid/heavy-history rows, not the weak cohorts. It sharpens within-slate order in the light cohorts slightly, but costs them a little in-cohort global AUC.
+**Gate spec.** OOF = combo6_va + g * std(log p_pred), g fixed 0.07 (fold picks 0.065-0.08). Run `tools/loop/fm_gate.py` / the box pretest as a one-column fixed residual over the current team pick. Average the predictive over 3 seeds (K 96, kappa 0.5-0.7) before the log. Keep at >= +0.00005 (3/4). Expected about +0.00008 (4/4). Same column over combo10bag4: +0.000081.
+**Build spec.**
+1. Write `fm_d7_bayes.py` ev mode, copying `fm_a2_joint.py ev`:
+   - U, V from `data/fm_b2_joint_b14_ev_{U,V}.npy` (C7 fit).
+   - Events with e_ts < T0 + 7 d.
+   - Warm-up keys: train histories with h_ts < T0, plus eval.npz history clicks strictly before their own eval event, deduped against the train warm-up and labelled train clicks (the A2 recipe).
+   - For eval.npz events (users e_user, items r_item grouped by r_ev, eval row order): compute p_pred per row and save `data/fm_d7_bayes_ev.npy` = log p_pred in eval.npz row order.
+   - Users with no evidence get the uniform posterior, so their predictive is flat.
+2. Final = combo6_ev (probit-offset scale) + 0.07 * (lp_ev - mean) / sd over the eval rows. The eval cutoff has more evidence, so std on eval's own rows keeps the term's scale; sanity: compare the sd with val's.
+3. Peak about 1.5 GB, about 5 min per seed; run through the RAM gate.
+**Leak note.** Val: U, V and the posterior use only events with e_ts < C4 (their labels and slates) and history clicks with h_ts < T0; val rows (>= C4) are only scored; val labels enter only the gate's g fit (cross-fitted). Eval: train events (all < C7 <= every eval event) and eval history clicks strictly before each eval event; eval slates enter only as the scored candidates; no eval labels.
+
+## F25 [DEAD: item-side predictive +0.000019 (3/4); joint user x item +0.000083 vs user-only +0.000072 (same run); rare-item within -0.000004 / +0.000006 (2/4)] Item posterior-predictive (vMF IS per item, conditional MNL likelihood) for rarely clicked items
+**Mechanism.** The same estimator on the item side targets rare items: the posterior of v_i given all its pre-C4 impressions (users at MAP, other slate items at MAP) plus warm-up clicks, then predictive p with the item samples, alone and jointly with F24's user samples.
+**Evidence (`diag/fm_d7_item.py`, `fm_d7_item.out`, peak 1.89 GB, 203 s, K 64; item kappa median 84, ESS median 45).**
+- Standalone: item-Bayes global 0.78941, joint 0.79209 vs user-only 0.79056.
+- Over combo6:
+  - item-Bayes log p: +0.000019 (3/4).
+  - Joint: +0.000083 (4/4), against user-only +0.000072 in this same run (F24 K96 run +0.000085).
+  - Joint - plug-in: +0.000012.
+  - cen(item-Bayes - plug-in): -0.000004 (0/4); restricted to items with <= 5 pre-C4 clicks: +0.000006 (2/4).
+  - Rare-item cohort (3,053 events with such a row): AUC 0.75151 -> 0.75160, within 0.79839 -> 0.79822.
+- Items carry about 100 impressions each (kappa 1% at 21), so their posterior is far narrower than a light user's. The item side is estimation-limited in its point estimate, not in its uncertainty (consistent with FB1.1 and J29).
+**Gate/build spec:** none. Use F24 (user side only). **Leak:** as F24.
+
+## F26 [DEAD: id lag-1 cos item -0.0018 +- 0.0016, user -0.0015 +- 0.0016; block centroids at the iid level] Generation-order structure in integer item / user ids
+**Mechanism.** If the simulator assigned ids in generation order, neighbouring ids could share taste; that would be a new prior for rare items and new users.
+**Evidence (`diag/fm_d7_ids.py`, `fm_d7_ids.out`, label-free, joint b14 vectors).**
+- Mean cos at id lags 1/2/10/100 is -0.0018..+0.0014 for items and -0.0030..+0.0008 for users (se 0.0016), against random pairs -0.0000 / -0.0014.
+- 1000-id block centroid norms are 0.0306 (items) and 0.0332 (users), against the iid 0.0316.
+- The ids are random.
+**Gate/build:** none. **Leak:** none (no labels).
+
+**Round 7 verdict:**
+- One OPEN item: F24, +0.000085 (4/4) over combo6 and +0.000081 (4/4) over combo10bag4, robust to seed / K / kappa. Below the CSV bar on its own (+0.00015), above the keep bar.
+- It is a cross-event calibration effect of user posterior width on mid/heavy users, not a weak-cohort gain.
+- The weak cohorts stay information-limited: the item uncertainty is at noise (F25) and the id structure is absent (F26).

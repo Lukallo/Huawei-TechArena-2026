@@ -1,0 +1,30 @@
+[    7s] user samples done
+[    7s] item kappa quantiles [ 20.7  40.7  83.7 199.4 452.3]
+[   14s] item samples done; ESS quantiles [12.3 33.5 44.6 49.2] of K=64
+  item  : global 0.78941 within 0.7891
+  joint : global 0.79209 within 0.7883
+  user  : global 0.79056 within 0.7883
+  plug  : global 0.78822 within 0.7894
+
+Residuals over combo6 (base fold AUCs [0.81893 0.81937 0.81883 0.81809]):
+  noise control (within)                       -0.000021 folds [ 0.e+00  0.e+00  1.e-05 -1.e-04] (2/4 > 0) g [0.0, -0.01, -0.01, -0.02]
+  noise control (global)                       -0.000007 folds [ 1.e-05 -7.e-05  1.e-05  1.e-05] (3/4 > 0) g [0.005, 0.015, 0.005, 0.005]
+  plug-in log p (uncentred)                    +0.000013 folds [ 3.e-05 -1.e-05  2.e-05  2.e-05] (3/4 > 0) g [0.02, 0.035, 0.03, 0.03]
+  user-Bayes log p (uncentred)                 +0.000072 folds [7.0e-05 2.0e-05 8.0e-05 1.2e-04] (4/4 > 0) g [0.07, 0.075, 0.07, 0.06]
+  item-Bayes log p (uncentred)                 +0.000019 folds [ 5.e-05 -0.e+00  2.e-05  1.e-05] (3/4 > 0) g [0.025, 0.04, 0.035, 0.035]
+  joint user x item Bayes log p (uncentred)    +0.000083 folds [1.0e-04 5.0e-05 7.0e-05 1.1e-04] (4/4 > 0) g [0.07, 0.08, 0.075, 0.07]
+  joint Bayes - plug-in (uncentred)            +0.000012 folds [-1.e-05  3.e-05  1.e-05  2.e-05] (3/4 > 0) g [0.015, 0.01, 0.015, 0.01]
+  cen(item-Bayes log p)                        -0.000000 folds [ 1.e-05 -1.e-05 -0.e+00  0.e+00] (2/4 > 0) g [0.005, 0.02, 0.015, 0.015]
+  cen(item-Bayes - plug-in)                    -0.000004 folds [ 0.e+00 -0.e+00 -0.e+00 -2.e-05] (0/4 > 0) g [0.0, 0.005, 0.005, 0.01]
+  cen(joint Bayes log p)                       +0.000006 folds [ 2.e-05 -0.e+00 -0.e+00  1.e-05] (2/4 > 0) g [0.015, 0.025, 0.025, 0.02]
+  cen(item-Bayes - plug) x 1[item clicks <= 5] +0.000006 folds [ 3.e-05 -1.e-05 -1.e-05  2.e-05] (2/4 > 0) g [0.01, 0.02, 0.02, 0.015]
+cohort     events       combo6 AUC    combo6 within  +jointBayes AUC +jointBayes within
+all         47909          0.81880          0.80640          0.81888          0.80659
+new_user     2860          0.75021          0.73116          0.74994          0.73110
+empty         552          0.58075          0.56744          0.58035          0.56836
+h1_4         5894          0.75035          0.73745          0.75012          0.73783
+delay48      3973          0.79268          0.77764          0.79295          0.77764
+h0_4         6446          0.74221          0.72659          0.74193          0.72700
+rare_item<=5   3053          0.75151          0.79839          0.75160          0.79822
+[  200s] finished
+fm_peak: Maximum resident set size 1.89 GB, wall 203s, exit 0
