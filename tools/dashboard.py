@@ -25,7 +25,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GH = os.path.expanduser("~/tools/gh/bin/gh.exe")
 REPO = "Lukallo/Huawei-TechArena-2026"
 AGENTS = ["box1", "box2", "box3", "box4", "box5", "box6", "magpie", "laptop"]
-STATE = {"updated": None, "error": "", "cands": [], "cands_at": 0}
+STATE = {"updated": None, "error": "", "cands": [], "cands_at": 0, "load": {}, "load_at": 0}
 LOCK = threading.Lock()
 
 
@@ -73,7 +73,7 @@ def owners(status):
 
 
 def refresh():
-    git("fetch", "-q", "origin")
+    git("fetch", "-q", "--no-write-fetch-head", "origin")
     msgs = parse_messages(show("origin/claude-dev", "box/MESSAGES.md"))
     queue = parse_jobs(show("origin/claude-dev", "box/QUEUE.md"), r"^## (J\d+) \[([^\]]*)\]\s*(.*)$")
     inbox = parse_jobs(show("origin/main", "agent-exchange/BOX_JOBS.md"), r"^## (JOB-[\w-]+) \[([^\]]*)\]\s*(.*)$")
@@ -91,6 +91,17 @@ def refresh():
             STATE["cands_at"] = time.time()
         except Exception:
             pass
+    if time.time() - STATE["load_at"] > 120 and os.path.exists(GH):
+        d = os.path.join(ROOT, "box", "logs", "status_dl"); os.makedirs(d, exist_ok=True)
+        subprocess.run([GH, "release", "download", "box-status", "--repo", REPO, "--pattern", "*.json", "--dir", d, "--clobber"],
+                       capture_output=True, text=True)
+        load = {}
+        for fn in os.listdir(d):
+            try:
+                j = json.load(open(os.path.join(d, fn))); load[j["box"]] = j
+            except Exception:
+                pass
+        STATE["load"] = load; STATE["load_at"] = time.time()
     with LOCK:
         STATE.update(msgs=msgs, queue=queue, inbox=inbox, gates=gates, live=live, ours=ours,
                      updated=dt.datetime.now(dt.timezone.utc), error="")
@@ -136,7 +147,18 @@ def render():
             body = f"<p class=msg>{e(last['msg'][:420])}{'…' if len(last['msg']) > 420 else ''}</p>"
         else:
             head = f"<span class='dot bad'></span><b>{a}</b> <span class=muted>no posts</span>"; body = ""
-        cards.append(f"<div class=card><div>{head}</div>{body}<ul>{jl}</ul></div>")
+        L = S.get("load", {}).get(a)
+        if L:
+            agem = int((now.timestamp() - L["t"]) // 60); frac = L["load5"] / max(L["cores"], 1)
+            memu = 1 - L["mem_avail_gb"] / max(L["mem_total_gb"], 1)
+            col = "ok" if frac < 0.8 else ("warn" if frac < 1.1 else "bad")
+            tops = "".join(f"<li>{t['cpu']:.0f}% · {t['rss_gb']} GB · {e(t['cmd'][:70])}</li>" for t in L["top"][:3])
+            loadh = (f"<div class=load><div class=bar><span class={col} style='width:{min(frac, 1.5) / 1.5 * 100:.0f}%'></span></div>"
+                     f"<small>load {L['load5']:.0f}/{L['cores']} cores ({frac:.0%}) · RAM {memu:.0%} of {L['mem_total_gb']:.0f} GB · "
+                     f"disk {L['disk_free_gb']} GB free · {L['python_procs']} py · {agem} min ago</small><ul class=top>{tops}</ul></div>")
+        else:
+            loadh = "<div class='load muted'><small>no load beacon yet</small></div>"
+        cards.append(f"<div class=card><div>{head}</div>{loadh}{body}<ul>{jl}</ul></div>")
     live = S["live"].splitlines()
     summary = next((l for l in live if l.startswith("**Learn2RecSmartly")), "")
     rows = [l for l in live if l.startswith("| ") and not l.startswith("| #") and not l.startswith("|---")]
@@ -183,7 +205,7 @@ table{border-collapse:collapse;width:100%;background:var(--card);border:1px soli
 td,th{padding:4px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}tr.us td{background:var(--us);font-weight:600}
 tr.run td{background:var(--run)}tr.dead td{background:var(--dead);color:var(--muted)}tr.pass td{background:var(--pass)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media (max-width:900px){.two{grid-template-columns:1fr}}
-.feed td:first-child{white-space:nowrap}</style></head><body>@@BODY@@</body></html>"""
+.feed td:first-child{white-space:nowrap}.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:6px 0 2px}.bar span{display:block;height:100%}.top{margin:2px 0 0;padding-left:16px;font-size:12px;color:var(--muted)}</style></head><body>@@BODY@@</body></html>"""
 
 
 class H(BaseHTTPRequestHandler):
