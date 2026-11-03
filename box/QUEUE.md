@@ -66,7 +66,7 @@ per-day columns** (`mg_l15_driver.sh` / box2_J18_RECIPE.md steps for the L1/L14 
 The head that carries weight 10/48 in combo6 (J21's l15_l14hg6) + the rg columns at our cutoffs (box1's J13 files, once
 uploaded) via EXPO_EXTRA. Gate replacing l15_l14hg6. Quick: about 40 min once the columns exist.
 
-## J24 [RUNNING box1 (claimed 3 Nov), HIGH] rgxg6: G6 columns inside the Russ-YANG LightGBM (next to our exposure columns)
+## J24 [DONE box1 3 Nov: PASS: rgxg6 (7 seeds) alone 0.81423, rho 0.955; replacing rgxe house +0.00022 (4/4), addition +0.00014 (4/4); files box1_rgxg6_{va,Rva,ev,Rev}.npy on box-results], HIGH] rgxg6: G6 columns inside the Russ-YANG LightGBM (next to our exposure columns)
 Why: cross-pollination is the pattern that works. Our exposure inside the rg LightGBM (rgxe) gave +0.00031 and carries
 weight 9/48 in combo6. G6 passed in every family it touched (GBDT head +0.00012/+0.00014, MNL nets +0.00010..+0.00016
 on K16/K20/K24). The rg LightGBM has never seen G6.
