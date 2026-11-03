@@ -199,6 +199,19 @@ All FAIL: ATU's stack is captured by the pool. Real-world runs stopped (val worl
 - Honest nested vs a2: bag **+0.00060 (4/4) [66 48 61 66]e-5** (combo13 [65 48 60 66]); refit +0.00061. Ship rule (within -0.00002, more seeds) met -> preferred over combo13. Spearman vs combo13 0.999978.
 - R57 (combo13 residual anatomy): member-rank-sd D6-D10 +0.002..+0.003 stake each (= the CTR gradient), hours since cut <= +0.0014; honest event-level has-click head -0.00022 / -0.00024 (0/4): combo13 already holds the attainable between-event signal. Table box2_r57_table.tsv.
 
+### 3 Nov evening: offsets on the probit scale (combo14a -> P4), board 0.832747
+| file | md5 | what | honest | board |
+|---|---|---|---|---|
+| combo14a | 87a3fe53 | combo13s + box6_r84s4 + **0.07 fm_f24 offset** (Nihal's OFF form) | +0.00010 over combo13s (4/4) | 0.832621 |
+| combo14b | e2b8669a | 14a + box4_j26c + l15_l14b3xm | +0.00002 over 14a (4/4) | 0.832620 |
+| PROBE P1 | c2a8e4dd | 14a, f24 -> delay-tempered f24 (c4.5 tau48) | +0.00002 (3/4) | 0.832615 |
+| PROBE P2 (box3 build) | e1ba85f7 | 14a + 0.02 R102 (user has-click rate) | +0.00003 (3/4, P 0.99) | 0.832664 |
+| PROBE P3 | 11fbd53e | P1 + 0.02 R102 | | 0.832655 |
+| **PROBE P4** | **424dcae1** | **P2 + 0.147 m + 0.059 (z - m), z = std probit(rank(box5_r95clogit))** | +0.00005 over P2 (4/4, P 0.98); within part P 0.943 | **0.832747** |
+- P4 byte-identical across box2 and box3 builds. Harness: box2_combo.py / box2_combo_va.py take OFF='va:ev:g[,...]' (ev in eval r_rowid order, reordered to pool ev_rowid).
+- Dead tonight on box2's gates: R99 f24-R25 (swap -0.00007), R100 per-bucket g (+0.00001), R76 context stacker, R81 / R84-family adds (+0.00003 max), R83 rgxg6r25 swap (-0.00005), round-6 rgxg6c swap (-0.00002). R101 tau96 passes the harness (+0.00003 4/4) but the tau48 board probes were <= 0.
+- ghrel.py fixed: the release object's asset list is truncated; lookups are paginated now.
+
 ## J10 + L15-head-on-L14-variants (magpie agent, 2 Nov 07:00-08:00): DEAD
 J10 (3-fit K16/K24/K32 averaged L14 columns, NSEED 12): alone 0.81373 (orig l15_l14xm 0.81336); as replacement: vs base
 without l15_l14xm -0.00000 (0/4) [orig +0.00000]; without l15_l14xm + l15_l14hxm +0.00021 (4/4) [orig +0.00022]: no gain.
