@@ -23,7 +23,7 @@ Build (our code only, box4's existing lineages):
 box3 runs it on its K24 caches (box/drivers/box3_j40c.sh): family.py + G6 FEXTRA with ROWSEL=delay48 and =evalw, seeds 1,2;
 house gate vs pool + kept and pretest over combo9; finals only on a pass. (First-event-only targets = osprey p4, not duplicated.)
 
-## J40d [OPEN, MEDIUM, box5 after J38; written by box3 3 Nov] Rare-item columns in the J26 MNL frame: clicker centroids + full EASE
+## J40d [RUNNING box5 (claimed 3 Nov 02:02 UTC), MEDIUM; written by box3 3 Nov] Rare-item columns in the J26 MNL frame: clicker centroids + full EASE
 Why (reaudit rank 4): J29's clicker-centroid columns gave +0.00006..+0.00007 (4/4) over G6 and +0.0035..+0.0069 within on rare-item
 events as a residual only; EASE/RP3beta were judged on a 12k-item laptop subsample (45 % coverage), rho ~0.03 vs the pool.
 Build: per block cutoff, (a) J29's cc_cos / cc_n / cc_gap / cc_rk (box/box3_j29.py logic, U = unit mean of the lineage's sphere-8
@@ -51,7 +51,7 @@ Leak rule and house gate as always.
 ## J37 [DONE box4 01:46: 4-seed alone 0.81710, vs kept +0.00025 (4/4) = 2-seed +0.00026; on top of 2-seed -0.00001 (1/4): no gain, files box4_j26a4s_* on box-results] 4-seed J26a K24 (seeds 0–3): combo8's largest member (w 12/48)
 Gate vs pool + kept and as a replacement for the 2-seed file. Seed averaging trims private-board variance. Upload as box4_j26a4s_*.
 
-## J38 [RUNNING box5 (3 Nov 01:17)] 4-seed J26a K16 (seeds 0–3), same as J37 on K16
+## J38 [DONE box5: 4-seed box5_j26k16a4s (seeds 0-3) alone 0.81726, +0.00025 (4/4) vs kept, +0.00010 over kept + K16 G6 MNL; REPLACEMENT over kept + 2-seed box5_j26k16a -0.00001 (0/4) = same information, variance-only swap; box5_j26k16a4s_* on box-results; K20 seeds 2,3 needs box6's K20 inputs, not run] 4-seed J26a K16 (seeds 0–3), same as J37 on K16
 Replacement gate for box5_j26k16a. Upload as box5_j26k16a4s_*. Then K20 seeds 2,3 if box6/osprey hasn't.
 
 ## J30 [RUNNING box2 (3 Nov), TOP] combo9: combo8 + rgxg6 (replacing rgxe) + J26 K16 (box5) + J26 K20 (box6, files up)
