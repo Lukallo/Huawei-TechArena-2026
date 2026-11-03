@@ -6,11 +6,11 @@ Mark items `[running: who]`, `[dead: one-line result]` or `[pass: ...]`. Add new
 ## Running
 - R10 swap combo (box2): every R10 twin swapped into combo10 at once [running: box2]
 - R16 bootstrap posterior averaging of the taste fit, scoring by the mean over B=16-32 refits [running: magpie, fits on box1]
-- R17 item-uncertainty scoring (Laplace / vMF kappa_i per item, E_v[softmax]) [running: osprey]
+- R17 item-uncertainty scoring [dead: flat; the pipeline already integrates item uncertainty via POST_ITEM A8(2*clicks); swapping in skips or CTR-smoothed precision changes nothing]
 - L1 literature: sparse MNL-MF estimators, top 5 with recipes [running: laptop agent]
 
 ## Next (in priority order)
-1. **R18 AMORTISED ESTIMATOR TRAINED ON THE TWIN.** The twin matches real data (R1), and there the truth is known. Train a
+1. **R18 AMORTISED ESTIMATOR TRAINED ON THE TWIN.** [running: osprey] The twin matches real data (R1), and there the truth is known. Train a
    net that maps an item's raw evidence (clicker user vectors, skipper vectors in clicked / no-click events, counts,
    exposure group, warm-up clickers) to its TRUE vector, with loss = cos to truth or the choice NLL under true users.
    Same for users. Apply the trained net to real evidence → new U/V → R6 harness → item2cols fast lane. Supervised
