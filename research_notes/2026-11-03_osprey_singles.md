@@ -58,3 +58,24 @@ EMA 0.999, 6 epochs, seeds 0/1, J26 K20 arm-a inputs.
 | LOSS=bce + JRC=1 (11-way term) | 0.81348 / 0.81357 | 0.81369 | 0.980 | -0.00001 (0/4) |
 Reading: on identical inputs the loss barely changes the ranking (rho 0.98 to the combo either way). Decorrelation has to come
 from what the model sees or how rows are weighted, not from the loss. -> p4.
+
+## p4: data weighting / training populations on the production K24 exposure family (box/osprey_famw.py) — DEAD
+family.py unchanged + a rows/weights hook; SEEDS 1,2; reference = plain family on the same cache (mg_b17_m0) 0.81436. Gated ADDED
+to the exact combo9 set (pool val there 0.81825 fixed-weight).
+| arm | rows | bag val | n* | alone | rho vs combo9 | house on combo9 |
+|---|---|---|---|---|---|---|
+| no-click slates w 0.3 | all | 0.81269 | 600/140 | 0.81272 | 0.970 | +0.00000 (0/4), w 0 |
+| no-click slates w 3 | all | 0.81265 | 130/160 | 0.81269 | 0.966 | +0.00000 (0/4), w 0 |
+| in-slate skips w 0.3 | all | 0.81239 | 70/100 | 0.81243 | 0.965 | +0.00000 (0/4), w 0 |
+| first event per user per frame | 1.27M of 3.16M | 0.81416 | 260/280 | 0.81420 | 0.968 | +0.00000 (0/4), w 0 |
+Reading: reweighting costs ~0.0017 of strength and only reaches rho 0.965; the eval-population subset keeps the strength on 40% of
+the rows (0.81420 vs 0.81436) but ranks the same. Same as box3's J40c (delay48 rho 0.942 but weak; evalw rho 0.951, weight 0).
+
+## Synthesis after p1-p4 + J39 (3 Nov ~02:25 UTC)
+Every model on OUR feature frame ranks like combo9 (rho 0.965-0.98) whatever its learner, capacity, loss, weighting or target
+population; at that rho even +0.0005 of single-model strength is worth 0 to the combo. combo9's diversity came from inputs, not
+learners: L1/L14 signed-ALS (rho ~0.85 alone), exposure / G6 blocks, and the outside Russ-YANG lineage (rglgb rho ~0.91; rgxg6 the
+best recent swap). So the remaining structural lever is NEW INFORMATION, i.e. an input block or lineage combo9 doesn't contain:
+- the outside YASASHWI70 lineage (J15: built and prepared, blocked only on Luka's permission to run outside code on some box);
+- a new estimator of the user/item vectors that is not ALS/SVD/sphere-FT (the WALS lesson again), screened by rho vs combo9
+  BEFORE a family is built.
