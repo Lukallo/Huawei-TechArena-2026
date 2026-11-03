@@ -147,3 +147,5 @@ owns: rglgb rinse (R1-R4), Q49 (BPMF/WALS sibling of rglgb), Q50 (LightGCN), B6/
 2026-11-03 02:34 | loop-magpie | J40g Q14 SGNS item2vec block (+ L4 skips-as-negatives) residual over combo9 | DEAD (box1): sg16 -0.00005/-0.00011 (0/4), sg16l4 -0.00003/-0.00007; within rho vs combo9 0.693 but co-click order adds nothing
 2026-11-03 02:34 | loop-magpie | J40e Q49 BPMF arm | STOPPED at step 0 (box1): BPMF vs WALS within rho 0.9574 > 0.95; WALS-16 arm pending
 2026-11-03 02:45 | loop-magpie | C4b oracle substitution on twin v3 (light recipe) | DONE: true item taste +0.063, true user taste +0.060 (+0.044 vs mapped baseline), both +0.103, exposure +0.0056, c_u +0.0026, repeat 0; all-true = ceiling; twin-side fixes (K cut, MAP user, exposure priors, extra slates) do not transfer -> taste-estimator variants closed as a lever
+2026-11-03 03:23 | loop-magpie | C5 taste-estimator tournament (twin): avg(sphfit, signed-ALS) vectors; real stage +0.0016..+0.0022 → J44 | CLAIMED
+2026-11-03 03:23 | loop-magpie | C5 joint 11-way MNL U+V, WALS-16, sALS alone, avg(sphfit, FT), feature-union as taste estimators (twin cos/recipe below sphfit) | DEAD
