@@ -20,10 +20,10 @@ from sklearn.metrics import roc_auc_score
 t0 = time.time(); say = lambda *a: print(f"[{time.time() - t0:5.0f}s]", *a, flush=True)
 F = os.environ["FRAMES"]; SEED = int(os.environ.get("SEED", 0)); EPOCHS = int(os.environ.get("EPOCHS", 8)); OUT = os.environ.get("OUT", F)
 torch.manual_seed(SEED); np.random.seed(SEED); torch.set_num_threads(int(os.environ.get("N_THREADS", 20)))
-VAL = f"{F}/rgxg6_1737676800_val_0.parquet"
-TRS = sorted(set(glob.glob(f"{F}/rgxg6_*_day_1737676800.parquet") + glob.glob(f"{F}/rgxg6_*_first_1737676800.parquet")))
+VAL = f"{F}/score_1737676800_val_0.parquet"
+TRS = sorted(set(glob.glob(f"{F}/train_*_day_1737676800.parquet") + glob.glob(f"{F}/train_*_first_1737676800.parquet")))
 assert TRS and os.path.exists(VAL), (TRS, VAL)
-DROP = {"rowid", "event", "clicked", "label", "y", "target"}
+DROP = {"rowid", "event", "user", "clicked", "label", "y", "target"}
 
 
 def load(p, cols=None):
