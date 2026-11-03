@@ -193,6 +193,12 @@ All FAIL: ATU's stack is captured by the pool. Real-world runs stopped (val worl
 - R18 swap ladder (val-only, over combo10bag4): K24+K20 +0.00005; +J26 +0.00010; +J40d (p6) +0.00011; guarded J26 2-/4-seed (p13/p14) same.
 - **combo14 search CLOSED: every R25 variant ties combo13 (best +0.00001), the blend is saturated for item-vector twins:** R25 K24 family swap (p10, w 1/48); R25 MNL box3 swap/add (p11/p12); box4 R25 MNL swap (p16); both (p17); J18-R25 (p15; alone 0.81749, -0.00001); R25 J40d K16 2-/4-seed swap (p18/p23); R25 MNL K16 swap (p19); R25 J40d K20 add/swap (p20/p21); box1 R25 J26-K24 swap/add (p22/p24); arms e (p25/p26); box5 R25 J26-K16 add (p27); both R25 J26 nets add (p28). All +0.00059..+0.00061.
 
+### combo13s (3 Nov 14:25 UTC, R60 robustness), SHIPPABLE, verified byte-identical on box3
+- **box2_a2_combo13s.csv** md5 `7ef8506e67e457953957f56c51d26257` (box-candidates); box2_combo13s_repro.zip + box2_combo13s_va.npy (md5 ec9fcc9f) on box-results.
+- = combo13 with 3 seed-bagged members (2 -> 4 seeds each): box5_r18j40dk16s4 (w 13.6), box3_i2c_r18gb1_g6s4 (2.3), box4_mnlx_g6s23s4 (0.2); rgxg6 already 7 seeds, box6_j26k24r18gs4 4.
+- Honest nested vs a2: bag **+0.00060 (4/4) [66 48 61 66]e-5** (combo13 [65 48 60 66]); refit +0.00061. Ship rule (within -0.00002, more seeds) met -> preferred over combo13. Spearman vs combo13 0.999978.
+- R57 (combo13 residual anatomy): member-rank-sd D6-D10 +0.002..+0.003 stake each (= the CTR gradient), hours since cut <= +0.0014; honest event-level has-click head -0.00022 / -0.00024 (0/4): combo13 already holds the attainable between-event signal. Table box2_r57_table.tsv.
+
 ## J10 + L15-head-on-L14-variants (magpie agent, 2 Nov 07:00-08:00): DEAD
 J10 (3-fit K16/K24/K32 averaged L14 columns, NSEED 12): alone 0.81373 (orig l15_l14xm 0.81336); as replacement: vs base
 without l15_l14xm -0.00000 (0/4) [orig +0.00000]; without l15_l14xm + l15_l14hxm +0.00021 (4/4) [orig +0.00022]: no gain.
