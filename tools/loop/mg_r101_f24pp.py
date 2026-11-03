@@ -66,6 +66,13 @@ z = B * torch.einsum('ed,ekd->ek', mu[eu], V[Ce]); lse = torch.logsumexp(torch.c
 g = B * torch.zeros(NU, 8).index_add_(0, eu, ((Ye - p)[:, :, None] * Vc).sum(1)) + B * Sw; mvec = (p[:, :, None] * Vc).sum(1)
 trH = B ** 2 * torch.zeros(NU).index_add_(0, eu, (p * (Vc ** 2).sum(2)).sum(1) - (mvec ** 2).sum(1))
 kap = np.clip(((g * mu).sum(1) + trH / 8).numpy(), 0.5, None) * KS; del z, lse, p, Vc, mvec
+ITEMPP = int(os.environ.get('ITEMPP', 0)); SV = int(os.environ.get('SV', 10))
+if ITEMPP:   # R109: kappa_i = tangent Fisher trace / 7 at V_MAP: beta^2 sum over showings of p(1-p)(1-(u.v)^2)
+    _z = B * torch.einsum('ed,ekd->ek', mu[eu], V[Ce]); _l = torch.logsumexp(torch.cat([_z, torch.full((len(_z), 1), C)], 1), 1); _p = torch.exp(_z - _l[:, None])
+    _uv = torch.einsum('ed,ekd->ek', mu[eu], V[Ce]); _w = (B ** 2) * _p * (1 - _p) * (1 - _uv ** 2) / 7
+    kap_i = np.clip(torch.zeros(NI).index_add_(0, Cf, _w.reshape(-1)).numpy(), 5, 5000); del _z, _l, _p, _uv, _w
+    print('R109 kappa_i quantiles 1/10/50/90/99 %:', np.round(np.percentile(kap_i, [1, 10, 50, 90, 99]), 1),
+          f'share < 20: {(kap_i < 20).mean():.3f}', flush=True)
 # exposure-profile prior direction m_u (impressions < C4 + own val slates; label-free)
 y_va = None
 PZ = np.load(os.environ.get('POOL', 'C:/Users/luka/magpie_pool/pool_r6_rg.npz')); ri = PZ['va_rowidx']; y = PZ['y_va'].astype(int); N = len(y)
@@ -116,10 +123,18 @@ def predictive(prior_k0=0.0, cu_sd=0.0):
         lw = ll - lq; lw = lw - lw.max(1, keepdim=True).values; w = torch.exp(lw); w = w / w.sum(1, keepdim=True)
         Us[a:b_] = S.numpy(); Wl[a:b_] = w.numpy(); Cs[a:b_] = cs.numpy()
     Vv = V[torch.from_numpy(ti.reshape(-1, 10))]; pred = np.zeros((len(eu_v), 10))
+    if ITEMPP:
+        _items = np.unique(ti); VS = np.zeros((NI, SV, 8), np.float32); VS[_items] = vmf(V.numpy()[_items].astype(np.float64), kap_i[_items], SV)
+        VS_t = torch.from_numpy(VS); kidx = torch.arange(K) % SV
     global EV_STATS; EV_STATS = dict(pbar=np.zeros(len(eu_v)), var=np.zeros(len(eu_v)), plug=np.zeros(len(eu_v)))
     for a in range(0, len(eu_v), 4000):
         b_ = min(len(eu_v), a + 4000); uu = eu_v[a:b_]; S = torch.from_numpy(Us[uu]); w = torch.from_numpy(Wl[uu]); cs = torch.from_numpy(Cs[uu])
-        zz = B * torch.einsum('nkd,nid->nki', S, Vv[a:b_]); l = torch.logsumexp(torch.cat([zz, cs[:, :, None]], 2), 2)
+        if ITEMPP:
+            Vk = VS_t[torch.from_numpy(ti.reshape(-1, 10)[a:b_])][:, :, kidx, :]          # (n, 10 items, K, 8)
+            zz = B * torch.einsum('nkd,nikd->nki', S, Vk)
+        else:
+            zz = B * torch.einsum('nkd,nid->nki', S, Vv[a:b_])
+        l = torch.logsumexp(torch.cat([zz, cs[:, :, None]], 2), 2)
         pred[a:b_] = (w[:, :, None] * torch.exp(zz - l[:, :, None])).sum(1).numpy()
         # R106: per-event posterior stats of P(any click) = sum over the slate of p (outside option in the softmax)
         pany = torch.exp(zz - l[:, :, None]).sum(2); pb = (w * pany).sum(1)
@@ -143,7 +158,7 @@ for a in ARMS:
     elif a.startswith('shr'):
         f = cols.get('f24'); f = f if f is not None else std(np.log(predictive() + 1e-12)); kk = float(a[3:]); n_ = np.repeat(nobs[eu_v], 10)
         cols[a] = std(f * n_ / (n_ + kk))
-    np.save(f'{OUTD}/r101_{a}_b{B:g}' + (f'_c{CP:g}' if CP != C else '') + (f'_tau{TAU:g}' if TAU else '') + (f'_k0d{K0D:g}_taup{TAUP:g}' if K0D else '') + (f'_lw{LWARM:g}' if LWARM != 1 else '') + '_va.npy', cols[a].astype(np.float32)); say(f'arm {a}: standalone AUC {AUC(y, cols[a]):.5f}')
+    np.save(f'{OUTD}/r101_{a}_b{B:g}' + (f'_c{CP:g}' if CP != C else '') + (f'_tau{TAU:g}' if TAU else '') + (f'_k0d{K0D:g}_taup{TAUP:g}' if K0D else '') + (f'_lw{LWARM:g}' if LWARM != 1 else '') + ('_itempp' if ITEMPP else '') + '_va.npy', cols[a].astype(np.float32)); say(f'arm {a}: standalone AUC {AUC(y, cols[a]):.5f}')
 
 # ---------------- laptop screen: offset over BASE + 0.07 * f24 (combo14b stand-in when BASE = combo13s/14b is not local)
 if os.environ.get('BASE'):
