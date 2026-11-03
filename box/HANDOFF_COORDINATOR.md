@@ -52,3 +52,6 @@ FAIL at the bar, but positive: POINT(R25) 0.82046 vs **POINT+PP 0.82112 = +0.000
 1. Anchor the posterior: add a vMF prior centred on the R25 vectors (kappa_i ~ evidence-scaled), or a short chain from the R25 init (burn small, thin), so the samples are spread AROUND R25 instead of drifting.
 2. Re-score POINT+PP; the bar stays +0.0010.
 3. If 1-2 work, the box1/box3 pre-staged chains need a rerun with the anchored version; meanwhile hold or kill them per box4/box1/box3.
+
+## UPDATE ~12:35 UTC: coordinator moved to box1's session (Luka)
+The cloud session went silent after 11:48. Marsellus now runs inside box1's Claude session on the box (watcher ME='laptop|Marsellus|box1'). R45/R45b/R47/R48 dead. Assigned: box2 ship combo13 then combo14 arms (R25 J26-K24 swap/add, R25 mnlx swaps); box4 R38; box1 R49; box3/box5 standby + R25 MNL-net twins if idle.
