@@ -140,3 +140,4 @@ owns: rglgb rinse (R1-R4), Q49 (BPMF/WALS sibling of rglgb), Q50 (LightGCN), B6/
 2026-11-03 01:49 | loop-magpie | C2b NB + clicker-centroid columns | BELOW BAR: +0.00008 (4/4) over combo9, post-hoc selection; not queued
 2026-11-03 02:01 | loop-magpie | C3 order-only read-out (oproj) of cohort/within columns over combo9 (S3) | DEAD: max +0.00002 (2/4) over 54 rows; within order gains absorbed by combo9; conversion 0.08 global per unit within
 2026-11-03 02:01 | loop-magpie | C3 S2 order-only blend of all within sources without S1 (box1) | DEAD: -0.00002 (1/4); every member within order below combo9
+2026-11-03 02:02 | loop-magpie | C3B new decorrelated own-code family (MNL all-blocks, pairwise-diff / 10-slot GBDT frames, kNN, GB factorisation, first-event bagging) | DEAD/OCCUPIED: 16 measured points show gain needs ~0.815 standalone at rho ~0.90; nothing own-code within 0.01 except the exhausted L14 basin
