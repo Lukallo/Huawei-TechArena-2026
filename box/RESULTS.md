@@ -373,3 +373,5 @@ Own caches: K24 (box/drivers/box6_fam2.sh k24 24; val 6.1 GB / final 9.3 GB peak
 - rggeng6 7-seed finals (box1): rggeng6_7: alone 0.80627  within-event Spearman vs pool 0.893  (pool val 0.81802) | GATE rggeng6_7: PASS house +0.00009 (4/4), fixed-weight w=8; files box1_rggeng6_* on box-results
 - J24b rgxg6l1 (box1: rgx + G6 + L14 b0 in the rg LightGBM, 7 seeds, val): rgxg6l1_norgxe: alone 0.81566  within-event Spearman vs pool 0.962  (pool val 0.81802) | replacing rgxe: GATE rgxg6l1_norgxe: PASS house +0.00023 (4/4), fixed-weight w=8 (J24 rgxg6 on the same base: +0.00022)
 - 3 Nov 01:47 UTC: **J37 4-seed J26a K24: no gain** (alone 0.81710; vs kept +0.00025 4/4 = 2-seed; on top of 2-seed -0.00001 1/4). box4_j26a4s_* on box-results.
+- 3 Nov 02:20 UTC: **J40b DEAD**: oo no-backbone K24 family + G6 0.81465 vs control 0.81451 (+0.00013 standalone, 3/4), but over combo9
+  -0.00000 (0/4) w 0.8/48 (control 0.0/48). No finals.
