@@ -403,3 +403,10 @@ Own caches: K24 (box/drivers/box6_fam2.sh k24 24; val 6.1 GB / final 9.3 GB peak
 - J15 YASASHWI70 stack8 (box1): box1_yas: alone 0.80921  within-event Spearman vs pool 0.930  (pool val 0.81802) | GATE box1_yas: FAIL house +0.00000 (0/4) | eval file: box/ext/yasashwi/submissions/box6_yas_final.csv
 - 3 Nov 03:35 UTC: **J43 K24 (J40d rare-item cols in the J26a K24 net) PASS as replacement**: alone 0.81734; vs kept +0.00038 (4/4);
   over kept + box4_j26a +0.00012 (4/4) [11 14 10 13]e-5; over combo9 +0.00005, over combo10 +0.00000 as additions. box4_j40dk24_* on box-results.
+- **J43 K20 (box5's own K20 lineage): J26 K20 built first, then J40d K20 = PASS as a replacement.**
+  J26 K20 (box/drivers/box5_j26k20.sh): arm a val 0.81689/0.81691, 2-seed alone 0.81709, vs pool + kept +0.00023 (4/4), over kept +
+  box5_mnlx_g6s01_k20 +0.00011 (4/4). J40d K20 (box/drivers/box5_j40dk20.sh; 7 cutoffs 12.5 min / 20 GB each in parallel; nets paused
+  03:26-03:55 to stop 8-net oversubscription, load 138, 4x slower epochs): val 0.81726/0.81712, 2-seed alone 0.81739, seed corr 0.997.
+  Gates: vs pool + kept **+0.00036 (4/4)** w 18.5/48; **over kept + 2-seed box5_j26k20a +0.00013 (4/4)** [13 12 13 12]e-5 w 17.5/48;
+  over combo9 as a pure addition +0.00004 (4/4) w 6.5/48. Files box5_j40dk20_{va,Rva,ev,Rev}.npy on box-results (checked).
+  J40d rare-item cols now PASS as replacements on all three lineages: K16 +0.00014 (box5), K24 +0.00012 (box4), K20 +0.00013 (box5).
