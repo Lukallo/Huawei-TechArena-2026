@@ -335,3 +335,9 @@ Own caches: K24 (box/drivers/box6_fam2.sh k24 24; val 6.1 GB / final 9.3 GB peak
   -0.00003 / -0.00006 (R250/R500), C (added) -0.00002 / -0.00003, each 1/4 folds; h_len<=4 within-slate deltas -0.0004..+0.0002
   (bar +0.002). The u-prior click shares correlate 0.99 with the global-prior ones (pseudo-count 2 swamps the prior), so the light-
   user gap is not in this column. Light users stay Bayes-limited. 3.5 min, 2.4 GB.
+- **G6 VAL_DAY=6 robustness check, K20 lineage** (box3 request 23:33 UTC; box/drivers/box6_g6d6.sh; box/box6_famx_d6.py = family.py
+  + B18 day-6 hooks + box3_famx FEXTRA; same method as box5's K24 check): day-6 K20 cache k20_b18d6 (5 frames, 35,138 day-6 events;
+  mg_b18 CHK_OK; pipeline bag 0.83392, 25 min, 7.9 GB). Production family SEEDS 1,2, NMAX 1200: control 0.83546 (n* 1070/1020) ->
+  +G6 0.83557 (n* 1160/1000): **d +0.00010, event folds [4 13 4 21]e-5 (4/4)**, within rho 0.991. Per member at 600 rounds
+  (cfg/seed): 0/1 +0.00010, 0/2 +0.00006, 1/1 +0.00014, 1/2 +0.00005 (all > 0). **G6 HOLDS on day 6 on a second lineage**, at about
+  half its day-4 size (box3 K24 day 4 +0.00035; box5 K24 day 6 +0.00012, 3/4). Families 17-18 min, 8.6 / 9.9 GB.
