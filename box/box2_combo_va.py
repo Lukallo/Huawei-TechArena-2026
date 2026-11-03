@@ -62,7 +62,13 @@ for s in specs:
         w = np.mean(ws, 0)
     else:
         w = caruana(Xv, G.y)
-    f = lambda X, m: norm.ppf(rankdata(wblend(X, w)) / (len(X) + 1)) + R[m] + 0.105 * J[m]
+    OFF = {"va": 0.0, "ev": 0.0}
+    if os.environ.get("OFF"):   # OFF='<va.npy>:<ev.npy>:<g>' as in box2_combo.py (ev.npy in eval.npz r_rowid order -> pool ev_rowid order)
+        pv, pe, g = os.environ["OFF"].split(":"); g = float(g)
+        rid = np.load("data/eval.npz")["r_rowid"].astype(str); pos = pd.Series(np.arange(len(rid)), index=rid)
+        OFF = {"va": g * np.load(pv).astype(np.float64).ravel(),
+               "ev": g * np.load(pe).astype(np.float64).ravel()[pos.loc[G.erid.astype(str)].values]}
+    f = lambda X, m: norm.ppf(rankdata(wblend(X, w)) / (len(X) + 1)) + R[m] + 0.105 * J[m] + OFF[m]
     va, ev = f(Xv, "va"), f(Xe, "ev")
     np.save(f"{out}/{name}_va.npy", va.astype(np.float64))
     chk = ""
@@ -74,7 +80,7 @@ for s in specs:
         p = rankdata(ev) / (len(ev) + 1)
         o = pd.DataFrame({"rowid": G.erid.astype(str), "predicted_probability": p}).set_index("rowid").loc[sub.rowid].reset_index()
         o.to_csv(os.environ["WRITE"], index=False, float_format="%.7f")
-    meta[name] = {"kept": kp, "weights": {n: round(float(x), 4) for n, x in zip(names, w) if x}, "recipe": ("bag%d" % NB) if NB else "refit", "val_auc_in_sample": float(roc_auc_score(G.y, va))}
+    meta[name] = {"kept": kp, "weights": {n: round(float(x), 4) for n, x in zip(names, w) if x}, "recipe": (("bag%d" % NB) if NB else "refit") + (f" + offset {os.environ['OFF']}" if os.environ.get("OFF") else ""), "val_auc_in_sample": float(roc_auc_score(G.y, va))}
     print(f"{name}: in-sample val AUC {meta[name]['val_auc_in_sample']:.5f}, weights {meta[name]['weights']}{chk}", flush=True)
 np.save(f"{out}/va_rowidx.npy", G.vri); json.dump(meta, open(f"{out}/meta.json", "w"), indent=1)
 print("EXPORT_OK")

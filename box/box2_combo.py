@@ -48,6 +48,26 @@ assert np.array_equal(np.load(f"{A.a2parts}/va_rowidx.npy"), G.vri)
 print(f"a2 set {len(na2)} cols; combo set {len(nco)} cols: {nco}", flush=True)
 
 
+def load_offset():
+    """OFF='<va.npy>:<ev.npy>:<g>' (box2 3 Nov, Nihal's F24): a fixed probit-scale offset g * col added to the COMBO's a2 form only.
+    va.npy in the pool's va_rowidx order; ev.npy in data/eval.npz r_rowid order, reordered here to the pool's ev_rowid (G.erid) order."""
+    spec_ = os.environ.get("OFF")
+    if not spec_:
+        return {"va": 0.0, "ev": 0.0}, ""
+    pv, pe, g = spec_.split(":"); g = float(g)
+    ov = np.load(pv).astype(np.float64).ravel(); oe = np.load(pe).astype(np.float64).ravel()
+    rid = np.load("data/eval.npz")["r_rowid"].astype(str); pos = pd.Series(np.arange(len(rid)), index=rid)
+    oe = oe[pos.loc[G.erid.astype(str)].values]
+    assert len(ov) == len(G.vri) and len(oe) == len(G.erid) and np.isfinite(ov).all() and np.isfinite(oe).all()
+    return {"va": g * ov, "ev": g * oe}, f" + {g:g} * {os.path.basename(pv)}"
+
+
+OFF, OFFTAG = load_offset()
+if OFFTAG:
+    print(f"OFFSET on the combo side:{OFFTAG}", flush=True)
+sel = lambda o, m: o if np.isscalar(o) else o[m]
+
+
 def caruana(X, yy, steps):
     cnt = np.zeros(X.shape[1]); cur = np.zeros(len(X))
     for t in range(steps):
@@ -102,7 +122,7 @@ for recipe in ("refit", "bag"):
     for k in halves:
         te = ~MASKS[k]
         base = a2form(Xa2[te], wts("a2", k, "refit"), R["va"][te], J["va"][te])   # the shipped a2 recipe = single refit
-        cand = a2form(Xco[te], wts("co", k, recipe), R["va"][te], J["va"][te])
+        cand = a2form(Xco[te], wts("co", k, recipe), R["va"][te], J["va"][te]) + sel(OFF["va"], te)
         d.append(roc_auc_score(y[te], cand) - roc_auc_score(y[te], base))
     d = np.array(d); res[recipe] = d
     print(f"HONEST combo[{recipe}] - a2[refit] on test halves: {d.mean():+.5f} folds {np.round(d, 5).tolist()} ({int((d > 0).sum())}/4)",
@@ -110,9 +130,9 @@ for recipe in ("refit", "bag"):
 for recipe in ("refit", "bag"):
     w = wts("co", "full", recipe)
     print(f"full-val {recipe} weights: { {n: round(float(x), 2) for n, x in zip(nco, w) if x} }; in-sample a2-form "
-          f"{roc_auc_score(y, a2form(Xco, w, R['va'], J['va'])):.5f} (a2 {roc_auc_score(y, a2form(Xa2, wts('a2', 'full', 'refit'), R['va'], J['va'])):.5f})")
+          f"{roc_auc_score(y, a2form(Xco, w, R['va'], J['va']) + OFF['va']):.5f} (a2 {roc_auc_score(y, a2form(Xa2, wts('a2', 'full', 'refit'), R['va'], J['va'])):.5f})")
 pick = os.environ.get("PICK") or max(res, key=lambda r: res[r].mean())   # PICK=refit: deterministic, reproducible by box2_combo_va.py
-w = wts("co", "full", pick); ev = a2form(Eco, w, R["ev"], J["ev"])
+w = wts("co", "full", pick); ev = a2form(Eco, w, R["ev"], J["ev"]) + OFF["ev"]
 p = rankdata(ev) / (len(ev) + 1)
 sub = pd.read_csv("box_r7joint_refit.csv")
 out = pd.DataFrame({"rowid": G.erid.astype(str), "predicted_probability": p}).set_index("rowid").loc[sub.rowid].reset_index()
