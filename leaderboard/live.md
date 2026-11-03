@@ -1,6 +1,6 @@
 # Phase 1 leaderboard (semi-live)
 
-Fetched 2026-11-03 11:03 UTC. 71 teams. Changes since the previous fetch are marked.
+Fetched 2026-11-03 11:19 UTC. 71 teams. Changes since the previous fetch are marked.
 
 **Learn2RecSmartly: #18 at 0.832342.** #15 is 0.832727, so we are below the line by 0.000385.
 
@@ -27,11 +27,11 @@ Fetched 2026-11-03 11:03 UTC. 71 teams. Changes since the previous fetch are mar
 | 19 | Epsilon | 0.831467 |  |
 | 20 | SSS | 0.831130 |  |
 | 21 | MUnemployed | 0.830970 |  |
-| 22 | Vitality | 0.830680 |  |
+| 22 | Vitality | 0.830882 | +0.000202 |
 | 23 | ⚡THUNDERSTORM~Boom⚡Ka⚡Ka | 0.830479 |  |
 | 24 | Triple T | 0.830441 |  |
 | 25 | Beyond Baseline | 0.830333 |  |
-| 26 | Success | 0.829834 | +0.000240 |
+| 26 | Success | 0.829834 |  |
 | 27 | Rustaceans | 0.829556 |  |
 | 28 | Recommended For You | 0.829311 |  |
 | 29 | Yeepee | 0.829117 |  |
