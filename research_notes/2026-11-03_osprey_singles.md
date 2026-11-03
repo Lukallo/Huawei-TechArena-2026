@@ -46,3 +46,15 @@ md5-checked against its md5.tsv; box/drivers/box6_gate.sh, house refit):
 and +0.0005 of single-model strength in that space (J39 xm) still adds 0. So "stronger single -> combo" fails once the single's
 rho vs the combo is >= ~0.975; what moves combo8 is information it lacks (rho vs combo8 <~0.96), not strength.
 Implication for osprey: stop polishing J18/J26 (p1, p2, J39 all say the same); look for models that rank differently.
+
+## Pivot (laptop 01:45): 'strong but DIFFERENT' = alone >= 0.810 AND within rho <= 0.95 vs combo9. Screens use a local, md5-checked
+copy of the exact combo9 set (18 fam, box2_combo9_repro.zip) via box/drivers/box6_gate.sh.
+
+## p3: objective on the same J26 inputs (box/drivers/osprey_p3.sh) — DEAD
+EMA 0.999, 6 epochs, seeds 0/1, J26 K20 arm-a inputs.
+| arm | val s0 / s1 | 2-seed alone | rho vs combo8 | house on combo8 |
+|---|---|---|---|---|
+| LOSS=bce | 0.81648 / 0.81646 | 0.81661 | 0.980 | +0.00000 (0/4), weight 0/48 |
+| LOSS=bce + JRC=1 (11-way term) | 0.81348 / 0.81357 | 0.81369 | 0.980 | -0.00001 (0/4) |
+Reading: on identical inputs the loss barely changes the ranking (rho 0.98 to the combo either way). Decorrelation has to come
+from what the model sees or how rows are weighted, not from the loss. -> p4.
