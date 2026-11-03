@@ -377,3 +377,10 @@ Own caches: K24 (box/drivers/box6_fam2.sh k24 24; val 6.1 GB / final 9.3 GB peak
   -0.00000 (0/4) w 0.8/48 (control 0.0/48). No finals.
 - 3 Nov 02:23 UTC: **J40f DEAD at the stage gate** (sphfit Q7 beta_u / H5 iscale): within +0.0001 / +0.0000 (bar +0.0010); bu's c_AB +0.014
   is an artefact of slower movement from the shared start (move reproducibility equal across arms). No caches. Scripts box4_sphfit_x.py, box4_sf_cab.py.
+- 3 Nov 02:32 UTC: **J40g Q14 SGNS item2vec (+ L4) DEAD at the pre-test** (box1; box/q14_sgns_c.py = Adarsh's r6b_q14_sgns.py generalised
+  to any cutoff, train+eval histories < c + deduped logged clicks < c; D=16, window 5, 8 neg unigram^0.75, SparseAdam 0.01, bs 8192,
+  30 epochs, ~16-21 min per cutoff at 4 threads, 1.4 GB; L4 = each pre-c clicked event's 9 skipped items as extra negatives for a random
+  one of its last 5 history items). 10 cols (cos/max/l3/io/iolast + _dmax) on K24 v_Rtr blocks (as of c_d) and v_Rva (as of C4):
+  box/work/q14/{sg16,sg16l4}_val.npz (NaN where no seen history; not finite-filled). Standalone cos-to-mean-history within 0.7459 / 0.7451
+  (L4), within-event Spearman vs combo9 0.693 / 0.695. Residual over combo9 (box/q14_pretest.py, J29 harness, 4 event folds):
+  sg16 R250 -0.00005 (0/4), R500 -0.00011 (0/4); sg16l4 R250 -0.00003 (2/4), R500 -0.00007 (1/4). Bar +0.00010 (4/4): FAIL, no builds.
