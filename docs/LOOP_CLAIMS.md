@@ -138,3 +138,5 @@ owns: rglgb rinse (R1-R4), Q49 (BPMF/WALS sibling of rglgb), Q50 (LightGCN), B6/
 2026-11-03 01:49 | loop-magpie | C2b H1 share-only projection of cohort columns; share-only pool mix | DEAD: +0.00002 over plain, cohort columns not rescued
 2026-11-03 01:49 | loop-magpie | C2b H2 clicker-agreement item concentration kappa | DEAD: rare-item within +0.005..+0.007 but global -0.00003..-0.00013
 2026-11-03 01:49 | loop-magpie | C2b NB + clicker-centroid columns | BELOW BAR: +0.00008 (4/4) over combo9, post-hoc selection; not queued
+2026-11-03 02:01 | loop-magpie | C3 order-only read-out (oproj) of cohort/within columns over combo9 (S3) | DEAD: max +0.00002 (2/4) over 54 rows; within order gains absorbed by combo9; conversion 0.08 global per unit within
+2026-11-03 02:01 | loop-magpie | C3 S2 order-only blend of all within sources without S1 (box1) | DEAD: -0.00002 (1/4); every member within order below combo9
