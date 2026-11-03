@@ -4,6 +4,14 @@ Luka's laptop session writes the code and the jobs; the box session runs them, i
 (`nohup bash <driver> > box/logs/<name>.out 2>&1 &`). Status words: OPEN / RUNNING / DONE / KEPT / DEAD. The box
 updates the status here and logs numbers in RESULTS.md. Jobs without a dependency on each other run at the same time.
 
+## J44 [OPEN, HIGH; magpie 3 Nov 03:20] sphfit (+) signed-ALS vector average in one production family (cycle 5 tournament winner)
+Spec + evidence: docs/LOOP_magpie/CYCLE5_TOURNEY.md, script tools/loop/mg_c5_avgsals.py, both on loop-magpie@a911469 (`git show origin/loop-magpie:tools/loop/mg_c5_avgsals.py > tools/loop/mg_c5_avgsals.py`).
+Twin: avg(sphfit, sALS) +0.0016 light-recipe global over sphfit (3 sALS seeds +0.0016..+0.0017; feature union only +0.0006; avg(sphfit, FT) 0).
+Real VAL_DAY=4 stage-within (Rocchio user, 21,980 single-click events): K14 0.80165 -> 0.80324 (+0.00158 +- 0.00039, 4/4 folds), K20 +0.0019, K24 +0.0022. The stage gate from J40f (>= +0.0010) is already passed.
+Steps (one K24 family vs its same-recipe control, as J40f): (1) `DATA_DIR=<family data> K=24 IN_TAG=_lw OUT_TAG=_avgsals DAYS=1,2,3,4,5,6,7 python -P tools/loop/mg_c5_avgsals.py` (~35 s/day, ~4 GB; only new files are written: sphfit_c*_k24_avgsals.npy; the script skips existing outputs);
+(2) rebuild the K24 sphfit family's val run with `SPHFIT=1 SPHFIT_TAG=_avgsals`, everything else unchanged; (3) `box/pretest.py` vs combo9, both as a replacement of that family and as a residual; bar +0.00010 4/4. Pass → final run (same tag, days 1-7) and the K20 version.
+Leak: sALS uses click/skip cells strictly before each cutoff only. P ~0.4, +0.0000..+0.0004 over combo9.
+
 ## J39 [DEAD osprey 3 Nov 01:45: m 0.81701 / xm 0.81736 = best single model, but +0.00000 on the exact combo8 set (rho 0.976-0.982): absorbed] J18m: MNL head on the J18 all-blocks frame
 Spec: research_notes/2026-11-03_box3_fable5.md. In osprey's own J18 worktree (from J22): `MNL=1 MNL_SEEDS=3 NSEED=1 NR=600 bash
 box2_j18_head.sh val <name> EXPO_EXTRA=expoBg6_val.npz` (adapt the paths to box6's worktree). Bar: m ≥ 0.8160 and xm ≥ x + 0.0005,
