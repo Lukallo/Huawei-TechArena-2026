@@ -1,3 +1,7 @@
+> **Superseded (18:49): R82 is DEAD.** Val / eval rows are each user's FIRST event after the cutoff, so their histories have no
+> post-cut clicks by construction; only later training-target events do, and cutting those changes nothing (box1: 0.81237 vs 0.81238).
+> The table below stays as a map of which inputs read the event's own history.
+
 # R82 rebuild map: which combo13s inputs read the scored event's OWN history, and whether they cut it at the block cutoff (osprey, 3 Nov 18:4x)
 
 Context (box1, Marsellus 18:26): eval.npz histories end at C7 (no history click after the cutoff), while training / val events'
