@@ -82,8 +82,18 @@ def wts(s, k, recipe):
     return np.mean([W[(s, k, b)] for b in range(A.nb)], 0)
 
 
+def wblend(X, w):
+    """Fixed-order elementwise weighted mean (box3 J11b): X @ w goes through BLAS, whose summation order depends on the CPU
+    kernel, so the CSV md5 changed across hosts. Elementwise adds in column order are identical on every machine."""
+    acc = np.zeros(len(X), np.float64)
+    for j in range(X.shape[1]):
+        if w[j]:
+            acc = acc + float(w[j]) * X[:, j].astype(np.float64)
+    return acc / float(np.sum(w))
+
+
 def a2form(X, w, Rm, Jm):
-    b = X @ w / w.sum(); return norm.ppf(rankdata(b) / (len(b) + 1)) + Rm + A.g * Jm
+    b = wblend(X, w); return norm.ppf(rankdata(b) / (len(b) + 1)) + Rm + A.g * Jm
 
 
 res = {}

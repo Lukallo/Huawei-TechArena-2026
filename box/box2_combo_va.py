@@ -25,6 +25,16 @@ A2 = "../fm2/a2parts"
 R = {m: np.load(f"{A2}/a1terms_{m}.npy") for m in ("va", "ev")}; J = {m: np.load(f"{A2}/j14cen_{m}.npy") for m in ("va", "ev")}
 
 
+def wblend(X, w):
+    """Fixed-order elementwise weighted mean (box3 J11b): X @ w goes through BLAS, whose summation order depends on the CPU
+    kernel, so the CSV md5 changed across hosts. Elementwise adds in column order are identical on every machine."""
+    acc = np.zeros(len(X), np.float64)
+    for j in range(X.shape[1]):
+        if w[j]:
+            acc = acc + float(w[j]) * X[:, j].astype(np.float64)
+    return acc / float(np.sum(w))
+
+
 def caruana(X, yy, steps=48):
     cnt = np.zeros(X.shape[1]); cur = np.zeros(len(X))
     for t in range(steps):
@@ -39,7 +49,7 @@ for s in specs:
     G.kept = json.load(open(kp)); Sv, Se = G.pool("va"), G.pool("ev"); names = list(Sv)
     Xv = np.column_stack([Sv[n][0] for n in names]); Xe = np.column_stack([Se[n][0] for n in names])
     w = caruana(Xv, G.y)
-    f = lambda X, m: norm.ppf(rankdata(X @ w / w.sum()) / (len(X) + 1)) + R[m] + 0.105 * J[m]
+    f = lambda X, m: norm.ppf(rankdata(wblend(X, w)) / (len(X) + 1)) + R[m] + 0.105 * J[m]
     va, ev = f(Xv, "va"), f(Xe, "ev")
     np.save(f"{out}/{name}_va.npy", va.astype(np.float64))
     chk = ""
@@ -47,6 +57,10 @@ for s in specs:
         c = pd.read_csv(csv).set_index("rowid")["predicted_probability"].loc[G.erid.astype(str)].values
         p = rankdata(ev) / (len(ev) + 1)
         chk = f"; eval rebuild vs {csv}: max |d| {np.abs(np.round(p, 7) - c).max():.1e}, rank corr {np.corrcoef(rankdata(p), rankdata(c))[0, 1]:.8f}"
+    if os.environ.get("WRITE"):   # WRITE=<csv>: write this file's eval side (rank/(n+1), rowid order of box_r7joint_refit.csv)
+        p = rankdata(ev) / (len(ev) + 1)
+        o = pd.DataFrame({"rowid": G.erid.astype(str), "predicted_probability": p}).set_index("rowid").loc[sub.rowid].reset_index()
+        o.to_csv(os.environ["WRITE"], index=False, float_format="%.7f")
     meta[name] = {"kept": kp, "weights": {n: int(x) for n, x in zip(names, w) if x}, "val_auc_in_sample": float(roc_auc_score(G.y, va))}
     print(f"{name}: in-sample val AUC {meta[name]['val_auc_in_sample']:.5f}, weights {meta[name]['weights']}{chk}", flush=True)
 np.save(f"{out}/va_rowidx.npy", G.vri); json.dump(meta, open(f"{out}/meta.json", "w"), indent=1)
