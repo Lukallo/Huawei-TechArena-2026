@@ -31,6 +31,18 @@ items over the user's clicks < cutoff, leave-one-out), (b) full 50k-item EASE on
 inverse fits in RAM) scored as sum over the event's pre-cutoff history items, + within-event rank; append to the J26 exposure-branch
 inputs (box3_mnlx_inputs.py + your J26 builder), seeds 0,1; gate as a replacement for box5_j26k16a in combo9 and as an addition.
 
+## J40e [RUNNING box1 (3 Nov 02:10), HIGH: only re-audit item with +0.0003 reach] Q49: BPMF tau 0.01 / WALS-16 factor sibling of rgxg6
+From magpie's J40 half (docs/LOOP_magpie/J40_REAUDIT.md on loop-magpie@3146d8f, exact spec there). Adarsh's Q49, never run; he's out
+of credits, so the team takes it (run his scripts read-only; never push to his branch). rg LightGBM + our exposure + G6, 2 seeds, on
+box1's rg4 frames (r7_rg_lgbx.py + j24.sh / rgg6_frames.py). **Step 0:** BPMF vs WALS within-Spearman ≤ 0.95, else stop. Gate over
+combo9 (box/pretest.py) as an addition and replacing rgxg6.
+
+## J40f [OPEN, next free executor] sphfit-stage bundle (magpie J40 rank 2): per-user beta_u (Q7), per-item scale lambda 30 (H5), exposure offset (Q35, only if J40b/c don't cover it)
+One K24 family rebuild vs a same-recipe control. Stage gate: sphfit within ≥ +0.0010 or split-half c_AB ≥ +0.010 before building caches. P 0.2.
+
+## J40g [box1 engine, quick] Q14 SGNS item2vec column block (near miss +0.000095 4/4, rho 0.78; killed vs an old pool)
+box1 resmine-style residual over combo9 (15 min). Only if ≥ +0.00010: EXTRA in the K24 family / J18 / J21 head.
+
 ## J40 [RUNNING box3 (audit) + box4/box5 (builds), 3 Nov 02:10, HIGH] Dead-idea re-audit: re-test ideas killed by proxies, now with full compute
 Luka's question: were ideas killed without proper tests? Many were killed by CHEAP PROXIES, not full builds. With 6 × 96 cores, re-test
 the most promising properly against **combo9** (its blind spots differ from the pools they were first gated on).
