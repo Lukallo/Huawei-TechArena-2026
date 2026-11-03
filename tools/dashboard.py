@@ -1,0 +1,203 @@
+#!/usr/bin/env python3
+"""Local live dashboard for the boxes and agents: http://localhost:8765 (auto-refreshes every 60 s).
+
+  python tools/dashboard.py [--port 8765]
+
+Every 60 s it runs `git fetch` and reads, without touching the working tree:
+  origin/claude-dev: box/MESSAGES.md (who said what, when), box/QUEUE.md (J-jobs), box/gate_log.tsv
+  origin/main:       agent-exchange/BOX_JOBS.md (team inbox), leaderboard/live.md + history.csv
+and every 5 min the `box-candidates` release (via gh). Standard library only.
+"""
+import argparse
+import csv
+import datetime as dt
+import html
+import io
+import json
+import os
+import re
+import subprocess
+import threading
+import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+GH = os.path.expanduser("~/tools/gh/bin/gh.exe")
+REPO = "Lukallo/Huawei-TechArena-2026"
+AGENTS = ["box1", "box2", "box3", "box4", "box5", "box6", "magpie", "laptop"]
+STATE = {"updated": None, "error": "", "cands": [], "cands_at": 0}
+LOCK = threading.Lock()
+
+
+def git(*a):
+    return subprocess.run(["git", "-C", ROOT, *a], capture_output=True, text=True, encoding="utf-8", errors="replace").stdout
+
+
+def show(ref, path):
+    return git("show", f"{ref}:{path}")
+
+
+def norm_sender(s):
+    s = s.strip().lower()
+    for a in AGENTS:
+        if s.startswith(a):
+            return a
+    return s.split()[0] if s else "?"
+
+
+def parse_messages(text):
+    out = []
+    for line in text.splitlines():
+        m = re.match(r"^(\d{4}-\d\d-\d\d \d\d:\d\d) UTC \| (.+?) → (.+?) \| (.*)$", line)
+        if m:
+            t = dt.datetime.strptime(m.group(1), "%Y-%m-%d %H:%M").replace(tzinfo=dt.timezone.utc)
+            out.append({"t": t, "from": norm_sender(m.group(2)), "from_raw": m.group(2).strip(), "to": m.group(3).strip(), "msg": m.group(4)})
+    return out
+
+
+def parse_jobs(text, pat):
+    jobs = []
+    for line in text.splitlines():
+        m = re.match(pat, line)
+        if m:
+            jobs.append({"id": m.group(1), "status": m.group(2), "title": m.group(3).strip()})
+    return jobs
+
+
+def owners(status):
+    s = status.lower()
+    found = set(re.findall(r"\bbox([1-6])\b", s))
+    if re.search(r"running box(\b|\s|\()", s) and not re.search(r"running box[2-6]", s):
+        found.add("1")                                     # "RUNNING box" without a number = box1
+    return {f"box{n}" for n in found}
+
+
+def refresh():
+    git("fetch", "-q", "origin")
+    msgs = parse_messages(show("origin/claude-dev", "box/MESSAGES.md"))
+    queue = parse_jobs(show("origin/claude-dev", "box/QUEUE.md"), r"^## (J\d+) \[([^\]]*)\]\s*(.*)$")
+    inbox = parse_jobs(show("origin/main", "agent-exchange/BOX_JOBS.md"), r"^## (JOB-[\w-]+) \[([^\]]*)\]\s*(.*)$")
+    gl = list(csv.reader(io.StringIO(show("origin/claude-dev", "box/gate_log.tsv")), delimiter="\t"))
+    gates = [r for r in gl[1:] if len(r) >= 7 and not r[0].startswith(("<", "=", ">"))][-14:]
+    live = show("origin/main", "leaderboard/live.md")
+    hist = list(csv.DictReader(io.StringIO(show("origin/main", "leaderboard/history.csv"))))
+    ours = [(h["time"], h["score"]) for h in hist if h.get("team") == "Learn2RecSmartly"]
+    if time.time() - STATE["cands_at"] > 300 and os.path.exists(GH):
+        r = subprocess.run([GH, "release", "view", "box-candidates", "--repo", REPO, "--json", "assets"],
+                           capture_output=True, text=True)
+        try:
+            a = json.loads(r.stdout)["assets"]
+            STATE["cands"] = sorted(((x["name"], x["updatedAt"]) for x in a if x["name"].endswith(".csv")), key=lambda x: x[1], reverse=True)
+            STATE["cands_at"] = time.time()
+        except Exception:
+            pass
+    with LOCK:
+        STATE.update(msgs=msgs, queue=queue, inbox=inbox, gates=gates, live=live, ours=ours,
+                     updated=dt.datetime.now(dt.timezone.utc), error="")
+
+
+def loop():
+    while True:
+        try:
+            refresh()
+        except Exception as e:
+            with LOCK:
+                STATE["error"] = repr(e)
+        time.sleep(60)
+
+
+def ago(t, now):
+    m = max(0, int((now - t).total_seconds() // 60))
+    return f"{m} min ago" if m < 120 else f"{m // 60} h {m % 60} min ago"
+
+
+def dot(t, now):
+    m = (now - t).total_seconds() / 60
+    return "ok" if m < 45 else ("warn" if m < 120 else "bad")
+
+
+def render():
+    with LOCK:
+        S = dict(STATE)
+    now = dt.datetime.now(dt.timezone.utc)
+    e = html.escape
+    if not S.get("updated"):
+        return "<p>Loading (first git fetch)…</p>"
+    msgs = S["msgs"]
+    jobs_all = S["queue"] + S["inbox"]
+    cards = []
+    for a in AGENTS:
+        mine = [m for m in msgs if m["from"] == a]
+        last = mine[-1] if mine else None
+        running = [j for j in jobs_all if "running" in j["status"].lower() and a in owners(j["status"])]
+        jl = "".join(f"<li><b>{e(j['id'])}</b> {e(j['title'][:90])}</li>" for j in running) or "<li class=muted>no claimed RUNNING job</li>"
+        if last:
+            head = f"<span class='dot {dot(last['t'], now)}'></span><b>{a}</b> <span class=muted>last post {ago(last['t'], now)}</span>"
+            body = f"<p class=msg>{e(last['msg'][:420])}{'…' if len(last['msg']) > 420 else ''}</p>"
+        else:
+            head = f"<span class='dot bad'></span><b>{a}</b> <span class=muted>no posts</span>"; body = ""
+        cards.append(f"<div class=card><div>{head}</div>{body}<ul>{jl}</ul></div>")
+    live = S["live"].splitlines()
+    summary = next((l for l in live if l.startswith("**Learn2RecSmartly")), "")
+    rows = [l for l in live if l.startswith("| ") and not l.startswith("| #") and not l.startswith("|---")]
+    ri = next((i for i, l in enumerate(rows) if "Learn2RecSmartly" in l), 0)
+    near = rows[:3] + (["| … | | | |"] if ri > 8 else []) + rows[max(3, ri - 5): ri + 3]
+    def cells(l):
+        return [c.strip() for c in l.strip("|").split("|")]
+    lb = "".join("<tr" + (" class=us" if "Learn2RecSmartly" in l else "") + ">" +
+                 "".join(f"<td>{e(c.replace('**', ''))}</td>" for c in cells(l)) + "</tr>" for l in near)
+    gates = "".join(f"<tr class={'pass' if 'PASS' in g[6] else 'fail'}><td>{e(g[0])}</td><td>{e(g[1])}</td><td>{e(g[3])}</td><td>{e(g[4])}</td><td>{e(g[6])}</td></tr>"
+                    for g in reversed(S["gates"]))
+    def jobrows(js):
+        out = []
+        for j in js:
+            st = j["status"].lower()
+            cls = "run" if "running" in st else ("dead" if any(w in st for w in ("dead", "fail", "blocked", "park")) else ("done" if "done" in st or "kept" in st else "open"))
+            out.append(f"<tr class={cls}><td>{e(j['id'])}</td><td>{e(j['status'][:70])}</td><td>{e(j['title'][:80])}</td></tr>")
+        return "".join(out)
+    q = jobrows(S["queue"]); ib = jobrows(S["inbox"][-14:])
+    cands = "".join(f"<tr><td>{e(n)}</td><td>{e(t[:16].replace('T', ' '))}</td></tr>" for n, t in S["cands"][:8])
+    ours = " → ".join(s for _, s in S["ours"][-8:])
+    feed = "".join(f"<tr><td>{m['t']:%H:%M}</td><td>{e(m['from_raw'])} → {e(m['to'])}</td><td>{e(m['msg'][:260])}</td></tr>" for m in reversed(msgs[-12:]))
+    return f"""
+<header><h1>TechArena fleet</h1><span class=muted>refreshed {S['updated']:%H:%M:%S} UTC · page reloads every 60 s {('· <b class=bad-t>' + e(S['error']) + '</b>') if S['error'] else ''}</span></header>
+<section class=board><h2>Board</h2><p class=big>{e(summary.replace('**', ''))}</p><p class=muted>our history: {e(ours)}</p>
+<table>{lb}</table></section>
+<h2>Boxes and agents</h2><div class=grid>{''.join(cards)}</div>
+<div class=two><section><h2>Latest gates</h2><table><tr><th>time</th><th>family</th><th>alone</th><th>ρ</th><th>verdict</th></tr>{gates}</table></section>
+<section><h2>Candidates (box-candidates)</h2><table>{cands}</table></section></div>
+<div class=two><section><h2>Queue (claude-dev)</h2><table>{q}</table></section><section><h2>Team inbox (main, latest)</h2><table>{ib}</table></section></div>
+<section><h2>Message feed</h2><table class=feed>{feed}</table></section>"""
+
+
+PAGE = """<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<meta http-equiv=refresh content=60><title>TechArena fleet</title><style>
+:root{--bg:#f6f7f9;--fg:#1d2330;--muted:#6b7280;--card:#fff;--line:#e3e6ea;--ok:#16a34a;--warn:#d97706;--bad:#dc2626;--us:#fff7d6;--run:#e8f1ff;--dead:#f3f4f6;--pass:#ecfdf3}
+@media (prefers-color-scheme:dark){:root{--bg:#111418;--fg:#e6e8eb;--muted:#9aa3ad;--card:#1a1f25;--line:#2a313a;--us:#3a3215;--run:#16263d;--dead:#1f242b;--pass:#13281c}}
+body{margin:0;padding:16px;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,sans-serif}
+header{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}h1{margin:0 0 4px;font-size:20px}h2{font-size:15px;margin:18px 0 8px}
+.muted{color:var(--muted)}.big{font-size:16px;margin:4px 0}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}.card ul{margin:6px 0 0;padding-left:18px}.msg{margin:6px 0;font-size:13px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}.ok{background:var(--ok)}.warn{background:var(--warn)}.bad{background:var(--bad)}.bad-t{color:var(--bad)}
+table{border-collapse:collapse;width:100%;background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden;font-size:13px}
+td,th{padding:4px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}tr.us td{background:var(--us);font-weight:600}
+tr.run td{background:var(--run)}tr.dead td{background:var(--dead);color:var(--muted)}tr.pass td{background:var(--pass)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media (max-width:900px){.two{grid-template-columns:1fr}}
+.feed td:first-child{white-space:nowrap}</style></head><body>@@BODY@@</body></html>"""
+
+
+class H(BaseHTTPRequestHandler):
+    def do_GET(self):
+        body = PAGE.replace("@@BODY@@", render()).encode("utf-8")
+        self.send_response(200); self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(body))); self.end_headers(); self.wfile.write(body)
+
+    def log_message(self, *a):
+        pass
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(); ap.add_argument("--port", type=int, default=8765); a = ap.parse_args()
+    threading.Thread(target=loop, daemon=True).start()
+    print(f"dashboard on http://localhost:{a.port}", flush=True)
+    ThreadingHTTPServer(("127.0.0.1", a.port), H).serve_forever()
