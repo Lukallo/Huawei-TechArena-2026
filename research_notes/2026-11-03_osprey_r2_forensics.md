@@ -64,3 +64,20 @@ warm weight 1.0 0.7929 / 0.7722 / 0.7257; 0.8 0.7930 / 0.7721 / 0.7245; 0.6 0.79
 0 0.7311 / 0.6883 / 0.5996. Warm-up clicks are 70% of all clicks: noisier each but too many to down-weight; weight 1 is optimal.
 Long-delay events are harder in every arm (0.772 vs 0.793) but NOT because of taste drift (in-window clicks don't decay); no
 Kalman / recency column to build. The delay gap R3 found stays unexplained on the taste side.
+
+# R9 long-delay anatomy (osprey, box/osprey_delay.py) — 91% of the delay gap is user-activity SELECTION; items are not cold
+Clicked val events: < 24 h after C4 21,968, >= 24 h 8,177. combo10 within-slate 0.8147 vs 0.7851 (gap -0.0296).
+Direct standardisation of the >= 24 h group to the < 24 h group's mix of each factor:
+| factor | share < 24 h / >= 24 h (key levels) | AUC < 24 h / >= 24 h within a level | gap explained |
+|---|---|---|---|
+| user pre-C4 clicks (0 / 1-4 / 5-9 / 10-19 / 20+) | 1-4: 0.077 / 0.230; 20+: 0.487 / 0.125 | 1-4: 0.7378 / 0.7369; 10-19: 0.8182 / 0.8124; 20+: 0.8364 / 0.8340 | **+91%** |
+| user pre-C4 events (0 / 1-2 / 3-5 / 6+) | 6+: 0.564 / 0.198 | 6+: 0.8333 / 0.8255 | +73% |
+| clicked item pre-C4 clicks (0 / 1-5 / 6-20 / 21+) | 0.000/0.050/0.455/0.494 vs 0.001/0.047/0.459/0.493 | same mix in both | 0% |
+| zero-click candidates in the slate | 0.995 have none, both groups | | 0% |
+| never-shown candidates / slate popularity | none / one bucket, both groups | | 0% |
+| joint (clicked-item cold x user clicks x slate cold, 28 cells) | | | +89% |
+Reading: val is each user's FIRST event after the cutoff, so users first seen >= 24 h later are mostly light users (1-4 clicks 23% vs
+7.7%; 20+ clicks 12.5% vs 48.7%). Inside an activity level the two delay groups score the same. Items are not the issue (candidates
+almost never lack history; no new items after the cutoff). So the 'delay' gap is the light-user Bayes limit again (R3 / p7), not a
+time effect, and eval's 2x long-delay share just means more light users. Transductive item evidence from eval slates is not
+warranted (no cold items to fix).
