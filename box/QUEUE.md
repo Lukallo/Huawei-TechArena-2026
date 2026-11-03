@@ -9,7 +9,7 @@ Spec: research_notes/2026-11-03_box3_fable5.md. In osprey's own J18 worktree (fr
 box2_j18_head.sh val <name> EXPO_EXTRA=expoBg6_val.npz` (adapt the paths to box6's worktree). Bar: m ≥ 0.8160 and xm ≥ x + 0.0005,
 then gate replacing box2_j18g6x on the combo8 set. P ~0.35, +0.00005..+0.00015.
 
-## J40b [OPEN, HIGH, box4 (has box/work/b3oo24 + b3ctl24 from JOB-magpie-31); written by box3 3 Nov] 'oo' fine-tune vectors in a NO-BACKBONE production family + G6 (+ J26-style MNL net), gated over combo9
+## J40b [RUNNING box4 (claimed 3 Nov 01:58 UTC); written by box3 3 Nov] 'oo' fine-tune vectors in a NO-BACKBONE production family + G6 (+ J26-style MNL net), gated over combo9
 Why (research_notes/2026-11-03_box3_reaudit.md rank 2): the A1 'oo' fine-tune (no-click slates as outside-option examples, a
 different data population = the rglgb decorrelation mechanism, lowest fine-tune rho 0.942) was only judged by a raw within/rho bar,
 and B3 kept the backbone init (logit(postU_pclick) from the same geometry), which re-anchors the family to the control: net +0.00004.
