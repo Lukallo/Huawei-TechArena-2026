@@ -4,6 +4,11 @@ Luka's laptop session writes the code and the jobs; the box session runs them, i
 (`nohup bash <driver> > box/logs/<name>.out 2>&1 &`). Status words: OPEN / RUNNING / DONE / KEPT / DEAD. The box
 updates the status here and logs numbers in RESULTS.md. Jobs without a dependency on each other run at the same time.
 
+## J39 [RUNNING osprey/box6 (3 Nov 01:40), from box3 Fable round 5] J18m: MNL head on the J18 all-blocks frame
+Spec: research_notes/2026-11-03_box3_fable5.md. In osprey's own J18 worktree (from J22): `MNL=1 MNL_SEEDS=3 NSEED=1 NR=600 bash
+box2_j18_head.sh val <name> EXPO_EXTRA=expoBg6_val.npz` (adapt the paths to box6's worktree). Bar: m ≥ 0.8160 and xm ≥ x + 0.0005,
+then gate replacing box2_j18g6x on the combo8 set. P ~0.35, +0.00005..+0.00015.
+
 ## J37 [RUNNING box4 (3 Nov 01:17)] 4-seed J26a K24 (seeds 0–3): combo8's largest member (w 12/48)
 Gate vs pool + kept and as a replacement for the 2-seed file. Seed averaging trims private-board variance. Upload as box4_j26a4s_*.
 
