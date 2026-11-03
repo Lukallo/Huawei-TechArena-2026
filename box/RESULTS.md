@@ -482,3 +482,8 @@ Own caches: K24 (box/drivers/box6_fam2.sh k24 24; val 6.1 GB / final 9.3 GB peak
 - 3 Nov 12:51 UTC: **R53 (misspecification anatomy)**: R25 point MNL is overconfident (val excess +0.40 nats), mostly low-evidence/drifting users and
   under-weighted popular items. V refit under the fixed likelihood (T/TB) is DEAD (day 3 ep1 -0.0037 vs R25 -0.0063). The held-out point-user scalars
   are real: TB -0.0047 NLL, +drift -0.0080 (t1 +0.051, b +0.168, t2 -0.052, t3 -0.197). Handed to R53n (box1).
+- **R56 (coordinator 13:10): drift columns in the GBDT family on box5's K16 = DEAD.** box/box5_r56_drift.py (box4's R55 code, K/WTAG
+  params) on box5's K16 rows: g_nu, g_drift (production _lw), g_thin, g_ni, u_late_cos (K16 R25), clicks < c_d; drift_val.npz md5
+  8c167c2e8372795eca7e8dfbf1481a05, drift_final.npz md5 87bfb947b069732e03110f469aa15dbc. box3_famx on the K16 R25 cache, SEEDS 3,4:
+  control (G6) 0.81705 vs drift (G6 + 5 drift cols) 0.81705; standalone drift - control -0.00000 (folds +3 -10 -4 +11 e-5, 2/4);
+  over combo13 both +0.00000 (0/4, w 0). Under the +0.00005 gate, so step (3) (drift in the J26-K16 net) not run.
