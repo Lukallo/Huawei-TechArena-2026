@@ -9,3 +9,5 @@
 11-02 20:31	yas_vs_combo9	data/box/box1_yasv_va.npy	box/work/combo9/combo9_va.npy	0.80921	0.922	0.81893	house -0.00000 (0/4) folds [ 0.e+00  0.e+00 -1.e-05  0.e+00], cand weight 0.2/48
 11-02 21:24	box4_j40dk24_vs_combo9	/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/box/work/k24/v_box4_j40dk24_va.npy	box/work/combo9/combo9_va.npy	0.81734	0.971	0.81893	house +0.00005 (4/4) folds [5.e-05 4.e-05 5.e-05 4.e-05], cand weight 7.2/48
 11-02 21:35	box4_j40dk24_vs_combo10	box/work/k24/v_box4_j40dk24_va.npy	box/work/combo10/combo10_va.npy	0.81734	0.974	0.81903	house +0.00000 (4/4) folds [1.e-05 0.e+00 0.e+00 0.e+00], cand weight 2.8/48
+11-02 22:15	box3_k24avg_g6_c10	box/work/k24avg/fam_box3_k24avg_g6_pva_bag.npy	box/work/box3/repro/combo10_va.npy	0.81614	0.969	0.81903	house +0.00000 (0/4) folds [0. 0. 0. 0.], cand weight 0.0/48
+11-02 22:15	box3_k24g6_c10	box/work/k24/fam_box3_k24g6_pva_bag.npy	box/work/box3/repro/combo10_va.npy	0.81474	0.958	0.81903	house +0.00000 (0/4) folds [0. 0. 0. 0.], cand weight 0.0/48

@@ -13,7 +13,7 @@ replacing box4_j26a4s. Runs in parallel with box4's J46 family as a deliberate g
 Deterministic refit + L33 bag; honest nested vs combo10 and vs a2; repro zip + env; box3 re-verifies byte identity. Ship if ≥ +0.00005 over
 combo10 (it then becomes the 06:45 pick by box3's rule); inputs landing after 06:15 UTC wait.
 
-## J46 [RUNNING box3 (final assignment 03:35; box4 withdrew), HIGH; magpie cycle-5 tournament winner] sphfit (+) signed-ALS vector average in one production family (cycle 5 tournament winner)
+## J46 [DONE box3 04:16: DEAD over combo10 (absorbed). avgsals K24 family + G6 val 0.81614 vs control 0.81474 (+0.00140 standalone); house vs pool+kept +0.00005 (4/4); over combo10 +0.00000, weight 0/48 (rho 0.969); control also 0/48. No finals], HIGH; magpie cycle-5 tournament winner] sphfit (+) signed-ALS vector average in one production family (cycle 5 tournament winner)
 Spec + evidence: docs/LOOP_magpie/CYCLE5_TOURNEY.md, script tools/loop/mg_c5_avgsals.py, both on loop-magpie@a911469 (`git show origin/loop-magpie:tools/loop/mg_c5_avgsals.py > tools/loop/mg_c5_avgsals.py`).
 Twin: avg(sphfit, sALS) +0.0016 light-recipe global over sphfit (3 sALS seeds +0.0016..+0.0017; feature union only +0.0006; avg(sphfit, FT) 0).
 Real VAL_DAY=4 stage-within (Rocchio user, 21,980 single-click events): K14 0.80165 -> 0.80324 (+0.00158 +- 0.00039, 4/4 folds), K20 +0.0019, K24 +0.0022. The stage gate from J40f (>= +0.0010) is already passed.
