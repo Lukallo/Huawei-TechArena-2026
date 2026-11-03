@@ -335,7 +335,8 @@ def build(c, D, evs, with_label):
             Vs = (Vs / (np.linalg.norm(Vs, axis=1, keepdims=True) + 1e-9) * 3.0).astype(F32)
             if USE_SPHFIT:
                 # sphere vectors fitted directly against the scoring-time user (sphfit.py), same cutoff and config
-                Vs = (np.load(f"{DATA}/sphfit_c{int(c)}_k{K_SVD}{os.environ.get('SPHFIT_TAG', '_lw')}.npy") * 3.0).astype(F32)
+                cv = T0 + ((c - T0) // DAY) * DAY if env_on("FLOOR_VEC") else c  # R79: previous midnight's sphere vectors
+                Vs = (np.load(f"{DATA}/sphfit_c{int(cv)}_k{K_SVD}{os.environ.get('SPHFIT_TAG', '_lw')}.npy") * 3.0).astype(F32)
             if USE_SPH2:
                 # soft projection: sphere-8 plus the next 3 components at half weight (validated +0.0017 within-event)
                 Vs2 = np.concatenate([Vs, (0.5 * (Vc_ @ Wfull[SPH_D:SPH_D + 3].T)).astype(F32)], 1)
@@ -649,6 +650,8 @@ FT_LOGW = float(os.environ.get("FT_LOGW", 0))  # >0: item fine-tune with all-oth
 def get_ft(c, Vn):
     """Softmax fine-tuned item vectors (softmax_ft.py) from clicked train events before c, cached."""
     global _ALLH
+    if env_on("FLOOR_VEC"):
+        c = T0 + ((c - T0) // DAY) * DAY  # R79: sub-day cutoffs reuse the previous midnight's vectors (no leakage)
     path = f"{DATA}/ft_c{int(c)}_k{K_SVD}_r{SVD_ROW}_c{SVD_COL}_e{FT_EPOCHS}{f'_lw{FT_LOGW:g}' if FT_LOGW > 0 else ''}.npz"
     if os.path.exists(path):
         z = np.load(path); return z["V"], z["b"]
