@@ -239,3 +239,4 @@ B11 (JOB-35) unblocked at a354823 (event-contiguity assert).
 
 ## 2026-11-03 22:37 UTC: R102 KEPT
 - R102 per-user beta-binomial has-click event offset (tools/loop/mg_r102_bb.py, TAU 0): box3 real gate on combo14a members + 0.07 f24: ADD honest +0.00003 [5 4 5 -2]e-5 (3/4), median g 0.02, bootstrap P(>0) 0.99, p10 +0.00002 -> combo15 at g 0.0198. SWAP for f24 -0.00006 (0/4). Files box3_r102_{va,ev}.npy on box-results.
+- 2026-11-03 22:50 UTC board probes: P1 (14a + tempered f24 swap) 0.832615 = -0.000006 vs 14a (no information); **P2 (14a + 0.02 R102) 0.832664 = +0.000043, new best public**; R102 confirmed for combo15.
