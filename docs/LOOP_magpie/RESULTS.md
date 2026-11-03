@@ -227,3 +227,4 @@ B11 (JOB-35) unblocked at a354823 (event-contiguity assert).
 ## J46/J47 (sphfit+sALS average) box results
 - 04:14 box4 J47: K24 cache-level LightGBM val avgsals 0.81402 vs production 0.81256 (+0.00146), same recipe/rows. Nets + gates over combo10 pending.
 - 04:16 box3 J46: avgsals K24 production family + G6 val 0.81614 vs control 0.81474 (+0.00140 standalone); house vs pool+kept +0.00005 (4/4); **over combo10 +0.00000, weight 0/48 (rho 0.969): DEAD, absorbed** (J39 pattern). Remaining test = J47 (nets).
+- 04:23 box4 J47: J26a net on the avgsals cache val 0.81697 / 0.81698 vs production cache 0.81690 / 0.81687: the net gains only ~+0.0001 standalone (GBDT cache +0.00146). Gates ~04:45; J47d (laptop-approved follow-up) queued.
