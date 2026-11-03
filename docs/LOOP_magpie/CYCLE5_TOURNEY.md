@@ -93,3 +93,6 @@ content is reproduced up to float jitter. From now on, real-data writes go to OU
   already enters the GBDT as its own feature, so it is expected absorbed. DEAD.
 - H2 (rare-history query blend, P 0.15) and H3 (uncertainty-scaled base-rate tilt, P 0.05-0.1) not run: below the
   cycle's bar on Fable's own pricing.
+
+## Cycle 8 (magpie)
+- H8 estimator-disagreement / avg-vector columns (ad_s, ad_gap, ad_icos, ad_q, ad_qgap, ad_rk; tools/loop/mg_c8_pretest.py ARMS=AD BASE=combo9): standalone within ad_s 0.7949; residual over combo9 R250 -0.00004 (1/4), R500 -0.00010 (0/4); within rare +0.0036..+0.0043 but global down (J29 pattern). DEAD.
