@@ -145,3 +145,13 @@ Net replace = +0.00001 (xm) / +0.00003 (m), under the +0.00005 ship-instead bar;
 information (box5_j40dk16 at 16/48), and adding it to J21 moves combo10's most decorrelated heavy member (rho 0.946) toward the rest
 (0.972): stronger alone, less useful in the mix. Cross-pollinating an already-included block is absorbed. Val files on box-results:
 box6_j44_{l14hg6rxm_va, l14hg6rm_va, l14hg6r_Rva}.npy (K24 v_Rva rows).
+
+## p7: light users' impressions as weak negatives in a per-user taste solve (box/osprey_lightneg.py; box3 R3 suggestion) — DEAD
+Item vectors fixed = box6 K24 sphfit sphere-8 at C4; per-user closed-form ridge u = (C + WS S + LAM I)^-1 (c - WS A s) over pre-C4
+clicks (828,387, deduped) and skips (3,681,091); 9 s, 4.4 GB. Within-slate AUC by history length (clicked val events: h1-4 3,560,
+h5-9 5,989, h0 243, all 30,145); combo10: h1-4 0.7373, h5-9 0.7855, h0 0.5711, all 0.8066.
+Best per LAM (h1-4 / h5-9 / all): LAM 3 clicks-only 0.7257 / 0.7743 / 0.7929; LAM 3 WS 0.1 A 0.3 0.7248 / 0.7748 / 0.7939;
+LAM 1 WS 0.1 A 0.3 0.7250 / 0.7744 / 0.7919; strong skips (WS 0.3, A 1) 0.6816-0.7073 in h1-4.
+Reading: skips never help the light-user cohort (best = clicks-only) and strong skip weight hurts; even the best solve is -0.0116
+under combo10 in-cohort (bar +0.002). Confirms R3's caveat: light users are at the Bayes limit of their own data (clicks AND
+impressions). No residual gate run (fails the in-cohort bar by 0.014).
