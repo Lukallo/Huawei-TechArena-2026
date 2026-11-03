@@ -72,3 +72,14 @@ content is reproduced up to float jitter. From now on, real-data writes go to OU
 - **E3 dead** (tools/loop/mg_c5_sphcu.py SF_CU): sphfit with the TRUE per-user outside utility: 1-10 cos +0.0001,
   stage within 0.81824 vs 0.81845; plug-in: +0.0001 / 0.81836. Dev loss drops (1.405 -> 1.367 true / 1.317 plug-in) but the
   item vectors do not improve: the offset absorbs no-click variance that never reached the item directions.
+- **E2 dead / E1 dead** (sphfit query reweighting, twin, 1-10 cos vs sphfit 0.7574): item-reliability weights k=3 -0.0001,
+  k=10 -0.0002; vMF posterior-mean query beta_q 5 +0.0005, + item weights k=10 +0.0006 (bar +0.005).
+
+## Cycle 6 (magpie own hypotheses, around the C5 winner)
+- H3 user side: Rocchio user + lambda * sALS fitted user factor (real stage, over the 2-way K24): +0.00035 (SE 0.00017)
+  at 0.1, +0.00036 (0.00032) at 0.5, -0.00028 at 1.0. Too small for a build. DEAD.
+- H4 sphfit re-fit started FROM the average (twin): 1-10 cos +0.0024 vs the average's +0.0050. The refit erodes half
+  of the gain. Average AFTER sphfit (as J46 does). DEAD.
+- H5 FT-side averaging as well (twin recipe, sphere + FT feature blocks): sph+FT 0.83441; avgsph+FT 0.83609 (+0.00168);
+  avgsph+avgFT 0.83597. Nothing on top of the sphere-side average. DEAD (J46 already captures it).
+- Per-bucket averaging weight (real stage): all variants -0.0001..-0.0004 vs flat 0.65. DEAD.

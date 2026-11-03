@@ -46,6 +46,9 @@ if not os.path.exists(ftf):
 Vf = np.load(ftf)["V"]; Vc = Vf - Vf.mean(0)
 V0 = Vc @ np.linalg.svd(Vc, full_matrices=False)[2][:P.SPH_D].T
 V0 = (V0 / (np.linalg.norm(V0, axis=1, keepdims=True) + 1e-9)).astype(np.float32)
+if os.environ.get("SF_INIT"):   # C6 H4: start the sphere fit from given 8-D vectors (e.g. the sphfit+sALS average)
+    V0 = np.load(os.environ["SF_INIT"]).astype(np.float32); V0 /= np.linalg.norm(V0, axis=1, keepdims=True) + 1e-9
+    out = out.replace(".npy", "_init.npy")
 D = V0.shape[1]
 
 # ---- data before c

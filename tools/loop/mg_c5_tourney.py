@@ -192,6 +192,9 @@ for _e in (2, 4, 8, 32):
     ENT[f'ftlw_e{_e}'] = cached(f'ftlw_e{_e}', ent_file(f'{D}/ft_c{C4}_k14_r0.4_c0.35_e{_e}_lw0.3.npz'))
 for _cu in ('none', 'true', 'plugin'):
     ENT[f'sphcu_{_cu}'] = cached(f'sphcu_{_cu}', ent_file(f'{O}/sphfit_c{C4}_k14_lw_cu{_cu}.npy'))
+for _f in sorted(os.listdir(O)):   # C6: every sphcu output (E1/E2 arms, H4 init) as an entrant
+    if _f.startswith(f'sphfit_c{C4}_k14_lw_cu') and '_qw' in _f:
+        ENT[_f[len(f'sphfit_c{C4}_k14_lw_'):-4]] = ent_file(f'{O}/{_f}')
 ENT['truth'] = lambda: Vt
 
 sel = os.environ.get('ENT', ','.join(ENT)).split(',')
