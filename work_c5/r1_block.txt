@@ -1,0 +1,20 @@
+# ======================== R1 TWIN FIDELITY columns (gaps: item intercept 2.1x twin; empty-history has-click 0.43 vs 0.55)
+r0i = r_click[pre].mean()
+ni_p = np.bincount(bi, minlength=NI).astype(float); ki_p = np.bincount(bi, weights=r_click[pre], minlength=NI)
+ictr = (ki_p + 20 * r0i) / (ni_p + 20); lgi = lambda p: np.log(p / (1 - p))
+A_ = np.c_[np.ones(NI), np.log1p(ni_p)]; okp = ni_p >= 20
+bpop = np.linalg.lstsq(A_[okp] * np.sqrt(ni_p[okp])[:, None], lgi(ictr[okp]) * np.sqrt(ni_p[okp]), rcond=None)[0]
+D["r1_ictr"] = lgi(ictr[vi]); D["r1_iq"] = lgi(ictr[vi]) - (A_[vi] @ bpop); D["r1_ini"] = np.log1p(ni_p[vi])
+D["r1_iq_rk"] = D.groupby("e")["r1_iq"].rank(pct=True); D["r1_iq_ev"] = g(D.r1_iq.values).transform("mean").values
+R1I = ["r1_ictr", "r1_iq", "r1_ini", "r1_iq_rk", "r1_iq_ev"]
+hl_v = np.diff(h_off)[ev].astype(float); nev_pre = np.bincount(e_user[pre_ev].astype(np.int64), minlength=NU)[vu].astype(float)
+D["r1_hlen"] = hl_v; D["r1_h0"] = (hl_v == 0).astype(float); D["r1_nev"] = nev_pre; D["r1_first"] = (nev_pre == 0).astype(float)
+D["r1_slpop"] = g(np.log1p(ni_p[vi])).transform("mean").values
+R1E = ["r1_hlen", "r1_h0", "r1_nev", "r1_first", "r1_slpop"]
+hca_ = Yv.any(1)
+for c in ("r1_h0", "r1_first", "r1_slpop", "r1_iq_ev"):
+    print(f"R1 standalone event has-click AUC {c}: {roc_auc_score(hca_, D[c].values[::10]):.4f}; event share flag {D[c].values[::10].mean():.4f}")
+print(f"R1 val events with empty history: {(hl_v[::10] == 0).mean():.4f}, has-click there {hca_[hl_v[::10] == 0].mean():.4f} vs rest {hca_[hl_v[::10] > 0].mean():.4f}")
+for c in ("r1_ictr", "r1_iq"):
+    print(f"R1 standalone within {c}: all {wauc(D[c].values):.4f} rare {wauc(D[c].values, rare_ev):.4f}")
+
