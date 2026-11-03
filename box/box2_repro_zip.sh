@@ -29,6 +29,7 @@ cat > $W/COMMANDS.md <<EOF
 - a2parts: agent-exchange/2026-11-02_nihal-to-box_a2-parts.zip on main (feinmaster JOB-feinmaster-2; R = a1terms, J = j14cen), g = 0.105
 - base pool: adx/pool_rg/pool_r6_rg.npz (setup.sh), md5 $(md5sum adx/pool_rg/pool_r6_rg.npz | cut -d' ' -f1)
 - form: probit(rank(Caruana-48 full-val refit blend of pool + kept.json, gate.py rank-normalised columns)) + R + 0.105 J, eval written as rank/(n+1)
+- environment: box/final/requirements-lock.txt (python 3.12.15 + pinned pip freeze); env.txt in this zip
 - honest nested + CSV: \`OMP_NUM_THREADS=1 .venv/bin/python box/box2_combo.py --kept-combo $KEPT --out $CSV --nb 16 --jobs 60\`
   (the CSV uses the recipe its HONEST lines picked: refit or L33 bag over 16 halves; meta.json holds the full-val REFIT weights)
 - val side + eval rebuild check: \`.venv/bin/python box/box2_combo_va.py OUT $TAG=$KEPT:$CSV\` (export.log)
