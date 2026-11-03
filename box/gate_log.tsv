@@ -251,3 +251,5 @@ time	name	val	alone	rho_within	pool_val	verdict
 11-03 04:45	box1_k24g6r18	box/work/i2c_r18tw/fam_box1_k24g6r18_pva_bag.npy	0.81605	0.957	0.81802	PASS house +0.00026 (4/4), fixed-weight w=8
 11-03 04:51	box1_k24g6r25	box/work/i2c_r25gb1/fam_box1_k24g6r25_pva_bag.npy	0.81702	0.968	0.81802	PASS house +0.00017 (4/4), fixed-weight w=8
 11-03 05:15	i2c_r25gb1_g6	box/work/i2c_r25gb1/fam_i2c_r25gb1_g6_pva_bag.npy	0.81703	0.968	0.81802	PASS house +0.00018 (4/4), fixed-weight w=8
+11-03 05:21	l15_l1r25xm	/home/dcvetkovic/work/nesto/jobs/m15/box/work/l15r25/l15_l1r25xm_va.npy	0.80155	0.896	0.81802	FAIL house +0.00000 (0/4)
+11-03 05:22	l15_l14r25xm	/home/dcvetkovic/work/nesto/jobs/m22/box/work/l15r25/l15_l14r25xm_va.npy	0.81335	0.953	0.81802	FAIL house -0.00000 (0/4)
