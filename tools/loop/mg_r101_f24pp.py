@@ -35,7 +35,7 @@ cache = f'{OUTD}/joint_b{B:g}.npz'
 if os.path.exists(cache):
     z_ = np.load(cache); U = torch.from_numpy(z_['U']); V = torch.from_numpy(z_['V'])
 else:
-    V = torch.from_numpy(np.load(f"{os.environ.get('DATA_DIR', 'data')}/sphfit_c{C4}_k24_lw.npy").astype(np.float32))
+    V = torch.from_numpy(np.load(os.environ.get('VSTART', f"{os.environ.get('DATA_DIR', 'data')}/sphfit_c{C4}_k24_lw.npy")).astype(np.float32))
     Lu = B ** 2 * (0.5 * nev + 1e-3); Li = B ** 2 * (0.25 * nimp + 1e-3)
     def probs(U, V):
         z = B * torch.einsum('ed,ekd->ek', U[eu], V[Ce]); lse = torch.logsumexp(torch.cat([z, torch.full((len(z), 1), C)], 1), 1)
