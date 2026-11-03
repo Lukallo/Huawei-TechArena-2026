@@ -42,3 +42,25 @@ H3 Item quality/intercepts: if the generator has per-item intercepts our unit-sp
     between-event pairs (item popularity crosses events). Test = R1 again (item intercepts are on its list); osprey can test a
     fitted b_i column quickly if R1 finds intercepts.
 Not supported by the data: a structural calibration / propensity trick (section 3), or a public-code lineage (section 2).
+
+# R7 taste drift (osprey, box/osprey_drift.py + box/osprey_warmw.py) — NO DRIFT; a warm-up level step that is not a lever
+Clicked val events (30,145, days 4-7), every history click h before the event (395,610 pairs, repeats of any candidate dropped),
+item vectors = box6 K24 sphere-8 at C4 (out-of-sample for val). contrast = cos(V_clicked, V_h) - mean cos(V_non-clicked, V_h).
+| age of h | pairs | contrast | 95% CI (event bootstrap) |
+|---|---|---|---|
+| 1-6 h | 2,472 | 0.2374 | [0.2206, 0.2504] |
+| 6-24 h | 21,903 | 0.2410 | [0.2354, 0.2470] |
+| 1-2 d | 34,321 | 0.2417 | [0.2376, 0.2455] |
+| 2-4 d | 67,088 | 0.2393 | [0.2358, 0.2425] |
+| 4-7 d | 82,680 | 0.2264 | [0.2229, 0.2296] |
+| 7-14 d | 131,200 | 0.2241 | [0.2209, 0.2269] |
+| 14 d+ | 55,859 | 0.2246 | [0.2202, 0.2287] |
+Paired within-event: recent (<48 h) - old (>=7 d) +0.0116 (SE 0.0023, z 5.1); in-window - warm-up +0.0125 (SE 0.0014, z 8.9).
+Split by origin: IN-WINDOW clicks (h_ts >= train start) flat 0.2374-0.2417 from 1 h to 4 d (4-7 d 0.2331, inside the CIs);
+WARM-UP clicks flat 0.2241-0.2249 from 4 d to 14 d+. So the age curve is a STEP at train start, not decay: warm-up history clicks
+are ~6-7% less taste-informative than in-window clicks at every age (a generator / warm-up artefact), and taste does not drift.
+Exploit test (per-user ridge on fixed sphere-8, clicks-only LAM 3; within-slate all / delay>=24 h / h1-4):
+warm weight 1.0 0.7929 / 0.7722 / 0.7257; 0.8 0.7930 / 0.7721 / 0.7245; 0.6 0.7928 / 0.7721 / 0.7229; 0.4 0.7915 / 0.7709 / 0.7223;
+0 0.7311 / 0.6883 / 0.5996. Warm-up clicks are 70% of all clicks: noisier each but too many to down-weight; weight 1 is optimal.
+Long-delay events are harder in every arm (0.772 vs 0.793) but NOT because of taste drift (in-window clicks don't decay); no
+Kalman / recency column to build. The delay gap R3 found stays unexplained on the taste side.
