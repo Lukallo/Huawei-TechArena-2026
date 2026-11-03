@@ -27,9 +27,9 @@ CSV byte-identically. Output: box/final/MANIFEST_combo8.md (then _combo9 …). T
 What worked: cross-pollination (exposure → rg LGB, G6 → MNL/rg), non-parametric user profiles over item groups (G6),
 all-blocks single models (J18/J26). Find the next lever of that kind; pre-test the top 2 vs combo8's val side.
 
-## J33 [RUNNING box1 (assigned 3 Nov 02:12)] rgxg6l1: rgx + G6 + L14 b0 cols in the rg LightGBM, replacing rgxg6
+## J33 [DONE box1 3 Nov 01:40: rgxg6l1 replacing rgxe +0.00023 vs rgxg6 +0.00022 on the same base = tie (L14 absorbed by G6); no submit] rgxg6l1: rgx + G6 + L14 b0 cols in the rg LightGBM, replacing rgxg6
 
-## J34 [RUNNING box1 (assigned 3 Nov 02:12)] rggen on G6: a gen-style generative head with the G6 profile, as an addition
+## J34 [DONE box1 3 Nov 01:37: rggeng6 7-seed +0.00009 (4/4), rho 0.893; finals on box-results, goes to combo10] rggen on G6: a gen-style generative head with the G6 profile, as an addition
 
 ## J35 [RUNNING osprey/box6 (3 Nov), standing] Single-model strength program (box/OSPREY.md)
 p1 J26 K20 net knobs (D128 / EMA / dropout) → seed bag of the winner → all blocks in one model → distillation of the
