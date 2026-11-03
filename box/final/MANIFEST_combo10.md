@@ -23,3 +23,11 @@ L33 bag over 16 event halves (BAG=16), deterministic wblend. Honest nested vs a2
 Repro: `box2_combo10bag_repro.zip`; `BAG=16 WRITE=<out.csv> .venv/bin/python box/box2_combo_va.py OUT combo10bag=<kept.json>:box2_a2_combo10bag.csv`
 (script with the bag half-mask fix, claude-dev after 03:24 UTC). **Cross-host byte identity CONFIRMED on box3** (pinned 3.12 env): rebuilt md5 = shipped;
 box2 confirmed the same on its host.
+
+## combo10bag4 — THE 06:45 FILE (laptop 05:20)
+`box2_a2_combo10bag4.csv` md5 **69fce54c71625293b7afc771411f8545**: combo10bag's 18-family set with box5_j40dk16 -> its 4-seed version
+box5_j40dk16_4s (J49: seeds 0-3 of the J40d K16 MNL net, rank average; alone 0.81753), L33 bag over 16 event halves, deterministic wblend.
+Honest nested vs a2 +0.00049 (4/4) = combo10bag (within 0.00001), lower variance on its largest member. Kept json: box/final/kept_combo10bag4.json.
+Repro: `box2_combo10bag4_repro.zip`; `BAG=16 WRITE=<out.csv> .venv/bin/python box/box2_combo_va.py OUT combo10bag4=<kept.json>:box2_a2_combo10bag4.csv`
+in the pinned env (box/final/requirements-lock.txt). **Cross-host byte identity CONFIRMED on box3** (fresh Python 3.12 venv from the lock,
+all 18 members md5-checked against the zip's md5.tsv): rebuilt md5 = shipped (2 m 18 s with the parallel bag). Also verified on the laptop.
