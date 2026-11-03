@@ -116,10 +116,17 @@ def predictive(prior_k0=0.0, cu_sd=0.0):
         lw = ll - lq; lw = lw - lw.max(1, keepdim=True).values; w = torch.exp(lw); w = w / w.sum(1, keepdim=True)
         Us[a:b_] = S.numpy(); Wl[a:b_] = w.numpy(); Cs[a:b_] = cs.numpy()
     Vv = V[torch.from_numpy(ti.reshape(-1, 10))]; pred = np.zeros((len(eu_v), 10))
+    global EV_STATS; EV_STATS = dict(pbar=np.zeros(len(eu_v)), var=np.zeros(len(eu_v)), plug=np.zeros(len(eu_v)))
     for a in range(0, len(eu_v), 4000):
         b_ = min(len(eu_v), a + 4000); uu = eu_v[a:b_]; S = torch.from_numpy(Us[uu]); w = torch.from_numpy(Wl[uu]); cs = torch.from_numpy(Cs[uu])
         zz = B * torch.einsum('nkd,nid->nki', S, Vv[a:b_]); l = torch.logsumexp(torch.cat([zz, cs[:, :, None]], 2), 2)
         pred[a:b_] = (w[:, :, None] * torch.exp(zz - l[:, :, None])).sum(1).numpy()
+        # R106: per-event posterior stats of P(any click) = sum over the slate of p (outside option in the softmax)
+        pany = torch.exp(zz - l[:, :, None]).sum(2); pb = (w * pany).sum(1)
+        EV_STATS['pbar'][a:b_] = pb.numpy(); EV_STATS['var'][a:b_] = (w * (pany - pb[:, None]) ** 2).sum(1).numpy()
+        ub = (w[:, :, None] * S).sum(1); ub = ub / ub.norm(dim=1, keepdim=True).clamp(min=1e-9)
+        z1 = B * torch.einsum('nd,nid->ni', ub, Vv[a:b_]); l1 = torch.logsumexp(torch.cat([z1, cs.mean(1, keepdim=True)], 1), 1)
+        EV_STATS['plug'][a:b_] = torch.exp(z1 - l1[:, None]).sum(1).numpy()
     return pred.ravel()
 
 std = lambda v: (v - v.mean()) / (v.std() + 1e-12)
@@ -128,6 +135,7 @@ cols = {}
 for a in ARMS:
     if a == 'f24':
         _pr = predictive(); cols[a] = std(np.log(_pr + 1e-12))
+        np.savez(f'{OUTD}/r106_evstats' + (f'_c{CP:g}' if CP != C else '') + (f'_tau{TAU:g}' if TAU else '') + '.npz', **EV_STATS)
         np.save(f'{OUTD}/r101_raw_' + (f'c{CP:g}' if CP != C else 'c3.5') + (f'_tau{TAU:g}' if TAU else '') + (f'_k0d{K0D:g}_taup{TAUP:g}' if K0D else '') + (f'_lw{LWARM:g}' if LWARM != 1 else '') + '_p.npy', _pr.astype(np.float32))
     elif a.startswith('cold'): cols[a] = std(np.log(predictive(prior_k0=float(a[4:])) + 1e-12))
     elif a == 'cuI': cols[a] = std(np.log(predictive(cu_sd='I') + 1e-12))
