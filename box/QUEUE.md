@@ -4,6 +4,12 @@ Luka's laptop session writes the code and the jobs; the box session runs them, i
 (`nohup bash <driver> > box/logs/<name>.out 2>&1 &`). Status words: OPEN / RUNNING / DONE / KEPT / DEAD. The box
 updates the status here and logs numbers in RESULTS.md. Jobs without a dependency on each other run at the same time.
 
+## J37 [RUNNING box4 (3 Nov 01:17)] 4-seed J26a K24 (seeds 0–3): combo8's largest member (w 12/48)
+Gate vs pool + kept and as a replacement for the 2-seed file. Seed averaging trims private-board variance. Upload as box4_j26a4s_*.
+
+## J38 [RUNNING box5 (3 Nov 01:17)] 4-seed J26a K16 (seeds 0–3), same as J37 on K16
+Replacement gate for box5_j26k16a. Upload as box5_j26k16a4s_*. Then K20 seeds 2,3 if box6/osprey hasn't.
+
 ## J30 [RUNNING box2 (3 Nov), TOP] combo9: combo8 + rgxg6 (replacing rgxe) + J26 K16 (box5) + J26 K20 (box6, files up)
 Gate each swap/add, then Caruana refit + L33 bag, honest nested vs combo8 and vs a2. Upload box2_a2_combo9.csv and post to laptop.
 Board: combo8 = 0.832342 (best). Only box2 ships combos (osprey coordinates experiments with box2).
