@@ -54,12 +54,15 @@ def load_offset():
     spec_ = os.environ.get("OFF")
     if not spec_:
         return {"va": 0.0, "ev": 0.0}, ""
-    pv, pe, g = spec_.split(":"); g = float(g)
-    ov = np.load(pv).astype(np.float64).ravel(); oe = np.load(pe).astype(np.float64).ravel()
     rid = np.load("data/eval.npz")["r_rowid"].astype(str); pos = pd.Series(np.arange(len(rid)), index=rid)
-    oe = oe[pos.loc[G.erid.astype(str)].values]
-    assert len(ov) == len(G.vri) and len(oe) == len(G.erid) and np.isfinite(ov).all() and np.isfinite(oe).all()
-    return {"va": g * ov, "ev": g * oe}, f" + {g:g} * {os.path.basename(pv)}"
+    tot, tag = {"va": 0.0, "ev": 0.0}, ""
+    for one in spec_.split(","):   # several offsets: OFF='va1:ev1:g1,va2:ev2:g2', summed in this order
+        pv, pe, g = one.split(":"); g = float(g)
+        ov = np.load(pv).astype(np.float64).ravel(); oe = np.load(pe).astype(np.float64).ravel()
+        oe = oe[pos.loc[G.erid.astype(str)].values]
+        assert len(ov) == len(G.vri) and len(oe) == len(G.erid) and np.isfinite(ov).all() and np.isfinite(oe).all()
+        tot = {"va": tot["va"] + g * ov, "ev": tot["ev"] + g * oe}; tag += f" + {g:g} * {os.path.basename(pv)}"
+    return tot, tag
 
 
 OFF, OFFTAG = load_offset()

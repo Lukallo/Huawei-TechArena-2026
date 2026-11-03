@@ -64,10 +64,11 @@ for s in specs:
         w = caruana(Xv, G.y)
     OFF = {"va": 0.0, "ev": 0.0}
     if os.environ.get("OFF"):   # OFF='<va.npy>:<ev.npy>:<g>' as in box2_combo.py (ev.npy in eval.npz r_rowid order -> pool ev_rowid order)
-        pv, pe, g = os.environ["OFF"].split(":"); g = float(g)
         rid = np.load("data/eval.npz")["r_rowid"].astype(str); pos = pd.Series(np.arange(len(rid)), index=rid)
-        OFF = {"va": g * np.load(pv).astype(np.float64).ravel(),
-               "ev": g * np.load(pe).astype(np.float64).ravel()[pos.loc[G.erid.astype(str)].values]}
+        for one in os.environ["OFF"].split(","):   # several offsets summed in order, as box2_combo.py
+            pv, pe, g = one.split(":"); g = float(g)
+            OFF = {"va": OFF["va"] + g * np.load(pv).astype(np.float64).ravel(),
+                   "ev": OFF["ev"] + g * np.load(pe).astype(np.float64).ravel()[pos.loc[G.erid.astype(str)].values]}
     f = lambda X, m: norm.ppf(rankdata(wblend(X, w)) / (len(X) + 1)) + R[m] + 0.105 * J[m] + OFF[m]
     va, ev = f(Xv, "va"), f(Xe, "ev")
     np.save(f"{out}/{name}_va.npy", va.astype(np.float64))
