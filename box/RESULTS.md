@@ -356,3 +356,16 @@ Own caches: K24 (box/drivers/box6_fam2.sh k24 24; val 6.1 GB / final 9.3 GB peak
   (Rva = K20 v_Rva, Rev = final_Rev). Then box6 -> **osprey** (single-model research, box/OSPREY.md).
 - 3 Nov 01:09 UTC: **J26c K24 (J26a + box1 rg cols) FAIL the laptop bar**: alone 0.81760 (strongest single), vs kept +0.00028 (4/4), but on top of
   kept + box4_j26a +0.00003 (3/4) [-3 6 5 4]e-5 (bar +0.00005 4/4). Finals stopped at epoch 3/8. box-results box4_j26c_{va,Rva}.npy (val only).
+- **J26 K16 (all-blocks MNL net = G6 MNL exposure net + L14 b0 per-day cols [+ L28 expoB]; box/drivers/box5_j26k16.sh = box4's
+  box4_j26.sh on box5's K16 lineage, worktree ../box5_j26 = loop-magpie@d874297; gates via box/drivers/box5_gate.sh with
+  box5_kept/*.json): ALL PASS.** Inputs a 156 cols / b 163 cols, 0 non-finite. 2-seed rank avg (seed corr 0.997 / 0.998).
+
+  | arm | val nets s0 / s1 | alone | rho vs pool | vs pool + live kept (0.81802) | over + box5_mnlx_g6s01_k16 w8 (0.81816) |
+  |---|---|---|---|---|---|
+  | box5_j26k16a (G6 + L14) | 0.81704 / 0.81697 | 0.81720 | 0.966 | **+0.00024 (4/4)**, w 15.8/48 | **+0.00010 (4/4)**, w 14.5/48 |
+  | box5_j26k16b (+ expoB) | 0.81699 / 0.81703 | 0.81720 | 0.966 | **+0.00025 (4/4)**, w 16.0/48 | **+0.00011 (4/4)**, w 14.8/48 |
+
+  Strongest single models box5 has built (vs G6-only K16 MNL 0.81527; J18 GBDT 0.81687). L14 inside the MNL net adds
+  information beyond the G6 MNL net; expoB adds nothing (as on box4's K24 and box6's K20). Files on box-results
+  `box5_j26k16{a,b}_{va,Rva,ev,Rev}.npy` (Rva = v_Rva 479,280; Rev = final_Rev 529,390, checked). Wall: L14 cols + inputs 7 min,
+  val nets 10 min, final nets ~25 min, 4 gates ~50 min.
