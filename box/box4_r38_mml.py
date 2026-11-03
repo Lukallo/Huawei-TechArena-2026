@@ -11,7 +11,7 @@ Run from box4's twin worktree (../box4_r23 = loop-magpie@4dee7b0 with work_c4/tw
   report     item cos-to-truth by click bins (1-10 / 11-30 / 31+, magpie's least-squares gauge on items >= 31 clicks) per epoch,
              vs the twin sphfit init. Kill switch (Marsellus): must beat the init by >= +0.005 in the rare bins to be worth an
              R25 twin analogue.
-  S=128 EPOCHS=12 LR=0.01 KS=2.0 NT=32 python /path/box/box4_r38_mml.py     (cwd = ../box4_r23)
+  S=128 EPOCHS=12 LR=0.01 KS=2.0 NT=32 [TWIN=<twin dir> VINIT=<init .npy> OUT=<out .npy>] python /path/box/box4_r38_mml.py  (cwd = ../box4_r23)
 """
 import json
 import os
@@ -28,7 +28,7 @@ S = int(os.environ.get('S', 128)); EPOCHS = int(os.environ.get('EPOCHS', 12)); L
 KS = float(os.environ.get('KS', 2.0)); UB = int(os.environ.get('UB', 3000)); NT = int(os.environ.get('NT', 32))
 torch.set_num_threads(NT); torch.manual_seed(0); rng = np.random.default_rng(0)
 C4 = 1737676800; D = 8
-D_ = 'work_c4/twin3'; T = np.load(f'{D_}/train.npz'); Z = np.load(f'{D_}/twin.npz'); TR = np.load(f'{D_}/truth.npz')
+D_ = os.environ.get('TWIN', 'work_c4/twin3'); T = np.load(f'{D_}/train.npz'); Z = np.load(f'{D_}/twin.npz'); TR = np.load(f'{D_}/truth.npz')
 eu = T['e_user'].astype(np.int64); ets = T['e_ts']; NU = int(eu.max()) + 1; NI = int(TR['V'].shape[0])
 C = T['r_item'].reshape(-1, 10).astype(np.int64); Y = T['r_click'].reshape(-1, 10).astype(bool)
 pre = np.flatnonzero(ets < C4); Cp, Yp, Up = C[pre], Y[pre], eu[pre]; Rp = Z['rep'][pre].astype(np.float32)
@@ -38,7 +38,7 @@ first = np.r_[0, np.flatnonzero(Wu[1:] != Wu[:-1]) + 1]; cntw = np.diff(np.r_[fi
 start = np.repeat(first, cntw); pos = np.arange(len(Wu)) - start; other = start + (pos + 1) % np.maximum(np.repeat(cntw, cntw), 1)
 comp = Cw[other]; comp = np.where(comp == wclk[:, None], Cw[(other + 1 - start) % np.maximum(np.repeat(cntw, cntw), 1) + start], comp)
 Cwm = np.c_[wclk, comp[:, :9]]
-V0 = unit(np.load(f'{D_}/sphfit_c{C4}_k14_lw.npy').astype(np.float64))
+V0 = unit(np.load(os.environ.get('VINIT', f'{D_}/sphfit_c{C4}_k14_lw.npy')).astype(np.float64))
 key = np.unique(np.r_[np.repeat(Up, 10)[Yp.ravel()] * NI + Cp[Yp], Wu * NI + wclk])
 def rocchio(V):
     U = np.zeros((NU, D)); np.add.at(U, key // NI, V[key % NI]); n = np.linalg.norm(U, axis=1)
@@ -106,5 +106,5 @@ for ep in range(EPOCHS):
     ess = np.concatenate(ess_all)
     log(f'epoch {ep + 1}: marginal loglik {tot:.1f} | ESS median {np.median(ess):.1f} p10 {np.percentile(ess, 10):.1f} | '
         f'item cos-to-truth {cosr(XV.detach().numpy().astype(np.float64))}')
-Vf = unit(XV.detach().numpy().astype(np.float64)); np.save('work_c5/r38_mml_V.npy', Vf.astype(np.float32))
+Vf = unit(XV.detach().numpy().astype(np.float64)); np.save(os.environ.get('OUT', 'work_c5/r38_mml_V.npy'), Vf.astype(np.float32))
 log(f'FINAL MML vs init 1-10 / 11-30 / 31+: {cosr(Vf)}  vs  {cosr(V0)}')
