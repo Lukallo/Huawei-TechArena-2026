@@ -461,3 +461,6 @@ Own caches: K24 (box/drivers/box6_fam2.sh k24 24; val 6.1 GB / final 9.3 GB peak
   val 0.81749 / 0.81737 vs production J40d 0.81735 / 0.81723 (+0.00014 each), rank corr 0.9977; over combo10bag4 +0.00002 (4/4,
   w 5.8/48); as a REPLACEMENT over kept + box5_j40dk16 +0.00005 (3/4) = FAIL. Same as osprey's K24 J26 net (+0.00001).
 - R16 (magpie bootstrap sphfit, box1 K24 @C4): Poisson BAG x16 vs w1.5 control +0.00029 [a] / +0.00039 [a+c]; weighted-likelihood BAG x16 +0.00028 / +0.00032 (M curve 1/2/4/8/16 converges to the control from above). FAIL (bar -0.002).
+- 3 Nov 10:41 UTC: **R23 (twin v3 Langevin ceiling)**: posterior-mean cos ~= sphfit (items 1-10/11-30/31+ 0.750/0.880/0.952 vs 0.757/0.877/0.948);
+  posterior-predictive (100 samples) vs sphfit t_s in the oracle: +0.0061 global / +0.0058 within (0.83578 vs 0.82972). CAVEAT: sampler uses the
+  TRUE generator params (sphfit arm estimates them). Logs box4_r23_*.log on box-results.
