@@ -470,3 +470,5 @@ Own caches: K24 (box/drivers/box6_fam2.sh k24 24; val 6.1 GB / final 9.3 GB peak
   (+0.00066, 4/4, bar +0.0010). The posterior drifts from R25 into a weaker geometry; the twin's +0.005 was vs plain lsphfit. Pre-stage chains killed.
 - 3 Nov 12:00 UTC: **R40 R25 twin of box4_mnlx_g6s23** (J23 MNL + G6 on the _r25gb1 K24 cache): alone 0.81734 (orig 0.81499), over combo10 as addition
   +0.00005 (4/4) w 6.5/48; val + ev box4_mnlx_g6s23r25_{va,Rva,ev,Rev}.npy on box-results for the combo14 swap.
+- 3 Nov 12:44 UTC: **R38 MML items DEAD on real data**: twin step 1 passed (MML from avgsals +0.0139 / +0.0100 / +0.0057 cos over avgsals), but on real
+  C4 (R6 harness) MML from R25 degrades it every epoch (ep3 +0.00021 vs production; R25 -0.00763). Plain-MNL likelihood is misspecified on real data.
