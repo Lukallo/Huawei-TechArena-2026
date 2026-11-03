@@ -85,3 +85,5 @@
 11-03 12:06	r75r245_s1_c13	box/work/r75/r75r245_va_seed1.npy	box/work/combo13/combo13_va.npy	0.81364	0.950	0.81912	house +0.00000 (0/4) folds [0. 0. 0. 0.], cand weight 0.0/48
 11-03 12:09	r75rslow245_s1_c13	box/work/r75/r75rslow245_va_seed1.npy	box/work/combo13/combo13_va.npy	0.81391	0.953	0.81912	house +0.00000 (0/4) folds [0. 0. 0. 0.], cand weight 0.0/48
 11-03 12:11	box5_r75u0_c13	box/work/box5_r75/u0/box5_r75u0_va.npy	box/work/combo13/combo13_va.npy	0.81466	0.956	0.81912	house -0.00000 (0/4) folds [ 0.e+00  0.e+00  0.e+00 -1.e-05], cand weight 0.2/48
+11-03 12:20	box5_r75u1_l255s1_c13	box/work/box5_r75/u1/t_l255_va.npy	box/work/combo13/combo13_va.npy	0.81661	0.970	0.81912	house +0.00000 (0/4) folds [0. 0. 0. 0.], cand weight 0.0/48
+11-03 12:21	box5_r75u1_c13	box/work/box5_r75/u1/box5_r75u1_va.npy	box/work/combo13/combo13_va.npy	0.81694	0.972	0.81912	house +0.00000 (0/4) folds [0. 0. 0. 0.], cand weight 0.0/48

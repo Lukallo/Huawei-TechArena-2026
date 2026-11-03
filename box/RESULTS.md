@@ -511,3 +511,12 @@ Own caches: K24 (box/drivers/box6_fam2.sh k24 24; val 6.1 GB / final 9.3 GB peak
 - 3 Nov 15:38 UTC: **twin v5 fidelity (R38 + R68): not faithful.** R38 rare-bin MML gain +0.0145 (v4 +0.0135, v3 +0.0139); adversarial AUC 0.678
   (v4 0.711), still per-event history coherence (real 0.313 vs v5 0.284). v5 p* for R70p on box-results (box4_twin5s6_pstar.npy).
 - 3 Nov 15:47 UTC: **R71 history-composition cols DEAD**: G6 family +0.00012 standalone (cold slice +0.0018) but over combo13 +0.00000 (0/4).
+- **R75 feature-union LightGBM (binary) on box5's K24 cache = DEAD (absorbed).** box/box5_r75_union.py (+ box/box5_r75_fx.py, box/drivers/box5_r75_cols.sh), backbone init, early stop on val (house n* practice), seed 1:
+
+  | arm | cols | cfg | best iter | alone | over combo13 |
+  |---|---|---|---|---|---|
+  | u0 = cache 141 + expo/Q23 51 + G6 35 + R55 drift 5 + R58 cold 6 | 238 | leaves 255 / 511 (min_data 200, ff 0.3, lr 0.03) | 152 / 153 | 0.81458 / 0.81440 (bag 0.81462) | -0.00000 (0/4, w 0.2) |
+  | u0 | 238 | 63 leaves min 1000 l2 50 / 127 leaves min 2000 l2 100 | 994 / 472 | 0.81465 / 0.81456 | - |
+  | **u1** = u0 + L14 b0 70 + L28 expoB 7 + J40d 7 (rebuilt on K24) | 322 | 255 / 63r | 230 / 825 | 0.81657 / **0.81696** (bag 0.81691) | **+0.00000 (0/4, w 0)** |
+
+  Capacity does nothing (big leaves overfit by ~150 rounds); the L28 / J40d / L14 blocks lift the single model by +0.0023 (top gain expob_cen_exB_cos, j40d_cc_gap, expob_exB_cos) to the best-single-GBDT range (R77 CatBoost 0.81701, R78 0.81723), but combo13 already carries that information through J18 + the J26 / J40d nets. box5_r75u1_{va,Rva} on box-results; no finals.

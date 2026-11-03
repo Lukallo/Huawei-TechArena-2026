@@ -11,7 +11,7 @@ DIR = "box/work/k24"; W = "box/work/box5_r75"; T0, DAY = 1737331200, 86400
 NTR, TEST_DAY = (3, 4) if MODE == "val" else (6, 7); pre = "v_" if MODE == "val" else "final_"
 Rtr = np.load(f"{DIR}/{pre}Rtr.npy").astype(np.int64); Rte = np.load(f"{DIR}/{'v_Rva' if MODE == 'val' else 'final_Rev'}.npy").astype(np.int64)
 SRC = {"g6": f"box/work/box5_g6x_{MODE}.npz", "drift": f"{W}/dl/r55_drift_{MODE}.npz", "cold": f"../box5_dl/r58/r58_cold_{MODE}.npz",
-       "expob": f"{W}/expoB_{MODE}.npz", "j40d": f"{W}/j40d_{MODE}.npz", "r71": f"{W}/dl/r71_{MODE}.npz"}
+       "expob": f"{W}/expoB_{MODE}.npz", "j40d": f"{W}/j40d/j40d_{MODE}.npz", "r71": f"{W}/dl/r71_{MODE}.npz"}
 ptr, pte, names = [], [], []
 for b in BL:
     if b == "l14":
