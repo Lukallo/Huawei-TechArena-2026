@@ -368,7 +368,7 @@ Gate with it so the numbers compare with Adarsh's loop.
 - If a driver fails, read its log in `box/logs/`, fix what is clearly a path or environment issue, and re-run
   (done markers skip finished work). For code bugs, note them here and in RESULTS.md, and carry on with other jobs.
 
-## J28 [OPEN, LOW (P 0.15), < 30 min] G6u: exposure-prior smoothing of the G6 group click-share block (light-history users)
+## J28 [RUNNING box6 (claimed 3 Nov 00:20 UTC), LOW (P 0.15), < 30 min] G6u: exposure-prior smoothing of the G6 group click-share block (light-history users)
 Why: the error audit (3 Nov) found combo6's excess global-AUC loss in light-history users:
 - h_len 0–4 is 13.5% of rows, 13.1% of pairs and 15.3% of the loss; loss/pair ratio 1.16–1.34 vs the twin true-p
   ceiling's 0.81–0.92.
