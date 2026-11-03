@@ -173,6 +173,15 @@ All FAIL: ATU's stack is captured by the pool. Real-world runs stopped (val worl
 - MNL+G6 (J23) combos, all vs the shipped a2 (honest nested): combo4 = combo3 + box4_mnlx_g6s23 +0.00024 [28 21 22 27]; combo5 = + box6_mnlx_g6k20s23 +0.00024 (refit gives K20 0);
   **combo6 = combo5 + box5_mnlx_g6s01_k16: +0.00026 (4/4) [29 20 23 31]e-5, bag +0.00025** (refit: J21 10, rgxe 9, J18g6 6, box5 K16 MNL 6, box4 K24 MNL 4 /48). **New pick: `box2_a2_combo6.csv`.**
 - **combo8 = combo6 + box4_j26a (J26 all-blocks MNL net, G6 + L14): honest +0.00033 (4/4) [38 24 32 39]e-5 vs a2** (combo6 +0.00026; beats it on every fold), bag +0.00033; refit: box4_j26a 12, rgxe 9, J21 7, tsfx16g 5, box5 K16 MNL 4 (/48). **New pick: `box2_a2_combo8.csv`.**
+- **3 Nov, final ladder (honest nested vs the shipped a2 recipe, box/box2_combo.py, deterministic wblend):** combo8 +0.00033; 7e (rgxe -> rgxg6) +0.00038;
+  combo9 (+ J26 K16/K20) +0.00039; combo10r (4-seed J26, bag) +0.00038; **combo10 (box5_j40dk16 J40d replacing the K16 J26) +0.00050 [55 40 46 59]e-5 = +0.00011 vs combo9 (4/4)**;
+  combo10bag +0.00049; **combo10bag4 (4-seed J40d K16, bag) +0.00049 = the 06:45 file** (box2_a2_combo10bag4.csv, md5 69fce54c71625293b7afc771411f8545,
+  byte-identical on box2 / box3 / laptop; box/final/MANIFEST_combo10.md, box2_combo10bag4_repro.zip, box/final/requirements-lock.txt).
+- Absorbed / flat after combo10 (refit weight ~0 or <= +0.00001): rggeng6 (-0.00002), J43 K24 (+0.00001), J43 K20 (0/48), rgxg6rare replacing rgxg6 (-0.00008, val-only check),
+  J26 4-seed swaps (ties), box6 K20 MNL/J26 (0/48). Others' absorbed results (J39, J44, J45, J46, J47/J47d) agree: the feature space is saturated at combo10.
+- Repro work: X @ w replaced by a fixed-order elementwise blend (BLAS kernel independence, box3 J11b); pinned env lock file; BAG=16 rebuild (parallel, exact; box3's
+  'sub' shadowing bug fixed). sphfit.py itself is reproducible only to ~1e-6 run to run (multithreaded index_add_), the blend layer byte for byte.
+- J40f (sphfit SF_ISCALE / SF_BU): DEAD at the stage gate (+0.0000 / +0.0001 vs +0.0010 bar); duplicate of box4's claim (my stale QUEUE read), numbers matched box4's.
 - JOB-magpie-38 (B15/B16): config pair +0.00028 single-model (PARK), pruning costs (PARK), gate replacing J18 +0.00001 (FAIL). JOB-magpie-40 (B9 structural joint MAP): DEAD (+0.00000 over A).
 - JOB-magpie-36 (B12 Poisson exposure): DEAD (within 0.5465 vs SVD 0.5696; residual -0.00003 1/4).
 - Idle, so box2 is building the K24 lineage caches (`box/drivers/fam2.sh k24 24`, box/work/k24) so head jobs can start here without waiting.
