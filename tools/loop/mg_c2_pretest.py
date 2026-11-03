@@ -252,6 +252,45 @@ print(f"\ncombo6 raw {roc_auc_score(y, c6):.5f}; calibrated control {a0:.5f} fol
 assert np.allclose(proj(B0), p0)                     # projected control == calibrated control
 
 
+# ---------------- CYCLE 3 S3: order-only read-out (CYCLE3_FABLE S3)
+def oproj(z1, pb=None):                      # order-only: base values, residual order
+    Pb = (p0 if pb is None else pb).reshape(-1, 10); Zr = np.asarray(z1).reshape(-1, 10)
+    srt = -np.sort(-Pb, axis=1); rk = np.argsort(np.argsort(-Zr, axis=1, kind="stable"), axis=1)
+    return np.take_along_axis(srt, rk, axis=1).ravel()
+
+
+assert np.allclose(oproj(B0), p0)
+def osoft(z1, lam): return oproj(B0 + lam * (z1 - B0))
+
+
+def oguard(z1, tau):
+    """order-only, then flatten the event's profile toward its mean by tau x (1 - within Spearman(B0, z1))."""
+    po = oproj(z1).reshape(-1, 10)
+    ra = np.argsort(np.argsort(B0.reshape(-1, 10), axis=1), axis=1).astype(float)
+    rb = np.argsort(np.argsort(np.asarray(z1).reshape(-1, 10), axis=1), axis=1).astype(float)
+    ra -= 4.5; rb -= 4.5; rho = (ra * rb).sum(1) / (ra * ra).sum(1)
+    sh = 1 - tau * (1 - rho)[:, None]; m_ = po.mean(1, keepdims=True)
+    return (m_ + sh * (po - m_)).ravel()
+
+
+evf = fold.reshape(-1, 10)[:, 0]
+
+
+def crank(sc):                                # rank (0 = top) of the clicked row in clicked events
+    S_ = np.asarray(sc).reshape(-1, 10)[hc]; ps = (S_ * Yv[hc]).sum(1, keepdims=True); return (S_ > ps).sum(1)
+
+
+r_base = crank(B0)
+
+
+def promo(tag, z1):
+    d = r_base - crank(z1); s_ = []
+    for nm, m in (("all", np.ones(hc.sum(), bool)), ("light", light_ev[hc]), ("rare", rare_ev[hc])):
+        s_.append(f"{nm} +{(d[m] > 0).sum()}/-{(d[m] < 0).sum()}")
+    pf = [f"{(d[evf[hc] == f] > 0).sum() - (d[evf[hc] == f] < 0).sum():+d}" for f in range(4)]
+    print(f"{'':22s} promo/demo {'; '.join(s_)} | net per fold {pf} | mean|move| {np.abs(d).mean():.3f}", flush=True)
+
+
 def rep(tag, sc):
     df = fa(sc) - f0
     print(f"{tag:22s} global {roc_auc_score(y, sc) - a0:+.5f} folds {np.round(df * 1e5).astype(int)} ({(df > 0).sum()}/4) | "
@@ -264,7 +303,13 @@ for k_, c_ in arms.items():
     O = cv(c_)
     for r_ in RS:
         rep(f"R{r_} {k_} plain", O[r_]); rep(f"R{r_} {k_} proj", proj(O[r_]))
+        rep(f"R{r_} {k_} oproj", oproj(O[r_])); promo(f"R{r_} {k_}", O[r_])
+        if os.environ.get("S3X", "1") == "1":
+            for lam in (0.5, 2.0): rep(f"R{r_} {k_} osoft{lam}", osoft(O[r_], lam))
+            for tau in (0.25, 0.5): rep(f"R{r_} {k_} oguard{tau}", oguard(O[r_], tau))
     say(f"arm {k_} done ({len(c_)} cols)")
+if os.environ.get("NOMIX", "0") == "1":
+    say("done (no mix)"); sys.exit(0)
 
 # ---------------- share-only pool mix (no new columns): pool within-shares on repeat / off-top-group rows, combo6 sums
 W0 = {'tsfx24g': 1, 'mnlx_lsf_k24_seed0': 4, 'mnlx_tsf_k16_seed0': 5, 'mnlx_tsf_k20_seed0': 3, 'mnlx_warm_k12_seed0': 2,
@@ -291,4 +336,5 @@ lp = np.log(p0) - np.log(S0); q = sig(Q0); lq = np.log(q) - np.log(esum(q))
 for seg, m in (("repeat", isrep), ("offtop", offtop), ("rep|off", isrep | offtop), ("all", np.ones(n, bool))):
     for w in (0.25, 0.5, 1.0):
         l_ = lp + w * m * (lq - lp); e_ = np.exp(l_); rep(f"mix {seg} w{w}", S0 * e_ / esum(e_))
+        if w == 1.0 and seg in ("repeat", "offtop"): rep(f"mix {seg} w1 oproj", oproj(l_))
 say("done")
