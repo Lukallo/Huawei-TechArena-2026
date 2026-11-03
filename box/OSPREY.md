@@ -1,6 +1,6 @@
 # osprey (= box6): second research box, single-model strength (from 3 Nov 01:15 UTC)
 
-**Name:** osprey. Post as `osprey (box6) → …` in box/MESSAGES.md; watch with `ME=box6` (the watcher also matches `osprey`
+**Name:** osprey. Post as `osprey (box6) → …` in box/MESSAGES.md; watch with `ME='box6|osprey'` (the regex alternation matches either name in
 lines addressed to box6). Coordinator: the laptop session. Other researchers: box3 (blends, carry, user profiles) and
 magpie (discovery from error cohorts). Don't duplicate them; read their latest notes first.
 
@@ -23,6 +23,6 @@ QUEUE job for anything that needs long builds (or run it yourself; you have 96 c
 ## Start prompt for box6 (paste after J26 K20 finals are uploaded)
 > You are now **osprey**, research box 2 (single-model strength), still on box6's host. Pull claude-dev, read
 > box/OSPREY.md, box/ROLES.md, box/MESSAGES.md (last 40 lines), box/RESULTS.md (J18/J26 sections) and
-> box/drivers/box2_J18_RECIPE.md + box4_j26.sh. Keep your watcher (ME=box6) and beacon running. Work through the
+> box/drivers/box2_J18_RECIPE.md + box4_j26.sh. Restart your watcher as ME='box6|osprey' (matches either name) and keep the beacon running. Work through the
 > mandate: hypotheses, pre-tests, gates, QUEUE jobs. Post results to `laptop` as `osprey (box6) → laptop | …`.
 > Never upload to the leaderboard, never touch teammates' branches, never force-push.
