@@ -520,3 +520,5 @@ Own caches: K24 (box/drivers/box6_fam2.sh k24 24; val 6.1 GB / final 9.3 GB peak
   | **u1** = u0 + L14 b0 70 + L28 expoB 7 + J40d 7 (rebuilt on K24) | 322 | 255 / 63r | 230 / 825 | 0.81657 / **0.81696** (bag 0.81691) | **+0.00000 (0/4, w 0)** |
 
   Capacity does nothing (big leaves overfit by ~150 rounds); the L28 / J40d / L14 blocks lift the single model by +0.0023 (top gain expob_cen_exB_cos, j40d_cc_gap, expob_exB_cos) to the best-single-GBDT range (R77 CatBoost 0.81701, R78 0.81723), but combo13 already carries that information through J18 + the J26 / J40d nets. box5_r75u1_{va,Rva} on box-results; no finals.
+- 3 Nov 18:31 UTC: **R74 DIN history attention DEAD**: free ids memorise (val collapses after ep1); frozen R25 id path +0.0004 over its ids-off control
+  (0.8130 vs 0.8126), over combo13 +0.00000 (0/4).
