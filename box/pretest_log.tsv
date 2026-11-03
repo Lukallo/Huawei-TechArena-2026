@@ -80,3 +80,4 @@
 11-03 07:42	r58eval_cand	box/work/k24/fam_box5_r58c14_k24g6_pva_bag.npy	box/work/combo13/combo13_va.npy	0.81466	0.957	0.81912	house +0.00000 (0/4) folds [0. 0. 0. 0.], cand weight 0.0/48
 11-03 07:36	box1_j26k24r25ed_c10b4	box/work/i2c_r25gb1/v_box1_j26k24r25ed_va.npy	box/work/combo13/combo13_va.npy	0.81784	0.978	0.81912	house +0.00001 (3/4) folds [ 1.e-05  0.e+00  1.e-05 -0.e+00], cand weight 3.8/48
 11-03 07:58	box1_j26k24r25cold_c10b4	box/work/i2c_r25gb1/v_box1_j26k24r25cold_va.npy	box/work/combo13/combo13_va.npy	0.81785	0.978	0.81912	house +0.00001 (3/4) folds [ 1.e-05 -1.e-05  1.e-05  1.e-05], cand weight 4.2/48
+11-03 08:03	box5_r18j40dk16_4s_c13	/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/box/work/i2c_r18_k16/v_box5_r18j40dk16_4s_va.npy	box/work/combo13/combo13_va.npy	0.81789	0.978	0.81912	house +0.00000 (3/4) folds [ 1.e-05  0.e+00  1.e-05 -0.e+00], cand weight 3.8/48
