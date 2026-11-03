@@ -44,6 +44,8 @@ Mark items `[running: who]`, `[dead: one-line result]` or `[pass: ...]`. Add new
 - **R111 if R110 fails** [queued]: H4 empty-history outside constant (real has-click 0.429 vs twin 0.548), H5 dynamic exposure sampler after a click (persistence 0.085 vs 0.074).
 - **R112 user-user co-click CF row offset** [running: box4]
 - **R78 conditional-logit GBDT (K24) as offset** [dead box4 23:12: 90 % of its event mean explained by f24 / R102 / r95clogit]
+- **R110 / R113 / R114 closed** [R110: item intercepts do not stop the drift (cos 0.79), dual-role b no (corr -0.12), c_u by warm-up = estimator artifact; R113/R114: raw slate taste alignment absorbed on P4]
+- **R115 OUTSIDE-OPTION MODELS AS OFFSETS** [running: box5 (a) R95 objective on rgxg6r9192v / rgxg6cv frames, (b) 4-seed R95; box4 (c) hurdle pair P(any) x within softmax; box3 (d) smoother-regularised R95] gated on P4.
 - **R98 OFFSET SWEEP of existing members** [running: box4, osprey's script]: + slate nets A / B (offset added) / C (moved from blend to offset); EASE within-event offset; R84s4, R86 DCN, R87 LR, l15_l14c0m, rgxg6c / r9192, R95, R97 D6/D24 (demeaned), with the between/within split.
 - **R100 GATED OFFSETS** [dead box2 21:49: per-bucket g +0.00001 (2/4) over the scalar 0.07]: g per user-click bucket (0 / 1-5 / 6-20 / >20) x item-click bucket (0-3 / >3), shrunk n/(n + 2000); collapse to 2x2 if buckets are thin. Bar: >= 3/4 buckets same sign and +0.00002 over the scalar g.
 - **R63b combo14b vs combo14a** [box1, when 14b's val side exists]: event-level paired bootstrap (B 10k, events resampled), P(delta > 0) on full / private-like / public-like halves.
