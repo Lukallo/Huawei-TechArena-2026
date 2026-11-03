@@ -55,3 +55,6 @@ FAIL at the bar, but positive: POINT(R25) 0.82046 vs **POINT+PP 0.82112 = +0.000
 
 ## UPDATE ~12:35 UTC: coordinator moved to box1's session (Luka)
 The cloud session went silent after 11:48. Marsellus now runs inside box1's Claude session on the box (watcher ME='laptop|Marsellus|box1'). R45/R45b/R47/R48 dead. Assigned: box2 ship combo13 then combo14 arms (R25 J26-K24 swap/add, R25 mnlx swaps); box4 R38; box1 R49; box3/box5 standby + R25 MNL-net twins if idle.
+
+## UPDATE 3 Nov ~21:00 UTC: coordinator role LEFT box1's session (Luka: it was a mistake)
+box1 is a compute box again. Round-6 state is in box/MESSAGES.md (box1 line at this time) and box/RESEARCH_BACKLOG.md.
