@@ -231,3 +231,8 @@ B11 (JOB-35) unblocked at a354823 (event-contiguity assert).
 - 04:39 box4 J47/J47d over combo10 as additions: J47d (avgsals + J43 rare-item inputs) alone 0.81741 (best single) +0.00001 (4/4) w 2.8/48; J47 0.81717 +0.00000; rho 0.973-0.974. Absorbed like J46. Only the replacement test inside combo10 remains (expected <= +0.00003). Avg-vector line effectively closed for combo12.
 - 04:48 box1 JOB-magpie-33 B10 (eval-mix weighted blend fit) DEAD: weighted fit -0.00002 (SE 0.00001), plain -0.00003; no family drop/readmit; blend vs current +0.00001 (SE 0.00002). box_b10_evw.csv not a candidate.
 - 04:50 box1 J40e Q49 WALS-16 arm (rgxg6w16): alone 0.81416, rho 0.953; PASS vs J24 base (+0.00021, 4/4) but over combo9 -0.00000 (1/4), weight 1.8/48. Absorbed. DEAD.
+
+## 2026-11-03 10:43 UTC: coordinator R-jobs
+- R30 (box1): R25 holds at day 3 (-0.00607 vs R18g -0.00214 NLL); shipped weights ~optimal at days 3 and 4; R22 SKW adds nothing (x0.1 -0.00765 vs -0.00764). R25 ships as is.
+- R23 (box4, twin, TRUE params in the sampler): posterior-predictive t_s over 100 Langevin samples 0.83578 global vs sphfit t_s 0.82972 (+0.0061), within +0.0058; posterior-mean direction ~ sphfit (items 1-10 cos 0.750 vs 0.757). R23b clean test (PARAMS=est / NOISE=0 arms) posted to box4.
+- R31 (a) warm-up pseudo-skips in sALS: DEAD (-0.00512 vs -0.00513 at 0.05; worse at 0.25). (b) R18 mixer on sALS views: box1.
