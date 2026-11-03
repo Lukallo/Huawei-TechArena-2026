@@ -17,7 +17,8 @@ pos = {r: i for i, r in enumerate(vri)} if False else None
 order = np.argsort(vri); svri = vri[order]
 def to_pool(vals, rows):
     if rows is None: assert len(vals) == n; return vals.astype(np.float64)
-    ix = np.searchsorted(svri, rows); assert (svri[np.minimum(ix, n - 1)] == rows).all(), 'rows not in pool'
+    keep = np.isin(rows, vri); vals, rows = vals[keep], rows[keep]   # caches may hold non-pool rows (e.g. K24: +190); drop them as gate.py does
+    ix = np.searchsorted(svri, rows)
     out = np.full(n, np.nan); out[order[ix]] = vals; assert not np.isnan(out).any(), 'missing rows'; return out
 def ld(p, r):
     return to_pool(np.load(p).astype(np.float64).ravel(), None if r == '-' else np.load(r).ravel())
