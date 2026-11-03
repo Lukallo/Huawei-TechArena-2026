@@ -186,6 +186,13 @@ All FAIL: ATU's stack is captured by the pool. Real-world runs stopped (val worl
 - JOB-magpie-36 (B12 Poisson exposure): DEAD (within 0.5465 vs SVD 0.5696; residual -0.00003 1/4).
 - Idle, so box2 is building the K24 lineage caches (`box/drivers/fam2.sh k24 24`, box/work/k24) so head jobs can start here without waiting.
 
+### combo13 (3 Nov 13:15 UTC), SHIPPABLE, verified byte-identical on box1 + box3
+- **box2_a2_combo13.csv** md5 `ff5b6e71c7d425ea429e70b5aec6d2b0` (box-candidates); box2_combo13_repro.zip + box2_combo13_va.npy (box-results, va md5 c3996c3e = pretest base).
+- = combo10bag4 with 4 R18 swaps: box3_k24g6->box3_i2c_r18gb1_g6, k20r5lw6g->box5_r18_k20g6, box4_j26a4s->box6_j26k24r18gs4 (guarded 4-seed), box5_j40dk16_4s->box5_r18j40dk16. L33 bag-16, deterministic wblend, pinned env.
+- Honest nested vs a2: bag **+0.00060 (4/4) [65 48 60 66]e-5**; refit +0.00060. Over combo10bag4 (+0.00049): **+0.00011 (4/4)**. rho vs combo10bag4 0.99964.
+- R18 swap ladder (val-only, over combo10bag4): K24+K20 +0.00005; +J26 +0.00010; +J40d (p6) +0.00011; guarded J26 2-/4-seed (p13/p14) same.
+- **combo14 search CLOSED: every R25 variant ties combo13 (best +0.00001), the blend is saturated for item-vector twins:** R25 K24 family swap (p10, w 1/48); R25 MNL box3 swap/add (p11/p12); box4 R25 MNL swap (p16); both (p17); J18-R25 (p15; alone 0.81749, -0.00001); R25 J40d K16 2-/4-seed swap (p18/p23); R25 MNL K16 swap (p19); R25 J40d K20 add/swap (p20/p21); box1 R25 J26-K24 swap/add (p22/p24); arms e (p25/p26); box5 R25 J26-K16 add (p27); both R25 J26 nets add (p28). All +0.00059..+0.00061.
+
 ## J10 + L15-head-on-L14-variants (magpie agent, 2 Nov 07:00-08:00): DEAD
 J10 (3-fit K16/K24/K32 averaged L14 columns, NSEED 12): alone 0.81373 (orig l15_l14xm 0.81336); as replacement: vs base
 without l15_l14xm -0.00000 (0/4) [orig +0.00000]; without l15_l14xm + l15_l14hxm +0.00021 (4/4) [orig +0.00022]: no gain.
