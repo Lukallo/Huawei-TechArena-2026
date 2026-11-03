@@ -8,7 +8,8 @@ Mark items `[running: who]`, `[dead: one-line result]` or `[pass: ...]`. Add new
 - R16 bootstrap posterior averaging of the taste fit, scoring by the mean over B=16-32 refits [dead: Poisson AND Exp(1) WLB bags x16 are both worse than the single R10 fit (NLL -0.00207 vs -0.00235); the curve flattens at M=8]
 - R17 item-uncertainty scoring [dead: flat; the pipeline already integrates item uncertainty via POST_ITEM A8(2*clicks); swapping in skips or CTR-smoothed precision changes nothing]
 - L1 literature: sparse MNL-MF estimators [pass: report in; #1 = WLB Exp(1) weights → R16 tips, #2 = full-Bayes HMC → R23, #3 vMF predictive (already in the pipeline), #4 warm-up q_u denominator (= R10), #5 cross-fitting (our frames are already out-of-sample)]
-- R19+R20 per-item adaptive mixing / split-half reliability on the R6 harness [running: laptop agent]
+- R19+R20 per-item adaptive mixing / split-half reliability [dead: all arms within ±0.00005 of the J46 global 0.65; three-view avg (sphfit + 2 sALS) -0.0009, under the bar]
+- R25 extend the R18 mixer with estimator views (aligned sALS, FT, three-view) trained on the twin [running: laptop agent]
 
 ## Next (in priority order)
 1. **R18 AMORTISED ESTIMATOR TRAINED ON THE TWIN.** [running: osprey; POSITIVE on NLL: real R6 harness -0.00499 vs production (-0.00263 over R10), within 0.79656; fast lane running on box6 + box3] The twin matches real data (R1), and there the truth is known. Train a
