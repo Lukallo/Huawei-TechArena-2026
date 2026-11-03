@@ -375,3 +375,5 @@ Own caches: K24 (box/drivers/box6_fam2.sh k24 24; val 6.1 GB / final 9.3 GB peak
 - 3 Nov 01:47 UTC: **J37 4-seed J26a K24: no gain** (alone 0.81710; vs kept +0.00025 4/4 = 2-seed; on top of 2-seed -0.00001 1/4). box4_j26a4s_* on box-results.
 - 3 Nov 02:20 UTC: **J40b DEAD**: oo no-backbone K24 family + G6 0.81465 vs control 0.81451 (+0.00013 standalone, 3/4), but over combo9
   -0.00000 (0/4) w 0.8/48 (control 0.0/48). No finals.
+- 3 Nov 02:31 UTC: **J40f DEAD at the stage gate** (sphfit Q7 beta_u / H5 iscale): within +0.0001 / +0.0000 (bar +0.0010); bu's c_AB +0.014
+  is an artefact of slower movement from the shared start (move reproducibility equal across arms). No caches. Scripts box4_sphfit_x.py, box4_sf_cab.py.
