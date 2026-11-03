@@ -35,7 +35,8 @@ def screen(name, z):
     ce = lambda a: np.corrcoef(evm(z), evm(a))[0, 1]
     print(f'== {name}: AUC alone {sub_auc(z, np.ones(N, bool)):.5f}; event corr F24 {ce(F):+.3f} R102 {ce(R):+.3f}; '
           f'row corr F24 {np.corrcoef(z, F)[0, 1]:+.3f}; between-var share {zb.var():.3f}', flush=True)
-    for arm, x in (('ADD', z), ('MEAN', zb), ('DEMEAN', zw)):
+    AR = os.environ.get('ARMS', 'ADD,MEAN,DEMEAN').split(',')
+    for arm, x in [(a, v) for a, v in (('ADD', z), ('MEAN', zb), ('DEMEAN', zw)) if a in AR]:
         d, gs = [], []
         for tr in splits:
             te = ~tr; g = max(GR, key=lambda g: sub_auc(base + g * x, tr)); gs.append(g)
