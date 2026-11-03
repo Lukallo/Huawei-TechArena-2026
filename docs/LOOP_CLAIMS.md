@@ -130,3 +130,5 @@ owns: rglgb rinse (R1-R4), Q49 (BPMF/WALS sibling of rglgb), Q50 (LightGCN), B6/
 2026-11-02 23:54 | loop-magpie | B18 final round multiplier | DONE: keep x1.42
 2026-11-02 23:54 | loop-magpie | B9 joint taste+exposure+repeat MAP | DEAD: A2 reproduced, extensions +0.00000
 2026-11-03 00:34 | loop-magpie | combo6 error audit by cohort | DONE: no level miscalibration; weak cohorts light users + rare items; fixes J28 (G6u) and J29 (clicker centroid) both FAIL
+2026-11-03 01:02 | loop-magpie | C1 A2 joint-MAP block (J, R, rank, gap, J x exposure) as a residual over combo6 | DEAD: +0.00002..+0.00004 vs exposure control (3/4)
+2026-11-03 01:02 | loop-magpie | C1 16 Russ-YANG columns (box1_rgcols_val_c4) as a residual over combo6 | DEAD: -0.00000 (2/4, 1/4); J26c not worth a box
