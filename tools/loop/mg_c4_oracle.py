@@ -289,7 +289,11 @@ def _parm(a):   # R23: P=<npz> posterior-predictive mean taste term over samples
 def _qarm(a):   # matched control: single t_s column from a vector file with Rocchio users
     Vq = unit(np.load(a[2:]).astype(np.float64)).astype(F32); Uq = unit(user_sum(Lu, Li, Vq)).astype(F32)
     return run('Q:' + os.path.basename(a[2:])[:-4] + ' t_s only', taste_feats(Vq, Uq), EXPO_EST, CU_EST)
-res = [_varm(a) if a.startswith('V=') else _warm(a) if a.startswith('W=') else _sarm(a) if a.startswith('S=') else _parm(a) if a.startswith('P=') else _qarm(a) if a.startswith('Q=') else ARMS[a]() for a in sel]
+def _rarm(a):   # R46: R=<vecfile>|<samples npz>: full point taste block of the vector file + the PP mean t_s column
+    pv, ps = a[2:].split('|'); z = np.load(ps); Us, Vs = z['U'], z['V']
+    ts = np.mean([np.einsum('nd,nd->n', Us[k][vu].astype(np.float32), Vs[k][vi].astype(np.float32)) for k in range(len(Us))], 0).astype(F32)
+    return run('R:' + os.path.basename(pv)[:-4] + ' + PP', {**taste_feats(unit(np.load(pv).astype(np.float64)).astype(F32)), 'pp_ts': ts}, EXPO_EST, CU_EST)
+res = [_rarm(a) if a.startswith('R=') else _varm(a) if a.startswith('V=') else _warm(a) if a.startswith('W=') else _sarm(a) if a.startswith('S=') else _parm(a) if a.startswith('P=') else _qarm(a) if a.startswith('Q=') else ARMS[a]() for a in sel]
 b0 = res[0]
 print('\narm, MNL global, MNL within, GBDT global, GBDT within, gain global, gain within (vs first arm)')
 for r in res:

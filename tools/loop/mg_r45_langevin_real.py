@@ -25,7 +25,12 @@ eu = T['e_user'].astype(np.int64); ets = T['e_ts']; hoff = T['h_off']; hitem = T
 REP, _ = rep_flags(C, hoff, hitem)
 pre = np.flatnonzero(ets < CUT); Cp, Yp, Up = C[pre], Y[pre], eu[pre]; Rp = REP[pre].astype(np.float32)
 # clicks < CUT and warm-up pseudo-choices
-hu = np.repeat(eu, np.diff(hoff)); hk = hts < CUT
+hu = np.repeat(eu, np.diff(hoff))
+if int(os.environ.get('EVAL', 0)):   # final-cut chains (CUT = c7): add the eval events' own history clicks (eval-only users)
+    E_ = np.load(f'{D_}/eval.npz'); hu = np.r_[hu, np.repeat(E_['e_user'].astype(np.int64), np.diff(E_['h_off']))]
+    hitem = np.r_[hitem, E_['h_item'].astype(np.int64)]; hts = np.r_[hts, E_['h_ts']]
+    log(f"EVAL=1: + {len(E_['h_item']):,} eval history entries")
+hk = hts < CUT
 slate_clk = np.unique(np.repeat(Up, 10)[Yp.ravel()] * NI + Cp[Yp]); hist_clk = np.unique(hu[hk] * NI + hitem[hk])
 key = np.union1d(slate_clk, hist_clk); warm = hist_clk[~np.isin(hist_clk, slate_clk)]; Wu, wclk = warm // NI, warm % NI
 iu = np.repeat(Up, 10); ii = Cp.ravel(); oo = np.argsort(iu, kind='stable'); iu, ii = iu[oo], ii[oo]
