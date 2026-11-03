@@ -75,7 +75,7 @@ def cut(d):
                        "t": np.r_[ht[hk], TB["e_ts"][TB["r_ev"][ck]]]}).drop_duplicates()
     assert (cl.t.values < c).all()
     cu, ci = cl.u.values.astype(np.int64), cl.i.values.astype(np.int64)
-    V = np.load(f"{CACHE}/sphfit_c{c}_k{K}_lw.npy").astype(np.float64)
+    V = np.load(f"{CACHE}/sphfit_c{c}_k{K}{os.environ.get('SPHFIT_TAG', '_lw')}.npy").astype(np.float64)
     unit = lambda X: X / (np.linalg.norm(X, axis=1, keepdims=True) + 1e-12)
     Us = np.zeros((NU, V.shape[1])); np.add.at(Us, cu, V[ci]); U = unit(Us)
     pairs = np.unique(cu * NI + ci); pu, pi = pairs // NI, pairs % NI
