@@ -46,3 +46,13 @@ and within an activity level the delay groups match (1-4 clicks 0.7378 / 0.7369,
 (only a constant ~6-7 % weaker signal from warm-up clicks). So R3's delay axis is the user-evidence axis seen through delay, not a
 separate real-vs-twin gap; the twin's lower delay ratios come from its own simulated activity mix. Net R3 answer: one axis, user
 evidence (light users), holds the excess, and it sits at the Bayes limit of the logged clicks.
+
+## combo13 rerun (13:25 UTC)
+`COMBO_VA=box/work/combo13/combo13_va.npy R3_OUT=box/work/box3/r3_table_c13.csv python box/box3_r3.py` (log box/logs/box3_r3_c13.log).
+The stake map is **unchanged** from combo10 (every |d stake| ≤ 0.00002): user evidence h_len +0.00847 (h_len 1-4 +0.00534), user_pre_imp
++0.00740, delay 24h+ +0.00368, item rarity +0.00337, repeats +0.00218. The R18 swaps moved the WARM side only: within-slate AUC
++0.0003..+0.0006 for users with 1-100 pre-C4 impressions and on 11+-click items (77.8 % of pairs). The thin-evidence side got slightly
+WORSE: no-pre-imp users (6.0 % of pairs) within-slate -0.00055, ratio +0.0007; warm-up-only -0.00027; cold -0.0035; items with 1-2
+clicks within-slate -0.0031 (0-click -0.037 on 0.05 % of pairs). So combo13 is wrong where it was wrong before: the light-user /
+no-impression cohorts (the +0.0085 / +0.0024 stakes), which earlier tests (R3, C7, J28, p7) put at their Bayes limit for features
+built from the user's own data.

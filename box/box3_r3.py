@@ -8,7 +8,7 @@ side (box2_combo10_va.npy, pool va_rowidx order) and combo6 for reference. Adds 
 = the global-AUC gain if that cohort's loss/pair ratio fell to the twin true-p ceiling's ratio (twin ratios are model-independent,
 taken from magpie's twin run, research_notes/2026-11-03_magpie_error_audit.md; data_twin_real lives on Luka's laptop only).
 Positive stakes sum to the reachable redistribution; the twin ceiling itself (0.882) is mostly Bayes-limited (magpie C4 oracle).
-  python box/box3_r3.py
+  python box/box3_r3.py            (COMBO_VA=<combo val side, pool va_rowidx order> to map another combo; default combo10)
 """
 import json
 import os
@@ -26,7 +26,7 @@ os.environ.setdefault("DLDIR", "box/work/box3/manifest")           # box2_j18g6x
 g = {"__name__": "mg_audit"}
 exec(src.split("C, _, expo = build_cohorts")[0], g)
 y, ri, align, build_cohorts, audit = g["y"], g["ri"], g["align"], g["build_cohorts"], g["audit"]
-c10 = align(np.load("box/work/box3/repro/combo10_va.npy").ravel(), np.load("box/work/box3/carry/va_rowidx.npy").astype(np.int64))
+c10 = align(np.load(os.environ.get("COMBO_VA", "box/work/box3/repro/combo10_va.npy")).ravel(), np.load("box/work/box3/carry/va_rowidx.npy").astype(np.int64))
 c6 = g["M"]["combo6"]
 C, _, expo = build_cohorts("data", y)
 # R3 extra segments: warm-up-only / cold users
@@ -69,5 +69,5 @@ print(D[D.stake > 0].sort_values("stake", ascending=False)[["cohort", "bin", "pa
 for cname in ("h_len", "item_pre_clk", "user_pre_imp"):
     sub = D[D.cohort == cname]
     print(f"sum of positive stakes in {cname}: {sub.stake.clip(lower=0).sum():+.5f}")
-D.to_csv("box/work/box3/r3_table.csv", index=False)
+D.to_csv(os.environ.get("R3_OUT", "box/work/box3/r3_table.csv"), index=False)
 json.dump({k: v for k, v in R.items() if k.endswith("__cells")}, open("box/work/box3/r3_cells.json", "w"))
