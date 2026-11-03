@@ -31,7 +31,7 @@ items over the user's clicks < cutoff, leave-one-out), (b) full 50k-item EASE on
 inverse fits in RAM) scored as sum over the event's pre-cutoff history items, + within-event rank; append to the J26 exposure-branch
 inputs (box3_mnlx_inputs.py + your J26 builder), seeds 0,1; gate as a replacement for box5_j26k16a in combo9 and as an addition.
 
-## J41 [STOPPED at screen, osprey 3 Nov 02:33: signed-graph 3-hop scores within 0.53-0.59 (bar 0.80), rho vs combo9 0.02-0.26, residual over combo9 -0.00002..-0.00010; no build. research_notes/2026-11-03_osprey_singles.md] New estimator class 1: graph propagation (LightGCN-style) on the signed click/skip + warm-up graph
+## J41 [DEAD osprey 3 Nov 02:28 at the screen: 3-hop signed graph within 0.53–0.59 (rho 0.06–0.26 vs combo9): too weak, ~15 clicks/item, same failure as EASE] New estimator class 1: graph propagation (LightGCN-style) on the signed click/skip + warm-up graph
 Screen first on the val rows: within ≥ 0.80 standalone and rho ≤ 0.95 vs combo9, else stop. If it passes: columns in a no-backbone
 K24 family + G6 (box4 builds), gated over combo9.
 
