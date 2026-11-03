@@ -101,3 +101,33 @@ for col in ['pop_decile', 'item_clicks', 'repeat', 'item_norm', 'rank_in_slate']
 print('\nRANK (row slices) by sum |obs - exp| clicks:')
 for col, v in sorted(rrows, key=lambda r: -r[1]): print(f'  {col:16s} {v:9.1f}')
 log('R53 step 1 done')
+# ---------------- step 2b: the missing terms as SCALARS on point users (what the nets would use), fitted held-out ----------------
+# z_k = beta * exp(t1 * lu + t2 * dd) * u.v_k + gamma * rep_k + b * li_k,  z_0 = c0 + c1 * chat_u
+#   lu = log1p(user events < cut) - log1p(5); dd = 1 - drift (0 where unmeasured, plus a flag term t3); li = log1p(item clicks < cut) - 1.5
+# Fitted on the day-before frame (cut = CUT - 1 day), scored on day-4 val; arms nested.
+def side(cut, evs, Uc, chc):
+    pr = np.flatnonzero(ets < cut); k = hts < cut
+    nu_ = np.bincount(eu[pr], minlength=NU); ic = np.bincount(C[pr][Y[pr]], minlength=NI)
+    cu2, ci2, ct2 = hu[k], hi[k], hts[k]; od2 = np.lexsort((ct2, cu2)); cu2, ci2 = cu2[od2], ci2[od2]
+    st2 = np.r_[0, np.flatnonzero(cu2[1:] != cu2[:-1]) + 1]; cn2 = np.diff(np.r_[st2, len(cu2)]); dr2 = np.full(NU, np.nan)
+    for s_, c_ in zip(st2, cn2):
+        if c_ >= 6: dr2[cu2[s_]] = float(unit(Vu[ci2[s_:s_ + c_ // 2]].sum(0)) @ unit(Vu[ci2[s_ + c_ // 2:s_ + c_]].sum(0)))
+    F_, R_, ch_ = feats(evs, Uc, chc); d_ = dr2[eu[evs]]
+    return dict(F=F_, R=R_, ch=ch_, lu=np.log1p(nu_[eu[evs]]) - np.log1p(5), dd=np.nan_to_num(1 - d_), nd=np.isnan(d_).astype(float),
+                li=np.log1p(ic[C[evs]]) - 1.5, Yo=np.c_[Y[evs], ~Y[evs].any(1)].astype(float))
+def nll2(th, d, arm):
+    t1, t2, t3, b = (th[4] if 'T' in arm else 0), (th[5] if 'D' in arm else 0), (th[6] if 'D' in arm else 0), (th[7] if 'B' in arm else 0)
+    sc = th[0] * np.exp(t1 * d['lu'] + t2 * d['dd'] + t3 * d['nd'])
+    z = np.c_[sc[:, None] * d['F'] + th[1] * d['R'] + b * d['li'], th[2] + th[3] * d['ch']]; m = z.max(1, keepdims=True)
+    return -((z - m - np.log(np.exp(z - m).sum(1, keepdims=True))) * d['Yo']).sum(1)
+dtr = side(CUT - DAY, tr, U3, ch3); dva = side(CUT, val, U, chat); base_va = None
+print('\n=== STEP 2b: scalar terms on point users, fitted on the day-before frame, day-4 val NLL (d vs base 4-param) ===')
+for arm in ('base', 'T', 'B', 'TB', 'TDB'):
+    x0 = np.r_[th, np.zeros(4)]; mask = np.r_[np.ones(4), [('T' in arm), ('D' in arm), ('D' in arm), ('B' in arm)]].astype(bool)
+    f = lambda xx: nll2(np.where(mask, np.r_[xx, np.zeros(8)][np.cumsum(mask) - 1], 0), dtr, arm).mean()
+    xs = minimize(f, x0[mask], method='L-BFGS-B').x; full = np.zeros(8); full[mask] = xs
+    nv = nll2(full, dva, arm); base_va = nv if base_va is None else base_va
+    print(f'  {arm:5s} val NLL {nv.mean():.5f} d {(nv - base_va).mean():+.5f} (SE {(nv - base_va).std() / np.sqrt(len(nv)):.5f}) | '
+          f'beta {full[0]:.3f} gamma {full[1]:+.3f} c0 {full[2]:.3f} c1 {full[3]:.3f} t1(log1p n_u) {full[4]:+.4f} '
+          f't2(1-drift) {full[5]:+.4f} t3(no-drift) {full[6]:+.4f} b(log1p clicks_i) {full[7]:+.4f}')
+log('step 2b done')

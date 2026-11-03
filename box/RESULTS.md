@@ -472,3 +472,6 @@ Own caches: K24 (box/drivers/box6_fam2.sh k24 24; val 6.1 GB / final 9.3 GB peak
   +0.00005 (4/4) w 6.5/48; val + ev box4_mnlx_g6s23r25_{va,Rva,ev,Rev}.npy on box-results for the combo14 swap.
 - 3 Nov 12:44 UTC: **R38 MML items DEAD on real data**: twin step 1 passed (MML from avgsals +0.0139 / +0.0100 / +0.0057 cos over avgsals), but on real
   C4 (R6 harness) MML from R25 degrades it every epoch (ep3 +0.00021 vs production; R25 -0.00763). Plain-MNL likelihood is misspecified on real data.
+- 3 Nov 12:51 UTC: **R53 (misspecification anatomy)**: R25 point MNL is overconfident (val excess +0.40 nats), mostly low-evidence/drifting users and
+  under-weighted popular items. V refit under the fixed likelihood (T/TB) is DEAD (day 3 ep1 -0.0037 vs R25 -0.0063). The held-out point-user scalars
+  are real: TB -0.0047 NLL, +drift -0.0080 (t1 +0.051, b +0.168, t2 -0.052, t3 -0.197). Handed to R53n (box1).
