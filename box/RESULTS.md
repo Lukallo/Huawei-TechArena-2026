@@ -523,3 +523,8 @@ Own caches: K24 (box/drivers/box6_fam2.sh k24 24; val 6.1 GB / final 9.3 GB peak
 - 3 Nov 18:31 UTC: **R74 DIN history attention DEAD**: free ids memorise (val collapses after ep1); frozen R25 id path +0.0004 over its ids-off control
   (0.8130 vs 0.8126), over combo13 +0.00000 (0/4).
 - J40e Q49 cheap form rgxg6r25 (box1; WALS-16 dot/dev/rk per frame cutoff + rgx + G6 in the rg LightGBM, 7 seeds): rgxg6r25_norgxe: alone 0.81720  within-event Spearman vs pool 0.970  (pool val 0.81802) | replacing rgxe (J24 base; rgxg6 +0.00022): GATE rgxg6r25_norgxe: PASS house +0.00025 (4/4), fixed-weight w=8 | PRETEST rgxg6r25_vs_combo13 vs box/work/combo13/combo13_va.npy: house +0.00001 (2/4) folds [-1.e-05  2.e-05  3.e-05 -1.e-05], cand weight 4.2/48
+- **R84 GBDT side: CatBoost on box1's model-ready rg frames (rgxg6's 277 cols, 4.21M train rows) = DEAD.** box/box5_r84_cat.py, R77 params
+  (depth 8, lr 0.06, l2 6, rsm 0.5, Bernoulli 0.8), iterations on val: seeds 0 / 1 = 0.81350 (1064 it) / 0.81337 (1154 it) on the frame vs
+  rgxg6's own LightGBM 0.81534-0.81545 on the same frame (box1); 2-seed avg pool order 0.81376 (rgxg6 pool order 0.81423), rank corr 0.994 with
+  rgxg6; over combo13 -0.00002 (0/4, w 1.8). Swap for rgxg6 can only lose. 70 pool val rows are not in the rg val frame (same-minute
+  tie-breaks), median-filled. box5_r84cat_{va,Rva} on box-results.
