@@ -38,3 +38,4 @@
 11-03 03:57	i2c_r18_g6_c10b4	box/work/i2c_r18/fam_i2c_r18_g6_pva_bag.npy	box/work/box3/repro/c10b4/combo10bag4_va.npy	0.81612	0.964	0.81903	house +0.00000 (3/4) folds [ 1.e-05  1.e-05  1.e-05 -3.e-05], cand weight 3.0/48
 11-03 03:55	i2c_r18_g6_c10b4	box/work/i2c_r18/fam_i2c_r18_g6_pva_bag.npy	../box6_dl/box2_combo10bag4_va.npy	0.81606	0.963	0.81903	house -0.00001 (2/4) folds [ 1.e-05  1.e-05  0.e+00 -4.e-05], cand weight 2.5/48
 11-03 04:03	i2c_r18g_g6_c10b4	box/work/i2c_r18g/fam_i2c_r18g_g6_pva_bag.npy	box/work/box3/repro/c10b4/combo10bag4_va.npy	0.81609	0.964	0.81903	house -0.00000 (2/4) folds [ 1.e-05  1.e-05  0.e+00 -4.e-05], cand weight 2.5/48
+11-03 04:09	osp_j26r18_c10b4	../box6_tmp/r10/box6_j26k24r18_va.npy	../box6_dl/box2_combo10bag4_va.npy	0.81777	0.973	0.81903	house +0.00007 (4/4) folds [9.e-05 5.e-05 9.e-05 4.e-05], cand weight 8.8/48
