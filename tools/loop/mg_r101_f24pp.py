@@ -80,6 +80,11 @@ _z = B * torch.einsum('ed,ekd->ek', torch.from_numpy(mu_np.astype(np.float32))[e
 I_u = torch.zeros(NU).index_add_(0, eu, _pa * (1 - _pa)).numpy(); del _z, _pa
 cu_sd_u = 1.0 / np.sqrt(I_u + 1.0 / 0.6 ** 2)        # prior sd 0.6 (= the between-user no-click spread) when a user has no events
 eoff = np.searchsorted(eu_np, np.arange(NU + 1))
+CP = float(os.environ.get('CPOST', C))                 # (c) outside constant used in the posterior + predictive (V, U fixed)
+TAU = float(os.environ.get('TAU', 0))                 # (d) delay tempering: ll x exp(-delay_u / TAU h) (power posterior)
+_last = np.full(NU, -1, np.int64); np.maximum.at(_last, eu_np, T['e_ts'][pe])
+_vts = np.zeros(NU, np.int64); _vts[eu_v] = T['e_ts'][T['r_ev'][ri][::10]]
+delay_h = np.where(_last >= 0, (_vts - _last) / 3600.0, 1e3); temp_u = np.exp(-delay_h / TAU) if TAU > 0 else np.ones(NU)
 
 def vmf(mu_b, kap_b, n):
     d = 8; mm = len(kap_b); kk = np.repeat(kap_b, n); bq = (-2 * kk + np.sqrt(4 * kk ** 2 + (d - 1) ** 2)) / (d - 1)
@@ -96,12 +101,13 @@ def predictive(prior_k0=0.0, cu_sd=0.0):
     for a in range(0, NU, 3000):
         b_ = min(NU, a + 3000); S = torch.from_numpy(vmf(mu_np[a:b_], kap[a:b_], K))
         sd_ = cu_sd_u[a:b_, None] if (isinstance(cu_sd, str) and cu_sd == 'I') else cu_sd
-        cs = torch.from_numpy((np.repeat(c_hat[a:b_, None], K, 1) + sd_ * rng.standard_normal((b_ - a, K))).astype(np.float32)) if (isinstance(cu_sd, str) or cu_sd > 0) else torch.full((b_ - a, K), C)
+        cs = torch.from_numpy((np.repeat(c_hat[a:b_, None], K, 1) + sd_ * rng.standard_normal((b_ - a, K))).astype(np.float32)) if (isinstance(cu_sd, str) or cu_sd > 0) else torch.full((b_ - a, K), CP)
         e0, e1 = eoff[a], eoff[b_]; lu = torch.from_numpy(eu_np[e0:e1] - a)
         zz = B * torch.einsum('ekd,eid->eki', S[lu], V[Ce[e0:e1]])
         l = torch.logsumexp(torch.cat([zz, cs[lu][:, :, None]], 2), 2)
         lle = (Ye[e0:e1][:, None, :] * zz).sum(2) + (Ye[e0:e1].sum(1) == 0).float()[:, None] * cs[lu] - l
         ll = torch.zeros(b_ - a, K).index_add_(0, lu, lle) + B * torch.einsum('nkd,nd->nk', S, Sw[a:b_])
+        if TAU > 0: ll = ll * torch.from_numpy(temp_u[a:b_].astype(np.float32))[:, None]
         if prior_k0 > 0: ll = ll + prior_k0 * torch.einsum('nkd,nd->nk', S, torch.from_numpy(m_u[a:b_].astype(np.float32)))
         lq = torch.from_numpy(kap[a:b_].astype(np.float32))[:, None] * torch.einsum('nkd,nd->nk', S, mu[a:b_])
         lw = ll - lq; lw = lw - lw.max(1, keepdim=True).values; w = torch.exp(lw); w = w / w.sum(1, keepdim=True)
@@ -124,7 +130,7 @@ for a in ARMS:
     elif a.startswith('shr'):
         f = cols.get('f24'); f = f if f is not None else std(np.log(predictive() + 1e-12)); kk = float(a[3:]); n_ = np.repeat(nobs[eu_v], 10)
         cols[a] = std(f * n_ / (n_ + kk))
-    np.save(f'{OUTD}/r101_{a}_b{B:g}_va.npy', cols[a].astype(np.float32)); say(f'arm {a}: standalone AUC {AUC(y, cols[a]):.5f}')
+    np.save(f'{OUTD}/r101_{a}_b{B:g}' + (f'_c{CP:g}' if CP != C else '') + (f'_tau{TAU:g}' if TAU else '') + '_va.npy', cols[a].astype(np.float32)); say(f'arm {a}: standalone AUC {AUC(y, cols[a]):.5f}')
 
 # ---------------- laptop screen: offset over BASE + 0.07 * f24 (combo14b stand-in when BASE = combo13s/14b is not local)
 if os.environ.get('BASE'):
