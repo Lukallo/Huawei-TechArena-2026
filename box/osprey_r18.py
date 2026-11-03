@@ -119,7 +119,10 @@ def apply():
     s = (invariants(F, c) - M["mu"]) / M["sd"]
     with torch.no_grad():
         Vn = m(F, s).numpy()
-    np.save(os.environ["OUT"], Vn.astype(np.float32))
+    # guard: items with NO clicks before the cutoff have a zero clicker-mean input, a case the twin never shows (its items all have
+    # clicks), and the mixer can flip them on skipper evidence alone; keep Vhat for them
+    nz = z["counts"][:, 0] == 0; Vn[nz] = unit(z["F"][nz, 0])
+    np.save(os.environ["OUT"], Vn.astype(np.float32)); say(f"guard: {int(nz.sum())} zero-click items kept at Vhat")
     say(f"V_r18 {Vn.shape}; mean cos to Vhat {(Vn * unit(z['F'][:, 0])).sum(1).mean():.4f}")
 
 
