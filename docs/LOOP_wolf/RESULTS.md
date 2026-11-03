@@ -17,3 +17,10 @@ Every train event has 0 or 1 click (254,801 / 432,023 events): E[#clicks] = P(an
 ## W3 per-user popularity / CTR slope over the MNL — DEAD (23:40, diag/wolf_popslope.py)
 delta_u = shrunk Newton step of the user's slope on log(1+item clicks) / logit item CTR beyond the MAP MNL share, x within-slate
 centred feature. sd(delta) 0.17 / 0.13. On P2 (neg grid allowed): lpop g 0 (3 halves), -0.0000051; lctr -0.0000130. Members have it.
+
+## W4 user x item-cluster click rate (discrete taste posterior) — DEAD: seed-fragile (00:1x, diag/wolf_clusterrate.py)
+k-means (MiniBatch) on joint-MAP V; r_uc = (clk_uc + A q_u L_c)/(imp_uc + A), warm-ups as clicks with 3 pseudo-imps; full = log r, lift = log r - log q_u.
+Seed 0: full K32 A5 +0.0000317 [5.5 0.9 6.0 0.3] 4/4 P 0.920; lift K32 A5 +0.0000255 3/4 P 0.939; lift K32 A20 +0.0000266 4/4 P 0.910;
+lift K128 A5 -0.0000201. **k-means seeds 1/2/3 of full K32 A5: -0.0000055 / -0.0000042 / -0.0000141** → seed 0 was partition luck.
+5-seed averages (log r): K16 -0.0000052 (2/4); K32 +0.0000110 (3/4) P 0.77; K64 +0.0000187 [1.9 1.8 1.8 2.0] 4/4 P 0.841 p10 -6e-6 (sub-bar).
+Event corr F24 0.02-0.19, R102 0.36-0.39. Lesson: re-screen any single-partition / single-seed pass on other seeds before posting.

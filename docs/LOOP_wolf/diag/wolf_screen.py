@@ -24,7 +24,7 @@ GR = np.round(np.arange(-0.14 if os.environ.get('GRID') == 'neg' else 0, 0.141, 
 rng = np.random.default_rng(0); splits = []
 for rep in range(2):
     h = np.repeat(rng.random(E) < 0.5, 10); splits += [h, ~h]
-rb = np.random.default_rng(1); BW = [np.repeat(np.bincount(rb.choice(E, E), minlength=E), 10).astype(np.float64) for _ in range(1000)]
+rb = np.random.default_rng(1); BWE = np.stack([np.bincount(rb.choice(E, E), minlength=E).astype(np.int8) for _ in range(1000)])   # per-event counts (48 MB)
 
 def sub_auc(s, m):
     o = np.argsort(s[m], kind='stable'); yy = y[m][o]; neg = (yy == 0); cn = np.cumsum(neg) - neg
@@ -45,7 +45,7 @@ def screen(name, z):
         if gm == 0:
             print(f'  {arm:6s} honest {d.mean():+.7f} folds {np.round(d * 1e5, 1).tolist()} g {gs} -> 0 (no bootstrap)', flush=True); continue
         s = base + gm * x; o1 = np.argsort(s, kind='stable'); o0 = np.argsort(base, kind='stable')
-        bs = np.array([wauc(s, w, o1) - wauc(base, w, o0) for w in BW])
+        bs = np.array([wauc(s, w, o1) - wauc(base, w, o0) for w in (np.repeat(c.astype(np.float64), 10) for c in BWE)])
         print(f'  {arm:6s} honest {d.mean():+.7f} folds {np.round(d * 1e5, 1).tolist()} ({(d > 0).sum()}/4) g {gs} -> {gm}; '
               f'boot P {np.mean(bs > 0):.3f} p10 {np.percentile(bs, 10):+.7f}', flush=True)
 
