@@ -1,6 +1,6 @@
 # Phase 1 leaderboard (semi-live)
 
-Fetched 2026-11-03 11:19 UTC. 71 teams. Changes since the previous fetch are marked.
+Fetched 2026-11-03 11:34 UTC. 71 teams. Changes since the previous fetch are marked.
 
 **Learn2RecSmartly: #18 at 0.832342.** #15 is 0.832727, so we are below the line by 0.000385.
 
@@ -27,7 +27,7 @@ Fetched 2026-11-03 11:19 UTC. 71 teams. Changes since the previous fetch are mar
 | 19 | Epsilon | 0.831467 |  |
 | 20 | SSS | 0.831130 |  |
 | 21 | MUnemployed | 0.830970 |  |
-| 22 | Vitality | 0.830882 | +0.000202 |
+| 22 | Vitality | 0.830882 |  |
 | 23 | ⚡THUNDERSTORM~Boom⚡Ka⚡Ka | 0.830479 |  |
 | 24 | Triple T | 0.830441 |  |
 | 25 | Beyond Baseline | 0.830333 |  |
@@ -59,7 +59,7 @@ Fetched 2026-11-03 11:19 UTC. 71 teams. Changes since the previous fetch are mar
 | 51 | Git happens | 0.822934 |  |
 | 52 | Six Six Six | 0.822039 |  |
 | 53 | LocalPulse | 0.821705 |  |
-| 54 | SPB | 0.820601 |  |
+| 54 | SPB | 0.820606 | +0.000005 |
 | 55 | ChaiScript | 0.819799 |  |
 | 56 | Ctrl + Predict | 0.819629 |  |
 | 57 | UCD Hack Club | 0.819557 |  |
