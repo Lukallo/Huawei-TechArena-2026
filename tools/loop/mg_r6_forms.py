@@ -9,6 +9,7 @@ import os, sys, time, numpy as np
 from scipy.optimize import minimize
 sys.path.insert(0, 'tools/loop')
 from mg_c4_twin3_common import C4, DAY, T0, NU, NI, unit, first_events, rep_flags
+C4 = int(os.environ.get('CUT', C4)); END_ = C4 + 3 * DAY   # R30: harness at another cutoff (default C4 = day 4, events days 4-6)
 t0 = time.time()
 def log(*a): print(f'[{time.time() - t0:4.0f}s]', *a, flush=True)
 K_ = int(os.environ.get('K', 24)); HMAX = int(os.environ.get('HMAX', 100))
@@ -31,7 +32,7 @@ nev = np.bincount(eu[pre], minlength=NU).astype(float); nhc = np.bincount(eu[pre
 r0 = nhc.sum() / nev.sum(); rate = (nhc + 5 * r0) / (nev + 5); chat = np.log(rate / (1 - rate))
 ni = np.bincount(ci, minlength=NI).astype(float)
 # ---- held-out events
-E = first_events(eu, ets, C4, T0 + 7 * DAY); E = E[nclk[eu[E]] > 0]          # users with a history (taste defined)
+E = first_events(eu, ets, C4, END_); E = E[nclk[eu[E]] > 0]          # users with a history (taste defined)
 nE = len(E); Ue = eu[E]; Ce = C[E]; Ye = Y[E]; Re = REP[E].astype(float); has = Ye.any(1); single = Ye.sum(1) == 1
 fold = np.arange(nE) % 2
 log(f'events {nE:,} (has-click {has.mean():.4f}); history cells {len(cu):,}; HMAX {HMAX}')
