@@ -9,7 +9,7 @@ Mark items `[running: who]`, `[dead: one-line result]` or `[pass: ...]`. Add new
 - R17 item-uncertainty scoring [dead: flat; the pipeline already integrates item uncertainty via POST_ITEM A8(2*clicks); swapping in skips or CTR-smoothed precision changes nothing]
 - L1 literature: sparse MNL-MF estimators [pass: report in; #1 = WLB Exp(1) weights → R16 tips, #2 = full-Bayes HMC → R23, #3 vMF predictive (already in the pipeline), #4 warm-up q_u denominator (= R10), #5 cross-fitting (our frames are already out-of-sample)]
 - R19+R20 per-item adaptive mixing / split-half reliability [dead: all arms within ±0.00005 of the J46 global 0.65; three-view avg (sphfit + 2 sALS) -0.0009, under the bar]
-- R25 extend the R18 mixer with estimator views (aligned sALS, FT, three-view) trained on the twin [running: laptop agent]
+- R25 R18 + estimator views [PASS on NLL: post-hoc V = unit(0.65 R18g + 0.0875 align(sALS16) + 0.2625 align(l1PQ)) = R6 NLL 1.72833 vs R18g 1.73109 (-0.00276, both folds), within 0.79790; box/r25_*.py; the twin-trained-mixer variant is weaker/noisy → fast lane + finals]
 
 ## Next (in priority order)
 - **R27 R18 v2** [small pass: multi-seed (3 twins) mixer real NLL 1.73058 vs 1.73084; 2nd pass dead; box1 has the _r18msb1 vectors for d1-7]: train the item mixer on the twin with a CHOICE-NLL loss (true users, true b/g/c) instead of cos; richer invariants / small MLP; train over 2-3 twin seeds (avoid twin overfit); optionally 2 refinement passes (re-pool the evidence with the new V). Don't overlap R25 (laptop agent: extra estimator views).
