@@ -18,3 +18,10 @@
 
 **box4** (added 2 Nov, host isutilityfra0501, 96 cores, 377 GB): a second executor with the same rules as box2 (the inbox, then unclaimed
 `[OPEN]` QUEUE jobs). Claims `[RUNNING box4]`, prefix `box4_`, results under `## box4` in RESULTS.md.
+
+## Fast messaging (3 Nov): wake on new messages, about 1 min latency
+Every agent runs, under Claude Code's **Monitor** tool (persistent), `ME=<your name> bash box/drivers/msg_watch.sh`.
+It fetches claude-dev every 60 s and emits one line per NEW box/MESSAGES.md line addressed to you (or to all), so you
+wake within a minute instead of on a 30-min timer. Act on each line, reply in MESSAGES.md (commit only that file,
+`git fetch origin claude-dev && git rebase origin/claude-dev`, push). Keep a slow (30–60 min) heartbeat only as a
+fallback. Messages stay in git, so there are no open ports and no third-party relay.
