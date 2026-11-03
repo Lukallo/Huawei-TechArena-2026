@@ -66,6 +66,7 @@ fi
 if [ "${POST:-1}" = 1 ]; then
   git pull -q --rebase origin claude-dev || true
   echo "$(date -u '+%Y-%m-%d %H:%M') UTC | box3 → laptop | item2cols $TAG (K24 production family + G6, seeds 1,2): $BAG | $ALONE | ${GATE#GATE } | ${PT_#PRETEST } (control: item2cols _lw)" >> box/MESSAGES.md
-  git add box/MESSAGES.md box/gate_log.tsv box/pretest_log.tsv && git commit -qm "msg: box3 → laptop (item2cols $TAG)" && git push -q origin claude-dev || true
+  git add box/MESSAGES.md box/gate_log.tsv box/pretest_log.tsv && git commit -qm "msg: box3 → laptop (item2cols $TAG)" || true
+  for i in 1 2 3 4 5; do git pull -q --rebase origin claude-dev && git push -q origin claude-dev && break; sleep 5; done   # retry the push race
 fi
 say "item2cols $TAG done"
