@@ -308,3 +308,22 @@ expoB built on box3's K24 caches with magpie's mg_l28_expoB.py (read from origin
 (+0.00012 4/4, weight 10.5/48) vs G6-only 2-seed 0.81491 (+0.00012). Same information; no finals built.
 Context: combo6 (box2) = combo4 + box5 K16 + box6 K20 G6 MNL nets, honest +0.00026 vs a2; the refit gives box3's K24 MNL
 0 weight (duplicate of box4's seeds). The MNL+G6 member line is saturated at about +0.00002 per extra lineage.
+
+# box3 J29 (3 Nov): clicker-centroid taste columns for rare candidate items: FAIL (spec rule)
+
+`box/box3_j29.py` (73 s, 1.6 GB). Base = combo6's val side (box2_a2_combos_va.zip; a2-form scores rank-normalised for the
+harness). U_w = unit mean of box3's K24 sphere-8 item vectors (sphfit at C4) over w's deduped pre-C4 clicks; c_i = unit sum of
+the distinct clickers' U, leave-one-out of the scored user (2.5 % of rows); cc_cos, cc_n, cc_gap (vs cos(U, V_i)), cc_rk.
+Cohorts: 30,145 clicked val events, 1,493 whose clicked item has <= 5 pre-C4 clicks, 24,012 with 11+.
+Standalone within (all / rare): cc_cos 0.7916 / 0.7139; cos(U, V) rare 0.7248; combo6 rare 0.7095, 11+ 0.8198.
+
+| arm (vs ref) | global R250 / R500 | folds | within, item <= 5 | within, 11+ |
+|---|---|---|---|---|
+| B cc vs calib | -0.00000 / -0.00008 | 3/4, 1/4 | +0.0035 / +0.0069 | +0.0004 / +0.0003 |
+| C G6 + cc vs G6 | +0.00006 / +0.00007 | 4/4, 4/4 | +0.0002 / +0.0010 | +0.0006 / +0.0006 |
+| G6 vs calib (sanity: combo6 contains G6) | +0.00002 / +0.00002 | 2/4 | -0.0006 / +0.0001 | 0 |
+
+The clicker view does sharpen ranking inside rare items (B: +0.0035..+0.0069 within on that slice), as magpie's audit
+predicted, but costs as much elsewhere: global 0. With G6 present, +0.00007 (4/4) global, under the +0.00010 bar, and the
+rare-item within gain shrinks to +0.0002..+0.0010. Rule: PASS needs both in one arm; neither arm has both. Close the item
+side as estimation-limited (T3/T4), per the spec.
