@@ -59,24 +59,29 @@ nV = np.bincount(Cp.ravel(), minlength=NI) + np.bincount(Cwm.ravel(), minlength=
 K0_ = float(os.environ.get('ANCHOR_K0', 0)); KAP = tt((K0_ * (1 + np.bincount(key % NI, minlength=NI))).astype(np.float32)); V0_t = tt(V0.astype(np.float32))
 log(f'anchor k0 {K0_}: kappa median {float(KAP.median()):.1f} max {float(KAP.max()):.1f}')
 eU = tt((EPS0 / nU).astype(np.float32))[:, None]; eV = tt((EPS0 / nV).astype(np.float32))[:, None]
+SB_ = float(os.environ.get('ITEMB_S', 0)); XB = torch.zeros(NI, requires_grad=True); eB = tt((EPS0 / nV).astype(np.float32))   # R110(b): item intercepts
+log(f'item intercepts: prior sd {SB_} (0 = off)')
 def logpost():
     u = XU / XU.norm(dim=1, keepdim=True).clamp(min=1e-6); v = XV / XV.norm(dim=1, keepdim=True).clamp(min=1e-6)
-    z = beta * torch.einsum('nd,nkd->nk', u[Up_t], v[Cp_t]) + gamma * Rp_t
+    z = beta * torch.einsum('nd,nkd->nk', u[Up_t], v[Cp_t]) + gamma * Rp_t + (XB[Cp_t] if SB_ > 0 else 0)
     zz = torch.cat([z, cu_t[Up_t][:, None]], 1); yy = torch.cat([Yp_t, yo_t[:, None]], 1)
-    ll = (torch.log_softmax(zz, 1) * yy).sum() + torch.log_softmax(beta * torch.einsum('nd,nkd->nk', u[Wu_t], v[Cw_t]), 1)[:, 0].sum()
-    return ll - 0.5 * ((XU ** 2).sum() + (XV ** 2).sum()) + (KAP * (v * V0_t).sum(1)).sum(), ll
+    ll = (torch.log_softmax(zz, 1) * yy).sum() + torch.log_softmax(beta * torch.einsum('nd,nkd->nk', u[Wu_t], v[Cw_t]) + (XB[Cw_t] if SB_ > 0 else 0), 1)[:, 0].sum()
+    pb = -0.5 * (XB ** 2).sum() / SB_ ** 2 if SB_ > 0 else 0.0
+    return ll - 0.5 * ((XU ** 2).sum() + (XV ** 2).sum()) + (KAP * (v * V0_t).sum(1)).sum() + pb, ll
 SU, SV = [], []; mU = np.zeros((NU, 8)); mV = np.zeros((NI, 8)); ns = 0
 for it in range(BURN + STEPS):
-    lp, ll = logpost(); gU, gV = torch.autograd.grad(lp, [XU, XV])
+    lp, ll = logpost(); grads = torch.autograd.grad(lp, [XU, XV] + ([XB] if SB_ > 0 else [])); gU, gV = grads[0], grads[1]
     with torch.no_grad():
         XU += eU * gU + NZ_ * torch.sqrt(2 * eU) * torch.randn_like(XU); XV += eV * gV + NZ_ * torch.sqrt(2 * eV) * torch.randn_like(XV)
+        if SB_ > 0:
+            XB += eB * grads[2] + NZ_ * torch.sqrt(2 * eB) * torch.randn_like(XB); XB -= XB.mean()   # centred (sum 0)
         if NZ_ == 0:   # MAP: directions only; keep |x| = sqrt(8) so no-data rows never collapse to zero
             XU.mul_(np.sqrt(8) / XU.norm(dim=1, keepdim=True).clamp(min=1e-6)); XV.mul_(np.sqrt(8) / XV.norm(dim=1, keepdim=True).clamp(min=1e-6))
     if it >= BURN:
         u = unit(XU.detach().numpy().astype(np.float64)); v = unit(XV.detach().numpy().astype(np.float64)); mU += u; mV += v; ns += 1
         if (it - BURN) % THIN == 0: SU.append(u.astype(np.float16)); SV.append(v.astype(np.float16))
     if it % 100 == 0 or it == BURN + STEPS - 1:
-        log(f'it {it}: loglik {float(ll.detach()):.1f} | cos(V, init) {float((unit(XV.detach().numpy().astype(np.float64)) * V0).sum(1).mean()):.4f}')
+        log(f'it {it}: loglik {float(ll.detach()):.1f} | sd(b) {float(XB.detach().std()):.3f} | cos(V, init) {float((unit(XV.detach().numpy().astype(np.float64)) * V0).sum(1).mean()):.4f}')
 np.savez(os.environ.get('OUTS', 'work_c5/r45_samples.npz'), U=np.stack(SU), V=np.stack(SV), mU=unit(mU / ns).astype(np.float32),
-         mV=unit(mV / ns).astype(np.float32), params=np.array([beta, gamma, th[2], th[3]]), cut=CUT)
+         mV=unit(mV / ns).astype(np.float32), B=XB.detach().numpy().astype(np.float32), params=np.array([beta, gamma, th[2], th[3]]), cut=CUT)
 log(f'saved {len(SU)} samples (NaN check U {int(np.isnan(np.stack(SU).astype(float)).sum())} V {int(np.isnan(np.stack(SV).astype(float)).sum())})')
