@@ -97,3 +97,4 @@
 11-03 13:59	r87lr_s0_c13s	box/work/r87/r87lr_va_seed0.npy	box/work/box3/repro/c13s/box2_combo13s_va.npy	0.80826	0.914	0.81913	house -0.00000 (1/4) folds [-2.e-05  0.e+00 -1.e-05  1.e-05], cand weight 1.2/48
 11-03 14:00	r87lr_s0_c13s	box/work/r87/r87lr_va_seed0.npy	box/work/box3/repro/c13s/box2_combo13s_va.npy	0.80826	0.914	0.81913	house -0.00000 (1/4) folds [-2.e-05  0.e+00 -1.e-05  1.e-05], cand weight 1.2/48
 11-03 14:00	r87fm_s0_c13s	box/work/r87/r87fm_va_seed0.npy	box/work/box3/repro/c13s/box2_combo13s_va.npy	0.77971	0.801	0.81913	house -0.00001 (0/4) folds [-3.e-05  0.e+00 -1.e-05  0.e+00], cand weight 0.5/48
+11-03 14:11	r87fmreg_s0_c13s	box/work/r87/r87fmreg_va_seed0.npy	box/work/box3/repro/c13s/box2_combo13s_va.npy	0.80382	0.903	0.81913	house -0.00002 (0/4) folds [-5.e-05  0.e+00 -3.e-05  0.e+00], cand weight 1.0/48
