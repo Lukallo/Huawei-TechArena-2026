@@ -16,7 +16,7 @@ from scipy.stats import norm, rankdata
 t0 = time.time()
 def say(*a): print(f'[{time.time() - t0:5.0f}s]', *a, flush=True)
 torch.set_num_threads(int(os.environ.get('NT', 8)))
-T0, DAY = 1737331200, 86400; C4 = T0 + 4 * DAY; NU, NI = 54456, 50000
+T0, DAY = 1737331200, 86400; C4 = T0 + int(os.environ.get('CUTDAY', 4)) * DAY; NU, NI = 54456, 50000   # CUTDAY: R152 fresh-split support (cut = T0 + CUTDAY days)
 B = float(os.environ.get('BETA', 14)); C = 3.5; K = int(os.environ.get('K', 96)); KS = float(os.environ.get('KS', 0.7))
 OUTD = os.environ.get('OUTD', 'work_c5/r101'); os.makedirs(OUTD, exist_ok=True)
 T = np.load(f"{os.environ.get('DATA_DIR', 'data')}/train.npz"); T = {k: T[k] for k in T.files}
@@ -81,7 +81,11 @@ if ITEMPP:   # R109: kappa_i = tangent Fisher trace / 7 at V_MAP: beta^2 sum ove
           f'share < 20: {(kap_i < 20).mean():.3f}', flush=True)
 # exposure-profile prior direction m_u (impressions < C4 + own val slates; label-free)
 y_va = None
-PZ = np.load(os.environ.get('POOL', 'C:/Users/luka/magpie_pool/pool_r6_rg.npz')); ri = PZ['va_rowidx']; y = PZ['y_va'].astype(int); N = len(y)
+if os.environ.get('ROWS'):   # R152: any slate-contiguous train row set (10 rows per event, events at/after the cut)
+    ri = np.load(os.environ['ROWS']).astype(np.int64); y = T['r_click'][ri].astype(int); N = len(y)
+    assert N % 10 == 0 and (T['r_ev'][ri].reshape(-1, 10) == T['r_ev'][ri][::10][:, None]).all() and (T['e_ts'][T['r_ev'][ri]] >= C4).all()
+else:
+    PZ = np.load(os.environ.get('POOL', 'C:/Users/luka/magpie_pool/pool_r6_rg.npz')); ri = PZ['va_rowidx']; y = PZ['y_va'].astype(int); N = len(y)
 tu = T['r_user'][ri].astype(np.int64); ti = T['r_item'][ri].astype(np.int64); eu_v = tu[::10]
 Mx = torch.zeros(NU, 8).index_add_(0, torch.from_numpy(np.repeat(eu_np, 10)), V[Cf]).index_add_(0, torch.from_numpy(tu), V[torch.from_numpy(ti)])
 m_u = (Mx / Mx.norm(dim=1, keepdim=True).clamp(min=1e-9)).numpy()
