@@ -27,6 +27,8 @@ c1 = T['r_click'] == 1; kl = np.unique(key(T['r_user'][c1], T['r_item'][c1], T['
 k = np.union1d(k, np.setdiff1d(ke, np.union1d(k, kl)))
 wu = torch.from_numpy(k // (NI * (1 << 22))); wi = torch.from_numpy((k // (1 << 22)) % NI)
 nev = torch.bincount(eu, minlength=NU).float(); nimp = torch.bincount(Cf, minlength=NI).float()
+BUA = float(os.environ.get('BUA', 0))   # R146: beta_u = B * exp(BUA * z(log1p(events + warm-up keys))), z within this side (as val)
+_ze = np.log1p((nev + torch.bincount(wu, minlength=NU).float()).numpy()); _ze = (_ze - _ze.mean()) / _ze.std(); Bu = torch.from_numpy((B * np.exp(BUA * _ze)).astype(np.float32))
 say(f'events < C7 {len(pe):,}, warm-up keys {len(k):,}; beta {B} CPOST {CP} TAU {TAU}')
 cache = f'{OUTD}/joint_ev_b{B:g}.npz'
 if os.path.exists(cache):
@@ -70,9 +72,9 @@ def vmf(mu_b, kap_b, n):
 Us = np.zeros((NU, K, 8), np.float32); LL = np.zeros((NU, K), np.float32); LQ = np.zeros((NU, K), np.float32)
 for a in range(0, NU, 3000):
     b_ = min(NU, a + 3000); S = torch.from_numpy(vmf(mu_np[a:b_], kap[a:b_], K)); e0, e1 = eoff[a], eoff[b_]; lu = torch.from_numpy(eu_np[e0:e1] - a)
-    zz = B * torch.einsum('ekd,eid->eki', S[lu], V[Ce[e0:e1]]); l = torch.logsumexp(torch.cat([zz, torch.full(zz.shape[:2] + (1,), CP)], 2), 2)
+    zz = Bu[a:b_][lu][:, None, None] * torch.einsum('ekd,eid->eki', S[lu], V[Ce[e0:e1]]); l = torch.logsumexp(torch.cat([zz, torch.full(zz.shape[:2] + (1,), CP)], 2), 2)
     lle = (Ye[e0:e1][:, None, :] * zz).sum(2) + (Ye[e0:e1].sum(1) == 0).float()[:, None] * CP - l
-    LL[a:b_] = (torch.zeros(b_ - a, K).index_add_(0, lu, lle) + B * torch.einsum('nkd,nd->nk', S, Sw[a:b_])).numpy()
+    LL[a:b_] = (torch.zeros(b_ - a, K).index_add_(0, lu, lle) + Bu[a:b_][:, None] * torch.einsum('nkd,nd->nk', S, Sw[a:b_])).numpy()
     LQ[a:b_] = (torch.from_numpy(kap[a:b_].astype(np.float32))[:, None] * torch.einsum('nkd,nd->nk', S, mu[a:b_])).numpy(); Us[a:b_] = S.numpy()
 say('IS samples + log-likelihoods done')
 oe = np.argsort(E['r_ev'], kind='stable'); assert (E['r_ev'][oe].reshape(-1, 10) == np.arange(len(E['e_ts']))[:, None]).all()
@@ -84,7 +86,7 @@ ev_pbar = np.zeros(Ev); ev_plug = np.zeros(Ev); ev_var = np.zeros(Ev)   # R106 p
 for a in range(0, Ev, 4000):
     b_ = min(Ev, a + 4000); uu = ue[a:b_]; S = torch.from_numpy(Us[uu])
     lw = torch.from_numpy(temp[a:b_].astype(np.float32))[:, None] * torch.from_numpy(LL[uu]) - torch.from_numpy(LQ[uu])
-    w = torch.softmax(lw, 1); zz = B * torch.einsum('nkd,nid->nki', S, V[it_e[a:b_]])
+    w = torch.softmax(lw, 1); zz = Bu[torch.from_numpy(uu)][:, None, None] * torch.einsum('nkd,nid->nki', S, V[it_e[a:b_]])
     l = torch.logsumexp(torch.cat([zz, torch.full(zz.shape[:2] + (1,), CP)], 2), 2)
     pred[a:b_] = (w[:, :, None] * torch.exp(zz - l[:, :, None])).sum(1).numpy()
     pany = torch.exp(zz - l[:, :, None]).sum(2); pb = (w * pany).sum(1); ev_pbar[a:b_] = pb.numpy(); ev_var[a:b_] = (w * (pany - pb[:, None]) ** 2).sum(1).numpy()
@@ -92,7 +94,7 @@ for a in range(0, Ev, 4000):
     z1 = B * torch.einsum('nd,nid->ni', ub, V[it_e[a:b_]]); l1 = torch.logsumexp(torch.cat([z1, torch.full((len(z1), 1), CP)], 1), 1)
     ev_plug[a:b_] = torch.exp(z1 - l1[:, None]).sum(1).numpy()
 lp = np.empty(len(E['r_ev'])); lp[oe] = np.log(pred.ravel() + 1e-12)          # back to eval.npz row order
-np.savez(f"{OUTD}/r106_evstats_ev" + (f'_c{CP:g}' if CP != C else '') + (f'_tau{TAU:g}' if TAU else '') + '.npz', pbar=ev_pbar, plug=ev_plug, var=ev_var)   # per eval EVENT (event index)
-tag = f'b{B:g}' + (f'_c{CP:g}' if CP != C else '') + (f'_tau{TAU:g}' if TAU else '')
+np.savez(f"{OUTD}/r106_evstats_ev" + (f'_c{CP:g}' if CP != C else '') + (f'_tau{TAU:g}' if TAU else '') + (f'_bua{BUA:g}' if BUA else '') + '.npz', pbar=ev_pbar, plug=ev_plug, var=ev_var)   # per eval EVENT (event index)
+tag = f'b{B:g}' + (f'_c{CP:g}' if CP != C else '') + (f'_tau{TAU:g}' if TAU else '') + (f'_bua{BUA:g}' if BUA else '')
 np.save(f'{OUTD}/r101_ev_{tag}_lp.npy', lp.astype(np.float32)); np.save(f'{OUTD}/r101_ev_{tag}.npy', ((lp - lp.mean()) / lp.std()).astype(np.float32))
 say(f'saved {OUTD}/r101_ev_{tag}.npy (eval.npz row order, {len(lp):,} rows); delay h median {np.median(delay):.1f}, mean temp {temp.mean():.3f}')

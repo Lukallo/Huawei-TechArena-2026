@@ -88,6 +88,8 @@ _z = B * torch.einsum('ed,ekd->ek', torch.from_numpy(mu_np.astype(np.float32))[e
 I_u = torch.zeros(NU).index_add_(0, eu, _pa * (1 - _pa)).numpy(); del _z, _pa
 cu_sd_u = 1.0 / np.sqrt(I_u + 1.0 / 0.6 ** 2)        # prior sd 0.6 (= the between-user no-click spread) when a user has no events
 eoff = np.searchsorted(eu_np, np.arange(NU + 1))
+BUA = float(os.environ.get('BUA', 0))   # R146: per-user beta_u = B * exp(BUA * z(log1p nobs)) in the IS posterior + predictive
+_ze = np.log1p(nobs); _ze = (_ze - _ze.mean()) / _ze.std(); Bu = torch.from_numpy((B * np.exp(BUA * _ze)).astype(np.float32))
 CP = float(os.environ.get('CPOST', C))                 # (c) outside constant used in the posterior + predictive (V, U fixed)
 LWARM = float(os.environ.get('LWARM', 1)); K0D = float(os.environ.get('K0D', 0)); TAUP = float(os.environ.get('TAUP', 48))
 WANY = float(os.environ.get('WANY', 1)); TAU = float(os.environ.get('TAU', 0))                 # (d) delay tempering: ll x exp(-delay_u / TAU h) (power posterior)
@@ -112,13 +114,13 @@ def predictive(prior_k0=0.0, cu_sd=0.0):
         sd_ = cu_sd_u[a:b_, None] if (isinstance(cu_sd, str) and cu_sd == 'I') else cu_sd
         cs = torch.from_numpy((np.repeat(c_hat[a:b_, None], K, 1) + sd_ * rng.standard_normal((b_ - a, K))).astype(np.float32)) if (isinstance(cu_sd, str) or cu_sd > 0) else torch.full((b_ - a, K), CP)
         e0, e1 = eoff[a], eoff[b_]; lu = torch.from_numpy(eu_np[e0:e1] - a)
-        zz = B * torch.einsum('ekd,eid->eki', S[lu], V[Ce[e0:e1]])
+        zz = Bu[a:b_][lu][:, None, None] * torch.einsum('ekd,eid->eki', S[lu], V[Ce[e0:e1]])
         l = torch.logsumexp(torch.cat([zz, cs[lu][:, :, None]], 2), 2)
         lle = (Ye[e0:e1][:, None, :] * zz).sum(2) + (Ye[e0:e1].sum(1) == 0).float()[:, None] * cs[lu] - l
         if WANY != 1:   # R138: weight the has-click part log P(any|u) / log P(none|u); which-item part kept at 1
             hz = (Ye[e0:e1].sum(1) > 0).float()[:, None]; li = torch.logsumexp(zz, 2)
             lle = hz * ((Ye[e0:e1][:, None, :] * zz).sum(2) - li) + WANY * (hz * (li - l) + (1 - hz) * (cs[lu] - l))
-        ll = torch.zeros(b_ - a, K).index_add_(0, lu, lle) + LWARM * B * torch.einsum('nkd,nd->nk', S, Sw[a:b_])   # (2) warm-up weight
+        ll = torch.zeros(b_ - a, K).index_add_(0, lu, lle) + LWARM * Bu[a:b_][:, None] * torch.einsum('nkd,nd->nk', S, Sw[a:b_])   # (2) warm-up weight
         if TAU > 0: ll = ll * torch.from_numpy(temp_u[a:b_].astype(np.float32))[:, None]
         if K0D > 0:   # (1) drift prior: + kappa0 * exp(-delay/TAUP) * u . u_MAP (log vMF, keeps the direction as the data fades)
             ll = ll + torch.from_numpy((K0D * np.exp(-delay_h[a:b_] / TAUP)).astype(np.float32))[:, None] * torch.einsum('nkd,nd->nk', S, mu[a:b_])
@@ -137,7 +139,7 @@ def predictive(prior_k0=0.0, cu_sd=0.0):
             Vk = VS_t[torch.from_numpy(ti.reshape(-1, 10)[a:b_])][:, :, kidx, :]          # (n, 10 items, K, 8)
             zz = B * torch.einsum('nkd,nikd->nki', S, Vk)
         else:
-            zz = B * torch.einsum('nkd,nid->nki', S, Vv[a:b_])
+            zz = Bu[torch.from_numpy(uu)][:, None, None] * torch.einsum('nkd,nid->nki', S, Vv[a:b_])
         l = torch.logsumexp(torch.cat([zz, cs[:, :, None]], 2), 2)
         pred[a:b_] = (w[:, :, None] * torch.exp(zz - l[:, :, None])).sum(1).numpy()
         # R106: per-event posterior stats of P(any click) = sum over the slate of p (outside option in the softmax)
@@ -154,15 +156,15 @@ cols = {}
 for a in ARMS:
     if a == 'f24':
         _pr = predictive(); cols[a] = std(np.log(_pr + 1e-12))
-        np.savez(f'{OUTD}/r106_evstats' + (f'_c{CP:g}' if CP != C else '') + (f'_tau{TAU:g}' if TAU else '') + (f'_wany{WANY:g}' if WANY != 1 else '') + os.environ.get('TAG', '') + '.npz', **EV_STATS)
-        np.save(f'{OUTD}/r101_raw_' + (f'c{CP:g}' if CP != C else 'c3.5') + (f'_tau{TAU:g}' if TAU else '') + (f'_k0d{K0D:g}_taup{TAUP:g}' if K0D else '') + (f'_lw{LWARM:g}' if LWARM != 1 else '') + (f'_jlw{JLW:g}' if JLW != 1 else '') + (f'_wany{WANY:g}' if WANY != 1 else '') + os.environ.get('TAG', '') + '_p.npy', _pr.astype(np.float32))
+        np.savez(f'{OUTD}/r106_evstats' + (f'_c{CP:g}' if CP != C else '') + (f'_tau{TAU:g}' if TAU else '') + (f'_wany{WANY:g}' if WANY != 1 else '') + (f'_bua{BUA:g}' if BUA else '') + os.environ.get('TAG', '') + '.npz', **EV_STATS)
+        np.save(f'{OUTD}/r101_raw_' + (f'c{CP:g}' if CP != C else 'c3.5') + (f'_tau{TAU:g}' if TAU else '') + (f'_k0d{K0D:g}_taup{TAUP:g}' if K0D else '') + (f'_lw{LWARM:g}' if LWARM != 1 else '') + (f'_jlw{JLW:g}' if JLW != 1 else '') + (f'_wany{WANY:g}' if WANY != 1 else '') + (f'_bua{BUA:g}' if BUA else '') + os.environ.get('TAG', '') + '_p.npy', _pr.astype(np.float32))
     elif a.startswith('cold'): cols[a] = std(np.log(predictive(prior_k0=float(a[4:])) + 1e-12))
     elif a == 'cuI': cols[a] = std(np.log(predictive(cu_sd='I') + 1e-12))
     elif a.startswith('cu'): cols[a] = std(np.log(predictive(cu_sd=float(a[2:])) + 1e-12))
     elif a.startswith('shr'):
         f = cols.get('f24'); f = f if f is not None else std(np.log(predictive() + 1e-12)); kk = float(a[3:]); n_ = np.repeat(nobs[eu_v], 10)
         cols[a] = std(f * n_ / (n_ + kk))
-    np.save(f'{OUTD}/r101_{a}_b{B:g}' + (f'_c{CP:g}' if CP != C else '') + (f'_tau{TAU:g}' if TAU else '') + (f'_k0d{K0D:g}_taup{TAUP:g}' if K0D else '') + (f'_lw{LWARM:g}' if LWARM != 1 else '') + ('_itempp' if ITEMPP else '') + (f'_jlw{JLW:g}' if JLW != 1 else '') + (f'_wany{WANY:g}' if WANY != 1 else '') + os.environ.get('TAG', '') + '_va.npy', cols[a].astype(np.float32)); say(f'arm {a}: standalone AUC {AUC(y, cols[a]):.5f}')
+    np.save(f'{OUTD}/r101_{a}_b{B:g}' + (f'_c{CP:g}' if CP != C else '') + (f'_tau{TAU:g}' if TAU else '') + (f'_k0d{K0D:g}_taup{TAUP:g}' if K0D else '') + (f'_lw{LWARM:g}' if LWARM != 1 else '') + ('_itempp' if ITEMPP else '') + (f'_jlw{JLW:g}' if JLW != 1 else '') + (f'_wany{WANY:g}' if WANY != 1 else '') + (f'_bua{BUA:g}' if BUA else '') + os.environ.get('TAG', '') + '_va.npy', cols[a].astype(np.float32)); say(f'arm {a}: standalone AUC {AUC(y, cols[a]):.5f}')
 
 # ---------------- laptop screen: offset over BASE + 0.07 * f24 (combo14b stand-in when BASE = combo13s/14b is not local)
 if os.environ.get('BASE'):
