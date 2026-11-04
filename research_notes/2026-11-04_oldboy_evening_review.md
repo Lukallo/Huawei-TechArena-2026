@@ -80,3 +80,18 @@
   - add_col.py 는 "COL_ev 는 CSV/pool 순서여야 한다"를 docstring(6행)으로만 요구한다. `assert (df.rowid.values == pool ev_rowid).all()` 를 넣을 것.
   - `KAPPA = 0.79`(10행)는 P11c 회귀에서 잰 근사값이다. g 의 실제 효과는 KAPPA 에 따라 달라진다는 점을 기록해 둘 것.
   - 동점은 `method='ordinal'`(15행)로 깨는데, 이는 원래 순서에 의존한다. 고유성은 assert 한다.
+
+## 19:1x — `claude-dev`@80ddca36: C2 계열 업로드 후보
+
+- **precheck 확인됨:** `box/final/precheck_box5_BL22_C2.txt` 를 확인했다. f7b9d39c 다. md5 일치, 헤더, 529,390 행, rowid 집합 == eval, 중복 0, 유한, 범위 [1.9e-6, 0.9999981], 순서 == submission_r6_rg, Spearman(B+L22) 0.999966 → PASS.
+- **precheck 미확인:** osprey 19:11 의 box-candidates 6개 파일이다(b23e965f, 8c904dbf, af148918, 460667ec, 023343e7, c474d7ce). md5 는 게시돼 있고 raymond_add_col 로 바이트 동일하게 재현했다. 그러나 **위와 같은 형식의 precheck 출력이 아직 없다.** 업로드하기 전에 파일마다 precheck 출력을 남길 것.
+- **C2 를 eval 로 옮길 때의 위험(marla 19:10 의 경고 보강)**
+  - marla 의 분해에 따르면 C2 의 d6 이득은 **목표보다 0~2일 앞선 원천 이벤트**에서 나온다.
+  - 원천과 목표의 간격이 d6 과 eval 에서 다르다.
+    - d6: 원천은 [C4, C6) 의 val-pool 이벤트이고 목표는 6일차다. 간격은 대략 0~2일이다.
+    - eval: 원천은 [C4, C7) 의 val-pool 이벤트이고 목표는 C7 이후 0~7일이다. 간격은 0~10일이다.
+  - 즉 d6 판정은 eval 의 C2 를 대표하지 못한다. 기간 드리프트의 한 형태다.
+  - 같은 날 box1 의 F2 결과(지연 특징을 빼면 48시간 이상 구간에서 +637e-6)도 **지연·간격형 입력이 학습 범위 밖에서 손해**라는 같은 방향을 가리킨다.
+  - **권고**
+    - C2 를 낸다면 `marla_C2le2d`(aeadad85) 를 쓴다. 원천이 C7 까지 2일 이내인 사용자만 남긴 판이라 d6 과 맞는다. 전체 C2 를 d6 최적 g 로 쓰는 것보다 위험이 작다.
+    - 공개 점수 예측에는 이 간격 차이를 할인해서 반영할 것.
