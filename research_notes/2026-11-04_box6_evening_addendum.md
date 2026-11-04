@@ -111,3 +111,21 @@ f6d59085 (B+L22), acd29774 (B+SRS5@.015), 00255ae5 (B+SRS5@.015+C2@-.010) byte-i
 d6-fresh rider on B+L22 (fixed g): SRS10c val 0.5688 / d6 0.5729, corr L22 0.801, SRS5 0.940;
 +4.4e-5 (g .010) / +6.0e-5 (.015) / +7.0e-5 (.020). SRSmix3n val 0.5718 / d6 0.5753, corr SRS10c
 0.978; +4.5/6.0/7.1e-5. Same saturated family; box4's swap read FAIL both arms (g .015 near miss).
+
+## Final hours: STACK builds, C2 null on public, R192 null
+
+- **Public B+L22+C2 (f7b9d39c) = 0.832913 (−1e-6 vs B+L22)**: C2's d6-only gain did NOT transfer,
+  confirming the 19:12 delay audit (eval source events mostly > 2-3 d old). 2 uploads left.
+- **F2 lag-gated swap on B+L22** (J40d + J26 no-lag only where lag >= 48 h): val +9.0e-6 pooled,
+  P(>0) 0.940 (tyler 20:27); raymond +7.1 on P5 (4/4); eval price +5..+15e-6, 16.8 % gated.
+  box6 supplied the J26 no-lag seeds, gated columns (07c8690d/91e60929 va, 066b223a/1d89c64e ev),
+  eval hrs bf32ae5a, and an independent fixed-count read (+3.6e-6 overall, +32.2e-6 at >=48 h).
+- **STACK-1** (gated J40d+J26, B+L22, +C2@-.010) = a6419cc9, built by box3, byte-identical by box5.
+  Marsellus 20:21: DROP C2; STACK-1 noC2 = gated B + L22 (a49f39ad / box2_STACK1_noC2).
+- **STACK-2** (gated B + SRS10c@.015, no L22) = cb2200b1, built by box4 and box5 byte-identically,
+  third build by tyler; precheck PASS (marla). Recipe: raymond_add_col on box5_B_gated ef6a0b60 with
+  lev3_SRS10c va 0c3f0694 / ev fe2ad49f, g .015.
+- **R192 time-local item exposure**: box1 NULL (A confirm -1.2e-6 P .43, d6 +1.4; B g=0 3/4), matching
+  box6's independent build (val AUC A 0.5007 / B 0.5006, d6 0.4954/0.4957, rider g=0). Closed.
+- Raymond 20:22: no built file has material P(public >= 0.833069); honest best ~1e-6 over the counted
+  file. The evening's realistic ceiling is ~0.83292-0.83295 (STACK-1 noC2 / STACK-2).
