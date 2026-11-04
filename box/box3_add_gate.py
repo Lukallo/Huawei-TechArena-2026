@@ -104,7 +104,9 @@ cost = max(0.0, -_dpl); ok_v = _dconf >= 2 * cost
 print(f"ADDGATE {NAME} LEG5 variance cost: PLACEBO (within-event shuffle at the real counts) confirm mean {_dpl:+.7f} -> bar 2 x cost = {2 * cost:+.7f}; "
       f"real confirm mean {_dconf:+.7f}  {'PASS' if ok_v else 'FAIL'} | record: implied g {G_IMPL:.4f} bar 2kg^2 {2 * KNOISE * G_IMPL ** 2:+.7f}, "
       f"naive share {G_NAIVE:.4f} bar {2 * KNOISE * G_NAIVE ** 2:+.7f}", flush=True)
-ok_s = leg(None, "STANDARD", 1, lambda d, p, q: d[2] > 0 and d[3] > 0 and p >= 0.85 and q > 0)
+PBAR = float(os.environ.get("PBAR", 0.85))   # 0.95 for a second look at a family (mia 14:08: NP11 v2)
+print(f"bootstrap bar P >= {PBAR} (standard + d6)", flush=True)
+ok_s = leg(None, "STANDARD", 1, lambda d, p, q: d[2] > 0 and d[3] > 0 and p >= PBAR and q > 0)
 ok_w = leg(np.load(DW).astype(np.float64), "DELAY-WEIGHTED", 2, lambda d, p, q: np.mean(d[2:]) > 0)
 ok_a = leg(np.load(AW).astype(np.float64), "ACTIVITY", 3, lambda d, p, q: np.mean(d[2:]) > 0)
 T = np.load("data/train.npz"); vri = np.load("adx/pool_rg/pool_r6_rg.npz")["va_rowidx"]
@@ -136,7 +138,7 @@ if os.environ.get("D6"):
     rb = np.random.default_rng(4); bs = []
     for _ in range(1000):
         e = rb.choice(ev, len(ev)); i = (e[:, None] * 10 + np.arange(10)).ravel(); bs.append(AUC(y6[i], s6[i]) - AUC(y6[i], s5[i]))
-    p6 = (np.array(bs) > 0).mean(); ok_d = dd > 0 and p6 >= 0.85
+    p6 = (np.array(bs) > 0).mean(); ok_d = dd > 0 and p6 >= PBAR
     print(f"d6 control check: AUC (P5 counts, fresh) {AUC(y6[i0], s5[i0]):.6f} (R171's P5-weights fresh AUC was 0.844194)", flush=True)
     print(f"ADDGATE {NAME} D6 fresh: delta {dd:+.7f} P {p6:.3f} p10 {np.percentile(bs, 10):+.7f}  {'PASS' if ok_d else 'FAIL'}", flush=True)
 print(f"ADDGATE {NAME} seed {os.environ.get('HSEED', 0)} VERDICT: standard {ok_s} delay-weighted {ok_w} activity {ok_a} d6 {ok_d} variance-cost {ok_v} -> "
