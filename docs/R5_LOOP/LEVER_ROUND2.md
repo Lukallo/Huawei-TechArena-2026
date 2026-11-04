@@ -42,10 +42,14 @@ Harness check: Fable L1 = va +7.26e-5 7/8 (w 0.024), d6 (box4_L1_d6) +4.53e-5 6/
 | 20 | Segment x group x tb residual (L22 x L1 three-way, relative to the product of the two shrunk rates) | `lev2_L22tb_{va,d6}` (`lev2/l22tb.py`) | -0.06 (4/8) | +0.09 (7/8) | DEAD: L1 and L22 do not interact |
 | 21 | L22 k40 with k-means seeds 1, 2 | `lev2_L22_s{1,2}_k40` | +1.33 (6/8), +0.87 (4/8) | +13.6 (7/8), +10.2 (6/8) | k40 seed 0's +4.66 on val was a good draw too |
 | 22 | **L22B30**: bag of 30 L22 columns (NMF seeds 0-2 x k-means seeds 0-4 x 20 / 40 segments), mean of z; mean pairwise corr 0.79 val / 0.81 d6 / 0.85 eval | `data/r8/d6/lev2_L22B30_{va,d6,ev}.npy` (`lev2/l22bag.py`) | **+3.08 (6/8)** w +0.0175, folds [-0.4 5.5 7.0 2.4 -7.7 1.1 8.1 6.6]; vaW +2.59 (5/8) | **+16.51 (7/8)** w +0.034 | the construction-noise-free L22. Same val mean as seed 0 (folds [3.3 2.9 5.6 0.8 -1.8 0.7 6.0 6.8]); one fold is far negative, so 6/8 |
+| 23 | (after 17:13, members only) Member: test 3's LightGBM plus a cheap co-click SVD taste view (k 32 SVD of the user x item click graph < cut incl. visible-history clicks; all-history and recency-weighted Rocchio cosines, last-click cosine, slate-relative versions) | `m4_tes` (`lev2/tefeat2.py`, `lev2/m4_tes.py`) | alone 0.610; family 0/8 (w 0) | alone 0.647; family 0/8 | DEAD: co-click SVD taste is weak here (cos alone 0.553 on val) |
+| 24 | Member: asymmetric item-to-item choice model (FISM-style) trained as an 11-way softmax (10 slate items + no-click) on every event < cut, history-side and candidate-side embeddings, recency-weighted query; then with per-user embeddings and per-user outside bias | `m5*` (`lev2/fism.py`, torch, 20 s per fit) | alone 0.527-0.553 for 5 settings (dim 16/32, reg 1e-6..1e-3, 1-3 epochs); train loss falls to 0.9-1.3 (memorises) while val stays at chance level | - | DEAD: 393k labelled events cannot fit 50k-item choice embeddings from scratch; the fleet's members get their taste from the sphfit item vectors, which is where test 25 starts |
+| 25 | Member: test 3's LightGBM plus sphfit taste (k20_prod, k24_lw, k28_prod item vectors fitted at each frame's own cut; all-history and recency-weighted Rocchio cosines, slate-relative and slate-max versions) | `m6_sph` (`lev2/tefeat3.py`, `lev2/m6_sph.py`, about 2 min per leg) | alone **0.806**, Spearman with P5 0.951; family w 0 (0/8) | alone 0.827; family -1.26 (0/8) | DEAD: a different context view does not decorrelate a member whose strength comes from the shared sphfit taste (the fleet's "0.815 standalone at rho 0.9" law holds) |
+| 26 | Member: the same features with a lambdarank (within-event) objective instead of binary | `m7_rank` (`lev2/m7_rank.py`) | alone 0.800; family -0.20 (0/8); rider -0.77 (2/8) | alone 0.821; family +0.83 (5/8) | DEAD |
 
 ## HANDOFF
 
-### H1. L22 seg20 rider on P5 (passes both legs)
+### H1. L22 seg20 rider on P5 (passes both legs; FINAL, posted to the box as JOB r8-5)
 - **What:** user segment x item group lift (Fable round 2's L22, construction unchanged). Labels strictly < cut; NMF groups
   and k-means segments use impressions < cut plus the target rows' own slates (label-free).
 - **Files (pool order):** val `data/fable_L22_seg20_va.npy` (md5 1d422800, pool `va_rowidx` order); eval
@@ -74,3 +78,8 @@ Harness check: Fable L1 = va +7.26e-5 7/8 (w 0.024), d6 (box4_L1_d6) +4.53e-5 6/
 On d6, halving P5's R102 offset (fixed g -0.01 on z(R102)) reads +4.83e-5 (8/8); on val it costs -0.37e-5 (3/8). The
 fleet's R175 already tested removing / half-weighting R102 and found it dead on val, and offsets have not carried to
 public, so I am not proposing a probe. Record only: user click-propensity terms (R102, u_anyrate) want w < 0 at C6.
+
+## Close (17:40 UTC, handed to round 3)
+Round 2 result: one pass (H1, L22 seg20). No member passed: every cheap member is either too weak (0.55-0.65 without
+sphfit taste) or too correlated (0.80-0.81 with it, Spearman 0.95 with P5, rank-blend weight 0). Member scripts are in
+`scripts_r8/lev2/` (tefeat*.py, m3_te.py, m6_sph.py, m7_rank.py, fism.py) for round 3.
