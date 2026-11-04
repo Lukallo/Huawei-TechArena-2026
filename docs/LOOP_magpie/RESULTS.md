@@ -253,3 +253,4 @@ B11 (JOB-35) unblocked at a354823 (event-contiguity assert).
 - 2026-11-04 02:59 UTC R155 per-event age weight in f24 IS posterior (exp((C4-t)/tau), tau 48/96/192/-96 h, on jb015bu03): DEAD (confirm -0.000006..+0.000001; box1 old-taste gain does not carry into the posterior).
 - 2026-11-04 03:38 UTC R154 posterior-sd event offset: DEAD in box3 FINAL joint (03:11: FINAL + ppsd +0.000288 vs FINAL +0.000306).
 - 2026-11-04 04:04 UTC Fable6 (taste-estimator gap in the f24 posterior): user-side single-vector posterior SATURATED; dead: EM sweep, unnormalised U, eps-contaminated clicks, zero-inflation, click consistency beta, posterior resultant, item intercepts at fixed or joint U,V (joint refit -0.00008..-0.00013), BUAP predictive-only beta (0.4 +0.000002 conf). Gap = information limit (warm-up clicks without slates).
+- 2026-11-04 04:05 UTC R45 Langevin PP ladder DEAD on real C4 chain (osprey 04:04: twin +0.024 -> real +0.0007 = count control).
