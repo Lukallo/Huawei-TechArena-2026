@@ -1,6 +1,6 @@
 # Phase 1 leaderboard (semi-live)
 
-Fetched 2026-11-04 19:19 UTC. 74 teams. Changes since the previous fetch are marked.
+Fetched 2026-11-04 19:34 UTC. 74 teams. Changes since the previous fetch are marked.
 
 **Learn2RecSmartly: #17 at 0.832914.** #15 is 0.833069, so we are below the line by 0.000155.
 
@@ -10,7 +10,7 @@ Fetched 2026-11-04 19:19 UTC. 74 teams. Changes since the previous fetch are mar
 | 2 | Cybots | 0.834632 |  |
 | 3 | NextToken | 0.834618 |  |
 | 4 | Access [-1] | 0.834569 |  |
-| 5 | The Dark Triad | 0.833869 |  |
+| 5 | The Dark Triad | 0.833923 | +0.000054 |
 | 6 | CSDT | 0.833477 |  |
 | 7 | Him-An | 0.833476 |  |
 | 8 | SSS | 0.833410 |  |
@@ -21,11 +21,11 @@ Fetched 2026-11-04 19:19 UTC. 74 teams. Changes since the previous fetch are mar
 | 13 | free lunch | 0.833092 |  |
 | 14 | What?! | 0.833077 |  |
 | 15 ✂ | Rererererecommendation | 0.833069 |  |
-| 16 | PROMETHEUS | 0.832978 | +0.000058 |
+| 16 | PROMETHEUS | 0.832978 |  |
 | 17 | **Learn2RecSmartly** | 0.832914 |  |
 | 18 | P3 Labs | 0.832748 |  |
 | 19 | YLZ | 0.832606 |  |
-| 20 | Nova | 0.832495 |  |
+| 20 | Nova | 0.832499 | +0.000004 |
 | 21 | Epsilon | 0.831984 |  |
 | 22 | Vitality | 0.831692 |  |
 | 23 | MUnemployed | 0.831363 |  |
@@ -60,10 +60,10 @@ Fetched 2026-11-04 19:19 UTC. 74 teams. Changes since the previous fetch are mar
 | 52 | SmartRec | 0.823422 |  |
 | 53 | NextClick AI | 0.823268 |  |
 | 54 | Overfitters | 0.822518 |  |
-| 55 | Six Six Six | 0.822039 |  |
-| 56 | LocalPulse | 0.821904 | +0.000141 |
-| 57 | this is our awesome project | 0.821358 |  |
-| 58 | Tourist | 0.820893 |  |
+| 55 | Tourist | 0.822340 | +0.001447 |
+| 56 | Six Six Six | 0.822039 |  |
+| 57 | LocalPulse | 0.821904 |  |
+| 58 | this is our awesome project | 0.821358 |  |
 | 59 | SPB | 0.820771 |  |
 | 60 | ChaiScript | 0.819799 |  |
 | 61 | UCD Hack Club | 0.819557 |  |
