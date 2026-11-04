@@ -96,7 +96,10 @@
    "c3": "rglgb_c3_va.npy",
    "c3_md5": "db98c0cc",
    "x_c4_col_md5": "766e3d96",
-   "x_c3_col_md5": "5f40ae1e"
+   "x_c3_col_md5": "5f40ae1e",
+   "d6": "rglgb_d6_va.npy",
+   "d6_md5": "7d401fad",
+   "d6_cleared": "mia 11:59"
   },
   {
    "name": "mg_l1b",
@@ -167,7 +170,10 @@
    "c3": "rggen_c3_va.npy",
    "c3_md5": "dac9a384",
    "x_c4_col_md5": "d554967a",
-   "x_c3_col_md5": "e591e8c8"
+   "x_c3_col_md5": "e591e8c8",
+   "d6": "rggen_d6_va.npy",
+   "d6_md5": "873f78cf",
+   "d6_cleared": "mia 11:59"
   },
   {
    "name": "box2_l15_l14hg6",
