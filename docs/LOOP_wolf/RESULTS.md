@@ -111,3 +111,10 @@ BUA 0.1 +0.0000312 | 0.2 +0.0000335 | 0.3 +0.0000365 [-0.2 6.2 3.1 5.6] | 0.45 +
 confirm halves): 0.2 select -0.26 / confirm +1.03 (P 0.84); **0.3 select +0.05 / confirm +1.23 [+0.1 +2.3] e-5, P 0.854, p10 -0.29e-5**;
 0.45 -0.19 / +1.39 (P 0.83); 0.6 +0.02 / +0.65 (P 0.67). Selected BUA 0.3: confirm both halves > 0 and P 0.854 (rule >= 0.85) but p10 < 0:
 a ~+0.00001 swap at best. Files docs/LOOP_wolf/out/wolf_w6bu03_va.npy b9326338 / _ev.npy 95b2493d (corr W6b 0.973 va / 0.962 ev).
+GRID B (W6b side) continued, paired vs shipped P5 (select {0,1} / confirm {2,3}, e-5), 2 IS seeds unless noted:
+BUA 0.3 x evidence z: events -0.37 / +1.74 (P 0.88, p10 < 0); warm -0.44 / +0.92; clicks -0.47 / +1.05; all (shipped z) +0.05 / +1.23.
+BUA 0.3 x KS: 0.5 +0.87 / +0.83 (P 0.76); 0.7 +0.05 / +1.23 (0.85); **1.0 +2.18 / +2.17 (P 0.93)**; 1.5 +0.18 / +0.87 (0.77); 2.0 +0.12 / +0.57 (0.70).
+KS 1.0 x BUA: 0 +0.99 / +1.18 (P 0.90, p10 +0.02); 0.45 +2.19 / +1.83 (0.84).
+**Re-check of the selected cell (BUA 0.3, KS 1.0) on fresh IS seeds 2-7: -0.05 / +1.16 (P 0.82); 8 seeds 0-7: +0.38 / +1.21 (P 0.84).**
+-> the +2.2 was IS noise in seeds 0-1 (jules: REPLACE-arm IS noise floor ~5e-6). VERDICT: per-user beta in W6b = ~+0.00001 over shipped P5,
+NOT confirmed; wolf_w6bu03 (b9326338 / 95b2493d) withdrawn as a ratkov95 rider. Lesson: average >= 6 IS seeds per grid cell before selecting.

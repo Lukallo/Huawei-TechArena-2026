@@ -30,7 +30,8 @@ say(f'mode {MODE}: events < cut {len(pe):,}, warm-up keys {len(k):,}, start V {J
 wu = torch.from_numpy(k // (NI * (1 << 22))); wi = torch.from_numpy((k // (1 << 22)) % NI)
 # all rows incl. warm-ups as (user, item, y)
 AU = torch.cat([ru, wu]); AI = torch.cat([rI, wi]); AY = torch.cat([ry, torch.ones(len(wu))])
-_ev = torch.bincount(ru, minlength=NU).numpy() / 10.0; _wk = torch.bincount(wu, minlength=NU).numpy(); _l = np.log1p(_ev + _wk)
+_ev = torch.bincount(ru, minlength=NU).numpy() / 10.0; _wk = torch.bincount(wu, minlength=NU).numpy(); _ck = torch.zeros(NU).index_add_(0, ru, ry).numpy()
+ZM = os.environ.get('ZMODE', 'all'); _l = np.log1p({'all': _ev + _wk, 'events': _ev, 'warm': _wk, 'clicks': _ck + _wk}[ZM])
 ZU = ((_l - _l.mean()) / _l.std()).astype(np.float32); BUF = torch.from_numpy(np.exp(BUA * ZU).astype(np.float32))   # per-user beta factor (R146)
 WW = float(os.environ.get('W_WARM', 1)); AW = torch.cat([torch.ones(len(ru)), torch.full((len(wu),), WW)])
 nU = torch.bincount(AU, minlength=NU).float(); nI = torch.bincount(AI, minlength=NI).float()
@@ -111,7 +112,7 @@ for s in range(0, len(need), 3000):
     plug[vr] = torch.sigmoid(a + bI[vi[vr]] + BL * (Un_[torch.from_numpy(vu[vr])] * Vn[vi[vr]]).sum(1)).numpy()
 from sklearn.metrics import roc_auc_score as AUC
 lg = lambda p: np.log(p + 1e-9) - np.log(1 - p + 1e-9); std = lambda v: ((v - v.mean()) / v.std()).astype(np.float32)
-sx = '_va' if MODE == 'va' else '_ev'; tg = f'bl{BL:g}' + (f'_sa{SA:g}' if SA else '') + (f'_bi{BI_S:g}' if BI_S else '') + (f'_sb{SB:g}' if SB else '') + (f'_auf{AUFIT:g}' if AUFIT else '') + (f'_bua{BUA:g}' if BUA else '') + os.environ.get('SFX', '')
+sx = '_va' if MODE == 'va' else '_ev'; tg = f'bl{BL:g}' + (f'_sa{SA:g}' if SA else '') + (f'_bi{BI_S:g}' if BI_S else '') + (f'_sb{SB:g}' if SB else '') + (f'_auf{AUFIT:g}' if AUFIT else '') + (f'_bua{BUA:g}' if BUA else '') + (f'_z{ZM}' if ZM != 'all' else '') + (f'_ks{KS:g}' if KS != 0.7 else '') + os.environ.get('SFX', '')
 np.save(f'{OUTD}/w6_pp_{tg}{sx}.npy', std(lg(pred))); np.save(f'{OUTD}/w6_plug_{tg}{sx}.npy', std(lg(plug)))
 np.save(f'{OUTD}/w6_raw_{tg}{sx}.npz.npy', np.stack([pred, plug]).astype(np.float32))
 say(f'saved {tg}{sx}: rows {len(pred):,}, mean p PP {pred.mean():.4f}, plug {plug.mean():.4f}' + (f'; AUC PP {AUC(y, pred):.5f}, plug-in {AUC(y, plug):.5f}' if MODE == 'va' else ''))
