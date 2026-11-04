@@ -72,7 +72,8 @@ import os, json
 REAL = os.environ.get('REAL', 'data/train.npz')
 TWINS = [('v3', '/home/dcvetkovic/work/perftest/box6_jobs/r6/work_c4/twin3/train.npz'),
          ('v4', '/home/dcvetkovic/work/perftest/box6_tmp/tw4/box6_twin4q03_train.npz'),
-         ('v5', '/home/dcvetkovic/work/perftest/box6_tmp/tw5/box6_twin5_train.npz')]
+         ('v5', '/home/dcvetkovic/work/perftest/box6_tmp/tw5/box6_twin5_train.npz'),
+         ('v6q', 'box/work/twin6q/train.npz')]
 R = stats(load(REAL)); log('real done')
 out = {'real': R, 'twins': {}}
 for name, path in TWINS:
