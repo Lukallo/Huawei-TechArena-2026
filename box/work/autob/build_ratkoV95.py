@@ -39,7 +39,7 @@ for k, g in G.items():
     wm = np.abs(np.bincount(rev, ze) / np.bincount(rev)).mean()
     print(f"{k:12s} {g:+8.4f} {zv.std():6.3f} {ze.std():6.3f} {ze.mean():+8.3f} {wm:16.4f}")
     offv += g * zv; offe += g * ze
-json.dump(dict(variant=V, g=G, src={k: SRC[k] for k in G if k in SRC}, swap=(("fm_f24 (NOSWAP)",) if os.environ.get("NOSWAP") else ("magpie_f24jb015bu03", "06906e8d", "716525fe")), winsor=os.environ.get("WINSOR", "1")), open(f"{P}/recipe.json", "w"), indent=1)
+json.dump(dict(variant=V, g=G, src={k: SRC[k] for k in G if k in SRC}, swap=(("fm_f24 (NOSWAP)",) if os.environ.get("NOSWAP") else ("magpie_f24jb015bu03", "06906e8d", "716525fe")), winsor=os.environ.get("WINSOR", "1"), kept_json=os.environ.get("KEPT_JSON", "box/work/box3/repro/kept_combo14a_local.json")), open(f"{P}/recipe.json", "w"), indent=1)
 np.save(f"{P}/off_va.npy", offv); np.save(f"{P}/off_ev.npy", offe)
 print(f"increment over P5: sd va {(offv - o5v).std():.4f} ev {(offe - o5e).std():.4f}", flush=True)
 if os.environ.get("NOBUILD"): sys.exit(0)
@@ -47,5 +47,5 @@ assert not os.environ.get("VA_ONLY"), "VA_ONLY refuses a CSV"
 S = "box/box3_build_va_p4.py"   # committed copy of the pinned blend / CSV writer (box2_combo_va.py lineage)
 env = dict(os.environ, OFF=f"{P}/off_va.npy:{P}/off_ev.npy:1.0", OMP_NUM_THREADS="1", BAG="16", WRITE=OUT)
 with open(f"{P}/build.log", "w") as f:
-    subprocess.run(["box/work/box3/env312/v/bin/python", S, f"{P}/out", f"{V}=box/work/box3/repro/kept_combo14a_local.json"], env=env, stdout=f, stderr=subprocess.STDOUT, check=True)
+    subprocess.run(["box/work/box3/env312/v/bin/python", S, f"{P}/out", f"{V}=" + os.environ.get("KEPT_JSON", "box/work/box3/repro/kept_combo14a_local.json")], env=env, stdout=f, stderr=subprocess.STDOUT, check=True)
 print(open(f"{P}/build.log").read().splitlines()[-2][:200])
