@@ -20,3 +20,6 @@ time_utc	owner	component	kind	base	sel_delta	conf_delta	conf_halves	P_conf	g	va_
 2026-11-04 02:17	box1	R110 b_i Langevin PP	posterior	P5	0	0	0,0	0	0	r110pp_sb0.2_va.npy	-	-	-	-	dead	g 0; posterior line closed
 2026-11-04 02:17	box1	R129 / R129b regime calibration	recalibration	P4	-0.000019	-0.000008	-,-	0.04	-	-	-	-	-	-	dead	per-event and per-candidate
 2026-11-04 02:17	box1	R138 satisfaction shift	event	P4	0	0	0,0	0	0	r138_va.npy	-	-	-	-	dead	residual corr +0.09 but g 0
+2026-11-04 02:19	vincent	agevi item age x user evidence index	within-interaction	P5+0.025pt3s2	+0.000035	+0.000028	+,+	0.866	-0.015	vincent_agevi_va.npy	58fd91da	vincent_agevi_ev.npy	0f673d6f	loop-vincent@ec7c5ac	pending	sign-stable over 4 evidence defs; on P5 alone +0.000024 conf P 0.81; box1 GridA i_age x u_* same sign, weaker confirm; borderline, joint gate only
+2026-11-04 02:19	vincent	ridge/pairwise ensemble of 96 within-slate interactions	within-ensemble	P5	-0.000486	-0.000321	-,-	0.000	-	-	-	-	-	-	dead	learned weights lose; 9-col pop family +0.000014 vs equal-weight avg +0.000055
+2026-11-04 02:00	vincent	taste(indep svd/ppmi) x user evidence (7 defs)	within-interaction	P5	-0.000011..+0.000009	<=+0.000002	mixed	<0.55	-	-	-	-	-	-	dead	taste x #events does not replicate with independent taste sources: only with the blend's own (R25/K24/b14) taste
