@@ -1,0 +1,5 @@
+A: AUC 0.812181 within-event 0.800310
+B: AUC 0.812253 within-event 0.800431
+R: AUC 0.811841 within-event 0.799904
+A-B: pooled -72.0e-6 halves [-116 +174 -330 -21] 1/4 bootP 0.33 within-event -121.6e-6
+A-R: pooled +339.8e-6 halves [+190 +754 +200 +204] 4/4 bootP 1.00 within-event +405.4e-6
