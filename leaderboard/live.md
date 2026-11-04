@@ -1,15 +1,15 @@
 # Phase 1 leaderboard (semi-live)
 
-Fetched 2026-11-04 17:48 UTC. 74 teams. Changes since the previous fetch are marked.
+Fetched 2026-11-04 18:03 UTC. 74 teams. Changes since the previous fetch are marked.
 
-**Learn2RecSmartly: #17 at 0.832820.** #15 is 0.833054, so we are below the line by 0.000234.
+**Learn2RecSmartly: #17 at 0.832820.** #15 is 0.833069, so we are below the line by 0.000249.
 
 | # | Team | Score | Change |
 |---|---|---|---|
 | 1 | Latent Space | 0.834673 |  |
 | 2 | NextToken | 0.834618 |  |
 | 3 | Cybots | 0.834612 |  |
-| 4 | Access [-1] | 0.834569 | +0.000063 |
+| 4 | Access [-1] | 0.834569 |  |
 | 5 | The Dark Triad | 0.833869 |  |
 | 6 | CSDT | 0.833477 |  |
 | 7 | Him-An | 0.833476 |  |
@@ -20,7 +20,7 @@ Fetched 2026-11-04 17:48 UTC. 74 teams. Changes since the previous fetch are mar
 | 12 | Slopify⁶⁷ | 0.833097 |  |
 | 13 | free lunch | 0.833092 |  |
 | 14 | What?! | 0.833077 |  |
-| 15 ✂ | Rererererecommendation | 0.833054 |  |
+| 15 ✂ | Rererererecommendation | 0.833069 | +0.000015 |
 | 16 | PROMETHEUS | 0.832920 |  |
 | 17 | **Learn2RecSmartly** | 0.832820 |  |
 | 18 | P3 Labs | 0.832748 |  |
@@ -55,13 +55,13 @@ Fetched 2026-11-04 17:48 UTC. 74 teams. Changes since the previous fetch are mar
 | 47 | MCMF | 0.824783 |  |
 | 48 | BotProof Rec | 0.824635 |  |
 | 49 | Git happens | 0.824203 |  |
-| 50 | Warriors | 0.823680 |  |
-| 51 | SmartRec | 0.823422 |  |
-| 52 | NextClick AI | 0.823268 |  |
-| 53 | Overfitters | 0.822518 |  |
-| 54 | Six Six Six | 0.822039 |  |
-| 55 | LocalPulse | 0.821705 |  |
-| 56 | Ctrl + Predict | 0.821624 |  |
+| 50 | Ctrl + Predict | 0.824035 | +0.002411 |
+| 51 | Warriors | 0.823680 |  |
+| 52 | SmartRec | 0.823422 |  |
+| 53 | NextClick AI | 0.823268 |  |
+| 54 | Overfitters | 0.822518 |  |
+| 55 | Six Six Six | 0.822039 |  |
+| 56 | LocalPulse | 0.821763 | +0.000058 |
 | 57 | this is our awesome project | 0.821358 |  |
 | 58 | SPB | 0.820771 |  |
 | 59 | ChaiScript | 0.819799 |  |
