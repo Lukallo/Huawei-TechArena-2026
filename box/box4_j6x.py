@@ -31,7 +31,7 @@ if MODE == 'ev':
     xu = np.repeat(E['e_user'].astype(np.int64), np.diff(E['h_off'])); xts = np.repeat(E['e_ts'], np.diff(E['h_off'])); mm = E['h_ts'] < xts
     ke = np.unique(key(xu[mm], E['h_item'][mm], E['h_ts'][mm]))
     c1 = T['r_click'] == 1; kl = np.unique(key(T['r_user'][c1], T['r_item'][c1], T['e_ts'][T['r_ev'][c1]]))
-    k = np.union1d(k, np.setdiff1d(ke, np.union1d(k, kl)))
+    if os.environ.get('KE', '1') == '1': k = np.union1d(k, np.setdiff1d(ke, np.union1d(k, kl)))   # KE=0 (mia 12:31 check 3): eval loaded, ke branch skipped
 wu = k // (NI * (1 << 22)); wi = (k // (1 << 22)) % NI
 Z = np.load(JOINT); V = torch.from_numpy(Z['V']).float(); V = V / V.norm(dim=1, keepdim=True).clamp(min=1e-9); U = Z['U']
 # box4 J6x arms (jules 08:46 pre-registration): VSRC b14 (joint-b14 V) | r25 (sphfit_k24_r25gb1 at the side's cut) | avg (unit mean of both);
@@ -106,7 +106,7 @@ for s0 in range(0, len(users), 3000):
     plug[vr] = torch.softmax(bu[lv][:, None] * torch.einsum('nd,nid->ni', mu_t[torch.from_numpy(eu_v[vr])], Vv[vr]), 1).numpy()
 ls = np.log(share + 1e-12); dm = ls - ls.mean(1, keepdims=True)
 std = lambda v: ((v - v.mean()) / v.std()).astype(np.float32)
-tg = f'{VSRC}_{CENTRE}' + (f'_mix{MIXA:g}_cap{CAP:g}' if MIXA else '') + f'_b{B:g}' + (f'_bua{BUA:g}' if BUA else '') + (f'_lw{LW:g}' if LW != 1 else '') + (f'_al{ALPHA:g}' if ALPHA else '') + (f'_s{SEED}' if SEED else '')
+tg = ('noke_' if os.environ.get('KE', '1') != '1' else '') + f'{VSRC}_{CENTRE}' + (f'_mix{MIXA:g}_cap{CAP:g}' if MIXA else '') + f'_b{B:g}' + (f'_bua{BUA:g}' if BUA else '') + (f'_lw{LW:g}' if LW != 1 else '') + (f'_al{ALPHA:g}' if ALPHA else '') + (f'_s{SEED}' if SEED else '')
 np.save(f'{OUTD}/jcl_{tg}_{MODE}.npy', std(dm.ravel())); np.save(f'{OUTD}/jclraw_{tg}_{MODE}.npy', share.ravel().astype(np.float32))
 np.save(f'{OUTD}/jmax_{tg}_{MODE}.npy', std(np.repeat(emax, 10))); np.save(f'{OUTD}/jlse_{tg}_{MODE}.npy', std(np.repeat(esm, 10)))
 np.save(f'{OUTD}/jgap_{tg}_{MODE}.npy', std((ecos - emax[:, None]).ravel()))
