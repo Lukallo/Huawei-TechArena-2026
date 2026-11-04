@@ -165,3 +165,14 @@ Reading: the loss sits mostly in the TOP-evidence decile, which day 6 / eval hav
 z is re-standardised per side (mean shift +0.17 at C6, +0.24 at C7 vs val-fixed), and 16 % (C6) / 19 % (C7) of users are beyond val's p90.
 Pre-registered fix (before any test): z on every side with VAL's mean/sd (2.592193, 0.919190) capped at val-scored p90 (1.137298), in both the
 joint-MAP beta (JBUA) and the posterior beta (BUA). Test: jb015bu03 unfixed vs fixed, 3 IS seeds each, on val and d6 (running).
+
+## W6b's g vs delay (Marsellus 04:45; diag/wolf_w6b_delay.py)
+VAL (base P5 - 0.034 W6b), event day since C4: shares d0 0.731 / d1 0.186 / d2 0.083; global g per half 0.05 / 0.025 / 0.04 / 0.035.
+W6b contribution at the global g: **d0 +5.19e-5 [3.4 5.8 7.8 3.8], d1 +1.40e-5 [2.4 0.6 0.1 2.4], d2 -0.89e-5 [-0.6 -1.0 -1.5 -0.4]**;
+bucket-g refit gain d0 -0.51, d1 -0.46, d2 +0.86e-5 (g_d2 -> 0). Linear g(day) fitted on full val: a 0.045, b -0.02 (g 0.045 / 0.025 / 0.005,
+0 from day 3): val in-sample +4.00e-5 vs flat 0.034 +3.18e-5 (+0.8e-5, in-sample, 2 parameters).
+D6: all events are day 0 after C6, so the slope is NOT testable there; its single-family base wants g at the 0.15 cap (W6b +79e-5), so it
+can't validate the level either (flat 0.034 +29e-5, a 0.045 +37e-5 — both just 'more W6b helps a weak base').
+Eval delay mix (vincent 02:33): day 0 66.6 %, 1 16.6 %, 2 7.4 %, 3-6 9.5 % (no val support beyond day 2).
+VERDICT: keep W6b at flat 0.034. The day-2 sign flip rests on 3,973 events (+0.9e-5), the rule can't be read on d6, and a delay-dependent g
+is a STATE edit, the kind that failed on public (tempered f24 P1 -0.000006).
