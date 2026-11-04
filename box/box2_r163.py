@@ -55,8 +55,16 @@ if __name__ == "__main__":
         te = load(score_spec(SC)); cols = feature_cols(te)
         xte = te.select(cols).to_numpy().astype(np.float32); keep = te.select("rowid", "clicked")
         parts = [load(s) for s in tr_specs]
-        for p in parts:
+        ets = pl.read_parquet("data/events.parquet").select("event", "ts")
+        for s, p in zip(tr_specs, parts):
             assert feature_cols(p) == cols, "frame columns differ"
+            t = p.select("event").join(ets, on="event", how="left")["ts"]      # oldboy (a): every training target < SC, >= its cut
+            assert t.null_count() == 0 and int(t.max()) < SC and int(t.min()) >= s[0], f"target window leak in {s}"
+        if SC == 1737849600:     # oldboy (c): the d6 score frame must be exactly box5's day-6 rows
+            rid = pl.scan_csv("train.csv", schema_overrides={"rowid": pl.String}).select("rowid").collect()["rowid"].to_numpy().astype(str)
+            d6 = set(rid[np.load("/home/dcvetkovic/work/perftest/combo_in/box5_d6_rows.npy")])
+            assert set(te["rowid"].cast(pl.String).to_list()) == d6, "d6 score rows != box5_d6_rows"
+            print("  d6 score rows == box5_d6_rows (asserted)", flush=True)
         X = np.concatenate([p.select(cols).to_numpy().astype(np.float32) for p in parts]); y = np.concatenate([p["clicked"].to_numpy() for p in parts])
         del parts
         print(f"{arm} SC {SC}: train {len(X):,} rows from {len(tr_specs)} frames, test {len(xte):,}, {len(cols)} features ({time.time() - t0:.0f}s)", flush=True)
