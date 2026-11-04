@@ -10,12 +10,20 @@ RG = os.path.join(os.getcwd(), "data", "rg", "repo"); os.chdir(RG); sys.path.ins
 import train_lgb as T
 from features import feature_cols
 SCUT = int(os.environ.get("SCUT", 1737676800))   # box1: score cut (C6 = 1737849600 for the d6 frames)
-tr, sc = T.frame_specs(mode, 3, "both", SCUT)
+NDAYS = int(os.environ.get("DAYS", 3))   # R170: DAYS=2 at origin C3
+tr, sc = T.frame_specs(mode, NDAYS, "both", SCUT)
+import numpy as _np
+SUB = os.environ.get("SCORE_ROWS")   # R170: restrict the score frame to box3_c3_rows (train.npz row idx) via box5_rg_train_rowid
+if SUB:
+    _rid = _np.load(os.environ["RG_ROWID"], allow_pickle=True).astype(str); _keep = set(_rid[_np.load(SUB).astype(_np.int64)].tolist())
+
 cols = None
 for s in tr + [sc]:
     df = T.add_gen(pl.read_parquet(T.frame_path("rg4", *s)), s[0])
     x = pl.read_parquet(T.frame_path(EX, *s)); n0 = len(df); df = df.join(x, on="rowid", how="left"); assert len(df) == n0
     df = T.add_event_aggs(df); c = feature_cols(df); cols = cols or c; assert c == cols
+    if SUB and s == sc:
+        n_all = len(df); df = df.filter(pl.col("rowid").is_in(list(_keep))); assert len(df) == len(_keep), (len(df), len(_keep)); print(f"score frame restricted to SCORE_ROWS: {n_all:,} -> {len(df):,} rows (all {len(_keep):,} present)", flush=True)
     name = f"{'score' if s == sc else 'train'}_{s[0]}_{s[1]}_{s[2]}.parquet"
     df.select(["rowid", "event", "user", "clicked"] + cols).with_columns(pl.col(cols).cast(pl.Float32)).write_parquet(os.path.join(out, name))
     print(name, df.shape, flush=True)
