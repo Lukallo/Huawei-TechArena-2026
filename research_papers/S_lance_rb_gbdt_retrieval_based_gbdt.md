@@ -1,0 +1,15 @@
+# Retrieval-Based Gradient Boosting Decision Trees for Disease Risk Assessment (RB-GBDT)
+- **Authors / venue / year:** Handong Ma, Jiahang Cao, Yuchen Fang, Weinan Zhang, Wenbo Sheng, Shaodian Zhang, Yong Yu (SJTU + Synyi) / KDD 2022 applied track, pp. 3468-3476 / 2022
+- **URL:** https://dl.acm.org/doi/10.1145/3534678.3539052 (DBLP: https://dblp.uni-trier.de/rec/conf/kdd/MaCF0SZ022.html)
+- **Topic lane:** snowball from ROK / RIM (forward, level 1: cites RIM, same SJTU group)
+- **Licence / PDF stored:** link only
+## 3-line takeaway
+1. Adds a "cross-sample extractor" in front of a GBDT: for the target case retrieve similar historical cases (RIM-style sparse feature matching) and turn the retrieved cases' labels and features into extra tabular columns, so the GBDT sees "what happened to cases like this one".
+2. Motivation is that neural cross-sample models (RIM) suffer under small, heterogeneous data, whereas GBDT + retrieved-neighbour statistics keeps robustness and interpretability - the configuration closest to ours (LightGBM bags on engineered features).
+3. Deployed in hospital for venous thromboembolism risk; reported superior to plain GBDT on real clinical datasets (numbers not available from the abstract).
+## Relevance to our problem
+This is the Kaggle-style "kNN label aggregation as GBDT features" paper with a citation trail back to RIM. Our LightGBM bags currently see per-user and per-item rate / posterior / exposure / co-occurrence features but no column of the form "label statistics of the k most similar logged samples". RB-GBDT says to compute those statistics offline and hand them to the trees, which is cheaper and more robust than RIM/ROK/RAT end-to-end and directly fits the 3-h budget.
+## Testable in ≤3 h on our features?
+**yes.** How: define sample similarity as the number of matching fields among {candidate item, exposure group of candidate, last clicked item, group of last click, hour bucket, slot position}, weighted by IDF; neighbours = top-k (k = 10, 50) training samples; features = neighbour label mean, label mean of neighbours matching on >= 2 fields, count of neighbours, mean similarity, and the standard deviation of neighbour labels (uncertainty, which the trees can use to trust or distrust the mean). Compute out-of-fold (5 folds by user) for training rows and from the full training period for eval rows; exclude the row's own user from its neighbours. One LightGBM bag; read cold-bin block AUC on halves A/B; also check feature-importance to see whether the trees use it only for cold rows.
+## Expected effect on global AUC and risk
++0.0002..+0.0006 global; the clearest implementation path of the lane and the lowest engineering risk. Risk: duplicates TE features already in the bags (item x bucket); the extra signal comes only from the multi-field conjunctions (candidate x last-click, candidate x group(last-click)) so check those columns' marginal gain first. Leakage: out-of-fold by USER, not by row, because a user's own other rows share the last-click field.

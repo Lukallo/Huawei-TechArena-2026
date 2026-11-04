@@ -1,0 +1,15 @@
+# TabR: Tabular Deep Learning Meets Nearest Neighbors
+- **Authors / venue / year:** Yury Gorishniy, Ivan Rubachev, Nikolay Kartashev, Daniil Shlenskii, Akim Kotelnikov, Artem Babenko (Yandex) / ICLR 2024 (arXiv Jul 2023) / 2024
+- **URL:** https://arxiv.org/abs/2307.14338
+- **Topic lane:** snowball from ROK / RIM (forward, level 1: cites RIM; backward level 2 via DERT/PET lineage)
+- **Licence / PDF stored:** link only
+## 3-line takeaway
+1. Feed-forward net with a kNN block in the middle: keys k = W_K(encoder(x)); similarity = -||k - k_i||^2; context = m=96 nearest TRAINING objects, the target object excluded from its own context; candidates = the whole training set at inference (new rows can be added without retraining).
+2. Value of a neighbour = W_Y(y_i) + T(k - k_i): the neighbour's LABEL embedding plus a correction learned from the key difference - i.e. distance-aware label aggregation is the whole signal.
+3. Tuned TabR beats tuned XGBoost/CatBoost on average (Grinsztajn benchmark: 26 wins / 14 ties / 3 losses vs XGBoost); retrieval helps most where informative neighbours exist (geographic datasets); the Facebook-comments win was a train/test leak - a warning that neighbour features leak easily.
+## Relevance to our problem
+TabR is the cleanest statement of "kNN label aggregation in a learned metric beats GBDT on its own features". We cannot afford to train TabR end-to-end, but we can reproduce its signal as LightGBM columns: for a (user, candidate item) row, neighbours = training SAMPLES of the same candidate item whose user-taste vector is closest to this user's vector; value = their labels, distance-weighted. For a thin user this answers "did users who look like me (by the little we know) click this item?", which the per-user posterior-taste dot product only answers through the item vector.
+## Testable in ≤3 h on our features?
+**yes.** How: (1) key = [ALS/MAP user vector (16-32 d) ; one-hot candidate item] -> in practice group training samples by candidate item and run exact kNN (faiss/sklearn) in user-vector space inside each item group (items have ~hundreds-thousands of exposures). (2) For each row take m in {16, 96}: mean label, softmax(-d^2/tau)-weighted mean label, mean distance, label of nearest 1. (3) Guards: exclude the row's own user from the candidates; for training rows use samples with earlier timestamps only (or 5-fold out-of-fold by user); eval rows use training period only. (4) Bayesian-smooth toward item CTR; add 4-8 columns to one bag.
+## Expected effect on global AUC and risk
++0.0002..+0.0006 global, concentrated on 1-2-click users whose taste vector is noisy but not empty (0-click users have no key: use slate-composition key or skip). Risk: the user vector of a thin user in a jointly-fitted ALS already pools neighbour information, so a kNN in that same space may be redundant with the existing user.item dot product; test the softmax-weighted column alone first. Leakage risk is the main one (TabR's own Facebook example) - the "exclude own user + earlier-timestamp" guard is non-negotiable.

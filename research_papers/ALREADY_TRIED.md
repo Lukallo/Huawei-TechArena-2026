@@ -16,6 +16,7 @@ Source: docs/RESEARCH_LOG.md, research_notes/2026-11-02_literature_scan*.md, box
 | 1-D logistic recalibration by stratum | no level error; loss = within-event precision for thin users | MESSAGES 16:56 tyler |
 | Slate-relative features block | closed | MESSAGES 16:56 |
 | Evidence-dependent within-event temperature for cold users | IN FLIGHT (tyler, R-cold arm 1) | MESSAGES 16:58 |
+| **Lane A2: EB / posterior-variance rank transforms of the global score, per-bin scale or level shifts** | **CLOSED 17:2x (vincent): null picked on all 4 train halves; per-bin level shifts lose held-out; bag-disagreement v_h is LOWER for thin users. RAY block matrix: cold gap = SEPARABILITY (cold-pos vs warm-neg .795 < warm-pos vs cold-neg .817), not scale or level.** Do not spend more on monotone transforms of existing scores. | Marsellus 17:22 |
 | Bootstrap item-vector ensemble (R178) | IN FLIGHT (wolf / box5) | MESSAGES 16:58 |
 | P5-residual GBDT (R183) | IN FLIGHT (marla / box1) | MESSAGES 16:51 |
 
