@@ -66,3 +66,5 @@ Event log-lik split: hc * [z_j - lse(z)] (which item | click) + W_ANY * [log P(a
 W=1 reference +0.0000844 [4.3 12.4 11.5 5.5] | W_ANY 0.5 +0.0000890 | **W_ANY 0 +0.0000937 [6.3 12.5 12.3 6.4]** (paired vs ref +0.0000093,
 folds [2.0 0.1 0.8 0.9]e-5, 4/4) | W_REP 0.5 +0.0000845 (0). Sub-bar (+0.000015): small but consistent — F24's has-click part of the
 likelihood slightly hurts the taste posterior (c 3.5 misspecified); R102 / W6b carry the has-click trait instead.
+Audit item 3: W6b warm-up row weight W_WARM (refit + posterior, SA 0.5, 2 seeds): 0.5 +0.0000178 (3/4, P 0.91) | 1 +0.0000245 (4/4) | 1.5 +0.0000212
+(3/4, P 0.94). Keep 1. DEAD as a lever.
