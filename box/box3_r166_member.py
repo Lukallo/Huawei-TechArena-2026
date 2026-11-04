@@ -37,7 +37,9 @@ def frame(path):
     if POST: X = np.hstack([X, post_cols(cut, tr).astype(np.float32)])
     return X, y, tr
 Xs, ys = [], []
+KIND = os.environ.get("KIND", "all")   # day = day frames only (magpie posteriors cover [Ck, Ck+1d) only)
 for f in sorted(glob.glob(f"{F}/rgxg6cv_train_*.parquet")):
+    if KIND == "day" and "_day_" not in f: continue
     X, y, _ = frame(f); Xs.append(X); ys.append(y); print(f.split("/")[-1], X.shape, flush=True)
 X, y = np.concatenate(Xs), np.concatenate(ys); del Xs
 Xv, yv, trv = frame(glob.glob(f"{F}/rgxg6cv_score_*.parquet")[0])
@@ -46,7 +48,7 @@ P.update(seed=SEED, bagging_seed=SEED, feature_fraction_seed=SEED, num_threads=N
 LEAVES = int(os.environ.get("LEAVES", P["num_leaves"])); P["num_leaves"] = LEAVES   # 2nd leaf setting (Marsellus 08:29)
 m = lgb.train(P, lgb.Dataset(X, y), R_)
 pv = m.predict(Xv)
-print(f"R166 POST {POST} leaves {LEAVES} seed {SEED}: score-frame AUC {roc_auc_score(yv, pv):.5f}", flush=True)
+print(f"R166 {KIND} POST {POST} leaves {LEAVES} seed {SEED}: score-frame AUC {roc_auc_score(yv, pv):.5f}", flush=True)
 idx = pd_index(trv, vri); out = np.where(idx >= 0, pv[np.maximum(idx, 0)], np.nan); out = np.where(np.isnan(out), np.nanmedian(out), out)
-np.save(f"{OUT}/r166_post{POST}{'w' if POST and W6B else ''}_L{LEAVES}_seed{SEED}_va.npy", out.astype(np.float32))
+np.save(f"{OUT}/r166_{KIND}_post{POST}{'w' if POST and W6B else ''}_L{LEAVES}_seed{SEED}_va.npy", out.astype(np.float32))
 if POST: k_ = 3 if W6B else 2; imp = m.feature_importance("gain"); print("posterior cols gain share (f24, r102[, w6b]):", np.round(imp[-k_:] / imp.sum(), 4), flush=True)
