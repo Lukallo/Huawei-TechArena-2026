@@ -29,7 +29,7 @@ if __name__ == "__main__":
     with mp.get_context("fork").Pool(4) as P:
         BASES = P.map(H.half_base, [(h, None) for h in range(4)])
     BT = [roc_auc_score(y[~HALVES[h]], BASES[h][~HALVES[h]]) for h in range(4)]
-    SHIP = H.load_col(f"{R89}/box2_PROBE_P2_va.npy") + H.OFF95; SB = H.wauc_boot(SHIP)
+    SHIP = H.load_col(os.environ["SHIPVA"]) if os.environ.get("SHIPVA") else H.load_col(f"{R89}/box2_PROBE_P2_va.npy") + H.OFF95; SB = H.wauc_boot(SHIP)   # SHIPVA: shipped base va (e.g. P5) for the bootstrap
     print(f"{NAME}: P4 base test-half mean {np.mean(BT):.5f} (shipped-form val {roc_auc_score(y, SHIP):.5f}); event part R^2 on (f24, R102, r95) "
           f"event means {r2:.3f}, beta {np.round(beta, 3)}", flush=True)
     for arm in ("MEAN", "WITHIN", "SPLIT"):
