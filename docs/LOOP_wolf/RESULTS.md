@@ -147,3 +147,10 @@ SWAP on B176, select / confirm e-5 (Rocchio u over that V, box1/box2 transforms 
 gA5: V_avg -1.10 / -0.39 (P 0.22) | S1 -1.91 / -1.85 | S5 -3.35 / -2.90. t_b14_max: V_avg -0.64 / +0.06 (P 0.52) | S1 -1.12 / -1.13 | S5 -1.91 / -1.64.
 Reading: averaging with b14 adds nothing over R25 (they agree where it matters); co-impression shrinkage pulls items toward what the SAMPLER
 shows together (exposure, not taste) and hurts monotonically. A better V needs new information (twin-supervised / more data), not re-mixing.
+
+## Lee §14 long/short-term taste columns (Marsellus 03:50) — DEAD, 0/8 (04:0x, diag/wolf_lee14.py)
+CLEAN pool (box1_gA_clean: 824,898 unique (u,i,ts) at C4), R25 V, box1 W/E transforms + P5-offset residualisation; |rho| with anti10 <= 0.08.
+ADD on the clean candidate (rebuilt from parts: P5 - 0.07 f24 + 0.07 jb015bu03 + 0.0375 gA5comp + 0.0125 t_b14_max + 0.0125 i_limp x i_ctr
++ 0.0175 anti10 - 0.0125 cdm; val 0.81966), select / confirm e-5: k2 -0.89 / -2.61 | k3 -2.02 / -2.04 | **k5 +1.29 / +1.29 [+2.9 -0.3], P 0.74** |
+half-life 1d-14d -0.17 / -2.63 | drift [E] +0.11 / -4.65 | drift x taste -0.48 / -0.37 | last-click cos x exp(-dt/3d) 0.00 / -0.56 | log gap [E] g 0.
+Agrees with box4's R153d (0/16): recency / drift views of the same click pool carry nothing the candidate (incl. anti10) lacks.
