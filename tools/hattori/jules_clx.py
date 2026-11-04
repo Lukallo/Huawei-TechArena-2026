@@ -67,6 +67,7 @@ if W_NC:   # 拡張 1:不クリックのイベントと c_u
     lse_c = torch.logsumexp(Bt[eu][:, None] * torch.einsum('ed,ekd->ek', mu_t[eu], V[Ce]), 1)
     lse_n = torch.logsumexp(Bt[torch.from_numpy(nu_np)][:, None] * torch.einsum('ed,ekd->ek', mu_t[torch.from_numpy(nu_np)], V[Cn]), 1)
     Lbar = (torch.zeros(NU).index_add_(0, eu, lse_c).index_add_(0, torch.from_numpy(nu_np), lse_n) / torch.from_numpy(np.maximum(nev, 1)).float()).numpy()
+    Lbar = np.where(nev > 0, Lbar, Lbar[nev > 0].mean())   # 修正(12:3x):C4 以前にイベントのないユーザーは Lbar = 0 になり c_u が不当に低くなる → 母集団平均で埋める(W_NC の尤度には影響なし、PRED11 の水準に効く)
     cu_np = (np.log(r_u / (1 - r_u)) + Lbar).astype(np.float32); cu_t = torch.from_numpy(cu_np)
     say(f'W_NC {W_NC}: no-click events {len(pn):,}; c_u median {np.median(cu_np[nev > 0]):.2f}')
 def vmf(mu_b, kap_b, n):
