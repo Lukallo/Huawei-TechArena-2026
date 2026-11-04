@@ -76,3 +76,4 @@ time_utc	owner	component	kind	base	sel_delta	conf_delta	conf_halves	P_conf	g	va_
 2026-11-04 02:57	box1	R153_neg_lse_idf	B176	negfeedback/lse/idf/conc taste	<=+0.00001	-	-	dead
 2026-11-04 02:57	box1	R151_resid_rg	B176	residual rg member as offset K0/0.6/1.5	-0.000019	0/4	P0.02	dead
 2026-11-04 02:57	box1	gridA3	B176	378 cols; winner i_limp x i_ctr W	+0.000016	2/2	P0.860	WIN (overlaps box4 lean-3)
+2026-11-04 02:59	jules	J7 posterior slate-max cos / lse / mean-max gap (5 IS seeds, event mean, resid on B176 em)	event-offset	B176	-0.0000240	-0.0000016	-,0	-	-0.01..0.01	ev_jmax_b14_n5_r_va.npy	-	-	-	local	dead	also dead on P5
