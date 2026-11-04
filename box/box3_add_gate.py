@@ -86,9 +86,16 @@ def gimpl():
     return float(np.mean(gs)), float(np.mean(gn))
 G_IMPL, G_NAIVE = gimpl()
 _dconf = np.mean([AUC(y[~halves[h]], S[(h, 6)][~halves[h]]) - AUC(y[~halves[h]], S[(h, 5)][~halves[h]]) for h in (2, 3)])
-ok_v = _dconf >= 2 * KNOISE * G_IMPL ** 2
-print(f"ADDGATE {NAME} LEG5 variance cost: implied g {G_IMPL:.4f} (naive share {G_NAIVE:.4f}); bar 2kg^2 = {2 * KNOISE * G_IMPL ** 2:+.7f} "
-      f"(naive {2 * KNOISE * G_NAIVE ** 2:+.7f}); confirm mean {_dconf:+.7f}  {'PASS' if ok_v else 'FAIL'}", flush=True)
+# DECIDING form of leg 5 (mia 14:37, declared box3 14:4x before any read): member-space PLACEBO = the member shuffled within each
+# event (rng 7: same marginal, no information), entered at the REAL member's own per-half Caruana counts (no refit); its confirm-half
+# delta vs control is the measured noise cost. PASS = real confirm mean >= 2 x max(0, -placebo confirm mean). The k g^2 line is record.
+_pr = np.random.default_rng(7); _perm = np.argsort(_pr.random((E, 10)), 1) + (np.arange(E) * 10)[:, None]
+Xpl = np.column_stack([X5, X6[:, -1][_perm.ravel()]])
+_dpl = np.mean([AUC(y[~halves[h]], post(Xpl, W[(h, 6)])[~halves[h]]) - AUC(y[~halves[h]], S[(h, 5)][~halves[h]]) for h in (2, 3)])
+cost = max(0.0, -_dpl); ok_v = _dconf >= 2 * cost
+print(f"ADDGATE {NAME} LEG5 variance cost: PLACEBO (within-event shuffle at the real counts) confirm mean {_dpl:+.7f} -> bar 2 x cost = {2 * cost:+.7f}; "
+      f"real confirm mean {_dconf:+.7f}  {'PASS' if ok_v else 'FAIL'} | record: implied g {G_IMPL:.4f} bar 2kg^2 {2 * KNOISE * G_IMPL ** 2:+.7f}, "
+      f"naive share {G_NAIVE:.4f} bar {2 * KNOISE * G_NAIVE ** 2:+.7f}", flush=True)
 ok_s = leg(None, "STANDARD", 1, lambda d, p, q: d[2] > 0 and d[3] > 0 and p >= 0.85 and q > 0)
 ok_w = leg(np.load(DW).astype(np.float64), "DELAY-WEIGHTED", 2, lambda d, p, q: np.mean(d[2:]) > 0)
 ok_a = leg(np.load(AW).astype(np.float64), "ACTIVITY", 3, lambda d, p, q: np.mean(d[2:]) > 0)
