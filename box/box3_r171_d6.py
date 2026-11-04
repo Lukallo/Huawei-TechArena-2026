@@ -46,6 +46,7 @@ OFFS = {"f24": ("box/work/r170/d6off/magpie_d6_f24.npy", 0.07), "r102": ("box/wo
 off = np.zeros(N)
 for k, (p, g) in OFFS.items():
     if os.path.exists(p):
+        if k == "r95": assert md5(p) == "f7b82c80", "r95 d6 offset != the declared build"   # box3 13:3x: from box5_r95clogit_c6_va 6cf4c9a6 (mia 11:53) by the recipe that rebuilds P5's r95off_va to 5.6e-17
         v = np.load(p).astype(np.float64).ravel(); assert len(v) == N, k; off += g * v; print(f"offset {k} g {g} ({md5(p)})", flush=True)
     else: print(f"offset {k}: no d6 file, omitted (both arms)", flush=True)
 sP5 = norm.ppf(rankdata(blend(wP5)) / (N + 1)) + off; sW = norm.ppf(rankdata(blend(wW)) / (N + 1)) + off
