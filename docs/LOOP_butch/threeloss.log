@@ -1,0 +1,14 @@
+val in-sample deltas: {'P6': 4.5e-05, 'P9': 0.000304, 'P10': 2.2e-05}
+public split-noise sd (vs full eval): {'P6': np.float64(3.43e-05), 'P9': np.float64(7.38e-05), 'P10': np.float64(1.81e-05)}
+noise correlation:
+ [[ 1.     0.378 -0.104]
+ [ 0.378  1.     0.175]
+ [-0.104  0.175  1.   ]]
+P6: public -0.000016; z if true gain 0: -0.47 (P 0.3207); z if true = val: -1.79
+P9: public -0.000039; z if true gain 0: -0.53 (P 0.2986); z if true = val: -4.65
+P10: public -0.000048; z if true gain 0: -2.65 (P 0.0040); z if true = val: -3.84
+joint true 0: Mahalanobis^2 7.6 (df 3); P(all three <= observed) 0.00063
+joint true = val: Mahalanobis^2 31.5 (df 3); P(all three <= observed) 0.00000
+P10 J6: adding the column ROW-SHUFFLED at g 0.025: delta -0.000119; correct column +0.000022
+P6 s2pt: adding the column ROW-SHUFFLED at g 0.024: delta -0.000074; correct column +0.000045
+L1: adding the column ROW-SHUFFLED at g 0.4: delta -0.000001; correct column +0.000053
