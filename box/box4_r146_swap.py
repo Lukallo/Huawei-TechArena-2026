@@ -22,7 +22,11 @@ from sklearn.metrics import roc_auc_score
 import box4_r98b_offsets as H
 
 y, HALVES, R89, BASE = H.y, H.HALVES, H.R89, os.environ["BASE"]
-F24 = H.F24; NEWF = {k: H.load_col(f"../box4_r98/r146/magpie_f24bu{k}_va.npy") for k in os.environ.get("BUS", "02,03").split(",")}
+F24 = H.F24
+if os.environ.get("FILES"):   # FILES=tag:path,tag:path (va files in pool va_rowidx order)
+    NEWF = {t: H.load_col(pth) for t, pth in (x.split(":", 1) for x in os.environ["FILES"].split(","))}
+else:
+    NEWF = {k: H.load_col(f"../box4_r98/r146/magpie_f24bu{k}_va.npy") for k in os.environ.get("BUS", "02,03").split(",")}
 GRIDF = np.r_[0.0, 0.03, 0.05, 0.06, 0.07, 0.08, 0.09, 0.1, 0.12, 0.15]; GRIDA = np.r_[0.0, 0.01, 0.02, 0.03, 0.05, 0.07, 0.1]
 print(f"{BASE}: corr(fm_f24, bu) " + ", ".join(f"{k} {np.corrcoef(F24, v)[0, 1]:.4f}" for k, v in NEWF.items()), flush=True)
 
