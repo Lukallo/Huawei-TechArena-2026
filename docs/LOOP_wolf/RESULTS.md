@@ -188,3 +188,10 @@ mean P(any) 0.909 vs observed 0.629); delta_u = shrunk Newton step sum(hc - p) /
 ADD on P5 (select / confirm e-5): delta_u 0.00 / -0.65 (g 0 on 3/4 halves); delta_u x scored-slate p(1-p) 0.00 / -0.69. R102 already holds it.
 W9 posterior P(any) of the scored slate: W6b logistic PP 1 - prod(1 - p_k) (event corr R102 0.20): -0.63 / 0.00 (g ~0);
 F24 posterior pbar (R106 evstats; corr R102 0.01): -2.41 / +0.31 (P 0.77). Dead.
+
+## W6b with item vectors FIXED at R25 (VFIX; logistic joint refits users + a only) — DEAD (08:1x)
+Alone 0.79194 (W6b 0.78005); corr W6b 0.931, F24 0.838. On P5: ADD g 0 on all halves (0.00 / 0.00); SWAP for W6b -3.72 / -3.70e-5
+[-4.1 -3.3] (P 0.03). Stronger alone, worse in the blend: R25's geometry is already in the members; W6b's value comes partly from its own
+(refit, b14-started) item side.
+
+## R166: W6b per rg frame cut (Marsellus 08:05) — building (k = 1..6, frames = all train events in [Ck, Ck + 1 d), start V < Ck)
