@@ -218,7 +218,10 @@
    "c3": "box3_i2c_r18gb1_g6s4_c3_va.npy",
    "c3_md5": "725ed1cb",
    "x_c4_col_md5": "e6def324",
-   "x_c3_col_md5": "d0fe2c3e"
+   "x_c3_col_md5": "d0fe2c3e",
+   "d6": "box3_i2c_r18gb1_g6s4_d6_va.npy",
+   "d6_md5": "1509e98b",
+   "d6_cleared": "mia 12:02"
   },
   {
    "name": "box4_k24g6",
