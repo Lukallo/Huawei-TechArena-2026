@@ -24,6 +24,7 @@ def md5ok(path, want):
 o5v = ld("box/work/box3/probe_p5/off_va.npy"); o5e = ld("box/work/box3/probe_p5/off_ev.npy")
 f24v = ld("box/work/box3/c13in/fm_f24_va.npy"); f24e = ld("box/work/box3/c13in/fm_f24_ev.npy")
 swv = ld(md5ok("box/work/r151/magpie_f24jb015bu03_va.npy", "06906e8d")); swe = ld(md5ok("box/work/r151/magpie_f24jb015bu03_ev.npy", "716525fe"))
+if os.environ.get("NOSWAP"): swv, swe = f24v, f24e; assert G["swap"] == 0.07; print("NOSWAP: f24 kept at 0.07 (Marsellus 04:13)")
 if os.environ.get("ZEROTEST"): swv, swe = f24v, f24e; print("ZEROTEST: swap column = f24 itself (G must be {swap: 0.07}) -> must reproduce P5 byte-for-byte")   # oldboy 03:51
 offv = o5v - 0.07 * f24v + G["swap"] * swv; offe = o5e - 0.07 * f24e + G["swap"] * swe
 print(f"{'comp':12s} {'g':>8s} {'va sd':>6s} {'ev sd':>6s} {'ev mean':>8s} {'ev |within mean|':>16s}")
@@ -38,7 +39,7 @@ for k, g in G.items():
     wm = np.abs(np.bincount(rev, ze) / np.bincount(rev)).mean()
     print(f"{k:12s} {g:+8.4f} {zv.std():6.3f} {ze.std():6.3f} {ze.mean():+8.3f} {wm:16.4f}")
     offv += g * zv; offe += g * ze
-json.dump(dict(variant=V, g=G, src={k: SRC[k] for k in G if k in SRC}, swap=("magpie_f24jb015bu03", "06906e8d", "716525fe"), winsor=os.environ.get("WINSOR", "1")), open(f"{P}/recipe.json", "w"), indent=1)
+json.dump(dict(variant=V, g=G, src={k: SRC[k] for k in G if k in SRC}, swap=(("fm_f24 (NOSWAP)",) if os.environ.get("NOSWAP") else ("magpie_f24jb015bu03", "06906e8d", "716525fe")), winsor=os.environ.get("WINSOR", "1")), open(f"{P}/recipe.json", "w"), indent=1)
 np.save(f"{P}/off_va.npy", offv); np.save(f"{P}/off_ev.npy", offe)
 print(f"increment over P5: sd va {(offv - o5v).std():.4f} ev {(offe - o5e).std():.4f}", flush=True)
 if os.environ.get("NOBUILD"): sys.exit(0)
