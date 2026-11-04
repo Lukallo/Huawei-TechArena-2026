@@ -1,23 +1,23 @@
 # Phase 1 leaderboard (semi-live)
 
-Fetched 2026-11-04 20:49 UTC. 74 teams. Changes since the previous fetch are marked.
+Fetched 2026-11-04 21:04 UTC. 74 teams. Changes since the previous fetch are marked.
 
 **Learn2RecSmartly: #17 at 0.832914.** #15 is 0.833069, so we are below the line by 0.000155.
 
 | # | Team | Score | Change |
 |---|---|---|---|
 | 1 | Latent Space | 0.834673 |  |
-| 2 | Cybots | 0.834649 | +0.000017 |
+| 2 | Cybots | 0.834649 |  |
 | 3 | NextToken | 0.834618 |  |
 | 4 | Access [-1] | 0.834569 |  |
 | 5 | The Dark Triad | 0.833923 |  |
 | 6 | CSDT | 0.833477 |  |
 | 7 | Him-An | 0.833476 |  |
 | 8 | SSS | 0.833410 |  |
-| 9 | prjkt-avengers | 0.833191 |  |
-| 10 | Technological University Dublin | 0.833180 |  |
-| 11 | Team Signal | 0.833103 |  |
-| 12 | Slopify⁶⁷ | 0.833097 |  |
+| 9 | Slopify⁶⁷ | 0.833287 | +0.000190 |
+| 10 | prjkt-avengers | 0.833191 |  |
+| 11 | Technological University Dublin | 0.833180 |  |
+| 12 | Team Signal | 0.833103 |  |
 | 13 | free lunch | 0.833092 |  |
 | 14 | What?! | 0.833077 |  |
 | 15 ✂ | Rererererecommendation | 0.833069 |  |
@@ -34,7 +34,7 @@ Fetched 2026-11-04 20:49 UTC. 74 teams. Changes since the previous fetch are mar
 | 26 | Triple T | 0.830564 |  |
 | 27 | ⚡THUNDERSTORM~Boom⚡Ka⚡Ka | 0.830479 |  |
 | 28 | Success | 0.830073 |  |
-| 29 | the recommenders | 0.829782 | +0.000542 |
+| 29 | the recommenders | 0.829782 |  |
 | 30 | Rustaceans | 0.829671 |  |
 | 31 | Yeepee | 0.829336 |  |
 | 32 | MYS | 0.829112 |  |
