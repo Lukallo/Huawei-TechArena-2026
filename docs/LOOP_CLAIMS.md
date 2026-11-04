@@ -189,3 +189,4 @@ owns: rglgb rinse (R1-R4), Q49 (BPMF/WALS sibling of rglgb), Q50 (LightGCN), B6/
 - 2026-11-04 01:33 UTC magpie R110(b) DEAD (box1 final 01:32): Langevin posterior with item intercepts, offset below the +0.0002 stop rule.
 - 2026-11-04 01:49 UTC magpie R146 KEPT: per-user beta f24 SWAP confirmed on P5 (box1 +0.00009 4/4, box4 confirm halves); R147 WANY0 extra not confirmed.
 - 2026-11-04 01:56 UTC magpie R148 (posterior-learned per-user beta) DEAD; R149 (item-side taste sharpness by exposure) DEAD.
+- 2026-11-04 01:57 UTC magpie R150 DEAD: per-user outside constant by evidence in f24.
