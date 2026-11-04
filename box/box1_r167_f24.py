@@ -24,6 +24,8 @@ CFG = [(96, 0.7, 0), (96, 0.5, 2), (192, 0.7, 1)]; NRUN = int(os.environ.get("NR
 RUNS = (CFG + [(CFG[(s - 3) % 3][0], CFG[(s - 3) % 3][1], s) for s in range(3, 16)])[:NRUN]   # box1 R167: shipped 3 + 13 cycling the same configs at seeds 3..15
 T = np.load("data/train.npz"); T = {k: T[k] for k in ("r_ev", "r_user", "r_item", "r_click", "e_user", "e_ts", "h_off", "h_item", "h_ts")}
 V = torch.from_numpy(np.load(os.environ["VFILE"]).astype(np.float32))
+if MODE == "d6": assert "cut1737849600" in os.environ["VFILE"] and "cut1737849600" in os.environ.get("UFILE", "cut1737849600"), "d6 needs the C6 joint (mia 15:47)"
+say(f"MODE {MODE}: UFILE {os.environ.get('UFILE')} VFILE {os.environ['VFILE']}")
 o = np.argsort(T["r_ev"], kind="stable")
 cand = T["r_item"][o].reshape(-1, 10); yev = T["r_click"][o].reshape(-1, 10)
 pe = np.flatnonzero(T["e_ts"] < C4)
