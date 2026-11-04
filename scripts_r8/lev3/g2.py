@@ -27,7 +27,7 @@ def gate(b,y,ev,c,mode="rider",wt=None):
     else:
         zc=(c-c.mean())/c.std(); W=np.r_[-np.geomspace(0.25,0.0025,13),0,np.geomspace(0.0025,0.25,13)]; s=lambda w,m:pb[m]+w*zc[m]
     ue=np.unique(ev); d=[]; ws=[]
-    for seed in (7,11):
+    for seed in tuple(int(x) for x in __import__("os").environ.get("SEEDS","7,11").split(",")):
         f=np.random.default_rng(seed).integers(0,4,len(ue))[np.searchsorted(ue,ev)]
         for k in range(4):
             tr,te=f!=k,f==k

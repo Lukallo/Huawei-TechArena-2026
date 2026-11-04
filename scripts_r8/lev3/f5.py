@@ -5,8 +5,8 @@ import sys, os, numpy as np, scipy.sparse as sp
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from common import *
 from sklearn.cluster import MiniBatchKMeans
 mode = sys.argv[1]; HL = float(sys.argv[2]); KS = int(sys.argv[3]); SD = int(sys.argv[4]); OW = float(sys.argv[5]); H = os.path.dirname(os.path.abspath(__file__))
-D, tg = load(mode); cut = D["cut"]; G = 20; day = 86400.; K = 300
-g = np.load(R + f"data/r8/d6/lev2_nmfg_{mode}_s0_g20.npy")
+D, tg = load(mode); cut = D["cut"]; day = 86400.; K = int(os.environ.get("KSH", "300"))
+GF = os.environ.get("GF", ""); g = np.load(R + (f"data/r8/d6/lev3/nmfstrict_{mode}_s0" + (("_g" + GF[6:]) if GF[6:] else "") + ".npy" if GF.startswith("strict") else f"data/r8/d6/lev2_nmfg_{mode}_s" + (GF[3:] if GF.startswith("nmf") else "0") + "_g20.npy")); G = int(g.max()) + 1
 pre = D["pre"]; pu, pi, pt, py = D["r_user"][pre], D["r_item"][pre], D["rts"][pre], D["y"][pre]
 tu, ti, tev = tg["u"], tg["i"], tg["ev"]; gT = g[ti]
 Uc = np.asarray(sp.csr_matrix((0.5 ** ((cut - pt) / (HL * day)), (pu, g[pi])), shape=(NU, G)).todense())
@@ -25,4 +25,4 @@ cg = np.bincount(gi, weights=py, minlength=G) / np.bincount(gi, minlength=G); cb
 e = np.maximum((cs[:, None] * cg[None, :] / cb).ravel(), 1e-6)
 lf = np.log((c2 + K * e) / (n2 + K)) - np.log(e)
 col = lf[eseg[inv] * G + gT].astype(np.float32); print(mode, HL, KS, SD, OW, "sd", col.std(), "agree w/ user seg", (eseg[inv] == seg[tu]).mean(), flush=True)
-np.save(os.path.join(H, f"f5_h{HL:g}_k{KS}_s{SD}_o{OW:g}_{mode}.npy"), col)
+np.save(os.path.join(H, f"f5{GF}" + ("" if K == 300 else f"K{K}") + f"_h{HL:g}_k{KS}_s{SD}_o{OW:g}_{mode}.npy"), col)
