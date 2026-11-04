@@ -222,3 +222,10 @@ Support by day, VAL vs EVAL: within-event sd of the J6 column d0 0.990 / 1.026, 
 later-day users have less evidence -> flatter posteriors); within-event corr(J6, f24) d0 0.989 / 0.982, d1 0.977 / 0.968, d2 0.966 / 0.962;
 corr(J6, W6b) 0.894 / 0.933 ... The ev column matches va per day; no C4-vs-C7 fit shift visible.
 J6W-joint (pre-registered 12:3x): paused per the 12:40 stop after val seed 0 (alone 0.77770).
+
+## J6W-joint (pre-registered 12:3x): J6 choice + W6b logistic has-click, shared u + a_u, 11-way predictive, NOT demeaned — FAILS (val P 0.836) (13:1x)
+16 IS seeds per side (va / d6 built; ev not needed after the fail). Alone 0.7777 (seed 0); corr f24 0.885, W6b 0.793, J6-n16 0.820; between-event
+variance share 0.316 (it does move between-event). Base = P10 val side rebuilt as P5_va + 0.025 J6-n16 (md5 f908ffb0 vs posted 86ca0ff2: same
+formula, float order). VAL ADD, g per train half: **standard select +1.21 / confirm +1.49e-5 [+0.8 +2.2], P 0.836, p10 -0.34e-5** (below 0.85);
+**delay-weighted (vincent 0cdf0336) +1.10 / +1.34e-5, P 0.762**; activity leg not run (butch's file FAILED mia's audit). D6 ADD (box5 family +
+f24 / R102 / W6b / J6-n8 refit per half): [+1.7 -4.5 | +2.8 +0.5]e-5, confirm +1.63e-5. Positive everywhere, nowhere strong: not a passer.
