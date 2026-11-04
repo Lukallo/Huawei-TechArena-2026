@@ -205,3 +205,4 @@ owns: rglgb rinse (R1-R4), Q49 (BPMF/WALS sibling of rglgb), Q50 (LightGCN), B6/
 2026-11-04 06:40 | adarsh | L1 over P7 with the day-6 leg as JOB-adarsh-r8-2; riders-on-B176 board 0.832729 (R146 demotion) | CLAIMED
 - 2026-11-04 07:42 UTC magpie R165 DEAD: per-user has-click sensitivity to slate quality (no between-user spread; intercept = R102).
 - 2026-11-04 07:44 UTC magpie R166 DEAD: slate-similarity-weighted R102.
+- 2026-11-04 08:06 UTC magpie: the R166 line above = R166m (label clash with Marsellus R166 kitchen-sink members).
