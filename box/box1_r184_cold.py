@@ -60,7 +60,8 @@ else:
     pos = {r: k for k, r in enumerate(rows)}; idx = np.array([pos.get(rmap[r], -1) for r in rid])
 keep = idx >= 0; n = len(tgt) if SIDE == "ev" else len(rows)
 out = np.full(n, np.nan); out[idx[keep]] = sc[keep]; msk = np.zeros(n, bool); msk[idx[keep]] = cm[keep]
-assert not np.isnan(out).any(), f"{np.isnan(out).sum()} target rows not in the score frame"
+nmiss = int(np.isnan(out).sum()); say(f"{nmiss} target rows not in the rg score frame (rg coverage gap) -> score 0.5, cold mask False (never replaced)")
+assert nmiss < 200; out[np.isnan(out)] = 0.5
 np.save(f"{OUT}/R184_cold_{SIDE}.npy", out); np.save(f"{OUT}/R184_coldmask_{SIDE}.npy", msk)
 md5 = lambda p: hashlib.md5(open(p, "rb").read()).hexdigest()[:8]
 say(f"R184 {SIDE}: {n:,} rows, cold frac {msk.mean():.3f}, n* {NSTAR}, md5 score {md5(f'{OUT}/R184_cold_{SIDE}.npy')} mask {md5(f'{OUT}/R184_coldmask_{SIDE}.npy')}")
