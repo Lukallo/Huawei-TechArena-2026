@@ -62,7 +62,7 @@ AIs_t, AYs_t, AREPs_t = torch.from_numpy(AIs), torch.from_numpy(AYs), torch.from
 PZ = np.load('/home/user/cdev/adx/pool_rg/pool_r6_rg.npz'); ri = PZ['va_rowidx']; y = PZ['y_va']
 vu = T['r_user'][ri].astype(np.int64); vi_np = T['r_item'][ri].astype(np.int64); vi = torch.from_numpy(vi_np)
 vrep = torch.from_numpy(rep_flag(T['r_ev'][ri], vi_np) if GAMMA else np.zeros(len(ri), np.float32))
-need = np.unique(vu); pred = np.zeros(len(vu)); ess = np.zeros(NU)
+need = np.unique(vu); pred = np.zeros(len(vu)); qpp = np.zeros(len(vu)); ess = np.zeros(NU)
 vo = np.argsort(vu, kind='stable'); vus = vu[vo]; voff = np.searchsorted(vus, np.arange(NU + 1))
 def loglik_rows(zz, yy):
     return yy[:, None] * torch.nn.functional.logsigmoid(zz) + (1 - yy)[:, None] * torch.nn.functional.logsigmoid(-zz)
@@ -101,8 +101,17 @@ for s in range(0, len(need), CH):
     if SE > 0: pv = (torch.exp(lwg) * torch.sigmoid(zv[:, :, None] + xg_t)).sum(2)
     else: pv = torch.sigmoid(zv)
     pred[vr] = (w[lv] * pv).sum(1).numpy()
+    # R3.3 hybrid: condition the row-binary predictive on "at most one click in the slate" (a data fact): per posterior sample
+    # P(j | <= 1 click) = odds_j / (1 + sum_m odds_m), i.e. an MNL with utilities z_j and outside utility 0. Val = one event per user.
+    assert len(vr) == 10 * n and (vu[vr].reshape(n, 10) == vu[vr].reshape(n, 10)[:, :1]).all()
+    z3 = zv.view(n, 10, K) if SE == 0 else zv.view(n, 10, K)[:, :, :, None] + xg_t                      # (n,10,K[,Q])
+    lse = torch.logsumexp(torch.cat([z3, torch.zeros_like(z3[:, :1])], dim=1), dim=1, keepdim=True)   # outside utility 0
+    q3 = torch.exp(z3 - lse)
+    if SE > 0: q3 = (torch.exp(lwg) * q3).sum(3)
+    qpp[vr] = (w.view(n, 1, K) * q3).sum(2).reshape(-1).numpy()
     if s % (10 * CH) == 0: say(f'  users {s:,}/{len(need):,}')
 from sklearn.metrics import roc_auc_score as AUC
 lg = lambda p: np.log(p + 1e-9) - np.log(1 - p + 1e-9); std = lambda v: ((v - v.mean()) / v.std()).astype(np.float32)
-np.save(f'{OUTD}/{TAG}_va.npy', std(lg(pred)))
-say(f'saved {OUTD}/{TAG}_va.npy: mean p {pred.mean():.4f}, AUC alone {AUC(y, pred):.5f}, ESS median {np.median(ess[need]):.1f}')
+np.save(f'{OUTD}/{TAG}_va.npy', std(lg(pred))); np.save(f'{OUTD}/{TAG}_mnl_va.npy', std(np.log(qpp + 1e-9)))
+say(f'saved {OUTD}/{TAG}_va.npy: mean p {pred.mean():.4f}, AUC alone {AUC(y, pred):.5f}, ESS median {np.median(ess[need]):.1f}; '
+    f'hybrid q: mean {qpp.mean():.4f}, AUC alone {AUC(y, qpp):.5f}, corr(log q, logit p) {np.corrcoef(np.log(qpp + 1e-9), lg(pred))[0, 1]:.4f}')

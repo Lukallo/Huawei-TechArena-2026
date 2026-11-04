@@ -77,3 +77,17 @@ Global slot CTR is flat; per-user mean clicked slot split-half r = +0.013 (1,862
 
 Note (wolf discoverer): all screens above except W4b ran before the 23:28 switch, i.e. on the P2 val side (box2_PROBE_P2_va.npy); W3b's
 gate columns also use P2 as the base they stretch. Numbering W0-W6 here is the discoverer's; it does not match the coordinator's W1/W3/W4 items.
+
+# Discoverer round 3 (Fable fresh-eyes, 4 Nov 00:50-): scripts docs/LOOP_wolf/diag/disc3_*.py, columns /home/user/work/disc3/
+Pre-check done first: the "cross-event eval history reveals earlier eval labels" leak does NOT exist (eval = 52,939 events = 52,939 users,
+one event each; 0 of 708,389 eval history entries >= C7; nothing to exploit, nothing to worry about).
+
+## R3.2 [DEAD] Item-item co-click lift (pair-specific memory the 8-d / 24-d vectors cannot store) (disc3_itemcf.py)
+Mechanism: C_ij = users who clicked both i and j (< C4, in-window + warm-ups, 1.39 M user-item pairs, users <= 150 items), lift = log((C_ij + 2) /
+(E_ij + 2)), E_ij = n_i n_j / N; row score = mean / sum / max over the event's own history items of lift(i, j). Only 21 % of val rows have any
+table hit; alone 0.5947. Leak-free (clicks < C4 only).
+== r32_cfmean_va.npy on P5: AUC alone 0.59466; event corr F24 -0.143 R102 +0.022; row corr F24 +0.203; between-var share 0.119
+  ADD    honest -0.0000031 folds [0.0, -0.6, -0.7, 0.0] (0/4) g -> 0.005; boot P 0.615 p10 -0.0000049
+  MEAN   honest -0.0000127 folds [0.0, -4.2, -0.9, 0.0] (0/4) g -> 0.015; boot P 0.771;  DEMEAN g 0 on all folds
+  cfsum: ADD -0.0000043 (0/4) P 0.564; cfmax: ADD -0.0000084 g -> 0.  On P4: cfmean ADD g 0 (0.0), MEAN -0.0000098 (1/4), DEMEAN g 0.
+Reading: the pairwise residual beyond the low-rank taste vectors carries nothing the members lack; the DGP is low-rank (as the twin).
