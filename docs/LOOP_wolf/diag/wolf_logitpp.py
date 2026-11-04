@@ -10,6 +10,7 @@ import os, time, numpy as np, torch
 t0 = time.time(); say = lambda *a: print(f'[{time.time() - t0:5.0f}s]', *a, flush=True)
 torch.set_num_threads(int(os.environ.get('NT', 3))); rng = np.random.default_rng(int(os.environ.get('SEED', 0))); SA = float(os.environ.get('SA', 0)); SB = float(os.environ.get('SB', 0)); BUA = float(os.environ.get('BUA', 0))
 T0, DAY, NU, NI = 1737331200, 86400, 54456, 50000; MODE = os.environ.get('MODE', 'va'); CUT = T0 + (4 if MODE == 'va' else 7) * DAY
+if MODE == 'rows': CUT = T0 + int(float(os.environ['CUTDAY']) * DAY)   # R152-style fresh cut: score train rows ROWS (first events after CUT)
 JOINT = os.environ.get('JOINT', '/home/user/work/wolfin/wolfin_joint_b14_c4.npz' if MODE == 'va' else '/home/user/work/wolfin/wolfin_joint_ev_b14_c7.npz')
 BL = float(os.environ.get('BL', 6)); K = int(os.environ.get('K', 96)); KS = float(os.environ.get('KS', 0.7)); OUTER = int(os.environ.get('OUTER', 4))
 OUTD = os.environ.get('OUTD', '/home/user/work/w6'); os.makedirs(OUTD, exist_ok=True)
@@ -51,7 +52,7 @@ def step(U, V, which, a, iters=100):
         else: g = BL * torch.zeros(NI, 8).index_add_(0, AI, r[:, None] * Uc[AU]); Xn = Yb + g / Li[:, None]
         Xn = Xn / torch.clamp(Xn.norm(dim=1, keepdim=True), min=1.0); Xp, X = X, Xn
     return X
-TAG = f'bl{BL:g}' + ('' if MODE == 'va' else '_ev') + os.environ.get('JSFX', os.environ.get('SFX', ''))
+TAG = f'bl{BL:g}' + {'va': '', 'ev': '_ev'}.get(MODE, '_c' + os.environ.get('CUTDAY', '')) + os.environ.get('JSFX', os.environ.get('SFX', ''))
 CACHE = f'{OUTD}/logit_{TAG}.npz'
 if os.path.exists(CACHE):
     _z = np.load(CACHE); U = torch.from_numpy(_z['U']); V = torch.from_numpy(_z['V']); a = float(_z['a']); bI = torch.from_numpy(_z['bI']) if 'bI' in _z.files else torch.zeros(NI); say('loaded', CACHE)
@@ -87,7 +88,10 @@ def vmf(mu_b, kap_b, n):
     M = np.repeat(mu_b, n, 0); v = rng.standard_normal((len(kk), d)); v -= (v * M).sum(1, keepdims=True) * M; v /= np.linalg.norm(v, axis=1, keepdims=True)
     return (w[:, None] * M + np.sqrt(np.clip(1 - w ** 2, 0, None))[:, None] * v).reshape(mm, n, d).astype(np.float32)
 oa = torch.from_numpy(np.argsort(AU.numpy(), kind='stable')); AUs, AIs, AYs, AWs = AU[oa], AI[oa], AY[oa], AW[oa]; off = np.searchsorted(AUs.numpy(), np.arange(NU + 1))
-if MODE == 'va':
+if MODE == 'rows':
+    ri = np.load(os.environ['ROWS']); assert (T['e_ts'][T['r_ev'][ri]] >= CUT).all(); y = T['r_click'][ri]
+    vu = T['r_user'][ri].astype(np.int64); vi = torch.from_numpy(T['r_item'][ri].astype(np.int64))
+elif MODE == 'va':
     PZ = np.load('/home/user/cdev/adx/pool_rg/pool_r6_rg.npz'); ri = PZ['va_rowidx']; y = PZ['y_va']
     vu = T['r_user'][ri].astype(np.int64); vi = torch.from_numpy(T['r_item'][ri].astype(np.int64))
 else:   # eval.npz row order (the OFF convention)
@@ -112,7 +116,7 @@ for s in range(0, len(need), 3000):
     plug[vr] = torch.sigmoid(a + bI[vi[vr]] + BL * (Un_[torch.from_numpy(vu[vr])] * Vn[vi[vr]]).sum(1)).numpy()
 from sklearn.metrics import roc_auc_score as AUC
 lg = lambda p: np.log(p + 1e-9) - np.log(1 - p + 1e-9); std = lambda v: ((v - v.mean()) / v.std()).astype(np.float32)
-sx = '_va' if MODE == 'va' else '_ev'; tg = f'bl{BL:g}' + (f'_sa{SA:g}' if SA else '') + (f'_bi{BI_S:g}' if BI_S else '') + (f'_sb{SB:g}' if SB else '') + (f'_auf{AUFIT:g}' if AUFIT else '') + (f'_bua{BUA:g}' if BUA else '') + (f'_z{ZM}' if ZM != 'all' else '') + (f'_ks{KS:g}' if KS != 0.7 else '') + os.environ.get('SFX', '')
+sx = {'va': '_va', 'ev': '_ev'}.get(MODE, '_' + MODE + os.environ.get('CUTDAY', '')); tg = f'bl{BL:g}' + (f'_sa{SA:g}' if SA else '') + (f'_bi{BI_S:g}' if BI_S else '') + (f'_sb{SB:g}' if SB else '') + (f'_auf{AUFIT:g}' if AUFIT else '') + (f'_bua{BUA:g}' if BUA else '') + (f'_z{ZM}' if ZM != 'all' else '') + (f'_ks{KS:g}' if KS != 0.7 else '') + os.environ.get('SFX', '')
 np.save(f'{OUTD}/w6_pp_{tg}{sx}.npy', std(lg(pred))); np.save(f'{OUTD}/w6_plug_{tg}{sx}.npy', std(lg(plug)))
 np.save(f'{OUTD}/w6_raw_{tg}{sx}.npz.npy', np.stack([pred, plug]).astype(np.float32))
-say(f'saved {tg}{sx}: rows {len(pred):,}, mean p PP {pred.mean():.4f}, plug {plug.mean():.4f}' + (f'; AUC PP {AUC(y, pred):.5f}, plug-in {AUC(y, plug):.5f}' if MODE == 'va' else ''))
+say(f'saved {tg}{sx}: rows {len(pred):,}, mean p PP {pred.mean():.4f}, plug {plug.mean():.4f}' + (f'; AUC PP {AUC(y, pred):.5f}, plug-in {AUC(y, plug):.5f}' if MODE in ('va', 'rows') else ''))

@@ -126,3 +126,8 @@ select {0,1} / confirm {2,3}, e-5: **bu03 (shipped log evidence, same seeds) +3.
 r2 0.15 -3.50 / -3.53 | r2 -0.15 +0.71 / +1.06 (P 0.82) | r2 x log-evidence 0.3 -0.29 / -0.23 | bu03 + r2 at -0.1 +3.26 / +4.17 (= bu03) |
 bu03 + r2 at -0.2 +3.43 / +3.58. Concentration is not the sharpness signal; evidence volume is. No increment over bu03.
 (b) taste(b14) x r2 within-slate ADD on B176 (box3_B176_va 9a1f2aed): g 0 on 2/4 halves, -0.0000131; uncorrected Rbar^2 control g 0 everywhere.
+
+## R152 day-6 component: W6b at C6 (03:0x) — delivered
+MODE=rows CUTDAY=6 ROWS=box5_d6_rows (dec258b6 = magpie_d6_rows), logistic joint BL5 refit on events < C6 + warm-ups < T0 from the C4 joint V,
+a_u SA 0.5, 2 IS seeds averaged, std(logit p) over the 351,380 rows. Alone 0.80860 (plug-in 0.80594). docs/LOOP_wolf/out/wolf_w6b_d6.npy a9416101.
+In-sample on box5's single-family day-6 base (0.83544): +0.00022 / +0.00036 / +0.00050 at g 0.02 / 0.034 / 0.05 (that base is much weaker than P5).
