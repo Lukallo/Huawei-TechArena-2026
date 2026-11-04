@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Local live dashboard for the boxes and agents: http://localhost:8765 (auto-refreshes every 60 s).
+"""Local live dashboard for the boxes and agents: http://localhost:8765 (refreshes itself every 60 s, filters survive).
 
   python tools/dashboard.py [--port 8765]
 
 Every 60 s it runs `git fetch` and reads, without touching the working tree:
-  origin/claude-dev: box/MESSAGES.md (who said what, when), box/QUEUE.md (J-jobs), box/gate_log.tsv
+  origin/claude-dev: box/MESSAGES.md (who said what, when), box/QUEUE.md (J-jobs), box/gate_log.tsv, box/RESEARCH_BACKLOG.md
   origin/main:       agent-exchange/BOX_JOBS.md (team inbox), leaderboard/live.md + history.csv
-and every 5 min the `box-candidates` release (via gh). Standard library only.
+and every 5 min the `box-candidates` release, every minute the `box-status` beacons (via gh). Standard library only.
+Routes: /  (full page), /body (page body, used by the in-page refresh), /fetch?name=, POST /record.
 """
 import argparse
 import csv
@@ -25,14 +26,19 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GH = os.path.expanduser("~/tools/gh/bin/gh.exe")
 REPO = "Lukallo/Huawei-TechArena-2026"
 AGENTS = ["laptop", "box1", "box2", "box3", "box4", "box5", "box6", "magpie", "wolf", "lee", "vincent", "butch", "jules"]
-DISPLAY = {"laptop": "Marsellus · coordinator (laptop)", "box6": "osprey · researcher (box6)", "box3": "box3 · researcher",
+DISPLAY = {"laptop": "Marsellus · coordinator (cloud)", "box6": "osprey · researcher (box6)", "box3": "box3 · researcher",
            "magpie": "magpie · discovery (laptop)", "box1": "box1 · executor", "box2": "box2 · combo builder",
            "box4": "box4 · executor", "box5": "box5 · executor", "wolf": "wolf · cloud loop", "lee": "lee · intel / mechanisms",
            "vincent": "vincent · interaction re-derivation", "butch": "butch · private-score lane",
            "jules": "jules · posterior-predictive offsets"}
-dname = lambda a: DISPLAY.get(a, a)
+SHORT = {"laptop": "Marsellus", "box6": "osprey"}
+short = lambda a: SHORT.get(a, a)
+DEADLINES = [("freeze", "2026-11-04 17:59"), ("final checks", "2026-11-04 20:59"), ("ship by", "2026-11-04 22:59"),
+             ("phase 1 closes", "2026-11-04 23:59")]
+SILENT_MIN = 30
 STATE = {"updated": None, "error": "", "cands": [], "cands_at": 0, "load": {}, "load_at": 0}
 LOCK = threading.Lock()
+e = html.escape
 
 
 def git(*a):
@@ -81,25 +87,80 @@ def parse_jobs(text, pat):
     return jobs
 
 
-BADGES = [("dead", ("dead", "fail", "absorbed")), ("blocked", ("blocked",)), ("parked", ("park", "on hold")),
-          ("running", ("running",)), ("done", ("done", "kept", "pass")), ("standing", ("standing",)),
-          ("waiting", ("waiting",)), ("open", ("open",))]
+# ---------- research backlog ----------
+NAMES = ["box1", "box2", "box3", "box4", "box5", "box6", "osprey", "magpie", "marsellus", "laptop", "wolf", "lee",
+         "vincent", "butch", "jules"]
+RSTAT = [("running", r"running"), ("dead", r"dead|absorbed|no gain|sub-bar|folded|moved to|fail"),
+         ("done", r"pass|done|built|kept|small pass|cols done|confirmed"), ("next", r"queued|next|low|open")]
 
 
-def badge(status):
-    s = status.lower()
-    for name, keys in BADGES:
-        if any(k in s for k in keys):
-            return name
-    return "other"
+def who(text):
+    out = []
+    for n in NAMES:
+        if re.search(rf"\b{n}\b", text.lower()):
+            a = {"box6": "osprey", "marsellus": "Marsellus"}.get(n, n)
+            if a not in out:
+                out.append(a)
+    return out
 
 
-def owners(status):
-    s = status.lower()
-    found = set(re.findall(r"\bbox([1-6])\b", s))
-    if re.search(r"running box(\b|\s|\()", s) and not re.search(r"running box[2-6]", s):
-        found.add("1")                                     # "RUNNING box" without a number = box1
-    return {f"box{n}" for n in found}
+def rstatus(tag):
+    s = tag.strip().lower()
+    if s.startswith("="):
+        return "dead"
+    for k, p in RSTAT:
+        if re.match(rf"(?:{p})\b", s):
+            return k
+    return None
+
+
+def parse_research(text):
+    """One row per backlog line that starts an R/L item. Status = the LAST bracket tag with a known verdict word."""
+    items, sec, sub = [], "", ""
+    for ln, l in enumerate(text.splitlines(), 1):
+        if l.startswith("## "):
+            sec, sub = l[3:].split("(")[0].strip(), ""
+            continue
+        s = l.strip()
+        if s.startswith("**") and not re.match(r"\*\*(R|L)\d", s):
+            sub = re.sub(r"\*\*|\(.*", "", s).strip(" :")[:40]
+            continue
+        m = re.match(r"^\s*(?:-|\d+\.)\s+\**((?:R|L)\d+[a-z0-9]*)\b(.*)$", l)
+        if not m:
+            continue
+        rid, rest = m.group(1), m.group(2)
+        tags = list(re.finditer(r"\[([^\[\]]{3,})\]", rest))
+        known = [(t, rstatus(t.group(1))) for t in tags if rstatus(t.group(1))]
+        dead_sec = sec.lower().startswith("dead")
+        if known:
+            tag, st = known[-1]
+        elif tags:
+            tag, st = tags[0], ("dead" if dead_sec else "reported")
+        else:
+            tag, st = None, ("dead" if dead_sec else "next")
+        tt = tag.group(1) if tag else ""
+        title = re.sub(r"\*\*", "", rest[:tags[0].start()] if tags else rest).strip(" :*-")
+        after = ""
+        if tags:                                           # text after the first tag, minus the chosen status tag itself
+            tail = rest[tags[0].end():] if tag is not tags[0] else rest[tag.end():]
+            after = re.sub(r"\*\*|\s+", " ", tail.replace(f"[{tag.group(1)}]", "") if tag else tail).strip(" :*→-.")
+        tm = re.search(r"\b(\d{1,2}:(?:\d\d|\dx))\b", tt)
+        dm = re.match(r"^[^:]*?(?:\d{1,2}:[\dx]{2})?\s*:\s*(.*)$", tt, re.S)
+        detail = dm.group(1).strip() if dm else ""
+        if re.match(r"^[\dx]{2}(\b|$)", detail):
+            detail = detail[2:].lstrip(": ")
+        if not re.sub(r"(?i)\b(" + "|".join(NAMES) + r")\b|[\s+/,&]|and", "", detail):
+            detail = ""                                    # detail was only the owner list
+        items.append(dict(id=rid, line=ln, sec=sec, sub=sub, status=st, owners=who(tt) or who(title),
+                          when=tm.group(1) if tm else "", title=title, detail=detail, after=after))
+    by = {}
+    for it in items:
+        by.setdefault(it["id"], []).append(it)
+    for it in items:
+        others = [o for o in by[it["id"]] if o is not it]
+        it["conflict"] = it["status"] == "running" and any(o["status"] in ("dead", "done") for o in others)
+        it["also"] = ", ".join(f"L{o['line']} {o['status']}" for o in others)
+    return items
 
 
 def refresh():
@@ -108,15 +169,10 @@ def refresh():
     queue = parse_jobs(show("origin/claude-dev", "box/QUEUE.md"), r"^## (J\d+) \[([^\]]*)\]\s*(.*)$")
     inbox = parse_jobs(show("origin/main", "agent-exchange/BOX_JOBS.md"), r"^## (JOB-[\w-]+) \[([^\]]*)\]\s*(.*)$")
     gl = list(csv.reader(io.StringIO(show("origin/claude-dev", "box/gate_log.tsv")), delimiter="\t"))
-    gates = [r for r in gl[1:] if len(r) >= 7 and not r[0].startswith(("<", "=", ">"))][-14:]
+    gates = [r for r in gl[1:] if len(r) >= 7 and not r[0].startswith(("<", "=", ">"))][-20:]
     live = show("origin/main", "leaderboard/live.md")
-    research = []   # box/RESEARCH_BACKLOG.md: "- Rnn ... [running: who]" / "1. **Rnn ...** [running: ...]"
-    for l in show("origin/claude-dev", "box/RESEARCH_BACKLOG.md").splitlines():
-        m = re.match(r"^\s*(?:-|\d+\.)\s+\**(R\d+|L\d+)\b\s*(.*)$", l)
-        if m:
-            st = re.search(r"\[(running|dead|pass)[^\]]*\]", l, re.I)
-            research.append({"id": m.group(1), "title": re.sub(r"\*\*|\[(running|dead|pass)[^\]]*\]", "", m.group(2)).strip(" :"),
-                             "status": st.group(0)[1:-1] if st else "next"})
+    research = parse_research(show("origin/claude-dev", "box/RESEARCH_BACKLOG.md"))
+    rb_age = git("log", "-1", "--format=%ct", "origin/claude-dev", "--", "box/RESEARCH_BACKLOG.md").strip()
     try:
         lbtail = open(os.path.join(ROOT, "box", "logs", "leaderboard.out"), encoding="utf-8", errors="replace").read().splitlines()[-1]
     except Exception:
@@ -147,7 +203,7 @@ def refresh():
         STATE["load"] = load; STATE["load_at"] = time.time()
     with LOCK:
         STATE.update(msgs=msgs, queue=queue, inbox=inbox, gates=gates, live=live, ours=ours, research=research, lbtail=lbtail,
-                     updated=dt.datetime.now(dt.timezone.utc), error="")
+                     rb_at=int(rb_age) if rb_age.isdigit() else 0, updated=dt.datetime.now(dt.timezone.utc), error="")
 
 
 SCORES = os.path.join(ROOT, "box", "board_scores.tsv")
@@ -174,147 +230,376 @@ def loop():
     while True:
         try:
             refresh()
-        except Exception as e:
+        except Exception as ex:
             with LOCK:
-                STATE["error"] = repr(e)
+                STATE["error"] = repr(ex)
         time.sleep(60)
 
 
-def ago(t, now):
-    m = max(0, int((now - t).total_seconds() // 60))
-    return f"{m} min ago" if m < 120 else f"{m // 60} h {m % 60} min ago"
+# ---------- rendering helpers ----------
+def mins(t, now):
+    return max(0, int((now - t).total_seconds() // 60))
 
 
-def dot(t, now):
-    m = (now - t).total_seconds() / 60
-    return "ok" if m < 45 else ("warn" if m < 120 else "bad")
+def hm(m):
+    return f"{m} min" if m < 60 else f"{m // 60} h {m % 60:02d} min"
+
+
+def age_cls(m):
+    return "ok" if m < SILENT_MIN else ("warn" if m < 120 else "bad")
+
+
+def pill(kind, text=None):
+    return f"<span class='pill p-{kind}'>{e(text or kind.upper())}</span>"
+
+
+def fbar(tid, chips=(), owners=(), ph="filter…"):
+    """Filter bar for table #tid: free text + one-of chips (row data-s) + agent select (row data-o). Client-side, see JS."""
+    c = "".join(f"<button type=button class=chip data-v='{e(v)}'>{e(lbl)} <b>{n}</b></button>" for v, lbl, n in chips)
+    o = ("<select aria-label='agent'><option value=''>all agents</option>" + "".join(f"<option>{e(x)}</option>" for x in owners)
+         + "</select>") if owners else ""
+    return f"<div class=fbar data-ft='{tid}'><input type=search placeholder='{e(ph)}' aria-label='filter'>{c}{o}<span class='cnt muted'></span></div>"
+
+
+def table(tid, head, rows, cls=""):
+    th = "".join(f"<th>{h}</th>" for h in head)
+    return f"<div class=tw><table id={tid} class='{cls}'><thead><tr>{th}</tr></thead><tbody>{''.join(rows)}</tbody></table></div>"
+
+
+def longtext(t, n=240):
+    return e(t) if len(t) <= n else f"<details><summary>{e(t[:n])}… <span class=more>more</span></summary>{e(t[n:])}</details>"
+
+
+def safe(name, fn, *a):
+    try:
+        return fn(*a)
+    except Exception as ex:
+        return f"<section><h2>{e(name)}</h2><p class=errbox>could not render: {e(repr(ex))}</p></section>"
+
+
+def board_info(live):
+    lines = live.splitlines()
+    rows = [[c.strip().replace("**", "") for c in l.strip().strip("|").split("|")]
+            for l in lines if l.startswith("| ") and not l.startswith("| #") and not l.startswith("|---")]
+    fetched = re.search(r"Fetched (\d{4}-\d\d-\d\d \d\d:\d\d) UTC", live)
+    ri = next((i for i, r in enumerate(rows) if len(r) > 1 and r[1] == "Learn2RecSmartly"), None)
+    def num(x):
+        try:
+            return float(x)
+        except Exception:
+            return None
+    info = {"rows": rows, "ri": ri, "teams": len(rows),
+            "fetched": dt.datetime.strptime(fetched.group(1), "%Y-%m-%d %H:%M").replace(tzinfo=dt.timezone.utc) if fetched else None}
+    if ri is not None:
+        info["rank"] = int(re.match(r"\d+", rows[ri][0]).group(0)); info["score"] = num(rows[ri][2])
+        if ri > 0:
+            info["above"] = (rows[ri - 1][1], num(rows[ri - 1][2]))
+        if ri + 1 < len(rows):
+            info["below"] = (rows[ri + 1][1], num(rows[ri + 1][2]))
+        cut = next((r for r in rows if "✂" in r[0]), None)
+        info["cut"] = num(cut[2]) if cut else None
+    return info
+
+
+def sec_kpis(S, now, B):
+    k = []
+    if B.get("rank"):
+        k.append(("rank", f"#{B['rank']}", f"of {B['teams']} · top 15 advance", "ok" if B["rank"] <= 15 else "bad"))
+        k.append(("public score", f"{B['score']:.6f}", "P5", ""))
+        if B.get("above") and B["above"][1] is not None:
+            k.append(("to pass #" + str(B["rank"] - 1), f"+{B['above'][1] - B['score']:.6f}", B["above"][0], ""))
+        if B.get("below") and B["below"][1] is not None:
+            g = B["score"] - B["below"][1]
+            k.append(("lead over #" + str(B["rank"] + 1), f"{g:.6f}", B["below"][0], "warn" if g < 0.00005 else ""))
+    if B.get("fetched"):
+        m = mins(B["fetched"], now); k.append(("board fetched", hm(m) + " ago", "updater every 15 min", age_cls(m // 2)))
+    nxt = [(n, dt.datetime.strptime(t, "%Y-%m-%d %H:%M").replace(tzinfo=dt.timezone.utc)) for n, t in DEADLINES]
+    up = [(n, t) for n, t in nxt if t > now]
+    if up:
+        n, t = up[0]; m = int((t - now).total_seconds() // 60)
+        k.append((n + " in", hm(m), f"{t:%H:%M} UTC · then " + ", ".join(f"{x} {y:%H:%M}" for x, y in up[1:]), "warn" if m < 120 else ""))
+    msgs = S["msgs"]
+    silent = [short(a) for a in AGENTS if (lambda mm: not mm or mins(mm[-1]["t"], now) > SILENT_MIN)([m for m in msgs if m["from"] == a])]
+    k.append(("silent > 30 min", str(len(silent)), ", ".join(silent) or "everyone posting", "warn" if silent else "ok"))
+    R = S.get("research", [])
+    k.append(("research running", str(sum(r["status"] == "running" for r in R)),
+              f"{sum(r['conflict'] for r in R)} stale/conflicting tags", "warn" if any(r["conflict"] for r in R) else ""))
+    tiles = "".join(f"<div class='kpi {c}'><small>{e(a)}</small><b>{e(b)}</b><span>{e(d)}</span></div>" for a, b, d, c in k)
+    return f"<div class=kpis>{tiles}</div>"
+
+
+def sec_board(S, now, B):
+    rows, ri = B["rows"], B["ri"]
+    if ri is None:
+        return "<section id=board><h2>Board</h2><p class=muted>no leaderboard data on origin/main</p></section>"
+    pick = list(range(min(3, len(rows)))) + list(range(max(3, ri - 4), min(len(rows), ri + 4)))
+    out, prev = [], -1
+    for i in pick:
+        if i != prev + 1:
+            out.append("<tr class=gap><td colspan=5>⋯</td></tr>")
+        r = rows[i]; s = r[2] if len(r) > 2 else ""
+        d = ""
+        try:
+            d = f"{float(s) - B['score']:+.6f}" if i != ri else "—"
+        except Exception:
+            pass
+        cl = " class=us" if i == ri else (" class=cut" if "✂" in r[0] else "")
+        out.append(f"<tr{cl}><td class=num>{e(r[0])}</td><td>{e(r[1])}</td><td class=num>{e(s)}</td><td class=num>{e(d)}</td>"
+                   f"<td class=num>{e(r[3] if len(r) > 3 else '')}</td></tr>")
+        prev = i
+    lbwarn = ("<p class=errbox>Leaderboard tracker: auth expired, refresh ~/.lb_auth</p>"
+              if "expired" in S.get("lbtail", "").lower() else "")
+    ours = " → ".join(s for _, s in S["ours"][-8:])
+    hist = f"<p class=muted>our history: {e(ours)}</p>" if ours else ""
+    return (f"<section id=board><h2>Board <span class=muted>(✂ = advancement line)</span></h2>{lbwarn}{hist}"
+            + table("t-board", ["#", "team", "score", "vs us", "change"], out, "compact") + "</section>")
+
+
+def sec_agents(S, now):
+    msgs = S["msgs"]; jobs_all = S["queue"] + S["inbox"]; rows = []; ns = na = 0
+    for a in AGENTS:
+        mine = [m for m in msgs if m["from"] == a]
+        last = mine[-1] if mine else None
+        m = mins(last["t"], now) if last else 10 ** 6
+        silent = m > SILENT_MIN
+        ns += silent; na += not silent
+        nm, _, role = DISPLAY.get(a, a).partition(" · ")
+        age = (f"<span class='dot {age_cls(m)}'></span>{hm(m)}" if last else "<span class='dot bad'></span>never") + \
+              (" " + pill("blocked", "SILENT") if silent else "")
+        L = S.get("load", {}).get(a)
+        if L:
+            sec = int(now.timestamp() - L.get("t", 0)); frac = L.get("load5", 0) / max(L.get("cores", 1), 1)
+            memu = 1 - L.get("mem_avail_gb", 0) / max(L.get("mem_total_gb", 1), 1)
+            col = "ok" if frac < 0.8 else ("warn" if frac < 1.1 else "bad")
+            tops = "".join(f"<li>{t.get('cpu', 0):.0f}% · {t.get('rss_gb', '?')} GB · {e(str(t.get('cmd', ''))[:80])}</li>" for t in L.get("top", [])[:3])
+            beacon = (f"<span class='dot {'ok' if sec < 150 else ('warn' if sec < 600 else 'bad')}'></span>{sec}s ago"
+                      f"<div class=bar title='load {frac:.0%}'><span class={col} style='width:{min(frac, 1.5) / 1.5 * 100:.0f}%'></span></div>"
+                      f"<small>CPU {frac:.0%} of {L.get('cores', '?')} · RAM {memu:.0%} of {L.get('mem_total_gb', 0):.0f} GB · "
+                      f"{L.get('disk_free_gb', '?')} GB disk free</small>"
+                      + (f"<details><summary class=more>top procs</summary><ul class=top>{tops}</ul></details>" if tops else ""))
+        else:
+            beacon = "<span class=muted>—</span>"
+        running = [j for j in jobs_all if "running" in j["status"].lower() and a in {f"box{n}" for n in re.findall(r"\bbox([1-6])\b", j["status"].lower())}]
+        jl = "<br>".join(f"<b>{e(j['id'])}</b> {e(j['title'][:70])}" for j in running) or "<span class=muted>—</span>"
+        msg = longtext(last["msg"], 220) if last else ""
+        rows.append(f"<tr class='{'silent' if silent else ''}' data-s='{'silent' if silent else 'active'}' data-o='{e(short(a))}'>"
+                    f"<td><b>{e(nm)}</b><div class=detail>{e(role)}</div></td><td class=nowrap>{age}</td><td class=beacon>{beacon}</td>"
+                    f"<td class=jobs>{jl}</td><td class=msgcol>{msg}</td></tr>")
+    return ("<section id=agents><h2>Agents</h2>" + fbar("t-agents", [("active", "active", na), ("silent", f"silent > {SILENT_MIN} min", ns)])
+            + table("t-agents", ["agent", "last post", "box beacon", "RUNNING jobs", "latest message"], rows) + "</section>")
+
+
+RORDER = {"running": 0, "next": 1, "reported": 2, "done": 3, "dead": 4}
+RPILL = {"running": "running", "next": "open", "reported": "waiting", "done": "done", "dead": "dead"}
+
+
+def sec_research(S, now):
+    R = sorted(S.get("research", []), key=lambda r: (RORDER.get(r["status"], 9), r["line"]))
+    rows = []
+    for r in R:
+        s = r["status"] + (" conflict" if r["conflict"] else "")
+        url = f"https://github.com/{REPO}/blob/claude-dev/box/RESEARCH_BACKLOG.md#L{r['line']}"
+        flag = (f" {pill('blocked', 'STALE?')}<div class=detail>also listed: {e(r['also'])}</div>" if r["conflict"]
+                else (f"<div class=detail>also L: {e(r['also'])}</div>" if r["also"] else ""))
+        sub = " · ".join(x for x in (r["sec"], r["sub"]) if x)
+        body = f"<b>{e(r['title'][:150])}</b>" + (f"<div class=detail>{e(r['after'][:200])}</div>" if r["after"] else "")
+        if r["detail"]:
+            body += f"<div class=result>{longtext(r['detail'], 260)}</div>"
+        rows.append(f"<tr class=b-{RPILL[r['status']]} data-s='{s}' data-o='{e(' '.join(r['owners']))}'>"
+                    f"<td class=nowrap><a href='{url}' title='line {r['line']}'><b>{e(r['id'])}</b></a></td>"
+                    f"<td class=nowrap>{pill(RPILL[r['status']], r['status'].upper())}{flag}</td>"
+                    f"<td class=nowrap>{e(', '.join(r['owners'])) or '<span class=muted>—</span>'}</td>"
+                    f"<td class='nowrap num'>{e(r['when'])}</td><td>{body}<div class=detail>{e(sub)}</div></td></tr>")
+    cnt = lambda k: sum(k in (r["status"], "conflict" if r["conflict"] else "") for r in R)
+    chips = [(k, k, cnt(k)) for k in ("running", "next", "reported", "done", "dead") if cnt(k)] + \
+            ([("conflict", "stale running tag", cnt("conflict"))] if cnt("conflict") else [])
+    owners = sorted({o for r in R for o in r["owners"]}, key=lambda x: (not x.startswith("box"), x))
+    age = (f"file last changed {hm(int((now.timestamp() - S['rb_at']) // 60))} ago" if S.get("rb_at") else "")
+    return (f"<section id=research><h2>Research <span class=muted>(box/RESEARCH_BACKLOG.md · {len(R)} items · {e(age)})</span></h2>"
+            + fbar("t-research", chips, owners, "filter id / idea / result…")
+            + table("t-research", ["id", "status", "who", "when", "idea · result"], rows) + "</section>")
+
+
+def sec_probes(S, now):
+    cands = {n for n, _ in S["cands"]}; P = {}
+    for m in S["msgs"]:
+        for pm in re.finditer(r"(box2_PROBE_[\w.-]+?\.csv)", m["msg"]):
+            n = pm.group(1)
+            p = P.setdefault(n, {"name": n, "first": m["t"], "by": m["from_raw"], "md5": "", "md5_at": None})
+            p["last"] = m["t"]
+            md = re.search(r"md5\W{0,4}([0-9a-f]{32})", m["msg"][pm.end():pm.end() + 160])
+            if md:
+                p["md5"], p["md5_at"] = md.group(1), m["t"]
+    if not P:
+        return ""
+    rows = []
+    for p in sorted(P.values(), key=lambda p: p["first"], reverse=True)[:10]:
+        on = p["name"] in cands
+        rows.append(f"<tr data-s='{'released' if on else 'planned'}'><td><b>{e(p['name'])}</b></td>"
+                    f"<td>{pill('done', 'ON RELEASE') if on else pill('waiting', 'NOT YET')}</td>"
+                    f"<td class=mono>{e(p['md5']) or '<span class=muted>—</span>'}</td>"
+                    f"<td class=nowrap>{p['first']:%d %b %H:%M} · {e(p['by'][:20])}</td><td class=nowrap>{hm(mins(p['last'], now))} ago</td></tr>")
+    return ("<section id=probes><h2>Probe files <span class=muted>(box2_PROBE_*.csv named in messages, newest first)</span></h2>"
+            + table("t-probes", ["file", "release", "md5 (from messages)", "first named", "last mention"], rows) + "</section>")
+
+
+def sec_cands(S, now):
+    scores = read_scores(); local = set(os.listdir(ROOT)); rows = []; nu = 0
+    for n, t in S["cands"]:
+        sc = scores.get(n); nu += not sc
+        st = (f"{pill('done', 'UPLOADED')} <b class=num>{e(sc['board'])}</b><div class=detail>{e(sc['recorded_utc'][5:])} {e(sc['note'])}</div>"
+              if sc else pill("open", "NOT UPLOADED"))
+        gh = f"https://github.com/{REPO}/releases/download/box-candidates/{n}"
+        have = n in local
+        rows.append(f"<tr data-s='{'uploaded' if sc else 'new'}'><td><b>{e(n)}</b></td><td class='nowrap num'>{e(t[:16].replace('T', ' '))}</td>"
+                    f"<td>{st}</td><td class=nowrap><a href='{gh}'>GitHub</a> · <a href='/fetch?name={e(n)}'>{'re-save' if have else 'save to folder'}</a>"
+                    f"{' <span class=muted>(in folder)</span>' if have else ''}</td>"
+                    f"<td><form method=post action=/record class=rec><input type=hidden name=name value='{e(n)}'>"
+                    f"<input name=score size=9 placeholder='0.83xxxx' value='{e(sc['board']) if sc else ''}'><button>save</button></form></td></tr>")
+    flash = S.get("flash", "")
+    return (f"<section id=cands><h2>Candidates <span class=muted>(box-candidates release)</span></h2>"
+            + (f"<p class=flash>{e(flash)}</p>" if flash else "")
+            + fbar("t-cands", [("new", "not uploaded", nu), ("uploaded", "uploaded", len(S["cands"]) - nu)], ph="filter file name…")
+            + table("t-cands", ["file", "release time (UTC)", "status / board", "download", "record score"], rows) + "</section>")
+
+
+def sec_gates(S, now):
+    rows = [f"<tr data-s='{'pass' if 'PASS' in g[6] else 'fail'}' class={'pass' if 'PASS' in g[6] else 'fail'}><td class=nowrap>{e(g[0])}</td>"
+            f"<td>{e(g[1])}</td><td class=num>{e(g[3])}</td><td class=num>{e(g[4])}</td><td>{pill('done' if 'PASS' in g[6] else 'dead', g[6][:30])}</td></tr>"
+            for g in reversed(S["gates"])]
+    np_ = sum("PASS" in g[6] for g in S["gates"])
+    return ("<section id=gates><h2>Latest gates <span class=muted>(box/gate_log.tsv)</span></h2>"
+            + fbar("t-gates", [("pass", "pass", np_), ("fail", "fail", len(S["gates"]) - np_)])
+            + table("t-gates", ["time", "family", "alone", "ρ", "verdict"], rows, "compact") + "</section>")
+
+
+def badge(status):
+    s = status.lower()
+    for name, keys in (("dead", ("dead", "fail", "absorbed")), ("blocked", ("blocked",)), ("parked", ("park", "on hold")),
+                       ("running", ("running",)), ("done", ("done", "kept", "pass")), ("standing", ("standing",)),
+                       ("waiting", ("waiting",)), ("open", ("open",))):
+        if any(k in s for k in keys):
+            return name
+    return "other"
+
+
+def sec_jobs(S, now, key, tid, title, sort):
+    js = S[key] if sort else S[key][-20:][::-1]
+    order = {"running": 0, "open": 1, "waiting": 2, "blocked": 3, "standing": 4, "parked": 5, "done": 6, "dead": 7, "other": 8}
+    rows = [(badge(j["status"]), j) for j in js]
+    if sort:
+        rows.sort(key=lambda x: order[x[0]])
+    out = []
+    for b, j in rows:
+        own = sorted({f"box{n}" for n in re.findall(r"\bbox([1-6])\b", j["status"].lower())})
+        detail = re.sub(r"^\s*(RUNNING|OPEN|DONE|DEAD|BLOCKED|STANDING|WAITING|PARK\w*|KEPT)\b[^,:;)]*[,:;]?\s*", "", j["status"], flags=re.I)
+        out.append(f"<tr class=b-{b} data-s='{b}' data-o='{' '.join(own)}'><td class=nowrap><b>{e(j['id'])}</b></td><td>{pill(b)}</td>"
+                   f"<td>{e(', '.join(own)) or '–'}</td><td class=nowrap>{e(j['when'])}</td><td>{e(j['title'][:110])}"
+                   f"{'<div class=detail>' + e(detail[:220]) + '</div>' if detail.strip() else ''}</td></tr>")
+    cnt = {}
+    for b, _ in rows:
+        cnt[b] = cnt.get(b, 0) + 1
+    chips = [(b, b, cnt[b]) for b in sorted(cnt, key=lambda x: order[x])]
+    return (f"<section id={tid[2:]}><h2>{title}</h2>" + fbar(tid, chips)
+            + table(tid, ["job", "status", "box", "when", "title / detail"], out) + "</section>")
+
+
+def sec_feed(S, now):
+    msgs = S["msgs"][-80:]
+    rows = [f"<tr data-o='{e(short(m['from']))}'><td class='nowrap num'>{m['t']:%d %b %H:%M}</td>"
+            f"<td class=nowrap><b>{e(m['from_raw'].replace('laptop', 'Marsellus'))}</b><div class=detail>→ {e(m['to'].replace('laptop', 'Marsellus')[:40])}</div></td>"
+            f"<td class=msgcol>{longtext(m['msg'], 400)}</td></tr>" for m in reversed(msgs)]
+    senders = sorted({short(m["from"]) for m in msgs})
+    return ("<section id=feed><h2>Message feed <span class=muted>(latest 80, box/MESSAGES.md)</span></h2>"
+            + fbar("t-feed", owners=senders, ph="search messages…") + table("t-feed", ["time", "from", "message"], rows) + "</section>")
+
+
+NAV = [("board", "Board"), ("agents", "Agents"), ("research", "Research"), ("probes", "Probes"), ("cands", "Candidates"),
+       ("gates", "Gates"), ("queue", "Queue"), ("inbox", "Inbox"), ("feed", "Feed")]
 
 
 def render():
     with LOCK:
         S = dict(STATE)
     now = dt.datetime.now(dt.timezone.utc)
-    e = html.escape
     if not S.get("updated"):
         return "<p>Loading (first git fetch)…</p>"
-    msgs = S["msgs"]
-    jobs_all = S["queue"] + S["inbox"]
-    cards = []
-    for a in AGENTS:
-        mine = [m for m in msgs if m["from"] == a]
-        last = mine[-1] if mine else None
-        running = [j for j in jobs_all if "running" in j["status"].lower() and a in owners(j["status"])]
-        jl = "".join(f"<li><b>{e(j['id'])}</b> {e(j['title'][:90])}</li>" for j in running) or "<li class=muted>no claimed RUNNING job</li>"
-        Lb = S.get("load", {}).get(a)
-        alive = ""
-        if Lb:
-            sec = int(now.timestamp() - Lb["t"])
-            acls = "ok" if sec < 150 else ("warn" if sec < 600 else "bad")
-            alive = f"<span class='pill p-{'done' if acls == 'ok' else ('waiting' if acls == 'warn' else 'blocked')}'>alive {sec}s ago</span> "
-        if last:
-            head = f"<span class='dot {dot(last['t'], now)}'></span><b>{e(dname(a))}</b> {alive}<span class=muted>last post {ago(last['t'], now)}</span>"
-            mt = last["msg"]
-            body = (f"<p class=msg>{e(mt)}</p>" if len(mt) <= 360 else
-                    f"<details class=msg><summary>{e(mt[:360])}… <span class=more>more</span></summary>{e(mt[360:])}</details>")
-        else:
-            head = f"<span class='dot bad'></span><b>{e(dname(a))}</b> {alive}<span class=muted>no posts</span>"; body = ""
-        L = S.get("load", {}).get(a)
-        if L:
-            agem = int((now.timestamp() - L["t"]) // 60); frac = L["load5"] / max(L["cores"], 1)
-            memu = 1 - L["mem_avail_gb"] / max(L["mem_total_gb"], 1)
-            col = "ok" if frac < 0.8 else ("warn" if frac < 1.1 else "bad")
-            tops = "".join(f"<li>{t['cpu']:.0f}% · {t['rss_gb']} GB · {e(t['cmd'][:70])}</li>" for t in L["top"][:3])
-            loadh = (f"<div class=load><div class=bar><span class={col} style='width:{min(frac, 1.5) / 1.5 * 100:.0f}%'></span></div>"
-                     f"<small>load {L['load5']:.0f}/{L['cores']} cores ({frac:.0%}) · RAM {memu:.0%} of {L['mem_total_gb']:.0f} GB · "
-                     f"disk {L['disk_free_gb']} GB free · {L['python_procs']} py · {agem} min ago</small><ul class=top>{tops}</ul></div>")
-        else:
-            loadh = "<div class='load muted'><small>no load beacon yet</small></div>"
-        cards.append(f"<div class=card><div>{head}</div>{loadh}{body}<ul>{jl}</ul></div>")
-    live = S["live"].splitlines()
-    summary = next((l for l in live if l.startswith("**Learn2RecSmartly")), "")
-    rows = [l for l in live if l.startswith("| ") and not l.startswith("| #") and not l.startswith("|---")]
-    ri = next((i for i, l in enumerate(rows) if "Learn2RecSmartly" in l), 0)
-    near = rows[:3] + (["| … | | | |"] if ri > 8 else []) + rows[max(3, ri - 5): ri + 3]
-    def cells(l):
-        return [c.strip() for c in l.strip("|").split("|")]
-    lb = "".join("<tr" + (" class=us" if "Learn2RecSmartly" in l else "") + ">" +
-                 "".join(f"<td>{e(c.replace('**', ''))}</td>" for c in cells(l)) + "</tr>" for l in near)
-    gates = "".join(f"<tr class={'pass' if 'PASS' in g[6] else 'fail'}><td>{e(g[0])}</td><td>{e(g[1])}</td><td>{e(g[3])}</td><td>{e(g[4])}</td><td>{e(g[6])}</td></tr>"
-                    for g in reversed(S["gates"]))
-    order = {"running": 0, "open": 1, "waiting": 2, "blocked": 3, "standing": 4, "parked": 5, "done": 6, "dead": 7, "other": 8}
-    def jobrows(js, sort):
-        rows = [(badge(j["status"]), j) for j in js]
-        if sort:
-            rows.sort(key=lambda x: order[x[0]])
-        out = []
-        for b, j in rows:
-            own = ", ".join(sorted(owners(j["status"]))) or "–"
-            detail = re.sub(r"^\s*(RUNNING|OPEN|DONE|DEAD|BLOCKED|STANDING|WAITING|PARK\w*|KEPT)\b[^,:;)]*[,:;]?\s*", "", j["status"], flags=re.I)
-            out.append(f"<tr class=b-{b}><td><b>{e(j['id'])}</b></td><td><span class='pill p-{b}'>{b.upper()}</span></td>"
-                       f"<td>{e(own)}</td><td class=nowrap>{e(j['when'])}</td><td>{e(j['title'][:110])}"
-                       f"{'<div class=detail>' + e(detail[:220]) + '</div>' if detail.strip() else ''}</td></tr>")
-        hdr = "<tr><th>job</th><th>status</th><th>box</th><th>when</th><th>title / detail</th></tr>"
-        return hdr + "".join(out)
-    q = jobrows(S["queue"], True); ib = jobrows(S["inbox"][-16:][::-1], False)
-    scores = read_scores(); local = set(os.listdir(ROOT))
-    crow = []
-    for n, t in S["cands"]:
-        sc = scores.get(n)
-        st = (f"<span class='pill p-done'>UPLOADED</span> <b>{e(sc['board'])}</b> <span class=muted>{e(sc['recorded_utc'][5:])} {e(sc['note'])}</span>"
-              if sc else "<span class='pill p-open'>NOT UPLOADED</span>")
-        gh = f"https://github.com/{REPO}/releases/download/box-candidates/{n}"
-        have = n in local
-        crow.append(f"<tr><td><b>{e(n)}</b><div class=detail>{e(t[:16].replace('T', ' '))} UTC</div></td><td>{st}</td>"
-                    f"<td class=nowrap><a href='{gh}'>GitHub</a> · <a href='/fetch?name={e(n)}'>{'re-save' if have else 'save to folder'}</a>"
-                    f"{' <span class=muted>(in folder)</span>' if have else ''}</td>"
-                    f"<td><form method=post action=/record class=rec><input type=hidden name=name value='{e(n)}'>"
-                    f"<input name=score size=9 placeholder='0.83xxxx' value='{e(sc['board']) if sc else ''}'><button>save</button></form></td></tr>")
-    cands = "<tr><th>file</th><th>status / board</th><th>download</th><th>record score</th></tr>" + "".join(crow)
-    flash = S.get("flash", "")
-    ours = " → ".join(s for _, s in S["ours"][-8:])
-    rorder = {"running": 0, "next": 1, "pass": 2, "dead": 3}
-    rrows = []
-    for r in sorted(S.get("research", []), key=lambda r: rorder.get(r["status"].split(":")[0].lower(), 9)):
-        k = r["status"].split(":")[0].lower(); b = {"running": "running", "next": "open", "pass": "done", "dead": "dead"}.get(k, "other")
-        rrows.append(f"<tr class=b-{b}><td><b>{e(r['id'])}</b></td><td><span class='pill p-{b}'>{k.upper()}</span></td>"
-                     f"<td>{e(r['title'][:140])}<div class=detail>{e(r['status'][len(k) + 1:].strip()[:220])}</div></td></tr>")
-    research = "<tr><th>id</th><th>status</th><th>idea / result</th></tr>" + "".join(rrows)
-    lbwarn = ("<p class=flash>Leaderboard tracker paused: auth expired; refresh ~/.lb_auth</p>"
-              if "auth" in S.get("lbtail", "").lower() and "expired" in S.get("lbtail", "").lower() else "")
-    feed = "".join(f"<tr><td class=nowrap>{m['t']:%d %b %H:%M}</td><td class=nowrap>{e(m['from_raw'].replace('laptop', 'Marsellus'))} → {e(m['to'].replace('laptop', 'Marsellus'))}</td><td class=full>{e(m['msg'])}</td></tr>" for m in reversed(msgs[-15:]))
-    return f"""
-<header><h1>TechArena fleet</h1><span class=muted>refreshed {S['updated']:%H:%M:%S} UTC · page reloads every 60 s {('· <b class=bad-t>' + e(S['error']) + '</b>') if S['error'] else ''}</span></header>
-<section class=board><h2>Board</h2>{lbwarn}<p class=big>{e(summary.replace('**', ''))}</p><p class=muted>our history: {e(ours)}</p>
-<table>{lb}</table></section>
-<h2>Boxes and agents</h2><div class=grid>{''.join(cards)}</div>
-<section><h2>Research (box/RESEARCH_BACKLOG.md)</h2><table>{research}</table></section>
-<section><h2>Latest gates</h2><table><tr><th>time</th><th>family</th><th>alone</th><th>ρ</th><th>verdict</th></tr>{gates}</table></section>
-<section><h2>Candidates (box-candidates)</h2>{('<p class=flash>' + e(flash) + '</p>') if flash else ''}<table>{cands}</table></section>
-<div class=two><section><h2>Queue (claude-dev)</h2><table>{q}</table></section><section><h2>Team inbox (main, latest)</h2><table>{ib}</table></section></div>
-<section><h2>Message feed</h2><table class=feed>{feed}</table></section>"""
+    B = board_info(S["live"])
+    nav = "".join(f"<a href='#{a}'>{b}</a>" for a, b in NAV)
+    err = f" · <b class=bad-t>{e(S['error'])}</b>" if S["error"] else ""
+    return (f"<header><h1>TechArena fleet</h1><span class=muted>refreshed {S['updated']:%H:%M:%S} UTC · updates every 60 s{err}</span>"
+            f"<nav>{nav}</nav></header>"
+            + safe("Summary", sec_kpis, S, now, B) + safe("Board", sec_board, S, now, B) + safe("Agents", sec_agents, S, now)
+            + safe("Research", sec_research, S, now) + safe("Probes", sec_probes, S, now) + safe("Candidates", sec_cands, S, now)
+            + safe("Gates", sec_gates, S, now)
+            + "<div class=two>" + safe("Queue", sec_jobs, S, now, "queue", "t-queue", "Queue <span class=muted>(claude-dev)</span>", True)
+            + safe("Inbox", sec_jobs, S, now, "inbox", "t-inbox", "Team inbox <span class=muted>(main, latest 20)</span>", False) + "</div>"
+            + safe("Feed", sec_feed, S, now))
 
 
 PAGE = """<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
-<meta http-equiv=refresh content=60><title>TechArena fleet</title><style>
-:root{--bg:#f6f7f9;--fg:#1d2330;--muted:#6b7280;--card:#fff;--line:#e3e6ea;--ok:#16a34a;--warn:#d97706;--bad:#dc2626;--us:#fff7d6;--run:#e8f1ff;--dead:#f3f4f6;--pass:#ecfdf3}
-@media (prefers-color-scheme:dark){:root{--bg:#111418;--fg:#e6e8eb;--muted:#9aa3ad;--card:#1a1f25;--line:#2a313a;--us:#3a3215;--run:#16263d;--dead:#1f242b;--pass:#13281c}}
-body{margin:0;padding:16px;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,sans-serif}
-header{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}h1{margin:0 0 4px;font-size:20px}h2{font-size:15px;margin:18px 0 8px}
-.muted{color:var(--muted)}.big{font-size:16px;margin:4px 0}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}.card ul{margin:6px 0 0;padding-left:18px}.msg{margin:6px 0;font-size:13px}
-.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}.ok{background:var(--ok)}.warn{background:var(--warn)}.bad{background:var(--bad)}.bad-t{color:var(--bad)}
-table{border-collapse:collapse;width:100%;background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden;font-size:13px}
-td,th{padding:4px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}tr.us td{background:var(--us);font-weight:600}
-tr.run td{background:var(--run)}tr.dead td{background:var(--dead);color:var(--muted)}tr.pass td{background:var(--pass)}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media (max-width:900px){.two{grid-template-columns:1fr}}
-.feed td:first-child{white-space:nowrap}.nowrap{white-space:nowrap}.flash{background:var(--pass);padding:6px 10px;border-radius:6px}.rec input{width:90px}a{color:#2563eb}.full{white-space:pre-wrap;word-break:break-word}.detail{font-size:12px;color:var(--muted);margin-top:2px}.more{color:var(--muted);font-size:12px}details.msg summary{cursor:pointer;list-style:none}.pill{display:inline-block;padding:1px 7px;border-radius:9px;font-size:11px;font-weight:700;letter-spacing:.3px;color:#fff}.p-running{background:#2563eb}.p-open{background:#0d9488}.p-waiting{background:#a16207}.p-blocked{background:#dc2626}.p-standing{background:#6b7280}.p-parked{background:#9333ea}.p-done{background:#16a34a}.p-dead{background:#9ca3af}.p-other{background:#6b7280}tr.b-dead td{color:var(--muted)}tr.b-running td{background:var(--run)}.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:6px 0 2px}.bar span{display:block;height:100%}.top{margin:2px 0 0;padding-left:16px;font-size:12px;color:var(--muted)}</style></head><body>@@BODY@@</body></html>"""
+<title>TechArena fleet</title><style>
+:root{--bg:#f6f7f9;--fg:#1d2330;--muted:#6b7280;--card:#fff;--line:#e3e6ea;--ok:#16a34a;--warn:#d97706;--bad:#dc2626;--us:#fff7d6;--run:#eef4ff;--dead:#f3f4f6;--pass:#ecfdf3;--silent:#fff1f0;--link:#2563eb;--chip:#eef0f3}
+@media (prefers-color-scheme:dark){:root{--bg:#111418;--fg:#e6e8eb;--muted:#9aa3ad;--card:#1a1f25;--line:#2a313a;--us:#3a3215;--run:#16263d;--dead:#1b2026;--pass:#13281c;--silent:#3a1a1a;--link:#7aa7ff;--chip:#242a32}}
+*{box-sizing:border-box}body{margin:0;padding:0 16px 40px;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;gap:6px 14px;align-items:baseline;flex-wrap:wrap;padding:10px 0 8px;border-bottom:1px solid var(--line)}
+h1{margin:0;font-size:18px}h2{font-size:15px;margin:22px 0 8px}h2 .muted{font-weight:400;font-size:12px}
+nav{display:flex;gap:10px;flex-wrap:wrap;margin-left:auto}nav a{font-size:13px}a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+.muted{color:var(--muted)}.bad-t{color:var(--bad)}.num,.mono{font-variant-numeric:tabular-nums}.mono{font-family:ui-monospace,Consolas,monospace;font-size:12px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin-top:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:8px;padding:7px 10px;display:flex;flex-direction:column}
+.kpi small{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4px}.kpi b{font-size:19px;font-variant-numeric:tabular-nums}.kpi span{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.kpi.ok{border-left-color:var(--ok)}.kpi.warn{border-left-color:var(--warn)}.kpi.bad{border-left-color:var(--bad)}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:13px}thead th{position:sticky;top:0;background:var(--card);font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);font-weight:600}
+td,th{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}tbody tr:last-child td{border-bottom:0}
+table.compact td{padding:3px 8px}tr.us td{background:var(--us);font-weight:600}tr.cut td{border-bottom:2px dashed var(--bad)}tr.gap td{color:var(--muted);text-align:center;padding:0}
+tr.b-running td{background:var(--run)}tr.b-dead td{color:var(--muted)}tr.pass td{background:var(--pass)}tr.silent td{background:var(--silent)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}.ok{background:var(--ok)}.warn{background:var(--warn)}.bad{background:var(--bad)}
+.pill{display:inline-block;padding:1px 7px;border-radius:9px;font-size:10.5px;font-weight:700;letter-spacing:.3px;color:#fff;white-space:nowrap}
+.p-running{background:#2563eb}.p-open{background:#0d9488}.p-waiting{background:#a16207}.p-blocked{background:#dc2626}.p-standing{background:#6b7280}.p-parked{background:#9333ea}.p-done{background:#16a34a}.p-dead{background:#9ca3af}.p-other{background:#6b7280}
+.detail{font-size:12px;color:var(--muted);margin-top:2px}.result{font-size:12.5px;margin-top:3px}.more{color:var(--muted);font-size:12px}
+details summary{cursor:pointer;list-style:none}details summary::-webkit-details-marker{display:none}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:4px 0 2px;max-width:220px}.bar span{display:block;height:100%}
+.top{margin:2px 0 0;padding-left:16px;font-size:12px;color:var(--muted)}.beacon{min-width:200px}.jobs{min-width:160px;font-size:12.5px}.msgcol{min-width:280px;font-size:12.5px;overflow-wrap:anywhere}
+.fbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 6px}.fbar input{flex:1 1 220px;max-width:340px;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg)}
+.fbar select{padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg)}
+.chip{border:1px solid var(--line);background:var(--chip);color:var(--fg);border-radius:14px;padding:3px 10px;font-size:12px;cursor:pointer}.chip b{font-weight:600;color:var(--muted)}
+.chip.on{background:var(--link);border-color:var(--link);color:#fff}.chip.on b{color:#fff}.cnt{font-size:12px;margin-left:4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media (max-width:1000px){.two{grid-template-columns:1fr}}
+.flash{background:var(--pass);padding:6px 10px;border-radius:6px}.errbox{background:var(--silent);padding:6px 10px;border-radius:6px}.rec input{width:90px}.nowrap{white-space:nowrap}
+#stale{position:fixed;bottom:10px;right:10px;background:var(--bad);color:#fff;padding:6px 10px;border-radius:6px;font-size:12px}
+</style></head><body><div id=stale hidden>dashboard unreachable — showing last data</div><div id=app>@@BODY@@</div>
+<script>(function(){
+var KEY='dash-filters-v2';
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(x){return {}}}
+function save(s){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(x){}}
+function apply(){var s={};document.querySelectorAll('.fbar').forEach(function(b){var t=document.getElementById(b.dataset.ft);if(!t)return;
+ var inp=b.querySelector('input'),q=(inp.value||'').toLowerCase().trim(),on=b.querySelector('.chip.on'),v=on?on.dataset.v:'',sel=b.querySelector('select'),o=sel?sel.value:'',n=0,all=0;
+ t.querySelectorAll('tbody tr').forEach(function(r){all++;var ok=(!q||r.textContent.toLowerCase().indexOf(q)>=0)&&(!v||(' '+(r.dataset.s||'')+' ').indexOf(' '+v+' ')>=0)&&(!o||(' '+(r.dataset.o||'')+' ').indexOf(' '+o+' ')>=0);r.hidden=!ok;if(ok)n++});
+ b.querySelector('.cnt').textContent=(n===all?all+' rows':n+' of '+all+' rows');s[b.dataset.ft]={q:inp.value,v:v,o:o}});save(s)}
+function restore(){var s=load();document.querySelectorAll('.fbar').forEach(function(b){var x=s[b.dataset.ft];if(!x)return;b.querySelector('input').value=x.q||'';
+ b.querySelectorAll('.chip').forEach(function(c){c.classList.toggle('on',c.dataset.v===x.v)});var sel=b.querySelector('select');if(sel&&x.o){sel.value=x.o;if(sel.value!==x.o)sel.value=''}});apply()}
+document.addEventListener('input',function(ev){if(ev.target.closest('.fbar'))apply()});
+document.addEventListener('change',function(ev){if(ev.target.closest('.fbar'))apply()});
+document.addEventListener('click',function(ev){var c=ev.target.closest('.chip');if(!c)return;var was=c.classList.contains('on');c.parentNode.querySelectorAll('.chip').forEach(function(x){x.classList.remove('on')});if(!was)c.classList.add('on');apply()});
+function refresh(){var a=document.activeElement;if(a&&a.name==='score'&&a.value)return;
+ var fb=a&&a.closest&&a.closest('.fbar')?a.closest('.fbar').dataset.ft:null,y=window.scrollY;
+ fetch('/body',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){document.getElementById('app').innerHTML=t;restore();window.scrollTo(0,y);
+  document.getElementById('stale').hidden=true;if(fb){var i=document.querySelector('.fbar[data-ft="'+fb+'"] input');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}}})
+ .catch(function(){document.getElementById('stale').hidden=false})}
+restore();setInterval(refresh,60000);})();</script></body></html>"""
 
 
 class H(BaseHTTPRequestHandler):
     def _back(self, msg):
         with LOCK:
             STATE["flash"] = msg
-        self.send_response(303); self.send_header("Location", "/"); self.end_headers()
+        self.send_response(303); self.send_header("Location", "/#cands"); self.end_headers()
+
+    def _send(self, body, ctype="text/html; charset=utf-8"):
+        self.send_response(200); self.send_header("Content-Type", ctype); self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", str(len(body))); self.end_headers(); self.wfile.write(body)
 
     def do_POST(self):
         from urllib.parse import parse_qs
@@ -338,11 +623,11 @@ class H(BaseHTTPRequestHandler):
             r = subprocess.run([GH, "release", "download", "box-candidates", "--repo", REPO, "--pattern", name, "--dir", ROOT, "--clobber"],
                                capture_output=True, text=True)
             return self._back(f"saved {name} to the project folder" if r.returncode == 0 else f"download failed: {r.stderr[:200]}")
+        if u.path == "/body":
+            return self._send(render().encode("utf-8"))
         if u.path != "/":
             self.send_response(404); self.end_headers(); return
-        body = PAGE.replace("@@BODY@@", render()).encode("utf-8")
-        self.send_response(200); self.send_header("Content-Type", "text/html; charset=utf-8")
-        self.send_header("Content-Length", str(len(body))); self.end_headers(); self.wfile.write(body)
+        self._send(PAGE.replace("@@BODY@@", render()).encode("utf-8"))
 
     def log_message(self, *a):
         pass
