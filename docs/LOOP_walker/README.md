@@ -12,3 +12,11 @@ Pipeline (val side only, release files from box-results / box-results-3 / box-ca
    directions; Monte Carlo over rho, anchor noise, fresh split noise, curvature +-10 %. Candidates, E[public], sd,
    P(>= +100e-6 over RAY), E[private].
 Logs: surf2.log, optim2.log (v1 with raw-unit pieces: surf_val.log, optim.log).
+
+## Lane 2: where P5's public and val AUC disagree (transfer by direction)
+- `transfer.py DL DL2` -- per anchored direction: event-mean / within structure on val AND eval (CSVs + ev files), val linear
+  terms per part, public transfer ratio rho = (f_pub(1) + c_val) / a_val. (transfer.log; the in-P5 rows there are from-P5
+  steps, see strata2.log for the removal-based numbers.)
+- `strata.py DL DL2 DATA` -- val vs eval population (history depth, delay, user prior events, cold users) and val gain per
+  stratum per direction, reweighted to the eval mix. (strata.log)
+- `strata2.py DL DL2 DATA` -- same by user activity, removal-based for P5's own offsets, with the a_em / a_wi split. (strata2.log)
