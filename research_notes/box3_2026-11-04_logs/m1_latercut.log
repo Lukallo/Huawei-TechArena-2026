@@ -1,0 +1,11 @@
+d6 B+L22(θ=1) fresh AUC 0.844307 (released base 0.844307); max|d| vs released 0.00e+00
+M1 split 0: θ {'f24': 1.25, 'r102': 0.5, 'r95': 0.0, 'w6b': 0.75, 'L1': 1.0, 'cdm': 0.0, 'anti10': 0.5, 'limp': 0.0, 'L22': 2.0}  held-out d6 delta +0.0000008
+M1 split 1: θ {'f24': 1.5, 'r102': 0.0, 'r95': 1.0, 'w6b': 1.0, 'L1': 1.5, 'cdm': 1.5, 'anti10': 0.75, 'limp': 1.25, 'L22': 2.0}  held-out d6 delta +0.0000131
+M1 split 2: θ {'f24': 1.5, 'r102': 0.0, 'r95': 0.75, 'w6b': 0.5, 'L1': 0.0, 'cdm': 0.0, 'anti10': 0.5, 'limp': 1.0, 'L22': 2.0}  held-out d6 delta -0.0001003
+M1 split 3: θ {'f24': 1.25, 'r102': 0.5, 'r95': 0.5, 'w6b': 1.25, 'L1': 2.0, 'cdm': 1.5, 'anti10': 1.0, 'limp': 0.5, 'L22': 2.0}  held-out d6 delta -0.0000408
+M1 HELD-OUT d6: mean -0.0000318 halves [+0.8 +13.1 -100.3 -40.8]e-6, 4/4 positive: False, P 0.163
+M1 θ_ship (median of 4) = {'f24': 1.375, 'r102': 0.25, 'r95': 0.625, 'w6b': 0.875, 'L1': 1.25, 'cdm': 0.75, 'anti10': 0.625, 'limp': 0.75, 'L22': 2.0}
+pool ['tsfx24g', 'mnlx_lsf_k24_seed0', 'mnlx_tsf_k16_seed0', 'mnlx_tsf_k20_seed0', 'mnlx_warm_k12_seed0', 'tsfxw14g', 'tsfx20g', 'tsfx16g', 'lsfx24g', 'rglgb'] + kept ['mg_l1b:2.0', 'k20r5lw6g:8.0', 'mg_l14_b0:4.0', 'l15_l1xm:4.0', 'l15_l14xm:8.0', 'rggen:2.0', 'rgxe:4.0', 'l15_l14hxm:4.0']: val 0.81802 folds [0.81444 0.8198  0.82103 0.81683]
+val B+L22(θ=1) AUC 0.819550 (released base 0.819550)
+M1 VAL with θ_ship: std -23.0 delay -28.3 activity -30.1e-6 | leg-5 cost (shuffled change) -4.4e-6 vs half d6 gain -15.9e-6
+M1 VERDICT: FAIL
