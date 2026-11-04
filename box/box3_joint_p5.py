@@ -46,6 +46,9 @@ def caruana(Xm, yy, steps=48):
 rng = np.random.default_rng(int(os.environ.get("HSEED", 0))); halves = []
 for rep in range(2):
     h = np.repeat(rng.random(E) < 0.5, 10); halves += [h, ~h]
+_DW = "box/work/r170/vincent_delayw_va.npy"; assert hashlib.md5(open(_DW, "rb").read()).hexdigest()[:8] == "0cdf0336"; WV = np.load(_DW).astype(np.float64)
+_Tt = np.load("data/train.npz"); _vri = np.load("adx/pool_rg/pool_r6_rg.npz")["va_rowidx"]
+DDAY = np.repeat(((_Tt["e_ts"][_Tt["r_ev"][_vri][::10]] - (1737331200 + 4 * 86400)) // 86400).astype(int), 10)   # val delay day per row
 GRID = np.round(np.arange(-0.04, 0.1201, 0.005), 4)
 SGRID = np.round(np.arange(0.0, 0.1401, 0.005), 4)                       # swaps: g >= 0 (mia (4))
 def fit(args):
@@ -76,5 +79,23 @@ for lab, v in sets.items():
     bs = np.array(bs); p, q = (bs > 0).mean(), np.percentile(bs, 10)
     gm = {k: round(float(np.median([r[h][0][k] for h in range(4)])), 4) for k in v}
     win = d[2] > 0 and d[3] > 0 and p >= 0.85 and q > 0           # p10 > 0 restored (mia (5))
+    # delay-weighted leg + per-delay-day (Marsellus 12:33 / 12:39, mia 12:41, as box3_r170_gate.py): same fits, weighted test AUC
+    dw = [AUC(y[~halves[h]], r[h][2][~halves[h]], sample_weight=WV[~halves[h]]) - AUC(y[~halves[h]], r[h][3][~halves[h]], sample_weight=WV[~halves[h]]) for h in range(4)]
+    rbw = np.random.default_rng(2); bw = []
+    for _ in range(1000):
+        tot = 0.0
+        for h in (2, 3):
+            e = np.flatnonzero((~halves[h])[::10]); e = rbw.choice(e, len(e)); i = (e[:, None] * 10 + np.arange(10)).ravel()
+            tot += AUC(y[i], r[h][2][i], sample_weight=WV[i]) - AUC(y[i], r[h][3][i], sample_weight=WV[i])
+        bw.append(tot / 2)
+    pw = (np.array(bw) > 0).mean()
+    per = []
+    for k_ in range(3):
+        dd = []
+        for h in (2, 3):
+            i = (~halves[h]) & (DDAY == k_); dd.append(AUC(y[i], r[h][2][i]) - AUC(y[i], r[h][3][i]))
+        per.append(np.mean(dd))
+    print(f"JOINTP5 {lab:14s} DELAY-WTD: confirm [{dw[2]*1e6:+.1f} {dw[3]*1e6:+.1f}]e-6 mean {np.mean(dw[2:]):+.7f} weighted P {pw:.3f} | "
+          f"per delay day d0 {per[0]*1e6:+.1f} d1 {per[1]*1e6:+.1f} d2 {per[2]*1e6:+.1f}e-6", flush=True)
     print(f"JOINTP5 {lab:14s}: select [{d[0]*1e6:+.1f} {d[1]*1e6:+.1f}] confirm [{d[2]*1e6:+.1f} {d[3]*1e6:+.1f}]e-6 mean {np.mean(d):+.7f}; "
           f"P {p:.3f} p10 {q:+.7f}; median g {gm}{'  CONFIRMED' if win else ''}", flush=True)
