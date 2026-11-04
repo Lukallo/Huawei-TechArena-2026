@@ -39,11 +39,12 @@ DEADLINES = [("freeze", "2026-11-04 17:59"), ("final checks", "2026-11-04 20:59"
 SILENT_MIN = 30
 STATE = {"updated": None, "error": "", "cands": [], "cands_at": 0, "load": {}, "load_at": 0}
 LOCK = threading.Lock()
+NOWIN = {"creationflags": getattr(subprocess, "CREATE_NO_WINDOW", 0)}   # git / gh children never open a console window
 e = html.escape
 
 
 def git(*a):
-    return subprocess.run(["git", "-C", ROOT, *a], capture_output=True, text=True, encoding="utf-8", errors="replace").stdout
+    return subprocess.run(["git", "-C", ROOT, *a], capture_output=True, text=True, **NOWIN, encoding="utf-8", errors="replace").stdout
 
 
 def show(ref, path):
@@ -233,7 +234,7 @@ def refresh():
     ours = [(h["time"], h["score"]) for h in hist if h.get("team") == "Learn2RecSmartly"]
     if time.time() - STATE["cands_at"] > 300 and os.path.exists(GH):
         r = subprocess.run([GH, "release", "view", "box-candidates", "--repo", REPO, "--json", "assets"],
-                           capture_output=True, text=True)
+                           capture_output=True, text=True, **NOWIN)
         try:
             a = json.loads(r.stdout)["assets"]
             STATE["cands"] = sorted(((x["name"], x["updatedAt"]) for x in a if x["name"].endswith(".csv")), key=lambda x: x[1], reverse=True)
@@ -243,7 +244,7 @@ def refresh():
     if time.time() - STATE["load_at"] > 50 and os.path.exists(GH):
         d = os.path.join(ROOT, "box", "logs", "status_dl"); os.makedirs(d, exist_ok=True)
         subprocess.run([GH, "release", "download", "box-status", "--repo", REPO, "--pattern", "*.json", "--dir", d, "--clobber"],
-                       capture_output=True, text=True)
+                       capture_output=True, text=True, **NOWIN)
         load = {}
         for fn in os.listdir(d):
             try:
@@ -731,7 +732,7 @@ class H(BaseHTTPRequestHandler):
             if name not in {c for c, _ in STATE["cands"]}:
                 return self._back("unknown candidate")
             r = subprocess.run([GH, "release", "download", "box-candidates", "--repo", REPO, "--pattern", name, "--dir", ROOT, "--clobber"],
-                               capture_output=True, text=True)
+                               capture_output=True, text=True, **NOWIN)
             return self._back(f"saved {name} to the project folder" if r.returncode == 0 else f"download failed: {r.stderr[:200]}")
         if u.path == "/body":
             return self._send(render().encode("utf-8"))
