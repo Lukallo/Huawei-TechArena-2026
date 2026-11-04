@@ -21,6 +21,10 @@ blk = np.zeros(len(R), int)
 for b, s in enumerate(np.r_[0, np.flatnonzero(np.diff(ets) < 0) + 1]):
     blk[s:] = b + 1
 assert (ets >= T0 + blk * DAY).all()
+# hattori 10:12: guard the block detection itself: exactly 6 blocks, block d's first event in [C_d, C_d + 1 d), time-ordered within each block
+assert blk.max() == 6 and set(np.unique(blk)) == set(range(1, 7)), np.unique(blk)
+for d in range(1, 7):
+    e = ets[blk == d]; assert T0 + d * DAY <= e.min() < T0 + (d + 1) * DAY and (np.diff(e) >= 0).all(), d
 tr = np.flatnonzero((blk <= 2) & (ets < C3))
 b3 = np.flatnonzero(blk == 3); idx = {r: i for i, r in zip(b3, R[b3])}
 missing = [r for r in rows if r not in idx]; assert not missing, f"{len(missing)} c3 rows not in final block 3"
