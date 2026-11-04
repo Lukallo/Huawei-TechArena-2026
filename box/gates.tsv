@@ -253,3 +253,5 @@ time_utc	owner	component	kind	base	sel_delta	conf_delta	conf_halves	P_conf	g	va_
 2026-11-04 19:34	box4	F2 no-lag member test: box4_mnlx_g6s23s4 minus 6 lag-set cols (arm b2)	member swap (standalone by lag slice)	val pool vs shipped	all -83e-6, 0-24h -71, 24-48h -119, 48-72h +149	-	FAIL (member-level)	v_box4_mnlx_g6s23s4_nolag_va b2e1f873
 2026-11-04 19:42	box4	JOB r8-7 SRS10c replaces L22 in B+L22 (g .010 / .015)	swap (z offset)	B+L22 halves + d6 fresh	g.015 conf +21.0 (P .970/.833), g.010 +9.7	d6 +20.0 (P .953) / -2.3	FAIL (near miss g.015)	SRS10c va 0c3f0694
 2026-11-04 20:24	box4	SRS10c RIDER on B+L22 (keep L22; g .005 / .010)	offset (z)	B+L22 halves + d6 fresh	conf +12.7 / +21.4 (P .980/.867, .947/.810)	d6 +23.9 / +43.9 (P 1.0)	FAIL (delay h0, P, leg5)	SRS10c va 0c3f0694
+2026-11-04 20:28	box1	R192 time-local item exposure A (share ratio)	rider	B+L22		-0.0000012		0.433	~0	r192_A_va.npy	f3fdc8bb	r192_A_ev.npy	615385eb	local	fail	g~0; d6 +1.4
+2026-11-04 20:28	box1	R192 time-local item exposure B (within-event)	rider	B+L22		+0.0000000		0.000	0	r192_B_va.npy	e633f379	r192_B_ev.npy	32092e94	local	fail	g=0 on 3/4 halves

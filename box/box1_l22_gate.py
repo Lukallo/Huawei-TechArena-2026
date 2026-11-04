@@ -27,9 +27,11 @@ P5 = ld("box/work/combo13/box2_PROBE_P5_va.npy", "6653aceb"); P9 = ld(I + "box2_
 Lv = ld(I + "lev2_L22B30_va.npy", "743adf6e"); Ld = ld(I + "lev2_L22B30_d6.npy", "f7c23ff0")
 zc = lambda v, ref: (v - ref.mean()) / ref.std()
 BV = pr(0.6 * rankdata(P5) + 0.4 * rankdata(P9)) + 0.010 * zc(Lv, Lv)
+if os.environ.get("BASE_VA"): BV = ld(os.environ["BASE_VA"])   # override: a shipped base column (e.g. box3_BL22_va_base 0b5309d3)
 WD = ld("box/work/delay/vincent_delayw_va.npy", "0cdf0336"); WA = ld("box/work/delay/butch_actw4d_fine_va.npy", "bd621b61")
 T = np.load("data/train.npz"); rows = ld("box/work/walk/d6in/box5_d6_rows.npy", "dec258b6").astype(np.int64); y6 = T["r_click"][rows].astype(int)
 BD = ld(I + "box3_RAY_d6_base.npy", "eb2def67") + 0.010 * zc(Ld, Lv)
+if os.environ.get("BASE_D6"): BD = ld(os.environ["BASE_D6"])   # override (e.g. box3_BL22_d6_base 92290a79)
 ev6 = T["r_ev"][rows].reshape(-1, 10)[:, 0]; fresh = ~np.isin(ev6, np.unique(T["r_ev"][vri])); fe = np.flatnonzero(fresh)
 r6 = np.random.default_rng(0); H6 = []
 for _ in range(2):
