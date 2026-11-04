@@ -20,3 +20,8 @@ Release files in /home/user/br. Work arrays in /home/user/work.
 4. Release UPLOADS are blocked here (proxy: JSON bodies only) -> deliver arrays via docs/LOOP_wolf/out/ on loop-wolf; box3 mirrors to box-results.
 5. Heartbeat cron 12/32/52 (session-only; recreate).
 Status 4 Nov 00:55: W6 (99c4c024 / b325568d) and W6b (f35f2475 / c5e21f22) await box2's formal gate on P4. Everything else dead (RESULTS.md).
+
+## Timeline update (Marsellus / Luka 15:43 UTC 4 Nov): freeze LIFTED
+Work continues until Phase 1 closes 23:59 UTC; candidates through the 5-leg gate until 22:30; last upload decision 23:30; P5 stays the counted
+file until something beats it on public. Wolf's final passer list moves to ~22:15 (W6b: wolf_w6b_va f35f2475 / wolf_w6b_ev c5e21f22, in P5;
+exact rebuild recipe docs/LOOP_wolf/REPRO_W6b.md).
