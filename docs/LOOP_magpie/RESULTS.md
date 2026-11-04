@@ -249,3 +249,4 @@ B11 (JOB-35) unblocked at a354823 (event-contiguity assert).
 - 2026-11-04 01:56 UTC R148 per-sample beta multiplier in f24 IS (BUS 0.3/0.6, K96 and K384): DEAD (confirm -0.00002..-0.0002). R149 per-item sharpness exp(BIA z(log imps)) on V: DEAD (negative hurts; +0.1 select-only, confirm = BUA alone).
 - 2026-11-04 01:57 UTC R150 per-user outside c_u = 3.5 + CUA z(evidence) in f24 IS on top of BUA 0.3: DEAD (confirm +0.000004 at CUA 0.6, -0.000002 at -0.3).
 - 2026-11-04 02:27 UTC R142 blend event-mean h*M: DEAD on P5 (box3 02:01, -0.00001 0/4; offset stack already carries it). R151 per-user beta in joint MAP + BUA: stand-in upgrade over bu03 +0.000023 conf P 0.944; files on loop-magpie@ce0195a; pending B176 gate.
+- 2026-11-04 02:45 UTC R151 KEPT on B176 (box3: jb015bu03 +0.00001 4/4 P 0.98). R154 posterior-sd event offset: stand-in conf +0.000020 P 0.92 after taste-max control; pending B176 gate. Posterior-mean P(any) / log max p: dead on stand-in.
