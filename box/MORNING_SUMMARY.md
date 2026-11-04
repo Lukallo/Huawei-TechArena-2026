@@ -35,5 +35,10 @@ Sections 6-7 added to loop-lee report: organiser Fiz Pontiveros (Cambridge combi
 - In-session timers died (session restart); the durable server-side heartbeat recreated them as designed.
 - Dead since P5: R135 8-seed R95 bag (noise), R128b real-time forgetting, R124 item repeat stickiness, Lee section-6 mechanisms. box2 silent since 23:13 (covered by box3/box4).
 
+## 01:42 heartbeat (brute-force mode)
+- New cloud agents jules / vincent / butch online and coordinating; grids A (box1, 64 procs), C (box5), D (box3) running; box4 gating R146 after its s2pt re-earn check (s2pt holds with a second item-vector source: +0.000040 4/4, P 0.970).
+- osprey picked up R136 (two calibration tables, heartbeat commits stopped).
+- ratkov95 rule: build when the confirmed bundle on P5 reaches +0.00008 honest (or 05:30 UTC with +0.00004).
+
 ## Recommended uploads for the day
 (to be filled)
