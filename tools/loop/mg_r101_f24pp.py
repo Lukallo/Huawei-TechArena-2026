@@ -31,11 +31,12 @@ nev = torch.bincount(eu, minlength=NU).float(); nimp = torch.bincount(Cf, minlen
 say(f'events < C4 {len(pe):,}, warm-up clicks {len(k):,}, beta {B}')
 
 # ---------------- joint MAP (fm_b2_joint.py algorithm), cached
-cache = f'{OUTD}/joint_b{B:g}.npz'
+JLW = float(os.environ.get('JLWARM', 1)); LWARM_J = JLW   # R123: warm-up likelihood weight inside the joint MAP fit
+cache = f'{OUTD}/joint_b{B:g}' + (f'_jlw{JLW:g}' if JLW != 1 else '') + '.npz'
 if os.path.exists(cache):
     z_ = np.load(cache); U = torch.from_numpy(z_['U']); V = torch.from_numpy(z_['V'])
 else:
-    V = torch.from_numpy(np.load(f"{os.environ.get('DATA_DIR', 'data')}/sphfit_c{C4}_k24_lw.npy").astype(np.float32))
+    V = torch.from_numpy(np.load(os.environ.get('VSTART', f"{os.environ.get('DATA_DIR', 'data')}/sphfit_c{C4}_k24_lw.npy")).astype(np.float32))
     Lu = B ** 2 * (0.5 * nev + 1e-3); Li = B ** 2 * (0.25 * nimp + 1e-3)
     def probs(U, V):
         z = B * torch.einsum('ed,ekd->ek', U[eu], V[Ce]); lse = torch.logsumexp(torch.cat([z, torch.full((len(z), 1), C)], 1), 1)
@@ -46,12 +47,12 @@ else:
             tn = (1 + (1 + 4 * tk * tk) ** 0.5) / 2; Yb = X + ((tk - 1) / tn) * (X - Xp); tk = tn
             Uc, Vc = (Yb, V) if which == 'u' else (U, Yb); r = Ye - probs(Uc, Vc)
             if which == 'u':
-                g = B * torch.zeros(NU, 8).index_add_(0, eu, (r[:, :, None] * Vc[Ce]).sum(1)) + B * torch.zeros(NU, 8).index_add_(0, wu, Vc[wi]); Xn = Yb + g / Lu[:, None]
+                g = B * torch.zeros(NU, 8).index_add_(0, eu, (r[:, :, None] * Vc[Ce]).sum(1)) + LWARM_J * B * torch.zeros(NU, 8).index_add_(0, wu, Vc[wi]); Xn = Yb + g / Lu[:, None]
             else:
-                g = B * torch.zeros(NI, 8).index_add_(0, Cf, (r[:, :, None] * Uc[eu][:, None, :]).reshape(-1, 8)) + B * torch.zeros(NI, 8).index_add_(0, wi, Uc[wu]); Xn = Yb + g / Li[:, None]
+                g = B * torch.zeros(NI, 8).index_add_(0, Cf, (r[:, :, None] * Uc[eu][:, None, :]).reshape(-1, 8)) + LWARM_J * B * torch.zeros(NI, 8).index_add_(0, wi, Uc[wu]); Xn = Yb + g / Li[:, None]
             Xn = Xn / torch.clamp(Xn.norm(dim=1, keepdim=True), min=1.0); Xp, X = X, Xn
         return X
-    S0 = torch.zeros(NU, 8).index_add_(0, wu, V[wi]) + torch.zeros(NU, 8).index_add_(0, eu, (Ye[:, :, None] * V[Ce]).sum(1))
+    S0 = LWARM_J * torch.zeros(NU, 8).index_add_(0, wu, V[wi]) + torch.zeros(NU, 8).index_add_(0, eu, (Ye[:, :, None] * V[Ce]).sum(1))
     U = S0 / (S0.norm(dim=1, keepdim=True) + 1e-9)
     for it in range(int(os.environ.get('OUTER', 4))):
         U = step(U, V, 'u'); V = step(U, V, 'v'); say(f'joint outer {it} done')
@@ -151,14 +152,14 @@ for a in ARMS:
     if a == 'f24':
         _pr = predictive(); cols[a] = std(np.log(_pr + 1e-12))
         np.savez(f'{OUTD}/r106_evstats' + (f'_c{CP:g}' if CP != C else '') + (f'_tau{TAU:g}' if TAU else '') + '.npz', **EV_STATS)
-        np.save(f'{OUTD}/r101_raw_' + (f'c{CP:g}' if CP != C else 'c3.5') + (f'_tau{TAU:g}' if TAU else '') + (f'_k0d{K0D:g}_taup{TAUP:g}' if K0D else '') + (f'_lw{LWARM:g}' if LWARM != 1 else '') + '_p.npy', _pr.astype(np.float32))
+        np.save(f'{OUTD}/r101_raw_' + (f'c{CP:g}' if CP != C else 'c3.5') + (f'_tau{TAU:g}' if TAU else '') + (f'_k0d{K0D:g}_taup{TAUP:g}' if K0D else '') + (f'_lw{LWARM:g}' if LWARM != 1 else '') + (f'_jlw{JLW:g}' if JLW != 1 else '') + '_p.npy', _pr.astype(np.float32))
     elif a.startswith('cold'): cols[a] = std(np.log(predictive(prior_k0=float(a[4:])) + 1e-12))
     elif a == 'cuI': cols[a] = std(np.log(predictive(cu_sd='I') + 1e-12))
     elif a.startswith('cu'): cols[a] = std(np.log(predictive(cu_sd=float(a[2:])) + 1e-12))
     elif a.startswith('shr'):
         f = cols.get('f24'); f = f if f is not None else std(np.log(predictive() + 1e-12)); kk = float(a[3:]); n_ = np.repeat(nobs[eu_v], 10)
         cols[a] = std(f * n_ / (n_ + kk))
-    np.save(f'{OUTD}/r101_{a}_b{B:g}' + (f'_c{CP:g}' if CP != C else '') + (f'_tau{TAU:g}' if TAU else '') + (f'_k0d{K0D:g}_taup{TAUP:g}' if K0D else '') + (f'_lw{LWARM:g}' if LWARM != 1 else '') + ('_itempp' if ITEMPP else '') + '_va.npy', cols[a].astype(np.float32)); say(f'arm {a}: standalone AUC {AUC(y, cols[a]):.5f}')
+    np.save(f'{OUTD}/r101_{a}_b{B:g}' + (f'_c{CP:g}' if CP != C else '') + (f'_tau{TAU:g}' if TAU else '') + (f'_k0d{K0D:g}_taup{TAUP:g}' if K0D else '') + (f'_lw{LWARM:g}' if LWARM != 1 else '') + ('_itempp' if ITEMPP else '') + (f'_jlw{JLW:g}' if JLW != 1 else '') + '_va.npy', cols[a].astype(np.float32)); say(f'arm {a}: standalone AUC {AUC(y, cols[a]):.5f}')
 
 # ---------------- laptop screen: offset over BASE + 0.07 * f24 (combo14b stand-in when BASE = combo13s/14b is not local)
 if os.environ.get('BASE'):
