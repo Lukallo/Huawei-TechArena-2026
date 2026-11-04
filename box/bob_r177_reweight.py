@@ -50,12 +50,15 @@ def fit(job):
     kind, h, b = job; r = np.random.default_rng((10_000 * h + b) if h != ALL else (1000 + b))
     tr = (halves[h] if h != ALL else np.ones(E, bool)) & (r.random(E) < 0.5); i = evrows(tr)
     return job, caruana(X[i], y[i], STEPS_C if kind == "ctl" else STEPS_X)
-CACHE = f"{OUT}/bob_r177_fits_h{HSEED}.npz"
-if os.path.exists(CACHE):
-    _c = np.load(CACHE, allow_pickle=True); out = _c["out"].item(); print("fits loaded from cache", CACHE, flush=True)
-else:
-    jobs = [("ctl", h, b) for h in range(5) for b in range(NBAG_C)] + [("x", h, b) for h in range(5) for b in range(NBAG_X)]
-    t0 = time.time(); out = {}
+CACHE = f"{OUT}/bob_r177_fits_h{HSEED}.npz"; EXTRA = os.environ.get("EXTRA") == "1"   # record-only decomposition arms (post-hoc, 16:1x): bag-64x48, bag-16x24
+out = {}
+if os.path.exists(CACHE): out.update(np.load(CACHE, allow_pickle=True)["out"].item()); print("fits loaded from cache", CACHE, len(out), flush=True)
+if os.environ.get("ALLCACHE"):   # the all-C4 fits (h = 4) do not depend on HSEED: reuse them from another seed's cache
+    out.update({k: v for k, v in np.load(os.environ["ALLCACHE"], allow_pickle=True)["out"].item().items() if k[1] == ALL}); print("all-C4 fits reused", len(out), flush=True)
+jobs = [("ctl", h, b) for h in range(5) for b in range(NBAG_X if EXTRA else NBAG_C)] + [("x", h, b) for h in range(5) for b in range(NBAG_X)]
+jobs = [j for j in jobs if j not in out]
+if jobs:
+    t0 = time.time()
     with mp.get_context("fork").Pool(NP) as P:
         for n, (job, cnt) in enumerate(P.imap_unordered(fit, jobs, chunksize=1)):
             out[job] = cnt
@@ -68,6 +71,10 @@ def shrink(w):
 def sqrtw(w):
     S = w >= THR; v = np.where(S, np.sqrt(np.maximum(w, 0)), 0.0); return 48.0 * v / v.sum()
 ARMS = {"a_shrink": lambda h: shrink(Wc[h]), "b_sqrt": lambda h: sqrtw(Wc[h]), "c_bag64x24": lambda h: 48.0 * Wx[h] / Wx[h].sum()}
+if EXTRA:   # RECORD ONLY (not pre-registered): is (c)'s effect the bag count or the step count?
+    Wd = {h: np.mean([out[("ctl", h, b)] for b in range(NBAG_X)], 0) for h in range(5)}; We = {h: np.mean([out[("x", h, b)] for b in range(NBAG_C)], 0) for h in range(5)}
+    ARMS["d_bag64x48_RECORD"] = lambda h: Wd[h]; ARMS["e_bag16x24_RECORD"] = lambda h: 48.0 * We[h] / We[h].sum()
+if os.environ.get("SKIP"): [ARMS.pop(a) for a in os.environ["SKIP"].split(",") if a in ARMS]
 W = {("ctl", h): Wc[h] for h in range(5)}
 for a, f in ARMS.items():
     for h in range(5): W[(a, h)] = f(h)
