@@ -13,7 +13,7 @@ from scipy.stats import ks_2samp
 from sklearn.metrics import roc_auc_score as AUC
 L = lambda p: np.load(p).astype(float).ravel(); E_ = os.environ.get
 def z(a): a = (a - a.mean()) / a.std(); lo, hi = np.percentile(a, [0.1, 99.9]); return np.clip(a, lo, hi)
-GS = np.array([0, 0.02, 0.04, 0.06, 0.08, 0.1, 0.13, 0.16, 0.2, 0.25, 0.3]); GA = np.array([-0.1, -0.05, -0.02] + list(GS))
+GS = np.array([0, 0.02, 0.04, 0.06, 0.08, 0.1, 0.13, 0.16, 0.2, 0.25, 0.3, 0.4, 0.5, 0.65, 0.8, 1.0]); GA = np.array([-0.1, -0.05, -0.02] + list(GS))
 def resid(x, *cs):
     X = np.column_stack(cs + (np.ones(len(x)),)); return x - X @ np.linalg.lstsq(X, x, rcond=None)[0]
 def gate(y, b, c, spl, grid):
