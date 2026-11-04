@@ -1,6 +1,6 @@
 # Phase 1 leaderboard (semi-live)
 
-Fetched 2026-11-04 21:04 UTC. 74 teams. Changes since the previous fetch are marked.
+Fetched 2026-11-04 21:19 UTC. 74 teams. Changes since the previous fetch are marked.
 
 **Learn2RecSmartly: #17 at 0.832914.** #15 is 0.833069, so we are below the line by 0.000155.
 
@@ -14,12 +14,12 @@ Fetched 2026-11-04 21:04 UTC. 74 teams. Changes since the previous fetch are mar
 | 6 | CSDT | 0.833477 |  |
 | 7 | Him-An | 0.833476 |  |
 | 8 | SSS | 0.833410 |  |
-| 9 | Slopify⁶⁷ | 0.833287 | +0.000190 |
+| 9 | Slopify⁶⁷ | 0.833287 |  |
 | 10 | prjkt-avengers | 0.833191 |  |
 | 11 | Technological University Dublin | 0.833180 |  |
-| 12 | Team Signal | 0.833103 |  |
-| 13 | free lunch | 0.833092 |  |
-| 14 | What?! | 0.833077 |  |
+| 12 | What?! | 0.833172 | +0.000095 |
+| 13 | Team Signal | 0.833103 |  |
+| 14 | free lunch | 0.833092 |  |
 | 15 ✂ | Rererererecommendation | 0.833069 |  |
 | 16 | PROMETHEUS | 0.832978 |  |
 | 17 | **Learn2RecSmartly** | 0.832914 |  |
@@ -47,8 +47,8 @@ Fetched 2026-11-04 21:04 UTC. 74 teams. Changes since the previous fetch are mar
 | 39 | HalluciNation | 0.827524 |  |
 | 40 | ClickBait | 0.827131 |  |
 | 41 | Elevated | 0.825825 |  |
-| 42 | VNAI | 0.825718 |  |
-| 43 | MCMF | 0.825715 |  |
+| 42 | MCMF | 0.825749 | +0.000034 |
+| 43 | VNAI | 0.825718 |  |
 | 44 | HackBots | 0.825658 |  |
 | 45 | SignalRank – Lean Sequential Recommender | 0.825657 |  |
 | 46 | Orbit | 0.824919 |  |
