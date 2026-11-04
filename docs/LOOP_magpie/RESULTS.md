@@ -251,3 +251,4 @@ B11 (JOB-35) unblocked at a354823 (event-contiguity assert).
 - 2026-11-04 02:27 UTC R142 blend event-mean h*M: DEAD on P5 (box3 02:01, -0.00001 0/4; offset stack already carries it). R151 per-user beta in joint MAP + BUA: stand-in upgrade over bu03 +0.000023 conf P 0.944; files on loop-magpie@ce0195a; pending B176 gate.
 - 2026-11-04 02:45 UTC R151 KEPT on B176 (box3: jb015bu03 +0.00001 4/4 P 0.98). R154 posterior-sd event offset: stand-in conf +0.000020 P 0.92 after taste-max control; pending B176 gate. Posterior-mean P(any) / log max p: dead on stand-in.
 - 2026-11-04 02:59 UTC R155 per-event age weight in f24 IS posterior (exp((C4-t)/tau), tau 48/96/192/-96 h, on jb015bu03): DEAD (confirm -0.000006..+0.000001; box1 old-taste gain does not carry into the posterior).
+- 2026-11-04 03:38 UTC R154 posterior-sd event offset: DEAD in box3 FINAL joint (03:11: FINAL + ppsd +0.000288 vs FINAL +0.000306).
