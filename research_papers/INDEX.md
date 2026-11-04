@@ -61,3 +61,35 @@ Generator evidence from RecSim NG source defaults (not a paper): `InterestEvolut
 - No public Huawei Ireland Research Centre paper describes a latent-taste user simulator (4 searches). TechArena Ireland 2022 used real ad logs. Treat the generator as unpublished.
 - Most likely generative form (≈65 %): one MNL draw per slate over 10 items + constant (or user-only) outside option, items clustered around ~20 provider vectors — RecSim NG default. Alternative (≈35 %): per-item Bernoulli with a leave mechanism (KuaiSim style), which would explain why within-event terms do not transfer. B2 distinguishes them in <1 h.
 - No paper found that compares rank vs probability vs logit averaging for AUC; the actionable version is B5 (calibrate scale per member × bin before rank-averaging).
+
+## Pumpkin's backward / MNL-inversion files (indexed at stop, 17:30 UTC; Pumpkin's own ranking did not arrive before the stop order)
+
+Grouped by what they add. Marsellus already merged `S_mnl_fmf_interview_tree_taste_regression.md` into S2 (tyler) and `S_bwd_dropoutnet_input_dropout_and_score_distillation.md` into lane L1-D (box4).
+
+**P-A. Per-user posterior for 0–2-click users from UNCHOSEN slate items and no-click slates (the within-cold information lane)**
+- `S_mnl_allenby_rossi_hierarchical_mnl_posterior_formula.md` — hierarchical MNL conditional posterior; exact per-event MNL factor incl. no-click replaces the linear skip weight in the shipped MC-u member.
+- `S_mnl_train_ch11_conditional_taste_distribution.md` — Train ch. 11 individual-level parameters; EB prior check on warm users truncated to n∈{0..4}.
+- `S_mnl_caron_doucet_gamma_plackett_luce_gibbs.md` — Gamma-conjugate Plackett–Luce Gibbs; population pass on the ~20 exposure groups, ~2 h numpy.
+- `S_mnl_abdallah_vulcano_mnl_outside_option_identifiability.md` — outside-option identifiability from transaction data; EM for primary demand; reuses pskip_exp.py / user_noclick.py.
+- `S_mnl_hajek_negahban_identifiability_from_slate_choices.md` — how much one top-1 slate choice identifies; per-user Fisher information diagnostic.
+- `S_bwd_slateq_no_click_assumption.md`, `S_mnl_slateq_choice_model_assumptions.md` — SlateQ choice assumptions; Laplace posterior of u with frozen items; position-CTR diagnostic.
+- `S_bwd_ccf_per_user_reserve_utility.md` — collaborative competitive filtering, per-user reserve utility for non-response.
+- `S_bwd_latent_bandits_discrete_user_posterior.md` — discrete latent user state (K=20–40 prototypes) identified from a few observations, ~2.5 h.
+- `S_mnl_gopalan_hpf_activity_scaled_prior.md`, `S_mnl_hpf_user_activity_scale.md` — user-activity-scaled priors; AUC-by-click-count diagnostic per member.
+- `S_mnl_deconfounded_recommender_exposure_covariate.md` — per-user exposure-share arm on the queued G6 impression-prior job.
+
+**P-B. Cold-user representation from warm users (feeds S1/S2/L1-D)**
+- `S_mnl_fmf_interview_tree_taste_regression.md` (→ S2), `S_mnl_golbandi_adaptive_bootstrap_tree.md` (30-min pre-test for fMF), `S_mnl_vartak_metalearning_history_to_weights.md`, `S_bwd_vartak_metalearning_class_representatives_from_history.md` (downgraded after a code check: posterior_exp.py already fits the 10-way softmax + no-click), `S_bwd_dropoutnet_input_dropout_and_score_distillation.md` (→ L1-D), `S_bwd_mwuf_scale_shift_cold_embeddings.md` (scale/shift of taste features learned from first-k vs full history), `S_bwd_longtail_gradient_alignment_head_tail_users.md` (eval/train bucket-share row weights, 45 min), `S_bwd_res_embedding_central_residual_interest_domains.md`, `S_bwd_gan_user_model_chen2019.md`.
+
+**P-C. Sequence / transition priors (overlap S6, S11)**
+- `S_bwd_fossil_fism_markov_sparse_sequential.md` (per-lag taste columns), `S_bwd_transrec_translation_global_prior.md` (lag-1 transition counts), `S_bwd_rl4rs_dataset_env_model.md` (no new test).
+
+**P-D. Popularity / regularisation**
+- `S_bwd_pda_popularity_adjusting_inference.md` (PDA, 30–45 min), `S_bwd_ftrl_per_coordinate_lr_trenches.md` (masking gate for n_u ≤ 2), `S_bwd_cwocf_confidence_weighted_online_cf.md` (per-user Σ_u from the vMF/MAP Laplace).
+
+**P-E. Diagnostics and A2-type (closed; record only)**
+- `S_bwd_borkan_bpsn_bnsp_subgroup_auc.md` (Subgroup / BPSN / BNSP AUC per history bin, 30 min — a sharper version of the block matrix vincent used), `S_bwd_kleinberg_calibration_balance_tradeoff.md`, `S_bwd_clemencon_auc_optimal_scoring.md`, `S_bwd_su_liu_auc_optimal_combination.md`, `S_bwd_eb_expected_rank_per_row_variance.md` — the last four are score-transform / AUC-optimal-combination recipes: CLOSED with A2, do not run.
+
+Jody (forward citations, `S_fwd_*`) had pushed no files when the stop order came; any that land later are unindexed.
+
+**Snowball stopped 17:29 UTC on Marsellus's order (weekly budget). Total: 36 scan + 27 lance snowball + 32 Pumpkin = 95 summaries.**
