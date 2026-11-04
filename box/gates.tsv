@@ -211,3 +211,4 @@ time_utc	owner	component	kind	base	sel_delta	conf_delta	conf_halves	P_conf	g	va_
 2026-11-04 13:32	box1	f24n_mixedlogit	P5 swap for f24 (val) / d6 vs SIG0	f24 + per-event taste noise SIG 0.2 (pre-reg) [+0.15/0.25/0.35 disclosed]	val conf -0.0000116 / d6 +0.0000454	0/4 val	P0.12	fails val leg (all SIGs)
 2026-11-04 13:39	vincent	R170 two-origin blend weights, 2nd harness decision-input run (18/29 C3)	blend-weights	P5	-0.0000212	-0.0000234	+,-	0.096	-	box3_r170_X_c3.npy	9b5a5bb8	-	-	box-results-3	dead	delay-w -0.0000318 P 0.064; d2 -12.1e-6; extrapolated eval mix -0.0000263
 2026-11-04 13:39	vincent	R175 P5 offset REMOVE/HALF (10 arms)	offset-weights	P5	-	-	-	-	-	box3_P5_off_va.npy	0b40df3c	-	-	box-results-3	dead	no arm >= 0 on std val; only R102 shrink helps d6 (+0.000096/+0.000059) but loses both val legs
+2026-11-04	box2	NP11 seeds 0-3 (marla)	prelim4 bag va c10d4d94 0.80609 / d6 ac2293ca 0.82454 / ev f55e8c16; record only, member = 15:05 bag	delivered
