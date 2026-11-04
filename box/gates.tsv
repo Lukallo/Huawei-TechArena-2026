@@ -109,3 +109,7 @@ time_utc	owner	component	kind	base	sel_delta	conf_delta	conf_halves	P_conf	g	va_
 2026-11-04 03:52	box4	CLEAN candidate 2nd gate, fixed g: jb015 swap 0.07 + box1c gA5comp (z) 0.0375 + t_b14_max 0.0125 + box1c ilimp 0.0125 + box1c anti10 0.0175 + cdm -0.0125	bundle-2nd-gate	P5	+0.000307	+0.000308	+,+	1.000	fixed	box1c_gA5comp/anti10_add/i_limp va	a249da3c/4662c531/0cf5e60f	ev	20fbf015/772e28d4/b5bafc31	box-results-3	confirmed	select [26.8 34.5] confirm [31.0 30.6]e-5 p10 +0.000238; marginals gA5c +11.3 cdm +5.9 swap +5.6 anti10c +3.1 tb14 +2.6 ilimpc +2.2 (e-5); cdm full g -0.025: +0.000337; ev/va comp precheck PASS
 2026-11-04 03:37	wolf	gA5 on V_avg (Procrustes avg) swap	swap	B176	-0.0000110	-0.0000039	-,-	0.22	-	-	-	-	-	-	dead	neighbour-shrunk worse
 2026-11-04 03:37	wolf	t_b14_max on V_avg swap	swap	B176	-0.0000064	+0.0000006	-,+	0.52	-	-	-	-	-	-	dead	
+2026-11-04 03:48	box1	anti10_clean_d6	box5_d6_base+gA5c	clean anti10 at C6	+0.000022	4/4	-	replicates day6
+2026-11-04 03:48	box1	R156_recentk	B176c+anti10c	short-term taste k2/3/5/10/last gA5-ADD	<=+0.000002	-	<=0.67	dead
+2026-11-04 03:48	box1	R157_weights	B176c+anti10c	slate/hist/popdn/anti30 weights	<=+0.000005	-	<=0.73	dead
+2026-11-04 03:48	box1	R157_cnt	B176c+anti10c	legit window-count weight	+0.000023	2/2	P0.907	dead (d6 -0.000004, sign flip)
