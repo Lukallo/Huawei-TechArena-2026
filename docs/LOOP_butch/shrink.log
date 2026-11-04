@@ -1,0 +1,4 @@
+drop ixn                                        : in-sample -0.0000004 | priv70 mean -0.0000004 sd 0.0000057 P(better) 0.472 p5 -0.0000099
+drop ixn, pt3s2 .0075                           : in-sample -0.0000024 | priv70 mean -0.0000024 sd 0.0000116 P(better) 0.418 p5 -0.0000218
+drop ixn+pt3s2                                  : in-sample -0.0000130 | priv70 mean -0.0000130 sd 0.0000208 P(better) 0.259 p5 -0.0000475
+butch all (ixn 0, pt .0075, tb .013, r95d .04)  : in-sample -0.0000069 | priv70 mean -0.0000068 sd 0.0000153 P(better) 0.329 p5 -0.0000325
