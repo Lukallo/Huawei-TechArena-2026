@@ -213,3 +213,12 @@ these rows. Alone 0.7680. Files docs/LOOP_wolf/out/wolf_w6b_o3.npy + wolf_origin
 **Correction (mia / box3 10:01):** first events in [C3, C7) overlap the C4 pool (users without a day-3 event give the SAME event to both
 origins) -> label leak into a C3 u C4 fit. Withdrawn before use (never posted). Rebuilt on box3's rows box3_c3_rows a75a00e6 (each user's
 first event in [C3, C4), 34,912 events / 349,120 rows, 0 overlap with the C4 pool), same C3 fit: **wolf_w6b_c3.npy 485fe5a5**, alone 0.7782.
+
+## Root cause (Marsellus 12:40, item 4): do J6-type eval columns differ from val? — NO; delay explains <= ~20 % (diag/wolf_j6_delay.py)
+J6-n16 (box1 va d0c6a162 / ev bf216ed5) ADD on P5 val +2.14e-5; per delay day since C4 (switch on only that day's events): d0 +0.88
+[1.9 0.2 2.5 -1.2], d1 -0.06, d2 -0.59 [-0.1 -1.0 -0.2 -1.0]. Re-weighted to eval's day mix (0.666 / 0.166 / 0.168 for >= 2): ~+0.48 vs val-mix
+~+0.58 (e-5, per-day scale) -> delay erodes ~20 %, cannot flip a +2e-5 gain to -4.8e-5. Controls: W6b / f24 re-added on P5 ~0 (already in).
+Support by day, VAL vs EVAL: within-event sd of the J6 column d0 0.990 / 1.026, d1 0.692 / 0.699, d2 0.569 / 0.571 (eval d3-d6 0.49 -> 0.37:
+later-day users have less evidence -> flatter posteriors); within-event corr(J6, f24) d0 0.989 / 0.982, d1 0.977 / 0.968, d2 0.966 / 0.962;
+corr(J6, W6b) 0.894 / 0.933 ... The ev column matches va per day; no C4-vs-C7 fit shift visible.
+J6W-joint (pre-registered 12:3x): paused per the 12:40 stop after val seed 0 (alone 0.77770).
