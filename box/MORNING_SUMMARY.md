@@ -44,6 +44,7 @@ Sections 6-7 added to loop-lee report: organiser Fiz Pontiveros (Cambridge combi
 - 01:55 UTC: confirmed components (select {0,1} / confirm {2,3}): **R146 f24 -> per-user-beta f24 swap +0.00004** (bu03 conf +0.000047 P 0.986; bu02 conf +0.000043 P 0.996; box4 + jules agree); **taste x item popularity within-slate (s2pt family) +0.00004-0.00005** (box1 GRID A conf +0.000050-0.000052 P 0.98; vincent robust across taste sources). Overlaps: taste x user-events ~ R146 (sharpness). **Joint gate (R146 + s2pt + box5_ixn_act) running on box3, ~02:10.** Expected joint ~+0.00008-0.00009: about 2/3 of the way.
 - Note: jules's '+0.000113' was vs P5 without f24 (corrected).
 - 02:11 UTC: R146 saturated at ~+0.00004 (box4 GRID B2, 60 builds). Pop x taste upgraded to vincent's pt3s2 +0.000060 (4/4, P 1.000). GRID E t_b14_max +0.000025 (P 0.933). R142 dead. J2 row links dead. **Sum of singles ~+0.000125; joint (box3, on the R146 base) pending. Bar +0.00022.**
+- 02:20 UTC: **OFFICIAL JOINT (box3_bundle.py, g's refitted jointly per train half): +0.000176 CONFIRMED** (confirm [+17.9 +20.7]e-5, P 1.000, p10 +0.000132) = R146 swap + pt3s2 + t_b14_max + GRID A 5-col composite + box5 ixn_act. **Gap to bar: ~+0.000044.** Next adds in flight: vincent agevi (+0.000028 single), GRID A2 / GRID E stack on the bundle base, R151 residual members, Lee's debiased-sharpness evidence (wolf).
 
 ## Recommended uploads for the day
 (to be filled)
