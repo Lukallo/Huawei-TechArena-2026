@@ -1,8 +1,8 @@
 # Phase 1 leaderboard (semi-live)
 
-Fetched 2026-11-04 23:20 UTC. 76 teams. Changes since the previous fetch are marked.
+Fetched 2026-11-04 23:35 UTC. 76 teams. Changes since the previous fetch are marked.
 
-**Learn2RecSmartly: #17 at 0.832926.** #15 is 0.833103, so we are below the line by 0.000177.
+**Learn2RecSmartly: #17 at 0.832955.** #15 is 0.833103, so we are below the line by 0.000148.
 
 | # | Team | Score | Change |
 |---|---|---|---|
@@ -11,29 +11,29 @@ Fetched 2026-11-04 23:20 UTC. 76 teams. Changes since the previous fetch are mar
 | 3 | NextToken | 0.834618 |  |
 | 4 | Access [-1] | 0.834569 |  |
 | 5 | The Dark Triad | 0.833923 |  |
-| 6 | SSS | 0.833680 | +0.000103 |
+| 6 | SSS | 0.833719 | +0.000039 |
 | 7 | CSDT | 0.833477 |  |
 | 8 | Him-An | 0.833476 |  |
-| 9 | prjkt-avengers | 0.833364 | +0.000045 |
+| 9 | prjkt-avengers | 0.833364 |  |
 | 10 | Slopify⁶⁷ | 0.833314 |  |
-| 11 | What?! | 0.833206 |  |
+| 11 | What?! | 0.833208 | +0.000002 |
 | 12 | Technological University Dublin | 0.833180 |  |
 | 13 | Rererererecommendation | 0.833124 |  |
 | 14 | free lunch | 0.833104 |  |
 | 15 ✂ | Team Signal | 0.833103 |  |
-| 16 | PROMETHEUS | 0.833050 | +0.000005 |
-| 17 | **Learn2RecSmartly** | 0.832926 |  |
+| 16 | PROMETHEUS | 0.833050 |  |
+| 17 | **Learn2RecSmartly** | 0.832955 | +0.000029 |
 | 18 | P3 Labs | 0.832748 |  |
 | 19 | YLZ | 0.832606 |  |
 | 20 | Nova | 0.832499 |  |
-| 21 | Recommended For You | 0.832023 | +0.000124 |
+| 21 | Recommended For You | 0.832141 | +0.000118 |
 | 22 | Epsilon | 0.831984 |  |
-| 23 | the recommenders | 0.831854 | +0.000163 |
+| 23 | the recommenders | 0.831854 |  |
 | 24 | Vitality | 0.831692 |  |
-| 25 | MUnemployed | 0.831363 |  |
+| 25 | MUnemployed | 0.831398 | +0.000035 |
 | 26 | Beyond Baseline | 0.830819 |  |
-| 27 | Triple T | 0.830564 |  |
-| 28 | ⚡THUNDERSTORM~Boom⚡Ka⚡Ka | 0.830479 |  |
+| 27 | ⚡THUNDERSTORM~Boom⚡Ka⚡Ka | 0.830725 | +0.000246 |
+| 28 | Triple T | 0.830564 |  |
 | 29 | Success | 0.830073 |  |
 | 30 | Rustaceans | 0.829671 |  |
 | 31 | Yeepee | 0.829336 |  |
@@ -77,8 +77,8 @@ Fetched 2026-11-04 23:20 UTC. 76 teams. Changes since the previous fetch are mar
 | 69 | Huawei TUDers | 0.810459 |  |
 | 70 | ANAtropy | 0.806421 |  |
 | 71 | GCDstud | 0.805514 |  |
-| 72 | Ping Panthers | 0.803425 | +0.000258 |
-| 73 | Messi | 0.716965 | +0.000339 |
+| 72 | Ping Panthers | 0.803425 |  |
+| 73 | Messi | 0.716965 |  |
 | 74 | EirHack | 0.619958 |  |
 | 75 | Learn2Rec | 0.580584 |  |
-| 76 | Legion | 0.525997 | new |
+| 76 | Legion | 0.525997 |  |
