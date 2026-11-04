@@ -58,6 +58,11 @@ def joint(idx):
 
 
 print(f"day-6 base AUC {AUC(y, base):.5f}; components {[c[0] for c in comps]}", flush=True)
+_HE = [np.flatnonzero(~splits[h][::10]) for h in (2, 3)]
+def _boot(sb, sa, BS):   # BOOTMODE=perhalf: AUC delta within each confirm test half on the resampled events, averaged (no cross-half score comparison)
+    if os.environ.get("BOOTMODE", "stitched") != "perhalf":
+        return np.array([(lambda i: AUC(y[i], sb[i]) - AUC(y[i], sa[i]))((e[:, None] * 10 + np.arange(10)).ravel()) for e in BS])
+    return np.array([np.mean([(lambda i: AUC(y[i], sb[i]) - AUC(y[i], sa[i]))((ev[e % len(ev)][:, None] * 10 + np.arange(10)).ravel()) for ev in _HE]) for e in BS])
 SETA = [i for i, c in enumerate(comps) if c[0] in os.environ.get("SETA", "").split(",") if c[0]]
 if SETA:   # A/B mode: P5-like stack A vs B176-like stack B (= all other components), both fitted per train half; delta B - A per half + bootstrap
     SETB = [i for i in range(len(comps)) if i not in SETA]
@@ -70,7 +75,7 @@ if SETA:   # A/B mode: P5-like stack A vs B176-like stack B (= all other compone
     sa, sb = REF.copy(), REF.copy()
     for h in (2, 3):   # stitched out-of-sample: each event scored with the g's of the confirm half where it was TEST
         te = ~splits[h]; sa[te] = (REF + sum(ga[h][i] * comps[k][1] for i, k in enumerate(SETA)))[te]; sb[te] = (REF + sum(gb[h][i] * comps[k][1] for i, k in enumerate(SETB)))[te]
-    bs = np.array([(lambda i: AUC(y[i], sb[i]) - AUC(y[i], sa[i]))((e[:, None] * 10 + np.arange(10)).ravel()) for e in BS])
+    bs = _boot(sb, sa, BS)
     print(f"A/B day6: B={[comps[k][0] for k in SETB]} vs A={[comps[k][0] for k in SETA]}: select [{dd[0]:+.6f} {dd[1]:+.6f}] | confirm [{dd[2]:+.6f} {dd[3]:+.6f}] "
           f"(mean {dd[2:].mean():+.6f}) | 4-half {dd.mean():+.6f}; boot P {(bs > 0).mean():.2f} p10 {np.percentile(bs, 10):+.6f}; g_A {np.round(ma, 4).tolist()} g_B {np.round(mb, 4).tolist()}", flush=True)
     RM = [x for x in os.environ.get("REMOVE", "").split(",") if x]
