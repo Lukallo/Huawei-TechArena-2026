@@ -150,6 +150,70 @@ def save(nm, side_tag, v):
     print(line, flush=True)
 
 
+if E_("REPORT"):
+    # REPORT mode (Marsellus 03:28): one decision table from already-built files; no rebuild.
+    #   REPORT=1 FINAL=<FINAL va score> [ORIGDIR=box/work/gA_clean/orig] [CUTDIR=box/work/gA_clean/cut] python box/mia_gA_clean.py
+    # For each FINAL component k (weight w_k, env W_<k>): base_k = FINAL − w_k * orig_k (component removed), then per val day
+    # (0/1/2 after C4, osprey box6_perday_lean3.py protocol: house halves rng(0), g per train half on GRID, delta on the test
+    # half restricted to that day, mean over the 4 halves) the out-of-fold marginal of: orig at fixed w_k, orig refit, cut refit.
+    # Plus corr(orig, cut) on va / ev / d6 and KS(ev vs va) of the cut column (va-standardised, and shape-only).
+    from scipy.stats import ks_2samp
+    from sklearn.metrics import roc_auc_score as AUC
+    OD, CD_ = E_("ORIGDIR", "box/work/gA_clean/orig"), E_("CUTDIR", "box/work/gA_clean/cut")
+
+    def ld(d, nm, tag, sd):
+        for p in (f"{d}/{nm}_{tag}_{sd}.npy", f"{d}/{nm}_{sd}.npy"):
+            if os.path.exists(p):
+                return np.load(p).astype(np.float64).ravel()
+        return None
+    COMPW = {"box1_gA5": float(E_("W_GA5", 0.0375)), "box1_gA_i_age_x_h_len_W": float(E_("W_IAGEW", -0.0175)),
+             "box1_gA_i_limp_x_i_ctr_W": float(E_("W_ILIMP", 0.0125)), "box1_gA2_T3_i_age_x_h_len_E": float(E_("W_T3", -0.0125)),
+             f"box1_r153anti{TAU:g}_add": float(E_("W_ANTI", 0.0175))}
+    SUB = [name(a, b, arm) for a, b, arm in STACK[:5]]
+    Z_ = np.load(E_("POOLNPZ", "adx/pool_rg/pool_r6_rg.npz")); y = Z_["y_va"].astype(int); vri = Z_["va_rowidx"]
+    FIN = np.load(E_("FINAL")).astype(np.float64).ravel(); assert len(FIN) == len(y)
+    day = np.clip((ets[r_ev[vri]] - C4) // DAY, 0, 2); En = len(y) // 10
+    rg = np.random.default_rng(0); HV = []
+    for _ in range(2):
+        h = np.repeat(rg.random(En) < 0.5, 10); HV += [h, ~h]
+    GR = np.round(np.arange(-0.05, 0.0501, 0.0025), 4)
+
+    def perday(base, x, gfix=None):
+        out = np.zeros((4, 3)); al = np.zeros(4); gs = []
+        for h in range(4):
+            tr, te = HV[h], ~HV[h]
+            g = gfix if gfix is not None else max(GR, key=lambda v: AUC(y[tr], base[tr] + v * x[tr])); gs.append(g)
+            al[h] = AUC(y[te], base[te] + g * x[te]) - AUC(y[te], base[te])        # all test events (event-weighted)
+            for d in range(3):
+                ix = te & (day == d); out[h, d] = AUC(y[ix], base[ix] + g * x[ix]) - AUC(y[ix], base[ix])
+        return out.mean(0), al.mean(), gs
+    fmt = lambda m: " ".join(f"{v * 1e5:+6.1f}" for v in m)
+    print(f"val events per day 0/1/2: {[int((day[::10] == d).sum()) for d in range(3)]}")
+    print(f"\n{'column':36s} {'corr(orig,cut) va / ev / d6':30s} {'KS ev-va cut (shape)':22s}")
+    for nm in list(COMPW) + SUB:
+        cs = []
+        for sd in ("va", "ev", "d6"):
+            o, c = ld(OD, nm, "orig", sd), ld(CD_, nm, "cut", sd)
+            cs.append(f"{np.corrcoef(o, c)[0, 1]:.4f}" if o is not None and c is not None and len(o) == len(c) else "  -   ")
+        cv, ce = ld(CD_, nm, "cut", "va"), ld(CD_, nm, "cut", "ev"); ks = "-"
+        if cv is not None and ce is not None:
+            mu, sdv = cv.mean(), cv.std() + 1e-12
+            ks = f"{ks_2samp((cv - mu) / sdv, (ce - mu) / sdv).statistic:.4f} ({ks_2samp(zs(cv), zs(ce)).statistic:.4f})"
+        print(f"{nm:36s} {' / '.join(cs):30s} {ks}")
+    print(f"\nper-day out-of-fold marginal on FINAL − w_k·orig_k (e-5, day0 day1 day2 | all test events, 4-half mean); gA5 enters as zs(composite)")
+    for nm, w in COMPW.items():
+        o, c = ld(OD, nm, "orig", "va"), ld(CD_, nm, "cut", "va")
+        if o is None or c is None:
+            print(f"  {nm}: missing va file(s)"); continue
+        if nm == "box1_gA5":
+            o, c = zs(o), zs(c)
+        base = FIN - w * o
+        for lab, x, gf in (("orig fixed w", o, w), ("orig refit", o, None), ("CUT refit", c, None)):
+            m, tot, gs = perday(base, x, gf)
+            print(f"  {nm:34s} {lab:12s} [{fmt(m)}] | {tot * 1e5:+6.1f}  g {[round(float(v), 4) for v in gs]}")
+    print("REPORT_DONE")
+    raise SystemExit
+
 if SIDE == "vaev":
     vri = np.load(E_("POOLNPZ", "adx/pool_rg/pool_r6_rg.npz"))["va_rowidx"]
     print("va side (C4)", flush=True); Fv, evv = side(C4, vri)
