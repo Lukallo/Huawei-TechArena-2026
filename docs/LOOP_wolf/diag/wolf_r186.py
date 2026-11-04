@@ -47,7 +47,7 @@ def nll(Z, y):
 def pclick(Z):
     mx = np.maximum(Z.max(1, keepdims=True), c0); ez = np.exp(Z - mx); return ez / (ez.sum(1, keepdims=True) + np.exp(c0 - mx))
 o = np.argsort(T['r_ev'], kind='stable'); cand = T['r_item'][o].reshape(-1, 10).astype(np.int64); yev = T['r_click'][o].reshape(-1, 10).astype(float)
-ARMS = [0.0, 0.02, 0.05, 0.1]; SC = [1.0, 1.5, 2.0, 2.55, 3.0, 4.0, 6.0]
+ARMS = [float(x) for x in os.environ.get('ARMS', '0,0.02,0.05,0.1').split(',')]; SC = [1.0, 1.5, 2.0, 2.55, 3.0, 4.0, 6.0]
 # stage 1: fit sc per R on [C3, C4)
 S3 = state(C3); fe = np.flatnonzero((T['e_ts'] >= C3) & (T['e_ts'] < C4)); fu = np.repeat(T['e_user'][fe].astype(np.int64), 10)
 frep = rep_of(T, fe, cand[fe].ravel()); say(f'fit events {len(fe):,}')
@@ -68,7 +68,7 @@ say(f'pool rows {len(ri):,}; rare-item rows {rare.mean():.3f}, cold-user rows {c
 def within(s):
     s = s.reshape(-1, 10); idx = np.flatnonzero(hc)
     return np.mean([AUC(yy[i], s[i]) for i in idx[:30000]])
-for tag, R, sc in [('ship', 0.0, 2.55)] + [(f'r{R:g}', R, best[R]) for R in ARMS]:
+for tag, R, sc in [('ship', 0.0, 2.55), ('off', 0.0, 1e4)] + [(f'r{R:g}', R, best[R]) for R in ARMS]:
     p = pclick(zf(S4, vu, vi, vrep, sc, R)).ravel(); lg = np.log(p / (1 - p))
     col = ((lg - lg.mean()) / lg.std()).astype(np.float32); np.save(f'{OUT}/r186_postF_{tag}_va.npy', col)
     say(f'{tag:6s} R {R:<5g} sc {sc:.3f}: global {AUC(y, p):.5f} within {within(p):.5f} rare {AUC(y[rare], p[rare]):.5f} cold {AUC(y[cold], p[cold]):.5f} warm {AUC(y[~cold], p[~cold]):.5f}')

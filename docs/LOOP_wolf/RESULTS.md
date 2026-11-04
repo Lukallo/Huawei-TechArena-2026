@@ -254,3 +254,5 @@ kappa_i = sc*(icl + r*imp); sc refit by [C3,C4) slate NLL (r0 2.375, r.02 2.156,
 Val pool postF_pclick: ship global 0.80432 / within 0.79561 / rare 0.67128 / cold 0.69819; r.02 0.80439/0.79563/0.67150/0.69847;
 r.05 0.80439/0.79540/0.66993/0.69882; r.1 0.80438/0.79538/0.66793/0.69910. Pipeline icl includes warm-up clicks, so only 0.9% of
 pool rows have icl<3 (20.9% with train-only counts): the shrink barely binds. Kill rule (global >= +5e-4, rare >= +2e-3) failed.
+R186 addendum: POST_ITEM off 0.80254/0.79452/rare 0.65878/cold 0.69751 (-0.0018 vs shipped); r0.2 (sc 1.125) 0.80429/0.79536/0.66615/0.69940,
+fit NLL 1.69199 (worse). Sign flip vs Pumpkin kc8 = click-count definition (train-only vs click log incl. warm-ups).
