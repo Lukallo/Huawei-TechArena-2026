@@ -36,6 +36,10 @@ for ent in [e for e in os.environ.get("COMPS", "").split(";") if e]:
     elif opt.startswith("swap="): part = opt[5:]; assert part in PARTS; SWP[name] = part; C[name] = std(v)
     else: C[name] = std(v)
 print("components:", list(C), "swaps:", SWP, flush=True)
+CTRL = None
+if os.environ.get("CTRL_SWAP"):
+    _cp, _cw = os.environ["CTRL_SWAP"].split("@"); assert hashlib.md5(open(_cp, "rb").read()).hexdigest()[:8] == _cw, "CTRL_SWAP md5"
+    CTRL = std(ld(_cp)); print(f"CONTROL = P5 with f24 swapped for {_cp} ({_cw}), g refit per train half on 0..0.14", flush=True)
 G.kept = json.load(open("box/work/box3/repro/kept_combo14a_local.json")); Sv = G.pool("va"); X = np.column_stack([Sv[n][0] for n in Sv]).astype(np.float64)
 def wblend(Xm, w): return sum(float(w[j]) * Xm[:, j] for j in range(Xm.shape[1]) if w[j]) / float(np.sum(w))
 def caruana(Xm, yy, steps=48):
@@ -55,6 +59,9 @@ def fit(args):
     h, names = args; tr = halves[h]
     blend = norm.ppf(rankdata(wblend(X, caruana(X[tr], y[tr]))) / (N + 1)) + R + 0.105 * J
     p5 = blend + OFF5
+    if CTRL is not None:   # CTRL_SWAP (box3 13:4x, f24n like-for-like): control = P5 with f24 swapped for CTRL, its g refit on the train half like the arm's
+        cb = blend + OFF5 - PARTS["f24"]; gc = float(max(SGRID, key=lambda v: AUC(y[tr], (cb + v * CTRL)[tr]))); p5 = cb + gc * CTRL
+        print(f"  half {h} {names}: control g {gc}", flush=True)
     drop = sum(PARTS[SWP[k]] for k in names if k in SWP)                      # swapped-out P5 parts
     base = blend + OFF5 - (drop if not isinstance(drop, int) else 0)
     g = {k: 0.0 for k in names}; sc = lambda gg: base + sum(gg[k] * C[k] for k in names)
