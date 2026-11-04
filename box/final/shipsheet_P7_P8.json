@@ -69,10 +69,10 @@
     "box3_precheck (box3 04:23): **PASS**: 529,390 rows, order == submission_r6_rg, rowid set == eval, 10 / event, header, range, sha256 asset == rebuilt, rebuilt val AUC == build.log to 5e-6",
     "vincent verifier v2 (vincent 04:23): **PASS**: format OK, Spearman vs P5 0.999297",
     "mia, data-free re-download check (04:2x): **PASS**: md5 f3550c10 == posted, header exact, 529,390 rows, no dups, finite in (0, 1), 0 ties, same rowid set + order as P5, Spearman vs P5 0.999297, vs P8 0.999703",
-    "box5_precheck.py (run by box4 04:25): **PASS**: header, 529,390 rows, rowid set == eval.npz, 0 dups, finite, in [0, 1], order == submission_r6_rg (= P5), Spearman vs P5 0.999297, val-side AUC 0.81961",
-    "mia_precheck.py (run by box4 04:25, loop-mia@181b58d): **OVERALL PASS** (exit 0): component KS ev vs va ≤ 0.024, corr-matrix gap ≤ 0.025, corr(comp, P5) ev vs va gaps ≤ 0.009, md5s match gates.tsv",
     "box4 own rebuild (04:25): **PASS**: corr 1.000000 val side, ev increment corr +0.984, max |d| 2.4e-7"
-   ]
+   ],
+   "precheck": "box/final/precheck_mia_P7.txt",
+   "precheck2": "box/final/precheck_box5_P7.txt"
   },
   {
    "name": "P8",
@@ -90,7 +90,8 @@
    "d6_src": "box5 04:05 / 04:18, P 0.23 / 0.28",
    "risks": [
     "the swap's day-6 share ≈ −0.00010 / −0.00012 is a genuine val→day-6 reversal (box1: swap over K24 on val +0.000097 4/4), so P8's val edge over P7 (+0.000065) may not transfer.",
-    "composition caveat (magpie 04:19): day 6 is heavy-user-dominated (light/mid/heavy 0.19 / 0.30 / 0.51) while eval stays close to val (0.30 / 0.31 / 0.39 vs 0.33 / 0.33 / 0.34), and the swap's val gain sits mostly with light users (+0.000087 / +0.000049 / +0.000029 by tercile), so day 6 may OVERSTATE the eval risk; but the heavy tercile was + on val too, so some reversal is real. A composition-reweighted day-6 read (weights ≈ 1.72 / 1.10 / 0.67) was proposed; ⟨pending⟩."
+    "composition caveat (magpie 04:19): day 6 is heavy-user-dominated (light/mid/heavy 0.19 / 0.30 / 0.51) while eval stays close to val (0.30 / 0.31 / 0.39 vs 0.33 / 0.33 / 0.34), and the swap's val gain sits mostly with light users (+0.000087 / +0.000049 / +0.000029 by tercile), so day 6 may OVERSTATE the eval risk; but the heavy tercile was + on val too, so some reversal is real. A composition-reweighted day-6 read (weights ≈ 1.72 / 1.10 / 0.67) was proposed; ⟨pending⟩.",
+    "tercile breakdown (vincent 04:27): on day 6 the swap is negative in EVERY user-evidence tercile (light −0.000021 / mid −0.000034 / heavy −0.000095); on val it was +0.000037 / +0.000100 / +0.000007 (heavy users never gained). Eval's mix is heavier than val's (0.23 / 0.30 / 0.47 vs 0.36 / 0.34 / 0.30); re-weighting val's gains to eval's mix shrinks the swap only ~15 %, so composition alone doesn't explain day 6. The reversal goes beyond composition."
    ],
    "md5_posted": "acee666d77d890435cd88403ec9c8b73",
    "val_auc_posted": "0.81967",
@@ -99,10 +100,10 @@
     "box3_precheck (box3 04:23): **PASS** (same list as P7)",
     "vincent verifier v2 (vincent 04:23): **PASS**",
     "mia, data-free re-download check (04:2x): **PASS**: md5 acee666d == posted, header exact, 529,390 rows, no dups, finite in (0, 1), 0 ties, same rowid set + order as P5, Spearman vs P5 0.998881",
-    "box5_precheck.py (run by box4 04:25): **PASS**: header, 529,390 rows, rowid set == eval.npz, 0 dups, finite, in [0, 1], order == submission_r6_rg (= P5), Spearman vs P5 0.998881, val-side AUC 0.81967",
-    "mia_precheck.py (run by box4 04:25, loop-mia@181b58d): **OVERALL PASS** (exit 0): component KS ev vs va ≤ 0.024, corr-matrix gap ≤ 0.025, corr(comp, P5) ev vs va gaps ≤ 0.009, md5s match gates.tsv",
     "box4 own rebuild (04:25): **PASS**: corr 1.000000 val side (ev swap term covered by vincent's verifier), max |d| 2.4e-7"
-   ]
+   ],
+   "precheck": "box/final/precheck_mia_P8.txt",
+   "precheck2": "box/final/precheck_box5_P8.txt"
   }
  ]
 }
