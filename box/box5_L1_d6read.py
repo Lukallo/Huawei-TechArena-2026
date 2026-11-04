@@ -18,6 +18,12 @@ for k, tr in enumerate(splits):
     te = ~tr; A = fitP7(tr); g = max(GS, key=lambda v: AUC(y[tr], A[tr] + v * L[tr])); gs.append(float(g)); dl.append(AUC(y[te], A[te] + g * L[te]) - AUC(y[te], A[te]))
     if k >= 2:
         SA[te] = A[te]; SB[te] = (A + g * L)[te]
-rb = np.random.default_rng(1); bs = np.array([(lambda i: AUC(y[i], SB[i]) - AUC(y[i], SA[i]))((e[:, None] * 10 + np.arange(10)).ravel()) for e in (rb.choice(NE, NE) for _ in range(1000))])
+import os
+_HE = [np.flatnonzero(~splits[h][::10]) for h in (2, 3)]
+def _boot(sb, sa, BS):   # BOOTMODE=perhalf: AUC delta within each confirm test half on the resampled events, averaged (no cross-half score comparison)
+    if os.environ.get("BOOTMODE", "stitched") != "perhalf":
+        return np.array([(lambda i: AUC(y[i], sb[i]) - AUC(y[i], sa[i]))((e[:, None] * 10 + np.arange(10)).ravel()) for e in BS])
+    return np.array([np.mean([(lambda i: AUC(y[i], sb[i]) - AUC(y[i], sa[i]))((ev[e % len(ev)][:, None] * 10 + np.arange(10)).ravel()) for ev in _HE]) for e in BS])
+rb = np.random.default_rng(1); bs = _boot(SB, SA, [rb.choice(NE, NE) for _ in range(1000)])
 print(f"L1 d6 ADD on d6-P7 (5-family base, P7 comps refit per half): select [{dl[0]:+.6f} {dl[1]:+.6f}] | confirm [{dl[2]:+.6f} {dl[3]:+.6f}] | 4-half {np.mean(dl):+.6f}; "
-      f"g {gs}; boot P {(bs > 0).mean():.3f} p10 {np.percentile(bs, 10):+.6f}", flush=True)
+      f"g {gs}; boot[{os.environ.get('BOOTMODE', 'stitched')}] P {(bs > 0).mean():.3f} p10 {np.percentile(bs, 10):+.6f}", flush=True)
