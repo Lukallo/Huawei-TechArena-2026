@@ -69,14 +69,16 @@ if MODE == "val":
     curve = np.array(hist["valid_0"]["gauc"]); idx = np.arange(49, len(curve), 50); n = int(idx[np.argmax(curve[idx])] + 1)
     say("val curve " + " ".join(f"{i + 1}:{curve[i]:.5f}" for i in idx[::4]))
     p = slate_p(bst.predict(xte, num_iteration=n, raw_score=True) + F0)
-    say(f"VAL R95 seed {SEED}: global AUC {roc_auc_score(yte, p):.5f} at n* {n}")
+    nh = max(50, int(round(n / 2 / 50)) * 50); ph = slate_p(bst.predict(xte, num_iteration=nh, raw_score=True) + F0)
+    say(f"VAL R95 seed {SEED}: global AUC {roc_auc_score(yte, p):.5f} at n* {n}; at n*/2 ({nh}) {roc_auc_score(yte, ph):.5f}")
     P_ = np.load("adx/pool_rg/pool_r6_rg.npz"); vri = P_["va_rowidx"]
     rid = pl.scan_csv("train.csv", schema_overrides={"rowid": pl.String}).select("rowid").collect(engine="streaming")["rowid"].to_numpy()
     pos = pl.DataFrame({"rowid": rid[vri].astype(str)}).join(te.select("rowid").with_row_index("i"), on="rowid", how="left")["i"].to_numpy()
     miss = np.isnan(pos.astype(float)); assert miss.mean() < 5e-4; pos = np.where(miss, 0, pos).astype(np.int64)
     assert np.array_equal(yte[pos][~miss], P_["y_va"].astype(int)[~miss]), "labels differ after the rowid map"
     q = p[pos].copy(); q[miss] = np.median(p); np.save(f"{OUT}/{NAME}_va.npy", q); np.save(f"{OUT}/{NAME}_Rva.npy", vri)
-    json.dump({"nstar": n, "auc": float(roc_auc_score(yte, p))}, open(f"{OUT}/{NAME}_nstar.json", "w"))
+    qh = ph[pos].copy(); qh[miss] = np.median(ph); np.save(f"{OUT}/{NAME}_half_va.npy", qh)
+    json.dump({"nstar": n, "nhalf": nh, "auc": float(roc_auc_score(yte, p)), "auc_half": float(roc_auc_score(yte, ph))}, open(f"{OUT}/{NAME}_nstar.json", "w"))
 else:
     n = int(round(json.load(open(f"{OUT}/{NAME}_nstar.json"))["nstar"] * 1.42)); bst = lgb.train(P, dtr, n)
     p = slate_p(bst.predict(xte, raw_score=True) + F0)
