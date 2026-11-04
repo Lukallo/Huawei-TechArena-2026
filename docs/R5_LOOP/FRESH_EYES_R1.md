@@ -147,8 +147,8 @@ Where the over-fill comes from (events with S >= 0.8, calibrated per column, cli
 | P5 blend | -0.031 |
 
 The binary-objective families never see the one-click budget; the MNL ones mostly do. The same cap rider on a
-single component: rglgb **+0.000108 8/8**, tsfx24g +0.000066 7/8. The blend absorbs part of it, so capping each
-binary component *before* blending should beat capping the blend.
+single component: rglgb **+0.000108 8/8**, tsfx24g +0.000066 7/8. The blend absorbs part of it. (I expected capping
+each binary component before blending to beat capping the blend; the d6 demo under BOX JOB says it does not.)
 
 Over-fill by history length (S >= 0.8): -0.048 (hist 0-4), -0.042 (5-9), -0.023 (10-19), -0.030 (20). Heavy users
 are also under-filled at S 0.6-0.7 (+0.022), i.e. their true clicks-vs-S curve is concave. The rider gains in
@@ -157,10 +157,9 @@ the S 0.7-0.8 band is under-filled (+0.015 for hist 0-4).
 
 Component capping vs blend capping (equal-weight probit blend of the 11 pool columns, w = 0.025 fixed a priori on
 binary columns, 0 on mnlx): raw blend 0.816754; cap on the blend +0.000019 6/8; caps on the components
-0.816783 (+0.000029), after which a blend-level cap adds -0.000010 0/8 (fully absorbed). Component-level is a bit
-better and makes the blend-level rider redundant.
+0.816783 (+0.000029, in-sample), after which a blend-level cap adds -0.000010 0/8 (fully absorbed).
 
-## HANDOFF
+### H33 cap-only version (superseded by `## HANDOFF (final)` at the end)
 
 **Candidate: H33 event probability-mass cap rider** (one-click budget). Passes on both periods.
 
@@ -189,28 +188,21 @@ Gate numbers:
 | lev2_d6base (d6) | qgate, fine grid | +0.000051 | 8/8 | 0.0195 |
 | box5_d6_base (d6) | qgate, fine grid | +0.000096 | 8/8 | 0.027 |
 
-Bigger version (BOX JOB below): cap each binary-objective family (rglgb, tsfx*, lsfx*, sf/LightGBM heads) before the
-blend; single-component gains are +0.000108 (rglgb) and +0.000066 (tsfx24g), MNL families need nothing (-0.000004).
+Single binary components gain more from the cap (+0.000108 rglgb, +0.000066 tsfx24g; MNL families -0.000004), but
+capping components before an AUC-greedy blend did not beat capping the blend (see BOX JOB, low priority).
 
-## BOX JOB: per-component one-click cap before the blend
+## BOX JOB: per-component one-click cap before the blend (LOW PRIORITY after the d6 demo below)
 - For every binary-objective family column F in the blend pool (val, d6 and eval files): isotonic-calibrate F on its
   own labels (cross-fitted on two event halves for val/d6; fit on val for eval), S_e = event sum,
   F' = probit(rank(F)) + w_F * z(-max(S_e - 0.7, 0)), w_F by grid on training folds of the same r8 protocol.
 - Rebuild the blend (same recipe as P5/B176) from the F' columns; MNL families unchanged.
 - Gate: new blend vs P5 (family mode) at VAL_DAY=4 and 6; also check that a blend-level cap on top adds ~0.
-- Memory: under 2 GB per family (isotonic on 0.5M rows); CPU minutes per family. Only on the box because it needs
-  the blend recipe and the eval files of every family.
-
-Robustness of H33 (added after the handoff table):
-- T and w both chosen on the training folds (T in 0.6..0.8): d4 P5 +0.000020 6/8, d4 B176-riders +0.000021 5/8,
-  d6 lev2 +0.000058 8/8, d6 box5 +0.000092 8/8. d4 folds pick T 0.65-0.75, d6 folds pick 0.8.
-- other isotonic cross-fit seeds (d4 P5): +0.000025 6/8, +0.000025 7/8; a smooth 2-parameter calibration
-  (logistic on probit, probit^2) instead of isotonic: +0.000028 6/8, so the eval-side map is not fragile.
-- event-level calibration by S ventile (d4 P5): clicks minus S = -0.014 (bottom ventile, S 0.31), about +0.01 across
-  S 0.52-0.68, -0.008 at S 0.78-0.82, -0.023 at 0.84, -0.051 at the top (S 0.91). The curve is concave.
-- shapes: two-sided -relu(S-0.7) - relu(0.4-S): d4 +0.000049 8/8, d6 lev2 +0.000028 7/8; -(S-0.6)^2: +0.000056 8/8 /
-  +0.000014 6/8; -relu(S-0.7)^2: +0.000021 6/8 / +0.000070 8/8. The best shape moves between periods, so I keep
-  the plain one-sided T = 0.7 (d4 +0.000030, d6 +0.000051), the one written down before the shape search.
+- Memory: under 2 GB per family; CPU minutes per family.
+- Local d6 demo (`fe/blend_d6.py`): Caruana selection (20 steps) over 15 d6 component files, 4 folds x 2 seeds.
+  Raw blend 0.839493; components capped first: -0.000003 (6/8); cap on the blend: +0.000009 (6/8). With an
+  AUC-greedy blend over these files the cap is nearly absorbed (the greedy picks MNL mass for free), and capping
+  the components first does not help. So the riders on the team's actual blends (+0.00002..+0.00009) are the
+  deliverable; this box job is only worth running if the production recipe differs a lot from Caruana selection.
 
 ## Against LOOP_CLAIMS (read only after H33 was found)
 
@@ -230,11 +222,143 @@ Robustness of H33 (added after the handoff table):
   (#14, fails d6), unusual-hour events (#32), history-span click rate (#19).
 
 H33 follow-ups:
-- official r8_gate over B176 alone (`data/dl_b176/box3_B176_va.npy`): +0.000020 6/8, w~0.015. Columns
-  `fe/evmass_B176_va.npy` / `fe/evmass_B176_ev.npy` (eval built from `box3_B176_ev.npy`).
+- official r8_gate over B176 alone (`data/dl_b176/box3_B176_va.npy`): +0.000020 6/8, w~0.015. Column
+  `fe/evmass_B176_va.npy`. (No B176 eval column: `box3_B176_ev.npy` is on another scale, see below.)
 - cap only in events with history >= 10: d4 +0.000036 6/8, d6 lev2 +0.000042 7/8, d6 box5 +0.000081 8/8; only in
   history < 10: -0.000002 0/8 / +0.000002 3/8. All the gain sits in heavy-history events in both periods, but
   restricting the cap does not beat the plain version on d6, so I keep it unrestricted.
 - model-based form of the same fix: move the base's event mass to an MNL component's mass,
   col = log S_mnlx - log S_base (mnlx_tsf_k20 on d4, box3_mnlx_g6s01 on d6): d4 +0.000035 6/8, d6 lev2 +0.000024
   7/8; one-sided min(S_mnlx - S_base, 0): +0.000020 7/8 / +0.000024 7/8. Same signal, independent route.
+
+### HANDOFF update: two-column H33 (cap + MNL mass)
+
+Second column `fe/mnlmass.py`: col2 = log S_mnlx - log S_base (pool `mnlx_tsf_k20_seed0` on val/eval;
+`data/r8/d6/box3_mnlx_g6s01_d6_va.npy` on d6). Rider with both columns,
+probit(rank(base)) + w1 z(cap) + w2 z(col2), (w1, w2) by grid on training folds (`fe/gate2col.py`):
+
+| base | delta | folds + | per-fold delta (1e-6) | typical (w1, w2) |
+|---|---|---|---|---|
+| P5 (d4) | **+0.000049** | 7/8 | 49, -7, 56, 84, 46, 3, 78, 85 | (0.015, 0.010) |
+| B176 + L1 + L22 (d4) | +0.000041 | 6/8 | 40, -12, 33, 94, 54, -29, 73, 72 | (0.015, 0.010-0.015) |
+| B176 (d4) | +0.000027 | 6/8 | 25, -43, 36, 77, 41, -34, 75, 41 | (0.010-0.015, 0.010) |
+| lev2_d6base (d6) | **+0.000060** | 8/8 | 103, 29, 61, 50, 11, 73, 97, 52 | (0.015-0.020, 0.010) |
+
+Files:
+- columns: `fe/evmass_{P5,b176r,B176}_va.npy`, `fe/evmass_b176r_ev.npy`, `fe/evmass_lev2_d6.npy`;
+  `fe/mnlmass_{P5,b176r,B176}_va.npy`, `fe/mnlmass_b176r_ev.npy`, `fe/mnlmass_lev2_d6.npy`.
+- ready scores on the shipped blend (w1 = 0.015, w2 = 0.010 fixed): `fe/h33_b176r_va.npy` (va_rowidx order, val AUC
+  0.819719 vs 0.819664 in-sample) and `fe/h33_b176r_ev.npy` (ev_rowid order, Spearman 0.99979 with the shipped eval
+  scores). `fe/apply_h33.py` builds these for any base.
+- eval builds rank-probit both the val and eval base first (`prk` in the scripts): `box3_B176_ev.npy` is on a [0,1]
+  rank scale while its val file is probit, and a raw isotonic transfer silently caps nothing. I removed the two
+  B176 eval columns I had built before noticing this.
+- d6 rebuild: `python fe/evmass.py d6 <d6 base> out` and `python fe/mnlmass.py d6 <d6 base> <d6 mnlx> out`.
+
+Cap rider (T = 0.7) on single d6 components (qgate, grid up to w = 0.05):
+box1_j6n16_d6 (AUC 0.7946) **+0.001536 8/8** (w at the grid edge), box1_rgxg6_d6 (LightGBM, 0.8361) **+0.000198 8/8**,
+box3_i2c_r18gb1_g6s4_d6 (0.8366) +0.000095 8/8. With d4 rglgb +0.000108 and tsfx24g +0.000066, every binary
+family gains 1e-4 or more on its own, against +0.00003..0.00006 on the finished blend (but see the d6 blend demo under BOX JOB).
+After H33 the event-level residual by history length (-0.0075 light / +0.0063 heavy terciles) does not turn into AUC:
+log1p(histlen / warm-up clicks / all clicks) riders on the H33 score are -0.000001..+0.000002.
+- two-column H33 on the newest d6 base `lev2_d6base_v3` (AUC 0.83948): **+0.000087, 8/8** (per fold 145, 52, 114,
+  33, 43, 95, 71, 142 x 1e-6), weights (0.015-0.02, 0.01-0.02). Columns `fe/evmass_lev2v3_d6.npy`, `fe/mnlmass_lev2v3_d6.npy`.
+
+### HANDOFF update 2: col2 averaged over four MNL families (final choice)
+
+`fe/mnlmass4.py`: col2 = mean over {mnlx_lsf_k24, mnlx_tsf_k16, mnlx_tsf_k20, mnlx_warm_k12} of log S_mnl - log S_base
+(d6: box3_mnlx_g6s01, box4_mnlx_g6s23s4, box5_mnlx_g6s01_k16, box6_mnlx_g6k20s23). Two-column gate (`fe/gate2col.py`):
+
+| base | cap + single mnlx | cap + 4-MNL mean |
+|---|---|---|
+| P5 (d4) | +0.000049 7/8 | **+0.000049 8/8** (37, 0, 54, 90, 46, 6, 61, 96) |
+| B176 + L1 + L22 (d4) | +0.000041 6/8 | +0.000040 6/8 |
+| B176 (d4) | +0.000027 6/8 | +0.000029 6/8 |
+| lev2_d6base (d6) | +0.000060 8/8 | **+0.000067 8/8** |
+| lev2_d6base_v3 (d6) | +0.000087 8/8 | **+0.000095 8/8** (149, 79, 127, 41, 52, 82, 95, 139) |
+
+Final files on the shipped blend (w1 = 0.015 cap, w2 = 0.010 col2): `fe/h33m4_b176r_va.npy` (va_rowidx order) and
+`fe/h33m4_b176r_ev.npy` (ev_rowid order); columns `fe/mnlmass4_{P5,b176r,B176}_va.npy`, `fe/mnlmass4_b176r_ev.npy`,
+`fe/mnlmass4_{lev2,lev2v3}_d6.npy`. Note the d4 fold spread: two of eight folds are ~-0.00002 on the B176 bases.
+
+More H33-adjacent tests (d4 P5):
+- within-event share swap toward MNL, log share_mnl4 - log share_base: -0.000013 0/8. Only the event mass is wrong,
+  the binary families rank better inside the event (agrees with B17).
+- log(user has-click rate) - log S_base (k = 3 / 10): -0.000005 / -0.000009 (R102 already in the base).
+- cross-fitted LightGBM event correction (offset logit S_base; S_mnl4, top-3 p, histlen, nprev, urate, warm clicks,
+  gap, hour, repeats): +0.000019 8/8, below the two hand-made columns (+0.000049). Not kept.
+
+**Strict gate (`fe/gate_strict.py`)**: the isotonic maps for the base and the four MNL families are refit on the
+training folds inside every fold (no label of a test-fold event touches its own columns), then (w1, w2) by grid:
+
+| base | cap only | cap + 4-MNL mass | per-fold, 2-col (1e-6) |
+|---|---|---|---|
+| P5 (d4) | +0.000026 6/8 | **+0.000040 6/8** | 22, -24, 61, 88, 43, -4, 62, 73 |
+| B176 + L1 + L22 (d4) | +0.000023 6/8 | +0.000035 6/8 | 7, -14, 35, 101, 32, -33, 65, 88 |
+| lev2_d6base (d6) | +0.000045 8/8 | +0.000042 8/8 | 78, 38, 42, 47, 12, 4, 87, 30 |
+| lev2_d6base_v3 (d6) | +0.000064 8/8 | **+0.000081 8/8** | 117, 58, 99, 68, 58, 63, 83, 98 |
+
+These are the numbers to quote. Expected board effect: roughly +0.00003..+0.00008.
+
+## HANDOFF (final)
+
+**H33: one-click budget riders.** The base scores candidates one at a time, so in events with several strong
+candidates its calibrated probabilities add up to more than the single click an event can have (top ventile of
+event mass: 0.862 clicks vs 0.913 predicted). The binary-objective families cause it (rglgb -0.058, tsfx/lsfx
+-0.044..-0.052 at S >= 0.8); the MNL families barely do (-0.015..-0.021).
+
+Two per-event columns, used as riders on the final blend:
+1. cap: `-max(S_base - 0.7, 0)`, S_base = event sum of isotonic-calibrated base probabilities (`fe/evmass.py`);
+2. MNL mass: `mean_k log S_mnl_k - log S_base` over the four MNL families (`fe/mnlmass4.py`).
+
+Score: `probit(rank(base)) + 0.015 z(cap) + 0.010 z(mnl mass)` (`fe/apply_h33.py`).
+
+Strict gate (isotonic maps refit inside each training fold; `fe/gate_strict.py`):
+P5 d4 **+0.000040 6/8**; B176 + L1 + L22 d4 +0.000035 6/8; lev2_d6base d6 +0.000042 8/8; lev2_d6base_v3 d6
+**+0.000081 8/8**. Cap alone: +0.000026 / +0.000023 / +0.000045 / +0.000064. The official `r8_gate.py` on the cap
+column alone: P5 +0.000030 6/8, B176 + L1 + L22 +0.000025 6/8, B176 +0.000020 6/8.
+
+Files (float32):
+- val, `va_rowidx` order (479,090): `fe/evmass_P5_va.npy`, `fe/mnlmass4_P5_va.npy`; on the shipped blend
+  `fe/evmass_b176r_va.npy`, `fe/mnlmass4_b176r_va.npy`, combined score `fe/h33m4_b176r_va.npy`.
+- eval, `ev_rowid` order (529,390), built on `data/r8_b176_riders_ev_poolorder.npy` with isotonic maps fit on val:
+  `fe/evmass_b176r_ev.npy`, `fe/mnlmass4_b176r_ev.npy`, combined score `fe/h33m4_b176r_ev.npy` (Spearman 0.99979
+  with the shipped eval scores; 34.9% of eval rows sit in capped events vs 33.9% on val).
+- d6, `data/r8/d6/box5_d6_rows.npy` order (351,380): `fe/evmass_lev2_d6.npy`, `fe/mnlmass4_lev2_d6.npy`,
+  `fe/evmass_lev2v3_d6.npy`, `fe/mnlmass4_lev2v3_d6.npy`.
+
+Rebuild for any blend and either period (needs only the blend's val + eval files and the MNL columns; run from
+the repo root with `PYTHONPATH=fe`):
+```
+python fe/evmass.py   val  BLEND_VA.npy OUT_cap_va.npy
+python fe/evmass.py   eval BLEND_VA.npy BLEND_EV.npy OUT_cap_ev.npy
+python fe/mnlmass4.py val  BLEND_VA.npy OUT_mnl_va.npy
+python fe/mnlmass4.py eval BLEND_VA.npy BLEND_EV.npy OUT_mnl_ev.npy
+python fe/evmass.py   d6   BLEND_D6.npy OUT_cap_d6.npy          # VAL_DAY=6
+python fe/mnlmass4.py d6   BLEND_D6.npy OUT_mnl_d6.npy
+python fe/gate_strict.py va BLEND_VA.npy ;  python fe/gate_strict.py d6 BLEND_D6.npy
+python fe/apply_h33.py BLEND_EV.npy OUT_cap_ev.npy OUT_mnl_ev.npy OUT_score_ev.npy
+```
+Caveats: the columns are blend-specific (rebuild on the blend you ship); the eval scripts rank-probit both val and eval
+blend files first because some eval files come on another scale; two of eight d4 folds are slightly negative on the
+B176 bases; on an AUC-greedy (Caruana) blend of 15 d6 components the cap adds only +0.000009, so a blend recipe that
+leans on MNL families already gets part of this.
+One more eval caveat: the eval isotonic map works by quantile (both files are rank-probit). Eval holds more light,
+infrequent users than val, so a given eval quantile is a slightly weaker row than the same val quantile and eval S is
+probably a little over-stated (34.9% of eval rows capped vs 33.9% on val). That means slightly too much capping on
+eval; at w = 0.015 the cost is small, but if the team has eval blend scores on a fixed (non-rank) scale, use those.
+
+## Resume at 17:13 UTC (after the coordinator's box result)
+
+Box result relayed by the coordinator: H33 as a rider on P5 got val +0.000012 (P 0.776, fail) and d6 +0.000149. The
+per-component version is on the box. New bar: about +150e-6 of signal on val that P5 does not already have.
+
+| # | Hypothesis | Result |
+|---|---|---|
+| 34 | the user's P5 residual at their d4 val event (clicks - S) carries over to their d6 event | lev2_d6base_v3 +0.000031 8/8, lev2_d6base +0.000028 8/8, **w negative**: users who clicked more than predicted at d4 are over-predicted at d6, so the d6 base over-reacts to the latest event. That is a shrinkage issue (the team's per-user beta line, R146-R162). It cannot be built for eval without base predictions on each user's last pre-cutoff event, and it is far below the bar. |
+| 35 | team train-row predictions for a per-user surprise history | `data/final_Rtr.npy` / `c2_Rtr.npy` hold row indices and labels only, with no scores, so this was not built. |
+
+Bottom line against the +150e-6 bar: none of my 35 hypotheses gets near it on val. H33 is a real but small
+calibration fix (strict gate +0.00004 d4 / +0.00008 d6; the box saw +0.000012 / +0.000149). Everything I tested on
+the generator side (context, drift, multi-interest, nesting, exposure, item trends, slates, timing) is either already
+in P5 or fails on the second period.
