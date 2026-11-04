@@ -1,5 +1,7 @@
 # loop-wolf results (newest last). Screen = diag/wolf_screen.py on the fixed P2 val side (house halves, 1000-event bootstrap).
 
+> **BOARD (4 Nov 01:00): P5 = P4 + 0.034 W6b = 0.832783 public** (+0.000036 over P4; honest +0.00002). Screen default base is now box2_PROBE_P5_va.npy (== my wolf_P5_va, max diff 9e-16).
+
 > **PASS (4 Nov 00:38, box3 formal gate on P4): W6b** honest +0.00002 [0 3 2 4]e-5 3/4, g 0.035 -> 0.034, P 0.97, p10 +1e-5. Files wolf_w6b_va f35f2475 / wolf_w6b_ev c5e21f22 (box-results, mirrored by box3).
 
 ## W0 harness check (23:10)
