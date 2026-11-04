@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """fable-B NP11 seed bag: rank-average the seeds per leg, write fableB_np11_{va,d6,ev}.npy (+ rows), print AUCs / md5s, optionally upload.
   SEEDS=0,1,2,3 [TAG=fableB_np11pt] UPLOAD=1 python box/fableB_np11_bag.py   (reads box/work/fableB/{TAG}_{leg}_s{S}.npy; also bags {TAG}_{leg}_s{S}_pre.npy if present)"""
-import hashlib, os, subprocess, sys
+import hashlib, json, os, subprocess, sys
 import numpy as np
 from scipy.stats import rankdata
 from sklearn.metrics import roc_auc_score as AUC
@@ -14,6 +14,10 @@ if os.path.exists(f"{W}/box5_d6_y.npy") and Y["d6"] is not None: assert np.array
 md5 = lambda f: hashlib.md5(open(f, "rb").read()).hexdigest()[:8]
 for leg, suf in [(l, sf) for l in ("va", "d6", "ev") for sf in ("", "_pre")]:
     fs = [f"{W}/{TAG}_{leg}_s{s}{suf}.npy" for s in SEEDS if os.path.exists(f"{W}/{TAG}_{leg}_s{s}{suf}.npy")]
+    if TAG.endswith("pt"):   # mia 13:55: an R172 arm seed must carry a pretraining record in its json (guards against a control uploaded under the pt name)
+        for f in fs:
+            jf = f.replace(suf + ".npy", ".json") if suf else f.replace(".npy", ".json"); J = json.load(open(jf)) if os.path.exists(jf) else {}
+            assert J.get("n_pretrain_events", 0) > 0 and J.get("epochs_pre", 0) > 0, f"{f}: no pretraining record in {jf}"
     if suf and not fs: continue
     if not fs: print(f"{leg}: no seed files yet"); continue
     X = np.column_stack([np.load(f).astype(np.float64) for f in fs]); bag = np.mean([rankdata(X[:, k]) / len(X) for k in range(X.shape[1])], 0).astype(np.float32)

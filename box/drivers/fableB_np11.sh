@@ -13,7 +13,8 @@ for f in box5_d6_rows.npy box5_d6_y.npy; do [ -f box/work/fableB/$f ] || (cd box
 md5sum box/work/fableB/box5_d6_rows.npy | grep -q ^dec258b6 || { echo "box5_d6_rows md5 != dec258b6"; exit 1; }
 md5sum box/work/fableB/box5_d6_y.npy | grep -q ^1d9fc130 || { echo "box5_d6_y md5 != 1d9fc130"; exit 1; }
 # R172 arm: PRETRAIN_va / PRETRAIN_d6 / PRETRAIN_ev = comma-separated twin dirs (twin.npz + truth.npz, generated at that leg's score cut); TAG defaults to fableB_np11pt
-run() { local pt; eval pt=\$PRETRAIN_$1; MODE=$1 SEED=$2 NT=$NT VPAT='box/work/vec/sphfit_c{CUT}_k24_r25gb1.npy' OUT=box/work/fableB ROWS=$3 YROWS=$4 PRETRAIN=${pt:-} EPOCHS_PRE=${EPOCHS_PRE:-2} ${TAG:+TAG=$TAG} $PY -u box/fableB_np11.py > box/logs/${TAG:-fableB_np11$( [ -n "$pt" ] && echo pt )}_$1_s$2.log 2>&1; }
+run() { local pt; eval pt=\$PRETRAIN_$1; MODE=$1 SEED=$2 NT=$NT VPAT='box/work/vec/sphfit_c{CUT}_k24_r25gb1.npy' OUT=box/work/fableB ROWS=$3 YROWS=$4 PRETRAIN=${pt:-} EPOCHS_PRE=${EPOCHS_PRE:-2} ${TAG:+TAG=$TAG} $PY -u box/fableB_np11.py > box/logs/${TAG:-fableB_np11$( [ -n "$pt" ] && echo pt )}_$1_s$2.log 2>&1
+  if [ -n "$pt" ] && ! grep -q "pretrain events [1-9]" box/logs/${TAG:-fableB_np11pt}_$1_s$2.log; then echo "R172 GUARD: $1 s$2 ran WITHOUT pretraining (no 'pretrain events' in its log) -> outputs removed"; rm -f box/work/fableB/${TAG:-fableB_np11pt}_$1_s$2*.npy; return 1; fi; }   # mia 13:55
 for s in $SEEDS; do
   ( run va $s adx/pool_rg/pool_r6_rg.npz "" && run d6 $s box/work/fableB/box5_d6_rows.npy box/work/fableB/box5_d6_y.npy && run ev $s "" "" ) &
 done
