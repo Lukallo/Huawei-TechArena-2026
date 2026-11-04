@@ -113,3 +113,4 @@ time_utc	owner	component	kind	base	sel_delta	conf_delta	conf_halves	P_conf	g	va_
 2026-11-04 03:48	box1	R156_recentk	B176c+anti10c	short-term taste k2/3/5/10/last gA5-ADD	<=+0.000002	-	<=0.67	dead
 2026-11-04 03:48	box1	R157_weights	B176c+anti10c	slate/hist/popdn/anti30 weights	<=+0.000005	-	<=0.73	dead
 2026-11-04 03:48	box1	R157_cnt	B176c+anti10c	legit window-count weight	+0.000023	2/2	P0.907	dead (d6 -0.000004, sign flip)
+2026-11-04 03:49	jules	cdm x taste / uact / pop / repeat (within)	within-interaction	FA+cdm proxy	+0.0000129	+0.0000013	-,+	-	0.015	cdmx_*_va.npy	-	-	-	local	dead	
