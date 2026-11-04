@@ -1,0 +1,8 @@
+groups (light / medium / heavy) val [0.364 0.408 0.228] eval [0.411 0.382 0.207]; cold val 0.060
+STANDARD val (decides): [-56 -60 -80 -98]e-6 sel -0.000058 conf -0.000089 per-half-boot P 0.004 p10 -0.000130
+DELAY-weighted (0cdf0336): [-60 -39 -90 -107]e-6 conf -0.000099
+ACTIVITY-weighted matched shares (RECORD ONLY): [-62 -62 -77 -101]e-6 conf -0.000089
+per group conf (light / medium / heavy): [-74 -123 -28]e-6; cold conf +142e-6
+per val day conf (d0 / d1 / d2): [-49 -239 -142]e-6
+group Caruana counts (half 2): {"light": {"tsfx16g": 2, "rglgb": 1, "box5_r18_k20g6": 1, "l15_l1xm": 2, "rggen": 3, "box2_j18g6x": 8, "rgxg6": 9, "box6_j26k24r18gs4": 5, "box5_r18j40dk16s4": 15, "box6_r84s4": 2}, "medium": {"tsfx24g": 1, "mnlx_warm_k12_seed0": 1, "tsfxw14g": 1, "mg_l14_b0": 1, "l15_l1xm": 2, "rggen": 5, "box2_l15_l14hg6": 3, "box2_j18g6x": 1, "box3_i2c_r18gb1_g6s4": 3, "box4_mnlx_g6s23s4": 7, "rgxg6": 1, "box6_j26k24r18gs4": 8, "box5_r18j40dk16s4": 7, "box6_r84s4": 7}, "heavy": {"mnlx_tsf_k16_seed0": 3, "tsfx20g": 2, "tsfx16g": 6, "l15_l14xm": 4, "rggen": 2, "box6_j26k24r18gs4": 3, "box5_r18j40dk16s4": 16, "box6_r84s4": 12}}
+R174_BOX4_DONE
