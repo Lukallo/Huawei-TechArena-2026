@@ -18,15 +18,21 @@ from scipy.stats import norm, rankdata
 from sklearn.metrics import roc_auc_score as AUC
 
 y = np.load("adx/pool_rg/pool_r6_rg.npz")["y_va"].astype(int); N = len(y); E = N // 10
-GMODE = os.environ.get("GMODE", "swap")   # swap: P2 base, delta vs the current r95 term; add: B176 base, delta vs B176 itself
-REF = norm.ppf(rankdata(np.load("../box5_dl/c13s/box2_PROBE_P2_va.npy" if GMODE == "swap" else "../box5_dl/c13s/box3_B176_va.npy").ravel()) / (N + 1))
+GMODE = os.environ.get("GMODE", "swap")   # swap: P2 base vs the current r95; add: B176; swapP5 / addP5: P5's RAW additive score (Marsellus 08:06)
+_D = "../box5_dl/c13s/"; _ld = lambda k: np.load(_D + f"box2_PROBE_P{k}_va.npy").astype(np.float64).ravel()
+if GMODE == "swapP5":
+    REF = _ld(2) + (_ld(5) - _ld(4))          # = P5 without its r95 split term (P4 - P2), raw additive score (verified: P5 - P4 = 0.034 W6b exactly)
+elif GMODE == "addP5":
+    REF = _ld(5)
+else:
+    REF = norm.ppf(rankdata(np.load(_D + "box2_PROBE_P2_va.npy" if GMODE == "swap" else _D + "box3_B176_va.npy").ravel()) / (N + 1))
 zs = lambda c: (lambda q: (q - q.mean()) / q.std())(norm.ppf(rankdata(np.asarray(c, np.float64).ravel()) / (N + 1)))
 em = lambda v: np.repeat(v.reshape(-1, 10).mean(1), 10)
-G1 = np.round(np.arange(0, 0.301, 0.02), 3); G2 = np.round(np.arange(0, 0.121, 0.02), 3)
+G1 = np.round(np.arange(0, 0.301, float(os.environ.get("G1STEP", 0.02))), 3); G2 = np.round(np.arange(0, 0.121, float(os.environ.get("G2STEP", 0.02))), 3)
 rng = np.random.default_rng(0); splits = []
 for _ in range(2):
     h = np.repeat(rng.random(E) < 0.5, 10); splits += [h, ~h]
-rb = np.random.default_rng(1); BS = [rb.choice(E, E) for _ in range(1000)]
+rb = np.random.default_rng(1); BS = [rb.choice(E, E) for _ in range(int(os.environ.get("NBOOT", 1000)))]
 
 
 def fit(c):
@@ -37,7 +43,7 @@ def fit(c):
     return np.array(res), gs, m, d
 
 
-CUR = fit(np.load("box/work/box5_r95/box5_r95clogit_va.npy")) if GMODE == "swap" else (
+CUR = fit(np.load("box/work/box5_r95/box5_r95clogit_va.npy")) if GMODE in ("swap", "swapP5") else (
     np.array([AUC(y[~tr], REF[~tr]) for tr in splits]), [(0.0, 0.0)] * 4, np.zeros(N), np.zeros(N))
 
 
