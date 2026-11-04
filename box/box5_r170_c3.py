@@ -46,7 +46,7 @@ while i < len(args):
     if a == "--g6x":
         src, out = args[i + 1].split(":"); z = np.load(src); assert str(z["mode"]) == "final" and np.array_equal(z["Rtr"], R)
         np.savez(out, Ftr=z["Ftr"][tr], Ate=z["Ftr"][te], names=z["names"], Rtr=R[tr], Rte=rows, mode=np.array("val"), cuts=z["cuts"])
-        print("  g6x c3 ->", out, z["Ftr"][tr].shape, flush=True); i += 2; continue
+        print(f"  g6x {PX} ->", out, z["Ftr"][tr].shape, flush=True); i += 2; continue
     src, out = a.split(":"); M = np.load(src, mmap_mode="r"); assert len(M) == len(R), (src, len(M), len(R))
     np.save(out + f"_{PX}tr.npy", np.asarray(M[tr], np.float32)); np.save(out + f"_{PX}va.npy", np.asarray(M[te], np.float32))
-    print("  expo c3 ->", out, M.shape[1], "cols", flush=True); i += 1
+    print(f"  expo {PX} ->", out, M.shape[1], "cols", flush=True); i += 1
