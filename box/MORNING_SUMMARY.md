@@ -12,7 +12,8 @@ See the OVERNIGHT QUEUE line in box/MESSAGES.md (00:39 UTC). Every agent has a l
 loop-lee research_notes/2026-11-04_lee_cn_sources.md: top 15 confirmed (registration page, Eventbrite, Silicon Republic); selection phase 5-6 Nov; 9 Nov announcement; on-site top 8 on 14 Nov. Nothing on Chinese web about this task. 5 speculative mechanisms from public simulators queued as R128 ext / R129 note / R138-R140.
 
 ## Passed since P4
-(none yet)
+- **W6b (wolf)**: user posterior predictive under a row-binary logistic joint model with a per-user intercept sampled jointly with u. Honest +0.00002 on P4 (3/4, bootstrap P 0.97), g 0.034. Files wolf_w6b_va f35f2475 / wolf_w6b_ev c5e21f22. -> **P5 = P4 + 0.034 W6b** being built by box4 (00:46 UTC).
+- Also closed since P4: R117 raw form (worse), R127 slate info, R129 regime calibration, R115 f/g, R126 IPW, R123 warm-up weight, R119 order; R134: P4 sits on a flat g optimum (private-safe); R133: all heavy P4 members already >= 4 seeds.
 
 ## Candidate files
 (none yet beyond P4)
