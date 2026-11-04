@@ -1,0 +1,16 @@
+[     1s] box/work/r166/U_va.npy: 574 cols, 1.0000 of rows covered
+[    38s] val F2: rows 479,090 events 47,909 features 582 (ranknorm True, raw True); base AUC 0.81935
+/home/dcvetkovic/work/nesto/Huawei-TechArena-2026/.venv/lib64/python3.9/site-packages/lightgbm/basic.py:2535: UserWarning: Overriding the parameters from Reference Dataset.
+  _log_warning("Overriding the parameters from Reference Dataset.")
+[    54s] cfg 0 {'num_leaves': 15, 'min_data_in_leaf': 500} half 0: n* 40, calib a 1.109 b -3.445, delta std +86.3 delay-w +75.3 act-w +86.5 e-6
+/home/dcvetkovic/work/nesto/Huawei-TechArena-2026/.venv/lib64/python3.9/site-packages/lightgbm/basic.py:2535: UserWarning: Overriding the parameters from Reference Dataset.
+  _log_warning("Overriding the parameters from Reference Dataset.")
+[    69s] cfg 0 {'num_leaves': 15, 'min_data_in_leaf': 500} half 1: n* 36, calib a 1.105 b -3.448, delta std -12.1 delay-w -54.8 act-w -17.4 e-6
+/home/dcvetkovic/work/nesto/Huawei-TechArena-2026/.venv/lib64/python3.9/site-packages/lightgbm/basic.py:2535: UserWarning: Overriding the parameters from Reference Dataset.
+  _log_warning("Overriding the parameters from Reference Dataset.")
+[    84s] cfg 0 {'num_leaves': 15, 'min_data_in_leaf': 500} half 2: n* 48, calib a 1.108 b -3.440, delta std -12.9 delay-w -45.6 act-w -10.0 e-6
+/home/dcvetkovic/work/nesto/Huawei-TechArena-2026/.venv/lib64/python3.9/site-packages/lightgbm/basic.py:2535: UserWarning: Overriding the parameters from Reference Dataset.
+  _log_warning("Overriding the parameters from Reference Dataset.")
+[   102s] cfg 0 {'num_leaves': 15, 'min_data_in_leaf': 500} half 3: n* 86, calib a 1.105 b -3.453, delta std -19.8 delay-w -44.4 act-w -25.2 e-6
+/home/dcvetkovic/work/nesto/Huawei-TechArena-2026/.venv/lib64/python3.9/site-packages/lightgbm/basic.py:2535: UserWarning: Overriding the parameters from Reference Dataset.
+  _log_warning("Overriding the parameters from Reference Dataset.")
