@@ -70,7 +70,18 @@ P.update(objective=fobj, num_threads=int(os.environ.get("NT", 64)), seed=SEED, b
          min_data_in_leaf=int(os.environ.get("MINDATA", 300)), lambda_l2=10.0, min_sum_hessian_in_leaf=1e-3, boost_from_average=False)
 say(f"params {dict((k, v) for k, v in P.items() if k != 'objective')}, init {F0}")
 dtr = lgb.Dataset(X, label=y, init_score=np.full(len(X), F0), free_raw_data=True)
-if MODE == "val":
+FIXED_N = int(os.environ.get("FIXED_N", 250))   # oldboy / mia 12:59: NO val-label n* selection for a new member's gate column: fixed rounds (250 = R95's shipped C4 n*; final x1.42)
+if MODE == "val" and FIXED_N > 0:
+    yte = te["clicked"].to_numpy().astype(int); n = FIXED_N; bst = lgb.train(P, dtr, n); p = slate_p(bst.predict(xte, raw_score=True) + F0)
+    say(f"VAL PW seed {SEED}: global AUC {roc_auc_score(yte, p):.5f} at FIXED n {n} (no val selection)")
+    P_ = np.load("adx/pool_rg/pool_r6_rg.npz"); vri = P_["va_rowidx"]
+    rid = pl.scan_csv("train.csv", schema_overrides={"rowid": pl.String}).select("rowid").collect(engine="streaming")["rowid"].to_numpy()
+    pos = pl.DataFrame({"rowid": rid[vri].astype(str)}).join(te.select("rowid").with_row_index("i"), on="rowid", how="left")["i"].to_numpy()
+    miss = np.isnan(pos.astype(float)); assert miss.mean() < 5e-4; pos = np.where(miss, 0, pos).astype(np.int64)
+    assert np.array_equal(yte[pos][~miss], P_["y_va"].astype(int)[~miss]), "labels differ after the rowid map"
+    q = p[pos].copy(); q[miss] = np.median(p); np.save(f"{OUT}/{NAME}_va.npy", q); np.save(f"{OUT}/{NAME}_Rva.npy", vri)
+    json.dump({"nstar": n, "fixed": True, "auc": float(roc_auc_score(yte, p))}, open(f"{OUT}/{NAME}_nstar.json", "w"))
+elif MODE == "val":
     yte = te["clicked"].to_numpy().astype(int); dte = lgb.Dataset(xte, label=yte, init_score=np.full(len(xte), F0), reference=dtr)
     it = [0]
 
