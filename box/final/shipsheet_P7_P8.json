@@ -1,5 +1,5 @@
 {
- "title": "P7 / P8 / P9: probe candidates for Luka (P9 recommended if its prechecks pass)",
+ "title": "P7 / P8 / P9: P9 is the ONLY upload (best-public selection)",
  "p5_public": 0.832783,
  "notes": [
   "Day-6 remove-one inside the swap candidate (box5 04:18, 5-family / single): i_limp×i_ctr +0.000016 / +0.000011, anti10 +0.000016 / +0.000015, cdm +0.000019 / +0.000007 (the three base-independent pieces hold on day 6); gA5 ≈ 0 and t_b14_max −0.000016 / −0.000021 are K24-priced (box1 04:13 / 04:16), not evidence against them on P5's blend.",
@@ -8,7 +8,7 @@
  "variants": [
   {
    "name": "P7",
-   "label": "noswap: f24 kept + gA5_dm + t_b14_max + i_limp×i_ctr + anti10c + cdm half g",
+   "label": "superseded by P9, do not upload: noswap: f24 kept + gA5_dm + t_b14_max + i_limp×i_ctr + anti10c + cdm half g",
    "recipe": "box/work/autob/ratkoV95_noswap_staged/recipe.json",
    "buildlog": "box/work/autob/P7/build.log",
    "csv": "box2_PROBE_P7.csv",
@@ -77,7 +77,7 @@
   },
   {
    "name": "P8",
-   "label": "staged swap: jb015bu03 swap + the same five",
+   "label": "RETIRED, do not upload: staged swap: jb015bu03 swap + the same five",
    "recipe": "box/work/autob/ratkoV95_staged/recipe.json",
    "buildlog": "box/work/autob/ratkoV95_staged/build.log",
    "csv": "box2_PROBE_P8.csv",
@@ -108,7 +108,7 @@
   },
   {
    "name": "P9",
-   "label": "P7 + 0.4·L1 raw (Fable item-group × time-bucket lift)",
+   "label": "RECOMMENDED, the only upload: P7 + 0.4·L1 raw (Fable item-group × time-bucket lift)",
    "noswap": true,
    "recipe": "box/work/autob/P9_L1_staged/recipe.json",
    "buildlog": "box/work/autob/P9_L1_staged/build.log",
@@ -143,5 +143,11 @@
    "precheck": "box/final/precheck_mia_P9.txt",
    "precheck2": "box/final/precheck_box5_P9.txt"
   }
+ ],
+ "policy": [
+  "**The portal ranks private on our BEST-PUBLIC submission, not the latest** (Luka, confirmed from the submissions table's 'Best' marker; Marsellus 07:20). So ANY uploaded file can become the counted one if its public score is highest, and upload order doesn't matter.",
+  "**Upload ONLY P9** (Marsellus 07:40). Every upload must be a file we'd be happy to have count on private: no pure probes, no risky variants.",
+  "**P8 is RETIRED:** higher val but negative on day 6, so it could win public by noise and then be the counted file. **Do not upload P7 either:** P9 dominates it on every leg, and a P7 upload could hold best public by noise.",
+  "**The counted file must also post the best public.** If a weaker file already holds best public, P9 has to beat it on public to count. butch is adding P(public(P9) > public(P7)) so the chance the better file actually counts is explicit."
  ]
 }
