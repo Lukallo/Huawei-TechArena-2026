@@ -1002,3 +1002,16 @@
 4. **两种情况都适用的做法**:确保最后一次提交就是首选版本,并且它也是公榜最高的那一份。如果首选版本 P7 不是公榜最高,那么在 `Best` 策略下计入的将是另一份,这需要事先想清楚,能否接受。
 5. 当天的 10 次额度不要用满,至少留 2 次给最终重传和上传失败后的重试。
 6. **保留每一份提交对应的代码、随机种子、特征文件和环境说明**。按条款,领先队伍须能用代码复现提交结果,否则可能被除名。截止后的"选拔阶段"(11 月 5 至 6 日)很可能就是在做这项核验(推测)。
+
+### 17.3 补充核实:"代码须能复现提交结果"的出处
+按协调员的要求,我核实了出处。**已核实,属本届原文。**
+- **链接来源**:官方报名页 https://techarena-ireland.hackathon.com/ 底部,版权行"© 2026. BEMYAPP"之后有一个链接,文字为 "T&Cs"(条款与条件),指向 https://drive.google.com/file/d/1j3brPjA6NSXHEAnIj4RdnMkZE3LB19y8/view?usp=sharing 。页脚另一个链接 "Privacy Policy"(隐私政策)指向另一份文件。
+- **文件身份**:标题为"General Terms of Use / 2026 Huawei Ireland Tech Arena"。第 17 行写明比赛名称为"Huawei Ireland Tech Arena 2026",赛期为"21st October – 4th November 2026 (online round)"。
+- **原句**,位于第一条"比赛组织"之下,在"注册者将获得服务器平台链接以提交方案"那一段之后:
+  > "If the submitted solutions do not match the submitted version of the code, the organizer reserves the right to remove the team from the competition. In other words, running your code should yield the same results as the submitted solutions."
+  > 译:若提交的结果与所提交版本的代码不一致,主办方有权将该队移出比赛。换言之,运行你的代码应得到与所提交结果相同的结果。
+- 另一句:"The Organizer will review the Participants' solutions to verify that the submitted solutions by the top teams, listed in the online leader board table, are correct and true."(译:主办方将审核参赛者的方案,核实排行榜领先队伍所提交的方案是正确和真实的。)
+- **说明**:
+  - 这份条款**没有**写明何时提交代码、通过什么渠道提交;
+  - `INSTRUCTIONS.md`(即赛题说明)里**没有**这一条;
+  - 我核对的是代理保存的条款文本与官方页脚链接是否一致,条款内容本身是直接读文件得到的。
