@@ -2962,3 +2962,16 @@ nohup bash box/drivers/fam2.sh f3pm24 24 "SPHFIT_TAG=_f3lw1" > box/logs/fam_f3pm
 - leak check: at cutoff c the script reads only events with e_ts < c (asserted), plus warm-up clicks with ts < T0.
   Companion rates come from pre-c impressions. The init is the leak-fixed sphfit at the same c.
 - result (box4, 2026-11-04 05:48 UTC): all 7 PM-item days PMITEMS_OK; fam2 val + final caches; family.py SEEDS 1,2. (1) standalone val AUC 0.81562 vs k24g control (pool tsfx24g) 0.81485 = +0.00077, global Spearman 0.985, within-event Spearman 0.961, within-event AUC 0.80337 vs 0.80264 -> PASS. (2) on P7: linear SWAP-proxy for tsfx24g [+20 +17 +16 +21]e-6, conf +0.000019, P 0.849 (box4, vincent, osprey reproduce); TRUE-SWAP Caruana-48 gate (box3_p9_gate.py, pre-registered) confirm [+57.7 -35.4]e-6, P 0.641 -> FAIL; Caruana picks it (5-10/48) but the gain sits inside half-to-half noise. Eval side clean (vincent: per-day trend = control, KS 0.0004). Files on box-results-3: box4_f3pm24_va c5d1ce9e / _ev 18cb6209, control box4_tsfx24g_ctl_va d60ab357 / _ev 22e60678. Local fixes needed on box4: fable3_pmitems.py line 97 py3.12 f-string -> py3.9 (one line), fam2.sh without /usr/bin/time. (3) k24g replacement: not pursued (2 failed). d6 forward read stopped as moot after (2).
+
+## JOB-adarsh-r8-2 [OPEN, HIGH: last-call rider] Fable L1 (NMF20 group x time-bucket CTR lift) over P7, with the day-6 leg
+- from: Adarsh · posted: 2026-11-04 06:40 UTC
+- why: L1 passed over P5 (+0.000078 4/4; coordinator re-check +0.000068/+0.000076) and over B176 (+0.0000735 7/8),
+  but it was never run through the two-period rule. The riders file built on B176 scored 0.832729 on the board, which
+  is explained by the R146 demotion, not by L1. We need L1's day-6 number before it goes anywhere near the final.
+- code: adarsh-p-p-pushed-that@0e8a664, `fable2_tbgroup.py` (val / eval modes; leak-free: NMF on impressions only,
+  pre-cutoff + own slate; lift on labels strictly before the cutoff). For day 6 run it at the VAL_DAY=6 cutoff, the
+  same way as the other offsets in SHIPSHEET_P7_P8.
+- files: val/eval at the day-4 cutoff are in `agent-exchange/2026-11-04_adarsh-to-luka_fable-L1-tbgroup.zip`.
+- gate: exactly as for P7's offsets (val refit bag + the day-6 forward leg, pre-registered rule). Keep it only if
+  both legs are positive; if it passes, build P7 + L1.
+- resources: about 4 min and 2.5 GB per cutoff.
