@@ -6,7 +6,7 @@
 cd /home/dcvetkovic/work/perftest/Huawei-TechArena-2026; . .venv/bin/activate; set -e
 D=box/work/k24; W=box/work/box4; TW=box/work/r172b/tw7; TAG=box4_mnlx_g6_pt
 echo "=== R172b arm leg 7 start $(date -u +%T)"
-[ -s $TW/mx_g6_twin_ftr.npy ] || TWD=$TW TWC=$TW PRE=final_ LEG=7 REAL_EXPO=$D/expo_final.npz REAL_G6=$W/box4_g6x_final.npz OUT=$TW/mx_g6_twin_ftr.npy N_THREADS=12 \
+[ -s $TW/mx_g6_twin_ftr.npy ] || TWD=$TW TWC=$TW PRE=final_ LEG=7 REAL_EXPO=$D/expo_final.npz REAL_G6=box/work/box4_g6x_final.npz OUT=$TW/mx_g6_twin_ftr.npy N_THREADS=12 \
   python box/box4_twin_mxin.py > box/logs/r172b_arm7_mxin.log 2>&1
 tail -1 box/logs/r172b_arm7_mxin.log; md5sum $TW/mx_g6_twin_ftr.npy
 for s in 0 1 2 3; do
