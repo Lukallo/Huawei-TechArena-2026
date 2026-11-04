@@ -1,27 +1,27 @@
 # Phase 1 leaderboard (semi-live)
 
-Fetched 2026-11-04 14:10 UTC. 73 teams. Changes since the previous fetch are marked.
+Fetched 2026-11-04 16:48 UTC. 74 teams. Changes since the previous fetch are marked.
 
-**Learn2RecSmartly: #16 at 0.832783.** #15 is 0.832845, so we are below the line by 0.000062.
+**Learn2RecSmartly: #16 at 0.832820.** #15 is 0.832920, so we are below the line by 0.000100.
 
 | # | Team | Score | Change |
 |---|---|---|---|
 | 1 | Latent Space | 0.834673 |  |
 | 2 | NextToken | 0.834618 |  |
 | 3 | Cybots | 0.834575 |  |
-| 4 | Access [-1] | 0.834418 |  |
+| 4 | Access [-1] | 0.834506 | +0.000088 |
 | 5 | The Dark Triad | 0.833869 |  |
 | 6 | CSDT | 0.833477 |  |
 | 7 | Technological University Dublin | 0.833180 |  |
-| 8 | prjkt-avengers | 0.833157 |  |
+| 8 | prjkt-avengers | 0.833163 | +0.000006 |
 | 9 | Team Signal | 0.833103 |  |
 | 10 | Slopify⁶⁷ | 0.833097 |  |
 | 11 | free lunch | 0.833090 |  |
 | 12 | What?! | 0.833077 |  |
-| 13 | Rererererecommendation | 0.833014 |  |
+| 13 | Rererererecommendation | 0.833054 | +0.000040 |
 | 14 | SSS | 0.833007 |  |
-| 15 ✂ | PROMETHEUS | 0.832845 |  |
-| 16 | **Learn2RecSmartly** | 0.832783 |  |
+| 15 ✂ | PROMETHEUS | 0.832920 | +0.000075 |
+| 16 | **Learn2RecSmartly** | 0.832820 | +0.000037 |
 | 17 | P3 Labs | 0.832748 |  |
 | 18 | YLZ | 0.832606 |  |
 | 19 | Nova | 0.832495 |  |
@@ -30,8 +30,8 @@ Fetched 2026-11-04 14:10 UTC. 73 teams. Changes since the previous fetch are mar
 | 22 | MUnemployed | 0.831363 |  |
 | 23 | Recommended For You | 0.831048 |  |
 | 24 | Beyond Baseline | 0.830783 |  |
-| 25 | ⚡THUNDERSTORM~Boom⚡Ka⚡Ka | 0.830479 |  |
-| 26 | Triple T | 0.830441 |  |
+| 25 | Triple T | 0.830564 | +0.000123 |
+| 26 | ⚡THUNDERSTORM~Boom⚡Ka⚡Ka | 0.830479 |  |
 | 27 | Success | 0.830073 |  |
 | 28 | Rustaceans | 0.829671 |  |
 | 29 | Yeepee | 0.829336 |  |
@@ -53,13 +53,13 @@ Fetched 2026-11-04 14:10 UTC. 73 teams. Changes since the previous fetch are mar
 | 45 | DCU_IT | 0.824804 |  |
 | 46 | MCMF | 0.824783 |  |
 | 47 | BotProof Rec | 0.824635 |  |
-| 48 | Git happens | 0.824105 |  |
+| 48 | Git happens | 0.824203 | +0.000098 |
 | 49 | Warriors | 0.823680 |  |
 | 50 | SmartRec | 0.823422 |  |
 | 51 | NextClick AI | 0.823268 |  |
 | 52 | Overfitters | 0.822518 |  |
 | 53 | Six Six Six | 0.822039 |  |
-| 54 | Him-An | 0.822021 | +0.009780 |
+| 54 | Him-An | 0.822021 |  |
 | 55 | LocalPulse | 0.821705 |  |
 | 56 | Ctrl + Predict | 0.821624 |  |
 | 57 | this is our awesome project | 0.821358 |  |
@@ -68,14 +68,15 @@ Fetched 2026-11-04 14:10 UTC. 73 teams. Changes since the previous fetch are mar
 | 60 | UCD Hack Club | 0.819557 |  |
 | 61 | UOG | 0.817241 |  |
 | 62 | Algorithmic Frontier: Generative Sequential Recommendation | 0.816794 |  |
-| 63 | TCD Top-K | 0.815085 |  |
-| 64 | giv us j*b | 0.815077 |  |
-| 65 | EVA-1 | 0.812676 |  |
-| 66 | UnevenGradient | 0.811629 |  |
-| 67 | limerick_legends | 0.811272 |  |
-| 68 | Huawei TUDers | 0.810459 |  |
-| 69 | ANAtropy | 0.806421 |  |
-| 70 | GCDstud | 0.805514 |  |
-| 71 | Messi | 0.716626 |  |
-| 72 | EirHack | 0.619958 |  |
-| 73 | Learn2Rec | 0.580584 |  |
+| 63 | Tourist | 0.815531 | new |
+| 64 | TCD Top-K | 0.815085 |  |
+| 65 | giv us j*b | 0.815077 |  |
+| 66 | EVA-1 | 0.812676 |  |
+| 67 | UnevenGradient | 0.811629 |  |
+| 68 | limerick_legends | 0.811272 |  |
+| 69 | Huawei TUDers | 0.810459 |  |
+| 70 | ANAtropy | 0.806421 |  |
+| 71 | GCDstud | 0.805514 |  |
+| 72 | Messi | 0.716626 |  |
+| 73 | EirHack | 0.619958 |  |
+| 74 | Learn2Rec | 0.580584 |  |
