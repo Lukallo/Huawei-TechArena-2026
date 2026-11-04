@@ -83,18 +83,21 @@ if MODE == "val":
     bst = lgb.train(P, dtr, int(os.environ.get("NMAX", 4000)), valid_sets=[dte], feval=feval,
                     callbacks=[lgb.record_evaluation(hist)])
     curve = np.array(hist["valid_0"]["gauc"]); idx = np.arange(49, len(curve), 50); n = int(idx[np.argmax(curve[idx])] + 1)
+    n_curve = n
+    if os.environ.get("FIXVAL"):   # box5 (oldboy 12:59): rounds FIXED in advance (= R95's shipped n* 250), the val curve is recorded only
+        n = int(os.environ["FIXVAL"]); say(f"FIXVAL: rounds fixed at {n} (val-curve argmax would be {n_curve}, NOT used)")
     say("val curve " + " ".join(f"{i + 1}:{curve[i]:.5f}" for i in idx[::4]))
     p = slate_p(bst.predict(xte, num_iteration=n, raw_score=True) + F0)
     nh = max(50, int(round(n / 2 / 50)) * 50); ph = slate_p(bst.predict(xte, num_iteration=nh, raw_score=True) + F0)
     say(f"VAL PW seed {SEED}: global AUC {roc_auc_score(yte, p):.5f} at n* {n}; at n*/2 ({nh}) {roc_auc_score(yte, ph):.5f}")
     P_ = np.load("adx/pool_rg/pool_r6_rg.npz"); vri = P_["va_rowidx"]
-    rid = pl.scan_csv("train.csv", schema_overrides={"rowid": pl.String}).select("rowid").collect(engine="streaming")["rowid"].to_numpy()
+    rid = np.load("box/work/box5_train_rowid.npy")   # box5: cached train.csv rowid column (== train.csv order, md5 903f9fdb; the csv scan hung under load)
     pos = pl.DataFrame({"rowid": rid[vri].astype(str)}).join(te.select("rowid").with_row_index("i"), on="rowid", how="left")["i"].to_numpy()
     miss = np.isnan(pos.astype(float)); assert miss.mean() < 5e-4; pos = np.where(miss, 0, pos).astype(np.int64)
     assert np.array_equal(yte[pos][~miss], P_["y_va"].astype(int)[~miss]), "labels differ after the rowid map"
     q = p[pos].copy(); q[miss] = np.median(p); np.save(f"{OUT}/{NAME}_va.npy", q); np.save(f"{OUT}/{NAME}_Rva.npy", vri)
     qh = ph[pos].copy(); qh[miss] = np.median(ph); np.save(f"{OUT}/{NAME}_half_va.npy", qh)
-    json.dump({"nstar": n, "nhalf": nh, "auc": float(roc_auc_score(yte, p)), "auc_half": float(roc_auc_score(yte, ph))}, open(f"{OUT}/{NAME}_nstar.json", "w"))
+    json.dump({"nstar": n, "nstar_curve": n_curve, "nhalf": nh, "auc": float(roc_auc_score(yte, p)), "auc_half": float(roc_auc_score(yte, ph))}, open(f"{OUT}/{NAME}_nstar.json", "w"))
 elif MODE in ("c3", "c6"):   # R170: FIXED rounds = the shipped C4 n* of this seed (no selection on C3 labels); scored rows = box3_c3_rows order
     n = int(json.load(open(os.environ.get("NSTAR_JSON", f"{OUT}/{NAME}_nstar.json")))["nstar"]); bst = lgb.train(P, dtr, n)
     p = slate_p(bst.predict(xte, raw_score=True) + F0)
