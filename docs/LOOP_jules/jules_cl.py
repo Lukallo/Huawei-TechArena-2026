@@ -31,7 +31,13 @@ if MODE == 'ev':
     c1 = T['r_click'] == 1; kl = np.unique(key(T['r_user'][c1], T['r_item'][c1], T['e_ts'][T['r_ev'][c1]]))
     k = np.union1d(k, np.setdiff1d(ke, np.union1d(k, kl)))
 wu = k // (NI * (1 << 22)); wi = (k // (1 << 22)) % NI
-Z = np.load(JOINT); V = torch.from_numpy(Z['V']).float(); V = V / V.norm(dim=1, keepdim=True).clamp(min=1e-9); U = Z['U']
+Z = np.load(JOINT); VSRC = os.environ.get('VSRC', 'b14'); CENTER = os.environ.get('CENTER', 'joint')
+R25 = {'va': 'sphfit_c1737676800_k24_r25gb1.npy', 'ev': 'sphfit_c1737936000_k24_r25gb1.npy', 'd6': 'sphfit_c1737849600_k24_r25gb1.npy'}[MODE]
+_vb = Z['V'] / np.linalg.norm(Z['V'], axis=1, keepdims=True).clip(1e-12); _vr = np.load(f'/home/user/work/in/{R25}').astype(np.float64); _vr = _vr / np.linalg.norm(_vr, axis=1, keepdims=True).clip(1e-12)
+_v = {'b14': _vb, 'r25': _vr, 'avg': _vb + _vr}[VSRC]; _v = _v / np.linalg.norm(_v, axis=1, keepdims=True).clip(1e-12)
+V = torch.from_numpy(_v.astype(np.float32)); U = Z['U']
+if CENTER == 'rocchio':
+    _cl = np.zeros((NU, 8)); np.add.at(_cl, np.repeat(eu_np, 10)[yev[pe].ravel() > 0], _v[cand[pe].ravel()[yev[pe].ravel() > 0]]); np.add.at(_cl, wu, _v[wi]); U = _cl
 Sw = torch.zeros(NU, 8).index_add_(0, torch.from_numpy(wu), V[torch.from_numpy(wi)])
 nobs = nev + np.bincount(wu, minlength=NU); _ze = np.log1p(nobs); _ze = (_ze - _ze.mean()) / _ze.std(); Bu = (B * np.exp(BUA * _ze)).astype(np.float32)
 mu = U / (np.linalg.norm(U, axis=1, keepdims=True) + 1e-9); nod = np.linalg.norm(U, axis=1) < 1e-6; mu[nod] = rng.standard_normal((nod.sum(), 8)); mu /= np.linalg.norm(mu, axis=1, keepdims=True)
@@ -77,7 +83,7 @@ for s0 in range(0, len(users), 3000):
     plug[vr] = torch.softmax(bu[lv][:, None] * torch.einsum('nd,nid->ni', mu_t[torch.from_numpy(eu_v[vr])], Vv[vr]), 1).numpy()
 ls = np.log(share + 1e-12); dm = ls - ls.mean(1, keepdims=True)
 std = lambda v: ((v - v.mean()) / v.std()).astype(np.float32)
-tg = f'b{B:g}' + (f'_bua{BUA:g}' if BUA else '') + (f'_lw{LW:g}' if LW != 1 else '') + (f'_al{ALPHA:g}' if ALPHA else '') + (f'_s{SEED}' if SEED else '')
+tg = f'b{B:g}' + (f'_bua{BUA:g}' if BUA else '') + (f'_lw{LW:g}' if LW != 1 else '') + (f'_al{ALPHA:g}' if ALPHA else '') + (f'_{VSRC}' if VSRC != 'b14' else '') + ('_roc' if CENTER == 'rocchio' else '') + (f'_s{SEED}' if SEED else '')
 np.save(f'{OUTD}/jcl_{tg}_{MODE}.npy', std(dm.ravel())); np.save(f'{OUTD}/jclraw_{tg}_{MODE}.npy', share.ravel().astype(np.float32))
 np.save(f'{OUTD}/jmax_{tg}_{MODE}.npy', std(np.repeat(emax, 10))); np.save(f'{OUTD}/jlse_{tg}_{MODE}.npy', std(np.repeat(esm, 10)))
 np.save(f'{OUTD}/jgap_{tg}_{MODE}.npy', std((ecos - emax[:, None]).ravel()))
