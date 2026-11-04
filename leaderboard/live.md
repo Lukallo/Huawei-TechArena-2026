@@ -1,6 +1,6 @@
 # Phase 1 leaderboard (semi-live)
 
-Fetched 2026-11-04 18:34 UTC. 74 teams. Changes since the previous fetch are marked.
+Fetched 2026-11-04 18:49 UTC. 74 teams. Changes since the previous fetch are marked.
 
 **Learn2RecSmartly: #17 at 0.832914.** #15 is 0.833069, so we are below the line by 0.000155.
 
@@ -42,17 +42,17 @@ Fetched 2026-11-04 18:34 UTC. 74 teams. Changes since the previous fetch are mar
 | 34 | M-IRE | 0.827868 |  |
 | 35 | Conversion | 0.827727 |  |
 | 36 | 404 Found | 0.827608 |  |
-| 37 | The Clanker Program | 0.827539 | +0.000134 |
+| 37 | The Clanker Program | 0.827539 |  |
 | 38 | HalluciNation | 0.827524 |  |
 | 39 | ClickBait | 0.827131 |  |
 | 40 | the recommenders | 0.826168 |  |
 | 41 | Elevated | 0.825825 |  |
 | 42 | VNAI | 0.825718 |  |
-| 43 | HackBots | 0.825658 |  |
-| 44 | SignalRank – Lean Sequential Recommender | 0.825657 |  |
-| 45 | Orbit | 0.824919 |  |
-| 46 | DCU_IT | 0.824804 |  |
-| 47 | MCMF | 0.824783 |  |
+| 43 | MCMF | 0.825715 | +0.000932 |
+| 44 | HackBots | 0.825658 |  |
+| 45 | SignalRank – Lean Sequential Recommender | 0.825657 |  |
+| 46 | Orbit | 0.824919 |  |
+| 47 | DCU_IT | 0.824804 |  |
 | 48 | BotProof Rec | 0.824635 |  |
 | 49 | Git happens | 0.824203 |  |
 | 50 | Ctrl + Predict | 0.824035 |  |
@@ -63,10 +63,10 @@ Fetched 2026-11-04 18:34 UTC. 74 teams. Changes since the previous fetch are mar
 | 55 | Six Six Six | 0.822039 |  |
 | 56 | LocalPulse | 0.821763 |  |
 | 57 | this is our awesome project | 0.821358 |  |
-| 58 | SPB | 0.820771 |  |
-| 59 | ChaiScript | 0.819799 |  |
-| 60 | UCD Hack Club | 0.819557 |  |
-| 61 | Tourist | 0.819034 |  |
+| 58 | Tourist | 0.820893 | +0.001859 |
+| 59 | SPB | 0.820771 |  |
+| 60 | ChaiScript | 0.819799 |  |
+| 61 | UCD Hack Club | 0.819557 |  |
 | 62 | UOG | 0.817241 |  |
 | 63 | Algorithmic Frontier: Generative Sequential Recommendation | 0.816794 |  |
 | 64 | TCD Top-K | 0.815085 |  |
