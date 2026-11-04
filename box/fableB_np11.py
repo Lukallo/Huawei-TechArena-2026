@@ -104,16 +104,17 @@ class Src:
                     if len(wu_): wsum[r] = Vc_[wu_].sum(0)
                 w = tss < C; its = its[w][-HW:]
                 if len(its): hw_items[r, -len(its):] = its
+        days = (C - T0) / DAY if V2 else 1.0   # mia 14:08 (V2 only; v1 is registered as is): counts as PER-DAY rates so eval's 7-day window is inside the training range
         cf = np.zeros((n, 10, 4), np.float32)
         if V2:   # sufficient statistics of the FULL pre-cut evidence: cos(cand, unit(sum clicked V)), log1p n clicked, same for skipped
             Uc = s.Ucl[ci][users] + wsum; nc_ = s.Ncl[ci][users] + wcnt; Us = s.Usk[ci][users]; ns_ = s.Nsk[ci][users]
             Vcand = Vc_[cands]                                                                       # (n, 10, 8)
             cf[:, :, 0] = np.einsum("ncd,nd->nc", Vcand, Uc / np.maximum(np.linalg.norm(Uc, axis=1, keepdims=True), 1e-9)) * (nc_ > 0)[:, None]
-            cf[:, :, 1] = np.log1p(nc_)[:, None]
+            cf[:, :, 1] = np.log1p(nc_ / days)[:, None]   # per-day rate (mia 14:08)
             cf[:, :, 2] = np.einsum("ncd,nd->nc", Vcand, Us / np.maximum(np.linalg.norm(Us, axis=1, keepdims=True), 1e-9)) * (ns_ > 0)[:, None]
-            cf[:, :, 3] = np.log1p(ns_)[:, None]
+            cf[:, :, 3] = np.log1p(ns_ / days)[:, None]
         tb = np.zeros((n, 4), np.float32); tb[np.arange(n), hist["tb"]] = 1
-        evf = np.column_stack([np.log1p(npre), np.log1p(nclk), (nclk + 0.5) / (npre + 1.0), np.log1p(hlen), last, (hlen > 0), tb, hist["dt"]]).astype(np.float32)
+        evf = np.column_stack([np.log1p(npre / days), np.log1p(nclk / days), (nclk + 0.5) / (npre + 1.0), np.log1p(hlen), last, (hlen > 0), tb, hist["dt"]]).astype(np.float32)
         return dict(items=items.reshape(n, -1), clicked=clicked.reshape(n, -1), nocl=nocl, ev_days=ev_days, hw_items=hw_items, hw_days=hw_days,
                     cands=cands.astype(np.int32), rep=rep, evf=evf, ci=np.full(n, ci, np.int8), cf=cf)
 
