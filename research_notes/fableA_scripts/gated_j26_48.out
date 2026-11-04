@@ -1,0 +1,8 @@
+member box6_j26k24r18gs4 (P5 count 5.875/48 = 0.122); gate lag >= 48.0 h: 0.083 of rows | Spearman nolag vs shipped 0.99904
+  member alone AUC 0-24h: shipped 0.82455 nolag 0.82443 (-118e-6) | gated 0.82455
+  member alone AUC 24-48h: shipped 0.80213 nolag 0.80206 (-73e-6) | gated 0.80213
+  member alone AUC 48-72h: shipped 0.78989 nolag 0.79021 (+323e-6) | gated 0.79021
+  member alone ALL: shipped 0.817815 nolag 0.817741 gated 0.817849 (+33.9e-6)
+(1) FIXED P5 counts: rebuild 0.819354 (P5 0.819354); gated swap Δ all +3.5e-6 halves [3.4 2.6 4.8 3.1] | dw [14.7 10.8 23.8  7.2] aw [3.7 1.2 5.4 3.4] | lag>=G slice [-0. 33. 54. 73.] | boot P [0.81 0.75 0.86 0.79]
+(2) REFIT per half: member count P5-col [np.float64(7.0), np.float64(4.0)] gated [np.float64(8.0), np.float64(6.0)] | Δ halves [21.8 26.7 16.1 46.9] | dw [38.8 44.5 30.7 37. ] aw [20.7 28.2 13.2 44.9] | lag>=G slice [ 24.  98.  65. -31.] | boot P [0.95 0.99 0.74 0.99]
+== end
