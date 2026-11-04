@@ -11,7 +11,7 @@ say() { echo "$(date -u +%T) $*"; }
 until [ -s $C/c3_Xva.npy ] && [ -s $C/c3_Rva.npy ] && ! pgrep -f "CACHE_PRE=c3_" >/dev/null && [ -z "$(for p in $(pgrep -f 'pipeline.py val'); do tr '\0' '\n' < /proc/$p/environ 2>/dev/null | grep -x CACHE_PRE=c3_; done)" ]; do sleep 30; done
 sleep 60; say "c3 cache ready: Rtr $(md5sum < $C/c3_Rtr.npy | cut -c1-8) Rva $(md5sum < $C/c3_Rva.npy | cut -c1-8) (box4: c6198141 / dbf86ff5)"
 # 1) exposure block at c_te = C3 (family.py's own knob) and the L1 / L14 columns for days 1..3, in parallel
-[ -s $C/expo_val_c3_.npz ] || (cd $B && MODE=val DIR=$C PRE=c3_ VAL_CDAY=3 EXPO_ONLY=1 N_THREADS=16 .venv/bin/python -u box/family.py > box/logs/box2_r170_expo.log 2>&1) &
+[ -s $C/expo_val_c3_.npz ] || (cd $B && MODE=val DIR=$C NAME=box2_r170_expo PRE=c3_ VAL_CDAY=3 EXPO_ONLY=1 N_THREADS=32 .venv/bin/python -u box/family.py > box/logs/box2_r170_expo.log 2>&1) &
 for l in l1 l14; do cf=$([ $l = l1 ] && echo "$L1CFG" || echo "$L14CFG"); for d in 1 2 3; do
   [ -f $CD/$l/mg_head_${l}_val_c$d.npz ] || env $cf STEP=cols LIN=$l HMODE=val DAY=$d CACHE=$C PRE=c3_ CD=$CD/$l OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 \
      MKL_NUM_THREADS=4 $PY -u mg_head.py > box/logs/box2_r170_cols_${l}_d$d.log 2>&1 &
