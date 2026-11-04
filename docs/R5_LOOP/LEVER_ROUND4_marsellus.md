@@ -23,8 +23,9 @@ All on the strict NMF groups (`f6_nmf.py va 0`), k-means seeds 0-2, bag + event 
 | 0 | control: unmodified strict SRS (H1b recipe, 3 seeds) | +4.10e-5 7/8 w +0.019 | -0.60e-5 0/8 | 0.788 | reference |
 | 1 | CHOICE-SRS: label rows only from pre-cut events with at least one click | +4.15e-5 7/8 | -0.59e-5 1/8 | 0.787 | DEAD: same as control |
 | 2 | HEAVY-LABEL SRS: label rows only from users with at least 13 pre-cut events | +4.07e-5 7/8 | -0.53e-5 0/8 | 0.781 | DEAD: same as control |
+| 3 | SLATE-GROUP SRS: item groups from KL-NMF(20) on EVENT x item pre-cut impressions (slate co-exposure, 60 iters), not user x item; ARI 0.013 vs the user-NMF groups | -0.94e-5 0/8 | -0.68e-5 5/8 w<0 | 0.202 | DEAD: the taxonomy that carries signal is how the policy treats USERS, not which items share a slate |
 
-Reading: changing WHICH labels estimate the segment x group rate does nothing. The column is set by the segment
+Reading (tests 1-2): changing WHICH labels estimate the segment x group rate does nothing. The column is set by the segment
 assignment and the group taxonomy, not by the rate estimator, which matches round 3 tests 8 and 20 (flat in hl, K,
 own-slate weight). The next lever in this family would have to change the taxonomy itself, which is what the
 creative round's P2 (exposure-twin kNN) does.
