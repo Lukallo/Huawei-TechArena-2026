@@ -1,0 +1,57 @@
+
+== component distributions (raw) ==
+component                   va mean     va sd    ev mean     ev sd      KS  KSshape
+gA5                        -0.00000   0.03880   -0.00000   0.03830  0.0104   0.0084
+tb14max                    +0.00000   1.00000   +0.00000   1.00000  0.0075   0.0075
+ilimp                      -0.00000   1.00000   +0.00000   1.00000  0.0120   0.0120
+anti10                     +0.00000   1.00000   -0.00000   1.00000  0.0040   0.0040
+cdm                        +0.00000   1.00000   -0.00000   1.00000  0.0011   0.0011
+f24                        -0.00000   1.00000   -0.00000   1.00000  0.0034   0.0034
+
+== md5 ==
+CSV                      f3550c10  f3550c10af832892a96df2f9cd385231  box2_PROBE_P7.csv
+P5 ev                    c38dfb6f  c38dfb6fe6379471499a83dc4b1747fb  box2_PROBE_P5.csv
+gA5 va                   d9b601b4  d9b601b461451bc85ec0bc976c9afd27  box1c_gA5comp_dm_va.npy
+gA5 ev                   ea83b0ab  ea83b0ab1821032152315aece05f502a  box1c_gA5comp_dm_ev.npy
+tb14max va               80f34c48  80f34c482cf6ceb8e8a9d450bfd020c8  box2_gE_tb14max_va.npy
+tb14max ev               db24024c  db24024c7448676e75432b1abfa11a57  box2_gE_tb14max_ev.npy
+ilimp va                 0cf5e60f  0cf5e60f486edec4066733882172e6ff  box1c_gA_i_limp_x_i_ctr_W_va.npy
+ilimp ev                 b5bafc31  b5bafc312b6f7fbb2a834ec9b66bebe1  box1c_gA_i_limp_x_i_ctr_W_ev.npy
+anti10 va                4662c531  4662c5317a6c472b2c57cf025deb91b7  box1c_anti10_add_va.npy
+anti10 ev                772e28d4  772e28d4694c502b9b3c3cf12f3aeda8  box1c_anti10_add_ev.npy
+cdm va                   4527850c  4527850cb0b6dea5af5ca8ddda8d85ce  jules_cdm_va.npy
+cdm ev                   30d5b0c2  30d5b0c2f34ef2f9f58d1ba954526b1d  jules_cdm_ev.npy
+f24 va                   8e550ad7  8e550ad7bdcb7c669b5f39c1899d5e03  fm_f24_va.npy
+f24 ev                   cbb63a90  cbb63a909f111fe9eb700afd6ede4d69  fm_f24_ev.npy
+
+== PRECHECK ==
+PASS  eval.npz rows == --n                                   529,390 vs 529,390
+PASS  (1) CSV header                                         'rowid,predicted_probability'
+PASS  (1) CSV row count                                      529,390 rows, 0 malformed
+PASS  (1) rowids = every eval rowid exactly once             permutation of eval.npz rowids
+PASS  (1) row order == P5 CSV row order                      same order as P5
+PASS  (1) values finite, no NaN                              0 non-finite
+PASS  (1) values in [0, 1]                                   min 1.9e-06 max 0.999998
+PASS  (1) not constant / ties                                529,390 distinct values
+PASS  P5 ev length / finite                                  529,390
+PASS  (2) gA5 lengths / finite                               va 479,090 (pool 479,090) ev 529,390; finite True
+PASS  (2) gA5 KS(ev, va) va-standardised <= 0.05             KS 0.0104 (shape-only 0.0084)
+PASS  (2) tb14max lengths / finite                           va 479,090 (pool 479,090) ev 529,390; finite True
+PASS  (2) tb14max KS(ev, va) va-standardised <= 0.05         KS 0.0075 (shape-only 0.0075)
+PASS  (2) ilimp lengths / finite                             va 479,090 (pool 479,090) ev 529,390; finite True
+PASS  (2) ilimp KS(ev, va) va-standardised <= 0.05           KS 0.0120 (shape-only 0.0120)
+PASS  (2) anti10 lengths / finite                            va 479,090 (pool 479,090) ev 529,390; finite True
+PASS  (2) anti10 KS(ev, va) va-standardised <= 0.05          KS 0.0040 (shape-only 0.0040)
+PASS  (2) cdm lengths / finite                               va 479,090 (pool 479,090) ev 529,390; finite True
+PASS  (2) cdm KS(ev, va) va-standardised <= 0.05             KS 0.0011 (shape-only 0.0011)
+PASS  (2) f24 lengths / finite                               va 479,090 (pool 479,090) ev 529,390; finite True
+PASS  (2) f24 KS(ev, va) va-standardised <= 0.05             KS 0.0034 (shape-only 0.0034)
+PASS  (3) Spearman(CSV, P5 ev) >= 0.995                      rho 0.99930
+PASS  (3) component corr matrix ev vs va, max |gap| <= 0.05  max gap 0.0247 at gA5 x anti10 (va -0.000, ev -0.025)
+PASS  (4) md5 CSV vs registry                                f3550c10 vs ['f3550c10']
+PASS  (4) md5 tb14max va vs registry                         80f34c48 vs ['80f34c48']
+PASS  (4) md5 tb14max ev vs registry                         db24024c vs ['db24024c']
+PASS  (4) md5 cdm va vs registry                             4527850c vs ['4527850c']
+PASS  (4) md5 cdm ev vs registry                             30d5b0c2 vs ['30d5b0c2']
+
+OVERALL: PASS  csv md5 f3550c10
