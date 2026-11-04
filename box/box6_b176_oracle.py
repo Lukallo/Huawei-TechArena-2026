@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """box6 R136 oracle: true vs estimated B176 components on the twin v6 state (lam .125), s33."""
-import sys, json, numpy as np
+import os, sys, json, numpy as np
 sys.path.insert(0,'box')
 from mg_c4_twin3_common import C4, DAY, NU, NI, unit, user_sum, rep_flags, first_events
-D='box/work/twin6s_s33'
+D=os.environ.get('D','box/work/twin6s_s33')
 T=np.load(f'{D}/train.npz'); Z=np.load(f'{D}/twin.npz'); tr=np.load(f'{D}/truth.npz',allow_pickle=True)
 o=np.argsort(T['r_ev'],kind='stable'); C=T['r_item'][o].reshape(-1,10).astype(np.int64); y=T['r_click'][o].reshape(-1,10).astype(bool)
 eu=T['e_user'].astype(np.int64); ets=T['e_ts'].astype(np.int64); hoff=T['h_off']; hitem=T['h_item'].astype(np.int64); hts=T['h_ts'].astype(np.int64)

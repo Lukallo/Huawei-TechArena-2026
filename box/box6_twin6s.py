@@ -292,6 +292,20 @@ for it in range(6):
     P['beta'] = float(P['beta'] * ((tgtB['taste'] - .5) / (mB['taste'] - .5)) ** 2.0)
     rate_used = np.clip(rate_used * np.where(rep_by_L > 0, rate_real / np.maximum(rep_by_L, 1e-6), 1), 0, 0.5)
 
+if STATEL:
+    # final outside-constant calibration for the engagement state (calib_c does not include it)
+    lo, hi = P['c0'] - 2.0, P['c0'] + 12.0
+    for _ in range(5):
+        mid = (lo + hi) / 2.0
+        St = simulate(dict(P, c0=mid), Cf, Cw, rate_used); h = float(St['y'].any(1).mean())
+        log(f'   state c0 probe {mid:.3f}: has {h:.4f} (target {tgt["has"]:.4f})')
+        if h > tgt['has']: lo = mid
+        else: hi = mid
+    P['c0'] = (lo + hi) / 2.0; Psim = dict(P)
+    S = simulate(P, Cf, Cw, rate_used)
+    hitE = S['y'].any(1); ce = np.flatnonzero(hitE); ck = S['y'][ce].argmax(1)
+    S['cl_u'] = np.r_[Wu, eu[ce]]; S['cl_i'] = np.r_[S['wclk'], S['C'][ce, ck]]; S['cl_t'] = np.r_[Wts, ets[ce]]
+    log(f'   final state c0 {P["c0"]:.3f}: has {S["y"].any(1).mean():.4f}')
 np.savez(f'{OUT}/twin.npz', C=S['C'], y=S['y'], p=S['p'], rep=S['rep'], Lev=S['Lev'], rnk=S['rnk'],
          cl_u=S['cl_u'], cl_i=S['cl_i'], cl_t=S['cl_t'], Cw=Cw, Wu=Wu, Wts=Wts, wclk=S['wclk'])
 np.savez(f'{OUT}/truth.npz', Q=LNI, U=Ut, V=V, Vhat=Vhat, PI=PI.astype(F32), LPI=LPI, pg=pg, E=Etrue, G=Ga, lab=laba, mg=mg,
