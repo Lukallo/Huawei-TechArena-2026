@@ -24,9 +24,14 @@ block b is NOT event b — use rows_of(evs) / hc[event]).
 | 10 | warm-up click density as a c_u prior | has-click AUC 0.598 -> 0.605 alone, g = 0 on P5 | warmrate.py |
 | 11 | exposure taste-targeted? | weakly, statically: shown non-repeat items mean cos 0.048 to u_hat vs 0.006 for impression-weighted random items; same for recent vs old history clicks and for every gap since the last click (not persistence) | expo.py |
 | 12 | skips as evidence | user's skip-mean direction w -0.56 given the click Rocchio (within +0.004, grows with skip count) although corr(click-Rocchio, skip-mean) = +0.22 | expo2.py |
+| 14 | eval slates vs val / d6 slates (label-free) | identical: repeat share 0.0254 vs 0.0250 / 0.0257, taste tilt 0.042 vs 0.048 / 0.044, max cos 0.591 vs 0.599 / 0.593, popularity quantile 0.660 all; only item-CTR sd is lower at C7 (better estimated) | evalshift.py |
+| 15 | f24n (f24 + per-event noise sigma 0.2 in the predictive) | DEAD on the real gate (box1): swap vs shipped f24 confirm -0.0000116 (P 0.12), paired vs SIG 0 -0.0000132; d6 +0.000045 | box/fableA_f24n*.py |
 | 13 | repeat bonus | constant ~0.8-1.2 in utility; count / recency / cos interactions change NLL by <= 0.001 | repeat.py |
 
 ## Reading
+The mixed-logit (per-event taste noise) idea is closed: crude support was inconsistent across cutoffs and the
+real-data gate failed. Eval slates do not differ from val slates, so the P6 / P9 public losses are not composition.
+
 The in-window choice is a clean 11-way MNL in cos with a per-user outside constant, a constant repeat bonus and
 static taste; exposure is popularity-driven (var/mean 11.7, static) with a weak static taste tilt. Nothing here
 contradicts the twin's spec once the pairing bug is fixed. The gap to the top of the board is therefore not a
