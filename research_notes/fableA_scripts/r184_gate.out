@@ -1,0 +1,22 @@
+== R184 va d14bfb9a: cold events 0.264 (rows 0.264); h_len of cold events: mean 5.94, max 20, warm mean 15.80
+   alone AUC all 0.80896 | within cold rows: R184 0.76849 vs P5 0.77811 | corr(z,P5) cold rows 0.9541, within-event corr(zs,ps) cold 0.9321
+(A) gated REPLACEMENT (registered): g on {0,1} 0.000, on {2,3} 0.080; in-sample best Δ at own g: (0, 1): +0.0e-5, (2, 3): +1.3e-5
+(A) gated REPLACEMENT (registered) confirm: std per half e-5 [-0.7 -1.7  0.   0. ] | delayw [-4.  -1.1  0.   0. ] | actw [-0.7 -2.4  0.   0. ] | boot P [0.36 0.3  0.   0.  ]
+   cold-slice (cold events only, 12625 ev) Δ -3.0e-5 | pooled all Δ -0.5e-5
+   leg 5: event-shuffle cost at g 0.040: +0.4e-5 (3 perms [0.2 0.2 0.9]); confirm net mean -0.6e-5 -> need >= +0.8: FAIL
+   h_len 0-0 share 0.012 (cold share within 0.95): Δ +11.54e-5
+   h_len 1-2 share 0.049 (cold share within 0.91): Δ -18.03e-5
+   h_len 3-4 share 0.074 (cold share within 0.78): Δ +2.04e-5
+   h_len 5-20 share 0.865 (cold share within 0.17): Δ -0.06e-5
+(A') cold-only offset ADD: g on {0,1} 0.000, on {2,3} 0.000; in-sample best Δ at own g: (0, 1): +0.0e-5, (2, 3): +0.0e-5
+(A') cold-only offset ADD confirm: std per half e-5 [0. 0. 0. 0.] | delayw [0. 0. 0. 0.] | actw [0. 0. 0. 0.] | boot P [0. 0. 0. 0.]
+   cold-slice (cold events only, 12625 ev) Δ +0.0e-5 | pooled all Δ +0.0e-5
+   h_len 0-0 share 0.012 (cold share within 0.95): Δ +0.00e-5
+   h_len 1-2 share 0.049 (cold share within 0.91): Δ +0.00e-5
+   h_len 3-4 share 0.074 (cold share within 0.78): Δ +0.00e-5
+   h_len 5-20 share 0.865 (cold share within 0.17): Δ +0.00e-5
+(D6) 35138 events, fresh 31165, cold events 0.105 (fresh cold 0.046); base AUC fresh 0.84420; R184 alone fresh 0.82847; within cold fresh rows R184 0.78234 vs base 0.79164
+(D6) gated REPLACEMENT fresh, g 0.040/0.380: per half e-5 [-1.7 -8.7  0.9  1.7] | pooled Δ -1.82e-5 | cold-slice Δ -55.9e-5 | boot P [0.45 0.11 0.86 0.97]
+(D6') cold-only ADD fresh, g 0.000/0.035: per half e-5 [ 1.4 -2.9  0.   0. ] | pooled Δ -0.36e-5 | cold-slice Δ -1.2e-5 | boot P [0.89 0.01 0.   0.  ]
+(EV) ev column 529390 rows finite True, range (0.0000,1.0000), cold frac 0.153
+== end R184
