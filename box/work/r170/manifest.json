@@ -118,7 +118,10 @@
    "c3": "box5_r18_k20g6_c3_va.npy",
    "c3_md5": "c1dd6367",
    "x_c4_col_md5": "0ddd2f3b",
-   "x_c3_col_md5": "269b7615"
+   "x_c3_col_md5": "269b7615",
+   "d6": "box5_r18_k20g6_d6_va.npy",
+   "d6_md5": "e5004bbb",
+   "d6_cleared": "mia 11:50"
   },
   {
    "name": "mg_l14_b0",
@@ -137,10 +140,11 @@
    "c4": "box/work/box3/manifest/r7jr_l15_l1xm_val.npy",
    "c4_md5": "ee2be231",
    "c4_rows": "box/work/box3/manifest/box2_j18g6_Rva.npy",
-   "c3": null,
-   "c3_md5": null,
+   "c3": "l15_l1xm_c3_va.npy",
+   "c3_md5": "e9348d1d",
    "x_c4_col_md5": "d6d489fb",
-   "x_c3_col_md5": "011a1a86"
+   "x_c3_col_md5": "011a1a86",
+   "c3_note": "near-twin rebuild ACCEPTED (Marsellus 11:52)"
   },
   {
    "name": "l15_l14xm",
@@ -148,10 +152,11 @@
    "c4": "box/work/box3/manifest/r7jr_l15_l14xm_val.npy",
    "c4_md5": "dc8ed4cb",
    "c4_rows": "box/work/box3/manifest/box2_j18g6_Rva.npy",
-   "c3": null,
-   "c3_md5": null,
+   "c3": "l15_l14xm_c3_va.npy",
+   "c3_md5": "41315704",
    "x_c4_col_md5": "1d5a24f9",
-   "x_c3_col_md5": "011a1a86"
+   "x_c3_col_md5": "011a1a86",
+   "c3_note": "near-twin rebuild ACCEPTED (Marsellus 11:52)"
   },
   {
    "name": "rggen",
@@ -203,10 +208,11 @@
    "c4": "box/work/box3/manifest/box4_k24g6_va.npy",
    "c4_md5": "64a11715",
    "c4_rows": "box/work/box3/manifest/box2_j18g6_Rva.npy",
-   "c3": "box4_k24g6_c3_va.npy",
-   "c3_md5": "3b0299a6",
+   "c3": null,
+   "c3_md5": null,
    "x_c4_col_md5": "de3bbbf8",
-   "x_c3_col_md5": "6c31e3da"
+   "x_c3_col_md5": "6c31e3da",
+   "c3_note": "3b0299a6 OUT (n* on C3 labels, Marsellus 11:52); awaiting _c3n"
   },
   {
    "name": "box3_mnlx_g6s01",
@@ -250,7 +256,10 @@
    "c3": "box5_mnlx_g6s01_k16_c3_va.npy",
    "c3_md5": "ba7d0b41",
    "x_c4_col_md5": "113f96dd",
-   "x_c3_col_md5": "ba585259"
+   "x_c3_col_md5": "ba585259",
+   "d6": "box5_mnlx_g6s01_k16_d6_va.npy",
+   "d6_md5": "83e87811",
+   "d6_cleared": "mia 11:50"
   },
   {
    "name": "rgxg6",
@@ -300,7 +309,10 @@
    "c3": "box5_r18j40dk16s4_c3_va.npy",
    "c3_md5": "c90c9b6b",
    "x_c4_col_md5": "d34b2fb6",
-   "x_c3_col_md5": "ae74b27e"
+   "x_c3_col_md5": "ae74b27e",
+   "d6": "box5_r18j40dk16s4_d6_va.npy",
+   "d6_md5": "49a84cf4",
+   "d6_cleared": "mia 11:50"
   },
   {
    "name": "box6_r84s4",
