@@ -61,3 +61,4 @@ time_utc	owner	component	kind	base	sel_delta	conf_delta	conf_halves	P_conf	g	va_
 2026-11-04 02:43	jules	J3a t-tailed a_u in W6b (t3/t1.5)	posterior-swap	P5	-0.0000124	-0.0000083	-,-	-	0.03	-	-	-	-	local	dead	
 2026-11-04 02:43	jules	J5 recency-tempered W6b (tau 48/96/192)	posterior-swap	P5	-0.0000018	+0.0000066	+,+	0.73	0.045	jpp_ut192_s2_va.npy	-	-	-	local	dead	
 2026-11-04 02:43	jules	J6 conditional-logit user PP within (B12 BUA0.6)	within-posterior	B176	+0.0000056	-0.0000012	+,-	-	0.015	jcl_b12_bua0.6_va.npy	-	-	-	local	dead	passes on P5 (+0.000027 P0.91), absorbed by B176
+2026-11-04 02:45	magpie	R154 posterior sd of P(any) (R151 posterior) event offset, g<0	event-level	stand-in(combo9+R102+bu+taste max)	+0.0000137	+0.0000196	+,+	0.92	-0.01	magpie_ppsd_va.npy	de501c2d	magpie_ppsd_ev.npy	7c855c6f	loop-magpie@0204340	pending	laptop stand-in; NEGATIVE g; needs B176 gate
