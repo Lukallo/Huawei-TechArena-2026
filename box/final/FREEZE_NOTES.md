@@ -16,3 +16,11 @@
    variance below 0.0002 on either side. **No P5-wide covariate-shift risk from item age.**
 4. Seed robustness: Caruana bag-16 seeds 0-7 honest sd 0.0000082; shipped seed 0 = mean; bag-128 = bag-16 (docs/LOOP_butch/seed_spread.log).
 5. Public probes are noise at this scale (single-offset public noise sd 0.00004-0.00006; docs/LOOP_butch/butch_transfer.tsv).
+
+## Status 06:15 UTC
+- **Recommended final: box2_PROBE_P7.csv** (md5 f3550c10, sha256 585cd17a…), fallback P8 (acee666d, sha256 96dbd88f…); both in FREEZE.tsv
+  with every input. P7 remove-one (docs/LOOP_butch/boot_P7.log): every component P(helps on private) >= 0.80 except **r95d (P 0.755,
+  cross-fit ~0 on every base)**; halving it (g 0.0295) costs −0.000001 on val; optional for a rebuild, not a reason to hold P7.
+- Expected public (30 %) vs P5 0.832783: P7 ≈ 0.83303 (90 % 0.83287–0.83320), P8 ≈ 0.83309 (0.83290–0.83328); in-sample, no shift term
+  (docs/LOOP_butch/p78b.log). Below ~0.83280 would be real evidence of a transfer failure.
+- Member swaps R157 and F3PM24 failed the pre-registered true-swap Caruana gate (box3 05:26 / 05:46): P7's member set is final.
