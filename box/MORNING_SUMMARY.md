@@ -16,7 +16,7 @@ loop-lee research_notes/2026-11-04_lee_cn_sources.md: top 15 confirmed (registra
 - Also closed since P4: R117 raw form (worse), R127 slate info, R129 regime calibration, R115 f/g, R126 IPW, R123 warm-up weight, R119 order; R134: P4 sits on a flat g optimum (private-safe); R133: all heavy P4 members already >= 4 seeds.
 
 ## Candidate files
-(none yet beyond P4)
+- **P5 = box2_PROBE_P5.csv** (md5 c38dfb6f), https://github.com/Lukallo/Huawei-TechArena-2026/releases/download/box-candidates/box2_PROBE_P5.csv = P4 + 0.034 W6b. box3 precheck PASS (sha256 re-download 02b4a6c6, val 0.81935 vs P4 0.81932). Expected ~+0.00002 over P4 (inside public noise).
 
 ## Recommended uploads for the day
 (to be filled)
