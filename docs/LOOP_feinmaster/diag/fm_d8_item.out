@@ -1,0 +1,12 @@
+corr(log p_joint, f24) 0.9847; residual sd 0.767 vs 4.402
+rare-item rows 0.4950
+  F31 log p_joint (user x item predictive)     -0.000002 folds [ 0.e+00 -0.e+00 -1.e-05  0.e+00] (0/4 > 0) g [0.0, 0.005, 0.01, 0.0]
+      early<12h  -0.000000 folds [ 0. -0. -0.  0.] (0/4)
+      late>=12h  -0.000003 folds [ 0.e+00 -0.e+00 -1.e-05  0.e+00] (0/4)
+  F31 log p_joint orthogonal to f24            -0.000003 folds [ 0.e+00  0.e+00 -1.e-05 -1.e-05] (0/4 > 0) g [0.0, 0.0, 0.005, 0.005]
+      early<12h  +0.000002 folds [ 0.e+00  0.e+00  2.e-05 -1.e-05] (1/4)
+      late>=12h  -0.000007 folds [ 0.e+00  0.e+00 -2.e-05 -1.e-05] (0/4)
+  F31 orth part, rare-item rows only           -0.000008 folds [ 0.e+00  1.e-05 -2.e-05 -2.e-05] (1/4 > 0) g [0.0, 0.01, 0.015, 0.015]
+      early<12h  +0.000009 folds [ 0.e+00 -0.e+00  4.e-05 -0.e+00] (1/4)
+      late>=12h  -0.000018 folds [ 0.e+00  2.e-05 -6.e-05 -3.e-05] (1/4)
+fm_peak: peak 513380 KB wall 66.27 s

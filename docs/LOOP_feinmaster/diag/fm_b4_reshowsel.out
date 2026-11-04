@@ -1,0 +1,5 @@
+events with a re-show and >=2 distinct hist items 67966
+u.v re-shown 0.4913 vs other hist items 0.5039
+P(re-shown u.v > other) 0.4865 (null 0.5) se 0.0012
+recency pct (share of others NEWER than re-shown... >0.5 means re-shown is OLDER) 0.3175 se 0.0010
+click count re-shown 1.219 vs other 1.105
