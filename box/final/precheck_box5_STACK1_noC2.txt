@@ -1,0 +1,9 @@
+md5 a49f39ad2466cdde93c5498562f5daf7
+header ['rowid', 'predicted_probability'] OK
+rows 529,390 vs eval 529,390 OK
+rowid set == eval.npz: True; duplicates 0
+finite True; range [1.9e-06, 0.9999981] in [0, 1]: True
+order == submission_r6_rg.csv: True
+PRECHECK PASS
+Spearman vs B+L22 f6d59085: 0.999976
+content: probit diff vs B+L22, within-event sd <48 h rows 0.00055 vs >=48 h rows 0.01099 (gated share 0.1682)
