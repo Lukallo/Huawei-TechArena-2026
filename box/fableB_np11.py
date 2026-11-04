@@ -4,11 +4,11 @@
 sphfit_c{CUT}_k24_r25gb1 (fit < CUT) at every cut.
 Per target event (user u, time t, frame cut C, evidence strictly < C):
   evidence tokens  = the user's last MAXEV events with ts < C: each of its 10 slate items as a token [V_C(item), clicked, skipped,
-                     event-no-click, warm-up=0, log1p days before C, log1p item clicks / exposures < C] + the row's own warm-up
-                     history clicks (h_ts < T0, <= 20) as click tokens (warm-up=1); a learned null token is always present.
+                     event-no-click, warm-up=0, log1p days before C, log1p item clicks / exposures < C] + the row's own history
+                     clicks with h_ts < C (<= 20, warm-ups and in-window) as click tokens (hist=1); a learned null token is always present.
   candidate tokens = [V_C(cand), log1p item clicks / exposures < C, repeat-in-history flag, log1p repeat count]
-  event features   = log1p n pre-cut events / clicks, has-click rate (shrunk), log1p hist len, log1p hours since last history click,
-                     log1p hours since C, time bucket one-hot, day type
+  event features   = log1p n pre-cut events / clicks, has-click rate (shrunk), log1p hist len, log1p hours from the last history click
+                     to the frame CUT (cut-relative, mia 12:54; no target-time or hours-since-cut terms: eval delays are out of val support), time bucket one-hot, day type
   model            = 2-layer self-attention over the tokens -> user state h_u (masked mean + max); per candidate: cross-attention over
                      the tokens + 4 explicit Rocchio scalars (mean / max cos to clicked tokens, mean cos to skipped, sum cos clicked / sqrt n)
                      -> utility u_c; no-click utility u_0 = MLP(h_u, event feats, mean / max candidate hidden); loss = 11-way CE.
@@ -68,17 +68,17 @@ def build(tg, ci, C, tts, hist, cands):
     evi = order_u[idx]; items = np.where(valid[:, :, None], cand[evi], NI).astype(np.int32)                 # (n, MAXEV, 10)
     clicked = np.where(valid[:, :, None], yev[evi], 0).astype(np.int8); nocl = np.where(valid, ysum[evi] == 0, 0).astype(np.int8)
     ev_days = np.where(valid, np.log1p((C - ets[evi]) / DAY), 0).astype(np.float32)
-    # warm-up history clicks (h_ts < T0) of the target row's own history
+    # the target row's own history clicks before the cut (h_ts < C): warm-ups + in-window
     hw_items = np.full((n, HW), NI, np.int32); hw_days = np.zeros((n, HW), np.float32); rep = np.zeros((n, 10), np.float32); hlen = np.zeros(n, np.float32); last = np.zeros(n, np.float32)
     ho, hi_, ht = hist["off"], hist["item"], hist["ts"]
     for r in range(n):
         a, b = ho[r], ho[r + 1]; its = hi_[a:b]; tss = ht[a:b]; hlen[r] = b - a
         if b > a:
-            last[r] = np.log1p((tts[r] - tss[-1]) / 3600.0); rep[r] = np.isin(cands[r], its).astype(np.float32) * np.log1p(np.array([(its == c).sum() for c in cands[r]]))
-            w = tss < T0; its = its[w][-HW:]; tss = tss[w][-HW:]
+            last[r] = np.log1p(max(C - tss[-1], 0) / 3600.0); rep[r] = np.isin(cands[r], its).astype(np.float32) * np.log1p(np.array([(its == c).sum() for c in cands[r]]))
+            w = tss < C; its = its[w][-HW:]; tss = tss[w][-HW:]     # all history clicks before the frame cut (44 % of history entries are in-window clicks; declared 13:0x)
             if len(its): hw_items[r, -len(its):] = its; hw_days[r, -len(its):] = np.log1p((C - tss) / DAY)
     tb = np.zeros((n, 4), np.float32); tb[np.arange(n), hist["tb"]] = 1
-    evf = np.column_stack([np.log1p(npre), np.log1p(nclk), (nclk + 0.5) / (npre + 1.0), np.log1p(hlen), last, (hlen > 0), np.log1p((tts - C) / 3600.0), tb, hist["dt"]]).astype(np.float32)
+    evf = np.column_stack([np.log1p(npre), np.log1p(nclk), (nclk + 0.5) / (npre + 1.0), np.log1p(hlen), last, (hlen > 0), tb, hist["dt"]]).astype(np.float32)   # no hours-since-cut: eval's delay mix (up to 7 d) is outside val's support (mia 12:54 / vincent 12:33)
     return dict(items=items.reshape(n, -1), clicked=clicked.reshape(n, -1), nocl=nocl, ev_days=ev_days, hw_items=hw_items, hw_days=hw_days,
                 cands=cands.astype(np.int32), rep=rep, evf=evf, ci=np.full(n, ci, np.int8))
 
@@ -144,7 +144,7 @@ def batch(S, b):
 class NP11(nn.Module):
     def __init__(s):
         super().__init__()
-        s.tok_in = nn.Linear(16, D); s.cand_in = nn.Linear(12, D); s.ev_in = nn.Linear(12, D)
+        s.tok_in = nn.Linear(16, D); s.cand_in = nn.Linear(12, D); s.ev_in = nn.Linear(11, D)
         s.enc = nn.TransformerEncoder(nn.TransformerEncoderLayer(D, 4, 2 * D, DROP, batch_first=True, norm_first=True), 2)
         s.pool = nn.Linear(2 * D, D); s.xatt = nn.MultiheadAttention(D, 4, dropout=DROP, batch_first=True)
         s.head_c = nn.Sequential(nn.Linear(4 * D + 4, D), nn.GELU(), nn.Dropout(DROP), nn.Linear(D, 1))
