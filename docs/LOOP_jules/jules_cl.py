@@ -6,8 +6,8 @@ row's slate. Columns: jcl_<tag>: std(log s) (pure within-event by construction u
 import os, time, numpy as np, torch
 t0 = time.time(); say = lambda *a: print(f'[{time.time() - t0:5.0f}s]', *a, flush=True)
 torch.set_num_threads(int(os.environ.get('NT', 4))); SEED = int(os.environ.get('SEED', 0)); rng = np.random.default_rng(SEED)
-T0, DAY, NU, NI = 1737331200, 86400, 54456, 50000; MODE = os.environ.get('MODE', 'va'); CUT = T0 + {'va': 4, 'ev': 7, 'd6': 6}[MODE] * DAY
-JOINT = '/home/user/work/in/wolfin_joint_b14_c4.npz' if MODE in ('va', 'd6') else '/home/user/work/in/wolfin_joint_ev_b14_c7.npz'
+T0, DAY, NU, NI = 1737331200, 86400, 54456, 50000; MODE = os.environ.get('MODE', 'va'); CUT = T0 + {'va': 4, 'ev': 7, 'd6': 6, 'c3': 3}[MODE] * DAY
+JOINT = os.environ['JC3'] if MODE == 'c3' else '/home/user/work/in/wolfin_joint_b14_c4.npz' if MODE in ('va', 'd6') else '/home/user/work/in/wolfin_joint_ev_b14_c7.npz'
 B = float(os.environ.get('BETA', 14)); BUA = float(os.environ.get('BUA', 0)); K = int(os.environ.get('K', 96)); KS = float(os.environ.get('KS', 0.7)); LW = float(os.environ.get('LW', 1))
 OUTD = '/home/user/work/jout'
 T = np.load('/home/user/cdev/data/train.npz'); T = {k: T[k] for k in T.files}; o = np.argsort(T['r_ev'], kind='stable')
@@ -32,7 +32,7 @@ if MODE == 'ev':
     k = np.union1d(k, np.setdiff1d(ke, np.union1d(k, kl)))
 wu = k // (NI * (1 << 22)); wi = (k // (1 << 22)) % NI
 Z = np.load(JOINT); VSRC = os.environ.get('VSRC', 'b14'); CENTER = os.environ.get('CENTER', 'joint')
-R25 = {'va': 'sphfit_c1737676800_k24_r25gb1.npy', 'ev': 'sphfit_c1737936000_k24_r25gb1.npy', 'd6': 'sphfit_c1737849600_k24_r25gb1.npy'}[MODE]
+R25 = {'va': 'sphfit_c1737676800_k24_r25gb1.npy', 'ev': 'sphfit_c1737936000_k24_r25gb1.npy', 'd6': 'sphfit_c1737849600_k24_r25gb1.npy', 'c3': 'sphfit_c1737590400_k24_r25gb1.npy'}[MODE]
 _vb = Z['V'] / np.linalg.norm(Z['V'], axis=1, keepdims=True).clip(1e-12); _vr = np.load(f'/home/user/work/in/{R25}').astype(np.float64); _vr = _vr / np.linalg.norm(_vr, axis=1, keepdims=True).clip(1e-12)
 _v = {'b14': _vb, 'r25': _vr, 'avg': _vb + _vr}[VSRC]; _v = _v / np.linalg.norm(_v, axis=1, keepdims=True).clip(1e-12)
 V = torch.from_numpy(_v.astype(np.float32)); U = Z['U']
@@ -58,8 +58,8 @@ def vmf(mu_b, kap_b, n):
         acc = kk[todo] * ww + (d - 1) * np.log(1 - x0[todo] * ww) - c0[todo] >= np.log(rng.random(len(todo))); w[todo[acc]] = ww[acc]; todo = todo[~acc]
     M = np.repeat(mu_b, n, 0); v = rng.standard_normal((len(kk), d)); v -= (v * M).sum(1, keepdims=True) * M; v /= np.linalg.norm(v, axis=1, keepdims=True)
     return (w[:, None] * M + np.sqrt(np.clip(1 - w ** 2, 0, None))[:, None] * v).reshape(mm, n, d).astype(np.float32)
-if MODE in ('va', 'd6'):
-    PZ = np.load('/home/user/cdev/adx/pool_rg/pool_r6_rg.npz'); ri = PZ['va_rowidx'] if MODE == 'va' else np.load('/home/user/work/d6/magpie_d6_rows.npy'); y = PZ['y_va'] if MODE == 'va' else T['r_click'][ri]
+if MODE in ('va', 'd6', 'c3'):
+    PZ = np.load('/home/user/cdev/adx/pool_rg/pool_r6_rg.npz'); ri = PZ['va_rowidx'] if MODE == 'va' else (np.load('/home/user/work/c3/c3_rows.npy') if MODE == 'c3' else np.load('/home/user/work/d6/magpie_d6_rows.npy')); y = PZ['y_va'] if MODE == 'va' else T['r_click'][ri]
     vu = T['r_user'][ri].astype(np.int64); vi = T['r_item'][ri].astype(np.int64)
 else:
     vu = E['r_user'].astype(np.int64); vi = E['r_item'].astype(np.int64)
@@ -88,7 +88,7 @@ np.save(f'{OUTD}/jcl_{tg}_{MODE}.npy', std(dm.ravel())); np.save(f'{OUTD}/jclraw
 np.save(f'{OUTD}/jmax_{tg}_{MODE}.npy', std(np.repeat(emax, 10))); np.save(f'{OUTD}/jlse_{tg}_{MODE}.npy', std(np.repeat(esm, 10)))
 np.save(f'{OUTD}/jgap_{tg}_{MODE}.npy', std((ecos - emax[:, None]).ravel()))
 msg = f'saved jcl_{tg}_{MODE}'
-if MODE in ('va', 'd6'):
+if MODE in ('va', 'd6', 'c3'):
     from sklearn.metrics import roc_auc_score as AUC
     yy = y.reshape(-1, 10); hc = yy.sum(1) > 0
     def within(sc):

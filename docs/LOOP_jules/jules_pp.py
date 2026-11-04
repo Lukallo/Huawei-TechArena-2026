@@ -7,7 +7,7 @@ import os, time, numpy as np, torch
 t0 = time.time(); say = lambda *a: print(f'[{time.time() - t0:5.0f}s]', *a, flush=True)
 torch.set_num_threads(int(os.environ.get('NT', 4))); SEED = int(os.environ.get('SEED', 0)); rng = np.random.default_rng(SEED)
 SA = float(os.environ.get('SA', 0.5)); TDF = float(os.environ.get('TDF', 0)); BUA = float(os.environ.get('BUA', 0)); LINK = os.environ.get('LINK', 'logit')
-T0, DAY, NU, NI = 1737331200, 86400, 54456, 50000; MODE = os.environ.get('MODE', 'va'); CUT = T0 + (4 if MODE == 'va' else 7) * DAY
+T0, DAY, NU, NI = 1737331200, 86400, 54456, 50000; MODE = os.environ.get('MODE', 'va'); CUT = T0 + {'va': 4, 'ev': 7, 'c3': 3}[MODE] * DAY
 JOINT = '/home/user/work/in/wolfin_joint_b14_c4.npz' if MODE == 'va' else '/home/user/work/in/wolfin_joint_ev_b14_c7.npz'
 BL = float(os.environ.get('BL', 5)); K = int(os.environ.get('K', 96)); KS = float(os.environ.get('KS', 0.7)); OUTER = int(os.environ.get('OUTER', 4))
 OUTD = os.environ.get('OUTD', '/home/user/work/jout'); os.makedirs(OUTD, exist_ok=True)
@@ -50,7 +50,7 @@ wu = torch.from_numpy(k // (NI * (1 << 22))); wi = torch.from_numpy((k // (1 << 
 RTAU = float(os.environ.get('RTAU', 0)); RFL = float(os.environ.get('RFL', 0))
 wts = (k % (1 << 22)) * 60 + T0 - 30 * DAY; AT = np.concatenate([np.repeat(T['e_ts'][pe], 10), wts]); AGE = np.clip((CUT - AT) / 3600.0, 0, None)
 AU = torch.cat([ru, wu]); AI = torch.cat([rI, wi]); AY = torch.cat([ry, torch.ones(len(wu))]); AW = torch.ones(len(AU))
-V = torch.from_numpy(np.load(JOINT)['V']).float(); V = V / V.norm(dim=1, keepdim=True).clamp(min=1e-9)
+V = torch.from_numpy(np.load(os.environ['JSTART']) if MODE == 'c3' else np.load(JOINT)['V']).float(); V = V / V.norm(dim=1, keepdim=True).clamp(min=1e-9)
 S0 = torch.zeros(NU, 8).index_add_(0, AU, AY[:, None] * V[AI]); U = S0 / (S0.norm(dim=1, keepdim=True) + 1e-9)
 pbar = float(AY.mean()); a = float(np.log(pbar / (1 - pbar))) if LINK == 'logit' else (float(torch.special.ndtri(torch.tensor(pbar))) if LINK == 'probit' else float(np.log(-np.log(1 - pbar))))
 nU = torch.zeros(NU).index_add_(0, AU, AW); nI = torch.zeros(NI).index_add_(0, AI, AW)
@@ -93,8 +93,8 @@ def vmf(mu_b, kap_b, n):
     M = np.repeat(mu_b, n, 0); v = rng.standard_normal((len(kk), d)); v -= (v * M).sum(1, keepdims=True) * M; v /= np.linalg.norm(v, axis=1, keepdims=True)
     return (w[:, None] * M + np.sqrt(np.clip(1 - w ** 2, 0, None))[:, None] * v).reshape(mm, n, d).astype(np.float32)
 oa = torch.from_numpy(np.argsort(AU.numpy(), kind='stable')); TW = torch.from_numpy((RFL + (1 - RFL) * np.exp(-AGE / RTAU)).astype(np.float32)) if RTAU > 0 else torch.ones(len(AU)); AUs, AIs, AYs, AWs = AU[oa], AI[oa], AY[oa], (AW * TW)[oa]; off = np.searchsorted(AUs.numpy(), np.arange(NU + 1))
-if MODE == 'va':
-    PZ = np.load('/home/user/cdev/adx/pool_rg/pool_r6_rg.npz'); ri = PZ['va_rowidx']; y = PZ['y_va']
+if MODE in ('va', 'c3'):
+    PZ = np.load('/home/user/cdev/adx/pool_rg/pool_r6_rg.npz' if MODE == 'va' else '/home/user/work/c3/fakepool_c3.npz'); ri = PZ['va_rowidx']; y = PZ['y_va']
     vu = T['r_user'][ri].astype(np.int64); vi = torch.from_numpy(T['r_item'][ri].astype(np.int64))
 else:
     vu = E['r_user'].astype(np.int64); vi = torch.from_numpy(E['r_item'].astype(np.int64))
@@ -102,7 +102,7 @@ UTAU = float(os.environ.get('UTAU', 0)); temp_u = np.ones(NU, np.float32)
 if UTAU > 0:
     _last = np.full(NU, -1, np.int64); np.maximum.at(_last, T['e_user'][pe].astype(np.int64), T['e_ts'][pe])
     _vts = np.zeros(NU, np.int64)
-    if MODE == 'va': _vts[vu] = T['e_ts'][T['r_ev'][ri]]
+    if MODE in ('va', 'c3'): _vts[vu] = T['e_ts'][T['r_ev'][ri]]
     else: _vts[E['e_user'].astype(np.int64)] = E['e_ts']
     _d = np.where(_last >= 0, (_vts - _last) / 3600.0, 1e3); temp_u = np.exp(-_d / UTAU).astype(np.float32); say(f'temp_u median {np.median(temp_u[np.unique(vu)]):.3f}')
 MIX = float(os.environ.get('MIX', 0)); MIXK = float(os.environ.get('MIXK', 0.3))
@@ -140,6 +140,6 @@ lg = lambda p: np.log(p + 1e-9) - np.log(1 - p + 1e-9); std = lambda v: ((v - v.
 tg = os.environ.get('TAG') or f'{LINK}_bl{BL:g}_sa{SA:g}' + (f'_t{TDF:g}' if TDF else '') + (f'_bua{BUA:g}' if BUA else '') + (f'_rt{RTAU:g}_fl{RFL:g}' if RTAU else '') + (f'_ut{os.environ.get("UTAU")}' if float(os.environ.get('UTAU', 0)) else '') + (f'_mix{MIX:g}k{MIXK:g}' if MIX else '') + (f'_s{SEED}' if SEED else '')
 np.save(f'{OUTD}/jpp_{tg}_{MODE}.npy', std(lg(pred))); np.save(f'{OUTD}/jany_{tg}_{MODE}.npy', np.repeat(pany, 10).astype(np.float32)); np.save(f'{OUTD}/jraw_{tg}_{MODE}.npy', pred.astype(np.float32))
 msg = f'saved {tg}_{MODE}: rows {len(pred):,}, mean p {pred.mean():.4f}'
-if MODE == 'va':
+if MODE in ('va', 'c3'):
     from sklearn.metrics import roc_auc_score as AUC; msg += f'; AUC PP {AUC(y, pred):.5f}, plug {AUC(y, plug):.5f}'
 say(msg)
