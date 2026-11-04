@@ -11,7 +11,7 @@ V = os.environ["VARIANT"]; G = json.loads(os.environ["G"]); OUT = os.environ["OU
 rev = np.load("data/eval.npz")["r_ev"]
 # (gA5 is box1's clean pre-summed composite box1c_gA5comp; no re-summing here)
 SRC = {  # name -> (va, ev, md5 va, md5 ev); CLEAN box1c_* files (box1 03:41), mia 03:44 review
-    "gA5": ("box/work/gAc/box1c_gA5comp_va.npy", "box/work/gAc/box1c_gA5comp_ev.npy", "a249da3c", "20fbf015"),
+    "gA5": ("box/work/gAc/box1c_gA5comp_dm_va.npy", "box/work/gAc/box1c_gA5comp_dm_ev.npy", "d9b601b4", "ea83b0ab"),   # DAY-DEMEANED i_lastclk part (box1 03:56: eval-day drift fix)
     "anti10": ("box/work/gAc/box1c_anti10_add_va.npy", "box/work/gAc/box1c_anti10_add_ev.npy", "4662c531", "772e28d4"),
     "gF_limpctrW": ("box/work/gAc/box1c_gA_i_limp_x_i_ctr_W_va.npy", "box/work/gAc/box1c_gA_i_limp_x_i_ctr_W_ev.npy", "0cf5e60f", "b5bafc31"),
     "tb14max": ("box/work/gA/box2_gE_tb14max_va.npy", "box/work/gA/box2_gE_tb14max_ev.npy", "80f34c48", "db24024c"),
@@ -24,6 +24,7 @@ def md5ok(path, want):
 o5v = ld("box/work/box3/probe_p5/off_va.npy"); o5e = ld("box/work/box3/probe_p5/off_ev.npy")
 f24v = ld("box/work/box3/c13in/fm_f24_va.npy"); f24e = ld("box/work/box3/c13in/fm_f24_ev.npy")
 swv = ld(md5ok("box/work/r151/magpie_f24jb015bu03_va.npy", "06906e8d")); swe = ld(md5ok("box/work/r151/magpie_f24jb015bu03_ev.npy", "716525fe"))
+if os.environ.get("ZEROTEST"): swv, swe = f24v, f24e; print("ZEROTEST: swap column = f24 itself (G must be {swap: 0.07}) -> must reproduce P5 byte-for-byte")   # oldboy 03:51
 offv = o5v - 0.07 * f24v + G["swap"] * swv; offe = o5e - 0.07 * f24e + G["swap"] * swe
 print(f"{'comp':12s} {'g':>8s} {'va sd':>6s} {'ev sd':>6s} {'ev mean':>8s} {'ev |within mean|':>16s}")
 for k, g in G.items():

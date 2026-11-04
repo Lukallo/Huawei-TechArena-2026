@@ -31,7 +31,7 @@ COMP = {"pt3s2": std(ld("box/work/vin/vincent_pt3s2_va.npy")), "tb14max": std(ld
         "gA5": std(gAcomp), "ixnact": std(ld("box/work/joint/ixn_act_within_va.npy")), "agevi": std(ld("box/work/vin/vincent_agevi_va.npy")), "slatesim": std(ld("box/work/vin/vincent_slatesim_va.npy")), "gF_agehlenW": std(ld("box/work/gA/box1_gA_i_age_x_h_len_W_va.npy")), "gF_limpctrW": std(ld("box/work/gA/box1_gA_i_limp_x_i_ctr_W_va.npy")), "gF_agehlenE": std(ld("box/work/gA/box1_gA2_T3_i_age_x_h_len_E_va.npy")), "slateatt": std(ld("box/work/vin/vincent_slateatt_va.npy")), "ppsd": std(ld("box/work/r154/ppsd_stair_va.npy")), "anti10": std(ld("box/work/gA/box1_r153anti10_add_va.npy")), "cdm": std(ld("box/work/jules/jules_cdm_va.npy")), "slatesim": std(ld("box/work/vin/vincent_slatesim_va.npy"))}
 def _wz(v):                                              # std + winsor at VAL 0.1 / 99.9 pct (= build_ratkoV95 WINSOR)
     z = std(v); lo, hi = np.percentile(z, [0.1, 99.9]); return np.clip(z, lo, hi)
-COMP["gA5"] = _wz(ld("box/work/gAc/box1c_gA5comp_va.npy"))          # CLEAN (box1 03:41) a249da3c
+COMP["gA5"] = _wz(ld("box/work/gAc/box1c_gA5comp_dm_va.npy"))       # CLEAN + day-demeaned (box1 03:56) d9b601b4
 COMP["anti10"] = _wz(ld("box/work/gAc/box1c_anti10_add_va.npy"))     # CLEAN 4662c531
 COMP["gF_limpctrW"] = _wz(ld("box/work/gAc/box1c_gA_i_limp_x_i_ctr_W_va.npy"))   # 0cf5e60f
 COMP["tb14max"] = _wz(ld("box/work/gA/box2_gE_tb14max_va.npy"))
@@ -82,7 +82,7 @@ _A = FIN + ["anti10"]; _NS = [c for c in _A if c != "slateatt"]; _D6 = [c for c 
 _A = FIN + ["anti10"]; _NS = [c for c in _A if c != "slateatt"]; _D6 = [c for c in _NS if c not in ("gF_agehlenW", "gF_agehlenE")]
 _A = FIN + ["anti10"]; _D6 = [c for c in _A if c not in ("slateatt", "gF_agehlenW", "gF_agehlenE")]
 assert _D6 == ["gA5", "tb14max", "gF_limpctrW", "anti10"], _D6
-sets = {"CLEAN cand (0.5cdm fixed, fixed)": _D6}
+sets = {"CLEAN cand gA5dm (0.5cdm fixed)": _D6}
 jobs = [(h, tuple(v)) for v in sets.values() for h in range(4)]
 with mp.get_context("fork").Pool(min(len(jobs), 32)) as P:
     out = P.map(fit_half, jobs)
