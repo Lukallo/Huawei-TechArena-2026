@@ -120,3 +120,4 @@ time_utc	owner	component	kind	base	sel_delta	conf_delta	conf_halves	P_conf	g	va_
 2026-11-04 03:55	jules	J10 substitution-aware CL user posterior (alpha cdm in likelihood)	within-posterior	FA+cdm proxy	-0.0000034	-0.0000016	-,-	-	~0	jcl_b14_al-0.1_va.npy	-	-	-	local	dead	
 2026-11-04 03:56	box1	gA5c_lastclk_dm	B176+anti10c	gA5c with i_lastclk2 E day-demeaned (eval drift fix)	+0.000054	4/4	P0.74 vs cur	RECOMMEND for build (va d9b601b4 ev ea83b0ab)
 2026-11-04 04:00	jules	gA5c with i_lastclk2 E capped at val p99 (swap for gA5c)	safety-swap	clean candidate	-0.0000003	-0.0000002	-,+	0.40	0.0375 fixed	jules_gA5c_cap99_va.npy	0cb0bd61	jules_gA5c_cap99_ev.npy	57c7dbc1	loop-jules@485d849	confirmed	free on val; touches 1.63pct eval rows; p95 cap -0.0000028; removing piece -0.0000185
+2026-11-04 04:01	jules	cdm x user log-events (within)	within-interaction	clean candidate	+0.0000185	+0.0000139	+,+	0.797	0.015	cdmx_uact_va.npy	-	-	-	local	pending	near-miss P<0.85
