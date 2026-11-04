@@ -79,7 +79,7 @@ _P7 weights from box3 04:23 (f24 kept at 0.07; rest = P8's G) (its recipe.json i
 ## What could go wrong
 
 - **Swap (P8 only).** f24 → jb015bu03 is worth ~+0.00007 on val but is the negative piece on day 6 (R152 B − A −0.00007 … −0.00009, box5 04:05 / Marsellus 04:20). If eval behaves like day 6, P8 can land BELOW P5.
-- **P7 is below the bar on val** (refit bag +0.000197 < +0.00022) and about +0.00003 on day 6, not significant (box5 R152 B_noswap +0.000028, P 0.49; vincent's own pre-registered harness −0.000003). Smaller upside, smaller downside.
+- **P7 is below the bar on val** (refit bag +0.000197 < +0.00022) and about +0.00003 on day 6, not significant (box5 R152 B_noswap +0.000028, P 0.92 per-half bootstrap, 0.49 stitched; vincent's own pre-registered harness −0.000003). Smaller upside, smaller downside.
 - **Dedup fix (03:23 → 03:41).** The old GRID A Rocchio pool counted each pre-cut click ~9× (a weak va-only future/label path). Both variants use only box1's clean box1c_* rebuild (gA5 / anti10 kept ~90 % of their gain).
 - **Item-age drop.** i_age × h_len [W] / T3 [E] are OUT of both: eval reaches days 3-6 past the cut (val ≤ 2).
 - **gA5's i_lastclk² [E] eval-day drift: fixed** in both by the day-demeaned box1c_gA5comp_dm (box1 03:56).
