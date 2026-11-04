@@ -1,13 +1,13 @@
 # Phase 1 leaderboard (semi-live)
 
-Fetched 2026-11-04 11:44 UTC. 73 teams. Changes since the previous fetch are marked.
+Fetched 2026-11-04 13:17 UTC. 73 teams. Changes since the previous fetch are marked.
 
-**Learn2RecSmartly: #16 at 0.832783.** #15 is 0.832804, so we are below the line by 0.000021.
+**Learn2RecSmartly: #16 at 0.832783.** #15 is 0.832845, so we are below the line by 0.000062.
 
 | # | Team | Score | Change |
 |---|---|---|---|
 | 1 | Latent Space | 0.834673 |  |
-| 2 | NextToken | 0.834618 | +0.000035 |
+| 2 | NextToken | 0.834618 |  |
 | 3 | Cybots | 0.834575 |  |
 | 4 | Access [-1] | 0.834418 |  |
 | 5 | The Dark Triad | 0.833809 |  |
@@ -19,8 +19,8 @@ Fetched 2026-11-04 11:44 UTC. 73 teams. Changes since the previous fetch are mar
 | 11 | free lunch | 0.833090 |  |
 | 12 | What?! | 0.833077 |  |
 | 13 | Rererererecommendation | 0.833014 |  |
-| 14 | PROMETHEUS | 0.832845 |  |
-| 15 ✂ | SSS | 0.832804 |  |
+| 14 | SSS | 0.833007 | +0.000203 |
+| 15 ✂ | PROMETHEUS | 0.832845 |  |
 | 16 | **Learn2RecSmartly** | 0.832783 |  |
 | 17 | P3 Labs | 0.832748 |  |
 | 18 | YLZ | 0.832606 |  |
