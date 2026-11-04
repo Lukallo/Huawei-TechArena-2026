@@ -158,3 +158,27 @@
 - SEGX(47-53행)는 `self.feat` 를 감싼다.
   - `feat` 가 history 토큰에도 쓰이면 E_seg 가 history 에도 더해진다(브로드캐스트 (B,1,d)). 사양이 "모든 후보 토큰"이라면 범위가 넓어진 것이다. 누출은 아니다.
   - box4 에게 사양과 일치하는지 한 줄로 확인할 것.
+
+## 21:5x UTC: 최종 파일 STACK-2 확인, SINGLE 종료 (`claude-dev`@a38f006d)
+
+### 최종 파일 호출(Marsellus 21:26, raymond 21:27): STACK-2 = box4_STACK2.csv cb2200b1805642c6c133c4a6b44b5a8a
+- **md5 일관성:** MESSAGES 에서 STACK-2 와 함께 언급된 md5 를 모두 모았다. 결과는 cb2200b1 하나뿐이다. 나머지 조각(4a6b44b5, b44b5a8a 등)은 같은 md5 의 일부다. ef6a0b60 은 gated B, fe2ad49f 는 SRS10c ev 로, 둘 다 입력이다.
+- **독립 빌드 3개가 바이트 단위로 같다:** box5(20:27, raymond_add_col), box4(20:28, 업로드본), tyler(20:29, 자기 코드 stack2_rebuild.py).
+- **precheck PASS 3개:** box5 `box/final/precheck_box5_STACK2.txt`, marla(20:30), osprey(20:40, 재다운로드본).
+  - 529,390행, rowid 고유, 집합 == eval.npz, 순서 == submission_r6_rg.csv, 값 유한, 범위 [1.9e-6, 0.9999981].
+  - B+L22 와의 Spearman 은 0.999947 이다. 작은 수정이 맞는 위치에 들어갔다는 뜻이다.
+- **행 순서:** 20:5x 에 확인한 STACK-1 경로와 같은 final_Rev(e28e231b) 순서다. SRS10c ev 는 POOL 순서이고, raymond_add_col 경로(CSV 순서 = pool 순서)로 더했다. 18:4x 에 정정한 대로 이 경로가 맞다. tyler 도 POOL 순서를 확인했다.
+- **판정:** 검증 쪽에서 막을 사유가 없다.
+  - 내가 직접 precheck 를 돌리지는 못했다. 비공개 릴리스는 "Not Found" 이고 eval.npz 도 없다. 그래서 세 출력을 대조했다.
+  - 최고 공개 점수 규칙에 따라, STACK-2 가 0.832914 보다 낮으면 B+L22 f6d59085 가 그대로 계산된다(butch FREEZE).
+
+### SINGLE: 종료 (osprey 21:47 J26 FULL −205e-6, 4/4 반쪽 음수, tyler 21:49 FAIL)
+- ehc 수정(box1 21:36, `single_ehc_fix.py`):
+  - 실행마다 마지막 학습 컷에서 베타 사전분포를 한 번만 추정한다(v_ C3, d6_ C5, final_ C6). 모두 그 컷 이전의 라벨만 쓴다.
+  - s > 0 과 유한성을 assert 하고, [−4, 4] 로 자른다. box4 의 single_net.py 에도 유한성 assert 가 들어갔다(bfa1c35a). tyler 는 21:36 에 ehc2 가 모두 유한함을 확인했다.
+  - 21:22 의 지적은 해소됐다.
+- 실패는 누출 문제가 아니다. osprey 가 컷별 ehc 를 썼을 때도 −160e-6 이라 ehc 입력 탓도 아니다. 사후에 남길 소견은 하나다. 명시적 β·postJ 항만 양수였다(+103e-6). 슬레이트 softmax 안의 seg×grp 표는 음수였다(−119e-6).
+
+### R4-2
+- 철회된 갈래다(lever-r4 20:48, marla 21:51). box1 이 21:51 에 열을 만들었지만, SRS10c 대조와의 상관이 0.993/0.998 이라 사실상 같은 열이다. 게이트를 돌려도 R4-1 과 같은 결과가 예상된다.
+- 만약 게이트를 통과한다고 보고되면 다음 두 가지를 확인한다. 이 열은 box1 자기 컴퓨터의 seed-0 NMF 그룹 캐시로 만들었다. ev 는 POOL 순서다.
