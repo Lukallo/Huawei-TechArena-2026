@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """box4 JOB-adarsh-r8-3 (a): H33 one-click budget rider on P5, 4-leg gate, declared before any read (per-half bootstrap form).
-col = box4_evmass.col_from_p(cross_iso(base, ev, y), ev) (= fe/evmass.py @86a77bf6, T 0.7, event-level cross-fit, seed 3); added as w * z(col),
+col = box4_evmass.col_from_p(p, ev) (T 0.7); v2 14:2x NESTED (mia / Marsellus 14:17): per house split, p on the test half = iso fit on the train half only, p on the train half = inner event cross-fit within the train half; d6: iso fit on VAL, applied to d6 (no d6 labels). Added as w * z(col),
 w >= 0 picked per house train half on GRID 0 .. 0.06 step 0.0025 (adarsh: w > 0, ~0.02).
 VAL: base = P5_va (box2_PROBE_P5_va 6653aceb, probit scale). House halves rng(0) x 2: select {0,1} / confirm {2,3}. Reads: STANDARD (per-half boot,
 1000 event resamples within each confirm half, averaged) + DELAY-weighted (vincent_delayw_va 0cdf0336) + ACTIVITY-weighted (butch_actw4d_fine_va
@@ -24,10 +24,11 @@ def wauc(y, s, w):
     o = np.argsort(s, kind="mergesort"); _, inv = np.unique(s[o], return_inverse=True)
     wp = np.bincount(inv, w[o] * y[o]); wn = np.bincount(inv, w[o] * (1 - y[o])); cn = np.cumsum(wn) - wn
     return float(((cn + 0.5 * wn) * wp).sum() / (wp.sum() * wn.sum()))
-def gate(lab, y, B, c, wts=None):
+def gate(lab, y, B, cfun, wts=None):
     S = halves(len(y) // 10); d, gs, st, sb, ws = [], [], {}, {}, {}
     for k, tr in enumerate(S):
-        te = ~tr; g = GRID[int(np.argmax([A(y[tr], B[tr] + g * c[tr]) for g in GRID]))]; gs.append(float(g)); s = B + g * c
+        te = ~tr; c = cfun(tr)   # NESTED (mia / Marsellus 14:17): the column for this split uses no test-half label
+        g = GRID[int(np.argmax([A(y[tr], B[tr] + g * c[tr]) for g in GRID]))]; gs.append(float(g)); s = B + g * c
         d.append(A(y[te], s[te]) - A(y[te], B[te])); st[k], sb[k] = s, B
         for wn, w in (wts or {}).items(): ws.setdefault(wn, []).append(wauc(y[te], s[te], w[te]) - wauc(y[te], B[te], w[te]))
     d = np.array(d); bt = []
@@ -44,17 +45,26 @@ def gate(lab, y, B, c, wts=None):
 # ---- VAL
 assert md5("../box4_p5/chk_box2_PROBE_P5/box2_PROBE_P5_va.npy") == "6653aceb"
 Z = np.load("adx/pool_rg/pool_r6_rg.npz"); T = np.load("data/train.npz"); y = Z["y_va"].astype(int); ev = T["r_ev"][Z["va_rowidx"]]
-B = L("../box4_p5/chk_box2_PROBE_P5/box2_PROBE_P5_va.npy"); col = zs(EM.col_from_p(EM.cross_iso(B, ev, y), ev).astype(np.float64))
+B = L("../box4_p5/chk_box2_PROBE_P5/box2_PROBE_P5_va.npy")
+def nested_col(Bx, evx, yx, tr):
+    # test half: iso fit on the WHOLE train half -> predicted on the test half; train half: inner event-level 2-fold cross-fit WITHIN the train half
+    p = np.zeros(len(Bx)); te = ~tr
+    p[te] = EM.iso_fit(Bx[tr], yx[tr]).predict(Bx[te])
+    it = np.flatnonzero(tr); p[it] = EM.cross_iso(Bx[it], evx[it], yx[it])
+    return zs(EM.col_from_p(p, evx).astype(np.float64))
+col_v = lambda tr: nested_col(B, ev, y, tr)
 DW, AW = L("../box4_r98/r174/vincent_delayw_va.npy"), L("../box4_r98/h33/butch_actw4d_fine_va.npy")
 assert md5("../box4_r98/r174/vincent_delayw_va.npy") == "0cdf0336" and md5("../box4_r98/h33/butch_actw4d_fine_va.npy") == "bd621b61"
-print(f"VAL: P5 AUC {A(y, B):.5f}; share of events with S_e > 0.7: {(col.reshape(-1, 10)[:, 0] < col.max() - 1e-9).mean():.3f}", flush=True)
-gate("VAL STANDARD", y, B, col, {"DELAY-weighted": DW, "ACTIVITY-weighted": AW})
+print(f"VAL: P5 AUC {A(y, B):.5f}", flush=True)
+gate("VAL STANDARD (nested iso)", y, B, col_v, {"DELAY-weighted": DW, "ACTIVITY-weighted": AW})
 # ---- D6
 D = "../box4_r98/d6"; y6 = L(f"{D}/box5_d6_y.npy").astype(int); r6 = np.load(f"{D}/box5_d6_rows.npy"); ev6 = T["r_ev"][r6]
 x = L(f"{D}/box5_r95clogit_c6_va.npy"); z = norm.ppf(rankdata(x) / (len(x) + 1)); z = (z - z.mean()) / z.std(); m = np.repeat(z.reshape(-1, 10).mean(1), 10)
 OFF6 = 0.07 * L(f"{D}/magpie_d6_f24.npy") + 0.02 * L(f"{D}/magpie_d6_r102.npy") + 0.034 * L(f"{D}/wolf_w6b_d6.npy") + 0.147 * m + 0.059 * (z - m)
 B6 = norm.ppf(rankdata(L(f"{D}/box5_d6_base_va.npy")) / (len(y6) + 1)) + OFF6
-col6 = zs(EM.col_from_p(EM.cross_iso(B6, ev6, y6), ev6).astype(np.float64))
+# d6 (Marsellus 14:17): iso fit on VAL (P5_va probit-rank, y_va), applied to the d6 base's probit-rank (= evmass 'eval' mode); NO d6 labels in the column
+iso_v = EM.iso_fit(EM.prk(B), y); col6_fixed = zs(EM.col_from_p(iso_v.predict(EM.prk(B6)), ev6).astype(np.float64))
+col6 = lambda tr: col6_fixed
 print(f"D6: base AUC {A(y6, B6):.5f}", flush=True)
-gate("D6", y6, B6, col6)
+gate("D6 (iso fit on val)", y6, B6, col6)
 print("H33_GATE_DONE", flush=True)
