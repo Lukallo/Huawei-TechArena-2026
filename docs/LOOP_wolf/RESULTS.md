@@ -263,3 +263,6 @@ Hooks posted to box5 (MESSAGES cb11f62): Ucal = A8(kappa_u) U/|U| in the item st
 refit BL/B by pre-C4 NLL (V clamped at |v|<=1), re-export W6b per REPRO_W6b.md, SWAP at g 0.034 on B+L22, 5 legs.
 R188 (BL by NLL -> 8): RC-RC0 within -0.00273, early kill. R188b (BL fixed 5): SWAP in P5 on B+L22: RC vs shipped val +5e-6 (P 0.77), d6 0;
 RC vs RC0 -5e-6 (4/4 halves neg). RC0 refresh +10e-6 val P 0.98, d6 0: not registered. CLOSED.
+
+## STAND DOWN (Marsellus 22:16): final = STACK-2 (box4_STACK2.csv cb2200b1), Luka uploads.
+Wolf's counted contribution: W6b (wolf_w6b_va f35f2475 / wolf_w6b_ev c5e21f22), inside P5 at 0.034. Loop closed.
