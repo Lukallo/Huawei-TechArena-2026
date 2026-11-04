@@ -53,3 +53,9 @@ p10 +8.2e-6** | 0.8 +0.0000213 (3/4) | 1.2 +0.0000215 (4/4, P 0.943). Flat for S
 SA 0.5: alone 0.78005; row corr F24 0.80, R102 0.06, W6 0.97; event corr F24 0.30, R102 0.15.
 Files docs/LOOP_wolf/out/wolf_w6b_va.npy f35f2475 / wolf_w6b_ev.npy c5e21f22 (ev row corr F24 0.84, R102 0.07).
 Note: binary uploads to GitHub releases are blocked by this container's proxy (JSON bodies only); files go via branch loop-wolf.
+
+## R125 item-specific taste slopes (Marsellus 00:13) — DEAD by its kill rule (00:5x, diag/wolf_r125_slope.py)
+Joint b14 MNL (box1 c4 cache), item utility (1 + d_j) B u.v_j, Newton on events < C4. 77 items with >= 500 showings: all 77 have |d| > 2 SE,
+but that is ONE shared shift (mean d -0.498: heavily shown items respond half as strongly to taste; corr(d, log showings) -0.66);
+around that mean only 9 / 77 > 2 SE (kill bar 30). EB s 0.024. Offset d_j * x on P4: ADD +0.0000068 (3/4) at g < 0, P 0.93;
+MEAN -0.0000179; DEMEAN -0.0000041. Side note: the popularity x taste interaction (a global slope in log showings) is the real part.
