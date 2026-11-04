@@ -31,23 +31,25 @@ WANY = float(os.environ.get('WANY', 1)); BUA = float(os.environ.get('BUA', 0))  
 BUZ = os.environ.get('BUZ', 'all'); _nw = torch.bincount(wu, minlength=NU).float()
 _ze = np.log1p({'all': nev + _nw, 'ev': nev, 'warm': _nw, 'clk': torch.zeros(NU).index_add_(0, eu, Ye.sum(1)) + _nw}[BUZ].numpy()); _ze = (_ze - _ze.mean()) / _ze.std(); Bu = torch.from_numpy((B * np.exp(BUA * _ze)).astype(np.float32))
 say(f'events < C7 {len(pe):,}, warm-up keys {len(k):,}; beta {B} CPOST {CP} TAU {TAU}')
-cache = f'{OUTD}/joint_ev_b{B:g}.npz'
+JBUA = float(os.environ.get('JBUA', 0))   # R151: per-user beta inside the joint MAP fit (z of log1p(events + warm-up keys), this side)
+_zj = np.log1p((nev + _nw).numpy()); _zj = (_zj - _zj.mean()) / _zj.std(); Bj = torch.from_numpy((B * np.exp(JBUA * _zj)).astype(np.float32))
+cache = f'{OUTD}/joint_ev_b{B:g}' + (f'_jbua{JBUA:g}' if JBUA else '') + '.npz'
 if os.path.exists(cache):
     z_ = np.load(cache); U = torch.from_numpy(z_['U']); V = torch.from_numpy(z_['V'])
 else:   # fm_b2_joint.py algorithm at C7
     V = torch.from_numpy(np.load(f'{D_}/sphfit_c{CUT}_k24_lw.npy').astype(np.float32))
-    Lu = B ** 2 * (0.5 * nev + 1e-3); Li = B ** 2 * (0.25 * nimp + 1e-3)
+    Lu = Bj ** 2 * (0.5 * nev + 1e-3); Li = B ** 2 * (0.25 * nimp + 1e-3)
     def probs(U, V):
-        z = B * torch.einsum('ed,ekd->ek', U[eu], V[Ce]); lse = torch.logsumexp(torch.cat([z, torch.full((len(z), 1), C)], 1), 1); return torch.exp(z - lse[:, None])
+        z = Bj[eu][:, None] * torch.einsum('ed,ekd->ek', U[eu], V[Ce]); lse = torch.logsumexp(torch.cat([z, torch.full((len(z), 1), C)], 1), 1); return torch.exp(z - lse[:, None])
     def step(U, V, which, iters=150):
         X = (U if which == 'u' else V).clone(); Xp = X.clone(); tk = 1.0
         for _ in range(iters):
             tn = (1 + (1 + 4 * tk * tk) ** 0.5) / 2; Yb = X + ((tk - 1) / tn) * (X - Xp); tk = tn
             Uc, Vc = (Yb, V) if which == 'u' else (U, Yb); r = Ye - probs(Uc, Vc)
             if which == 'u':
-                g = B * torch.zeros(NU, 8).index_add_(0, eu, (r[:, :, None] * Vc[Ce]).sum(1)) + B * torch.zeros(NU, 8).index_add_(0, wu, Vc[wi]); Xn = Yb + g / Lu[:, None]
+                g = Bj[:, None] * (torch.zeros(NU, 8).index_add_(0, eu, (r[:, :, None] * Vc[Ce]).sum(1)) + torch.zeros(NU, 8).index_add_(0, wu, Vc[wi])); Xn = Yb + g / Lu[:, None]
             else:
-                g = B * torch.zeros(NI, 8).index_add_(0, Cf, (r[:, :, None] * Uc[eu][:, None, :]).reshape(-1, 8)) + B * torch.zeros(NI, 8).index_add_(0, wi, Uc[wu]); Xn = Yb + g / Li[:, None]
+                g = torch.zeros(NI, 8).index_add_(0, Cf, (r[:, :, None] * (Bj[eu][:, None] * Uc[eu])[:, None, :]).reshape(-1, 8)) + torch.zeros(NI, 8).index_add_(0, wi, Bj[wu][:, None] * Uc[wu]); Xn = Yb + g / Li[:, None]
             Xn = Xn / torch.clamp(Xn.norm(dim=1, keepdim=True), min=1.0); Xp, X = X, Xn
         return X
     S0 = torch.zeros(NU, 8).index_add_(0, wu, V[wi]) + torch.zeros(NU, 8).index_add_(0, eu, (Ye[:, :, None] * V[Ce]).sum(1)); U = S0 / (S0.norm(dim=1, keepdim=True) + 1e-9)
@@ -98,7 +100,7 @@ for a in range(0, Ev, 4000):
     z1 = B * torch.einsum('nd,nid->ni', ub, V[it_e[a:b_]]); l1 = torch.logsumexp(torch.cat([z1, torch.full((len(z1), 1), CP)], 1), 1)
     ev_plug[a:b_] = torch.exp(z1 - l1[:, None]).sum(1).numpy()
 lp = np.empty(len(E['r_ev'])); lp[oe] = np.log(pred.ravel() + 1e-12)          # back to eval.npz row order
-np.savez(f"{OUTD}/r106_evstats_ev" + (f'_c{CP:g}' if CP != C else '') + (f'_tau{TAU:g}' if TAU else '') + (f'_wany{WANY:g}' if WANY != 1 else '') + (f'_bua{BUA:g}' if BUA else '') + (f'_{BUZ}' if BUZ != 'all' else '') + '.npz', pbar=ev_pbar, plug=ev_plug, var=ev_var)   # per eval EVENT (event index)
-tag = f'b{B:g}' + (f'_c{CP:g}' if CP != C else '') + (f'_tau{TAU:g}' if TAU else '') + (f'_wany{WANY:g}' if WANY != 1 else '') + (f'_bua{BUA:g}' if BUA else '') + (f'_{BUZ}' if BUZ != 'all' else '')
+np.savez(f"{OUTD}/r106_evstats_ev" + (f'_c{CP:g}' if CP != C else '') + (f'_tau{TAU:g}' if TAU else '') + (f'_wany{WANY:g}' if WANY != 1 else '') + (f'_bua{BUA:g}' if BUA else '') + (f'_jbua{JBUA:g}' if JBUA else '') + (f'_{BUZ}' if BUZ != 'all' else '') + '.npz', pbar=ev_pbar, plug=ev_plug, var=ev_var)   # per eval EVENT (event index)
+tag = f'b{B:g}' + (f'_c{CP:g}' if CP != C else '') + (f'_tau{TAU:g}' if TAU else '') + (f'_wany{WANY:g}' if WANY != 1 else '') + (f'_bua{BUA:g}' if BUA else '') + (f'_jbua{JBUA:g}' if JBUA else '') + (f'_{BUZ}' if BUZ != 'all' else '')
 np.save(f'{OUTD}/r101_ev_{tag}_lp.npy', lp.astype(np.float32)); np.save(f'{OUTD}/r101_ev_{tag}.npy', ((lp - lp.mean()) / lp.std()).astype(np.float32))
 say(f'saved {OUTD}/r101_ev_{tag}.npy (eval.npz row order, {len(lp):,} rows); delay h median {np.median(delay):.1f}, mean temp {temp.mean():.3f}')
