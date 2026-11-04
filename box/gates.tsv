@@ -142,3 +142,4 @@ time_utc	owner	component	kind	base	sel_delta	conf_delta	conf_halves	P_conf	g	va_
 2026-11-04 04:34	box1	bu08cl0_d6	d6 base + R102 + box1c d6 adds	f24 -> bu08cl0 swap (pre-registered >= +1e-5)	-0.000063	1/4	-	dead; per-user-beta closes (val over K24 +13.4e-5 = val-only)
 2026-11-04 04:36	box1	R162t_time	P7-approx val + d6	hour sin/cos x taste/stat, two-period	-	0/44	-	dead
 2026-11-04 04:42	box2	gE B176 pairs (4371 products)	event-level	B176	+0.000010	+0.000011	+,+	0.908	-0.01						dead	3 val-confirmed; 2 used s_histpop (pre-fix) -> discarded; h_len*s_age_h_med fails d6 (+0.000003, P 0.673); GRID E closed
+2026-11-04 04:52	box5	R157 J40d-K16 + jb015bu03 + R102 features (4 seeds) as member	member-swap-proxy	P7	+0.000027	+0.000027	+,+	0.905	0.015	box5_r157_va.npy	-	-	-	local	pending	VAL PASS under PREREG_R157 rule 1 (select [+19 +34] confirm [+36 +18]e-6, p10 +1e-6); standalone 0.81851 vs current member 0.81789; d6 forward read being built
