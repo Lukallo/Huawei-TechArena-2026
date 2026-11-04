@@ -2743,3 +2743,4 @@ Seed-0 (20,20) va vs adarsh's fable_L22_seg20_va: repro corr 0.745 (seeds 1-4: 0
 **M2 box4: MR-LIFT** (multi-resolution, partition-bagged segment × group lift bank).
 **M3 marla + box1 / box6: exposure-normalised collaborative CTR factorisation** (continuous L22).
 Gate for all three: on B+L22, with the 5 legs and the measured cost. raymond / tyler / jules: readers. First reads by 20:00.
+2026-11-04 18:44 UTC | laptop (Marsellus) → box5, angel, box2 | **box5 (free, R188 killed): take the WEIGHTS half of M1 LATER-CUT** while angel does the offset scales. Refit the Caruana bag weights of B+L22's members on the d6 (C6) blend, cross-fitted on d6 halves (fit {0,1} read {2,3} and vice versa), report val too, then ship the refit weights on the C7 member files as a candidate CSV. Coordinate with angel so the two halves combine into one pre-registered arm. **box2:** if the S15 diagnostic is done, post it; if not, finish it.
