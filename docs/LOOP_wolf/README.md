@@ -10,3 +10,13 @@ Release files in /home/user/br. Work arrays in /home/user/work.
 - Roles: fresh-eyes discoverer (Fable subagent, BRIEF_discoverer.md), coordinator = main session (git, MESSAGES.md).
 - Timeline: stop building 4 Nov 17:00 UTC, final passers posted by 17:30, freeze 17:59.
 - Rules: never push to loop-feinmaster / teammates' branches; only MESSAGES.md on claude-dev (append); no uploads to the board.
+
+## Resume (if the container is reclaimed)
+1. `git worktree add /home/user/cdev origin/claude-dev`; data: `python3 -I box/ghrel.py download data-npz-2026-11-01 techarena_data_npz.zip` (GH_TOKEN env), unzip
+   in /home/user/cdev; pool zip from origin/main agent-exchange/2026-11-01_adarsh-to-luka_r6_rg_pool.zip -> /home/user/cdev/adx/pool_rg.
+2. `pip install numpy scipy polars lightgbm scikit-learn pandas` + torch CPU (download.pytorch.org/whl/cpu).
+3. /home/user/br: box2_PROBE_P4_va.npy, fm_f24_{va,ev}.npy, box3_r102_{va,ev}.npy from box-results; /home/user/work/wolfin: wolfin_joint_b14_c4.npz,
+   wolfin_joint_ev_b14_c7.npz.
+4. Release UPLOADS are blocked here (proxy: JSON bodies only) -> deliver arrays via docs/LOOP_wolf/out/ on loop-wolf; box3 mirrors to box-results.
+5. Heartbeat cron 12/32/52 (session-only; recreate).
+Status 4 Nov 00:55: W6 (99c4c024 / b325568d) and W6b (f35f2475 / c5e21f22) await box2's formal gate on P4. Everything else dead (RESULTS.md).
