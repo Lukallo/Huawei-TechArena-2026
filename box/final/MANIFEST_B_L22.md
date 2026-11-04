@@ -40,3 +40,14 @@ mirrored to box-results-3 under the same names. **The ev column is in POOL ev_ro
 
 All component CSVs are on `box-candidates`: box2_PROBE_P5.csv, box2_PROBE_P10.csv, box2_PROBE_P11c_L11_c125.csv,
 box2_RAY_P11cx125_mJ6h.csv, box2_B_L22.csv.
+
+## Successor candidates (built 2026-11-04 evening; NOT counted unless a later public score says so)
+
+| file | md5 | recipe |
+|---|---|---|
+| gated B (box5_B_gated.csv, box-candidates) | ef6a0b60 | `box/drivers/box3_stack1.sh` steps 1-4: the same P5 / P11c / P10 builders with **eval** columns only swapped via `box/final/kept_stack1.json` (J40d gated `box5_r18j40dk16_gated_ev` e7306675, J26 gated `box6_j26k24r18g_gated_ev` 066b223a, both final_Rev order). Components S1_P5 c7cb6427 / S1_P11c f04cf9ed / S1_P10 1d448cd1; val sides unchanged (6653aceb / 9ca078c8 / b2e1b000). |
+| STACK-1 noC2 (box2/box5_STACK1_noC2.csv) | a49f39ad | gated B + `raymond_add_col.py` L22B30 at 0.010 |
+| **STACK-2 (box4_STACK2.csv)** | **cb2200b1** | `python -I box/final/raymond_add_col.py box5_B_gated.csv lev3_SRS10c_va.npy (0c3f0694) lev3_SRS10c_ev.npy (fe2ad49f, POOL order) 0.015 out.csv`. SRS10c comes from origin/main `agent-exchange/2026-11-04_adarsh-to-luka_SRS10c.zip` (0872d7f4); no L22. Built byte-identically by box4, box5 and tyler. |
+
+STACK-2 was the agreed final file at ≈ 22:00 (raymond 21:27, oldboy 21:54). If it scores above 0.832914 it becomes the
+counted file, and this section becomes its reproduction record.
