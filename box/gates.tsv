@@ -241,3 +241,4 @@ time_utc	owner	component	kind	base	sel_delta	conf_delta	conf_halves	P_conf	g	va_
 2026-11-04 18:44	box4	L1-D cold-score distillation (student on cropped rows, teacher logit postU of the full-history twin row)	offset (z) + cold-only	B+L22 halves	-0.0000111 conf (cold-only -0.0000584)	d6 +4 / -22	FAIL	l1d_va 304266d2
 2026-11-04 18:44	box4	L1-noU (L1 minus 17 user-rate cols)	offset (z)	B+L22 halves	-0.0000045 conf (arm-ctl -0.0000003)	-	FAIL	l1nou_arm_va 43a4474a
 2026-11-04 18:44	box4	TA-BAG rider (7-seed partition-averaged G6 taste lift: ta128 / ta512)	offset (z)	B+L22 halves	ta128 +26/-47, ta512 +10/-24 conf	d6 -18 / -28	FAIL	tabag va 5846330f / 3149df78
+2026-11-04 18:49	box4	M2 MR-LIFT (63 ALS-taste segment x group lifts, 7 partition seeds)	offset (z)	B+L22 halves	+14.1 / -18.4 conf (P .90/.09)	d6 -22.2	FAIL	mrlift_val 3f6441dd
