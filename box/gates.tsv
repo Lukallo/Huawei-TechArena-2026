@@ -71,3 +71,8 @@ time_utc	owner	component	kind	base	sel_delta	conf_delta	conf_halves	P_conf	g	va_
 2026-11-04 02:58	box4	vincent SLATEATT 2nd gate (fixed B176)	within-interaction	B176	+0.000063	+0.000065	+,+	0.978	-0.03	vincent_slateatt_va.npy	d8389a53	vincent_slateatt_ev.npy	21751c36	box-results-3	confirmed	raw ADD: conf [+9.3 +3.6] P 0.957 p10 +1.5e-5; gridF residualised: conf [+9.3 +3.7] P 0.978; mirrored from loop-vincent@df7a543
 2026-11-04 03:00	box4 (for mia)	mia relative taste: 21 within cols (softmax share sh3/5/7, gap, top, rank, dmean; x uev, x debiased r2) avg over svd24/svd8/ppmi16	within-relative	B176	<=+0.000000	<=0	-	<=0.48	~0	box/work/mia/	-	-	-	local	dead	no WIN; best mean +0.000000 (gap g 0); all others negative; mia_reltaste.py loop-mia@49e8d26 run by box4
 2026-11-04 02:57	vincent	R152 own d6 gate: slateattlf / slatesim / avg3pop / avg3ctr / agevi	d6-check	box5_d6_base(K24+G6)	-0.000008..+0.000005	-0.000056..+0.000014	mixed	<0.80	-	vincent_*_d6.npy	-	-	-	box-results-3	pending	all fail on the single-family d6 base; agevi dead (P 0.03); awaiting 5-family rank-blend d6 base
+2026-11-04 02:57	box1	R153_anti10_add	B176	gA5 old-taste ADD (anti-decay tau10)	+0.000035	4/4	P0.940	CONFIRMED (va 47cdb260 / ev b6576e04)
+2026-11-04 02:57	box1	R153_dec10_add	B176	gA5 recent-taste ADD g<0	+0.000037	4/4	P0.960	confirmed (mirror of anti10)
+2026-11-04 02:57	box1	R153_neg_lse_idf	B176	negfeedback/lse/idf/conc taste	<=+0.00001	-	-	dead
+2026-11-04 02:57	box1	R151_resid_rg	B176	residual rg member as offset K0/0.6/1.5	-0.000019	0/4	P0.02	dead
+2026-11-04 02:57	box1	gridA3	B176	378 cols; winner i_limp x i_ctr W	+0.000016	2/2	P0.860	WIN (overlaps box4 lean-3)
