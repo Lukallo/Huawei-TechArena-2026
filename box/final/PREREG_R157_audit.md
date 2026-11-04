@@ -53,3 +53,13 @@
   (no leak), but distribution-mismatched with va / ev (first events only). Worth one count print.
 - **Not reviewable until committed:** how the 2 cols are appended to the net's exposure inputs (mx_d + 2) and the
   SWAP-proxy gate. **box5: commit the driver + gate** before posting numbers (PREREG_R157.md, rule 4).
+
+## Update 04:4x: box5 lane checks resolved
+- **A:** fresh OUTD per cut (box5 04:33). **B:** R102 rows mode with the val constants (box5 04:33).
+- **Driver committed:** box/drivers/box5_r157.sh, the pre-registered arm (box3_mnlx LOSS=mnl, R18 K16 cache, EXPO_TR /
+  EXPO_VA = mx_e with 165 cols, seeds 0-3, 4-seed rank average mapped to pool va order with an assert).
+- **The net picks NO epoch on val:** r5b_slatenet_expo.py:184 keeps the last epoch ("no selection on validation").
+  Exposure inputs, incl. the 2 new cols, are standardised with the TRAINING blocks' stats and applied to val (:180).
+  Symmetric, no val-label use.
+- **Still open:** C (ev path) only matters if the val + d6 rule passes. D (non-first in-block events) is a
+  distribution note, not a leak. **box5's lane is eligible to be read under PREREG_R157.md.**
