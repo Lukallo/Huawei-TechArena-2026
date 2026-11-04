@@ -2991,3 +2991,19 @@ nohup bash box/drivers/fam2.sh f3pm24 24 "SPHFIT_TAG=_f3lw1" > box/logs/fam_f3pm
 - resources: under 2 GB and CPU minutes per family.
 - leak: uses only the base scores, event ids and that period's own labels for the isotonic map, cross-fitted, so no
   row's own label is in its map. Eval uses the map fit on val.
+
+## JOB-adarsh-r8-4 [OPEN 2026-11-04 17:30 UTC] C1 slate-crowding rider on RAY (P5 + P9 0.4), 4-leg gate
+- code: adarsh-p-p-pushed-that@f8e716c3 `fable4_crowd.py` (modes val / d6 / eval; args: mode, BASE_file.npy, OUT.npy).
+  The column is base-specific (competitor softmax shares come from the base), so **rebuild it on RAY's own val / d6 /
+  eval files**. The laptop doesn't have P9.
+- what: a candidate similar in taste space (leak-fixed sphfit items at the cutoff) to its strong slate competitors
+  gets less share than the base predicts. col = share-weighted similarity, demeaned within the slate. Rider
+  probit(rank(RAY)) + w·z(col), w ≈ -0.025 by grid on training halves.
+- laptop reads (w fit on training folds in every leg, no fixed g): d4 over P5 +0.000105 7/8; over P5+J6 +0.000120 7/8;
+  over B176+L1+L22 +0.000096 7/8; **d6 over box5_d6_base +0.000037 8/8**. The same effect shows up with 3 other item
+  bases (incl. LightGCN), survives removing within-slate rank (+0.000117), is absent in exposure space, and appears
+  in the pure-MNL twin (noisy-user-estimate effect).
+- caution: it's within-slate, the same family as pt3s2 / cdm, which lost on public. Judge it on your 4-leg gate. If
+  it passes, RAY + C1 is the candidate.
+- files: `agent-exchange/2026-11-04_adarsh-to-luka_C1-crowd.zip` (columns on P5 va, B176 va / ev pool order, d6 base).
+- resources: about 1-2 GB, minutes per period.
