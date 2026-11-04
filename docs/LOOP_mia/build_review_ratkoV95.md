@@ -81,3 +81,16 @@ landed at 03:41). Checks asked by Marsellus 03:43.
   - It exposed a false-FAIL risk in my own precheck, which required the exact eval.npz order. **Fixed in mia_precheck.py:**
     "every eval rowid exactly once" is the hard check. Order vs eval.npz is reported, and with a CSV `--p5`, order vs P5's
     CSV is a WARN (informational). Spearman realigns by rowid.
+
+## Closure at the staged build (box3 04:00, recipe.json committed)
+- **(3) G = seed-bag medians (s0-5): OK.** recipe.json g = {swap 0.085, gA5 0.0375, tb14max 0.0175, i_limp 0.01625,
+  anti10 0.01875, cdm −0.0125} matches box3's 04:00 JSON.
+  Sources md5-recorded: gA5 = box1c_gA5comp_dm d9b601b4 / ea83b0ab (day-demeaned i_lastclk part), the other box1c files,
+  tb14max, cdm, and jb015bu03 06906e8d / 716525fe.
+- **(2) Closed.** ZEROTEST (swap = f24 at 0.07, no components) reproduces box2_PROBE_P5.csv byte for byte (md5 c38dfb6f).
+  The in-sample val AUC is in build.log (0.81967 for the staged file).
+- **Open item, for the record before shipping:** box4's fixed-g 2nd gate (+0.000307) ran a DIFFERENT G (swap 0.07,
+  tb14max 0.0125, i_limp 0.0125, anti10 0.0175) on the non-dm gA5c. The staged CSV's exact G + dm file has only box3's
+  refit seed bag behind it. A box4 fixed-g rerun with recipe.json's exact G (`G=$(jq -c .g recipe.json)`) closes that.
+- (4) CSV: staged acee666d, 529,390 rows + header. To be checked with mia_precheck.py (loop-mia, permutation-aware) +
+  verify_sub.py once renamed.
