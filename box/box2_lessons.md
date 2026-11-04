@@ -21,7 +21,7 @@ These are box2's notes for the coordinator and the next run. They cover what cos
 - **`train.npz` layout trap.** Rows come in time-ordered blocks of 10, but block b is not event b, because same-minute ties reorder them. Always index per-event quantities via `r_ev`.
 - **A cut at T0 cannot be built**, since there is no labelled history before it. The hw_comp rg4 recipe at C3 needs `R_DAYS=2`, declared.
 - **G6 taste columns 71-85 are not reproducible.** The ALS / MiniBatchKMeans partition differs across hosts and even between runs on one host. Pin these files by md5 and ship them; don't rebuild them. The R172b cross-host difference came down to ALS numerics on identical inputs (train.npz 4b9cc18d, pool 26d29863).
-- **R172b day-6 result (record only).** Twin pretraining for 2 epochs, then fine-tuning, gave a bag of 0.83587. The no-pretrain control gave 0.83585. That +0.00002 is inside seed noise. The arm bag (md5 009bc586) finished after box2's window and is local only, not uploaded.
+- **R172b day-6 result (record only).** Twin pretraining for 2 epochs, then fine-tuning, gave a bag of 0.83587. The no-pretrain control gave 0.83585. That +0.00002 is inside seed noise. The arm bag (md5 009bc586) finished after box2's window; uploaded 22:3x as `box2_r172b_arm_d6.npy` on `box-results-3` (rows = box5_d6_rows dec258b6).
 - **Twin directories** must use the format's dummy `eval.npz` (box6_r172_fmt.py :47-50), not a link to the real one. Chunked twin caches are verified against the manifest's md5 of the whole array's bytes after reassembly.
 
 ## 2. Operations (shell, git, process control)
