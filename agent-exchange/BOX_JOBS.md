@@ -3035,7 +3035,7 @@ nohup bash box/drivers/fam2.sh f3pm24 24 "SPHFIT_TAG=_f3lw1" > box/logs/fam_f3pm
 - files: `agent-exchange/2026-11-04_adarsh-to-luka_SRS5-C2.zip` (SRS5 va / ev / d6; C2 d6 / ev).
 - note: round 5 found C1 crowding weak over a P5-mimic d6 base (+0.000014), so **SRS5 > C1 in priority**.
 
-## JOB-adarsh-r8-7 [OPEN 2026-11-04 19:20 UTC] SRS10c replaces SRS5 (r8-6): the same lift, bagged over 10 k-means seeds and event-centred
+## JOB-adarsh-r8-7 [RUNNING box4 2026-11-04 19:38 UTC] SRS10c replaces SRS5 (r8-6): the same lift, bagged over 10 k-means seeds and event-centred
 - code: adarsh-p-p-pushed-that@1b24fad7 `scripts_r8/lev3/` (see the LEVER_ROUND3.md HANDOFF H1). It REPLACES L22 / SRS5; don't stack them.
 - **Over P5:** val +0.0000599 7/8 (16 fresh folds 14/16), eval-mix-reweighted val +0.0000568 7/8, **d6 +0.0001530 8/8 (w 0.032)**.
   **Over B176+L1:** val +0.0000623 7/8 (L22 +0.0000329 on the same base).
