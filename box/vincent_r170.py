@@ -4,8 +4,8 @@ Inputs (shared with box3, fit independent): X4 = C4 member matrix (pool va order
 (box3_c3_rows order; NaN columns = member on the fallback), y3 = box3_c3_y, NB = P5's non-blend column (0b9b8168).
 Per house split (rng 0, select {0,1} / confirm {2,3}):
   ARM C4 : Caruana-48 (with replacement, rank-avg of probit-rank member scores) fit on the C4 train half only
-  ARM 2O : the same procedure fit on (C4 train half) U (all C3 rows); a member with no C3 file keeps the C4-only arm's count
-           (box3's declared fallback) and is held fixed while the others are selected
+  ARM 2O : held members (no C3 file) frozen at ARM C4's counts; the remaining 48 - sum(held) Caruana steps over C3-present
+           members on 0.5 AUC_C3(available-only blend) + 0.5 AUC_C4(frozen + available) (mirrors box3 caruana_held, mia 11:03)
   score  : probit(rank(blend)) + NB on the C4 test half; delta = AUC(2O) - AUC(C4)
 Per-half bootstrap on the confirm halves (box5 09:14 form). No bagging (minimal harness; box3's is BAG-16).
   X4=.. X3=.. python box/vincent_r170.py"""
@@ -21,21 +21,26 @@ K = X4.shape[1]; has3 = ~np.isnan(X3).all(0)
 P4 = np.column_stack([G.pr(X4[:, j]) for j in range(K)])
 P3 = np.column_stack([G.pr(X3[:, j]) if has3[j] else np.zeros(len(y3)) for j in range(K)])
 print(f"members {K}, with C3 {has3.sum()}; C3 rows {len(y3)}", flush=True)
-def caruana(P, y, steps=None, fixed=None):
-    steps = steps or STEPS
-    cnt = np.zeros(K) if fixed is None else fixed.copy(); free = np.ones(K, bool) if fixed is None else has3.copy()
-    if fixed is not None: cnt[free] = 0
-    cur = P @ cnt; n0 = cnt.sum()
-    for t in range(steps - int(n0)):
-        cand = np.where(free)[0]; sc = TP.map(lambda j: AUC(y, cur + P[:, j]), cand); best = cand[int(np.argmax(sc))]; cnt[best] += 1; cur = cur + P[:, best]
+def caruana(P, y, steps=None):
+    steps = steps or STEPS; cnt = np.zeros(K); cur = np.zeros(len(y))
+    for t in range(steps):
+        sc = TP.map(lambda j: AUC(y, cur + P[:, j]), range(K)); b = int(np.argmax(sc)); cnt[b] += 1; cur = cur + P[:, b]
+    return cnt
+def caruana_held(P4h, y4h, P3, y3, held_cnt, steps=None):
+    """mirror of box3 caruana_held (mia 11:03 spec): held members frozen at the control's counts; 48 - sum(held) steps over the
+    available (C3-present) members on 0.5 AUC_C3(available-only blend) + 0.5 AUC_C4(frozen + available blend)."""
+    steps = steps or STEPS; cnt = held_cnt.astype(float).copy(); av = np.where(has3)[0]
+    c4 = P4h @ cnt; c3 = np.zeros(len(y3))
+    for t in range(steps - int(cnt.sum())):
+        sc = TP.map(lambda j: 0.5 * AUC(y3, c3 + P3[:, j]) + 0.5 * AUC(y4h, c4 + P4h[:, j]), av); b = av[int(np.argmax(sc))]
+        cnt[b] += 1; c4 = c4 + P4h[:, b]; c3 = c3 + P3[:, b]
     return cnt
 res = []
 for k, tr in enumerate(G.SPL):
     te = ~tr
     cC4 = caruana(P4[tr], y4[tr])
-    fixed = np.where(has3, 0, cC4)                                # fallback members keep their C4-only counts
-    P2 = np.vstack([P4[tr], P3]); y2 = np.concatenate([y4[tr], y3])
-    c2O = caruana(P2, y2, fixed=fixed)
+    held = np.where(has3, 0, cC4); print(f"  HELD at C4 counts: {[int(i) for i in np.where(~has3)[0]]} sum {int(held.sum())}", flush=True)
+    c2O = caruana_held(P4[tr], y4[tr], P3, y3, held)
     sC4 = G.pr(P4 @ cC4) + NB; s2O = G.pr(P4 @ c2O) + NB
     d = AUC(y4[te], s2O[te]) - AUC(y4[te], sC4[te]); res.append((d, sC4, s2O))
     print(f"half {k}: delta {d * 1e6:+.1f}e-6 | counts changed {int(np.abs(c2O - cC4).sum())} / {2 * STEPS}", flush=True)
