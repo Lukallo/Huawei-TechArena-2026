@@ -3,6 +3,7 @@
 event_tensors, SlateNet, predict, train) + a SingleNet subclass that adds the spec's terms INSIDE the 11-way softmax:
   candidate j:  z_ej  += beta[nb(e)] * t_ej  (TB=1)  +  w[seg(e), grp(j)]  (SG=1)  +  b[grp(j)]  (IB=1)
   no-click:     z_e0  += c[seg(e)] + gamma * ehc(e)  (OC=1)
+  SEGX=1:       candidate token += E_seg[seg(e)] (21 x d, init 0) before the slate transformer (tyler 21:00, term 6)
   LAGCAP=48:    cache cols hrs_since_cut / u_since_last_imp_h fed as min(x, 48) (before prep)
   t = the cache's postJ (raw), standardised with the TRAINING rows' mean / sd (declared); nb = own-history-length bucket
   {0, 1-2, 3-5, 6-10, 11-20, 21+}; seg / grp / ehc = per-ROW files from box1's single_seggrp.py, aligned to {PRE}Rtr / Rva / final_Rtr /
@@ -20,7 +21,7 @@ src = open(os.path.join(H, "r5b_slatenet_expo.py")).read()
 defs, _main = src.split('\nif __name__ == "__main__":', 1)
 old = '    emb = [model.item.weight]; rest = [p for n, p in model.named_parameters() if n != "item.weight"]\n'
 assert defs.count(old) == 1
-defs = defs.replace(old, '    emb = [model.item.weight]; XN = ("s_beta", "s_W", "s_bg", "s_c", "s_gamma")\n'
+defs = defs.replace(old, '    emb = [model.item.weight]; XN = ("s_beta", "s_W", "s_bg", "s_c", "s_gamma", "s_Eseg")\n'
                     '    rest = [p for n, p in model.named_parameters() if n != "item.weight" and n not in XN]\n'
                     '    extra = [p for n, p in model.named_parameters() if n in XN]\n')
 old = '                             {"params": [noclick], "weight_decay": 0.0}], lr=1e-3)\n'
@@ -30,7 +31,7 @@ g = {"__name__": "single_defs", "__file__": os.path.join(H, "r5b_slatenet_expo.p
 exec(compile(defs, "r5b_slatenet_expo.py+single", "exec"), g)
 torch, nn = g["torch"], g["nn"]; assert g["MNL"], "SINGLE needs LOSS=mnl"
 F = lambda k: os.environ.get(k) == "1"
-SG, TB, IB, OC = F("SG"), F("TB"), F("IB"), F("OC"); LAGCAP = float(os.environ.get("LAGCAP", 0))
+SG, TB, IB, OC, SEGX = F("SG"), F("TB"), F("IB"), F("OC"), F("SEGX"); LAGCAP = float(os.environ.get("LAGCAP", 0))
 NSEG, NGRP = 21, 20
 Base = g["SlateNet"]
 
@@ -43,9 +44,17 @@ class SingleNet(Base):
         self.s_bg = nn.Parameter(torch.zeros(NGRP), requires_grad=IB)
         self.s_c = nn.Parameter(torch.zeros(NSEG), requires_grad=OC)
         self.s_gamma = nn.Parameter(torch.zeros(1), requires_grad=OC)
+        if SEGX:   # tyler 21:00 term (6): tok = feat(x) + E_seg[seg(e)], E_seg init 0 (no RNG draw), weight decay 1e-3; only built when on
+            self.s_Eseg = nn.Parameter(torch.zeros(NSEG, self.cls.shape[-1])); self._feat0 = self.feat; self._sg = None
+            outer = self
+            class _SegFeat(nn.Module):
+                def __init__(s_): super().__init__(); s_.inner = outer._feat0
+                def forward(s_, x): return s_.inner(x) + outer.s_Eseg[outer._sg][:, None, :]
+            self.feat = _SegFeat()
 
     def forward(self, x, cand, hist, gap, xe, t, nb, sg, gp, eh):
         assert not self.use_items, 'SINGLE needs the features-only tower (item path returns 10 logits, no no-click column)'   # tyler 20:54 (2)
+        if SEGX: self._sg = sg
         out = super().forward(x, cand, hist, gap, xe); assert out.shape[1] == 11, out.shape
         cand_u = out[:, :10]; nc = out[:, 10]
         if TB: cand_u = cand_u + self.s_beta[nb][:, None] * t
@@ -90,7 +99,7 @@ if __name__ == "__main__":
     MODE, DATA, PRE, SEED, TAG = g["MODE"], g["DATA"], g["PRE"], g["SEED"], g["TAG"]; T, E = g["T"], g["E"]
     prep, event_tensors, train, predict = g["prep"], g["event_tensors"], g["train"], g["predict"]
     ev_ = os.environ.get
-    print(f"SINGLE flags: SG {SG} TB {TB} IB {IB} OC {OC} LAGCAP {LAGCAP}; seed {SEED}; tag {TAG}", flush=True)
+    print(f"SINGLE flags: SG {SG} TB {TB} IB {IB} OC {OC} SEGX {SEGX} LAGCAP {LAGCAP}; seed {SEED}; tag {TAG}", flush=True)
     if MODE == "val":
         cols = open(f"{DATA}/{PRE}cols.txt").read().split()
         Rtr, Rva = np.load(f"{DATA}/{PRE}Rtr.npy"), np.load(f"{DATA}/{PRE}Rva.npy")
