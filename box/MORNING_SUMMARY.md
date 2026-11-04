@@ -20,5 +20,11 @@ loop-lee research_notes/2026-11-04_lee_cn_sources.md: top 15 confirmed (registra
 ## Candidate files
 - **P5 = box2_PROBE_P5.csv** (md5 c38dfb6f), https://github.com/Lukallo/Huawei-TechArena-2026/releases/download/box-candidates/box2_PROBE_P5.csv = P4 + 0.034 W6b. box3 precheck PASS (sha256 re-download 02b4a6c6, val 0.81935 vs P4 0.81932). Expected ~+0.00002 over P4 (inside public noise).
 
+## P6 candidate (01:10 UTC)
+P6 = P5 + 0.024 x box4_s2pt (item popularity x taste, within-event): +0.000042 on P5 (4/4, bootstrap P 0.966). box3 building, box4 prechecking. If it carries: ~0.83282 -> Luka's 0.8328 target.
+
+## Lee (01:09 UTC)
+Sections 6-7 added to loop-lee report: organiser Fiz Pontiveros (Cambridge combinatorics PhD; GitHub auction_gym, an RLlib multi-agent auction env) -> phase 2 is probably a multi-agent market with an executable model under hard time limits (another team's notes). Exposure-driven taste drift and satisfaction-driven strategy switching: tested by box1, not supported. AR(1) satisfaction autocorrelation test queued (R143, box5).
+
 ## Recommended uploads for the day
 (to be filled)
