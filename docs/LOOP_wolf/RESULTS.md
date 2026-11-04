@@ -44,3 +44,12 @@ Split-half reliabilities: per-user has-click r +0.018, clicked slot +0.013, item
 item exposure diversity +0.076, user history coherence +0.118. Screens: coherence (gate) 0 / -0.0000347; item / slate targeting
 -0.0000004 / -0.0000042; user / item exposure diversity 0 / -0.0000164; item repeat bonus -0.0000072; item x time bucket -0.0000032.
 Verdict: no new trait beyond taste / popularity / repeat; remaining headroom is estimation (F24-type).
+W6 final val (box1 wolfin c4 joint start, BL5, 2 seeds = docs/LOOP_wolf/out/wolf_w6_va.npy 99c4c024): ADD +0.0000173 [-1.9 3.7 2.6 2.5] 3/4
+g 0.03 P 0.945 p10 +5.5e-6; 6 seeds +0.0000165 3/4 P 0.91. Eval side wolf_w6_ev.npy b325568d (C7 joint + eval-history warm-ups).
+
+## W6b = W6 + per-user intercept a_u ~ N(a, SA^2) sampled jointly in the user posterior — ALIVE on screen (00:4x)
+SA sweep (2 seeds each, ADD on P4): 0 +0.0000173 (3/4) | 0.3 +0.0000212 (3/4, P 0.937) | **0.5 +0.0000245 [0.0 3.6 3.0 3.2] 4/4 g 0.035 P 0.960
+p10 +8.2e-6** | 0.8 +0.0000213 (3/4) | 1.2 +0.0000215 (4/4, P 0.943). Flat for SA >= 0.3, so the pick has little selection bias.
+SA 0.5: alone 0.78005; row corr F24 0.80, R102 0.06, W6 0.97; event corr F24 0.30, R102 0.15.
+Files docs/LOOP_wolf/out/wolf_w6b_va.npy f35f2475 / wolf_w6b_ev.npy c5e21f22 (ev row corr F24 0.84, R102 0.07).
+Note: binary uploads to GitHub releases are blocked by this container's proxy (JSON bodies only); files go via branch loop-wolf.
