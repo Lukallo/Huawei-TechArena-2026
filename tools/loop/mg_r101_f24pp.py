@@ -34,7 +34,7 @@ say(f'events < C4 {len(pe):,}, warm-up clicks {len(k):,}, beta {B}')
 JLW = float(os.environ.get('JLWARM', 1)); LWARM_J = JLW   # R123: warm-up likelihood weight inside the joint MAP fit
 JBUA = float(os.environ.get('JBUA', 0))   # R151: per-user beta inside the joint MAP fit (same evidence z as BUA)
 _zj = np.log1p((nev + nwarm).numpy()); _zj = (_zj - _zj.mean()) / _zj.std(); Bj = torch.from_numpy((B * np.exp(JBUA * _zj)).astype(np.float32))
-cache = f'{OUTD}/joint_b{B:g}' + (f'_jlw{JLW:g}' if JLW != 1 else '') + (f'_jbua{JBUA:g}' if JBUA else '') + '.npz'
+cache = f'{OUTD}/joint_b{B:g}' + (f'_jlw{JLW:g}' if JLW != 1 else '') + (f'_jbua{JBUA:g}' if JBUA else '') + (f'_cut{C4}' if C4 != T0 + 4 * DAY else '') + '.npz'   # cut in the name (mia 04:06)
 if os.path.exists(cache):
     z_ = np.load(cache); U = torch.from_numpy(z_['U']); V = torch.from_numpy(z_['V'])
 else:
