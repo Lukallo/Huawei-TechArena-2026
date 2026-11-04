@@ -118,3 +118,11 @@ KS 1.0 x BUA: 0 +0.99 / +1.18 (P 0.90, p10 +0.02); 0.45 +2.19 / +1.83 (0.84).
 **Re-check of the selected cell (BUA 0.3, KS 1.0) on fresh IS seeds 2-7: -0.05 / +1.16 (P 0.82); 8 seeds 0-7: +0.38 / +1.21 (P 0.84).**
 -> the +2.2 was IS noise in seeds 0-1 (jules: REPLACE-arm IS noise floor ~5e-6). VERDICT: per-user beta in W6b = ~+0.00001 over shipped P5,
 NOT confirmed; wolf_w6bu03 (b9326338 / 95b2493d) withdrawn as a ratkov95 rider. Lesson: average >= 6 IS seeds per grid cell before selecting.
+
+## Lee's small-sample bias: r2_u = max(0, (n Rbar^2 - 1)/(n - 1)) (Marsellus 02:23) — DEAD in both forms (02:5x)
+r2 from the user's clicked-item vectors < cut incl. warm-ups: users n >= 2 93-96 %, mean r2 0.27-0.32 (raw Rbar^2 0.37), corr(r2, log evidence) 0.10-0.17.
+(a) evidence variable in magpie's f24 per-user beta, SWAP for fm_f24 on P5, 5 IS seeds averaged per arm (diag/wolf_mg_f24_r2.py = mg_r101_f24pp.py + BUZ=r2/r2x/r2c),
+select {0,1} / confirm {2,3}, e-5: **bu03 (shipped log evidence, same seeds) +3.13 / +4.10 (P 0.984)** | r2 BUA 0.3 -5.61 / -7.71 (P 0.00) |
+r2 0.15 -3.50 / -3.53 | r2 -0.15 +0.71 / +1.06 (P 0.82) | r2 x log-evidence 0.3 -0.29 / -0.23 | bu03 + r2 at -0.1 +3.26 / +4.17 (= bu03) |
+bu03 + r2 at -0.2 +3.43 / +3.58. Concentration is not the sharpness signal; evidence volume is. No increment over bu03.
+(b) taste(b14) x r2 within-slate ADD on B176 (box3_B176_va 9a1f2aed): g 0 on 2/4 halves, -0.0000131; uncorrected Rbar^2 control g 0 everywhere.
