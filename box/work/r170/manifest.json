@@ -260,7 +260,10 @@
    "c3": "box6_mnlx_g6k20s23_c3_va.npy",
    "c3_md5": "f346f10c",
    "x_c4_col_md5": "b1db5b56",
-   "x_c3_col_md5": "aaf229e4"
+   "x_c3_col_md5": "aaf229e4",
+   "d6": "box6_mnlx_g6k20s23_d6_va.npy",
+   "d6_md5": "9a10212d",
+   "d6_cleared": "mia 12:18"
   },
   {
    "name": "box5_mnlx_g6s01_k16",
@@ -299,7 +302,10 @@
    "c3": "box6_j26k20a_c3_va.npy",
    "c3_md5": "8eafb593",
    "x_c4_col_md5": "adafda11",
-   "x_c3_col_md5": "567de63d"
+   "x_c3_col_md5": "567de63d",
+   "d6": "box6_j26k20a_d6_va.npy",
+   "d6_md5": "b59fa599",
+   "d6_cleared": "mia 12:18"
   },
   {
    "name": "box6_j26k24r18gs4",
