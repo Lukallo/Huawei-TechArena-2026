@@ -39,7 +39,7 @@ def score(B, drop=None):
     return B + sum(g * c for k, (g, c) in COMP.items() if k != drop) + (0.07 * F24 if drop == "swap_jb015" else 0.0)
 
 
-if __name__ == "__main__":
+if __name__ == "__main__" and not os.environ.get("ADDC"):
     with mp.get_context("fork").Pool(4) as P:
         BB = [b - 0.07 * F24 for b in P.map(H.half_base, [(h, None) for h in range(4)])]
     p5 = [roc_auc_score(y[~HV[h]], (BB[h] + 0.07 * F24)[~HV[h]]) for h in range(4)]
@@ -57,3 +57,25 @@ if __name__ == "__main__":
             full = d.mean()
         else:
             print(f"  remove {drop:16s}: 4-half mean {d.mean():+.6f}  (component's marginal {full - d.mean():+.6f})", flush=True)
+
+
+def add_gate(cand_path, grid=np.r_[-0.05, -0.04, -0.03, -0.025, -0.02, -0.015, -0.01, -0.005, 0.0, 0.005, 0.01, 0.02, 0.03]):
+    """ADD one column on the fixed set: g picked per train half, test-half delta, stitched confirm-half bootstrap."""
+    c = L(cand_path)
+    with mp.get_context("fork").Pool(4) as P:
+        BB = [b - 0.07 * F24 for b in P.map(H.half_base, [(h, None) for h in range(4)])]
+    d, gs = [], []; sb = np.zeros(len(y)); sc = np.zeros(len(y))
+    for h in range(4):
+        tr, te = HV[h], ~HV[h]; s0 = score(BB[h])
+        g = grid[int(np.argmax([roc_auc_score(y[tr], s0[tr] + g * c[tr]) for g in grid]))]; s1 = s0 + g * c
+        d.append(roc_auc_score(y[te], s1[te]) - roc_auc_score(y[te], s0[te])); gs.append(g)
+        if h >= 2:
+            sb[te] = s0[te]; sc[te] = s1[te]
+    d = np.array(d); bt = H.wauc_boot(sc) - H.wauc_boot(sb); Pp = (bt > 0).mean()
+    print(f"ADD {os.path.basename(cand_path)} on set {sorted(COMP)}: select {np.round(d[:2] * 1e5, 1)} confirm {np.round(d[2:] * 1e5, 1)}e-5  "
+          f"4-half {d.mean():+.6f}  g {gs}  confirm-boot P {Pp:.3f} p10 {np.percentile(bt, 10):+.6f}  -> "
+          f"{'PASS' if d[2] > 0 and d[3] > 0 and Pp >= 0.85 else 'fail'}", flush=True)
+
+
+if __name__ == "__main__" and os.environ.get("ADDC"):
+    add_gate(os.environ["ADDC"])
