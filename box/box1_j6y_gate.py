@@ -8,10 +8,14 @@ import os, glob, numpy as np
 from scipy.special import ndtri
 from scipy.stats import rankdata
 from sklearn.metrics import roc_auc_score as A
-ARM = os.environ["ARM"]; O = "box/work/j6b1/out"; L = lambda p: np.load(p).astype(float).ravel(); zs = lambda x: (x - x.mean()) / x.std()
+import re
+ARM = os.environ["ARM"]; O = os.environ.get("ODIR", "box/work/j6b1/out"); PAT = os.environ.get("PAT")   # PAT: regex on the file name before _<mode>.npy
+L = lambda p: np.load(p).astype(float).ravel(); zs = lambda x: (x - x.mean()) / x.std()
 pr = lambda v: ndtri(rankdata(v) / (len(v) + 1))
 def col(mode):
-    fs = sorted(glob.glob(f"{O}/jcl_{ARM}_b12_bua0.45*_{mode}.npy")); return zs(np.mean([L(f) for f in fs], 0)), len(fs)
+    if PAT: fs = sorted(f for f in glob.glob(f"{O}/jcl_*_{mode}.npy") if re.fullmatch(PAT, os.path.basename(f)[:-len(f"_{mode}.npy")]))
+    else: fs = sorted(glob.glob(f"{O}/jcl_{ARM}_b12_bua0.45*_{mode}.npy"))
+    return zs(np.mean([L(f) for f in fs], 0)), len(fs)
 G = np.round(np.arange(-0.05, 0.0801, 0.0025), 4)
 def halves(n):
     r = np.random.default_rng(0); E = n // 10; return [np.repeat(r.random(E) < 0.5, 10) for _ in range(2)]
