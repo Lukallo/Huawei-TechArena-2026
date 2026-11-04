@@ -26,6 +26,8 @@ block b is NOT event b — use rows_of(evs) / hc[event]).
 | 12 | skips as evidence | user's skip-mean direction w -0.56 given the click Rocchio (within +0.004, grows with skip count) although corr(click-Rocchio, skip-mean) = +0.22 | expo2.py |
 | 14 | eval slates vs val / d6 slates (label-free) | identical: repeat share 0.0254 vs 0.0250 / 0.0257, taste tilt 0.042 vs 0.048 / 0.044, max cos 0.591 vs 0.599 / 0.593, popularity quantile 0.660 all; only item-CTR sd is lower at C7 (better estimated) | evalshift.py |
 | 15 | f24n (f24 + per-event noise sigma 0.2 in the predictive) | DEAD on the real gate (box1): swap vs shipped f24 confirm -0.0000116 (P 0.12), paired vs SIG 0 -0.0000132; d6 +0.000045 | box/fableA_f24n*.py |
+| 16 | eval delay tail | 10.6 % of eval events have delay > 69 h (val pool 1.4 %, none > 72 h); they are thin users (h_len 5-7, 2-4 pre-cut events, 8-16 % with no train events) where P5 is ~0.04 weaker; a log-delay or delay>48h event offset on P5 is exactly 0 (P5 is calibrated across delay) | delay.py, delay2.py |
+| 17 | cutoff-slope of hand-built within-slate pieces | not measurable with crude vectors: centred taste cos, taste x log-pop, relu(cos)^2 are all <= 0 on the 18-member rank-mean at C3 and at C4 and on P5 | slope2.py |
 | 13 | repeat bonus | constant ~0.8-1.2 in utility; count / recency / cos interactions change NLL by <= 0.001 | repeat.py |
 
 ## Reading
