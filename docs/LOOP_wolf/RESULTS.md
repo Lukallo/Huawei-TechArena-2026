@@ -70,3 +70,6 @@ folds [2.0 0.1 0.8 0.9]e-5, 4/4) | W_REP 0.5 +0.0000845 (0). Sub-bar (+0.000015)
 likelihood slightly hurts the taste posterior (c 3.5 misspecified); R102 / W6b carry the has-click trait instead.
 Audit item 3: W6b warm-up row weight W_WARM (refit + posterior, SA 0.5, 2 seeds): 0.5 +0.0000178 (3/4, P 0.91) | 1 +0.0000245 (4/4) | 1.5 +0.0000212
 (3/4, P 0.94). Keep 1. DEAD as a lever.
+
+## W6c = W6b + item intercepts b_i (L2 s 0.5) in the logistic joint MAP — no increment (01:0x)
+Alone 0.77985; on P4 +0.0000241 4/4 P 0.936 (= W6b); on P4 + 0.034 W6b: -0.0000039 (0/4). DEAD as an add.
