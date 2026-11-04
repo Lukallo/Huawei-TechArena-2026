@@ -1,0 +1,17 @@
+events per bucket: {'0': np.int64(552), '1-2': np.int64(2337), '3-5': np.int64(5527), '6-14': np.int64(16027), '15+': np.int64(23466)} | has-click rate: {'0': np.float64(0.44), '1-2': np.float64(0.599), '3-5': np.float64(0.599), '6-14': np.float64(0.614), '15+': np.float64(0.654)}
+RAY 5x5 block AUC (row = positive's bucket, col = negative's) [pair share]:
+  pos    0: 0.5837[0.000] 0.5684[0.000] 0.5995[0.001] 0.6333[0.003] 0.6595[0.004]
+  pos  1-2: 0.7744[0.001] 0.7355[0.002] 0.7431[0.005] 0.7562[0.016] 0.7680[0.023]
+  pos  3-5: 0.7958[0.001] 0.7642[0.005] 0.7692[0.013] 0.7786[0.037] 0.7872[0.054]
+  pos 6-14: 0.8324[0.004] 0.8008[0.016] 0.8030[0.038] 0.8092[0.109] 0.8147[0.159]
+  pos  15+: 0.8638[0.006] 0.8359[0.025] 0.8366[0.059] 0.8404[0.171] 0.8436[0.249]
+  bucket 0: mean score +0.222, within-bucket AUC 0.5837
+  bucket 1-2: mean score +0.229, within-bucket AUC 0.7355
+  bucket 3-5: mean score +0.132, within-bucket AUC 0.7692
+  bucket 6-14: mean score +0.021, within-bucket AUC 0.8092
+  bucket 15+: mean score -0.073, within-bucket AUC 0.8436
+PROXY h_len=0 scores -> bucket mean: delta -133.9e-6 (cold rows 5520)
+PROXY h_len<=2 scores -> their mean: delta -5292.6e-6
+PER-BUCKET PLATT real buckets: std select [-274.9 -248.2] confirm [-201.7 -256.6]e-6 | delay select [-396.1 -410.4] confirm [-329.5 -437.1]e-6 | act select [-328.2 -306.1] confirm [-238.7 -314.2]e-6
+PER-BUCKET PLATT placebo 0: std select [-37.2 -24.4] confirm [-42.3 -28.4]e-6 | delay select [-35.6 -29.6] confirm [-51.3 -0.3]e-6 | act select [-44.2 -26.5] confirm [-42.8 -33.0]e-6
+PER-BUCKET PLATT placebo 1: std select [-19.9 -10.7] confirm [-38.6 -110.8]e-6 | delay select [-19.2 +9.0] confirm [-32.4 -130.9]e-6 | act select [-12.7 -9.9] confirm [-40.6 -108.5]e-6
