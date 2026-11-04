@@ -1,0 +1,9 @@
+md5 2200f7eae918c16e086a9a4852dafe75 == posted 2200f7eae918c16e086a9a4852dafe75
+header ['rowid', 'predicted_probability'] OK
+rows 529,390 vs eval 529,390 OK
+rowid set == eval.npz: True; duplicates 0
+finite True; range [1.9e-06, 0.9999981] in [0, 1]: True
+order == submission_r6_rg.csv: True
+Spearman vs box2_PROBE_P5.csv: 0.999763
+Spearman vs PREV >= 0.995: True
+PRECHECK PASS
