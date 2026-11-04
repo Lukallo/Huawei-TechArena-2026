@@ -12,11 +12,8 @@ cu=(P['c0']+P['sigma']*ZU[eu]).astype(np.float64)
 imp=np.log1p(np.bincount(C.ravel(),minlength=NI).astype(float)); imp=(imp-imp.mean())/imp.std(); qn=np.random.default_rng(12).standard_normal(NI)
 warm=np.bincount(tw['Wu'],minlength=NU); TGT=dict(has=.629016,empty=.429144,item=.00015765661831895137,corr=.1445,persist=.085241)
 SET=[]
-for QS,QRHO,EM,ST in itertools.product([.20,.25],[.10,.15,.20],[0.0,.6,.8],['none','lam.1','lam.2']):
+for QS,QRHO,EM,ST in itertools.product([.21,.22,.23],[.10,.12,.14],[0.0,.2],['lam.10','lam.12','lam.15']):
     SET.append(dict(QS=QS,QRHO=QRHO,empty=EM,state=ST,choice='mnl'))
-for QS,EM in itertools.product([.20,.25],[.6,.8]):
-    for ST in ['none','lam.1']:
-        SET.append(dict(QS=QS,QRHO=.15,empty=EM,state=ST,choice='prop'))
 
 def p_mnl(zr,cr):
     mx=np.maximum(zr.max(1),cr); ez=np.exp(zr-mx[:,None]); den=ez.sum(1)+np.exp(cr-mx); return ez/den[:,None]
@@ -41,7 +38,7 @@ def stats(y):
     return dict(has=float(has.mean()),empty=float(has[Lev==0].mean()),item=item,corr=corr,persist=persist)
 def one(cfg):
     q=(cfg['QS']*(cfg['QRHO']*imp+np.sqrt(1-cfg['QRHO']**2)*qn))[C]; zq=z+q; base=cu+cfg['empty']*(Lev==0)
-    lam={'none':0.0,'lam.1':.1,'lam.2':.2}[cfg['state']]
+    lam={'none':0.0,'lam.10':.10,'lam.12':.12,'lam.15':.15}[cfg['state']]
     def ev(s):
         if lam: return state_draw(zq,base+s,lam,seed=7)
         return draw(zq,base+s,cfg['choice'],seed=7)
@@ -63,5 +60,5 @@ if __name__=='__main__':
     for r in rows[:20]:
         print(f"{r['QS']}\t{r['QRHO']}\t{r['empty_shift']}\t{r['state']}\t{r['choice']}\t{r['s']:.3f}\t{r['has']:.4f}\t{r['empty']:.4f}\t{r['item']:.6f}\t{r['corr']:.4f}\t{r['persist']:.4f}\t{r['err']:.2f}")
     print('real\t\t\t\t\t\t0.6290\t0.4291\t0.000158\t0.1445\t0.0852\t')
-    import pandas as pd; pd.DataFrame(rows).to_csv('research_notes/2026-11-04_box6_r136_parallel.tsv',sep='\t',index=False)
+    import pandas as pd; pd.DataFrame(rows).to_csv('research_notes/2026-11-04_box6_r136_parallel2.tsv',sep='\t',index=False)
     print('R136_PARALLEL_DONE')
