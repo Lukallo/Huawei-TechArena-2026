@@ -39,3 +39,16 @@ use the same item shrink), one LightGBM bag on the K24 cache, house halves, read
 Est. Δ global through the stack +0.0001..+0.0005 (structural-alone +0.0036 vs the shipped form; GBDT impression columns will
 absorb part). Risk: low; item-level and cross-event, so it should transfer; check that the vMF predictive integral still uses `Ai`
 consistently (the same `Vi = Vs*Ai` enters k2).
+
+## 4. Confirmation inside the vMF posterior-PREDICTIVE score (`kc8_item_conc_predictive.py`, the form the pipeline uses)
+pp = log C_8(κ_u) − log C_8(|κ_u μ_u + β A_j v_j|), M_u = β(Σv_click − w Σv_skip) from pre-C5 rows, held-out day, ALL users:
+| β, w | no item shrink | A(2n) (pipeline) | A(2.55n) | A(2n + 0.1m) | A(2.55n + 0.1m) | A(n + 0.2m) |
+|---|---|---|---|---|---|---|
+| 4.6, 0.03 — all users | 0.8051 | 0.8001 | 0.8016 | 0.8059 | 0.8060 | **0.8062** |
+| 4.6, 0.03 — users with ≤2 pre clicks | 0.6937 | 0.6828 | 0.6852 | 0.6939 | 0.6941 | **0.6953** |
+| 4.6, 0.03 — users ≥3 clicks | 0.8152 | 0.8107 | 0.8121 | 0.8160 | 0.8161 | **0.8162** |
+| 6.7, 0.1 — all users | 0.8020 | 0.7976 | 0.7991 | 0.8032 | 0.8032 | **0.8034** |
+Rare-item rows (n<3): A(2n) 0.7484 → A(2n+0.1m) 0.7627. So inside the predictive the impression-aware concentration is worth
++0.006 global and +0.0125 on the ≤2-click users (the diagnosed cohort) over the shipped click-only form, on the structural score.
+Note the shipped click-only shrink is WORSE than no item shrink at all on this held-out day (0.8001 vs 0.8051): with unit sphfit
+vectors already pinned by impressions, zeroing rare items' directions throws information away.
