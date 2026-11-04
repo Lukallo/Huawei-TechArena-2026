@@ -1,20 +1,20 @@
 # Phase 1 leaderboard (semi-live)
 
-Fetched 2026-11-04 22:50 UTC. 75 teams. Changes since the previous fetch are marked.
+Fetched 2026-11-04 23:05 UTC. 75 teams. Changes since the previous fetch are marked.
 
 **Learn2RecSmartly: #17 at 0.832926.** #15 is 0.833103, so we are below the line by 0.000177.
 
 | # | Team | Score | Change |
 |---|---|---|---|
-| 1 | Cybots | 0.834683 |  |
-| 2 | Latent Space | 0.834673 |  |
+| 1 | Latent Space | 0.834695 | +0.000022 |
+| 2 | Cybots | 0.834683 |  |
 | 3 | NextToken | 0.834618 |  |
 | 4 | Access [-1] | 0.834569 |  |
 | 5 | The Dark Triad | 0.833923 |  |
-| 6 | CSDT | 0.833477 |  |
-| 7 | Him-An | 0.833476 |  |
-| 8 | SSS | 0.833410 |  |
-| 9 | prjkt-avengers | 0.833319 | +0.000035 |
+| 6 | SSS | 0.833577 | +0.000167 |
+| 7 | CSDT | 0.833477 |  |
+| 8 | Him-An | 0.833476 |  |
+| 9 | prjkt-avengers | 0.833319 |  |
 | 10 | Slopify⁶⁷ | 0.833314 |  |
 | 11 | What?! | 0.833206 |  |
 | 12 | Technological University Dublin | 0.833180 |  |
@@ -22,12 +22,12 @@ Fetched 2026-11-04 22:50 UTC. 75 teams. Changes since the previous fetch are mar
 | 14 | free lunch | 0.833104 |  |
 | 15 ✂ | Team Signal | 0.833103 |  |
 | 16 | PROMETHEUS | 0.833045 |  |
-| 17 | **Learn2RecSmartly** | 0.832926 | +0.000012 |
+| 17 | **Learn2RecSmartly** | 0.832926 |  |
 | 18 | P3 Labs | 0.832748 |  |
 | 19 | YLZ | 0.832606 |  |
 | 20 | Nova | 0.832499 |  |
 | 21 | Epsilon | 0.831984 |  |
-| 22 | Recommended For You | 0.831899 | +0.000002 |
+| 22 | Recommended For You | 0.831899 |  |
 | 23 | Vitality | 0.831692 |  |
 | 24 | the recommenders | 0.831691 |  |
 | 25 | MUnemployed | 0.831363 |  |
@@ -61,13 +61,13 @@ Fetched 2026-11-04 22:50 UTC. 75 teams. Changes since the previous fetch are mar
 | 53 | NextClick AI | 0.823268 |  |
 | 54 | Overfitters | 0.822518 |  |
 | 55 | Tourist | 0.822340 |  |
-| 56 | LocalPulse | 0.822277 | +0.000034 |
+| 56 | LocalPulse | 0.822277 |  |
 | 57 | Six Six Six | 0.822039 |  |
 | 58 | this is our awesome project | 0.821358 |  |
 | 59 | SPB | 0.820842 |  |
 | 60 | ChaiScript | 0.819799 |  |
-| 61 | UCD Hack Club | 0.819557 |  |
-| 62 | TCD Top-K | 0.818961 | +0.000457 |
+| 61 | TCD Top-K | 0.819783 | +0.000822 |
+| 62 | UCD Hack Club | 0.819557 |  |
 | 63 | UOG | 0.817241 |  |
 | 64 | Algorithmic Frontier: Generative Sequential Recommendation | 0.816794 |  |
 | 65 | giv us j*b | 0.815077 |  |
