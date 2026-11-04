@@ -1,0 +1,51 @@
+[     1s] real V files: sphfit_c1737417600_k24_r25gb1.npy, sphfit_c1737504000_k24_r25gb1.npy, sphfit_c1737590400_k24_r25gb1.npy, sphfit_c1737676800_k24_r25gb1.npy
+[     1s] [real] cut 0 = day 1: events < cut 98,514
+[     1s] [real] cut 1 = day 2: events < cut 197,017
+[     1s] [real] cut 2 = day 3: events < cut 295,114
+[     1s] [real] cut 3 = day 4: events < cut 392,831
+[     5s] [real] train frame cut day 1: 47,919 events, no-click share 0.363
+[     9s] [real] train frame cut day 2: 43,892 events, no-click share 0.365
+[    13s] [real] train frame cut day 3: 34,912 events, no-click share 0.373
+[    18s] [twin box/work/r172/c4_s6] train.npz: 392,831 events < 1737676800, history rows 6,557,598 (mean len 16.69), click rate 0.0629, vectors sphfit_c1737676800_k24_r172.npy
+[    18s] [twin:c4_s6] cut 0 = day 1: events < cut 98,514
+[    18s] [twin:c4_s6] cut 1 = day 2: events < cut 197,017
+[    18s] [twin:c4_s6] cut 2 = day 3: events < cut 295,114
+[    18s] [twin:c4_s6] cut 3 = day 4: events < cut 392,831
+[    18s] [twin box/work/r172/c4_s7] train.npz: 392,831 events < 1737676800, history rows 6,558,836 (mean len 16.70), click rate 0.0631, vectors sphfit_c1737676800_k24_r172.npy
+[    18s] [twin:c4_s7] cut 0 = day 1: events < cut 98,514
+[    18s] [twin:c4_s7] cut 1 = day 2: events < cut 197,017
+[    18s] [twin:c4_s7] cut 2 = day 3: events < cut 295,114
+[    18s] [twin:c4_s7] cut 3 = day 4: events < cut 392,831
+[    23s] [twin:c4_s6] train frame cut day 1: 47,919 events, no-click share 0.376
+[    27s] [twin:c4_s6] train frame cut day 2: 43,892 events, no-click share 0.374
+[    30s] [twin:c4_s6] train frame cut day 3: 34,912 events, no-click share 0.375
+[    35s] [twin:c4_s7] train frame cut day 1: 47,919 events, no-click share 0.374
+[    40s] [twin:c4_s7] train frame cut day 2: 43,892 events, no-click share 0.370
+[    44s] [twin:c4_s7] train frame cut day 3: 34,912 events, no-click share 0.368
+[    44s] pretrain events 253,446 from 2 twin(s)
+[    44s] train events 126,723 (tokens/event 101), score events 47,909, score rows 479,090
+[    44s] NP11 params 127,810; D 64, MAXEV 8, NTOK 101, BS 256, EPOCHS 4 (+ 2 pretrain), lr 0.002, threads 24
+[   161s] PRETRAIN ep 0 batch 200/991 loss 1.9762
+[   276s] PRETRAIN ep 0 batch 400/991 loss 1.8445
+[   391s] PRETRAIN ep 0 batch 600/991 loss 1.7937
+[   503s] PRETRAIN ep 0 batch 800/991 loss 1.7662
+[   622s] PRETRAIN EPOCH 0: train loss 1.7499; real score-frame global AUC 0.80325 (information only; LAST epoch is the member)
+[   734s] PRETRAIN ep 1 batch 200/991 loss 1.6854
+[   846s] PRETRAIN ep 1 batch 400/991 loss 1.6834
+[   956s] PRETRAIN ep 1 batch 600/991 loss 1.6820
+[  1067s] PRETRAIN ep 1 batch 800/991 loss 1.6805
+[  1186s] PRETRAIN EPOCH 1: train loss 1.6796; real score-frame global AUC 0.80383 (information only; LAST epoch is the member)
+[  1186s] pretrained-only net on the real score frame: AUC 0.80383 -> box/work/fableB/fableB_np11pt_va_s7_pre.npy (diagnostic)
+[  1299s] REAL ep 0 batch 200/496 loss 1.7721
+[  1415s] REAL ep 0 batch 400/496 loss 1.7696
+[  1480s] REAL EPOCH 0: train loss 1.7709; real score-frame global AUC 0.80484 (information only; LAST epoch is the member)
+[  1600s] REAL ep 1 batch 200/496 loss 1.7685
+[  1753s] REAL ep 1 batch 400/496 loss 1.7644
+[  1937s] REAL EPOCH 1: train loss 1.7668; real score-frame global AUC 0.80582 (information only; LAST epoch is the member)
+[  2268s] REAL ep 2 batch 200/496 loss 1.7600
+[  2690s] REAL ep 2 batch 400/496 loss 1.7592
+[  2902s] REAL EPOCH 2: train loss 1.7642; real score-frame global AUC 0.80620 (information only; LAST epoch is the member)
+[  3306s] REAL ep 3 batch 200/496 loss 1.7595
+[  3618s] REAL ep 3 batch 400/496 loss 1.7599
+[  3816s] REAL EPOCH 3: train loss 1.7578; real score-frame global AUC 0.80637 (information only; LAST epoch is the member)
+[  3816s] DONE fableB_np11pt_va_s7: 479,090 rows -> box/work/fableB/fableB_np11pt_va_s7.npy; final AUC 0.80637
