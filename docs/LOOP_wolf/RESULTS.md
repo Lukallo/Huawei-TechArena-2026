@@ -86,3 +86,16 @@ alone 0.7761 / 0.7718 (W6b 0.7801). DEAD (worse than W6b).
 Alone 0.77752; on P5 -0.0000028 (g 0 on 3 halves); on P4 +0.0000082 (3/4, P 0.90) vs W6b +0.0000245. The MAP intercept takes the
 has-click level out of u's fit and the posterior loses it.
 W6b 6- and 10-seed bags committed to docs/LOOP_wolf/out/ (wolf_w6b6_*, wolf_w6b10_*) for box1's swap test.
+
+## W6b twin from the R10-start MNL V — DEAD: corr 0.993 with W6b, on P6 -0.0000032 (0/4).
+
+## Within-slate interaction offsets (box4 s2pt form; R25 V, Rocchio u incl. history < cut), on P6 (01:4x, diag/wolf_inter.py) — ALL DEAD
+repeat x taste g 0 (+0.0000000); user activity x taste -0.0000020 (0/4); item clicks x user activity -0.0000038 (2/4, g < 0);
+item age (log hours since first impression) x taste -0.0000026 (2/4). va/ev files in /home/user/work/inter (not shipped).
+
+## Discoverer round 3 (Fable, 01:0x-01:4x): no new raw information source — QUEUE.md R3.1-R3.4
+Eval: 52,939 events = 52,939 users, 0 history entries >= C7 (no cross-event eval leak). R3.2 item-item co-click lift DEAD (P5 -0.0000031).
+R3.1 event random intercept in W6b: replaces W6b (+0.000004 swap), adds 0. R3.4 per-user slope DEAD (agrees with my SB test).
+**R3.3 hybrid** (W6b's logistic posterior, predictive conditioned on <= 1 click per slate: per sample MNL with utilities a_u + 5 u.v, outside 0):
+alone 0.78825; on P4 +0.0000459 (3/4, P 0.98) vs W6b +0.0000245; as a SWAP for W6b on P5 (3-seed) +0.0000045 honest (3/4, P 0.94) — sub-bar.
+Files /home/user/work/disc3/r33_se0.8_mnl_s012_va.npy (df5f36dd), ev single seed r31_se0.8_sa0.5_s0_mnl_ev.npy (74fc78b3).

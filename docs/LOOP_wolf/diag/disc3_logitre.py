@@ -14,8 +14,8 @@ torch.set_num_threads(int(os.environ.get('NT', 2))); SEED = int(os.environ.get('
 SA = float(os.environ.get('SA', 0.5)); SE = float(os.environ.get('SE', 0.8)); SB = float(os.environ.get('SB', 0)); GAMMA = float(os.environ.get('GAMMA', 0))
 Q = int(os.environ.get('Q', 5)); K = int(os.environ.get('K', 96)); KS = float(os.environ.get('KS', 0.7)); BL = float(os.environ.get('BL', 5)); CH = int(os.environ.get('CH', 1000))
 WARM_RE = int(os.environ.get('WARM_RE', 1))   # 1: warm-up singleton rows also get the a_e integral; 0: plain Bernoulli
-T0, DAY, NU, NI = 1737331200, 86400, 54456, 50000; CUT = T0 + 4 * DAY
-JOINT = os.environ.get('JOINT', '/home/user/work/w6/logit_bl5_wf_s0.npz'); OUTD = os.environ.get('OUTD', '/home/user/work/disc3'); os.makedirs(OUTD, exist_ok=True)
+MODE = os.environ.get('MODE', 'va'); T0, DAY, NU, NI = 1737331200, 86400, 54456, 50000; CUT = T0 + (4 if MODE == 'va' else 7) * DAY
+JOINT = os.environ.get('JOINT', '/home/user/work/w6/logit_bl5_wf_s0.npz' if MODE == 'va' else '/home/user/work/w6/logit_bl5_ev_wf_s0.npz'); OUTD = os.environ.get('OUTD', '/home/user/work/disc3'); os.makedirs(OUTD, exist_ok=True)
 TAG = os.environ.get('TAG', f'r31_se{SE:g}_sa{SA:g}' + (f'_sb{SB:g}' if SB else '') + (f'_g{GAMMA:g}' if GAMMA else '') + ('' if WARM_RE else '_nowre') + f'_s{SEED}')
 T = np.load('/home/user/cdev/data/train.npz'); T = {k: T[k] for k in T.files}; o = np.argsort(T['r_ev'], kind='stable')
 cand = T['r_item'][o].reshape(-1, 10).astype(np.int64); yev = T['r_click'][o].reshape(-1, 10)
@@ -31,8 +31,15 @@ def rep_flag(ev_idx, items):
 rrep_np = rep_flag(pe[ev_np], rI_np) if GAMMA else np.zeros(len(rI_np), np.float32)
 hu = np.repeat(T['e_user'].astype(np.int64), np.diff(hoff)); m = hts < T0
 key = lambda u, i, ts: (u.astype(np.int64) * NI + i) * (1 << 22) + (ts - T0 + 30 * DAY) // 60
-k = np.unique(key(hu[m], hitem[m], hts[m])); wu_np = k // (NI * (1 << 22)); wi_np = (k // (1 << 22)) % NI
-say(f'events < C4 {NE:,}, warm-up keys {len(k):,}, repeat rows {int(rrep_np.sum()):,}; SE {SE} SA {SA} SB {SB} GAMMA {GAMMA} Q {Q} K {K} seed {SEED}')
+k = np.unique(key(hu[m], hitem[m], hts[m]))
+if MODE == 'ev':   # eval histories strictly before their own event, deduped vs train warm-ups and labelled train clicks (as wolf_logitpp ev)
+    EV = np.load('/home/user/cdev/data/eval.npz'); EV = {kk: EV[kk] for kk in EV.files}
+    xu = np.repeat(EV['e_user'].astype(np.int64), np.diff(EV['h_off'])); xts = np.repeat(EV['e_ts'], np.diff(EV['h_off'])); mm = EV['h_ts'] < xts
+    ke = np.unique(key(xu[mm], EV['h_item'][mm].astype(np.int64), EV['h_ts'][mm]))
+    c1 = T['r_click'] == 1; kl = np.unique(key(T['r_user'][c1], T['r_item'][c1].astype(np.int64), T['e_ts'][T['r_ev'][c1]]))
+    k = np.union1d(k, np.setdiff1d(ke, np.union1d(k, kl)))
+wu_np = k // (NI * (1 << 22)); wi_np = (k // (1 << 22)) % NI
+say(f'mode {MODE}: events < cut {NE:,}, warm-up keys {len(k):,}, repeat rows {int(rrep_np.sum()):,}; SE {SE} SA {SA} SB {SB} GAMMA {GAMMA} Q {Q} K {K} seed {SEED}')
 AU = np.concatenate([eu_np, wu_np]); AI = np.concatenate([rI_np, wi_np]); AY = np.concatenate([ry_np, np.ones(len(wu_np), np.float32)])
 AE = np.concatenate([ev_np, NE + np.arange(len(wu_np))]); AREP = np.concatenate([rrep_np, np.zeros(len(wu_np), np.float32)])
 AISW = np.concatenate([np.zeros(len(eu_np), bool), np.ones(len(wu_np), bool)])   # warm-up row flag
@@ -59,9 +66,13 @@ xg, wg = np.polynomial.hermite_e.hermegauss(Q); xg = (xg * SE).astype(np.float32
 xg_t = torch.from_numpy(xg)
 oa = np.argsort(AU, kind='stable'); AUs, AIs, AYs, AEs, AREPs, AWs = AU[oa], AI[oa], AY[oa], AE[oa], AREP[oa], AISW[oa]; off = np.searchsorted(AUs, np.arange(NU + 1))
 AIs_t, AYs_t, AREPs_t = torch.from_numpy(AIs), torch.from_numpy(AYs), torch.from_numpy(AREPs)
-PZ = np.load('/home/user/cdev/adx/pool_rg/pool_r6_rg.npz'); ri = PZ['va_rowidx']; y = PZ['y_va']
-vu = T['r_user'][ri].astype(np.int64); vi_np = T['r_item'][ri].astype(np.int64); vi = torch.from_numpy(vi_np)
-vrep = torch.from_numpy(rep_flag(T['r_ev'][ri], vi_np) if GAMMA else np.zeros(len(ri), np.float32))
+if MODE == 'va':
+    PZ = np.load('/home/user/cdev/adx/pool_rg/pool_r6_rg.npz'); ri = PZ['va_rowidx']; y = PZ['y_va']
+    vu = T['r_user'][ri].astype(np.int64); vi_np = T['r_item'][ri].astype(np.int64)
+    vrep = torch.from_numpy(rep_flag(T['r_ev'][ri], vi_np) if GAMMA else np.zeros(len(ri), np.float32))
+else:   # eval.npz row order (the OFF convention); GAMMA unsupported here
+    assert GAMMA == 0; vu = EV['r_user'].astype(np.int64); vi_np = EV['r_item'].astype(np.int64); vrep = torch.zeros(len(vu))
+vi = torch.from_numpy(vi_np)
 need = np.unique(vu); pred = np.zeros(len(vu)); qpp = np.zeros(len(vu)); ess = np.zeros(NU)
 vo = np.argsort(vu, kind='stable'); vus = vu[vo]; voff = np.searchsorted(vus, np.arange(NU + 1))
 def loglik_rows(zz, yy):
@@ -112,6 +123,7 @@ for s in range(0, len(need), CH):
     if s % (10 * CH) == 0: say(f'  users {s:,}/{len(need):,}')
 from sklearn.metrics import roc_auc_score as AUC
 lg = lambda p: np.log(p + 1e-9) - np.log(1 - p + 1e-9); std = lambda v: ((v - v.mean()) / v.std()).astype(np.float32)
-np.save(f'{OUTD}/{TAG}_va.npy', std(lg(pred))); np.save(f'{OUTD}/{TAG}_mnl_va.npy', std(np.log(qpp + 1e-9)))
-say(f'saved {OUTD}/{TAG}_va.npy: mean p {pred.mean():.4f}, AUC alone {AUC(y, pred):.5f}, ESS median {np.median(ess[need]):.1f}; '
-    f'hybrid q: mean {qpp.mean():.4f}, AUC alone {AUC(y, qpp):.5f}, corr(log q, logit p) {np.corrcoef(np.log(qpp + 1e-9), lg(pred))[0, 1]:.4f}')
+sx = '_va' if MODE == 'va' else '_ev'
+np.save(f'{OUTD}/{TAG}{sx}.npy', std(lg(pred))); np.save(f'{OUTD}/{TAG}_mnl{sx}.npy', std(np.log(qpp + 1e-9)))
+say(f'saved {OUTD}/{TAG}{sx}.npy: rows {len(pred):,}, mean p {pred.mean():.4f}, ESS median {np.median(ess[need]):.1f}; hybrid q mean {qpp.mean():.4f}, '
+    f'corr(log q, logit p) {np.corrcoef(np.log(qpp + 1e-9), lg(pred))[0, 1]:.4f}' + (f'; AUC alone p {AUC(y, pred):.5f}, q {AUC(y, qpp):.5f}' if MODE == 'va' else ''))

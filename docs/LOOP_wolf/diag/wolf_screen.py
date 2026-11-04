@@ -8,7 +8,7 @@ Arms: ADD (g z), MEAN (g event-mean z), DEMEAN (g (z - event mean)). Prints corr
 import os, sys, numpy as np
 BR = os.environ.get('BR', '/home/user/br'); POOL = os.environ.get('POOL', '/home/user/cdev/adx/pool_rg/pool_r6_rg.npz')
 y = np.load(POOL)['y_va'].astype(np.int8); N = len(y); E = N // 10
-base = np.load(os.environ.get('BASE', f'{BR}/box2_PROBE_P5_va.npy')).astype(np.float64)
+base = np.load(os.environ.get('BASE', f'{BR}/box2_PROBE_P6_va.npy')).astype(np.float64)
 F = np.load(f'{BR}/fm_f24_va.npy').astype(np.float64); R = np.load(f'{BR}/box3_r102_va.npy').astype(np.float64)
 evm = lambda v: v.reshape(E, 10).mean(1)
 
