@@ -36,11 +36,18 @@ have = {n: f"{W3}/c3/{n}_c3_va.npy" for n in names if os.path.exists(f"{W3}/c3/{
 miss = [n for n in names if n not in have]
 print(f"C3 members present {len(have)} / {len(names)}; missing: {miss}", flush=True)
 if miss and os.environ.get("REQUIRE_ALL", "1") == "1": sys.exit("REQUIRE_ALL: not every member exists at C3")
+if SMOKE and os.environ.get("SMOKE_HELD"):
+    for n in os.environ["SMOKE_HELD"].split(","): have.pop(n, None)
+HELD = [j for j, n in enumerate(names) if n not in have]   # declared fallback: C4 weight held (count from the same bag's control fit)
+AV = [j for j in range(len(names)) if j not in HELD]
+print(f"HELD at C4 weights: {[names[j] for j in HELD]}", flush=True)
+for n in names:
+    if n not in have and not SMOKE: have[n] = None
 X3 = (np.column_stack([rankdata(X3s[:, j]) / N3 for j in range(len(names))]) if SMOKE else
-      np.column_stack([rankdata(np.load(have[n]).astype(np.float64).ravel()) / N3 for n in names]))   # ranked within C3
+      np.column_stack([rankdata(np.load(have[n]).astype(np.float64).ravel()) / N3 if have[n] else np.zeros(N3) for n in names]))   # ranked within C3; held = unused zeros
 assert X3.shape[0] == N3
-a3 = np.array([AUC(Y3, X3[:, j]) for j in range(len(names))]); a4 = np.array([AUC(y4, X4[:, j]) for j in range(len(names))])
-rho = spearmanr(a3, a4).correlation
+a3 = np.array([AUC(Y3, X3[:, j]) if j in AV else np.nan for j in range(len(names))]); a4 = np.array([AUC(y4, X4[:, j]) for j in range(len(names))])
+rho = spearmanr(a3[AV], a4[AV]).correlation
 print(f"standalone AUC rank Spearman C3 vs C4 = {rho:.3f}{'  WARNING (< 0.8): C3 favours some families' if rho < 0.8 else ''}", flush=True)
 for n, x, z in sorted(zip(names, a3, a4), key=lambda t: -t[2]): print(f"  {n:24s} C4 {z:.5f}  C3 {x:.5f}", flush=True)
 
@@ -53,6 +60,16 @@ def caruana(parts, steps=48):
         j = max(range(len(cnt)), key=obj); cnt[j] += 1
         cur = [(c * t + X[:, j]) / (t + 1) for (X, _, _), c in zip(parts, cur)]
     return cnt
+def caruana_held(X3s, y3s, X4s, y4s, held_cnt, steps=48):
+    """arm W under the fallback: held members' counts fixed (from the same bag's control fit); the remaining
+    steps chosen among available members on 0.5 AUC_C3(available-only blend) + 0.5 AUC_C4(full blend)."""
+    cnt = held_cnt.astype(float).copy(); t4 = int(cnt.sum())
+    cur4 = (X4s[:, HELD] @ cnt[HELD] / t4) if t4 else np.zeros(len(y4s)); cur3 = np.zeros(len(y3s)); t3 = 0
+    for _ in range(steps - t4):
+        def obj(j): return 0.5 * AUC(y3s, (cur3 * t3 + X3s[:, j]) / (t3 + 1)) + 0.5 * AUC(y4s, (cur4 * t4 + X4s[:, j]) / (t4 + 1))
+        j = max(AV, key=obj); cnt[j] += 1
+        cur3 = (cur3 * t3 + X3s[:, j]) / (t3 + 1); cur4 = (cur4 * t4 + X4s[:, j]) / (t4 + 1); t3 += 1; t4 += 1
+    return cnt
 def evrows(mask_ev): return (np.flatnonzero(mask_ev)[:, None] * 10 + np.arange(10)).ravel()
 if os.environ.get("REPRO") == "1":   # mia / hattori: the CONTROL procedure on ALL C4 must reproduce P5's shipped Caruana counts
     evr = np.arange(E4)
@@ -63,6 +80,15 @@ if os.environ.get("REPRO") == "1":   # mia / hattori: the CONTROL procedure on A
     w = np.mean(ws, 0); ship = json.load(open("box/work/autob/zerotest/out/meta.json"))["zerotest"]["weights"]
     diff = max(abs(float(w[j]) - ship.get(n, 0.0)) for j, n in enumerate(names))
     print(f"REPRO control-on-all-C4 vs P5 shipped weights: max |count diff| = {diff:.4f}  {'IDENTICAL' if diff < 1e-9 else 'DIFFERS'}", flush=True)
+    # wolf 11:00 gap: the post form with the shipped weights must reproduce P5's shipped val side (catches a wrong OFF / R / J file)
+    wsh = np.array([ship.get(n, 0.0) for n in names])
+    p5hat = norm.ppf(rankdata(wblend(X4, wsh)) / (N4 + 1)) + R + 0.105 * J + OFF
+    p5 = np.load("box/work/autob/zerotest/out/zerotest_va.npy").astype(np.float64)   # = box2_PROBE_P5's val side (zero test, byte-identical CSV)
+    dd = float(np.abs(p5hat - p5).max()); nr = int((np.abs(p5hat - p5) > 1e-9).sum())
+    rk = np.abs(np.round(norm.cdf(p5 - (R + 0.105 * J + OFF)) * (N4 + 1)) - rankdata(wblend(X4, wsh))).max()   # summation order can swap near-tied ranks
+    a_hat, a_p5 = AUC(y4, p5hat), AUC(y4, p5)
+    ok = rk <= 1 and abs(a_hat - a_p5) < 1e-9
+    print(f"REPRO post(shipped weights) vs P5 shipped val side: {nr} rows differ, max |d| {dd:.2e}, max |rank diff| {rk:.0f}, AUC {a_hat:.9f} vs {a_p5:.9f}  {'OK (tie order only)' if ok else 'MISMATCH'}", flush=True)
     sys.exit(0)
 rng = np.random.default_rng(int(os.environ.get("HSEED", 0))); halves = []
 for rep in range(2):
@@ -74,7 +100,9 @@ def fit(args):
     sub4 = tr_ev & (r.random(E4) < 0.5); i4 = evrows(sub4)
     if arm == "control": return args, caruana([(X4[i4], y4[i4], 1.0)])
     sub3 = r.random(E3) < 0.5; i3 = evrows(sub3)
-    return args, caruana([(X3[i3], Y3[i3], 0.5), (X4[i4], y4[i4], 0.5)])
+    if not HELD: return args, caruana([(X3[i3], Y3[i3], 0.5), (X4[i4], y4[i4], 0.5)])
+    ctl = caruana([(X4[i4], y4[i4], 1.0)]); held_cnt = np.zeros(len(names)); held_cnt[HELD] = ctl[HELD]   # same bag sub-sample as control
+    return args, caruana_held(X3[i3], Y3[i3], X4[i4], y4[i4], held_cnt)
 jobs = [(h, a, b) for h in range(4) for a in ("control", "W") for b in range(NB)]
 with mp.get_context("fork").Pool(int(os.environ.get("NP", 48))) as P: out = dict(P.map(fit, jobs, chunksize=1))
 post = lambda w: norm.ppf(rankdata(wblend(X4, w)) / (N4 + 1)) + R + 0.105 * J + OFF
@@ -94,5 +122,15 @@ win = np.mean(d[2:]) > 0 and d[2] >= 0 and d[3] >= 0 and p >= 0.85 and np.mean(d
 wc = {n: round(float(np.mean([out[(h, 'control', b)][j] for h in range(4) for b in range(NB)])), 2) for j, n in enumerate(names)}
 ww = {n: round(float(np.mean([out[(h, 'W', b)][j] for h in range(4) for b in range(NB)])), 2) for j, n in enumerate(names)}
 print("mean counts control:", {k: v for k, v in wc.items() if v}, flush=True); print("mean counts W      :", {k: v for k, v in ww.items() if v}, flush=True)
+if os.environ.get("FINAL") == "1":   # R171 d6 leg: the weights R170 would ship = BAG-16 arm W on ALL C3 + ALL C4 (held at the all-C4 control count)
+    def _fin(b):
+        r = np.random.default_rng(1000 + b); s4 = r.random(E4) < 0.5; i4 = evrows(s4); s3 = r.random(E3) < 0.5; i3 = evrows(s3)
+        ctl = caruana([(X4[i4], y4[i4], 1.0)])
+        if not HELD: return ctl, caruana([(X3[i3], Y3[i3], 0.5), (X4[i4], y4[i4], 0.5)])
+        hc = np.zeros(len(names)); hc[HELD] = ctl[HELD]; return ctl, caruana_held(X3[i3], Y3[i3], X4[i4], y4[i4], hc)
+    with mp.get_context("fork").Pool(16) as P: fo = P.map(_fin, range(16))
+    wP5 = np.mean([a for a, _ in fo], 0); wW = np.mean([b for _, b in fo], 0)
+    json.dump({"names": names, "held": [names[j] for j in HELD], "w_p5_control_all_c4": wP5.tolist(), "w_r170_W": wW.tolist()}, open(f"{W3}/r170_final_weights.json", "w"), indent=1)
+    print("FINAL weights written: box/work/r170/r170_final_weights.json (control-on-all-C4 == P5's shipped counts by REPRO)", flush=True)
 print(f"R170 seed {os.environ.get('HSEED', 0)}: select [{d[0]*1e6:+.1f} {d[1]*1e6:+.1f}] confirm [{d[2]*1e6:+.1f} {d[3]*1e6:+.1f}]e-6 "
       f"confirm mean {np.mean(d[2:]):+.7f}; P {p:.3f} p10 {q:+.7f}{'  PASS' if win else '  FAIL'}", flush=True)

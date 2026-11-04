@@ -34,6 +34,8 @@ for f in sorted(glob.glob(f"{D}/*.parquet")):
     if kind == "score":
         c = int(p[1]); ea = np.setdiff1d(ev, d6ev); eb = np.setdiff1d(d6ev, ev)
         tie = len(ea) == len(eb) and np.array_equal(np.sort(eu[ea]), np.sort(eu[eb])) and set(zip(eu[ea].tolist(), ets[ea].tolist())) == set(zip(eu[eb].tolist(), ets[eb].tolist()))
+        if len(ea) == 0 and len(eb) > 0:   # restricted score frame: absent SCORE_ROWS events must each be a same-user same-ts tie (verified at export)
+            tie = all(any((eu[x] == eu[e]) and (ets[x] == ets[e]) for x in np.where(eu == eu[e])[0] if x != e) for e in eb)
         rows_ok = bool(tie and (te >= C6).all()); print(f"    score vs SCORE_ROWS: {len(ea)} events differ, all same-user same-timestamp ties: {tie}; exact row-set equality: {set(r.tolist()) == set(d6.tolist())}; overlap with C4 pool events: {len(np.intersect1d(ev, C4POOL))}")
         if YREF:
             lab = pl.read_parquet(f, columns=["rowid", "clicked"]).join(rmap, on="rowid", how="left"); pos = {x: k for k, x in enumerate(d6.tolist())}
@@ -46,7 +48,7 @@ for f in sorted(glob.glob(f"{D}/*.parquet")):
             m = np.where((ets >= c) & (ets < C6))[0]; _, fi = np.unique(eu[m], return_index=True); ref = m[fi]; ea = np.setdiff1d(ev, ref); eb = np.setdiff1d(ref, ev)
             tie = len(ea) == len(eb) and set(zip(eu[ea].tolist(), ets[ea].tolist())) == set(zip(eu[eb].tolist(), ets[eb].tolist())); rows_ok = bool(tie)
             print(f"    first-event set: {len(ea)} events differ, all same-user same-timestamp ties: {tie}")
-        rows_ok = rows_ok and bool((te < C6).all()); ovl = len(np.intersect1d(ev, d6ev)) + len(np.intersect1d(ev, C4POOL[ets[C4POOL] < C6]))   # also no C4-pool event used as a < SC training target
+        rows_ok = rows_ok and bool((te < C6).all()); ovl = len(np.intersect1d(ev, d6ev)) + (len(np.intersect1d(ev, C4POOL)) if C6 < 1737676800 else 0)   # C4-pool events banned as targets only for origins BEFORE C4 (C3); at C6 they are legit targets < C6
     ii, ic, ui, uc = counts(c); jj, jc, vi, vc = counts(c + DAY)
     it, us = r_i[r], r_u[r]
     res = {n: (match(df[n].to_numpy().astype(float), a[k]), match(df[n].to_numpy().astype(float), bb[k]))
