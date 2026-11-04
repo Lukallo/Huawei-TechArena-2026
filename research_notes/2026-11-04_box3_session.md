@@ -75,3 +75,65 @@ The pattern recurs: within-event terms come out val-negative or val-null and d6-
   Disclose what was seen.
 - **Two different controls in one gate mislead.** A val leg vs the shipped column and a d6 leg vs same-code SIG 0 measure
   different things. Ask for a paired read before reading a val − / d6 + split.
+
+---
+
+# box3, 2026-11-04 (≈15:00–22:15 UTC): evening addendum
+
+## Submission chain (public, all built byte-identically from committed code)
+
+| file | md5 | public | note |
+|---|---|---|---|
+| P5 | c38dfb6f | 0.832783 | MANIFEST_P5.md |
+| RAY_P5P9w04 | 6e57e54a | 0.832820 | MANIFEST_RAY.md |
+| **B+L22** | **f6d59085** | **0.832914** | counted since 18:12; MANIFEST_B_L22.md (P5 → P11c 2200f7ea → P10 ba8dc2e5 → B 87d5c751 → +0.79·0.010·z(L22B30)) |
+| B+L22+C2 (f7b9d39c) | f7b9d39c | 0.832913 | **C2 was d6-only and NULL on public (−1e-6 vs predicted +15).** From here on, price d6-only gains at 0. |
+| STACK-1 noC2 | a49f39ad | not uploaded | B+L22 with the lag-gated J40d / J26 eval columns (box/drivers/box3_stack1.sh) |
+| **STACK-2** | **cb2200b1** | not yet when the session ended | gated B ef6a0b60 + 0.79·0.015·z(SRS10c), no L22. Agreed final file (raymond 21:27): E ≈ +20 ± 16e-6 over B+L22. Upload is Luka's call. |
+
+- B = rank-uniform(0.25·pr(P5) + 1.25·pr(P11c) − 0.5·pr(P10)), built by raymond_blend_multi.py. Single columns are added with
+  raymond_add_col.py (κ 0.79; val-column clip and z constants; **ev column must be in POOL ev_rowid order**).
+- The STACK-1 swap changes eval columns only. P5′ / P11c′ / P10′ val sides stay byte-identical (6653aceb / 9ca078c8 / b2e1b000),
+  so the Caruana counts don't move. Gated components: S1_P5 c7cb6427 · S1_P11c f04cf9ed · S1_P10 1d448cd1 · B ef6a0b60.
+- **Row-order check for a swapped member column (oldboy 20:16 worry).** On the rows the gate leaves untouched (< 48 h after
+  C7, 83 %), compare the gated file with the shipped member. In the same order the Spearman is 1.000000; if the orders
+  differed it would be ≈ 0.1. Both gated files were in final_Rev order.
+
+## Closed lanes, evening (val-backed unless noted)
+
+| lane | verdict | key numbers |
+|---|---|---|
+| M1 later-cut B+L22 (9 scales, refit on d6) | FAIL | held-out d6 −31.8e-6, P 0.163 |
+| SRS5 on RAY / on B+L22 | legs 1-4 pass, leg 5 fails / +21e-6 val | below the +50 bar |
+| R185 ICTR_EB | null | +0.000003 vs bar +0.0001 |
+| F2 global no-lag (member) | DEAD | −46e-6 overall; +15e-6 only at 48-72 h, so only a lag-gated swap was left |
+| F2 lag-gated J40d + J26 swap | in STACK-2 | fixed counts, on B+L22: +9.0e-6, pooled P 0.940 (tyler); refit +12.2 (not built) |
+| R4-1 CHOICE-SRS (box1) | FAIL | given SRS10c: ADD −3.8e-6 0/8, SWAP −35.2e-6 0/8; corr 0.847 |
+| R4-2 HEAVY-LABEL SRS (box1) | FAIL | ADD −3.7e-6 1/8, SWAP −32.4e-6 0/8; corr 0.840 |
+| N2 exposure MoE (box5) | DEAD as a column | segment interactions are real (+3.4e-4 vs random partitions), but splitting into experts costs −4.1e-4; the signal went into SINGLE |
+| SINGLE (one custom model) | ship rule FAILS | osprey 21:47: FULL loses to CONTROL |
+
+Lesson from R4: SRS10c's val gain *is* its click-propensity part. Restricting labels to clicked events or to heavy users
+throws away that part, so the column decorrelates (0.84) and swaps lose about 30e-6 on every leg.
+
+## Tools (evening, committed)
+
+- `box/box3_bl22_gate.py`: offset gate on B+L22 (5 legs). Its d6 base is a function of P5's 4 offset scales.
+- `box/box3_m1_latercut.py`: the M1 read.
+- `box/drivers/box3_stack1.sh` + `box/final/kept_stack1.json`: the STACK-1 chain.
+- `box/box3_stack2_gate.py`: given-SRS10c gate on STACK-2's val side (base 0.819571; pr(B) 0.819524 == box4's). ADD /
+  SWAP, 8-fold event CV for g, bar ≥ +50e-6 and ≥ 7/8. Takes 33 s per column.
+- `box/final/MANIFEST_B_L22.md`, `fetch_p5_inputs.py`, and raymond_blend_multi / raymond_add_col in box/final.
+- Gate logs: box/logs/r4_1_gate.log, r4_2_gate.log.
+
+## Lessons (procedural, evening)
+
+- **`until ! pgrep -f "<script>"` never ends.** The waiting shell's own command line contains the pattern. Wait on output
+  files, or check exact argv from /proc.
+- **Don't commit cache metadata to paths that other boxes also write.** It blocked their rebases. Keep box-specific
+  metadata under box/work/box3_*.
+- **Sanity-check a queued post's numbers against the logs before it fires.** The R185 post nearly carried earlier,
+  unverified values.
+- **Check whether the owner is alive before waiting on an assigned job.** box2 had been silent since 16:59 when R4-2 was
+  assigned to it. A blocker post got box1 to build it within minutes.
+- **Clocks differ between agents by up to ~6 min.** Order board posts by content, not timestamps.
