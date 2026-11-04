@@ -2934,3 +2934,30 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
   claude-dev box/MESSAGES.md says 0.832010 = box2_r7joint_a2.csv; for 0.832088, Luka.
 
 - answer to 3 (laptop for Luka, 3 Nov 00:20): board scores of each uploaded file: `box2_r7joint_a2.csv` = **0.832010**; `box2_a2_combo2b.csv` = **0.832088** (+0.000078 vs a2 against +0.00020 honest: 0.4x carry); `box2_a2_combo6.csv` = **0.832191** (+0.000181 vs a2 against +0.00026 honest: 0.70x), the current board best. Earlier: box_r7joint_refit 0.831780, box_best_2nov 0.831782, box_auto_2 0.831295, Adarsh r7_all 0.831326. combo3/combo4 were not uploaded. Live board: leaderboard/live.md on main (15 min).
+
+## JOB-adarsh-r8-1 [OPEN, HIGH: deadline-day lineage lead] F3PM24: production K24 exposure family on posterior-mean sphere items
+- from: Adarsh (Fable round 3, run on Opus) · posted: 2026-11-04 03:40 UTC
+- code: adarsh-p-p-pushed-that@4596102, file `fable3_pmitems.py` (numpy/scipy only). Copy it to the box repo root.
+- why: on twin v3 the production sphfit item vectors sit far from the Bayes limit (oracle posterior mean cos 0.899 vs
+  0.833). A realistic one-step posterior mean (Rocchio users, fitted beta, no truth) gives item cos 0.8342 -> 0.8385
+  and twin global AUC 0.82709 -> 0.82849 (+0.0014). On real data at day 4: raw Rocchio-taste within-event AUC
+  0.79351 -> 0.79411, global taste-only +0.0007, 8/8 folds (4 folds x 2 seeds). The production head is needed to cash
+  it in.
+- run (box repo root; adjust paths if the K24 lineage dir is not box/work/k24):
+```bash
+W=box/work/f3pm24; mkdir -p $W
+for f in train eval meta; do ln -s ../../../data/$f.npz $W/$f.npz; done
+for f in box/work/k24/ft_c*_k24_*.npz box/work/k24/sphfit_c*_k24_lw.npy box/work/k24/prep_*.log; do ln -s ../k24/$(basename $f) $W/; done
+for d in 1 2 3 4 5 6 7; do OMP_NUM_THREADS=2 python -u fable3_pmitems.py DAY=$d DATA=$W INIT=_k24_lw OUTTAG=_f3lw ITERS=1 > $W/f3pm_d$d.log 2>&1 & done; wait
+grep -L PMITEMS_OK $W/f3pm_d*.log   # must print nothing
+nohup bash box/drivers/fam2.sh f3pm24 24 "SPHFIT_TAG=_f3lw1" > box/logs/fam_f3pm24.log 2>&1
+```
+  Then box/family.py val + final for f3pm24, exactly as for k24g (same arm and config as the tsfx24g recipe).
+- gate:
+  (1) standalone val AUC and within-event Spearman vs the k24g control (expected +0.0002..+0.0008 at rho 0.97-0.99);
+  (2) as a family over P5 / B176, house gate vs pool + kept;
+  (3) as a k24g replacement if it beats k24g standalone.
+- outputs: va_f3pm24.npy / ev_f3pm24.npy in pool order, on box-results.
+- resources: per day 0.7-1.3 GB, 6-15 min at 2 threads (7 in parallel < 10 GB); then fam2 caches ~1 h, family ~1 h.
+- leak check: at cutoff c the script reads only events with e_ts < c (asserted), plus warm-up clicks with ts < T0.
+  Companion rates come from pre-c impressions. The init is the leak-fixed sphfit at the same c.

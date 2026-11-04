@@ -194,3 +194,4 @@ owns: rglgb rinse (R1-R4), Q49 (BPMF/WALS sibling of rglgb), Q50 (LightGCN), B6/
 2026-11-04 03:00 | adarsh (Fable round 2) | L1 NMF20-hard group x time-bucket CTR lift as a logit offset over P5 | PASS +0.000078 (4/4), re-check +0.000068/+0.000076; files in agent-exchange zip
 - 2026-11-04 02:45 UTC magpie R151 KEPT (B176 +0.00001, P 0.98). R154 CLAIMED (posterior sd event offset, pending B176 gate).
 - 2026-11-04 02:59 UTC magpie R155 DEAD: per-event age weighting in the f24 posterior.
+2026-11-04 03:40 | adarsh (Fable round 3) | F3PM24 posterior-mean sphere items -> K24 exposure family, as JOB-adarsh-r8-1 (HIGH) | CLAIMED
