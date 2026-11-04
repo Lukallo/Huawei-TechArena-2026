@@ -5,8 +5,8 @@ O = '/home/user/work/jout'; L = lambda n: np.load(n).astype(np.float64).ravel();
 def avgcol(tag, side, seeds):
     S = np.mean([np.load(f'{O}/jclraw_{tag}{"" if s == 0 else f"_s{s}"}_{side}.npy').astype(np.float64) for s in seeds], 0).reshape(-1, 10)
     l = np.log(S + 1e-12); d = (l - l.mean(1, keepdims=True)).ravel(); return z(d)
-tag = sys.argv[1]; va = avgcol(tag, 'va', [0, 1, 2, 3]); d6 = avgcol(tag, 'd6', [0, 1, 2, 3])
-np.save(f'{O}/jcl_{tag}_n4_va.npy', va.astype(np.float32)); np.save(f'{O}/jcl_{tag}_n4_d6.npy', d6.astype(np.float32))
+tag = sys.argv[1]; va = avgcol(tag, 'va', list(range(int(__import__('os').environ.get('NS', 4))))); d6 = avgcol(tag, 'd6', list(range(int(__import__('os').environ.get('NS', 4)))))
+np.save(f'{O}/jcl_{tag}_n{__import__('os').environ.get('NS', 4)}_va.npy', va.astype(np.float32)); np.save(f'{O}/jcl_{tag}_n{__import__('os').environ.get('NS', 4)}_d6.npy', d6.astype(np.float32))
 sys.argv = ['x']; sys.path.insert(0, '/home/user/work/jules'); import jgate as J
 J.GR = np.round(np.arange(-0.05, 0.0801, 0.0025), 4); d, gs, st = J.gate(va, J.P5, J.P5); bs = J.boot(st, J.P5, 1000)
 print(f'VAL ADD on P5: {d.mean():+.7f} [{" ".join(f"{v*1e6:.1f}" for v in d)}]e-6 g {[float(v) for v in gs]} sel {d[:2].mean():+.7f} conf {d[2:].mean():+.7f} P {(bs > 0).mean():.3f}', flush=True)
