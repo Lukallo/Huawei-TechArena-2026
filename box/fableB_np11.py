@@ -8,6 +8,8 @@ Per target event (user u, frame cut C, evidence strictly < C):
                      clicks / exposures < C] + the row's own history clicks with h_ts < C (<= 20) as click tokens (hist=1);
                      a learned null token is always present.
   candidate tokens = [V_C(cand), log1p item clicks / exposures < C, repeat-in-history flag, log1p repeat count]
+                     V2=1 adds 4 sufficient statistics of the FULL pre-cut evidence: cos(cand, unit sum of V over ALL the user's clicked items
+                     < C incl. warm-ups) + log1p count, and the same over ALL skipped items < C (the last-MAXEV window loses heavy users' evidence)
   event features   = log1p n pre-cut events / clicks, has-click rate (shrunk), log1p hist len, log1p hours from the last history click
                      to the frame CUT (cut-relative, mia 12:54; no target-time / hours-since-cut terms: eval delays are out of val
                      support), time bucket one-hot, day type
@@ -40,7 +42,7 @@ LR = float(os.environ.get("LR", 2e-3)); WD = float(os.environ.get("WD", 1e-4)); 
 FRAMES = os.environ.get("FRAMES", "first"); DATA = os.environ.get("DATA", "data"); VPAT = os.environ["VPAT"]; OUT = os.environ.get("OUT", "box/work/fableB")
 ROWS = os.environ.get("ROWS", ""); YROWS = os.environ.get("YROWS", ""); os.makedirs(OUT, exist_ok=True)
 PRETRAIN = [d for d in os.environ.get("PRETRAIN", "").split(",") if d]; EPOCHS_PRE = int(os.environ.get("EPOCHS_PRE", 2))
-TAG = os.environ.get("TAG", "fableB_np11" + ("pt" if PRETRAIN else ""))
+V2 = int(os.environ.get("V2", 0)); TAG = os.environ.get("TAG", "fableB_np11" + ("v2" if V2 else "") + ("pt" if PRETRAIN else ""))   # V2: full-evidence sufficient statistics (pre-registered 14:0x)
 torch.set_num_threads(NT); torch.manual_seed(SEED); rng = np.random.default_rng(SEED)
 T0, DAY, NU, NI, HW = 1737331200, 86400, 54456, 50000, 20
 SCUT_DAY, TR_DAYS = {"va": (4, [1, 2, 3]), "d6": (6, [3, 4, 5]), "ev": (7, [4, 5, 6])}[MODE]
@@ -65,6 +67,13 @@ class Src:
             s.Vtab[ci, :NI] = V / np.maximum(np.linalg.norm(V, axis=1, keepdims=True), 1e-9)
             m = s.ets < C; it = cand[m].ravel(); s.POP[ci, :NI, 0] = np.log1p(np.bincount(it, weights=yev[m].ravel(), minlength=NI)); s.POP[ci, :NI, 1] = np.log1p(np.bincount(it, minlength=NI))
             say(f"[{label}] cut {ci} = day {(C - T0) // DAY}: events < cut {m.sum():,}")
+        if V2:   # user-level sums over ALL pre-cut slate evidence per cut: clicked-item vectors / skipped-item vectors + counts
+            s.Ucl = np.zeros((NC, NU, 8), np.float32); s.Usk = np.zeros((NC, NU, 8), np.float32); s.Ncl = np.zeros((NC, NU), np.float32); s.Nsk = np.zeros((NC, NU), np.float32)
+            for ci, C in enumerate(CUTS):
+                m = s.ets < C; it = cand[m].ravel(); us = np.repeat(s.eu[m], 10); cl = yev[m].ravel().astype(np.float32); Vi = s.Vtab[ci][it]
+                for d in range(8):
+                    s.Ucl[ci, :, d] = np.bincount(us, weights=Vi[:, d] * cl, minlength=NU); s.Usk[ci, :, d] = np.bincount(us, weights=Vi[:, d] * (1 - cl), minlength=NU)
+                s.Ncl[ci] = np.bincount(us, weights=cl, minlength=NU); s.Nsk[ci] = np.bincount(us, weights=1 - cl, minlength=NU)
 
     def hist(s, evs):
         return dict(user=s.eu[evs], off=np.concatenate([[0], np.cumsum(s.h_off[evs + 1] - s.h_off[evs])]),
@@ -84,17 +93,29 @@ class Src:
         clicked = np.where(valid[:, :, None], s.yev[evi], 0).astype(np.int8); nocl = np.where(valid, s.ysum[evi] == 0, 0).astype(np.int8)
         ev_days = np.zeros(valid.shape, np.float32)                                                     # age slot kept at 0 (drift)
         hw_items = np.full((n, HW), NI, np.int32); hw_days = np.zeros((n, HW), np.float32); rep = np.zeros((n, 10), np.float32); hlen = np.zeros(n, np.float32); last = np.zeros(n, np.float32)
+        wsum = np.zeros((n, 8), np.float32); wcnt = np.zeros(n, np.float32); Vc_ = s.Vtab[ci]
         ho, hi_, ht = hist["off"], hist["item"], hist["ts"]
         for r in range(n):
             a, b = ho[r], ho[r + 1]; its = hi_[a:b]; tss = ht[a:b]; hlen[r] = b - a
             if b > a:
                 last[r] = np.log1p(max(C - tss[-1], 0) / 3600.0); rep[r] = np.isin(cands[r], its).astype(np.float32) * np.log1p(np.array([(its == c).sum() for c in cands[r]]))
+                if V2:
+                    wu_ = its[tss < T0]; wcnt[r] = len(wu_)                                          # warm-up clicks (not in any slate event)
+                    if len(wu_): wsum[r] = Vc_[wu_].sum(0)
                 w = tss < C; its = its[w][-HW:]
                 if len(its): hw_items[r, -len(its):] = its
+        cf = np.zeros((n, 10, 4), np.float32)
+        if V2:   # sufficient statistics of the FULL pre-cut evidence: cos(cand, unit(sum clicked V)), log1p n clicked, same for skipped
+            Uc = s.Ucl[ci][users] + wsum; nc_ = s.Ncl[ci][users] + wcnt; Us = s.Usk[ci][users]; ns_ = s.Nsk[ci][users]
+            Vcand = Vc_[cands]                                                                       # (n, 10, 8)
+            cf[:, :, 0] = np.einsum("ncd,nd->nc", Vcand, Uc / np.maximum(np.linalg.norm(Uc, axis=1, keepdims=True), 1e-9)) * (nc_ > 0)[:, None]
+            cf[:, :, 1] = np.log1p(nc_)[:, None]
+            cf[:, :, 2] = np.einsum("ncd,nd->nc", Vcand, Us / np.maximum(np.linalg.norm(Us, axis=1, keepdims=True), 1e-9)) * (ns_ > 0)[:, None]
+            cf[:, :, 3] = np.log1p(ns_)[:, None]
         tb = np.zeros((n, 4), np.float32); tb[np.arange(n), hist["tb"]] = 1
         evf = np.column_stack([np.log1p(npre), np.log1p(nclk), (nclk + 0.5) / (npre + 1.0), np.log1p(hlen), last, (hlen > 0), tb, hist["dt"]]).astype(np.float32)
         return dict(items=items.reshape(n, -1), clicked=clicked.reshape(n, -1), nocl=nocl, ev_days=ev_days, hw_items=hw_items, hw_days=hw_days,
-                    cands=cands.astype(np.int32), rep=rep, evf=evf, ci=np.full(n, ci, np.int8))
+                    cands=cands.astype(np.int32), rep=rep, evf=evf, ci=np.full(n, ci, np.int8), cf=cf)
 
     def train_frames(s):
         parts, ys = [], []
@@ -199,14 +220,14 @@ def batch(S, b):
     sx = src[:, None].expand(-1, NTOK); cix = ci[:, None].expand(-1, NTOK); Vtok = Vt[sx, cix, tok_items]; Ptok = POPt[sx, cix, tok_items]
     X = torch.cat([Vtok, torch.stack([f_cl, f_sk, f_nc, f_wu, f_dy, f_null], 2), Ptok], 2)        # (B, NTOK, 16)
     cands = torch.from_numpy(S["cands"][b].astype(np.int64)); sx10 = src[:, None].expand(-1, 10); cix10 = ci[:, None].expand(-1, 10); Vc = Vt[sx10, cix10, cands]
-    rp = torch.from_numpy(S["rep"][b]); Q = torch.cat([Vc, POPt[sx10, cix10, cands], rp[:, :, None], (rp > 0).float()[:, :, None]], 2)   # (B, 10, 12)
+    rp = torch.from_numpy(S["rep"][b]); Q = torch.cat([Vc, POPt[sx10, cix10, cands], rp[:, :, None], (rp > 0).float()[:, :, None]] + ([torch.from_numpy(S["cf"][b])] if V2 else []), 2)   # (B, 10, 12 [+4 V2])
     return X, valid, Vtok, f_cl, f_sk, Q, Vc, torch.from_numpy(S["evf"][b])
 
 
 class NP11(nn.Module):
     def __init__(s):
         super().__init__()
-        s.tok_in = nn.Linear(16, D); s.cand_in = nn.Linear(12, D); s.ev_in = nn.Linear(11, D)
+        s.tok_in = nn.Linear(16, D); s.cand_in = nn.Linear(12 + 4 * V2, D); s.ev_in = nn.Linear(11, D)
         s.enc = nn.TransformerEncoder(nn.TransformerEncoderLayer(D, 4, 2 * D, DROP, batch_first=True, norm_first=True), 2, enable_nested_tensor=False)
         s.pool = nn.Linear(2 * D, D); s.xatt = nn.MultiheadAttention(D, 4, dropout=DROP, batch_first=True)
         s.head_c = nn.Sequential(nn.Linear(4 * D + 4, D), nn.GELU(), nn.Dropout(DROP), nn.Linear(D, 1))
