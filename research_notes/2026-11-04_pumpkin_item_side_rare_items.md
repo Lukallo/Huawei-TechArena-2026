@@ -52,3 +52,17 @@ Rare-item rows (n<3): A(2n) 0.7484 → A(2n+0.1m) 0.7627. So inside the predicti
 +0.006 global and +0.0125 on the ≤2-click users (the diagnosed cohort) over the shipped click-only form, on the structural score.
 Note the shipped click-only shrink is WORSE than no item shrink at all on this held-out day (0.8001 vs 0.8051): with unit sphfit
 vectors already pinned by impressions, zeroing rare items' directions throws information away.
+
+## 5. Context that caps the expected value of §3–§4 (added 18:30 UTC after the item-side literature reader)
+- Theory agrees with the measurement: the item-vector Fisher information under house parameters is β² Σ_showings p(1−p)(1−(u·v)²)/7
+  ≈ 0.118 per impression ≈ 1.9 per EXPECTED click (research_papers/S_mnl_item_fisher_info_clicks_not_impressions_firth_closure.md),
+  i.e. κ_j ≈ 0.1·m_j — exactly the optimum found above. The shipped A(2·realised clicks) under-states rare items because realised
+  clicks (0–2) sit far below expected clicks (≈3–4 for 50 impressions).
+- BUT the fleet already tested item-concentration variants THROUGH THE STACK: R17 (skip- / CTR-smoothed item precision swapped into
+  POST_ITEM: flat) and R109 (Fisher κ_i from showings as an item posterior predictive at β14: +0.000016, killed). The GBDT has
+  impression columns and absorbs the structural gain. Downgraded to a 30-min check: POST_ITEM OFF vs A(2n) in the K24 postF/postU/postJ
+  columns (the arm R17 did not run; on the structural predictive 'no shrink' beats A(2n) by 0.005). Expect ≤ +0.00003.
+- The item-side lane that is NOT yet tested is regression calibration of the sphfit user target
+  (research_papers/S_mnl_item_fit_regression_calibration_noisy_user_vectors.md): sphfit.py user() fits V against the LOO MEAN of the
+  user's clicked vectors (norm 1 for a 1-click user, ≈0.6 for 20 clicks), the inverse of the Bayes posterior-mean norm, so thin users'
+  events (cos 0.37 to their true direction, §kc2) enter rare items' gradients ≈2× too strongly.
