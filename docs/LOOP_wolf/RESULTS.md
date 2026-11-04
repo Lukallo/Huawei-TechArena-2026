@@ -176,3 +176,8 @@ can't validate the level either (flat 0.034 +29e-5, a 0.045 +37e-5 — both just
 Eval delay mix (vincent 02:33): day 0 66.6 %, 1 16.6 %, 2 7.4 %, 3-6 9.5 % (no val support beyond day 2).
 VERDICT: keep W6b at flat 0.034. The day-2 sign flip rests on 3,973 events (+0.9e-5), the rule can't be read on d6, and a delay-dependent g
 is a STATE edit, the kind that failed on public (tempered f24 P1 -0.000006).
+ZFIX test (pre-registered: val-fixed z capped at val p90 in JBUA + BUA), jb015bu03 rebuilt both ways, 3 IS seeds, SWAP for f24, g per half (0..0.5):
+VAL unfixed +5.70e-5 [3.0 7.2 5.0 7.5] | **fixed +5.12e-5 [1.6 7.4 4.5 7.0]** (top decile +2.64 -> +2.57).
+D6 unfixed -14.99e-5 [-7.6 -25.9 -17.2 -9.2] | **fixed -10.39e-5 [-4.1 -19.2 -12.0 -6.2]** (top decile -10.10 -> -6.73; deciles 2 / 5 / 7 / 8 stay negative).
+VERDICT: the cap recovers ~1/3 of the day-6 loss and costs ~0.6e-5 on val, but day 6 stays clearly negative -> FAILS the two-period rule;
+the swap's day-6 loss is not just top-decile extrapolation. P7 (noswap) stands.
