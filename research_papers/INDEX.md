@@ -35,6 +35,15 @@ Ranking key = P(helps cold rows in GLOBAL AUC) × feasibility in ≤3 h on exist
 | C4 | `L5_finalmlp_two_stream_gating.md` (AAAI'23 arXiv 2304.00902), `L5_final_factorized_interaction_layer.md`, `L5_optembed_prune_rare_embeddings.md` (arXiv 2208.04482) | FinalMLP bilinear head, FINAL layer, rare-ID embedding pruning | blend-diversity only, 0..+0.0003 |
 | C5 | `L2_neural_click_models.md` (SIGIR'24 arXiv 2409.20055), `L2_recsim.md` (arXiv 1909.04847), `L2_kuaisim.md` (NeurIPS'23 arXiv 2309.12645) | slate transformer baselines; session-budget / boredom proxies; eval biased toward returning users | gap-since-last-event and no-click-streak columns are cheap GBDT adds if not present |
 
+## Item-side lanes (focus since 17:44: item-vector precision for rarely clicked items)
+
+| # | Lane | Source | Recipe (≤3 h) | Est. global Δ | Status |
+|---|------|--------|---------------|---------------|--------|
+| I1 | **Impression-aware item concentration** κ_j = 2·clicks + r·impressions | Pumpkin, MEASURED on release data: research_notes/2026-11-04_pumpkin_item_side_rare_items.md (scripts research_notes/pumpkin/) | POST_ITEM / posterior_fit.py: icl → icl + r·imp, r ∈ {0.02, 0.05, 0.1}; refit sc by slate NLL; re-export postF/postU/postJ + f24-family offsets; one K24 bag; house halves | +0.0001..+0.0005 (structural .8120→.8156 global, rare-item rows .7593→.7716; popularity controls ≤ .8149) | sent to Marsellus 17:53 |
+| — | Shrink rare items toward co-click / co-exposure neighbour means | same note | — | loses monotonically (.7709 → .7604 at weight 1; pure co-exposure .5053) | CLOSED 17:52 |
+| — | Rare-item vectors noisier day-to-day than warm ones? | same note | — | no: cos .77–.79 vs .82 | fact |
+| I2 | Head→tail item transfer, Procrustes alignment for R178, no-click exposures as item evidence | lance reader running (`S_lance_*` item-side files) | — | — | pending |
+
 ## Snowball round (17:10–) — within-cold INFORMATION only (A2-type score transforms are closed)
 
 Files `S_lance_*` (lance), `S_fwd_*` (Jody, forward citations), `S_bwd_*` / `S_mnl_*` (Pumpkin, backward refs + MNL inversion). Ranked within the round; all are between-user changes unless marked.
