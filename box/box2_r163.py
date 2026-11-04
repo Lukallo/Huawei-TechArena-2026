@@ -21,7 +21,8 @@ TAG = "r163"
 
 
 def specs(SC, arm):
-    cuts = [SC - k * DAY for k in (3, 2, 1)] if arm == "d3" else [SC - k * HALF for k in range(6, 0, -1)]
+    nd = int(os.environ.get("R_DAYS", 3))   # R170 at C3: R_DAYS=2 (a cut at T0 has no labelled history: the rg features are undefined there)
+    cuts = [SC - k * DAY for k in range(nd, 0, -1)] if arm == "d3" else [SC - k * HALF for k in range(6, 0, -1)]
     return [(c, t, SC) for t in ("day", "first") for c in cuts]
 
 
@@ -32,7 +33,7 @@ def score_spec(SC):
 if __name__ == "__main__":
     cmd, SC = sys.argv[1], int(sys.argv[2])
     if cmd == "build":
-        allspecs = sorted(set(specs(SC, "d3") + specs(SC, "h6") + [score_spec(SC)]))
+        allspecs = sorted(set(sum([specs(SC, a_) for a_ in os.environ.get("ARMS", "d3,h6").split(",")], []) + [score_spec(SC)]))   # ARMS=d3 for R170
         cuts = sorted({s[0] for s in allspecs})
         os.makedirs(T.FEAT_DIR, exist_ok=True)
         t0 = time.time()
@@ -50,9 +51,24 @@ if __name__ == "__main__":
         arm, seeds = sys.argv[3], [int(s) for s in sys.argv[4].split(",")]
         import lightgbm as lgb
         from features import feature_cols
-        load = lambda s: T.add_event_aggs(T.add_gen(pl.read_parquet(T.frame_path(TAG, *s)), s[0]))
+        MNL = os.environ.get("OBJ") == "mnl"   # Marsellus 08:06: R95's 11-way softmax-with-outside objective on these frames
+        if MNL:   # whole events of 10 contiguous rows, sorted by event (the slate softmax needs them)
+            load = lambda s: T.add_event_aggs(T.add_gen(pl.read_parquet(T.frame_path(TAG, *s)), s[0])).sort("event", "rowid", maintain_order=True)
+        else:
+            load = lambda s: T.add_event_aggs(T.add_gen(pl.read_parquet(T.frame_path(TAG, *s)), s[0]))
         tr_specs = specs(SC, arm); t0 = time.time()
         te = load(score_spec(SC)); cols = feature_cols(te)
+        if SC == 1737590400:   # mia 10:02 (2): C3 rows = each user's first event in [C3, C4), == box3_c3_rows, disjoint from the C4 pool
+            _ev = pl.read_parquet("data/events.parquet").select("event", "ts")
+            te = te.join(_ev, on="event", how="left").filter(pl.col("ts") < 1737676800).drop("ts")
+            _rid = pl.scan_csv("train.csv", schema_overrides={"rowid": pl.String}).select("rowid").collect()["rowid"].to_numpy().astype(str)
+            _pos = dict(zip(_rid, range(len(_rid))))
+            _rows = np.array([_pos[r] for r in te["rowid"].cast(pl.String).to_list()])
+            _c3 = np.load("/home/dcvetkovic/work/perftest/combo_in/box3_c3_rows.npy").astype(np.int64)
+            _va = np.load("/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/adx/pool_rg/pool_r6_rg.npz")["va_rowidx"].astype(np.int64)
+            assert np.intersect1d(_rows, _va).size == 0, "C3 rows overlap the C4 pool val rows"
+            _d = np.setxor1d(_rows, _c3).size; assert _d <= 200, f"C3 rows differ from box3_c3_rows by {_d}"
+            print(f"  C3 rows: {len(_rows):,} (box3_c3_rows {len(_c3):,}, sym-diff {_d}), 0 overlap with C4 val", flush=True)
         xte = te.select(cols).to_numpy().astype(np.float32); keep = te.select("rowid", "clicked")
         parts = [load(s) for s in tr_specs]
         ets = pl.read_parquet("data/events.parquet").select("event", "ts")
@@ -71,9 +87,31 @@ if __name__ == "__main__":
         X = np.concatenate([p.select(cols).to_numpy().astype(np.float32) for p in parts]); y = np.concatenate([p["clicked"].to_numpy() for p in parts])
         del parts
         print(f"{arm} SC {SC}: train {len(X):,} rows from {len(tr_specs)} frames, test {len(xte):,}, {len(cols)} features ({time.time() - t0:.0f}s)", flush=True)
-        dtr = lgb.Dataset(X, y, feature_name=cols, free_raw_data=True); dtr.construct(); del X
         os.makedirs(os.path.join(HERE, "preds"), exist_ok=True)
-        per = "val" if SC == 1737676800 else "d6"
+        per = {1737676800: "val", 1737849600: "d6", 1737590400: "c3"}[SC]   # mia 10:02 (1): no silent d6 overwrite
+        if MNL:
+            ev_tr = np.concatenate([np.full(len(p), i) for i, p in enumerate([None])]) if False else None
+            sizes = np.concatenate([np.unique(p["event"].to_numpy(), return_counts=True)[1] for p in [te]])
+            assert (sizes == 10).all() and len(y) % 10 == 0, "11-way softmax needs whole 10-row events"
+            yv = y.astype(np.float64)
+
+            def slate_p(f):
+                z = f.reshape(-1, 10); mx = np.maximum(z.max(1, keepdims=True), 0.0); e = np.exp(z - mx)
+                return (e / (np.exp(-mx) + e.sum(1, keepdims=True))).ravel()
+
+            def fobj(preds, ds):
+                p = slate_p(preds); return p - yv, np.maximum(p * (1 - p), 1e-4)
+            dtr = lgb.Dataset(X, yv, feature_name=cols, init_score=np.zeros(len(X)), free_raw_data=True); dtr.construct(); del X
+            for sd in seeds:   # R95 settings (box5): init 0, bagging 1.0, lr 0.05, 63 leaves, min_data 300, hess floor 1e-4; 250 rounds
+                prm = dict(objective=fobj, learning_rate=0.05, num_leaves=63, min_data_in_leaf=300, feature_fraction=0.8, bagging_fraction=1.0,
+                           lambda_l2=1.0, verbose=-1, seed=sd, num_threads=int(os.environ.get("NT", 16)))
+                m = lgb.train(prm, dtr, int(os.environ.get("ROUNDS", 250))); f = m.predict(xte, raw_score=True); p = slate_p(f)
+                from sklearn.metrics import roc_auc_score
+                print(f"  MNL seed {sd}: score-frame AUC(p) {roc_auc_score(keep['clicked'].to_numpy(), p):.5f} ({time.time() - t0:.0f}s)", flush=True)
+                keep.with_columns(pred=pl.Series(p), raw=pl.Series(f)).select("rowid", "pred", "raw").write_parquet(
+                    os.path.join(HERE, "preds", f"{per}_mnl{arm}_s{sd}.parquet"))
+            print(f"TRAIN_OK {per} mnl{arm}", flush=True); sys.exit(0)
+        dtr = lgb.Dataset(X, y, feature_name=cols, free_raw_data=True); dtr.construct(); del X
         for sd in seeds:
             prm = {**T.PARAMS, "seed": sd, "bagging_seed": sd, "feature_fraction_seed": sd, "num_threads": int(os.environ.get("NT", 16))}
             m = lgb.train(prm, dtr, 1200); p = m.predict(xte)

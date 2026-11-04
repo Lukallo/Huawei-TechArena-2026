@@ -19,9 +19,10 @@ from r5b_expo import exposure_feats, first_event_mask
 FEAT = "data/rg/repo/data/feat"
 DAY = 86400
 mode = sys.argv[1]
-score = {"val": 1737676800, "d6": 1737849600}.get(mode, 1737936000)   # box1 R84d-d6: mode d6 = score cut C6 (score frame type "val")
-specs = [(score - k * DAY, t, score) for t in ("day", "first") for k in (3, 2, 1)] + \
-        [(score, "val" if mode in ("val", "d6") else "eval", 0)]
+score = {"val": 1737676800, "d6": 1737849600, "c3": 1737590400, "submit": 1737936000}[mode]   # mia 10:03: unknown mode raises   # box1 R84d-d6: mode d6 = score cut C6 (score frame type "val")
+NDAYS = int(os.environ.get("DAYS", 3))   # R170: DAYS=2 at origin C3 (no data before T0)
+specs = [(score - k * DAY, t, score) for t in ("day", "first") for k in range(NDAYS, 0, -1)] + \
+        [(score, "val" if mode in ("val", "d6", "c3") else "eval", 0)]
 T = dict(np.load("data/train.npz")); r_ts = T["e_ts"][T["r_ev"]]
 E = np.load("data/eval.npz")
 rid = (pl.scan_csv("data/rg/repo/train.csv", schema_overrides={"rowid": pl.String}).select("rowid")

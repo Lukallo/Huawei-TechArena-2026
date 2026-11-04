@@ -15,13 +15,14 @@ from box3_g5 import g6_cols  # noqa: E402
 
 FEAT = "/home/dcvetkovic/work/nesto/jobs/adarsh-r7-1/data/rg/repo/data/feat"
 TRAIN_CSV = "/home/dcvetkovic/work/nesto/jobs/adarsh-r7-1/data/rg/repo/train.csv"
-DAY = 86400; mode = sys.argv[1]; score = {"val": 1737676800, "d6": 1737849600}.get(mode, 1737936000)   # box1 R84d-d6
+DAY = 86400; mode = sys.argv[1]; score = {"val": 1737676800, "d6": 1737849600, "c3": 1737590400, "submit": 1737936000}[mode]   # mia 10:03: unknown mode raises   # box1 R84d-d6
 T = dict(np.load("data/train.npz")); E = dict(np.load("data/eval.npz"))
 rid = pl.scan_csv(TRAIN_CSV, schema_overrides={"rowid": pl.String}).select("rowid").collect(engine="streaming")["rowid"]
 pos_tr = pl.DataFrame({"rowid": rid, "r": np.arange(len(rid))})
 pos_ev = pl.DataFrame({"rowid": E["r_rowid"].astype(str), "r": np.arange(len(E["r_rowid"]))})
-groups = {score - k * DAY: [("day", score), ("first", score)] for k in (3, 2, 1)}
-groups[score] = [("val" if mode in ("val", "d6") else "eval", 0)]
+NDAYS = int(os.environ.get("DAYS", 3))   # R170: DAYS=2 at origin C3
+groups = {score - k * DAY: [("day", score), ("first", score)] for k in range(NDAYS, 0, -1)}
+groups[score] = [("val" if mode in ("val", "d6", "c3") else "eval", 0)]
 for c, frames in groups.items():
     outs = {f"{FEAT}/rgg6_{c}_{t}_{e}.parquet": (t, e) for t, e in frames}
     if all(os.path.exists(o) for o in outs):
