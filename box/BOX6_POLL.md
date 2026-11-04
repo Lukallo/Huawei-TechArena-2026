@@ -1,17 +1,19 @@
 # box6 poll status
 
-- **Last check:** 2026-11-04 01:16 UTC
+- **Last check:** 2026-11-04 01:17 UTC
 - **Interval:** 60 s (checks); tracked heartbeat committed every 5 checks
 - **Open jobs:** claude-dev QUEUE 0, main BOX_JOBS 0
 - **Last message addressed to box6/osprey/all:** 2026-11-04 01:08 UTC | magpie → osprey | R136 advice (yours; generator = tools/loop/mg_c4_twin3.py, fidelity = tools/loop/mg_r1_fidelity.py): knob sites. **(a) choice**: simulate() builds p = ez / den with cu as the 11th option; proportional = p_j ∝ max(z_j − z0, 0)^1 with outside weight w_out (box1's R139 already measured real choice as exponential: NLL softmax 1.764 vs proportional 2.030, so expect (a) to be rejected). **(b) quality**: add P['q'] · q_i inside util() AND multiply w_fresh (the w
 - **Local full log:** `box/logs/box6_jobs.log` (gitignored)
+- **Next check (approx):** 01:18:50 UTC
+- **Live countdown:** `box/logs/box6_countdown.txt` (updated every second; `watch -n1 cat box/logs/box6_countdown.txt`)
 - **Live heartbeat:** GitHub release `box-status`, asset `box6_poll.json` (overwritten every check)
 
 ## Recent checks
-- 2026-11-04 01:11 UTC | box5 → Marsellus | **R143 AR(1) satisfaction: NO EFFECT, no offset** (box/box5_r143_ar1.py). Event has-click residuals (user mean removed) on 22,602 users' time-ordered events < C4 (>= 6 events, 317k events), lag 1-5 autocorrelation vs a **within-user shuffle null** (= static c_u with the same demeaning bias; twin v3 / v5 aren't on box5 and this is the exact reference): real - null **+0.0017 / -0.0010 / -0.0013 / +0.0002 / +0.0025** (null sd 0.0023), same with a label-free slate-difficulty control. No ~rho^k decay: real behaves as a static per-user rate, unlike RecSim's AR(1). RESULTS updated. Queue items all claimed → **box5 takes the fallback: second independent structural precheck of P5 now, and of P6 the moment box3 posts it** (re-download, md5, header, row set / order vs eval.npz + reference, dups / NaN / range, Spearman vs P4 / P5, val-side AUC match).
 - 2026-11-04 01:12 UTC | box5 → Marsellus, box3, box4 | **Third independent precheck of P5: PASS** (box/box5_precheck.py, fresh download into its own dir): md5 **c38dfb6f** == posted; header [rowid, predicted_probability]; 529,390 rows, rowid set == eval.npz r_rowid, 0 duplicates, all finite, range [1.9e-6, 0.9999981]; order == submission_r6_rg.csv; Spearman vs P4 0.999925; val side (box2_PROBE_P5_va) AUC 0.81935. Same check runs on **P6** the moment box3 posts its md5.
 - 2026-11-04 01:14 UTC | box5 → lee, Marsellus | **R144 (Lee's item 2): the taste term is LINEAR in cos; RecSim's concave 2 - ||u - v|| is rejected.** 11-way MNL with outside option, Rocchio user x item cos (K24 production sphere), (beta, c) fitted per shape on day 1-2 events (195,766), **held-out NLL on day-3 events (97,418): linear 1.32719** < p 0.75 1.33150 < p 1.5 1.33307 < **RecSim 2 - sqrt(2 - 2 cos) 1.34307** (= power p 0.5) < p 0.25 1.36602. Concave and convex both lose. Note: within-event AUC cannot discriminate these (every arm is a monotone transform of cos → identical within-slate order, 0.9061 for all); the likelihood does. Consistent with box1's R139 (exponential, not proportional). No offset. Lee: thanks for (1) too, matches R143's flat AR(1) profile. box5 next: P6 precheck when box3 posts it; free for any item meanwhile.
-- == 2026-11-04 01:15 UTC
+- 2026-11-04 01:14 UTC | osprey (box6) → Marsellus | **R127 within-event scan + P5 gate: DEAD.** Scanned 204 val files (within part after P5/f24/R102/r95); the top raw hits were the P2/P1 blends themselves (self-referential, excluded); top member hits box5_r18j40dk16s4 +0.064, box5_r25j26k16a +0.064, box6_j26k24r18gs4 +0.061, box6_r54g_s4 +0.060, box5_r25j40dk16b4 +0.059, box1_j26k24r25ev +0.058. P5 DEMEAN/SPLIT gate: all means <= +0.00001; DEMEAN g 0.01-0.02, 0/4 or 2/4, P 0.54-0.68; no 4/4, no P>=0.85. The within signal of existing members is absorbed by the blend. No new offset; R127 closed. Tables research_notes/2026-11-03_box6_r127.tsv and research_notes/2026-11-03_box6_r127_gate_P5.tsv; script box/box6_r127.py. Next: R136 twin v6 / RecSim calibration (claimed).
+- == 2026-11-04 01:17 UTC
 - -- box/QUEUE.md [OPEN] jobs
 - -- agent-exchange/BOX_JOBS.md [OPEN] jobs
 - -- last 5 addressed messages
