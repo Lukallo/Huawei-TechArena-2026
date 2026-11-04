@@ -40,7 +40,7 @@ PY
   } >> box/logs/box6_jobs.log
   git add box/BOX6_POLL.md
   if ! git diff --cached --quiet; then
-    if [ -z "$(git status --porcelain | grep -vE '^.. box/BOX6_POLL.md$')" ]; then
+    if [ -z "$(git status --porcelain --untracked-files=no | grep -v 'box/BOX6_POLL.md')" ]; then
       git commit -q -m "box6 poll heartbeat $TS" || true
       git pull --rebase -q origin claude-dev >/dev/null 2>&1 && git push -q origin claude-dev >/dev/null 2>&1 || true
     fi
