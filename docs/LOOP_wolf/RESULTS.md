@@ -73,3 +73,9 @@ Audit item 3: W6b warm-up row weight W_WARM (refit + posterior, SA 0.5, 2 seeds)
 
 ## W6c = W6b + item intercepts b_i (L2 s 0.5) in the logistic joint MAP — no increment (01:0x)
 Alone 0.77985; on P4 +0.0000241 4/4 P 0.936 (= W6b); on P4 + 0.034 W6b: -0.0000039 (0/4). DEAD as an add.
+
+## W6b follow-ups (Marsellus 00:45), 01:2x
+(b) IS seeds: 2 / 6 / 10 seeds on P4 ADD +0.0000245 / +0.0000237 (4/4, P 0.925) / +0.0000218 (3/4, P 0.94); corr 6- or 10-seed vs 2-seed 0.9975 (va),
+0.998 (ev). Stable; the gated 2-seed file stays (in P5). 10-seed files kept locally (/home/user/work/out/wolf_w6b10_{va,ev}.npy) if wanted.
+(a) per-user taste slope b_u ~ logN(0, SB^2) sampled jointly with (u, a_u): SB 0.3 +0.0000212 (4/4, P 0.93), SB 0.6 +0.0000169 (4/4, P 0.915);
+alone 0.7761 / 0.7718 (W6b 0.7801). DEAD (worse than W6b).

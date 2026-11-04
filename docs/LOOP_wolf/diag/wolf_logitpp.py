@@ -8,7 +8,7 @@ Column: std(logit p_PP) (+ plug-in for reference). Leak-free: events < C4 + warm
 """
 import os, time, numpy as np, torch
 t0 = time.time(); say = lambda *a: print(f'[{time.time() - t0:5.0f}s]', *a, flush=True)
-torch.set_num_threads(int(os.environ.get('NT', 3))); rng = np.random.default_rng(int(os.environ.get('SEED', 0))); SA = float(os.environ.get('SA', 0))
+torch.set_num_threads(int(os.environ.get('NT', 3))); rng = np.random.default_rng(int(os.environ.get('SEED', 0))); SA = float(os.environ.get('SA', 0)); SB = float(os.environ.get('SB', 0))
 T0, DAY, NU, NI = 1737331200, 86400, 54456, 50000; MODE = os.environ.get('MODE', 'va'); CUT = T0 + (4 if MODE == 'va' else 7) * DAY
 JOINT = os.environ.get('JOINT', '/home/user/work/wolfin/wolfin_joint_b14_c4.npz' if MODE == 'va' else '/home/user/work/wolfin/wolfin_joint_ev_b14_c7.npz')
 BL = float(os.environ.get('BL', 6)); K = int(os.environ.get('K', 96)); KS = float(os.environ.get('KS', 0.7)); OUTER = int(os.environ.get('OUTER', 4))
@@ -93,18 +93,19 @@ for s in range(0, len(need), 3000):
     loc = np.full(NU, -1); loc[us] = np.arange(len(us))
     rows = np.concatenate([np.arange(off[u], off[u + 1]) for u in us]); lu = torch.from_numpy(loc[AUs.numpy()[rows]])
     Au = torch.from_numpy((a + SA * rng.standard_normal((len(us), K))).astype(np.float32))
-    zz = Au[lu] + bI[AIs[rows]][:, None] + BL * torch.einsum('rd,rkd->rk', Vn[AIs[rows]], Sm[lu])
+    Bu = torch.from_numpy(np.exp(SB * rng.standard_normal((len(us), K)) - SB ** 2 / 2).astype(np.float32)) if SB > 0 else torch.ones(len(us), K)
+    zz = Au[lu] + bI[AIs[rows]][:, None] + BL * Bu[lu] * torch.einsum('rd,rkd->rk', Vn[AIs[rows]], Sm[lu])
     lli = AYs[rows][:, None] * torch.nn.functional.logsigmoid(zz) + (1 - AYs[rows])[:, None] * torch.nn.functional.logsigmoid(-zz)
     ll = torch.zeros(len(us), K).index_add_(0, lu, AWs[rows][:, None] * lli)
     lq = torch.from_numpy(kap[us].astype(np.float32))[:, None] * torch.einsum('nkd,nd->nk', Sm, mu_t[us])
     lw = ll - lq; lw = lw - lw.max(1, keepdim=True).values; w = torch.exp(lw); w = w / w.sum(1, keepdim=True)
     vr = np.concatenate([vo[voff[u]:voff[u + 1]] for u in us]); lv = torch.from_numpy(loc[vu[vr]])
-    zv = Au[lv] + bI[vi[vr]][:, None] + BL * torch.einsum('rd,rkd->rk', Vn[vi[vr]], Sm[lv])
+    zv = Au[lv] + bI[vi[vr]][:, None] + BL * Bu[lv] * torch.einsum('rd,rkd->rk', Vn[vi[vr]], Sm[lv])
     pred[vr] = (w[lv] * torch.sigmoid(zv)).sum(1).numpy()
     plug[vr] = torch.sigmoid(a + bI[vi[vr]] + BL * (Un_[torch.from_numpy(vu[vr])] * Vn[vi[vr]]).sum(1)).numpy()
 from sklearn.metrics import roc_auc_score as AUC
 lg = lambda p: np.log(p + 1e-9) - np.log(1 - p + 1e-9); std = lambda v: ((v - v.mean()) / v.std()).astype(np.float32)
-sx = '_va' if MODE == 'va' else '_ev'; tg = f'bl{BL:g}' + (f'_sa{SA:g}' if SA else '') + (f'_bi{BI_S:g}' if BI_S else '') + os.environ.get('SFX', '')
+sx = '_va' if MODE == 'va' else '_ev'; tg = f'bl{BL:g}' + (f'_sa{SA:g}' if SA else '') + (f'_bi{BI_S:g}' if BI_S else '') + (f'_sb{SB:g}' if SB else '') + os.environ.get('SFX', '')
 np.save(f'{OUTD}/w6_pp_{tg}{sx}.npy', std(lg(pred))); np.save(f'{OUTD}/w6_plug_{tg}{sx}.npy', std(lg(plug)))
 np.save(f'{OUTD}/w6_raw_{tg}{sx}.npz.npy', np.stack([pred, plug]).astype(np.float32))
 say(f'saved {tg}{sx}: rows {len(pred):,}, mean p PP {pred.mean():.4f}, plug {plug.mean():.4f}' + (f'; AUC PP {AUC(y, pred):.5f}, plug-in {AUC(y, plug):.5f}' if MODE == 'va' else ''))
