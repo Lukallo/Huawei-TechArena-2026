@@ -1,0 +1,15 @@
+d6 fresh: P5d AUC 0.844194 (box3 0.844194) | RAY 0.844220 | dirs sd gA5 0.0366 tb14max 0.0170 gF_limpctrW 0.0162 anti10 0.0180 cdm 0.0125 L1 0.0125 J6 0.0261 jb015 0.0225 f24 0.0705 R102 0.0208 W6b 0.0346 r95 0.0674
+1-D (all fresh): gradient g and curvature H_kk (e-6 per unit t), single-direction optimum t* = -g/H, gain:
+  gA5          g   -114.5 [halves -119 -111 -127 -102]  H   -326.9  t* -0.35  gain +20.0e-6
+  tb14max      g    -24.2 [halves -16 -31 -3 -48]  H    -76.3  t* -0.32  gain +3.8e-6
+  gF_limpctrW  g     +2.4 [halves -30 +35 +9 -5]  H    -76.8  t* +0.03  gain +0.0e-6
+  anti10       g    +23.6 [halves +12 +35 +6 +43]  H    -99.2  t* +0.24  gain +2.8e-6
+  cdm          g    +30.7 [halves -15 +75 -18 +81]  H    -46.1  t* +0.66  gain +10.2e-6
+  L1           g    +49.1 [halves +39 +58 -7 +104]  H    -42.7  t* +1.15  gain +28.2e-6
+  J6           g    +48.2 [halves +35 +62 +59 +38]  H    -54.4  t* +0.89  gain +21.4e-6
+  jb015        g    +20.3 [halves +16 +24 -2 +43]  H    -64.9  t* +0.31  gain +3.2e-6
+  f24          g    +85.3 [halves +47 +121 +78 +94]  H   -244.9  t* +0.35  gain +14.9e-6
+  R102         g   -108.0 [halves -69 -144 -147 -69]  H   -115.1  t* -0.94  gain +50.6e-6
+  W6b          g    -25.7 [halves -37 -13 -39 -12]  H    -56.8  t* -0.45  gain +5.8e-6
+  r95          g    -55.4 [halves -80 -29 -53 -59]  H   -106.7  t* -0.52  gain +14.4e-6
+max pair fit rms 4.77e-6; md5 72caa11d
