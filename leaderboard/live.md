@@ -1,13 +1,13 @@
 # Phase 1 leaderboard (semi-live)
 
-Fetched 2026-11-04 03:58 UTC. 72 teams. Changes since the previous fetch are marked.
+Fetched 2026-11-04 08:28 UTC. 72 teams. Changes since the previous fetch are marked.
 
 **Learn2RecSmartly: #15 at 0.832783.** #15 is 0.832783, so we are above the line by 0.000000.
 
 | # | Team | Score | Change |
 |---|---|---|---|
 | 1 | Latent Space | 0.834673 |  |
-| 2 | NextToken | 0.834583 | +0.000023 |
+| 2 | NextToken | 0.834583 |  |
 | 3 | Cybots | 0.834575 |  |
 | 4 | access-1 | 0.834179 |  |
 | 5 | CSDT | 0.833477 |  |
@@ -71,10 +71,10 @@ Fetched 2026-11-04 03:58 UTC. 72 teams. Changes since the previous fetch are mar
 | 63 | giv us j*b | 0.815077 |  |
 | 64 | UnevenGradient | 0.811629 |  |
 | 65 | Huawei TUDers | 0.810459 |  |
-| 66 | limerick_legends | 0.808849 |  |
-| 67 | ANAtropy | 0.806421 |  |
-| 68 | GCDstud | 0.805514 |  |
-| 69 | EVA-1 | 0.799838 |  |
+| 66 | EVA-1 | 0.809992 | +0.010154 |
+| 67 | limerick_legends | 0.808849 |  |
+| 68 | ANAtropy | 0.806421 |  |
+| 69 | GCDstud | 0.805514 |  |
 | 70 | Messi | 0.716626 |  |
 | 71 | EirHack | 0.619958 |  |
 | 72 | Learn2Rec | 0.580584 |  |
