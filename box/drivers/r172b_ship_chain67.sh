@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+cd /home/dcvetkovic/work/nesto/Huawei-TechArena-2026
+until grep -q R172B_PIPE_DONE box/logs/r172b_twin_pipe.log; do sleep 30; done
+( [ -f box/work/r172b/k24_tw7/final_Xtr.npy ] && LEG=7 PRE=final_ .venv/bin/python -u box/box1_r172b_ship.py > box/logs/r172b_ship7.log 2>&1 ) &
+( [ -f box/work/r172b/k24_tw6/d6_Xtr.npy ] && LEG=6 PRE=d6_ .venv/bin/python -u box/box1_r172b_ship.py > box/logs/r172b_ship6.log 2>&1 ) &
+wait; echo SHIP67_DONE
