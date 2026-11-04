@@ -520,3 +520,49 @@ as a column gives -0.000009 (3/4, noise level). No item-scale structure was foun
 - One OPEN item: F24, +0.000085 (4/4) over combo6 and +0.000081 (4/4) over combo10bag4, robust to seed / K / kappa. Below the CSV bar on its own (+0.00015), above the keep bar.
 - It is a cross-event calibration effect of user posterior width on mid/heavy users, not a weak-cohort gain.
 - The weak cohorts stay information-limited: the item uncertainty is at noise (F25) and the id structure is absent (F26).
+
+## F27 [DEAD: best hc_tb +0.000003 (2/4), early +0.000003 / late +0.000003; act_tb -0.000001, hc_dt -0.000002, hist_tb -0.000002, weekend flag -0.000001] User x time-of-day / weekend HABIT as an event-level column over P5 (fm-discoverer round 8)
+**Mechanism.** Global time of day and weekend are flat (train has-click by 6-h block 0.627-0.632, by day 0.626-0.632, weekend days 5-6 0.628 / 0.630), but a per-user habit could exist: higher click propensity when the session falls in the user's usual block or day type.
+**Evidence (`diag/fm_d8_habit.py` -> `fm_d8_habit.out`; `fm_d8_weekend.out`; base P5 = `~/fm_p5/box2_PROBE_P5_va.npy`, 0.81935; harness `diag/fm_d8_common.py` = fm_d3_common.Gate.one, 4 user folds seed 0, g cross-fitted, plus early (< 12 h from C4, 38.2 % of rows) / late (>= 12 h) held-out halves on the same oof).**
+- Noise controls: global -0.000023 (0/4) / +0.000000, event-level -0.000003, within -0.000003.
+- hc_tb (shrunk user has-click in the val event's block minus the user's overall, A 5): +0.000003 (2/4), g -0.005..-0.01 (wrong sign for a habit), early +0.000003 (3/4) / late +0.000003 (2/4).
+- act_tb (user's share of events in that block / global share): -0.000001 (0/4). hist_tb (warm-up click share in that block): -0.000002 (0/4).
+- hc_dt: -0.000002 (1/4); pre-C4 days 0-3 are all weekday, so this is a user rate artefact. Plain weekend flag: -0.000001 (2/4).
+- log1p(delay from C4): +0.000000 (1/4), early +0.000002 / late -0.000005 (Q43 holds on P5).
+**Gate/build spec:** none. **Leak:** events < C4 (labels + slates), warm-up clicks h_ts < T0, the val event's own timestamp; val labels only in AUCs / the cross-fitted g.
+
+## F28 [DEAD (diagnostic): P5's own parts are at their time-consistent optimum: NB -0.000002, f24 -0.000002, BAG -0.000002; x delay -0.000001..+0.000004; late-row-fitted g -0.000003..-0.000005] Time-robustness of P5's val-fitted parts (re-weighting by staleness)
+**Mechanism.** P9's val offset gain did not carry to the board, and eval events are staler than val (magpie: hours since the user's last event, median 31.5 vs 26.2, share > 48 h 0.36 vs 0.27). If any part of P5 wanted a different weight on stale events, a delay-interacted re-weighting would be a time-robust lever with no new model.
+**Evidence (`diag/fm_d8_robust.py` -> `fm_d8_robust.out`).** P5 = probit(rank bag-16) + NB (box3_P5_nonblend_va.npy: A1 terms + 0.105 j14cen + the f24 / r102 / r95 / w6b offsets).
+- P5 AUC early 0.83345 / late 0.81019.
+- Re-scaling NB / f24 / BAG over P5: -0.000002 each (g about 0 for f24; NB -0.01..-0.035; BAG +0.025..+0.145, which is the same direction as the NB one). Early and late halves -0.000003..-0.000001.
+- Delay interactions: NB x delay +0.000004 (3/4), early -0.000000 / late +0.000003; f24 x delay -0.000001; BAG x delay -0.000000.
+- g fitted on late rows only, read on all rows: NB -0.000003, f24 -0.000005 (g 0..+0.025), BAG -0.000003.
+- Reading: P5's internal weights are at their val optimum in both halves. Nothing in it wants a staleness-dependent weight, so no time-robust re-weighting lever exists inside P5. This also says the P9 carry failure isn't a P5-internal delay effect.
+**Gate/build spec:** none. **Leak:** P5 val scores, fm_f24_va and the val event's own timestamp only.
+
+## F29 [DEAD: last_hc -0.000008 (0/4), ewma3 +0.000001 (3/4; early -0.000002 / late +0.000002), gap_last -0.000001 (early +0.000007 / late -0.000007), state x tempo -0.000003..+0.000000; train gap curve flat] Short-term user STATE at the val event (last-event outcome, recent has-click, session tempo)
+**Mechanism.** A RecSim-like satisfaction / fatigue state would make the last pre-cutoff events and the inter-event tempo informative about P(any). Each user's first post-cut event is the scored one in both val and eval, so such a state would be time-robust.
+**Evidence (`diag/fm_d8_state.py` -> `fm_d8_state.out`).**
+- Train diagnostic, events < C4, user-demeaned has-click by gap since the user's previous event: -0.008..+0.005 over bins with n >= 4.6k (only gaps < 1 min, n 819, at +0.022).
+- Columns over P5 (event-level): last_hc -0.000008 (0/4); ewma3 (half-life 3 events, shrunk) +0.000001 (3/4); gap_last -0.000001 (1/4) with opposite-sign halves; last_hc / ewma3 x tempo (recency of the last event) +0.000000 / -0.000003.
+- Agrees with R143 (no AR excess over a static c_u) and R140. The simulator has no short-term user state.
+**Gate/build spec:** none. **Leak:** events < C4 (labels) and the val event's own timestamp.
+
+## F30 [DEAD: slope_within x log events +0.000018 (2/4; early -0.000007 / late +0.000027), slope_all x events +0.000017 (2/4), between-event slopes -0.000006..-0.000001; overlaps J6 per-user beta] Evidence-dependent SCORE SCALE of P5 (slope, not level)
+**Mechanism.** The AUC-optimal score is the posterior predictive. A light user's score spread should be compressed and a heavy user's expanded. magpie found no cohort level error and Q48 no per-segment blend weight, but neither tested a continuous slope on the final score, split into its between-event and within-event parts.
+**Evidence (`diag/fm_d8_slope.py` -> `fm_d8_slope.out`).** Residual = std((P5 - mean) x std(log1p evidence)) over P5:
+- evidence = pre-C4 events: all +0.000017 (2/4, g +0.015..+0.025, so sharper for heavy users, the expected sign); within part +0.000018 (2/4), early -0.000007 (2/4) / late +0.000027 (3/4); between part -0.000006 (0/4).
+- evidence = pre-C4 + warm-up clicks: within +0.000009 (3/4), early -0.000015 / late +0.000017; between -0.000003.
+- evidence = delay: -0.000001..+0.000001.
+- The within-scale direction is real in sign but below the bar, fold-unstable, and fails the early half. It is the crude form of jules' J6 clbu045 (per-user beta conditional-logit posterior: P5 + 0.025 col +0.000021, two-period pass), which the team already has. Don't build it.
+**Gate/build spec:** none. **Leak:** P5 val scores, the user's event / click counts before C4, warm-up clicks h_ts < T0, the val event's timestamp.
+
+**Round 8 verdict (fm-discoverer, 4 Nov ~12:00 UTC):**
+- No OPEN item, so no joint stack.
+- All four families sit at the noise floor over P5: best +0.000018 (2/4), noise controls -0.000023..+0.000000.
+- The simulator behaves as stationary on every axis tested here:
+  - no per-user time-of-day or weekend habit;
+  - no short-term state;
+  - no staleness-dependent weight inside P5.
+- Under the 0.4-0.8x val-to-board carry, a +0.0001 board gain needs +0.00015-0.00025 honest over P5. From new event or user columns that is not realistic today. The only live family that has passed a two-period read is the model-derived user posterior (F24, J6), which the team already owns.

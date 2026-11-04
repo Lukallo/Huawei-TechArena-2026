@@ -1,0 +1,40 @@
+[   14s] val events 47909; mean n in block 1.70; sd hc_tb 0.313 act_tb 0.474 hc_dt 0.276 hist_tb 0.453; warm-up clicks dedup 577679
+  hc_tb: corr with val has-click +0.0543
+  act_tb: corr with val has-click -0.0040
+  hc_dt: corr with val has-click +0.1295
+  act_dt: corr with val has-click +nan
+  hist_tb: corr with val has-click -0.0038
+  noise global #0                              -0.000023 folds [ 0.e+00 -1.e-05 -2.e-05 -6.e-05] (0/4 > 0) g [0.0, 0.005, 0.005, -0.01]
+      early<12h  -0.000033 folds [ 0.e+00 -1.e-05 -3.e-05 -1.e-04] (0/4)
+      late>=12h  -0.000017 folds [ 0.e+00 -2.e-05 -1.e-05 -4.e-05] (0/4)
+  noise global #1                              +0.000000 folds [0. 0. 0. 0.] (0/4 > 0) g [0.0, 0.0, 0.0, 0.0]
+      early<12h  +0.000000 folds [0. 0. 0. 0.] (0/4)
+      late>=12h  +0.000000 folds [0. 0. 0. 0.] (0/4)
+  noise event-level                            -0.000003 folds [-1.e-05  0.e+00  0.e+00  0.e+00] (0/4 > 0) g [0.005, 0.0, 0.0, 0.0]
+      early<12h  -0.000003 folds [-1.e-05  0.e+00  0.e+00  0.e+00] (0/4)
+      late>=12h  -0.000004 folds [-2.e-05  0.e+00  0.e+00  0.e+00] (0/4)
+  noise within                                 -0.000003 folds [ 0.e+00  0.e+00  0.e+00 -1.e-05] (0/4 > 0) g [0.0, 0.0, 0.0, 0.005]
+      early<12h  -0.000001 folds [ 0.  0.  0. -0.] (0/4)
+      late>=12h  -0.000003 folds [ 0.e+00  0.e+00  0.e+00 -1.e-05] (0/4)
+  F27 hc_tb (event-level)                      +0.000003 folds [ 1.e-05  1.e-05 -1.e-05 -0.e+00] (2/4 > 0) g [-0.01, -0.005, -0.01, -0.01]
+      early<12h  +0.000003 folds [-2.e-05  0.e+00  0.e+00  2.e-05] (3/4)
+      late>=12h  +0.000003 folds [ 2.e-05  2.e-05 -1.e-05 -2.e-05] (2/4)
+  F27 act_tb (event-level)                     -0.000001 folds [ 0.e+00  0.e+00  0.e+00 -1.e-05] (0/4 > 0) g [0.0, 0.0, 0.0, -0.005]
+      early<12h  -0.000007 folds [ 0.e+00  0.e+00  0.e+00 -3.e-05] (0/4)
+      late>=12h  +0.000002 folds [0.e+00 0.e+00 0.e+00 1.e-05] (1/4)
+  F27 hc_dt (event-level)                      -0.000002 folds [ 0.e+00 -0.e+00 -1.e-05  0.e+00] (1/4 > 0) g [-0.005, -0.005, -0.005, 0.0]
+      early<12h  -0.000006 folds [ 1.e-05 -3.e-05 -0.e+00  0.e+00] (1/4)
+      late>=12h  +0.000001 folds [-1.e-05  2.e-05 -1.e-05  0.e+00] (1/4)
+  F27 hist_tb (event-level)                    -0.000002 folds [ 0. -0. -0. -0.] (0/4 > 0) g [0.0, -0.005, -0.005, -0.005]
+      early<12h  -0.000002 folds [ 0.e+00 -1.e-05  1.e-05 -0.e+00] (1/4)
+      late>=12h  -0.000005 folds [ 0.e+00 -0.e+00 -1.e-05 -0.e+00] (0/4)
+  F27 delay log1p (event-level)                +0.000000 folds [ 0.e+00 -0.e+00  1.e-05 -0.e+00] (1/4 > 0) g [0.0, 0.005, 0.005, 0.005]
+      early<12h  +0.000002 folds [ 0.e+00  0.e+00  1.e-05 -0.e+00] (2/4)
+      late>=12h  -0.000005 folds [ 0.e+00 -1.e-05 -1.e-05  0.e+00] (1/4)
+Traceback (most recent call last):
+  File "/home/reddy/Huawei-TechArena-2026/docs/LOOP_feinmaster/diag/fm_d8_habit.py", line 57, in <module>
+    f24 = np.load(f"{_FMR}/data/fm_f24_va.npy").astype(np.float64)
+                     ^^^^
+NameError: name '_FMR' is not defined
+Command exited with non-zero status 1
+fm_peak: peak 1051328 KB wall 203.46 s

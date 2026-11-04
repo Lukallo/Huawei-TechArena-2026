@@ -1,0 +1,15 @@
+rows 6868240 base ctr 0.06290155847786333
+in own hist                         share 0.02585 ctr 0.2931
+clicked before, not in own hist     share 0.00072 ctr 0.2789
+never clicked before                share 0.97343 ctr 0.0566
+  of which own hist full (20): 1.0
+time 21.008110761642456
+shown before & known-clicked before      share 0.01571 ctr 0.2982 n 107893
+shown before & NOT clicked-known         share 0.00994 ctr 0.0527 n 68259
+not shown before & not clicked           share 0.96349 ctr 0.0567 n 6617486
+   nprev 1: n 64474 ctr 0.0533
+   nprev 2: n 3248 ctr 0.0425
+   nprev 3: n 537 ctr 0.0447
+   user earliest hist full: n 59835 ctr 0.0531
+   not full: n 8424 ctr 0.0499
+time 22.590601921081543

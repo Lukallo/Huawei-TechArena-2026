@@ -1,0 +1,11 @@
+day 0 dt 0 has-click 0.6303 n 98514
+day 1 dt 0 has-click 0.6290 n 98503
+day 2 dt 0 has-click 0.6319 n 98097
+day 3 dt 0 has-click 0.6261 n 97717
+day 4 dt 0 has-click 0.6279 n 97589
+day 5 dt 1 has-click 0.6279 n 98453
+day 6 dt 1 has-click 0.6300 n 97951
+val weekend share 0.2689891252165564
+  F30 weekend flag (event-level)               -0.000001 folds [ 0.e+00 -1.e-05  0.e+00  0.e+00] (2/4 > 0) g [0.0, 0.005, 0.005, 0.005]
+      early<12h  +0.000000 folds [0. 0. 0. 0.] (0/4)
+      late>=12h  -0.000004 folds [ 0.e+00 -2.e-05 -1.e-05  1.e-05] (1/4)

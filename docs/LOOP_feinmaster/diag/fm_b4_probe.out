@@ -1,0 +1,6 @@
+eval hist clicks >= C7: 0
+train clicks 432022 0.4836275577545166
+eval hist clicks in train window 363009 matched to train click rows 1.0
+distinct 363008 matched distinct 1.0
+train hist distinct clicks in window 398460 matched 1.0
+train clicks appearing in some history 0.9223141414094652 4.81593918800354
