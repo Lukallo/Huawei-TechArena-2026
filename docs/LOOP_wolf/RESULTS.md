@@ -238,3 +238,13 @@ Spearman with P5 per day VAL 0.953 / 0.950 / 0.947 vs EVAL 0.951 / 0.951 / 0.949
 0.916 / 0.907 / 0.896 vs 0.911 / 0.916 / 0.908 / 0.897 / 0.893 / 0.875 / 0.878; KS va vs ev raw 0.0000, within-demeaned 0.0017, day-0 0.0094;
 overall Spearman with P5 val 0.9518 / eval 0.9500. Eval days 3-6 continue val's d0-d2 trend smoothly. No drift.
 PW2 (fableB_pw2 va / ev): same pattern, Spearman with P5 val 0.978 / eval 0.984, within-demeaned KS 0.0034.
+
+## R178 bootstrap item-vector ensemble (pre-registered 16:58) — BOTH ARMS DEAD on the val leg (17:4x)
+24 refits (wolf_bootV.py, user bootstrap, joint-b14 MNL, 4 outer passes; C6 / C7 by box5, C4 by box5 — cross-host b0 identical to mine,
+max |d| 0.0). Single fit vs full-data fit: mean cos 0.878 (0.961 at 20+ clicks); V_bag vs full fit 0.974-0.975; between-fit variance median
+0.25-0.27 for items < 3 clicks vs 0.05-0.06 at 20+. Pre-registered rule: Procrustes (click-weighted) to the full fit, V_bag = unit(mean), U_bag = mean.
+(A) f24 on (U_bag, V_bag), SWAP for fm_f24 on P5: alone 0.7868 (fm_f24 0.791), corr 0.970; **val select -2.74 / confirm -1.78e-5 [-3.1 -0.4],
+P 0.18**; d6 (box5 family + R102 + W6b, g refit per half) ~+2.3e-5 on confirm, noisy. (B) W6b with V fixed to V_bag, SWAP for W6b: alone 0.7853;
+**val -2.46 / -2.37e-5 [-1.2 -3.5], P 0.07**. Reading: bagging fits that each see ~63 % of users averages NOISIER estimates; it does not
+add information per item, so it can't move toward osprey's true-V ceiling (+0.07 for cold users). The lever stays item precision, but it
+needs NEW information per item (or a better prior), not resampling.
