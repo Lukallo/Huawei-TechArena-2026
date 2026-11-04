@@ -258,3 +258,4 @@ B11 (JOB-35) unblocked at a354823 (event-contiguity assert).
 - 2026-11-04 04:35 UTC R162 one-sided beta (bu08cl0) DEAD on day 6 (box1 04:34: -0.000063, 1/4; jb015bu03 control -0.000133). Per-user-beta line CLOSED; P7 keeps f24.
 - 2026-11-04 07:35 UTC L1 extensions (item x tb resid, user has-click x tb, dominant group x tb): laptop screen void (k-means L1 reproduction gave g 0, does not reproduce the NMF L1); superseded by box1 R164 (L1 neighbours 0/5 two-period) -> DEAD.
 - 2026-11-04 07:42 UTC R165 per-user has-click logistic on the slate model P(any) (a_u + b_u * slate quality, EB): slope has no spread (sb 0.05, sd b 0.007) -> dead; intercept ~R102 (corr 0.65), conf +0.000003. DEAD.
+- 2026-11-04 07:44 UTC R166 kernel R102 (user has-click weighted by slate similarity to the scored slate, kap 2/5/10): DEAD (confirm -0.000009..-0.000013).
