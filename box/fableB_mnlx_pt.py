@@ -8,7 +8,9 @@ pretraining / fine-tuning, as pure source substitutions (the net, loss, schedule
                      events >= its cut), saves SAVE_STATE, exits; REAL_COLS=<real cache cols.txt> asserts identical column lists; INIT_META=<text>
                      is logged with the state md5 at load (strict=True)
   EXPO_TR=a.npy EXPO_VA=b.npy LOSS=mnl SEED=0 TAG=x DATA_DIR=<cache> CACHE_PRE=v_ [SAVE_STATE=..|INIT_STATE=..] python box/fableB_mnlx_pt.py val
-Control = the same command without INIT_STATE (= the shipped member)."""
+PAIRED CONTROL = a RE-RUN of this same script with INIT_STATE unset (same box / seeds / env) — NOT the shipped member file (that is only the
+decision line of the true-swap gate). Known, declared: prep() standardises by each cache's own stats, so the fine-tune sees slightly
+re-normalised inputs vs the twin pretrain; fine-tuning absorbs it and the control is unaffected."""
 import os
 import sys
 
@@ -31,6 +33,9 @@ old = 'if __name__ == "__main__":\n    if MODE == "val":\n'
 assert src.count(old) == 1, "main"
 src = src.replace(old, '''if __name__ == "__main__":
     if MODE == "pretrain":   # marla R172b (mia 15:46 (1)): TRAINING FRAMES ONLY on a twin cache (the twin has no events >= its cut), no val, no scoring
+        import json as _j; _tc = int(os.environ.get("TWIN_CUT", _j.load(open(f"{DATA}/r6_twin3.json"))["cut"] if os.path.exists(f"{DATA}/r6_twin3.json") else 0))
+        assert _tc > 0 and int(T["e_ts"].max()) < _tc, f"pretrain data {DATA} is not a cut-matched twin (e_ts.max {int(T['e_ts'].max())} vs cut {_tc})"   # mia 15:49 (b)
+        print(f"PRETRAIN twin cut {_tc} ({len(T['e_ts']):,} events, all < cut)", flush=True)
         Xtr, stats = prep(np.load(f"{DATA}/{PRE}Xtr.npy", mmap_mode="r")); ytr = np.load(f"{DATA}/{PRE}ytr.npy")
         if os.environ.get("REAL_COLS"):
             assert open(f"{DATA}/{PRE}cols.txt").read() == open(os.environ["REAL_COLS"]).read(), "twin cache columns != the real cache columns"
