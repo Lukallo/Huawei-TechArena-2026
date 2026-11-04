@@ -67,7 +67,11 @@ if __name__ == "__main__":
             _c3 = np.load("/home/dcvetkovic/work/perftest/combo_in/box3_c3_rows.npy").astype(np.int64)
             _va = np.load("/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/adx/pool_rg/pool_r6_rg.npz")["va_rowidx"].astype(np.int64)
             assert np.intersect1d(_rows, _va).size == 0, "C3 rows overlap the C4 pool val rows"
-            _d = np.setxor1d(_rows, _c3).size; assert _d <= 200, f"C3 rows differ from box3_c3_rows by {_d}"
+            _d = np.setxor1d(_rows, _c3).size
+            # every differing event must be a same-user, same-second tie (hw_comp vs box3's lowest-event-id tie-break); nothing else
+            _u = pl.scan_csv("train.csv").select("user_id", "timestamp").collect()
+            _key = lambda ix: set(zip(_u["user_id"].to_numpy()[ix].tolist(), _u["timestamp"].to_numpy()[ix].tolist()))
+            assert _key(np.setdiff1d(_rows, _c3)) == _key(np.setdiff1d(_c3, _rows)), f"C3 rows differ from box3_c3_rows beyond same-second ties ({_d} rows)"
             print(f"  C3 rows: {len(_rows):,} (box3_c3_rows {len(_c3):,}, sym-diff {_d}), 0 overlap with C4 val", flush=True)
         xte = te.select(cols).to_numpy().astype(np.float32); keep = te.select("rowid", "clicked")
         parts = [load(s) for s in tr_specs]
