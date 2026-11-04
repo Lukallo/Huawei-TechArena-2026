@@ -32,11 +32,13 @@ say(f"ARM {ARM} s{SEED}: {kind} frames, train {X.shape}, click rate {y.mean():.4
 m = lgb.train(P, lgb.Dataset(X, y, free_raw_data=True), ROUNDS); del X
 xte = te.select(cols).to_numpy().astype(np.float32); yte = te["clicked"].to_numpy()
 auc = {n: float(roc_auc_score(yte, m.predict(xte, num_iteration=n))) for n in (400, 800, ROUNDS)}
-# pool va order
+# raw frame-order prediction first (never lose a trained model to a mapping error)
+praw = m.predict(xte); te.select("rowid").with_columns(pred=pl.Series(praw)).write_parquet(o.replace("_va.npy", "_frame.parquet"))
+# pool va order; pool rows absent from the rg score frame (70, as R84) get the median prediction (counted, reported)
 trid = np.load("box/work/box5_train_rowid.npy"); va = np.load("adx/pool_rg/pool_r6_rg.npz")["va_rowidx"]
-pos = pl.DataFrame({"rowid": te["rowid"], "i": np.arange(len(te))}).join(pl.DataFrame({"rowid": trid[va], "j": np.arange(len(va))}), on="rowid", how="inner").sort("j")
-assert len(pos) == len(va), (len(pos), len(va))
-p = m.predict(xte)[pos["i"].to_numpy()]
-assert np.array_equal(yte[pos["i"].to_numpy()].astype(int), np.load("adx/pool_rg/pool_r6_rg.npz")["y_va"].astype(int))
+mp = pl.DataFrame({"rowid": trid[va], "j": np.arange(len(va))}).join(pl.DataFrame({"rowid": te["rowid"], "pred": praw}), on="rowid", how="left").sort("j")
+assert len(mp) == len(va); nmiss = int(mp["pred"].null_count()); assert nmiss <= 100, nmiss
+p = mp["pred"].fill_null(float(np.median(praw))).to_numpy()
+say(f"pool mapping: {len(va) - nmiss:,} of {len(va):,} pool rows from the frame, {nmiss} median-filled")
 np.save(o, p.astype(np.float32)); json.dump({"arm": ARM, "seed": SEED, "n_train": int(len(y)), "n_cols": len(cols), "auc": auc}, open(o.replace("_va.npy", ".json"), "w"))
 say(f"ARM {ARM} s{SEED} frame AUC @400 {auc[400]:.5f} @800 {auc[800]:.5f} @{ROUNDS} {auc[ROUNDS]:.5f} -> {o}")

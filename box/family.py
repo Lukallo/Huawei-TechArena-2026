@@ -245,8 +245,11 @@ if MODE == "final":
     say(f"wrote {DIR}/l1/fam_{NAME}_ev.npy ({len(p):,} rows, {DIR}/final_Rev.npy order)")
     open(f"{DIR}/fam_{NAME}_FINAL_DONE", "w").close()
 else:
-    ns = {ci: int(GRID[np.argmax([np.mean([roc_auc_score(yte, Z[ci, s][g]) for s in SEEDS]) for g in range(len(GRID))])])
-          for ci in range(len(BAG_CFGS))}
+    if os.environ.get("NSTAR_FROM"):   # box5 R170: reuse another run's n* (e.g. the C4 member's) instead of picking on these labels
+        ns = {int(c): int(v) for c, v in json.load(open(os.environ["NSTAR_FROM"])).items()}; say(f"n* fixed from {os.environ['NSTAR_FROM']}: {ns}")
+    else:
+        ns = {ci: int(GRID[np.argmax([np.mean([roc_auc_score(yte, Z[ci, s][g]) for s in SEEDS]) for g in range(len(GRID))])])
+              for ci in range(len(BAG_CFGS))}
     p = sum(rankdata(Z[ci, s][ns[ci] // STEP - 1]) for ci in ns for s in SEEDS); p = p / p.max()
     np.save(f"{DIR}/fam_{NAME}_pva_bag.npy", p); np.save(f"{DIR}/fam_{NAME}_Rva.npy", Rte)
     json.dump({str(c): v for c, v in ns.items()}, open(NSJ, "w"))
