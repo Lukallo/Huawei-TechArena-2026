@@ -30,17 +30,19 @@ say(f'mode {MODE}: events < cut {len(pe):,}, warm-up keys {len(k):,}, start V {J
 wu = torch.from_numpy(k // (NI * (1 << 22))); wi = torch.from_numpy((k // (1 << 22)) % NI)
 # all rows incl. warm-ups as (user, item, y)
 AU = torch.cat([ru, wu]); AI = torch.cat([rI, wi]); AY = torch.cat([ry, torch.ones(len(wu))])
+WW = float(os.environ.get('W_WARM', 1)); AW = torch.cat([torch.ones(len(ru)), torch.full((len(wu),), WW)])
 nU = torch.bincount(AU, minlength=NU).float(); nI = torch.bincount(AI, minlength=NI).float()
 V = torch.from_numpy(np.load(JOINT)['V']).float(); V = V / V.norm(dim=1, keepdim=True).clamp(min=1e-9)
 S0 = torch.zeros(NU, 8).index_add_(0, AU, AY[:, None] * V[AI]); U = S0 / (S0.norm(dim=1, keepdim=True) + 1e-9)
 a = float(np.log(AY.mean() / (1 - AY.mean())))
+nU = torch.zeros(NU).index_add_(0, AU, AW); nI = torch.zeros(NI).index_add_(0, AI, AW)
 Lu = BL ** 2 * (0.25 * nU + 1e-3); Li = BL ** 2 * (0.25 * nI + 1e-3)
 def step(U, V, which, a, iters=100):
     X = (U if which == 'u' else V).clone(); Xp = X.clone(); tk = 1.0
     for _ in range(iters):
         tn = (1 + (1 + 4 * tk * tk) ** 0.5) / 2; Yb = X + ((tk - 1) / tn) * (X - Xp); tk = tn
         Uc, Vc = (Yb, V) if which == 'u' else (U, Yb)
-        r = AY - torch.sigmoid(a + BL * (Uc[AU] * Vc[AI]).sum(1))
+        r = AW * (AY - torch.sigmoid(a + BL * (Uc[AU] * Vc[AI]).sum(1)))
         if which == 'u': g = BL * torch.zeros(NU, 8).index_add_(0, AU, r[:, None] * Vc[AI]); Xn = Yb + g / Lu[:, None]
         else: g = BL * torch.zeros(NI, 8).index_add_(0, AI, r[:, None] * Uc[AU]); Xn = Yb + g / Li[:, None]
         Xn = Xn / torch.clamp(Xn.norm(dim=1, keepdim=True), min=1.0); Xp, X = X, Xn
@@ -53,7 +55,7 @@ else:
     for it in range(OUTER):
         U = step(U, V, 'u', a); V = step(U, V, 'v', a)
         for _ in range(20):   # refit a by Newton
-            p = torch.sigmoid(a + BL * (U[AU] * V[AI]).sum(1)); a += float((AY - p).sum() / (p * (1 - p)).sum())
+            p = torch.sigmoid(a + BL * (U[AU] * V[AI]).sum(1)); a += float((AW * (AY - p)).sum() / (AW * p * (1 - p)).sum())
         ll = (AY * torch.log(p + 1e-9) + (1 - AY) * torch.log(1 - p + 1e-9)).mean()
         say(f'outer {it}: a {a:.3f}, mean ll {ll:.5f}, mean |u| {U.norm(dim=1).mean():.3f}')
 
@@ -63,7 +65,7 @@ nod = (U.norm(dim=1) < 1e-6).numpy(); mu = Un_.numpy().copy(); mu[nod] = rng.sta
 mu_t = torch.from_numpy(mu.astype(np.float32))
 # Laplace kappa: grad.mu + tr(H)/8 at mu
 p = torch.sigmoid(a + BL * (mu_t[AU] * Vn[AI]).sum(1))
-g = BL * torch.zeros(NU, 8).index_add_(0, AU, (AY - p)[:, None] * Vn[AI]); trH = BL ** 2 * torch.zeros(NU).index_add_(0, AU, p * (1 - p) * (Vn[AI] ** 2).sum(1))
+g = BL * torch.zeros(NU, 8).index_add_(0, AU, (AW * (AY - p))[:, None] * Vn[AI]); trH = BL ** 2 * torch.zeros(NU).index_add_(0, AU, AW * p * (1 - p) * (Vn[AI] ** 2).sum(1))
 kap = np.clip(((g * mu_t).sum(1) + trH / 8).numpy(), 0.5, None) * KS
 say(f'kappa users median {np.median(kap):.1f}')
 def vmf(mu_b, kap_b, n):
@@ -74,7 +76,7 @@ def vmf(mu_b, kap_b, n):
         acc = kk[todo] * ww + (d - 1) * np.log(1 - x0[todo] * ww) - c0[todo] >= np.log(rng.random(len(todo))); w[todo[acc]] = ww[acc]; todo = todo[~acc]
     M = np.repeat(mu_b, n, 0); v = rng.standard_normal((len(kk), d)); v -= (v * M).sum(1, keepdims=True) * M; v /= np.linalg.norm(v, axis=1, keepdims=True)
     return (w[:, None] * M + np.sqrt(np.clip(1 - w ** 2, 0, None))[:, None] * v).reshape(mm, n, d).astype(np.float32)
-oa = torch.from_numpy(np.argsort(AU.numpy(), kind='stable')); AUs, AIs, AYs = AU[oa], AI[oa], AY[oa]; off = np.searchsorted(AUs.numpy(), np.arange(NU + 1))
+oa = torch.from_numpy(np.argsort(AU.numpy(), kind='stable')); AUs, AIs, AYs, AWs = AU[oa], AI[oa], AY[oa], AW[oa]; off = np.searchsorted(AUs.numpy(), np.arange(NU + 1))
 if MODE == 'va':
     PZ = np.load('/home/user/cdev/adx/pool_rg/pool_r6_rg.npz'); ri = PZ['va_rowidx']; y = PZ['y_va']
     vu = T['r_user'][ri].astype(np.int64); vi = torch.from_numpy(T['r_item'][ri].astype(np.int64))
@@ -89,7 +91,7 @@ for s in range(0, len(need), 3000):
     Au = torch.from_numpy((a + SA * rng.standard_normal((len(us), K))).astype(np.float32))
     zz = Au[lu] + BL * torch.einsum('rd,rkd->rk', Vn[AIs[rows]], Sm[lu])
     lli = AYs[rows][:, None] * torch.nn.functional.logsigmoid(zz) + (1 - AYs[rows])[:, None] * torch.nn.functional.logsigmoid(-zz)
-    ll = torch.zeros(len(us), K).index_add_(0, lu, lli)
+    ll = torch.zeros(len(us), K).index_add_(0, lu, AWs[rows][:, None] * lli)
     lq = torch.from_numpy(kap[us].astype(np.float32))[:, None] * torch.einsum('nkd,nd->nk', Sm, mu_t[us])
     lw = ll - lq; lw = lw - lw.max(1, keepdim=True).values; w = torch.exp(lw); w = w / w.sum(1, keepdim=True)
     vr = np.concatenate([vo[voff[u]:voff[u + 1]] for u in us]); lv = torch.from_numpy(loc[vu[vr]])

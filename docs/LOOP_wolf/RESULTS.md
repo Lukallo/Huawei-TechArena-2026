@@ -59,3 +59,10 @@ Joint b14 MNL (box1 c4 cache), item utility (1 + d_j) B u.v_j, Newton on events 
 but that is ONE shared shift (mean d -0.498: heavily shown items respond half as strongly to taste; corr(d, log showings) -0.66);
 around that mean only 9 / 77 > 2 SE (kill bar 30). EB s 0.024. Offset d_j * x on P4: ADD +0.0000068 (3/4) at g < 0, P 0.93;
 MEAN -0.0000179; DEMEAN -0.0000041. Side note: the popularity x taste interaction (a global slope in log showings) is the real part.
+
+## Audit items 1-2: F24 posterior likelihood weights (01:1x, /home/user/work/wf_f24w.py = mg_r101_f24pp.py + W_ANY / W_REP)
+Event log-lik split: hc * [z_j - lse(z)] (which item | click) + W_ANY * [log P(any) or log P(none)]; repeat-click events (29,984 of
+247,219 clicked < C4) x W_REP. Box1 c4 joint, K 96 seed 0. As F24 SWAP on P4 (base P4 - 0.07 fm_f24), ADD arm:
+W=1 reference +0.0000844 [4.3 12.4 11.5 5.5] | W_ANY 0.5 +0.0000890 | **W_ANY 0 +0.0000937 [6.3 12.5 12.3 6.4]** (paired vs ref +0.0000093,
+folds [2.0 0.1 0.8 0.9]e-5, 4/4) | W_REP 0.5 +0.0000845 (0). Sub-bar (+0.000015): small but consistent — F24's has-click part of the
+likelihood slightly hurts the taste posterior (c 3.5 misspecified); R102 / W6b carry the has-click trait instead.
