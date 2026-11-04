@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ADD gate on P5, the 4-leg rule (Marsellus 12:33 / 12:39 / 13:26, mia 13:18), box3. For NP11 (marla 13:45 / 13:47) and any new member.
+"""ADD gate on P5, the 5-leg rule (leg 5 = variance cost, Marsellus 14:27) (Marsellus 12:33 / 12:39 / 13:26, mia 13:18), box3. For NP11 (marla 13:45 / 13:47) and any new member.
 Arms per C4 house half h (gate.py data, default_rng(HSEED), 2 reps x 2 halves; select {0,1} / confirm {2,3}):
   CONTROL = P5's 29-member pool, Caruana-48 on the train half (BAG bags of a random half of it, default 1 = the P9 gate's form)
   ARM     = the same with the new member added (30 columns)
@@ -72,6 +72,23 @@ def leg(wt, tag, seed, rule):
     print(f"ADDGATE {NAME} {tag} seed {os.environ.get('HSEED', 0)}: select [{d[0]*1e6:+.1f} {d[1]*1e6:+.1f}] confirm [{d[2]*1e6:+.1f} {d[3]*1e6:+.1f}]e-6 "
           f"confirm mean {np.mean(d[2:]):+.7f}; P {p:.3f} p10 {q:+.7f}  {'PASS' if ok else 'FAIL'}", flush=True)
     return ok
+# LEG 5, variance-cost bar (Marsellus 14:27 / tyler 14:21, k = 0.08): confirm-half net gain >= 2 k g^2. For a Caruana member the implied
+# weight g (declared box3 14:3x, before any read) = Caruana share (count / 48, mean over the confirm halves' arms) x sd of the
+# member's standardised probit-rank column RESIDUALISED on the control's probit(rank(blend)) on that half = the size of the new,
+# orthogonal perturbation it injects. The naive share-only g is printed too (record).
+KNOISE = 0.08
+def gimpl():
+    gs, gn = [], []
+    for h in (2, 3):
+        sh = W[(h, 6)][-1] / W[(h, 6)].sum(); zc = norm.ppf(rankdata(wblend(X5, W[(h, 5)])) / (N + 1)); zm = norm.ppf(rankdata(new) / (N + 1))
+        zm = (zm - zm.mean()) / zm.std(); zc = (zc - zc.mean()) / zc.std(); res = zm - (zm @ zc / (zc @ zc)) * zc
+        gs.append(sh * res.std()); gn.append(sh)
+    return float(np.mean(gs)), float(np.mean(gn))
+G_IMPL, G_NAIVE = gimpl()
+_dconf = np.mean([AUC(y[~halves[h]], S[(h, 6)][~halves[h]]) - AUC(y[~halves[h]], S[(h, 5)][~halves[h]]) for h in (2, 3)])
+ok_v = _dconf >= 2 * KNOISE * G_IMPL ** 2
+print(f"ADDGATE {NAME} LEG5 variance cost: implied g {G_IMPL:.4f} (naive share {G_NAIVE:.4f}); bar 2kg^2 = {2 * KNOISE * G_IMPL ** 2:+.7f} "
+      f"(naive {2 * KNOISE * G_NAIVE ** 2:+.7f}); confirm mean {_dconf:+.7f}  {'PASS' if ok_v else 'FAIL'}", flush=True)
 ok_s = leg(None, "STANDARD", 1, lambda d, p, q: d[2] > 0 and d[3] > 0 and p >= 0.85 and q > 0)
 ok_w = leg(np.load(DW).astype(np.float64), "DELAY-WEIGHTED", 2, lambda d, p, q: np.mean(d[2:]) > 0)
 ok_a = leg(np.load(AW).astype(np.float64), "ACTIVITY", 3, lambda d, p, q: np.mean(d[2:]) > 0)
@@ -105,5 +122,5 @@ if os.environ.get("D6"):
         e = rb.choice(ev, len(ev)); i = (e[:, None] * 10 + np.arange(10)).ravel(); bs.append(AUC(y6[i], s6[i]) - AUC(y6[i], s5[i]))
     p6 = (np.array(bs) > 0).mean(); ok_d = dd > 0 and p6 >= 0.85
     print(f"ADDGATE {NAME} D6 fresh: delta {dd:+.7f} P {p6:.3f} p10 {np.percentile(bs, 10):+.7f}  {'PASS' if ok_d else 'FAIL'}", flush=True)
-print(f"ADDGATE {NAME} seed {os.environ.get('HSEED', 0)} VERDICT: standard {ok_s} delay-weighted {ok_w} activity {ok_a} d6 {ok_d} -> "
-      f"{'PASS (all 4 legs)' if ok_s and ok_w and ok_a and ok_d else 'FAIL'}", flush=True)
+print(f"ADDGATE {NAME} seed {os.environ.get('HSEED', 0)} VERDICT: standard {ok_s} delay-weighted {ok_w} activity {ok_a} d6 {ok_d} variance-cost {ok_v} -> "
+      f"{'PASS (all 5 legs)' if ok_s and ok_w and ok_a and ok_d and ok_v else 'FAIL'}", flush=True)
