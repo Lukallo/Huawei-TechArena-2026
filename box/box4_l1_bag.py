@@ -27,6 +27,11 @@ SEEDS = (301, 302)   # PIPE_SEED 3 -> s0 = 300
 cols = open(f"{W}/{PRE}cols.txt").read().split(); jb = cols.index("postU_pclick")
 Xtr = np.load(f"{W}/{PRE}Xtr.npy"); ytr = np.load(f"{W}/{PRE}ytr.npy"); Rtr = np.load(f"{W}/{PRE}Rtr.npy")
 Xte = np.load(f"{W}/{TE}.npy"); Rte = np.load(f"{W}/{RTE}.npy")
+cols0 = list(cols)
+# L1-noU (Pumpkin tip c, box4 8763d3db): DROPU=1 removes the 17 user-rate / own-history columns (arm and control alike)
+UCOLS = ["u_imp", "u_clk", "u_ctr", "u_ctr2", "u_since_last_imp_h", "u_lc_all", "u_noclick_util", "u_oe_k2", "u_oe_k5", "u_exp_clicks",
+         "h_len", "h_since_last_h", "h_n_1d", "h_span_h", "h_uniq_ratio", "h_pop_mean", "h_same_tb_frac"]
+DROPU = os.environ.get("DROPU") == "1"; PFX = "l1nou" if DROPU else "l1"
 # the scored frame holds only REAL rows, identical to the real K24 cache's
 assert int(Rte.max()) < NR, "a duplicate row in the scored frame"
 real = {4: "box/work/k24/v_Rva.npy", 6: "box/work/k24/d6_Rva.npy", 7: "box/work/k24/final_Rev.npy"}[LEG]
@@ -38,12 +43,15 @@ aug = Rtr >= NR
 log(f"leg {LEG}: train rows {len(Rtr):,} ({aug.sum():,} duplicate = {aug.mean():.3%}), test {len(Rte):,}, cols {len(cols)}")
 
 lg = lambda p: np.log(np.clip(p, 1e-7, 1 - 1e-7) / (1 - np.clip(p, 1e-7, 1 - 1e-7)))
-init_te = lg(Xte[:, jb]).astype(np.float64)
+init_te = lg(Xte[:, jb]).astype(np.float64); init_tr_all = lg(Xtr[:, jb]).astype(np.float64)   # backbone from postU before any column drop
+if DROPU:
+    keepc = [i for i, c in enumerate(cols) if c not in UCOLS]; assert len(cols) - len(keepc) == len(UCOLS), "a user column is missing"
+    Xtr, Xte = Xtr[:, keepc], Xte[:, keepc]; cols = [cols[i] for i in keepc]; log(f"DROPU: {len(UCOLS)} user columns removed -> {len(cols)}")
 
 
 def bag(keep, name):
     X, y = Xtr[keep], ytr[keep]
-    d = lgb.Dataset(X, y, feature_name=cols, free_raw_data=False, params={"feature_pre_filter": False}); d.set_init_score(lg(X[:, jb]).astype(np.float64))
+    d = lgb.Dataset(X, y, feature_name=cols, free_raw_data=False, params={"feature_pre_filter": False}); d.set_init_score(init_tr_all[keep])
     rk = np.zeros(len(Xte))
     for cf in BAG_CFGS:
         cf = dict(cf); n = int(cf.pop("n") * SCALE)
@@ -51,7 +59,7 @@ def bag(keep, name):
             prm = dict(dict(objective="binary", bagging_fraction=0.8, bagging_freq=1, lambda_l2=10, verbose=-1, num_threads=NT, seed=s), **cf)
             m = lgb.train(prm, d, n); rk += rankdata(m.predict(Xte, raw_score=True) + init_te)
             log(f"  {name}: {cf} seed {s}, {n} rounds")
-    out = rk / rk.max(); np.save(f"{W}/l1_{name}_{TAG}.npy", out); return out
+    out = rk / rk.max(); np.save(f"{W}/{PFX}_{name}_{TAG}.npy", out); return out
 
 
 which = os.environ.get("WHICH", "arm,ctl").split(",")
