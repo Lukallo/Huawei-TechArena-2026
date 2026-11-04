@@ -130,10 +130,15 @@ def twin_source(d, real_T):
         ets = Z["e_ts"].astype(np.int64); eu = Z["e_user"].astype(np.int64)
         tcut = tcut if tcut is not None else CS; assert tcut == CS, f"twin {d} cut {tcut} != this leg's score cut {CS}"
         assert ets[-1] < tcut and np.array_equal(ets, real_T["e_ts"][:n]) and np.array_equal(eu, real_T["e_user"][:n].astype(np.int64)), "twin events != the real prefix < cut"
-        assert (len(real_T["e_ts"]) == n or real_T["e_ts"][n] >= tcut) and (np.diff(Z["h_off"]) <= HW).all() and (Z["h_ts"] < np.repeat(ets, np.diff(Z["h_off"]))).all(), "twin histories must be strictly before their event"
+        assert (len(real_T["e_ts"]) == n or real_T["e_ts"][n] >= tcut) and (np.diff(Z["h_off"]) <= HW).all()
+        h_off, h_item, h_ts = Z["h_off"].astype(np.int64), Z["h_item"], Z["h_ts"]; hev_ts = np.repeat(ets, np.diff(h_off)); tie = h_ts >= hev_ts
+        if tie.any():   # box5 13:19: box6_r172_fmt.py puts a same-minute EARLIER event's click into the history (h_ts == e_ts, ~1e-4 of entries); drop those entries
+            keep = ~tie; L = np.bincount(np.repeat(np.arange(n), np.diff(h_off))[keep], minlength=n); h_off = np.concatenate([[0], np.cumsum(L)]); h_item, h_ts = h_item[keep], h_ts[keep]
+            say(f"[twin {d}] dropped {int(tie.sum()):,} history entries with h_ts >= their event's ts ({tie.mean():.1e} of entries; {int((h_ts > hev_ts[keep]).sum())} were > , must be 0)")
+        assert (h_ts < np.repeat(ets, np.diff(h_off))).all(), "twin histories must be strictly before their event"
         vf = TWVEC.replace("{CUT}", str(CS)); V = np.load(vf).astype(np.float32)
         say(f"[twin {d}] train.npz: {n:,} events < {tcut}, history rows {Z['h_off'][-1]:,} (mean len {np.diff(Z['h_off']).mean():.2f}), click rate {yev.mean():.4f}, vectors {os.path.basename(vf)}")
-        return Src(f"twin:{os.path.basename(d.rstrip('/'))}", cand, yev, eu, ets, Z["h_off"], Z["h_item"], Z["h_ts"], Z["e_tb"], Z["e_dt"], [V] * NC)
+        return Src(f"twin:{os.path.basename(d.rstrip('/'))}", cand, yev, eu, ets, h_off, h_item, h_ts, Z["e_tb"], Z["e_dt"], [V] * NC)
     Z = np.load(f"{d}/twin.npz"); TR_ = np.load(f"{d}/truth.npz"); prm = json.loads(str(TR_["params"])); tcut = int(prm["cut"])
     assert tcut == CS, f"twin {d} was generated at cut {tcut}, this leg's score cut is {CS}"
     n = len(Z["C"]); ets = real_T["e_ts"].astype(np.int64)[:n]; eu = real_T["e_user"].astype(np.int64)[:n]
