@@ -82,3 +82,24 @@ These are recorded as Bond wrote them. See the triage note at the top for what w
 - **Lane 5:** LightGCN / PPMI-SVD graph embeddings as features.
 - **Lane 6:** DIN / DCNv2.
 - **Cheap checks:** slot-position handling, adversarial validation, time_bucket × day_type interactions.
+
+## 7. Addendum (17:13 UTC): cold / thin-user lanes (Bond)
+
+**Theory.** Global AUC = Σ w_ij AUC_ij over pairs of segments (Sudjianto & Liu 2025, https://arxiv.org/abs/2508.07495; xAUC, Kallus & Zhou 2019, https://arxiv.org/pdf/1902.05826).
+- With 26 % cold rows, the off-diagonal (cold × warm) pairs are ~38 % of all pairs.
+- Within-cold AUC at h_len = 0 is only 0.583, so the posterior is close to the prior. Cold scores should therefore be compressed toward the cold base rate (4.35 %).
+
+**Lanes:**
+
+0. **Diagnostic (20 min):** the 5×5 AUC_ij matrix by h_len bucket, plus the "replace h_len = 0 scores by the segment mean" proxy. → **assigned to butch** with L2.
+1. **Per-bucket level + slope shrinkage** of the final blend logit: s' = μ_seg + λ_seg (s − μ_seg).
+2. **Per-bucket Platt / coarse isotonic** on the final blend: fit on the select half, confirm on the other. Do 1 OR 2. → **butch**, as an alternative arm to L2.
+3. **Segment-wise Caruana weights** (top ~8 columns in the cold buckets), or a low-capacity logistic model over [blend logit, spline(h_len), blend × bucket].
+4. **Cold-segment item target encoding:** item CTR among users with h_len ≤ 2, and among empty-history users; ratio to the overall CTR. → **bob**.
+5. **Slate-centroid user proxy** for zero-history users: cos(item, mean ALS vector of the 10 shown items), its within-slate rank, slate coherence. → **bob**.
+6. **Posterior-variance / coldness interaction features.**
+7. **Neighbour-propagated negative feedback** from exposures that were shown but not clicked.
+8. **Cold-only LightGBM** (= R184).
+9. **Predicted user factor** regressed from cold-available inputs.
+
+**Counter-view (Bond):** competition evidence for segment-wise blending is thin; top teams fixed cold users through features. The diagnostic decides which of the two views holds.
