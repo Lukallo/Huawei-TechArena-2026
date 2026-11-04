@@ -5,7 +5,8 @@
   members: each member's C6 rebuild at box/work/r171/d6/<name>_d6_va.npy, one score per row of box5_d6_rows (dec258b6),
            ranked within d6. A member with NO C6 file is dropped from BOTH arms' d6 blend (weights renormalised over the
            members present), and the list is printed.
-  score  : probit(rank(blend)) + P5's d6 offsets at their shipped g (f24 0.07, R102 0.02, W6b 0.034, r95 if present)
+  score  : probit(rank(blend)) + P5's d6 offsets at their shipped g (f24 0.07, R102 0.02, W6b 0.034; r95 only if box5 posts its
+           d6 column already in P5's offset form box5_r95off_d6.npy, else omitted)
            — identical in both arms, so they only set the base the blends compete on; R / J have no d6 build (not used).
   test   : AUC(R170) − AUC(P5) on the d6 events NOT in the C4 val pool (Marsellus 11:31; full d6 = record only);
            1000-event bootstrap over those events; PASS = delta > 0 AND P >= 0.85.
@@ -20,20 +21,26 @@ md5 = lambda p: hashlib.md5(open(p, "rb").read()).hexdigest()[:8]
 D6R = os.environ.get("D6ROWS", "box/work/r170/box5_d6_rows.npy"); assert md5(D6R) == "dec258b6"
 rows = np.load(D6R).astype(np.int64); T = np.load("data/train.npz"); y = T["r_click"][rows].astype(int); N = len(y); E = N // 10
 F = json.load(open("box/work/r170/r170_final_weights.json")); names = F["names"]
+MAN = {e["name"]: e for e in json.load(open("box/work/r170/manifest.json"))["members"]}
 wP5, wW = np.array(F["w_p5_control_all_c4"]), np.array(F["w_r170_W"])
 cols, have = [], []
 for j, n in enumerate(names):
     p = f"box/work/r171/d6/{n}_d6_va.npy"
+    want = MAN.get(n, {}).get("d6_md5")
     if os.path.exists(p):
+        assert want and md5(p) == want, f"{n}: d6 file not in manifest or md5 != cleared value"   # mia 11:30 (1)
         v = np.load(p).astype(np.float64).ravel(); assert len(v) == N and np.isfinite(v).all(), n
         cols.append(rankdata(v) / N); have.append(j)
 missing = [names[j] for j in range(len(names)) if j not in have]
 print(f"d6 members present {len(have)} / {len(names)}; dropped from BOTH arms: {missing}", flush=True)
+drop = [j for j in range(len(names)) if j not in have]
+print(f"dropped weight share: P5 arm {wP5[drop].sum() / wP5.sum():.3f}, R170 arm {wW[drop].sum() / wW.sum():.3f} (mia 11:30 (3))", flush=True)
 X = np.column_stack(cols)
 def blend(w):
     ww = w[have]; return (X * ww).sum(1) / ww.sum()
 OFFS = {"f24": ("box/work/r170/d6off/magpie_d6_f24.npy", 0.07), "r102": ("box/work/r170/d6off/magpie_d6_r102.npy", 0.02),
-        "w6b": ("box/work/r170/d6off/wolf_w6b_d6.npy", 0.034)}
+        "w6b": ("box/work/r170/d6off/wolf_w6b_d6.npy", 0.034),
+        "r95": ("box/work/r170/d6off/box5_r95off_d6.npy", 1.0)}   # only if box5 posts r95 already in P5's offset form (0.147·m + 0.059·(z−m)); else omitted
 off = np.zeros(N)
 for k, (p, g) in OFFS.items():
     if os.path.exists(p):
