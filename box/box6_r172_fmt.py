@@ -9,7 +9,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mg_c4_twin3_common import T0, DAY, NU, NI, rep_flags
 
 OUT = os.environ.get('TWIN_OUT', 'work_c4/twin3')
-CUT = int(os.environ.get('TWIN_CUT', T0 + 7 * DAY))
+CUT = int(os.environ.get('TWIN_CUT', T0 + 7 * DAY)); assert CUT >= T0 + 4 * DAY, 'R172 fmt: cut >= C4'
 T = np.load('data/train.npz')
 ncut = int(np.searchsorted(T['e_ts'].astype(np.int64), CUT))
 eu = T['e_user'][:ncut].astype(np.int64); ets = T['e_ts'][:ncut].astype(np.int64); etb = T['e_tb'][:ncut]; edt = T['e_dt'][:ncut]; nE = ncut

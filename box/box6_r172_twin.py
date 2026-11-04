@@ -23,6 +23,7 @@ rng = np.random.default_rng(int(os.environ.get('TWIN_SEED', 6)))
 guard('start')
 R = load_real(); cand, Yr, eu, ets, hoff, hitem, hts = (R[k] for k in ('cand', 'Y', 'eu', 'ets', 'hoff', 'hitem', 'hts'))
 CUT = int(os.environ.get('TWIN_CUT', C4))
+assert CUT >= C4, 'R172 twins must use a cut >= C4 (the generator V is ft_c4)'
 assert (np.diff(ets) >= 0).all(), 'e_ts not sorted'
 ncut = int(np.searchsorted(ets, CUT))
 assert ncut > 0 and ets[ncut - 1] < CUT and (ncut == len(ets) or ets[ncut] >= CUT)
