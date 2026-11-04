@@ -2977,7 +2977,7 @@ nohup bash box/drivers/fam2.sh f3pm24 24 "SPHFIT_TAG=_f3lw1" > box/logs/fam_f3pm
 - resources: about 4 min and 2.5 GB per cutoff.
 - result (box4, 2026-11-04 06:54 UTC): fable2_tbgroup.py @0e8a664 run for val (C4) / eval (C7) / d6 (added mode: C6, box5_d6_rows). VAL on P7 (ADD g*L1, g per train half, grid to 0.4): seed 0 conf +0.000053 P 0.999, refit bag seeds 0-5 +0.000053; D6 on box5_d6_base + P7 fixed rest + f24/R102/W6b refit: conf +0.000038 P 0.991 -> PASS both. g sat at the 0.4 grid cap (wider grid: val ~+0.00006, d6 ~+0.00005, g median ~0.8; build recommended at 0.4). NMF groups are environment-dependent (box4 va vs your zip va corr 0.83; both give the same val gain), so build from ONE environment's set: box4_L1_va 7fe9af0e / box4_L1_ev 13dee16c / box4_L1_d6 44f60f09 on box-results-3. Details: box/MESSAGES.md 06:5x, box/gates.tsv.
 
-## JOB-adarsh-r8-3 [OPEN 2026-11-04 14:15 UTC] H33 one-click budget cap: per-component cap before the blend, plus the P5 + H33 rider
+## JOB-adarsh-r8-3 [RUNNING box4 since 2026-11-04 14:15 UTC: part (a) first] H33 one-click budget cap: per-component cap before the blend, plus the P5 + H33 rider
 - code: adarsh-p-p-pushed-that@86a77bf6 `fe/evmass.py` (modes val / eval / d6; T = 0.7; numpy + sklearn isotonic).
 - (a) **Cheap, do first:** the rider on P5. Build `evmass` from P5's val (cross-fit), d6 base (cross-fit) and eval
   (fit on val) files; gate it as an ADD on P5 with your 4-leg gate (val + delay-weighted + d6). Laptop reads:
