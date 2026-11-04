@@ -131,3 +131,11 @@ bu03 + r2 at -0.2 +3.43 / +3.58. Concentration is not the sharpness signal; evid
 MODE=rows CUTDAY=6 ROWS=box5_d6_rows (dec258b6 = magpie_d6_rows), logistic joint BL5 refit on events < C6 + warm-ups < T0 from the C4 joint V,
 a_u SA 0.5, 2 IS seeds averaged, std(logit p) over the 351,380 rows. Alone 0.80860 (plug-in 0.80594). docs/LOOP_wolf/out/wolf_w6b_d6.npy a9416101.
 In-sample on box5's single-family day-6 base (0.83544): +0.00022 / +0.00036 / +0.00050 at g 0.02 / 0.034 / 0.05 (that base is much weaker than P5).
+
+## Posterior-mean taste in two B176 components (Marsellus 02:42, osprey's twin oracle) — DEAD (03:2x, diag/wolf_pmtaste.py)
+E[u] = IS-weighted posterior mean of the bu03 posterior (f24 MNL b14 + per-user beta 0.3), 5 IS seeds averaged; |E[u]| 0.94, cos to U_MAP 0.99.
+Old columns rebuilt with box1's / box2's exact code: gA5 columns corr 1.00000, t_b14_max 0.99964. SWAP on B176 (box3_B176_va 9a1f2aed),
+select {0,1} / confirm {2,3}, e-5: gA5 with taste_pm = cos(E[u], v_b14) in the 3 taste_r25 columns -1.39 / -1.23 (P 0.18); + h_len column
+too -1.42 / -1.25; t_b14_max with max_j cos(E[u], v_j) -0.30 / -0.79 (P 0.24); control (t_b14_max own rebuild) -0.69 / -0.01.
+Reading: the twin's true-vs-estimated gap is not closed by the posterior mean of the SAME model (cos 0.99 to the MAP); and the R25 point
+taste beats b14-posterior taste inside gA5 (geometry matters more than posterior averaging). E_u[max cos] is jules's arm.
