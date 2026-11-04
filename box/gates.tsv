@@ -242,3 +242,9 @@ time_utc	owner	component	kind	base	sel_delta	conf_delta	conf_halves	P_conf	g	va_
 2026-11-04 18:44	box4	L1-noU (L1 minus 17 user-rate cols)	offset (z)	B+L22 halves	-0.0000045 conf (arm-ctl -0.0000003)	-	FAIL	l1nou_arm_va 43a4474a
 2026-11-04 18:44	box4	TA-BAG rider (7-seed partition-averaged G6 taste lift: ta128 / ta512)	offset (z)	B+L22 halves	ta128 +26/-47, ta512 +10/-24 conf	d6 -18 / -28	FAIL	tabag va 5846330f / 3149df78
 2026-11-04 18:49	box4	M2 MR-LIFT (63 ALS-taste segment x group lifts, 7 partition seeds)	offset (z)	B+L22 halves	+14.1 / -18.4 conf (P .90/.09)	d6 -22.2	FAIL	mrlift_val 3f6441dd
+2026-11-04 18:53	box1	M3a int (continuous L22, item-level)	rider on B+L22	B+L22		-0.0000201		0.106		M3a_int_(continuous_L22,_item-level)_va	0cba046f			local	fail	box1_l22_gate.py; leg5 fail
+2026-11-04 18:53	box1	M3a full logit	rider on B+L22	B+L22		-0.0000249		0.047		M3a_full_logit_va	d90fe71f			local	fail	box1_l22_gate.py; leg5 fail
+2026-11-04 18:53	box1	R187 L22-clk k20g20	rider on B+L22	B+L22		+0.0000011		0.558		R187_L22-clk_k20g20_va	ae095c2a			local	fail	box1_l22_gate.py; leg5 fail
+2026-11-04 18:53	box1	R187 L22-clk k20g20 _i	rider on B+L22	B+L22		-0.0000100		0.103		R187_L22-clk_k20g20__i_va	f17a87f5			local	fail	box1_l22_gate.py; leg5 fail
+2026-11-04 18:53	box1	R187 L22-clk k50g40	rider on B+L22	B+L22		+0.0000028		0.628		R187_L22-clk_k50g40_va	3b0f18fb			local	fail	box1_l22_gate.py; leg5 fail
+2026-11-04 18:53	box1	R187 L22-clk k50g40 _i	rider on B+L22	B+L22		-0.0000086		0.216		R187_L22-clk_k50g40__i_va	e8649e5c			local	fail	box1_l22_gate.py; leg5 fail
