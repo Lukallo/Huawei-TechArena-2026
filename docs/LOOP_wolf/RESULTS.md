@@ -205,8 +205,11 @@ On top of J6 (P5 + 0.03 J6): ADD -1.22 / +0.16 (P 0.59); SWAP for J6 -1.13 / +0.
 carries nothing J6 doesn't; do not add. (J6 itself on d6 +6.7e-5 >> J6w +1.9e-5: b14 V is the better item side for this posterior.)
 R166 frames: all 6 delivered; box3's R166 member DEAD on the true-swap gate (09:34).
 
-## R170 two-origin blend weights: W6b at origin C3 (10:1x) — delivered
+## R170 two-origin blend weights: W6b at origin C3 (10:1x) — FIRST VERSION WITHDRAWN (leak), replaced
 Rows = each user's first train event in [C3, C7), events sorted by e_ts, 10 rows per event in train row order (the C4 pool's construction;
 the pool also drops 19 of its 47,928 first events, so box3 may remap): 50,155 events / 501,550 rows (day 3 69.6 %, 4 17.9 %, 5 8.0 %, 6 4.5 %).
 W6b recipe, fit < C3 (= the R166 frame-C3 fit: start V R10 sphfit at C3, events < C3, warm-ups < T0), a_u SA 0.5, IS seeds 0+1, std over
 these rows. Alone 0.7680. Files docs/LOOP_wolf/out/wolf_w6b_o3.npy + wolf_origin_c3_rows.npy.
+**Correction (mia / box3 10:01):** first events in [C3, C7) overlap the C4 pool (users without a day-3 event give the SAME event to both
+origins) -> label leak into a C3 u C4 fit. Withdrawn before use (never posted). Rebuilt on box3's rows box3_c3_rows a75a00e6 (each user's
+first event in [C3, C4), 34,912 events / 349,120 rows, 0 overlap with the C4 pool), same C3 fit: **wolf_w6b_c3.npy 485fe5a5**, alone 0.7782.
