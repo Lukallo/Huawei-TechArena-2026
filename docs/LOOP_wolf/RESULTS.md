@@ -248,3 +248,9 @@ P 0.18**; d6 (box5 family + R102 + W6b, g refit per half) ~+2.3e-5 on confirm, n
 **val -2.46 / -2.37e-5 [-1.2 -3.5], P 0.07**. Reading: bagging fits that each see ~63 % of users averages NOISIER estimates; it does not
 add information per item, so it can't move toward osprey's true-V ceiling (+0.07 for cold users). The lever stays item precision, but it
 needs NEW information per item (or a better prior), not resampling.
+
+## R186 impression-aware item concentration (4 Nov ~18:20 UTC): DEAD (pre-reg kill)
+kappa_i = sc*(icl + r*imp); sc refit by [C3,C4) slate NLL (r0 2.375, r.02 2.156, r.05 1.894, r.1 1.500; NLL 1.69158 -> 1.69148).
+Val pool postF_pclick: ship global 0.80432 / within 0.79561 / rare 0.67128 / cold 0.69819; r.02 0.80439/0.79563/0.67150/0.69847;
+r.05 0.80439/0.79540/0.66993/0.69882; r.1 0.80438/0.79538/0.66793/0.69910. Pipeline icl includes warm-up clicks, so only 0.9% of
+pool rows have icl<3 (20.9% with train-only counts): the shrink barely binds. Kill rule (global >= +5e-4, rare >= +2e-3) failed.
