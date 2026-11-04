@@ -1,0 +1,25 @@
+P9 rebuilt: AUC 0.819659 (P5 0.819354, +304.4e-6; box3 posted +304); RAY val 0.819530 (box3 0.819530)
+base val 0.819566, d6 fresh 0.844300; sd of LSE_e 0.242; between-event sd of base 0.243, within sd 0.934
+LSE a 0.5 g -0.04: val  -172.0 halves [-242.  -88. -235. -115.] | d6   +60.4
+LSE a 0.5 g -0.02: val   -35.5 halves [-69.   7. -66.  -5.] | d6   +81.5
+LSE a 0.5 g -0.01: val    -4.8 halves [-22.  18. -21.  11.] | d6   +54.1
+LSE a 0.5 g +0.01: val   -19.6 halves [ -1. -37.  -3. -36.] | d6   -78.5
+LSE a 0.5 g +0.02: val   -64.3 halves [ -22. -104.  -30.  -97.] | d6  -181.7
+LSE a 0.5 g +0.04: val  -223.8 halves [-141. -305. -156. -294.] | d6  -462.0
+LSE a 1.0 g -0.04: val  -137.4 halves [-187.  -68. -219.  -66.] | d6   +90.6
+LSE a 1.0 g -0.02: val   -23.2 halves [-48.  13. -62.  14.] | d6   +92.6
+LSE a 1.0 g -0.01: val    -0.3 halves [-11.  18. -20.  18.] | d6   +58.5
+LSE a 1.0 g +0.01: val   -22.2 halves [ -9. -35.  -4. -41.] | d6   -81.5
+LSE a 1.0 g +0.02: val   -67.1 halves [ -37.  -99.  -28. -105.] | d6  -186.8
+LSE a 1.0 g +0.04: val  -223.8 halves [-162. -283. -149. -302.] | d6  -464.3
+LSE a 2.0 g -0.04: val  -141.7 halves [-143. -115. -230.  -68.] | d6   +45.6
+LSE a 2.0 g -0.02: val   -28.3 halves [-28. -15. -69.   9.] | d6   +66.1
+LSE a 2.0 g -0.01: val    -3.0 halves [ -1.   4. -25.  15.] | d6   +43.8
+LSE a 2.0 g +0.01: val   -18.1 halves [-17. -21.   2. -37.] | d6   -65.6
+LSE a 2.0 g +0.02: val   -58.5 halves [-55. -66. -17. -97.] | d6  -153.6
+LSE a 2.0 g +0.04: val  -203.8 halves [-195. -216. -123. -281.] | d6  -394.4
+within lam 0.9: val   -81.4 halves [ -45. -117.  -58. -103.] | d6  -214.5
+within lam 0.95: val   -16.6 halves [ -1. -30.  -4. -27.] | d6   -76.5
+within lam 1.05: val   -19.8 halves [-30.  -5. -30. -10.] | d6   +30.0
+within lam 1.1: val   -66.4 halves [-87. -39. -84. -51.] | d6   +22.2
+within lam 1.2: val  -212.6 halves [-255. -165. -245. -185.] | d6   -64.0
