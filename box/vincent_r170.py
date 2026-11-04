@@ -18,6 +18,7 @@ X4 = np.load(os.environ["X4"]).astype(np.float64); X3 = np.load(os.environ["X3"]
 y4 = G.y; y3 = np.load(os.environ.get("Y3", "vin/r170/box3_c3_y.npy")).astype(int).ravel()
 NB = np.load(os.environ.get("NB", "vin/r170/box3_P5_nonblend_va.npy")).astype(np.float64).ravel()
 DW = np.load(os.environ.get("DW", "vin/out/vincent_delayw_va.npy")).astype(np.float64).ravel()   # delay weights (12:33 leg)
+_T = np.load("data/train.npz"); HV = np.repeat((_T["e_ts"][_T["r_ev"][G.Z["va_rowidx"]][::10]] - 1737676800) / 3600.0, 10); LAST = (HV >= 66)   # mia 12:34: [66,72) bin alone
 K = X4.shape[1]; has3 = ~np.isnan(X3).all(0)
 P4 = np.column_stack([G.pr(X4[:, j]) for j in range(K)])
 P3 = np.column_stack([G.pr(X3[:, j]) if has3[j] else np.zeros(len(y3)) for j in range(K)])
@@ -45,7 +46,8 @@ for k, tr in enumerate(G.SPL):
     sC4 = G.pr(P4 @ cC4) + NB; s2O = G.pr(P4 @ c2O) + NB
     d = AUC(y4[te], s2O[te]) - AUC(y4[te], sC4[te]); res.append((d, sC4, s2O))
     dw = AUC(y4[te], s2O[te], sample_weight=DW[te]) - AUC(y4[te], sC4[te], sample_weight=DW[te]); res[-1] = res[-1] + (dw,)
-    print(f"half {k}: delta {d * 1e6:+.1f}e-6 | delay-weighted {dw * 1e6:+.1f}e-6 | counts changed {int(np.abs(c2O - cC4).sum())} / {2 * STEPS}", flush=True)
+    tl = te & LAST; dl = AUC(y4[tl], s2O[tl]) - AUC(y4[tl], sC4[tl]); res[-1] = res[-1] + (dl,)
+    print(f"half {k}: delta {d * 1e6:+.1f}e-6 | delay-weighted {dw * 1e6:+.1f}e-6 | [66,72) bin only {dl * 1e6:+.1f}e-6 ({int(tl.sum() // 10)} ev) | counts changed {int(np.abs(c2O - cC4).sum())} / {2 * STEPS}", flush=True)
 ds = np.array([r[0] for r in res])
 r = np.random.default_rng(1); B = 1000; bd = np.zeros(B)
 for k in (2, 3):
@@ -61,3 +63,4 @@ for k in (2, 3):
         e = r.choice(ev, len(ev)); idx = (e[:, None] * 10 + np.arange(10)).ravel()
         bw[i] += 0.5 * (AUC(y4[idx], a[idx], sample_weight=DW[idx]) - AUC(y4[idx], b[idx], sample_weight=DW[idx]))
 print(f"R170 vincent DELAY-WEIGHTED: select [{dws[0]*1e6:+.1f} {dws[1]*1e6:+.1f}] / confirm [{dws[2]*1e6:+.1f} {dws[3]*1e6:+.1f}]e-6, mean {dws.mean():+.7f}, per-half P {(bw > 0).mean():.3f}, p10 {np.percentile(bw, 10):+.7f}")
+dl4 = np.array([r[4] for r in res]); print(f"R170 vincent [66,72)-bin only: [{' '.join(f'{x*1e6:+.1f}' for x in dl4)}]e-6, mean {dl4.mean():+.7f}")
