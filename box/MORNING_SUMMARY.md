@@ -26,5 +26,9 @@ P6 = P5 + 0.024 x box4_s2pt (item popularity x taste, within-event): +0.000042 o
 ## Lee (01:09 UTC)
 Sections 6-7 added to loop-lee report: organiser Fiz Pontiveros (Cambridge combinatorics PhD; GitHub auction_gym, an RLlib multi-agent auction env) -> phase 2 is probably a multi-agent market with an executable model under hard time limits (another team's notes). Exposure-driven taste drift and satisfaction-driven strategy switching: tested by box1, not supported. AR(1) satisfaction autocorrelation test queued (R143, box5).
 
+## 01:11 heartbeat
+- In-session timers died (session restart); the durable server-side heartbeat recreated them as designed.
+- Dead since P5: R135 8-seed R95 bag (noise), R128b real-time forgetting, R124 item repeat stickiness, Lee section-6 mechanisms. box2 silent since 23:13 (covered by box3/box4).
+
 ## Recommended uploads for the day
 (to be filled)
