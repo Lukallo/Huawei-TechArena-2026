@@ -139,3 +139,11 @@ select {0,1} / confirm {2,3}, e-5: gA5 with taste_pm = cos(E[u], v_b14) in the 3
 too -1.42 / -1.25; t_b14_max with max_j cos(E[u], v_j) -0.30 / -0.79 (P 0.24); control (t_b14_max own rebuild) -0.69 / -0.01.
 Reading: the twin's true-vs-estimated gap is not closed by the posterior mean of the SAME model (cos 0.99 to the MAP); and the R25 point
 taste beats b14-posterior taste inside gA5 (geometry matters more than posterior averaging). E_u[max cos] is jules's arm.
+
+## Better-V lane (Marsellus 03:21): V_avg and neighbour-shrunk V in gA5 / t_b14_max — DEAD (03:4x, diag/wolf_vavg.py, wolf_vtaste.py)
+V_avg (C4) = click-weighted Procrustes of joint-b14 onto R25 (mean cos 0.957; 0.990 at 20+ clicks, 0.942 under 3), unit mean; R10 dropped
+(cos 0.991 with R25, same lineage; no C7 file). V_avgS(lambda) = unit(v + lambda/(clicks+lambda) * unit(slate co-impression mean)).
+SWAP on B176, select / confirm e-5 (Rocchio u over that V, box1/box2 transforms unchanged):
+gA5: V_avg -1.10 / -0.39 (P 0.22) | S1 -1.91 / -1.85 | S5 -3.35 / -2.90. t_b14_max: V_avg -0.64 / +0.06 (P 0.52) | S1 -1.12 / -1.13 | S5 -1.91 / -1.64.
+Reading: averaging with b14 adds nothing over R25 (they agree where it matters); co-impression shrinkage pulls items toward what the SAMPLER
+shows together (exposure, not taste) and hurts monotonically. A better V needs new information (twin-supervised / more data), not re-mixing.
