@@ -198,3 +198,4 @@ time_utc	owner	component	kind	base	sel_delta	conf_delta	conf_halves	P_conf	g	va_
 2026-11-04 10:11	box5	R152 noswap A/B (5-family) per-half boot FIXED	recheck	d6	+0.000037	+0.000028	+,+	0.84	-	-	-	-	-	-	recheck	supersedes the 09:14 per-half rows (resample-size bug, retracted 09:36); len(ev) events per half
 2026-11-04 10:11	box5	R152 noswap A/B (single) per-half boot FIXED	recheck	d6	+0.000044	+0.000033	+,+	0.89	-	-	-	-	-	-	recheck	supersedes the 09:14 per-half rows (resample-size bug, retracted 09:36); len(ev) events per half
 2026-11-04 10:11	box5	L1 d6 (5-family) per-half boot FIXED	recheck	d6	+0.000039	+0.000039	+,+	0.996	-	-	-	-	-	-	recheck	supersedes the 09:14 per-half rows (resample-size bug, retracted 09:36); len(ev) events per half
+2026-11-04	box2	R170 C3 members	box2_rglgb_c3_va db98c0cc AUC 0.81358; box2_rggen_c3_va dac9a384 AUC 0.79710; box3_c3_rows order	delivered
