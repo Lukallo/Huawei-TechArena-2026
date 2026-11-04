@@ -10,9 +10,9 @@
   --p5va                optional P5 val score (pool va_rowidx order) -> per-component corr(comp, P5) ev vs va
   --gates               gates.tsv; every input whose basename appears in its va_file / ev_file columns has its md5 prefix compared
   --expect FILE=MD5     extra expected md5 prefixes (repeatable)
-Checks (each row PASS / FAIL; exit code 1 if any FAIL):
-  (1) CSV: exact header rowid,predicted_probability; 529,390 rows (--n); rowid sequence == eval.npz r_rowid order exactly
-      (so also no duplicates / unknown / missing ids); every value finite, in [0, 1]; not constant
+Checks (each row PASS / FAIL, WARN = informational only; exit code 1 if any FAIL):
+  (1) CSV: exact header rowid,predicted_probability; 529,390 rows (--n); every eval.npz rowid exactly once (no dups / unknown /
+      missing; order is free per the rules, reported vs eval.npz and, with a CSV --p5, vs P5's row order); finite, in [0, 1]; not constant
   (2) per component: va length == pool va_rowidx, ev length == eval rows, all finite; KS(ev, va) after standardising BOTH with
       va's mean/sd (catches shift + scale drift) <= --ks (0.05); mean / sd table (va, ev) and the own-standardised KS (shape only)
   (3) Spearman(CSV, P5 ev) >= --rho (0.995); component x component Pearson matrix on ev vs on va: max |gap| <= --gap (0.05);
@@ -42,8 +42,8 @@ a = ap.parse_args()
 rows = []   # (check, verdict, detail)
 
 
-def add(check, ok, detail=""):
-    rows.append((check, "PASS" if ok else "FAIL", detail))
+def add(check, ok, detail="", soft=False):
+    rows.append((check, "PASS" if ok else ("WARN" if soft else "FAIL"), detail))   # WARN = informational, not counted
 
 
 def md5(p):
@@ -79,9 +79,15 @@ add("(1) CSV header", hdr == "rowid,predicted_probability", repr(hdr))
 add("(1) CSV row count", len(ids) == a.n and bad == 0, f"{len(ids):,} rows, {bad} malformed")
 same = len(ids) == NE and bool(np.array_equal(ids, RID))
 nd = len(ids) - len(np.unique(ids))
-add("(1) rowid order == eval.npz r_rowid", same,
-    "exact match" if same else f"dups {nd}, missing {len(np.setdiff1d(RID, ids)):,}, unknown {len(np.setdiff1d(ids, RID)):,}, "
-                               f"first mismatch at {int(np.argmax(ids[:min(len(ids), NE)] != RID[:min(len(ids), NE)]))}")
+perm = nd == 0 and len(ids) == NE and bool(np.array_equal(np.sort(ids), np.sort(RID)))
+# official rule (INSTRUCTIONS / verify_sub.py): every eval rowid exactly once, no unknown ids; row ORDER is free
+add("(1) rowids = every eval rowid exactly once", perm,
+    ("exact eval.npz order" if same else "permutation of eval.npz rowids") if perm else
+    f"dups {nd}, missing {len(np.setdiff1d(RID, ids)):,}, unknown {len(np.setdiff1d(ids, RID)):,}")
+if a.p5.endswith(".csv"):   # informational order check vs the shipped P5 CSV (builds write the previous submission's row order)
+    _p5ids = read_csv(a.p5)[1]
+    add("(1) row order == P5 CSV row order", bool(np.array_equal(ids, _p5ids)), "same order as P5" if np.array_equal(ids, _p5ids) else
+        f"differs (exact eval.npz order: {same}); not a format error, values are realigned by rowid for (3)", soft=True)
 fin = np.isfinite(pred)
 add("(1) values finite, no NaN", bool(fin.all()), f"{int((~fin).sum())} non-finite")
 add("(1) values in [0, 1]", bool(((pred >= 0) & (pred <= 1))[fin].all()), f"min {np.nanmin(pred):.6g} max {np.nanmax(pred):.6g}")
@@ -128,7 +134,7 @@ for name, (pva, pev) in comps.items():
 
 # ---------------------------------------------------------------- (3) correlations
 pe = pred
-if not same and nd == 0 and len(ids) == NE and np.array_equal(np.sort(ids), np.sort(RID)):   # permuted ids: realign for (3)
+if not same and perm:   # permuted ids: realign to eval.npz order for (3)
     pos = {r: k for k, r in enumerate(ids)}; pe = pred[np.array([pos[r] for r in RID])]
 if fin.all() and len(pe) == NE:
     rho = spearmanr(pe, P5).correlation

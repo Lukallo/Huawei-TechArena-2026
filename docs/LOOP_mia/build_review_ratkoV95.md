@@ -56,3 +56,28 @@ landed at 03:41). Checks asked by Marsellus 03:43.
 2. Add cdm to SRC (jules_cdm, g −0.0125).
 3. Commit va_p4.py and post the G JSON (seed-bag medians).
 4. Then box4/box5: mia_precheck.py + verify_sub.py on the CSV.
+
+## Re-review at a80d32f (box3 03:50): items 1, 2, 4 resolved; 3 waits on the G JSON
+- **(1) Inputs: OK.**
+  - All six components plus the swap read the clean files, each md5-ASSERTED (build_ratkoV95.py:13-26):
+    box1c_gA5comp a249da3c / 20fbf015, box1c_anti10_add 4662c531 / 772e28d4, box1c i_limp 0cf5e60f / b5bafc31,
+    tb14max 80f34c48 / db24024c, cdm 4527850c / 30d5b0c2, jb015bu03 06906e8d / 716525fe.
+  - gA5 is the pre-summed comp, std'd by va (:33). There's no re-sum.
+  - VA_ONLY now refuses to write a CSV (:44), and recipe.json records G + sources + winsor (:40).
+  - Minor: P5's own offset files (probe_p5/off_{va,ev}, :24) and f24 (:25) aren't md5-asserted. Suggest adding them, so a
+    stale P5 offset can't slip in.
+- **(2) One code path: OK.**
+  - box/box3_build_va_p4.py:71 applies the same `f(X, m)` to va and ev: probit(rank(Caruana blend)) + R + 0.105 J + OFF.
+  - The ev OFF is reordered from eval.npz order to the pool's ev_rowid order by rowid (:66-70).
+  - Bag-16 halves are deterministic (default_rng(1000 + b), :56), and build.log prints the in-sample val AUC (:83-84).
+  - Caruana weights are fit on members only, with the offsets added after. That's the same convention as the gates.
+  - To close (2): the val AUC in build.log must equal box3's reported in-sample val AUC for this G.
+- **(3) G: pending** box3's JSON with the clean bag medians. Compare it to box4's fixed-g set
+  (0.07 / 0.0375 / 0.0125 / 0.0125 / 0.0175 / −0.0125).
+- **(4) CSV: OK.**
+  - pandas writes the header `rowid,predicted_probability`, values = rank/(n+1) in (0, 1), %.7f.
+  - Rows follow the previously shipped CSV's rowid order (sub.rowid from box2_a2_combo14a.csv, :81), NOT necessarily
+    eval.npz order. That's fine by the rules (every rowid once).
+  - It exposed a false-FAIL risk in my own precheck, which required the exact eval.npz order. **Fixed in mia_precheck.py:**
+    "every eval rowid exactly once" is the hard check. Order vs eval.npz is reported, and with a CSV `--p5`, order vs P5's
+    CSV is a WARN (informational). Spearman realigns by rowid.
