@@ -59,3 +59,5 @@
 - **Pricing (raymond 21:27):** E[public] ≈ +20 ± 16e-6 over B+L22, P(beats) ≈ 0.88; E[private] ≈ +20e-6. butch's same-harness SRS10c-for-L22 swap read: +21..+26e-6 at g 0.012-0.015, priv70 P 0.90-0.92.
 - **Rule:** if STACK-2 posts > 0.832914, it becomes the counted FINAL (its private expectation has the same sign as its public gain). If it posts ≤ 0.832914, B+L22 stays counted; nothing is lost.
 - SINGLE failed (−205e-6 on val, tyler / osprey 21:49); it is not a candidate.
+
+- **23:37 UTC (last check):** board_scores.tsv on claude-dev shows no public score for STACK-2 (box4_STACK2.csv cb2200b1): not recorded as uploaded by 23:37. **Counted FINAL stays box2_B_L22.csv f6d59085, public 0.832914.** If Luka uploaded STACK-2 without recording it, it counts only if its public score is > 0.832914 (rule above). butch stopped; no further checks.
