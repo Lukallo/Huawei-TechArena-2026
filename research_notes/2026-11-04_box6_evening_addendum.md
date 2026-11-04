@@ -71,3 +71,43 @@ at ~+26..+34e-6 public over B+L22, not the +155 needed.
 
 B+L22 = 0.832914 public (f6d59085). Staged C2 rider f7b9d39c (E +13e-6). Live: M1 offset scales (box3,
 target 19:40). Raymond's realistic ceiling 0.83296-0.83298, P(>=0.833069) ~0.05-0.10.
+
+## F2 lag-feature read (19:29-19:42)
+
+Zed's lag set = hrs_since_cut, u_since_last_imp_h, h_since_last_h, h_span_h, in_hist_age_h, h_n_1d
+(K24 cache indices 0,12,22,23,24,28; identical in v_/d6_/final_).
+
+- Global no-lag rebuild STOPPED (raymond 19:41): strong members lose overall.
+  box3 i2c_r18gb1 −46e-6 (48-72 h +15), box4 mnlx_g6s23s4 −83 (+149), box5 J40d +2 (+133),
+  box6 J26 K24 r18g −80 overall (<24 h −119, 24-48 h −73, ≥48 h +323; 2 seeds, val bag 0.81771 vs
+  shipped 0.81779), plain K24 LGB +92 but d6 −64.
+- Kept: lag-GATED swap (no-lag member only where hours-after-cut ≥48, shipped below); estimated public
+  +5..+12e-6, not a #15 lever. box6 released J26 no-lag val seeds + ev columns + eval hrs for the read:
+  - val seeds pool order: box6_j26k24r18g_nolag_va_seed{0,1}_pool (fba6c632 / a3959e36), Rva 08eba41f.
+  - ev seeds pool order: box6_j26k24r18g_nolag_ev_seed{0,1}_pool (3431055b / 598fb8dc), rows 49fcfa00,
+    eval hrs (pool order) bf32ae5a; d6 seeds (box5_d6_rows order) uploaded.
+- Eval lag mix (raymond/tyler): 66.6 % <24 h, 16.6 % 24-48, 7.4 % 48-72, 4.2 % 72-96, 2.4 % 96-120,
+  1.7 % 120-144, 1.1 % ≥144; val ≥48 h 8.3 %.
+
+## C2 delay audit (19:12)
+
+Source→target delay (val-pool event → target): d6 median 1.85 d (62.9 % ≤2, 100 % ≤3);
+eval median 3.14 d (8.9 % ≤2, 41.5 % ≤3, 58.5 % >3). d6 per-bucket C2 deltas at g −0.010:
+0-1 d +1.2e-5, 1-2 +3.5e-5, 2-2.5 +3.0e-5, 2.5-3 +2.4e-5. Eval expectation +1.4e-5 (zero >3 d)
+to +3.1e-5 (persistent). marla's C2le2d column (aeadad85, source ≤2 d before cut, 23.3 % kept)
+reproduced exactly; record-only per marla 19:14.
+
+## Candidate CSVs (box-candidates; all precheck PASS)
+
+Built from the released component CSVs with `rank(pr(p0) + 0.79*(g1 zSRS5 + g2 zC2))`; reproduces
+f6d59085 (B+L22), acd29774 (B+SRS5@.015), 00255ae5 (B+SRS5@.015+C2@-.010) byte-identically.
+- box6_BL22_C2m0125.csv b23e965f (full C2 at the d6 plateau; preferred C2-only)
+- box6_B_L22_C2m015.csv 8c904dbf; box6_SRS5p015_C2m0125.csv af148918; box6_SRS5p015_C2m015.csv 460667ec;
+  box6_SRS5p020_C2m015.csv 023343e7; box6_BL22_SRS5p015_C2m0125.csv c474d7ce
+- record-only C2le2d: 04666e60 / 9b9b4c29 / 9f106f8d / 1458aa69
+
+## SRS10c / SRSmix3n (JOB-adarsh-r8-7)
+
+d6-fresh rider on B+L22 (fixed g): SRS10c val 0.5688 / d6 0.5729, corr L22 0.801, SRS5 0.940;
++4.4e-5 (g .010) / +6.0e-5 (.015) / +7.0e-5 (.020). SRSmix3n val 0.5718 / d6 0.5753, corr SRS10c
+0.978; +4.5/6.0/7.1e-5. Same saturated family; box4's swap read FAIL both arms (g .015 near miss).
