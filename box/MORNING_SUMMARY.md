@@ -1,5 +1,7 @@
 # Morning summary for Luka (updated overnight by Marsellus)
 
+## UPDATE: P5 uploaded = 0.832783 (new best, +0.000036 over P4). Need +0.000017 more for 0.8328.
+
 ## Where we stand (00:45 UTC)
 - Public best: **P4 = 0.832747** (box2_PROBE_P4.csv, md5 424dcae1) = combo14a + 0.07 f24 + 0.02 R102 + r95clogit split offset.
 - Top 15 advance (official pages, announced 9 Nov). Old #15 line 0.832748 (13:34 snapshot, likely higher now).
