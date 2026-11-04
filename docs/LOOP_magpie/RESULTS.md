@@ -247,3 +247,4 @@ B11 (JOB-35) unblocked at a354823 (event-contiguity assert).
 - 2026-11-04 00:52 UTC R138 (S3) F24 W_ANY has-click weight replication: W0 +0.0000073 / 3-seed +0.0000058 (3/4, P 0.74) swap on stand-in; sub-bar, agrees with wolf. work_c5/r138*.py
 - 2026-11-04 01:49 UTC R146 per-user beta f24 KEPT: stand-in SWAP +0.00005-0.000065 4/4; confirmed on P5 by box1 (+0.00009 4/4) and box4. Brackets 0.25/0.4 shipped. R147 (WANY0+BUA): select-only edge, not confirmed. R145 interaction screen handed to box1.
 - 2026-11-04 01:56 UTC R148 per-sample beta multiplier in f24 IS (BUS 0.3/0.6, K96 and K384): DEAD (confirm -0.00002..-0.0002). R149 per-item sharpness exp(BIA z(log imps)) on V: DEAD (negative hurts; +0.1 select-only, confirm = BUA alone).
+- 2026-11-04 01:57 UTC R150 per-user outside c_u = 3.5 + CUA z(evidence) in f24 IS on top of BUA 0.3: DEAD (confirm +0.000004 at CUA 0.6, -0.000002 at -0.3).
