@@ -35,7 +35,8 @@ if STEP == "build":
                 if p is not None and not filled[p]: X[p] = F[k]; filled[p] = True
         print(f"cut {c}: K24 frame rows {len(rr):,}, rg coverage {filled.mean():.4f}", flush=True); parts.append(X)
     RG_tr = np.concatenate(parts)
-    Rva = np.load("box/work/k24/v_Rva.npy"); idx, F, cols = rg_frame(glob.glob("box/work/r84/ready_val/score_*.parquet")[0]); assert cols == cols_ref
+    sf = glob.glob("box/work/r84/ready_val/score_*.parquet"); assert len(sf) == 1, sf          # mia 08:11: single score frame
+    Rva = np.load("box/work/k24/v_Rva.npy"); idx, F, cols = rg_frame(sf[0]); assert cols == cols_ref
     RG_va = np.full((len(Rva), 277), np.nan, np.float32); pv = {r: k for k, r in enumerate(Rva)}; cov = 0
     for k, r in enumerate(idx):
         p = pv.get(r)
