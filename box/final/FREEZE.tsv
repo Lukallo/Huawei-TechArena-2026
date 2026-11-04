@@ -1,6 +1,6 @@
 role	name	release	size	sha256	md5	note
-candidate	box2_PROBE_P5.csv	box-candidates	24881358	02b4a6c659888daf9e447b4bfe3a8a20a72f1b5d55fad23edc2b61dfd574de7a	c38dfb6fe6379471499a83dc4b1747fb	public best 0.832783
-candidate	box2_PROBE_P6.csv	box-candidates	24881358	66f454771c16aa2589d0169923e116dcf9247c7eda2c9e2d5c659ed7a6192536	34724c85d5345bc8173825a5d67a50e6	P5 + 0.024 s2pt; public 0.832767
+FINAL (counted: best public)	box2_PROBE_P5.csv	box-candidates	24881358	02b4a6c659888daf9e447b4bfe3a8a20a72f1b5d55fad23edc2b61dfd574de7a	c38dfb6fe6379471499a83dc4b1747fb	FINAL: best public 0.832783; private ranking uses best-public submission
+uploaded (not counted)	box2_PROBE_P6.csv	box-candidates	24881358	66f454771c16aa2589d0169923e116dcf9247c7eda2c9e2d5c659ed7a6192536	34724c85d5345bc8173825a5d67a50e6	P5 + 0.024 s2pt; public 0.832767
 pool	pool_r6_rg.npz	main:agent-exchange/2026-11-01_adarsh-to-luka_r6_rg_pool.zip	51044743	b3be4de869726741e504b77c8b59207398d3dcd2ef684acae0fbf725f5d13882	26d29863270ac45e88c46cecaa23b8e1	base pool
 pool	pool_r6_rg.json	main:agent-exchange/2026-11-01_adarsh-to-luka_r6_rg_pool.zip	743	513421f04f79abf729c5aa62f8e17866bb62a61af9f781802399e0af6f532ea9	a2f62380e57303b49296cb8108afeebe	pool weights
 a2part	a1terms_va.npy	box-results:box2_combo14a_repro.zip	3832848	f64815f2de698c8a4dad7f55acaa23b74575d5cd78bfa90c6021be635e871e3d	e05ffdefd204a76fc6cb988ad551570d	R / J (g 0.105)
@@ -99,15 +99,18 @@ offset:CAND	jules_cdm_va.npy	box-results-3	1916488	61b19ee00a5fd152f0154022093c4
 offset:CAND	jules_cdm_ev.npy	box-results-3	2117688	375c1eb405d4afd9dc07b17d19231c2b613ca0a12fef948a62e709722cc3fb17	30d5b0c2f34ef2f9f58d1ba954526b1d	clean candidate (D6SAFE+anti10+cdm)
 offset:CAND	magpie_f24jb015bu03_va.npy	box-results-3	1916488	d0699379d8d6f2fbbbbeb3f8672301fab42bfd10b0d1f9f0e9069107c4d078a0	06906e8d9b3c17e14e241027a80d84ac	clean candidate (D6SAFE+anti10+cdm)
 offset:CAND	magpie_f24jb015bu03_ev.npy	box-results-3	2117688	2a5985233c63368f248aa9706f1b6539a50c7973c250f13d2b9559b7d13edcd1	716525fe4322b9e1ec48e8b9bf65eb23	clean candidate (D6SAFE+anti10+cdm)
-candidate	box2_PROBE_P7.csv	box-candidates	24881358	585cd17adfab660fe05af0f5172fcca58aa4ae776d5882bd5961812df02d72c2	f3550c10af832892a96df2f9cd385231	RECOMMENDED: P5 + gA5_dm .0375 + tb14max .0175 + ilimp*ictr .01625 + anti10c .01875 - cdm .0125 (no swap)
-candidate	box2_PROBE_P8.csv	box-candidates	24881358	96dbd88f9d15e6482c19d737aa5e2c19280fa14b8188efafcf8b02b22011ab6d	acee666d77d890435cd88403ec9c8b73	FALLBACK: P7 with f24 -> 0.085 jb015bu03
+candidate (not uploaded)	box2_PROBE_P7.csv	box-candidates	24881358	585cd17adfab660fe05af0f5172fcca58aa4ae776d5882bd5961812df02d72c2	f3550c10af832892a96df2f9cd385231	RECOMMENDED: P5 + gA5_dm .0375 + tb14max .0175 + ilimp*ictr .01625 + anti10c .01875 - cdm .0125 (no swap)
+candidate (not uploaded)	box2_PROBE_P8.csv	box-candidates	24881358	96dbd88f9d15e6482c19d737aa5e2c19280fa14b8188efafcf8b02b22011ab6d	acee666d77d890435cd88403ec9c8b73	FALLBACK: P7 with f24 -> 0.085 jb015bu03
 valside	box2_PROBE_P7_va.npy	box-candidates	1916488	4553d410176522dc856c678e7d21a762b1f208849dd69a74a7a6604ab04af821	a551ae0b3cf71efd482e9af683551b6e	float32
 valside	box2_PROBE_P8_va.npy	box-candidates	1916488	50d9ff126a4b7d2e093d0e79781153606e3325403f054199829ce117b1729643	95c2216190e141c542e381a989f6ac6f	float32
 offset:P7	box3_P7_off_va.npy	box-results-3	1916488	b1a04765982a7e12fbe76dd8edfcf706b6013e4a8735f973eabd0e8369cf2e47	95843862b9cf862a7d4aea92aa3c5d55	P7 full OFF column as built
 offset:P7	box1c_gA5comp_dm_va.npy	box-results-3	1916488	fba531b0a721caf8882c73876e935f1f74694f9d32e0c37cf23028258658ef10	d9b601b461451bc85ec0bc976c9afd27	day-demeaned gA5c (P7/P8 use this, not box1c_gA5comp)
 offset:P7	box3_P7_off_ev.npy	box-results-3	2117688	3e9cabd32fea7afe00ef815e13ed56d0fff65fa36d90b9d5715329e1d7192181	57cfd29b6ba4b02e43b91a75992c489c	P7 full OFF column as built
 offset:P7	box1c_gA5comp_dm_ev.npy	box-results-3	2117688	7b49b822420f3b4b869ad52444bf6d3d9221e67dff5d208157ed1ac40b833517	ea83b0ab1821032152315aece05f502a	day-demeaned gA5c (P7/P8 use this, not box1c_gA5comp)
-candidate	box2_PROBE_P9.csv	box-candidates	24881358	b8fbff0e6ae4fbd65238ed1aa39d7554dc741117018f4bd37aa807deab0b7f59	1d6b0bf8753d75d7ba59e695078bd4f2	P9 = rank(P7 + 0.4 L1_raw)
+uploaded (not counted)	box2_PROBE_P9.csv	box-candidates	24881358	b8fbff0e6ae4fbd65238ed1aa39d7554dc741117018f4bd37aa807deab0b7f59	1d6b0bf8753d75d7ba59e695078bd4f2	P9 = rank(P7 + 0.4 L1_raw)
 valside	box2_PROBE_P9_va.npy	box-candidates	1916488	1ecf5106196c81372680335fdb20c3597d8158a91ab82faceb6ebe3e5e9878ca	1e4040856fb73f72164622c4cdbcca72	float32
 offset:P9	box4_L1_va.npy	box-results-3	1916488	b9929cf7553b1dfc1aa26c8d6af7420a6de31adec12ec8a720ab2208bbf14d25	7fe9af0e6b9d2d169afe0fd8cea0ec16	Fable L1 raw, g 0.4
 offset:P9	box4_L1_ev.npy	box-results-3	2117688	0ce85e0909aec68ad86c296598221d31f539f2e43f6267496e0f2c4171a4ebdf	13dee16c6946514a620e734966bd8a2f	Fable L1 raw, g 0.4
+uploaded	box2_PROBE_P10.csv	box-candidates	24881358	fd35b8997f4741cc5611e58ea00de5d8bdb3479e50ab783c236db4026efac322	ba8dc2e588aa3c6565e26385ad966501	P5 + 0.025 J6-n16; public 0.832735 (not counted)
+offset:P10	box1_j6n16_va.npy	box-results-3	1916488	489783564ceb895c05045d9cbdcae0841d63aecea380998648fb2fe95672316f	d0c6a16284a8b06678d8d843a9826e31	
+offset:P10	box1_j6n16_ev.npy	box-results-3	2117688	1391f8bafe9e9bdb8d17bcfafbc39475bfb268c0f8bff2406b93b88309a98c07	bf216ed565757f6d2c54bc549046757b	

@@ -24,3 +24,13 @@
 - Expected public (30 %) vs P5 0.832783: P7 ≈ 0.83303 (90 % 0.83287–0.83320), P8 ≈ 0.83309 (0.83290–0.83328); in-sample, no shift term
   (docs/LOOP_butch/p78b.log). Below ~0.83280 would be real evidence of a transfer failure.
 - Member swaps R157 and F3PM24 failed the pre-registered true-swap Caruana gate (box3 05:26 / 05:46): P7's member set is final.
+
+## Status 14:50 UTC — FINAL PICK = P5 (unchanged)
+- **Counted file: box2_PROBE_P5.csv** (md5 c38dfb6f, sha256 02b4a6c6…; public 0.832783). The portal ranks private on the BEST-PUBLIC
+  submission; P6 0.832767, P9 0.832744, P10 0.832735 all scored below P5, so P5 counts. Full reproduction manifest: box3's
+  box/final/MANIFEST_P5.md + MANIFEST_P5_inputs.json (96 inputs, byte-identical rebuild; mia spot-check PASS 14:27).
+- Why nothing replaced it: three post-P5 adds lost on public (joint P ≈ 0.0006 under zero true gain; docs/LOOP_butch/threeloss.log);
+  CSVs verified to contain exactly the intended offsets (not a build bug). R170 two-origin weights moved the blend 3× seed noise but
+  lost on held-out C4 and failed d6 (docs/LOOP_butch/r170read.log). Activity re-weighting does not explain the losses.
+- P5's private-side profile: every offset component P(helps on private) ≥ 0.79 (R102 lowest; docs/LOOP_butch/boot_P6.log),
+  blend seed noise sd 0.0000082 (seed_spread.log) — no fragility found.
