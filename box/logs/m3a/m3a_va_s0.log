@@ -1,0 +1,5 @@
+[    1s] va s0 pre rows 3,928,310 (hold 0.101), targets 479,090, click rate 0.0629
+[   15s] va s0 lambda 1e-06: held-out logloss 0.233757 (3 epochs)
+[   15s] va s0 lambda 1e-05: held-out logloss 0.233757 (3 epochs)
+[   15s] va s0 lambda 0.0001: held-out logloss 0.233756 (3 epochs)
+[   15s] va s0 chosen lambda 0.0001; saved; int sd 0.0272, full sd 0.0782

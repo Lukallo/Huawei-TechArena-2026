@@ -1,0 +1,30 @@
+[    1s] va cut 1737676800: past rows 3,928,310, global ratio p = clicks/noclick-exposures 0.16978 (pop = clicks/exposures 0.06293); held-out slate LL by m {5: -210160.9, 20: -206628.5, 80: -205320.5, 320: -205290.3} -> m = 320
+[    1s] va: corr(log v, log pop) over items shown >= 50 times: 0.9607; items with no no-click exposure: 0
+[   19s] va GENERATOR TEST K=20 MNL ratio  clicks : no-click exposures (IIA => ~1): chi2/dof = 2.813 (items 67, dof 88); per-item chi2_i/dof_i quantiles 25/50/75/90: [1.18, 2.87, 4.19, 6.43]
+[   19s] va GENERATOR TEST K=20 Bernoulli  clicks : exposures            (Bernoulli => ~1): chi2/dof = 1.877 (items 802, dof 2132); per-item chi2_i/dof_i quantiles 25/50/75/90: [0.98, 1.69, 3.04, 4.89]
+[   19s] va GENERATOR TEST K=20 verdict: Bernoulli/budget-consistent (plain CTR is the invariant one); dispersion ratio MNL/BER = 1.499
+[   24s] va GENERATOR TEST K=5 MNL ratio  clicks : no-click exposures (IIA => ~1): chi2/dof = 2.104 (items 614, dof 1105); per-item chi2_i/dof_i quantiles 25/50/75/90: [0.88, 1.84, 3.2, 4.81]
+[   24s] va GENERATOR TEST K=5 Bernoulli  clicks : exposures            (Bernoulli => ~1): chi2/dof = 1.503 (items 992, dof 3686); per-item chi2_i/dof_i quantiles 25/50/75/90: [0.84, 1.33, 2.01, 2.73]
+[   24s] va GENERATOR TEST K=5 verdict: Bernoulli/budget-consistent (plain CTR is the invariant one); dispersion ratio MNL/BER = 1.400
+[   24s]   wrote box/work/bob/bob_s3_logv_va.npy bea6d134
+[   24s]   wrote box/work/bob/bob_s3_mnlp_va.npy 1d66f2ae
+[   25s]   va AUC logv: all 0.52627  cold(h_len<=2) 0.52103  warm 0.52655
+[   25s]   va AUC mnlp: all 0.52709  cold(h_len<=2) 0.52186  warm 0.52739
+[   25s]   va AUC log pop (reference): all 0.52721  cold(h_len<=2) 0.52145  warm 0.52753
+[   26s] d6 cut 1737849600: past rows 5,888,730, global ratio p = clicks/noclick-exposures 0.16943 (pop = clicks/exposures 0.06289); held-out slate LL by m {5: -210465.0, 20: -208278.2, 80: -207127.9, 320: -207072.0} -> m = 320
+[   26s] d6: corr(log v, log pop) over items shown >= 50 times: 0.9595; items with no no-click exposure: 0
+[   41s] d6 GENERATOR TEST K=20 MNL ratio  clicks : no-click exposures (IIA => ~1): chi2/dof = 3.216 (items 523, dof 768); per-item chi2_i/dof_i quantiles 25/50/75/90: [1.51, 2.61, 4.62, 7.64]
+[   41s] d6 GENERATOR TEST K=20 Bernoulli  clicks : exposures            (Bernoulli => ~1): chi2/dof = 1.732 (items 2623, dof 9316); per-item chi2_i/dof_i quantiles 25/50/75/90: [0.97, 1.57, 2.6, 4.21]
+[   41s] d6 GENERATOR TEST K=20 verdict: Bernoulli/budget-consistent (plain CTR is the invariant one); dispersion ratio MNL/BER = 1.857
+[   46s] d6 GENERATOR TEST K=5 MNL ratio  clicks : no-click exposures (IIA => ~1): chi2/dof = 1.960 (items 2305, dof 5052); per-item chi2_i/dof_i quantiles 25/50/75/90: [0.89, 1.64, 2.83, 4.42]
+[   46s] d6 GENERATOR TEST K=5 Bernoulli  clicks : exposures            (Bernoulli => ~1): chi2/dof = 1.520 (items 2784, dof 10809); per-item chi2_i/dof_i quantiles 25/50/75/90: [0.84, 1.34, 2.0, 2.8]
+[   46s] d6 GENERATOR TEST K=5 verdict: Bernoulli/budget-consistent (plain CTR is the invariant one); dispersion ratio MNL/BER = 1.289
+[   47s]   wrote box/work/bob/bob_s3_logv_d6.npy da5a9811
+[   47s]   wrote box/work/bob/bob_s3_mnlp_d6.npy 794427b7
+[   47s]   d6 AUC logv: all 0.52567  cold(h_len<=2) 0.51273  warm 0.52600
+[   47s]   d6 AUC mnlp: all 0.52676  cold(h_len<=2) 0.51450  warm 0.52708
+[   47s]   d6 AUC log pop (reference): all 0.52551  cold(h_len<=2) 0.51411  warm 0.52580
+Traceback (most recent call last):
+  File "/home/dcvetkovic/work/nesto/Huawei-TechArena-2026/box/bob_s3_iia.py", line 82, in <module>
+    at_cut(T0 + 7 * DAY, "ev", E, P["ev_rowid"].astype(np.int64))
+ValueError: invalid literal for int() with base 10: np.str_('row_f17a495ca867f678c9625e4265fb084e')

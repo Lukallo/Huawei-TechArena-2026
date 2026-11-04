@@ -1,0 +1,5 @@
+[   16s] arm b: train (5436100, 139), score (351380, 139)
+[  241s] seed 0: AUC 0.83333
+[  442s] seed 1: AUC 0.83337
+[  568s] seed 2: AUC 0.83335
+[  568s] arm b 3-seed AUC 0.833471

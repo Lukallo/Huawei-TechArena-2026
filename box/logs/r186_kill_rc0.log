@@ -1,0 +1,18 @@
+[     2s] click log: 1,013,190 clicks
+[     4s] sphfit c=1737676800 K=24: train events 333,683, dev 59,148, slate-less clicks 581,168
+[     6s]   start within 0.7914
+/home/dcvetkovic/work/nesto/Huawei-TechArena-2026/box/box1_sphfit_rc.py:153: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:835.)
+  log(f"  epoch {ep + 1}: dev {dl:.5f}  beta {float(beta):.2f} gamma {float(gam):.2f} alpha {float(alpha):.2f}"
+[    17s]   epoch 1: dev 1.58171  beta 4.45 gamma 0.39 alpha 1.16  within 0.7912  (11s)
+[    28s]   epoch 2: dev 1.51799  beta 4.88 gamma 0.38 alpha 1.19  within 0.7913  (23s)
+[    39s]   epoch 3: dev 1.48228  beta 5.29 gamma 0.36 alpha 1.11  within 0.7918  (34s)
+[    50s]   epoch 4: dev 1.46325  beta 5.68 gamma 0.36 alpha 1.04  within 0.7920  (45s)
+[    61s]   epoch 5: dev 1.45300  beta 6.04 gamma 0.31 alpha 0.96  within 0.7925  (56s)
+[    72s]   epoch 6: dev 1.44776  beta 6.38 gamma 0.26 alpha 0.91  within 0.7927  (67s)
+[    83s]   epoch 7: dev 1.44582  beta 6.70 gamma 0.23 alpha 0.83  within 0.7929  (77s)
+[    93s]   epoch 8: dev 1.44630  beta 6.99 gamma 0.18 alpha 0.77  within 0.7930  (88s)
+[   104s]   epoch 9: dev 1.44861  beta 7.25 gamma 0.14 alpha 0.73  within 0.7931  (99s)
+[   116s]   epoch 10: dev 1.45235  beta 7.50 gamma 0.10 alpha 0.70  within 0.7931  (110s)
+[   116s] best dev 1.44582: within 0.7930 vs start 0.7914
+[   116s] saved box/work/rc_kill/sphfit_c1737676800_k24_lw.npy

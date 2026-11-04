@@ -1,0 +1,11 @@
+NOSWAP: f24 kept at 0.07 (Marsellus 04:13)
+comp                g  va sd  ev sd  ev mean ev |within mean|
+L1            +0.4400  0.034  0.030   -0.000           0.0094
+  winsor cdm: [-3.84, +2.17] rows clipped va 0.0020 ev 0.0019
+cdm           -0.0156  0.998  0.998   +0.000           0.0005
+  winsor anti10: [-5.71, +5.61] rows clipped va 0.0020 ev 0.0019
+anti10        +0.0150  0.978  0.979   -0.000           0.2468
+  winsor gF_limpctrW: [-4.15, +4.64] rows clipped va 0.0020 ev 0.0018
+gF_limpctrW   +0.0073  0.993  0.993   +0.000           0.0013
+increment over P5: sd va 0.0271 ev 0.0261
+P11c_L11_c125: in-sample val AUC 0.81952, weights {'tsfx24g': 0.6875, 'mnlx_tsf_k16_seed0': 0.0625, 'mnlx_tsf_k20_seed0': 0.5, 'mnlx_warm_k12_seed0': 1.0625, 'tsfxw14g': 0.4375, 'tsfx20g': 1.375, 'tsf

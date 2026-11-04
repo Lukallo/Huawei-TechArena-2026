@@ -1,0 +1,3 @@
+v_: prior from cut C3: a 0.841 b 0.485 | per-cut ehc sd (users w/ events) C1 0.986 C2 0.987 C3 0.979 C4 0.966 | tr_ehc 7c3c12c8 va_ehc fb94cf31
+d6_: prior from cut C5: a 1.238 b 0.718 | per-cut ehc sd (users w/ events) C1 0.802 C2 0.823 C3 0.830 C4 0.829 C5 0.830 C6 0.829 | tr_ehc 418dd98f va_ehc 3b799db9
+final_: prior from cut C6: a 1.417 b 0.822 | per-cut ehc sd (users w/ events) C1 0.743 C2 0.770 C3 0.781 C4 0.784 C5 0.788 C6 0.789 C7 0.788 | tr_ehc 4aa2d464 ev_ehc ff11e384

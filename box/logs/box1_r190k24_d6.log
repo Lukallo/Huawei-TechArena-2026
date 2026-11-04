@@ -1,0 +1,12 @@
+[    0s] frame cut day 1: 1,148,180 rows
+[    0s] frame cut day 2: 1,131,070 rows
+[    0s] frame cut day 3: 1,107,280 rows
+[    0s] frame cut day 4: 1,065,040 rows
+[    1s] frame cut day 5: 984,530 rows
+[    1s] train rows (event < window) 3,158,600; window rows scored 1,960,420 (196,042 events)
+[   96s] proxy trained
+[  108s] proxy row AUC on window rows 0.83700; events 196,042, mean has-click 0.6279 vs mean sum p 0.6237
+[  108s] d6 h1 k2: nonzero 0.8867 sd 0.1169 md5 fc37b309
+[  108s] d6 h1 k5: nonzero 0.8867 sd 0.0708 md5 9dd821f5
+[  108s] d6 h3 k2: nonzero 0.8867 sd 0.1317 md5 e84bceb0  <- REGISTERED
+[  108s] d6 h3 k5: nonzero 0.8867 sd 0.0830 md5 055bd585

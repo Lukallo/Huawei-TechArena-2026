@@ -1,0 +1,2 @@
+base val AUC 0.819567 | base d6 fresh AUC 0.844297
+m3a_full: g [np.float64(-0.002), np.float64(0.012), np.float64(0.014), np.float64(-0.002)] | std [-7.4, -23.3, -41.0, -8.9] conf -24.9 | dw conf -22.8 | aw conf -23.9 | P 0.047 | shuffle cost [4.3, -22.3, -44.5, 2.5] conf -21.0 -> leg5 FAIL | d6 fresh @g +0.006: [-39.4, -50.1, -39.4, -50.7] mean -44.9 | corr(L22B30) +0.020 => fail

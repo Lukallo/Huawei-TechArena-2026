@@ -1,0 +1,19 @@
+/home/dcvetkovic/work/nesto/Huawei-TechArena-2026/box/box1_r184_cold.py:31: DeprecationWarning: `is_in` with a collection of the same datatype is ambiguous and deprecated.
+Please use `implode` to return to previous behavior.
+
+See https://github.com/pola-rs/polars/issues/22149 for more information.
+  df = pl.concat([a, b.filter(~pl.col("rowid").is_in(a["rowid"]))], how="vertical_relaxed")
+[     1s] cut 1737590400: frame rows 1,107,280, cold 0.194 -> 214,310 rows, click rate 0.0635
+[     3s] cut 1737676800: frame rows 1,065,040, cold 0.120 -> 128,290 rows, click rate 0.0635
+[     4s] cut 1737763200: frame rows 984,530, cold 0.065 -> 64,330 rows, click rate 0.0644
+[     4s] train (406930, 193), kept 193 cols, dropped 84
+[    43s] inner fold (hold cut 1737590400): best iteration 2801
+[    89s] inner fold (hold cut 1737676800): best iteration 3000
+[   134s] inner fold (hold cut 1737763200): best iteration 3000
+[   134s] n* = 2934 (folds [2801, 3000, 3000])
+[   213s] seed 0 done
+[   271s] seed 1 done
+[   326s] seed 2 done
+[   416s] seed 3 done
+[   420s] 80 target rows not in the rg score frame (rg coverage gap) -> score 0.5, cold mask False (never replaced)
+[   420s] R184 d6: 351,380 rows, cold frac 0.105, n* 2934, md5 score 60c83e65 mask 8ea1676a

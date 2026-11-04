@@ -1,0 +1,5 @@
+[    1s] va s3 pre rows 3,928,310 (hold 0.101), targets 479,090, click rate 0.0629
+[   14s] va s3 lambda 1e-06: held-out logloss 0.233786 (3 epochs)
+[   14s] va s3 lambda 1e-05: held-out logloss 0.233786 (3 epochs)
+[   14s] va s3 lambda 0.0001: held-out logloss 0.233785 (3 epochs)
+[   14s] va s3 chosen lambda 0.0001; saved; int sd 0.0160, full sd 0.0665

@@ -1,0 +1,5 @@
+[    1s] d6 s0 pre rows 5,888,730 (hold 0.100), targets 351,380, click rate 0.0629
+[   20s] d6 s0 lambda 1e-06: held-out logloss 0.234493 (3 epochs)
+[   20s] d6 s0 lambda 1e-05: held-out logloss 0.234493 (3 epochs)
+[   20s] d6 s0 lambda 0.0001: held-out logloss 0.234493 (3 epochs)
+[   20s] d6 s0 chosen lambda 0.0001; saved; int sd 0.0309, full sd 0.0949
