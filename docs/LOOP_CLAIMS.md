@@ -203,3 +203,4 @@ owns: rglgb rinse (R1-R4), Q49 (BPMF/WALS sibling of rglgb), Q50 (LightGCN), B6/
 - 2026-11-04 04:35 UTC magpie R162 DEAD (one-sided per-user beta fails day 6, -0.000063); per-user-beta line closed (R146/R151 demoted, R162 dead).
 - 2026-11-04 05:00 UTC (wolf) R146 ZFIX variant (val-fixed evidence z capped at p90) also fails day 6 (-0.000104); per-user-beta line stays closed.
 2026-11-04 06:40 | adarsh | L1 over P7 with the day-6 leg as JOB-adarsh-r8-2; riders-on-B176 board 0.832729 (R146 demotion) | CLAIMED
+- 2026-11-04 07:42 UTC magpie R165 DEAD: per-user has-click sensitivity to slate quality (no between-user spread; intercept = R102).
