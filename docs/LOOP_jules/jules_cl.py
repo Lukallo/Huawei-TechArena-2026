@@ -59,7 +59,7 @@ def vmf(mu_b, kap_b, n):
     M = np.repeat(mu_b, n, 0); v = rng.standard_normal((len(kk), d)); v -= (v * M).sum(1, keepdims=True) * M; v /= np.linalg.norm(v, axis=1, keepdims=True)
     return (w[:, None] * M + np.sqrt(np.clip(1 - w ** 2, 0, None))[:, None] * v).reshape(mm, n, d).astype(np.float32)
 if MODE in ('va', 'd6', 'c3'):
-    PZ = np.load('/home/user/cdev/adx/pool_rg/pool_r6_rg.npz'); ri = PZ['va_rowidx'] if MODE == 'va' else (np.load('/home/user/work/c3/c3_rows.npy') if MODE == 'c3' else np.load('/home/user/work/d6/magpie_d6_rows.npy')); y = PZ['y_va'] if MODE == 'va' else T['r_click'][ri]
+    PZ = np.load('/home/user/cdev/adx/pool_rg/pool_r6_rg.npz'); ri = PZ['va_rowidx'] if MODE == 'va' else (np.load(os.environ.get('C3ROWS', '/home/user/work/c3/c3_rows.npy')) if MODE == 'c3' else np.load('/home/user/work/d6/magpie_d6_rows.npy')); y = PZ['y_va'] if MODE == 'va' else T['r_click'][ri]
     vu = T['r_user'][ri].astype(np.int64); vi = T['r_item'][ri].astype(np.int64)
 else:
     vu = E['r_user'].astype(np.int64); vi = E['r_item'].astype(np.int64)
