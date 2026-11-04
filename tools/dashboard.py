@@ -24,10 +24,12 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GH = os.path.expanduser("~/tools/gh/bin/gh.exe")
 REPO = "Lukallo/Huawei-TechArena-2026"
-AGENTS = ["laptop", "box1", "box2", "box3", "box4", "box5", "box6", "magpie"]
+AGENTS = ["laptop", "box1", "box2", "box3", "box4", "box5", "box6", "magpie", "wolf", "lee", "vincent", "butch", "jules"]
 DISPLAY = {"laptop": "Marsellus · coordinator (laptop)", "box6": "osprey · researcher (box6)", "box3": "box3 · researcher",
            "magpie": "magpie · discovery (laptop)", "box1": "box1 · executor", "box2": "box2 · combo builder",
-           "box4": "box4 · executor", "box5": "box5 · executor"}
+           "box4": "box4 · executor", "box5": "box5 · executor", "wolf": "wolf · cloud loop", "lee": "lee · intel / mechanisms",
+           "vincent": "vincent · interaction re-derivation", "butch": "butch · private-score lane",
+           "jules": "jules · posterior-predictive offsets"}
 dname = lambda a: DISPLAY.get(a, a)
 STATE = {"updated": None, "error": "", "cands": [], "cands_at": 0, "load": {}, "load_at": 0}
 LOCK = threading.Lock()
