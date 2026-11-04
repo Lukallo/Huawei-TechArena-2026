@@ -163,13 +163,64 @@ def parse_research(text):
     return items
 
 
+CLAIM_ST = r"\b(CLAIMED|KEPT|DEAD|PASS|DONE|RUNNING|ABANDONED|RELEASED|NULL)\b"
+
+
+def parse_claims(text):
+    """docs/LOOP_CLAIMS.md lines in either form: 'YYYY-MM-DD HH:MM | who | idea | STATUS ...' or
+    '- YYYY-MM-DD HH:MM UTC who Rnnn STATUS ...'."""
+    out = []
+    for l in text.splitlines():
+        m = re.match(r"^\s*-?\s*(\d{4}-\d\d-\d\d \d\d:\d\d)\s*(?:UTC)?\s*(.*)$", l)
+        if not m:
+            continue
+        t = dt.datetime.strptime(m.group(1), "%Y-%m-%d %H:%M").replace(tzinfo=dt.timezone.utc); rest = m.group(2).strip(" |")
+        if "|" in rest:
+            parts = [p.strip() for p in rest.split("|")]
+            who_, text = parts[0], " | ".join(parts[1:])
+        else:
+            who_, _, text = rest.partition(" ")
+        st = re.search(CLAIM_ST, text)
+        out.append({"t": t, "who": who_.replace("loop-", ""), "status": st.group(1).lower() if st else "note", "text": text})
+    return out
+
+
+def parse_results(text):
+    """box/RESULTS.md: the '- **...' result bullets with the '## ' heading they sit under (file order = oldest first)."""
+    out, head = [], ""
+    for ln, l in enumerate(text.splitlines(), 1):
+        if l.startswith("## "):
+            head = l[3:].strip()
+        elif l.startswith("- **"):
+            s = l.lower()[:200]                            # verdict = the earliest verdict word near the start
+            hits = [(m.start(), k) for k, p in (("dead", r"\bdead\b|\bnull\b|no effect|no gain|rejected|\bfail"),
+                                                ("done", r"\bkept\b|\bpass\b|\bwins\b|confirmed|\bkeep\b"))
+                    for m in [re.search(p, s)] if m]
+            st = min(hits)[1] if hits else "reported"
+            out.append({"line": ln, "head": head, "text": re.sub(r"\*\*", "", l[2:]), "status": st})
+    return out
+
+
+def file_age(ref, path):
+    s = git("log", "-1", "--format=%ct", ref, "--", path).strip()
+    return int(s) if s.isdigit() else 0
+
+
 def refresh():
     git("fetch", "-q", "--no-write-fetch-head", "origin")
     msgs = parse_messages(show("origin/claude-dev", "box/MESSAGES.md"))
-    queue = parse_jobs(show("origin/claude-dev", "box/QUEUE.md"), r"^## (J\d+) \[([^\]]*)\]\s*(.*)$")
+    queue = parse_jobs(show("origin/claude-dev", "box/QUEUE.md"), r"^## (J\d+[a-z]?) \[([^\]]*)\]\s*(.*)$")
     inbox = parse_jobs(show("origin/main", "agent-exchange/BOX_JOBS.md"), r"^## (JOB-[\w-]+) \[([^\]]*)\]\s*(.*)$")
     gl = list(csv.reader(io.StringIO(show("origin/claude-dev", "box/gate_log.tsv")), delimiter="\t"))
-    gates = [r for r in gl[1:] if len(r) >= 7 and not r[0].startswith(("<", "=", ">"))][-20:]
+    gates = [("gate", r[0], r[1], r[3], r[4], r[6]) for r in gl[1:] if len(r) >= 7 and not r[0].startswith(("<", "=", ">"))]
+    pl = list(csv.reader(io.StringIO(show("origin/claude-dev", "box/pretest_log.tsv")), delimiter="\t"))
+    gates += [("pretest", r[0], r[1], r[4], r[5], r[7]) for r in pl if len(r) >= 8 and re.match(r"\d\d-\d\d \d\d:\d\d", r[0])]
+    gates = sorted(gates, key=lambda g: g[1])[-25:]
+    claims = parse_claims(show("origin/main", "docs/LOOP_CLAIMS.md"))
+    results = parse_results(show("origin/claude-dev", "box/RESULTS.md"))
+    ages = {k: file_age(ref, p) for k, ref, p in (("queue", "origin/claude-dev", "box/QUEUE.md"), ("inbox", "origin/main", "agent-exchange/BOX_JOBS.md"),
+                                                 ("gates", "origin/claude-dev", "box/pretest_log.tsv"), ("gates2", "origin/claude-dev", "box/gate_log.tsv"),
+                                                 ("claims", "origin/main", "docs/LOOP_CLAIMS.md"), ("results", "origin/claude-dev", "box/RESULTS.md"))}
     live = show("origin/main", "leaderboard/live.md")
     research = parse_research(show("origin/claude-dev", "box/RESEARCH_BACKLOG.md"))
     rb_age = git("log", "-1", "--format=%ct", "origin/claude-dev", "--", "box/RESEARCH_BACKLOG.md").strip()
@@ -202,7 +253,7 @@ def refresh():
                 pass
         STATE["load"] = load; STATE["load_at"] = time.time()
     with LOCK:
-        STATE.update(msgs=msgs, queue=queue, inbox=inbox, gates=gates, live=live, ours=ours, research=research, lbtail=lbtail,
+        STATE.update(msgs=msgs, queue=queue, inbox=inbox, gates=gates, claims=claims, results=results, ages=ages, live=live, ours=ours, research=research, lbtail=lbtail,
                      rb_at=int(rb_age) if rb_age.isdigit() else 0, updated=dt.datetime.now(dt.timezone.utc), error="")
 
 
@@ -356,7 +407,7 @@ def sec_board(S, now, B):
 
 
 def sec_agents(S, now):
-    msgs = S["msgs"]; jobs_all = S["queue"] + S["inbox"]; rows = []; ns = na = 0
+    msgs = S["msgs"]; rows = []; ns = na = 0
     for a in AGENTS:
         mine = [m for m in msgs if m["from"] == a]
         last = mine[-1] if mine else None
@@ -379,14 +430,14 @@ def sec_agents(S, now):
                       + (f"<details><summary class=more>top procs</summary><ul class=top>{tops}</ul></details>" if tops else ""))
         else:
             beacon = "<span class=muted>—</span>"
-        running = [j for j in jobs_all if "running" in j["status"].lower() and a in {f"box{n}" for n in re.findall(r"\bbox([1-6])\b", j["status"].lower())}]
-        jl = "<br>".join(f"<b>{e(j['id'])}</b> {e(j['title'][:70])}" for j in running) or "<span class=muted>—</span>"
+        running = [r for r in S.get("research", []) if r["status"] == "running" and not r["conflict"] and short(a) in r["owners"]]
+        jl = "<br>".join(f"<b>{e(r['id'])}</b> {e(r['title'][:60])}" for r in running) or "<span class=muted>—</span>"
         msg = longtext(last["msg"], 220) if last else ""
         rows.append(f"<tr class='{'silent' if silent else ''}' data-s='{'silent' if silent else 'active'}' data-o='{e(short(a))}'>"
                     f"<td><b>{e(nm)}</b><div class=detail>{e(role)}</div></td><td class=nowrap>{age}</td><td class=beacon>{beacon}</td>"
                     f"<td class=jobs>{jl}</td><td class=msgcol>{msg}</td></tr>")
     return ("<section id=agents><h2>Agents</h2>" + fbar("t-agents", [("active", "active", na), ("silent", f"silent > {SILENT_MIN} min", ns)])
-            + table("t-agents", ["agent", "last post", "box beacon", "RUNNING jobs", "latest message"], rows) + "</section>")
+            + table("t-agents", ["agent", "last post", "box beacon", "running (research backlog)", "latest message"], rows) + "</section>")
 
 
 RORDER = {"running": 0, "next": 1, "reported": 2, "done": 3, "dead": 4}
@@ -463,14 +514,60 @@ def sec_cands(S, now):
             + table("t-cands", ["file", "release time (UTC)", "status / board", "download", "record score"], rows) + "</section>")
 
 
+def stale(S, now, *keys, limit_h=3):
+    """'last change N ago' label for the files behind a section; flagged when older than limit_h."""
+    ts = max((S.get("ages", {}).get(k, 0) for k in keys), default=0)
+    if not ts:
+        return ""
+    m = int((now.timestamp() - ts) // 60)
+    return (f" {pill('blocked', 'STALE')} <span class=muted>last change {hm(m)} ago, not used by the fleet any more</span>" if m > limit_h * 60
+            else f" <span class=muted>· last change {hm(m)} ago</span>")
+
+
 def sec_gates(S, now):
-    rows = [f"<tr data-s='{'pass' if 'PASS' in g[6] else 'fail'}' class={'pass' if 'PASS' in g[6] else 'fail'}><td class=nowrap>{e(g[0])}</td>"
-            f"<td>{e(g[1])}</td><td class=num>{e(g[3])}</td><td class=num>{e(g[4])}</td><td>{pill('done' if 'PASS' in g[6] else 'dead', g[6][:30])}</td></tr>"
-            for g in reversed(S["gates"])]
-    np_ = sum("PASS" in g[6] for g in S["gates"])
-    return ("<section id=gates><h2>Latest gates <span class=muted>(box/gate_log.tsv)</span></h2>"
-            + fbar("t-gates", [("pass", "pass", np_), ("fail", "fail", len(S["gates"]) - np_)])
-            + table("t-gates", ["time", "family", "alone", "ρ", "verdict"], rows, "compact") + "</section>")
+    G = S["gates"]
+    rows = [f"<tr data-s='{'pass' if 'PASS' in g[5] else 'other'} {g[0]}'><td class='nowrap num'>{e(g[1])}</td><td>{e(g[0])}</td>"
+            f"<td>{e(g[2][:60])}</td><td class=num>{e(g[3])}</td><td class=num>{e(g[4])}</td><td>{pill('done', 'PASS') if 'PASS' in g[5] else ''} {e(g[5][:90])}</td></tr>"
+            for g in reversed(G)]
+    np_ = sum("PASS" in g[5] for g in G)
+    return ("<h3>Gates <span class=muted>(box/gate_log.tsv + box/pretest_log.tsv, latest 25)</span>" + stale(S, now, "gates", "gates2") + "</h3>"
+            + fbar("t-gates", [("pass", "PASS", np_), ("gate", "gate log", sum(g[0] == "gate" for g in G)),
+                               ("pretest", "pretest log", sum(g[0] == "pretest" for g in G))])
+            + table("t-gates", ["time", "log", "name", "alone", "ρ", "verdict"], rows, "compact"))
+
+
+CPILL = {"claimed": "running", "running": "running", "kept": "done", "pass": "done", "done": "done", "dead": "dead", "null": "dead",
+         "abandoned": "dead", "released": "standing", "note": "other"}
+
+
+def sec_claims(S, now):
+    C = S.get("claims", [])[-60:][::-1]
+    rows = [f"<tr data-s='{c['status']}' data-o='{e(c['who'].split()[0].lower())}'><td class='nowrap num'>{c['t']:%d %b %H:%M}</td>"
+            f"<td class=nowrap>{e(c['who'][:24])}</td><td>{pill(CPILL.get(c['status'], 'other'), c['status'].upper())}</td>"
+            f"<td class=msgcol>{longtext(c['text'], 260)}</td></tr>" for c in C]
+    cnt = {}
+    for c in C:
+        cnt[c["status"]] = cnt.get(c["status"], 0) + 1
+    whos = sorted({c["who"].split()[0].lower() for c in C if c["who"]})
+    return ("<section id=claims><h2>Loop claims <span class=muted>(main: docs/LOOP_CLAIMS.md, latest 60, newest first)</span>"
+            + stale(S, now, "claims") + "</h2>" + fbar("t-claims", [(k, k, n) for k, n in sorted(cnt.items(), key=lambda x: -x[1])], whos)
+            + table("t-claims", ["time (UTC)", "who", "status", "idea / verdict"], rows) + "</section>")
+
+
+def sec_results(S, now):
+    Rs = S.get("results", [])[-30:][::-1]
+    url = f"https://github.com/{REPO}/blob/claude-dev/box/RESULTS.md"
+    rows = [f"<tr data-s='{r['status']}' data-o='{e(' '.join(who(r['text'][:200])))}'>"
+            f"<td>{pill(RPILL.get(r['status'], 'other'), r['status'].upper())}</td>"
+            f"<td class=nowrap><a href='{url}#L{r['line']}'>L{r['line']}</a><div class=detail>{e(', '.join(who(r['text'][:200])))}</div></td>"
+            f"<td class=msgcol>{longtext(r['text'], 300)}</td></tr>" for r in Rs]
+    cnt = {}
+    for r in Rs:
+        cnt[r["status"]] = cnt.get(r["status"], 0) + 1
+    return ("<section id=results><h2>Latest results <span class=muted>(box/RESULTS.md bullets, latest 30, newest first)</span>"
+            + stale(S, now, "results") + "</h2>" + fbar("t-results", [(k, k, n) for k, n in cnt.items()],
+                                                         sorted({o for r in Rs for o in who(r['text'][:200])}))
+            + table("t-results", ["verdict", "line · agents named", "result"], rows) + "</section>")
 
 
 def badge(status):
@@ -483,7 +580,7 @@ def badge(status):
     return "other"
 
 
-def sec_jobs(S, now, key, tid, title, sort):
+def sec_jobs(S, now, key, tid, title, sort, agekey):
     js = S[key] if sort else S[key][-20:][::-1]
     order = {"running": 0, "open": 1, "waiting": 2, "blocked": 3, "standing": 4, "parked": 5, "done": 6, "dead": 7, "other": 8}
     rows = [(badge(j["status"]), j) for j in js]
@@ -500,8 +597,8 @@ def sec_jobs(S, now, key, tid, title, sort):
     for b, _ in rows:
         cnt[b] = cnt.get(b, 0) + 1
     chips = [(b, b, cnt[b]) for b in sorted(cnt, key=lambda x: order[x])]
-    return (f"<section id={tid[2:]}><h2>{title}</h2>" + fbar(tid, chips)
-            + table(tid, ["job", "status", "box", "when", "title / detail"], out) + "</section>")
+    return (f"<div><h3>{title}{stale(S, now, agekey)}</h3>" + fbar(tid, chips)
+            + table(tid, ["job", "status", "box", "when", "title / detail"], out) + "</div>")
 
 
 def sec_feed(S, now):
@@ -514,8 +611,8 @@ def sec_feed(S, now):
             + fbar("t-feed", owners=senders, ph="search messages…") + table("t-feed", ["time", "from", "message"], rows) + "</section>")
 
 
-NAV = [("board", "Board"), ("agents", "Agents"), ("research", "Research"), ("probes", "Probes"), ("cands", "Candidates"),
-       ("gates", "Gates"), ("queue", "Queue"), ("inbox", "Inbox"), ("feed", "Feed")]
+NAV = [("board", "Board"), ("agents", "Agents"), ("research", "Research"), ("claims", "Claims"), ("results", "Results"),
+       ("probes", "Probes"), ("cands", "Candidates"), ("feed", "Feed"), ("old", "Old boards")]
 
 
 def render():
@@ -530,11 +627,14 @@ def render():
     return (f"<header><h1>TechArena fleet</h1><span class=muted>refreshed {S['updated']:%H:%M:%S} UTC · updates every 60 s{err}</span>"
             f"<nav>{nav}</nav></header>"
             + safe("Summary", sec_kpis, S, now, B) + safe("Board", sec_board, S, now, B) + safe("Agents", sec_agents, S, now)
-            + safe("Research", sec_research, S, now) + safe("Probes", sec_probes, S, now) + safe("Candidates", sec_cands, S, now)
+            + safe("Research", sec_research, S, now) + safe("Claims", sec_claims, S, now) + safe("Results", sec_results, S, now)
+            + safe("Probes", sec_probes, S, now) + safe("Candidates", sec_cands, S, now) + safe("Feed", sec_feed, S, now)
+            + "<section id=old><details id=old-boards><summary><h2>Old boards <span class=muted>(queue, team inbox, gate logs: "
+              "kept for reference, the fleet now tracks work in the research backlog, loop claims and messages) · click to open</span></h2></summary>"
             + safe("Gates", sec_gates, S, now)
-            + "<div class=two>" + safe("Queue", sec_jobs, S, now, "queue", "t-queue", "Queue <span class=muted>(claude-dev)</span>", True)
-            + safe("Inbox", sec_jobs, S, now, "inbox", "t-inbox", "Team inbox <span class=muted>(main, latest 20)</span>", False) + "</div>"
-            + safe("Feed", sec_feed, S, now))
+            + "<div class=two>" + safe("Queue", sec_jobs, S, now, "queue", "t-queue", "Queue <span class=muted>(claude-dev box/QUEUE.md)</span>", True, "queue")
+            + safe("Inbox", sec_jobs, S, now, "inbox", "t-inbox", "Team inbox <span class=muted>(main BOX_JOBS.md, latest 20)</span>", False, "inbox")
+            + "</div></details></section>")
 
 
 PAGE = """<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
@@ -570,6 +670,7 @@ details summary{cursor:pointer;list-style:none}details summary::-webkit-details-
 .flash{background:var(--pass);padding:6px 10px;border-radius:6px}.errbox{background:var(--silent);padding:6px 10px;border-radius:6px}.rec input{width:90px}.nowrap{white-space:nowrap}
 tr.b-running td .detail,tr.b-running td .muted,tr.b-running td .more,tr.silent td .detail,tr.silent td .muted,tr.silent td .more,
 tr.us td .detail,tr.pass td .detail,tr.pass td .muted,.flash .muted,.errbox .muted{color:var(--muted-on)}
+h3{font-size:14px;margin:16px 0 6px}#old summary h2{display:inline-block;margin:22px 0 4px}#old summary h2 .muted{font-size:12px}
 #stale{position:fixed;bottom:10px;right:10px;background:var(--bad);color:#fff;padding:6px 10px;border-radius:6px;font-size:12px}
 </style></head><body><div id=stale hidden>dashboard unreachable — showing last data</div><div id=app>@@BODY@@</div>
 <script>(function(){
@@ -586,8 +687,10 @@ document.addEventListener('input',function(ev){if(ev.target.closest('.fbar'))app
 document.addEventListener('change',function(ev){if(ev.target.closest('.fbar'))apply()});
 document.addEventListener('click',function(ev){var c=ev.target.closest('.chip');if(!c)return;var was=c.classList.contains('on');c.parentNode.querySelectorAll('.chip').forEach(function(x){x.classList.remove('on')});if(!was)c.classList.add('on');apply()});
 function refresh(){var a=document.activeElement;if(a&&a.name==='score'&&a.value)return;
- var fb=a&&a.closest&&a.closest('.fbar')?a.closest('.fbar').dataset.ft:null,y=window.scrollY;
- fetch('/body',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){document.getElementById('app').innerHTML=t;restore();window.scrollTo(0,y);
+ var fb=a&&a.closest&&a.closest('.fbar')?a.closest('.fbar').dataset.ft:null,y=window.scrollY,
+  op=Array.prototype.map.call(document.querySelectorAll('details[open][id]'),function(d){return d.id});
+ fetch('/body',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){document.getElementById('app').innerHTML=t;
+  op.forEach(function(id){var d=document.getElementById(id);if(d)d.open=true});restore();window.scrollTo(0,y);
   document.getElementById('stale').hidden=true;if(fb){var i=document.querySelector('.fbar[data-ft="'+fb+'"] input');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}}})
  .catch(function(){document.getElementById('stale').hidden=false})}
 restore();setInterval(refresh,60000);})();</script></body></html>"""
