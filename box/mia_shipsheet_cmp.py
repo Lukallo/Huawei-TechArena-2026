@@ -103,7 +103,7 @@ for v in VS:
             continue
         keep = [ln for ln in t.splitlines() if ln.startswith(("PASS", "FAIL", "WARN", "OVERALL"))] or t.splitlines()[-8:]
         fails = [ln for ln in keep if ln.startswith("FAIL")]
-        ov = next((ln for ln in keep if ln.startswith("OVERALL")), "")
+        ov = next((ln for ln in keep if ln.startswith("OVERALL")), "") or next((ln.strip() for ln in t.splitlines()[::-1] if re.match(r"\s*PRECHECK (PASS|FAIL)", ln)), "")
         out.append(f"- {lab}: {ov or ('FAIL lines: ' + str(len(fails)) if fails else 'see file')}")
         out += [f"  - `{ln}`" for ln in fails + [ln for ln in keep if ln.startswith("WARN")]]
     out.append("")
