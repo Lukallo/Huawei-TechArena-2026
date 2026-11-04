@@ -63,3 +63,178 @@ first 39.7% of the time, within-event AUC 0.807.
 | 9 | multi-interest kernel | max / lme over history sims | all <= 0 |
 | 10 | state dependence of the outside option | previous event clicked / decayed last 5 | +0.000000 / -0.000015 |
 
+| 11 | exposure-based item embedding (mean taste of users an item was shown to) | cos with click embedding 0.146 vs null 0.014 (the logging policy is taste-aware), but sim(user, exposure emb) gate -0.000010 |
+| 12 | transductive exposure: item counts in the val slates, ratio to pre-cutoff; last-day exposure ratio | +0.000000 / -0.000006; catalogue is static (49,996 of 50,000 items seen on day 0) |
+| 13 | event-level any-click model (LGBM on 17 event features incl. base lse) recombined as share x P(any) | event OOF AUC 0.6712 vs base lse 0.6723; family gate +0.000010 4/8 |
+| 14 | P5 dispersion vs evidence: probit(rank(P5)) x z(log nprev / log item clicks / log histlen) | single +0.000018..0.000030, 6-7/8; mean of three: **+0.000046 8/8 on d4** but **-0.000005 4/8 (box5_d6_base) / -0.000003 3/8 (lev2_d6base) on d6** -> P5-specific under-dispersion, not generator signal. Fails the two-period rule. |
+| 15 | user predictability (mean clicked percentile under click-SVD affinity, split-half r=0.28) x deviation | -0.000003 |
+| 16 | user repeat propensity (split-half r=0.13) on history items | +0.000000 |
+| 17 | item item-transition counts at lag 1/2/5/10 from last click (lag-1 self-repeat 3.5% vs lag-10 0.8%) | <= 0 |
+| 18 | item-kNN co-click (raw / cosine / hits) to history | +0.000000 (w = 0 in all folds) |
+| 19 | history span, clicks per day, clicks-per-day / events-per-day | <= 0 |
+| 20 | calibration of P5 on prior rejections (shown before, not clicked, split by "other item clicked" vs "no click") | y 0.098 / 0.083 vs p 0.096 / 0.085: calibrated |
+| 21 | context-dependent taste, paired test (same-tb vs other-tb history clicks, 3 each, 3 seeds) | tb diff +0.0015/+0.0026/+0.0000 (se 0.0022); dt -0.0010/+0.0005/-0.0012 -> none |
+| 22 | user mainstreamness (mean log-pop of clicked items, split-half r=0.56) x item log-pop | +0.000000 (w = 0) |
+| 23 | nested-logit rider (#7) rebuilt on d6 | d4 +0.000033 6/8; **d6 -0.000010 3/8 (lev2_d6base), -0.000011 3/8 (box5_d6_base)** -> fails |
+| 24 | hidden events: history clicks inside the train window without a matching train click | 0 of 431,080 -> train holds every event |
+| 25 | P(any) vs delay from cutoff to the user's first event (cut at day 1, 2) | flat 0.627-0.648; activity and propensity independent |
+| 26 | row order inside an event as hidden recommender rank | CTR/base/popularity flat over position -> random order |
+| 27 | satiation: last-click similarity vs time since last click | no decay pattern (0.645 at 1-6 h, 0.625 at >24 h) |
+| 28 | taste drift via span of the 20-click history (histlen 20 only) | base within-AUC 0.846 / 0.835 / 0.829 for span <7 / 7-14 / 14-28 d; but lag-1 vs lag-20 equal, so this is user type (frequent clickers are sharper), and urate x deviation gave 0 |
+| 29 | exposure embedding restricted to cold items (<=3/6/10 clicks) | 0 in every case; non-click-exposure embedding is anti-predictive (0.48), i.e. it is the MNL negative the base already uses |
+| 30 | shape of logging-policy targeting | uniform small shift of the similarity distribution (~0.14 extra targeted slots per slate), no targeted tail |
+
+Two-tower MNL of my own (fe/tt.py): memorises (holdout loss rises from epoch 1, 2.042 -> 2.047 -> 2.200, vs 2.11 for a
+no-information model). Not pursued: the team's MNL family covers this and I would not beat it in the time left.
+
+Eval vs val coverage: eval first events reach 7 days past the cutoff (90th pct 2.9 d, max 7.0 d) while val can only see
+3 days, so ~10% of eval users (the least active, shortest histories) have no val analogue. P(any) does not depend on the
+delay (#25), so this is a weighting shift, not a calibration risk.
+| 31 | item-level persistence of P5 residuals (split-half over val events) | r = 0.004 / 0.010 / 0.013 (se 0.005): at most a trace of item-level error |
+| 32 | unusual-hour events (log prob of this hour under the user's own hour profile; entropy x deviation) | +0.000000 all three |
+| 33 | **one-click budget: P5's calibrated probabilities over-fill strong events** | see below |
+
+### H33: event probability-mass cap (the base does not enforce "at most one click")
+
+The data rule is at most one click per event. P5 scores candidates one by one, so its isotonic-calibrated
+probabilities can add up to more than one click:
+
+| event sum of calibrated p | events | clicks per event | sum p |
+|---|---|---|---|
+| < 0.5 | 9,721 | 0.410 | 0.413 |
+| 0.5-0.8 | 31,837 | 0.655 | 0.649 |
+| 0.8-1.0 | 6,274 | **0.834** | **0.858** |
+| >= 1.0 | 77 | 0.922 | 1.032 |
+
+Also by own score x strength of the other nine: top-3% rows with strong competitors are over-predicted
+(e.g. top-3% rows in events with two such rows: y 0.337 vs p 0.358; alone: 0.407 vs 0.407).
+
+Column: S_e = sum of the event's 10 isotonic-calibrated base probabilities (isotonic cross-fitted on two random
+event halves), col = -max(S_e - T, 0), constant within the event. It only moves events against each other.
+
+Rider gate (probit(rank(base)) + w z(col), fine grid -0.06..0.03):
+
+| T | d4, P5 | d6, lev2_d6base | d6, box5_d6_base |
+|---|---|---|---|
+| 0.60 | +0.000024, 7/8 | +0.000047, 8/8 | +0.000089, 8/8 |
+| 0.70 | +0.000030, 7/8 | +0.000051, 8/8 | +0.000096, 8/8 |
+| 0.75 | +0.000026, 6/8 | +0.000058, 8/8 | +0.000098, 8/8 |
+
+Holds on both periods and both d6 bases. Smooth MNL-style forms do worse: -log(1 + sum odds) is
+-0.000024 (d4) / +0.000059 (d6 lev2) and -log S is ~0, so the error sits only in the top tail of event mass.
+
+Official `r8_gate.py` (61-point grid) on the T = 0.7 column:
+- over P5: **+0.000030, 6/8, w~0.015** (`FE_evmass_P5`);
+- over the shipped B176 + L1 + L22 blend (`data/r8_b176_riders_va.npy`): **+0.000025, 6/8, w~0.015** (`FE_evmass_on_b176riders`).
+
+Variants (qgate fine grid, d4 P5 / d6 lev2):
+- -relu(S-0.7) x (1-share): +0.000032 7/8 / +0.000052 8/8;
+- -relu(S-0.7) x [row is not the event's top]: +0.000038 7/8 / +0.000050 7/8;
+- -relu(S-0.7) x share: +0.000005 / +0.000020;
+- -relu(S - max p - 0.4): +0.000017 8/8 / +0.000019 7/8;
+- nonparametric log(isotonic E[clicks | S] / S): -0.000015 5/8 (too noisy);
+- full MNL renormalisation, -log(1 + sum odds): -0.000010 2/8 / +0.000054 7/8 / box5 +0.000102 7/8.
+
+So the shrink belongs to the non-top rows of over-full events, and only the top tail of S matters.
+
+Where the over-fill comes from (events with S >= 0.8, calibrated per column, clicks minus S):
+
+| column | gap |
+|---|---|
+| va_rglgb (binary LightGBM) | -0.058 |
+| va_lsfx24g / va_tsfx16g / 20g / 24g / w14g (binary) | -0.044 .. -0.052 |
+| va_mnlx_* (MNL, softmax over the slate) | -0.015 .. -0.021 |
+| P5 blend | -0.031 |
+
+The binary-objective families never see the one-click budget; the MNL ones mostly do. The same cap rider on a
+single component: rglgb **+0.000108 8/8**, tsfx24g +0.000066 7/8. The blend absorbs part of it, so capping each
+binary component *before* blending should beat capping the blend.
+
+Over-fill by history length (S >= 0.8): -0.048 (hist 0-4), -0.042 (5-9), -0.023 (10-19), -0.030 (20). Heavy users
+are also under-filled at S 0.6-0.7 (+0.022), i.e. their true clicks-vs-S curve is concave. The rider gains in
+heavy-history events (+0.000063 inside hist >= 10) and loses a little inside hist < 10 (-0.000041), because there
+the S 0.7-0.8 band is under-filled (+0.015 for hist 0-4).
+
+Component capping vs blend capping (equal-weight probit blend of the 11 pool columns, w = 0.025 fixed a priori on
+binary columns, 0 on mnlx): raw blend 0.816754; cap on the blend +0.000019 6/8; caps on the components
+0.816783 (+0.000029), after which a blend-level cap adds -0.000010 0/8 (fully absorbed). Component-level is a bit
+better and makes the blend-level rider redundant.
+
+## HANDOFF
+
+**Candidate: H33 event probability-mass cap rider** (one-click budget). Passes on both periods.
+
+Files (float32; rider column, same value on the 10 rows of an event):
+
+| file | rows / order | built on |
+|---|---|---|
+| `fe/evmass_P5_va.npy` | 479,090, `va_rowidx` order | P5 val, isotonic cross-fitted on two val event halves |
+| `fe/evmass_b176r_va.npy` | 479,090, `va_rowidx` order | `data/r8_b176_riders_va.npy` (shipped blend) |
+| `fe/evmass_b176r_ev.npy` | 529,390, `ev_rowid` order | isotonic fit on all val (b176r val -> y_va), applied to `data/r8_b176_riders_ev_poolorder.npy` |
+| `fe/evmass_lev2_d6.npy` | 351,380, `data/r8/d6/box5_d6_rows.npy` order | `data/r8/d6/lev2_d6base.npy`, isotonic cross-fitted on d6 |
+
+Script: `fe/evmass.py` (modes `val`, `eval`, `d6`; T = 0.7). It needs only the base scores, the event ids and the
+labels of the period the base is scored on, so it rebuilds at any VAL_DAY: for VAL_DAY=6 run
+`python fe/evmass.py d6 <d6 base> <out>`. The column is base-specific: rebuild it on whatever blend it rides on,
+with that blend's own val file for the isotonic map (`eval` mode). Apply as
+`probit(rank(base)) + w * z(col)` with w ~ +0.015..0.02 (the column is <= 0, so high-mass events go down).
+
+Gate numbers:
+
+| base | gate | delta | folds | w |
+|---|---|---|---|---|
+| P5 (d4) | r8_gate rider | +0.000030 | 6/8 | 0.015 |
+| P5 (d4) | qgate, fine grid | +0.000030 | 7/8 | 0.018 |
+| B176 + L1 + L22 (d4) | r8_gate rider | +0.000025 | 6/8 | 0.015 |
+| lev2_d6base (d6) | qgate, fine grid | +0.000051 | 8/8 | 0.0195 |
+| box5_d6_base (d6) | qgate, fine grid | +0.000096 | 8/8 | 0.027 |
+
+Bigger version (BOX JOB below): cap each binary-objective family (rglgb, tsfx*, lsfx*, sf/LightGBM heads) before the
+blend; single-component gains are +0.000108 (rglgb) and +0.000066 (tsfx24g), MNL families need nothing (-0.000004).
+
+## BOX JOB: per-component one-click cap before the blend
+- For every binary-objective family column F in the blend pool (val, d6 and eval files): isotonic-calibrate F on its
+  own labels (cross-fitted on two event halves for val/d6; fit on val for eval), S_e = event sum,
+  F' = probit(rank(F)) + w_F * z(-max(S_e - 0.7, 0)), w_F by grid on training folds of the same r8 protocol.
+- Rebuild the blend (same recipe as P5/B176) from the F' columns; MNL families unchanged.
+- Gate: new blend vs P5 (family mode) at VAL_DAY=4 and 6; also check that a blend-level cap on top adds ~0.
+- Memory: under 2 GB per family (isotonic on 0.5M rows); CPU minutes per family. Only on the box because it needs
+  the blend recipe and the eval files of every family.
+
+Robustness of H33 (added after the handoff table):
+- T and w both chosen on the training folds (T in 0.6..0.8): d4 P5 +0.000020 6/8, d4 B176-riders +0.000021 5/8,
+  d6 lev2 +0.000058 8/8, d6 box5 +0.000092 8/8. d4 folds pick T 0.65-0.75, d6 folds pick 0.8.
+- other isotonic cross-fit seeds (d4 P5): +0.000025 6/8, +0.000025 7/8; a smooth 2-parameter calibration
+  (logistic on probit, probit^2) instead of isotonic: +0.000028 6/8, so the eval-side map is not fragile.
+- event-level calibration by S ventile (d4 P5): clicks minus S = -0.014 (bottom ventile, S 0.31), about +0.01 across
+  S 0.52-0.68, -0.008 at S 0.78-0.82, -0.023 at 0.84, -0.051 at the top (S 0.91). The curve is concave.
+- shapes: two-sided -relu(S-0.7) - relu(0.4-S): d4 +0.000049 8/8, d6 lev2 +0.000028 7/8; -(S-0.6)^2: +0.000056 8/8 /
+  +0.000014 6/8; -relu(S-0.7)^2: +0.000021 6/8 / +0.000070 8/8. The best shape moves between periods, so I keep
+  the plain one-sided T = 0.7 (d4 +0.000030, d6 +0.000051), the one written down before the shape search.
+
+## Against LOOP_CLAIMS (read only after H33 was found)
+
+- Closest prior work: F4 "pool-level between-event recombination" (scale optimum g = 1.0, P(any) residuals
+  -0.00000) and B2 "between-event audit ... lambda, cohort, S_e AUC all FAIL; between-event at optimum". Both look
+  at the event level with linear forms (a scale on the between-event part, residuals of P(any), the AUC of S_e).
+  H33 is a one-sided, saturating correction that only touches the top third of events by mass; any linear or
+  log form washes out (my own -log S and -log(1 + sum odds) are ~0 or negative on d4). So I think it was tried in a
+  form that could not see it, not tried wrongly in detail.
+- B17 "MNL objective in the K24 exposure family: every mix worse than binary" fits the picture: the binary objective
+  ranks better within the event, but it leaves the one-click budget unenforced. Keep the binary families and cap
+  them afterwards, rather than switching their objective.
+- Already covered by the team, and I agree with their verdicts: repeat propensity (B13), exposure embeddings (Q35,
+  B11/B12), multi-interest (R6), item transitions (R13), satiation/boredom (R15), user x context lifts (C9, R105),
+  per-user has-click offset (R102, kept; my user-rate rider is 0 on top of it), warm-up weighting (R123).
+- Not in the claims list and dead here: nested-logit cannibalisation (#7/#23, fails d6), P5 dispersion by evidence
+  (#14, fails d6), unusual-hour events (#32), history-span click rate (#19).
+
+H33 follow-ups:
+- official r8_gate over B176 alone (`data/dl_b176/box3_B176_va.npy`): +0.000020 6/8, w~0.015. Columns
+  `fe/evmass_B176_va.npy` / `fe/evmass_B176_ev.npy` (eval built from `box3_B176_ev.npy`).
+- cap only in events with history >= 10: d4 +0.000036 6/8, d6 lev2 +0.000042 7/8, d6 box5 +0.000081 8/8; only in
+  history < 10: -0.000002 0/8 / +0.000002 3/8. All the gain sits in heavy-history events in both periods, but
+  restricting the cap does not beat the plain version on d6, so I keep it unrestricted.
+- model-based form of the same fix: move the base's event mass to an MNL component's mass,
+  col = log S_mnlx - log S_base (mnlx_tsf_k20 on d4, box3_mnlx_g6s01 on d6): d4 +0.000035 6/8, d6 lev2 +0.000024
+  7/8; one-sided min(S_mnlx - S_base, 0): +0.000020 7/8 / +0.000024 7/8. Same signal, independent route.
