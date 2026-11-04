@@ -15,7 +15,7 @@ import numpy as np
 import polars as pl
 from sklearn.metrics import roc_auc_score
 
-SEED = int(os.environ.get("SEED", 0)); K = 1.7; OUT = "box/work/r157b"; os.makedirs(OUT, exist_ok=True)
+SEED = int(os.environ.get("SEED", 0)); K = float(os.environ.get("K", 1.7)); OUT = "box/work/r157b"; os.makedirs(OUT, exist_ok=True)
 Z = np.load("adx/pool_rg/pool_r6_rg.npz"); y = Z["y_va"].astype(int); n = len(y); E = n // 10
 OFF = np.load("../box4_r98/d6/box3_P7_off_va.npy").astype(np.float64).ravel(); assert len(OFF) == n
 rid = pl.scan_csv("train.csv", schema_overrides={"rowid": pl.String}).select("rowid").collect()["rowid"].to_numpy()
@@ -43,6 +43,6 @@ if not os.environ.get("FWD_ONLY"):
 T_ = np.load("data/train.npz"); C6 = 1737849600; pre6 = T_["e_ts"][T_["r_ev"][Z["va_rowidx"]]] < C6
 assert len(set(T_["r_ev"][Z["va_rowidx"]][pre6].tolist()) & set(T_["r_ev"][r6].tolist())) == 0, "forward training still overlaps d6 events"
 full = lgb.train(P, lgb.Dataset(Xv[pre6], y[pre6], init_score=K * OFF[pre6]), R_); md6 = full.predict(X6, raw_score=True)
-np.save(f"{OUT}/m_d6fix_s{SEED}.npy", md6.astype(np.float32)); print(f"  forward trained on {int(pre6.sum())} val rows < C6 (of {n})", flush=True)
+np.save(f"{OUT}/m_d6fix_K{K:g}_s{SEED}.npy", md6.astype(np.float32)); print(f"  forward trained on {int(pre6.sum())} val rows < C6 (of {n})", flush=True)
 print(f"  d6 forward (fixed) AUC {roc_auc_score(y6, md6):.5f}", flush=True)
 print("R157B_SEED_DONE", flush=True)
