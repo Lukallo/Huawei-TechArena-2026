@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""box1 CLEAN rebuild (mia leak audit 03:19 / Marsellus 03:23-03:27) of every box1 component in the final set, on va (C4), ev (C7), d6 (C6)
+"""(LASTCLK=cut: item last-click recency measured at the cut, not the event time; OUTD=out dir) box1 CLEAN rebuild (mia leak audit 03:19 / Marsellus 03:23-03:27) of every box1 component in the final set, on va (C4), ev (C7), d6 (C6)
 with ONE pool definition, identical on all sides:
   Rocchio click pool = unique (user, item, ts) over [history entries (h_ts < cut) of events with e_ts < cut OR of the side's scored events]
                        + slate clicks of train events < cut.
@@ -18,7 +18,7 @@ import os, numpy as np, pandas as pd
 from scipy.special import ndtri
 from scipy.stats import rankdata
 NI = 50000; T0, DAY = 1737331200, 86400; C4, C6, C7 = T0 + 4 * DAY, T0 + 6 * DAY, T0 + 7 * DAY
-W = "box/work/combo13"; OUT = "box/work/gAclean"; os.makedirs(OUT, exist_ok=True); POOL = os.environ.get("POOL", "clean")
+W = "box/work/combo13"; OUT = os.environ.get("OUTD", "box/work/gAclean"); os.makedirs(OUT, exist_ok=True); POOL = os.environ.get("POOL", "clean")
 T = np.load("data/train.npz"); Ev = np.load("data/eval.npz")
 r_ev, r_u, r_i, r_c, ets, eu = T["r_ev"], T["r_user"].astype(np.int64), T["r_item"].astype(np.int64), T["r_click"], T["e_ts"], T["e_user"].astype(np.int64); rt = ets[r_ev]
 unit = lambda X: X / (np.linalg.norm(X, axis=1, keepdims=True) + 1e-12); zs = lambda x: (x - x.mean()) / (x.std() + 1e-12)
@@ -58,7 +58,7 @@ def side(sd):
     imp = np.bincount(r_i[pre], minlength=NI).astype(float); clk = np.bincount(r_i[pre], weights=r_c[pre].astype(float), minlength=NI)
     f["i_lclk"] = np.log1p(clk)[i]; f["i_limp"] = np.log1p(imp)[i]; f["i_ctr"] = ((clk + 0.063 * 50) / (imp + 50))[i]
     first = np.full(NI, np.iinfo(np.int64).max); np.minimum.at(first, r_i[pre], rt[pre]); f["i_age"] = np.where(first[i] < te, np.log1p((te - first[i]) / 3600), 0.0)
-    lastic = np.full(NI, -1, np.int64); np.maximum.at(lastic, r_i[cl], rt[cl]); f["i_lastclk"] = np.where(lastic[i] > 0, np.log1p((te - lastic[i]) / 3600), np.log1p(1000))
+    lastic = np.full(NI, -1, np.int64); np.maximum.at(lastic, r_i[cl], rt[cl]); tref = te if os.environ.get("LASTCLK", "event") == "event" else np.full(len(te), cut); f["i_lastclk"] = np.where(lastic[i] > 0, np.log1p((tref - lastic[i]) / 3600), np.log1p(1000))
     pe = ets < cut; nev = np.bincount(eu[pe], minlength=NU).astype(float); f["u_lev"] = np.log1p(nev)[u]
     hcn = np.bincount(eu[pe], weights=hc_ev[pe].astype(float), minlength=NU); f["u_hc"] = ((hcn + 0.63 * 9) / (nev + 9))[u]
     f["h_len"] = np.log1p(hlen.astype(float))
