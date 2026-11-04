@@ -23,3 +23,7 @@ time_utc	owner	component	kind	base	sel_delta	conf_delta	conf_halves	P_conf	g	va_
 2026-11-04 02:19	vincent	agevi item age x user evidence index	within-interaction	P5+0.025pt3s2	+0.000035	+0.000028	+,+	0.866	-0.015	vincent_agevi_va.npy	58fd91da	vincent_agevi_ev.npy	0f673d6f	loop-vincent@ec7c5ac	pending	sign-stable over 4 evidence defs; on P5 alone +0.000024 conf P 0.81; box1 GridA i_age x u_* same sign, weaker confirm; borderline, joint gate only
 2026-11-04 02:19	vincent	ridge/pairwise ensemble of 96 within-slate interactions	within-ensemble	P5	-0.000486	-0.000321	-,-	0.000	-	-	-	-	-	-	dead	learned weights lose; 9-col pop family +0.000014 vs equal-weight avg +0.000055
 2026-11-04 02:00	vincent	taste(indep svd/ppmi) x user evidence (7 defs)	within-interaction	P5	-0.000011..+0.000009	<=+0.000002	mixed	<0.55	-	-	-	-	-	-	dead	taste x #events does not replicate with independent taste sources: only with the blend's own (R25/K24/b14) taste
+2026-11-04 02:21	wolf	W6b per-user beta (BUA 0.3 KS 1.0, 8 IS seeds) swap for W6b	posterior-swap	P5	+0.0000038	+0.0000121	+,+	0.84	-	-	-	-	-	local	dead	fresh-seed recheck ~+0.00001
+2026-11-04 02:21	wolf	W6b BUA 0.3 KS 0.7 2-seed swap	posterior-swap	P5	+0.0000005	+0.0000123	+,+	0.854	-	wolf_w6bu03_va.npy	b9326338	wolf_w6bu03_ev.npy	95b2493d	loop-wolf@8a1121c	dead	withdrawn (p10<0)
+2026-11-04 02:21	wolf	W7 Gaussian-prior logistic user PP	posterior-add	P6	-	-0.0000032	-	-	0	-	-	-	-	-	dead	
+2026-11-04 02:21	wolf	W1/W3/W4/W5/W6c/W6d/R125 + 4 interactions	misc	P4-P6	-	<=0	-	-	-	-	-	-	-	-	dead	completeness
