@@ -1,0 +1,88 @@
+#!/usr/bin/env python3
+"""R170 TWO-ORIGIN BLEND WEIGHTS gate (box3 harness; hattori's pre-registration 09:59 + mia 10:01, fixed before any C3 file).
+Fixed: P5's member set (pool 10 + kept 19), Caruana-48, BAG 16, the post form probit(rank(blend)) + R + 0.105 J + OFF_P5.
+Only the blend weights change (arm W; P5's g's kept). Per C4 house half h (gate.py data, default_rng(HSEED), 2 reps x 2 halves):
+  CONTROL = BAG-16 Caruana-48 on the C4 TRAIN half only (each bag round = a random half of it), objective AUC_C4.
+  ARM W   = BAG-16 Caruana-48, each round = random half of C3 ∪ random half of the C4 train half,
+            objective = 0.5 AUC_C3(round) + 0.5 AUC_C4(round): AUCs computed WITHIN each origin (no cross-origin pairs,
+            not event-weighted); every member column is rank-normalised SEPARATELY per origin.
+  Both arms' bag-mean counts -> blend over all C4 val rows -> post form; delta (W - control) on the C4 TEST half.
+PASS (hattori): confirm mean > 0, both confirm halves >= 0, per-half bootstrap P >= 0.85, select mean >= -0.00001.
+C3 inputs: box/work/r170/c3/<member>_c3_va.npy, one score per row of box3_c3_rows (a75a00e6); labels box3_c3_y (69228ea1).
+Warning (hattori): Spearman of the members' standalone AUC ranks, C3 vs C4, < 0.8.
+  HSEED=0 python box/box3_r170_gate.py          (REQUIRE_ALL=1 default: refuses to run with a member missing at C3)
+"""
+import hashlib, importlib.util, json, multiprocessing as mp, os, sys
+import numpy as np
+from scipy.stats import norm, rankdata, spearmanr
+from sklearn.metrics import roc_auc_score as AUC
+
+sys.argv = ["gate.py", "show"]
+spec = importlib.util.spec_from_file_location("G", "box/gate.py"); G = importlib.util.module_from_spec(spec); spec.loader.exec_module(G)
+A2 = "box/work/box3/repro/c14a/z/a2parts"; R = np.load(f"{A2}/a1terms_va.npy").astype(np.float64); J = np.load(f"{A2}/j14cen_va.npy").astype(np.float64)
+OFF = np.load("box/work/box3/probe_p5/off_va.npy").astype(np.float64).ravel()
+md5 = lambda p: hashlib.md5(open(p, "rb").read()).hexdigest()[:8]
+W3 = "box/work/r170"
+assert md5(f"{W3}/box3_c3_rows.npy") == "a75a00e6" and md5(f"{W3}/box3_c3_y.npy") == "69228ea1"
+R3 = np.load(f"{W3}/box3_c3_rows.npy"); Y3 = np.load(f"{W3}/box3_c3_y.npy").astype(int)
+Z = np.load("adx/pool_rg/pool_r6_rg.npz"); assert len(np.intersect1d(R3, Z["va_rowidx"])) == 0, "C3 rows overlap C4 val"
+y4 = G.y.astype(int); N4 = len(y4); E4 = N4 // 10; N3 = len(Y3); E3 = N3 // 10
+G.kept = json.load(open("box/work/box3/repro/kept_combo14a_local.json")); S4 = G.pool("va"); names = list(S4)
+X4 = np.column_stack([S4[n][0] for n in names]).astype(np.float64)        # already rank-normalised on C4 (gate.py nrm)
+SMOKE = os.environ.get("SMOKE") == "1"                                   # code check only: stand-in C3 = first C4 events (numbers meaningless)
+if SMOKE:
+    E3 = 30000; N3 = E3 * 10; Y3 = y4[:N3].copy(); X3s = X4[:N3]
+have = {n: f"{W3}/c3/{n}_c3_va.npy" for n in names if os.path.exists(f"{W3}/c3/{n}_c3_va.npy")} if not SMOKE else {n: None for n in names}
+miss = [n for n in names if n not in have]
+print(f"C3 members present {len(have)} / {len(names)}; missing: {miss}", flush=True)
+if miss and os.environ.get("REQUIRE_ALL", "1") == "1": sys.exit("REQUIRE_ALL: not every member exists at C3")
+X3 = (np.column_stack([rankdata(X3s[:, j]) / N3 for j in range(len(names))]) if SMOKE else
+      np.column_stack([rankdata(np.load(have[n]).astype(np.float64).ravel()) / N3 for n in names]))   # ranked within C3
+assert X3.shape[0] == N3
+a3 = np.array([AUC(Y3, X3[:, j]) for j in range(len(names))]); a4 = np.array([AUC(y4, X4[:, j]) for j in range(len(names))])
+rho = spearmanr(a3, a4).correlation
+print(f"standalone AUC rank Spearman C3 vs C4 = {rho:.3f}{'  WARNING (< 0.8): C3 favours some families' if rho < 0.8 else ''}", flush=True)
+for n, x, z in sorted(zip(names, a3, a4), key=lambda t: -t[2]): print(f"  {n:24s} C4 {z:.5f}  C3 {x:.5f}", flush=True)
+
+def wblend(X, w): return sum(float(w[j]) * X[:, j] for j in range(X.shape[1]) if w[j]) / float(np.sum(w))
+def caruana(parts, steps=48):
+    """parts = [(X, y, weight)]: greedy on sum_k weight_k * AUC(y_k, blend_k)."""
+    cnt = np.zeros(parts[0][0].shape[1]); cur = [np.zeros(len(p[1])) for p in parts]
+    for t in range(steps):
+        def obj(j): return sum(wt * AUC(yy, (c * t + X[:, j]) / (t + 1)) for (X, yy, wt), c in zip(parts, cur))
+        j = max(range(len(cnt)), key=obj); cnt[j] += 1
+        cur = [(c * t + X[:, j]) / (t + 1) for (X, _, _), c in zip(parts, cur)]
+    return cnt
+def evrows(mask_ev): return (np.flatnonzero(mask_ev)[:, None] * 10 + np.arange(10)).ravel()
+rng = np.random.default_rng(int(os.environ.get("HSEED", 0))); halves = []
+for rep in range(2):
+    h = rng.random(E4) < 0.5; halves += [h, ~h]
+NB = int(os.environ.get("BAG", 16))
+def fit(args):
+    h, arm, b = args; tr_ev = halves[h]
+    r = np.random.default_rng(10_000 * h + b)
+    sub4 = tr_ev & (r.random(E4) < 0.5); i4 = evrows(sub4)
+    if arm == "control": return args, caruana([(X4[i4], y4[i4], 1.0)])
+    sub3 = r.random(E3) < 0.5; i3 = evrows(sub3)
+    return args, caruana([(X3[i3], Y3[i3], 0.5), (X4[i4], y4[i4], 0.5)])
+jobs = [(h, a, b) for h in range(4) for a in ("control", "W") for b in range(NB)]
+with mp.get_context("fork").Pool(int(os.environ.get("NP", 48))) as P: out = dict(P.map(fit, jobs, chunksize=1))
+post = lambda w: norm.ppf(rankdata(wblend(X4, w)) / (N4 + 1)) + R + 0.105 * J + OFF
+S, d = {}, []
+for h in range(4):
+    for a in ("control", "W"): S[(h, a)] = post(np.mean([out[(h, a, b)] for b in range(NB)], 0))
+    te = evrows(~halves[h]); d.append(AUC(y4[te], S[(h, "W")][te]) - AUC(y4[te], S[(h, "control")][te]))
+rb = np.random.default_rng(1); bs = []
+for _ in range(1000):
+    tot = 0.0
+    for h in (2, 3):
+        e = np.flatnonzero(~halves[h]); e = rb.choice(e, len(e)); i = (e[:, None] * 10 + np.arange(10)).ravel()   # resample = that half's own size
+        tot += AUC(y4[i], S[(h, "W")][i]) - AUC(y4[i], S[(h, "control")][i])
+    bs.append(tot / 2)
+bs = np.array(bs); p, q = (bs > 0).mean(), np.percentile(bs, 10)
+win = np.mean(d[2:]) > 0 and d[2] >= 0 and d[3] >= 0 and p >= 0.85 and np.mean(d[:2]) >= -0.00001
+wc = {n: round(float(np.mean([out[(h, 'control', b)][j] for h in range(4) for b in range(NB)])), 2) for j, n in enumerate(names)}
+ww = {n: round(float(np.mean([out[(h, 'W', b)][j] for h in range(4) for b in range(NB)])), 2) for j, n in enumerate(names)}
+print("mean counts control:", {k: v for k, v in wc.items() if v}, flush=True); print("mean counts W      :", {k: v for k, v in ww.items() if v}, flush=True)
+print(f"R170 seed {os.environ.get('HSEED', 0)}: select [{d[0]*1e6:+.1f} {d[1]*1e6:+.1f}] confirm [{d[2]*1e6:+.1f} {d[3]*1e6:+.1f}]e-6 "
+      f"confirm mean {np.mean(d[2:]):+.7f}; P {p:.3f} p10 {q:+.7f}{'  PASS' if win else '  FAIL'}", flush=True)
