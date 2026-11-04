@@ -34,6 +34,7 @@ rng = np.random.default_rng(int(os.environ.get("HSEED", 0))); halves = []
 for rep in range(2):
     h = np.repeat(rng.random(E) < 0.5, 10); halves += [h, ~h]
 fitg = lambda m: float(max(GRID, key=lambda g: AUC(y[m], (BASE + g * col)[m])))
+if os.environ.get("GFIX"): _gf = float(os.environ["GFIX"]); fitg = lambda m: _gf; print(f"g FIXED at {_gf} (pre-registered; no fit)", flush=True)
 G = [fitg(halves[h]) for h in range(4)]; print("g per train half:", G, flush=True)
 def leg(wt, tag, seed, rule):
     d = []
