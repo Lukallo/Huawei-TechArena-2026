@@ -4,7 +4,7 @@
 sphfit_c{CUT}_k24_r25gb1 (fit < CUT) at every cut.
 Per target event (user u, time t, frame cut C, evidence strictly < C):
   evidence tokens  = the user's last MAXEV events with ts < C: each of its 10 slate items as a token [V_C(item), clicked, skipped,
-                     event-no-click, warm-up=0, log1p days before C, log1p item clicks / exposures < C] + the row's own history
+                     event-no-click, hist=0, (age slot = 0: evidence age from the cut drifts with the cut, oldboy 12:58), log1p item clicks / exposures < C] + the row's own history
                      clicks with h_ts < C (<= 20, warm-ups and in-window) as click tokens (hist=1); a learned null token is always present.
   candidate tokens = [V_C(cand), log1p item clicks / exposures < C, repeat-in-history flag, log1p repeat count]
   event features   = log1p n pre-cut events / clicks, has-click rate (shrunk), log1p hist len, log1p hours from the last history click
@@ -67,7 +67,7 @@ def build(tg, ci, C, tts, hist, cands):
     k = np.arange(MAXEV); idx = hi[:, None] - 1 - k[None, :]; valid = k[None, :] < npre[:, None]; idx = np.where(valid, idx, 0)
     evi = order_u[idx]; items = np.where(valid[:, :, None], cand[evi], NI).astype(np.int32)                 # (n, MAXEV, 10)
     clicked = np.where(valid[:, :, None], yev[evi], 0).astype(np.int8); nocl = np.where(valid, ysum[evi] == 0, 0).astype(np.int8)
-    ev_days = np.where(valid, np.log1p((C - ets[evi]) / DAY), 0).astype(np.float32)
+    ev_days = np.zeros(valid.shape, np.float32)   # oldboy 12:58: evidence AGE from the cut is always beyond the training range at the score cut (static taste: age carries no signal) -> dropped (zeros)
     # the target row's own history clicks before the cut (h_ts < C): warm-ups + in-window
     hw_items = np.full((n, HW), NI, np.int32); hw_days = np.zeros((n, HW), np.float32); rep = np.zeros((n, 10), np.float32); hlen = np.zeros(n, np.float32); last = np.zeros(n, np.float32)
     ho, hi_, ht = hist["off"], hist["item"], hist["ts"]
@@ -76,7 +76,7 @@ def build(tg, ci, C, tts, hist, cands):
         if b > a:
             last[r] = np.log1p(max(C - tss[-1], 0) / 3600.0); rep[r] = np.isin(cands[r], its).astype(np.float32) * np.log1p(np.array([(its == c).sum() for c in cands[r]]))
             w = tss < C; its = its[w][-HW:]; tss = tss[w][-HW:]     # all history clicks before the frame cut (44 % of history entries are in-window clicks; declared 13:0x)
-            if len(its): hw_items[r, -len(its):] = its; hw_days[r, -len(its):] = np.log1p((C - tss) / DAY)
+            if len(its): hw_items[r, -len(its):] = its                                     # hw_days stays 0 (same drift argument as ev_days)
     tb = np.zeros((n, 4), np.float32); tb[np.arange(n), hist["tb"]] = 1
     evf = np.column_stack([np.log1p(npre), np.log1p(nclk), (nclk + 0.5) / (npre + 1.0), np.log1p(hlen), last, (hlen > 0), tb, hist["dt"]]).astype(np.float32)   # no hours-since-cut: eval's delay mix (up to 7 d) is outside val's support (mia 12:54 / vincent 12:33)
     return dict(items=items.reshape(n, -1), clicked=clicked.reshape(n, -1), nocl=nocl, ev_days=ev_days, hw_items=hw_items, hw_days=hw_days,
