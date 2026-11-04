@@ -256,3 +256,8 @@ r.05 0.80439/0.79540/0.66993/0.69882; r.1 0.80438/0.79538/0.66793/0.69910. Pipel
 pool rows have icl<3 (20.9% with train-only counts): the shrink barely binds. Kill rule (global >= +5e-4, rare >= +2e-3) failed.
 R186 addendum: POST_ITEM off 0.80254/0.79452/rare 0.65878/cold 0.69751 (-0.0018 vs shipped); r0.2 (sc 1.125) 0.80429/0.79536/0.66615/0.69940,
 fit NLL 1.69199 (worse). Sign flip vs Pumpkin kc8 = click-count definition (train-only vs click log incl. warm-ups).
+
+## Regression calibration, MAP lineage (18:3x): reviewer only (box5 builds)
+Step-0 on w6b_joint_c4: |U| n=1 0.990 (96% at the ball edge), n=2 0.994, 3-5 0.997, 51+ 0.982, n=0 0.195: thin users sit at full length.
+Hooks posted to box5 (MESSAGES cb11f62): Ucal = A8(kappa_u) U/|U| in the item step only (wolf_logitpp.py:52, wolf_bootV.py step 'v'),
+refit BL/B by pre-C4 NLL (V clamped at |v|<=1), re-export W6b per REPRO_W6b.md, SWAP at g 0.034 on B+L22, 5 legs.
