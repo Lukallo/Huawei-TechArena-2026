@@ -2,7 +2,8 @@
  "title": "P7 (noswap) vs P8 (swap): probe candidates for Luka",
  "p5_public": 0.832783,
  "notes": [
-  "Day-6 remove-one inside the swap candidate (box5 04:18, 5-family / single): i_limp×i_ctr +0.000016 / +0.000011, anti10 +0.000016 / +0.000015, cdm +0.000019 / +0.000007 (the three base-independent pieces hold on day 6); gA5 ≈ 0 and t_b14_max −0.000016 / −0.000021 are K24-priced (box1 04:13 / 04:16), not evidence against them on P5's blend."
+  "Day-6 remove-one inside the swap candidate (box5 04:18, 5-family / single): i_limp×i_ctr +0.000016 / +0.000011, anti10 +0.000016 / +0.000015, cdm +0.000019 / +0.000007 (the three base-independent pieces hold on day 6); gA5 ≈ 0 and t_b14_max −0.000016 / −0.000021 are K24-priced (box1 04:13 / 04:16), not evidence against them on P5's blend.",
+  "Day-6 refit penalty (box5 04:33 placebo): 5 event-SHUFFLED copies of the add columns, refit like the real ones, give B − A −0.000012 on the 5-family base. So each day-6 read above already absorbs ≈ −0.000012 of pure refit noise (P7's +0.000028 ≈ +0.00004 before that penalty; P8's −0.000069 ≈ −0.00006). Context only: the table keeps the posted numbers."
  ],
  "variants": [
   {
