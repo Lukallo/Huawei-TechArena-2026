@@ -856,6 +856,9 @@ def main(mode):
         for cpath in (f"{DATA}/cols.txt", f"{DATA}/{pre}cols.txt"):  # per-cache column list so caches never mismatch
             with open(cpath, "w") as f:
                 f.write("\n".join(cols))
+    if env_on("TRAIN_ONLY"):  # R172b twin caches (off by default): a twin holds no events >= its cut, so stop after the training frames
+        assert env_on("CACHE_X"), "TRAIN_ONLY needs CACHE_X=1"
+        log(f"TRAIN_ONLY: wrote {Xtr.shape[0]:,} training rows (frames {[c for c in tr_cuts]}), no val / test block"); return
     dtr = lgb.Dataset(Xtr, ytr, feature_name=cols, free_raw_data=False, params={"feature_pre_filter": False})
     init_tr = backbone(Xtr, cols)
     if init_tr is not None:
