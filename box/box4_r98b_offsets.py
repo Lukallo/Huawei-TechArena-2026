@@ -47,7 +47,7 @@ if BASE == "14b":
 EX = {k: rankdata(load_col(*p)) / len(y) for k, p in EXTRA.items()}
 RKB = np.column_stack([RK] + [EX[k] for k in EXTRA]); namesB = names + list(EXTRA)
 F24 = load_col(f"{R89}/fm_f24_va.npy")
-R102 = load_col(f"{R89}/box3_r102_va.npy") if BASE in ("P2", "P4", "P5") else 0.0   # P2 = 14a + 0.02 R102 (box3, standardised)
+R102 = load_col(f"{R89}/box3_r102_va.npy") if BASE in ("P2", "P4", "P5", "P6") else 0.0   # P2 = 14a + 0.02 R102 (box3, standardised)
 zst = lambda v: (lambda q: (q - q.mean()) / q.std())(norm.ppf(rankdata(v) / (len(v) + 1)))
 CANDS = {"box6_r84s4(offset)": EXTRA["box6_r84s4"], "box3_r87lr": (f"{R89}/box3_r87lr_va.npy", f"{R89}/box3_r87lr_Rva.npy"),
          "box4_r86": (f"{R89}/box4_r86_va.npy", f"{R89}/box4_r86_Rva.npy"), "l15_l14c0m": (f"{R89}/l15_l14c0m_va.npy", f"{R89}/l15_l14c0_Rva.npy"),
@@ -70,9 +70,11 @@ for k, p in CANDS.items():
     z = zst(load_col(*p)); m = emean(z); CZ[k] = (z, m, z - m)
 # P4 = P2 + the shipped box5_r95clogit split offset (box4 R98 recommendation, Marsellus 23:02): 0.147 m + 0.059 (z - m)
 z95 = zst(load_col(f"{R89}/box5_r95clogit_va.npy", f"{R89}/box5_r95clogit_Rva.npy")); m95 = emean(z95)
-OFF95 = (0.147 * m95 + 0.059 * (z95 - m95)) if BASE in ("P4", "P5") else 0.0
-if BASE == "P5":   # P5 = P4 + 0.034 wolf_w6b (box3 build 00:52)
+OFF95 = (0.147 * m95 + 0.059 * (z95 - m95)) if BASE in ("P4", "P5", "P6") else 0.0
+if BASE in ("P5", "P6"):   # P5 = P4 + 0.034 wolf_w6b (box3 build 00:52)
     OFF95 = OFF95 + 0.034 * load_col(f"{R89}/wolf_w6b_va.npy")
+if BASE == "P6":   # P6 = P5 + 0.024 box4_s2pt (pop x taste within offset)
+    OFF95 = OFF95 + 0.024 * load_col(f"{R89}/box4_s2pt_va.npy")
 if os.environ.get("STAIR"):   # staircase: the candidate's event mean residualised on the f24 / R102 / r95clogit event means (OLS over events)
     Xe = np.column_stack([np.ones(len(evk))] + [np.bincount(evinv, weights=v) / cnt for v in (F24, (R102 if np.ndim(R102) else np.zeros(len(y))), z95)])
     for k in list(CZ):
@@ -152,7 +154,7 @@ def run_cand(k):
 
 
 if __name__ == "__main__":
-    SHIP = load_col(f"{R89}/box2_combo14a_va.npy") if BASE == "14a" else (load_col(f"{R89}/box2_PROBE_P2_va.npy") + (OFF95 if BASE in ("P4", "P5") else 0.0) if BASE in ("P2", "P4", "P5") else load_col(os.environ["SHIP_VA"]))
+    SHIP = load_col(f"{R89}/box2_combo14a_va.npy") if BASE == "14a" else (load_col(f"{R89}/box2_PROBE_P2_va.npy") + (OFF95 if BASE in ("P4", "P5", "P6") else 0.0) if BASE in ("P2", "P4", "P5", "P6") else load_col(os.environ["SHIP_VA"]))
     with mp.get_context("fork").Pool(8) as P:
         BASES = P.map(half_base, [(h, None) for h in range(4)]); BASES_NOR84 = P.map(half_base, [(h, "box6_r84s4") for h in range(4)])
     BASE_TE = [roc_auc_score(y[~HALVES[h]], BASES[h][~HALVES[h]]) for h in range(4)]
