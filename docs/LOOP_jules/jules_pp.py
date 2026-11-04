@@ -94,7 +94,7 @@ def vmf(mu_b, kap_b, n):
     return (w[:, None] * M + np.sqrt(np.clip(1 - w ** 2, 0, None))[:, None] * v).reshape(mm, n, d).astype(np.float32)
 oa = torch.from_numpy(np.argsort(AU.numpy(), kind='stable')); TW = torch.from_numpy((RFL + (1 - RFL) * np.exp(-AGE / RTAU)).astype(np.float32)) if RTAU > 0 else torch.ones(len(AU)); AUs, AIs, AYs, AWs = AU[oa], AI[oa], AY[oa], (AW * TW)[oa]; off = np.searchsorted(AUs.numpy(), np.arange(NU + 1))
 if MODE in ('va', 'c3'):
-    PZ = np.load('/home/user/cdev/adx/pool_rg/pool_r6_rg.npz' if MODE == 'va' else '/home/user/work/c3/fakepool_c3.npz'); ri = PZ['va_rowidx']; y = PZ['y_va']
+    PZ = np.load('/home/user/cdev/adx/pool_rg/pool_r6_rg.npz' if MODE == 'va' else os.environ.get('C3POOL', '/home/user/work/c3/fakepool_c3.npz')); ri = PZ['va_rowidx']; y = PZ['y_va']
     vu = T['r_user'][ri].astype(np.int64); vi = torch.from_numpy(T['r_item'][ri].astype(np.int64))
 else:
     vu = E['r_user'].astype(np.int64); vi = torch.from_numpy(E['r_item'].astype(np.int64))
