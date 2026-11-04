@@ -17,7 +17,7 @@ if len(sys.argv) > 3:
 fz = ndtri(rankdata(f) / (n + 1)); M = int(os.environ.get("DEMEAN", 0))
 em = np.repeat(fz.reshape(-1, 10).mean(1), 10)
 fz = fz - em if M == 1 else (em if M == 2 else fz)
-G = [-0.1, -0.05, -0.02, 0.0, 0.02, 0.05, 0.07, 0.1, 0.15, 0.2, 0.3]
+G = [float(x) for x in os.environ.get("GRID", "-0.1,-0.05,-0.02,0.0,0.02,0.05,0.07,0.1,0.15,0.2,0.3").split(",")]
 rng = np.random.default_rng(0); dts = []; gs = []; out = np.zeros(n)
 for rep in range(2):
     half = np.repeat(rng.random(E) < 0.5, 10)
