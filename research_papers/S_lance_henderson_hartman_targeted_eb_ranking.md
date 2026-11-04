@@ -1,0 +1,15 @@
+# Targeted Parameter Estimation for Robust Empirical Bayes Ranking
+- **Authors / venue / year:** Nicholas C. Henderson, Nicholas Hartman / arXiv 2511.16530 (stat.ME) / November 2025
+- **URL:** https://arxiv.org/abs/2511.16530
+- **Topic lane:** snowball from Laird & Louis EB ranking (forward, level 2: Henderson & Newton 2016 -> this)
+- **Licence / PDF stored:** link only
+## 3-line takeaway
+1. Ranks clusters (providers, schools) by approximate *percentiles* of their covariate-adjusted means under a two-level model; the percentile representation makes the expected ranking squared-error loss (SEL on ranks, the Laird-Louis / Shen-Louis criterion) tractable for any value of the adjustment / hyper-parameters.
+2. Gives an *unbiased estimator* of the expected rank-SEL as a function of the model parameters, then chooses the parameters (shrinkage, variance components) by minimising that estimate instead of by maximum likelihood: "targeted" estimation for the ranking objective.
+3. In simulations the resulting ranking beats both posterior expected ranks (PER) and BLUP-component ranking, with the largest gains when estimation variances differ substantially across units (heteroskedasticity), i.e. exactly the case where PER with ML-fitted hyper-parameters is miscalibrated.
+## Relevance to our problem
+Our blend's hyper-parameters (shrink constant c, prior variance tau^2, member weights) are chosen by likelihood / val-AUC on all rows, not by a rank-loss that weights cold rows by their actual noise. This paper legitimises fitting the shrinkage hyper-parameter by directly minimising a rank-based loss estimate computed from (score, variance) pairs, and says the win is specifically in the heteroskedastic regime (cold users: v_h 2-4x warm). The percentile-of-posterior ranking statistic is the same object as the expected-rank in L4_laird_louis step (3), so this is modern evidence that the expected-rank variant, with tau^2 tuned on a rank loss rather than fixed, is the one to run.
+## Testable in ≤3 h on our features?
+**yes.** How: (1) z_i, v_i as in S_lance_henderson_newton_rvalues.md. (2) Expected percentile P_i(tau^2) = (1/N) sum_j Phi((m_i - m_j)/sqrt(w_i + w_j)) with m_i = z_i tau^2/(tau^2+v_i), w_i = tau^2 v_i/(tau^2+v_i), computed against a 2000-point (m_j, w_j) quantile grid. (3) Instead of sweeping tau^2 on AUC only, also compute the paper's criterion proxy on half A: unbiased rank-SEL estimate = sum_i [(P_i - z-rank percentile of i)^2 - Var-correction], or simply pick tau^2 that minimises mean_i (P_i - P_i^{other half})^2 split-half rank disagreement; compare with the AUC-chosen tau^2 on half B. (4) Final score = P_i. Sweep tau^2 in {0.25,0.5,1,2,4} x Var(z). ~1 h on top of the Laird-Louis implementation.
+## Expected effect on global AUC and risk
++0.0001 to +0.0003 (same mechanism as Laird-Louis expected rank; the added value is a principled, less overfit choice of tau^2 and robustness when the cold-bin variance proxy is off by a factor 2). Risk: low; monotone-within-variance-bin transform; if v_i is nearly constant across users the transform collapses to the identity.

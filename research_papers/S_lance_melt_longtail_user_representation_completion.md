@@ -1,0 +1,15 @@
+# MELT: Mutual Enhancement of Long-Tailed User and Item for Sequential Recommendation
+- **Authors / venue / year:** Kibum Kim, Dongmin Hyun, Sukwon Yun, Chanyoung Park (KAIST / POSTECH); SIGIR 2023; 2023
+- **URL:** https://arxiv.org/abs/2304.08382 (code https://github.com/rlqja1107/MELT)
+- **Topic lane:** snowball from NVIDIA RecSys22 cropping (forward, level 2 — cites and ablates ASReP; the "long-tailed user = short history" branch)
+- **Licence / PDF stored:** link only
+## 3-line takeaway
+1. **User branch**: take a head user (top 20 % by sequence length), truncate the sequence to its R most recent interactions S̄_u (simulating a tail user), encode it to r̄_u, and train a small generator G_U to map r̄_u → p_u, the user's representation from the *full* sequence (MSE loss). At inference a tail user's representation becomes p_u + β·G_U(r_u): the model "completes" a short-history representation with what head users with a similar short suffix went on to look like.
+2. **Curriculum**: head users are weighted in the loss by w_u = sin(π/2 · e/e_max + π/2 · (|S_u|−L_min)/(L_max−L_min)), i.e. long sequences (easy) first, short (hard) later, stabilising the transfer; an item branch does the symmetric thing for tail items via subsequences ending in the item.
+3. Model-agnostic (SASRec, FMLP, GRU4Rec), improves tail users and tail items without hurting head users; notably a naive ASReP+CITIES combination hurt because ASReP's pseudo items are mostly head items.
+## Relevance to our problem
+Our Bayesian posterior taste of a 1–2-click user is the MAP of a prior blended with one or two item vectors — the paper's r̄_u. What it lacks is the learned *conditional expectation of the full taste given that short suffix*, which in a latent-taste simulation is well-defined (users whose first click is item i cluster around i's provider vector) and is not the same as shrinking toward the global mean. Truncating our own heavy users gives thousands of (short-suffix taste, full taste) pairs for free.
+## Testable in ≤3 h on our features?
+**yes.** How: (1) for every train user with ≥8 clicks, compute the posterior taste from the full history (target p_u) and from the last k ∈ {1,2,3} clicks only (input r̄_u, plus k and the k item ids' popularity); (2) fit G = ridge regression or a 2-layer MLP (d→d) on these pairs, time-safe (full history taken from ≤ cutoff); (3) for every row with ≤3 prior clicks (train and eval) produce `taste_completed = r̄_u + β·G(r̄_u)` with β ∈ {0.5, 1} and emit two features: dot(taste_completed, item_vec) and dot(G(r̄_u), item_vec); (4) add to one LightGBM bag, read cold-slice and global AUC on the halves. ~2 h; curriculum not needed for ridge.
+## Expected effect on global AUC and risk
+Cold-bucket +0.001..+0.005 → global +0.0002..+0.0008. Risk: moderate-low — it is a between-user feature (no within-event term), so transfer should be fine; main risk is redundancy with the existing posterior mean if the prior is already the cluster centroid of the clicked item (then G ≈ 0 and the feature is dead — a 20-min check of ‖G‖ answers this before spending the rest).
