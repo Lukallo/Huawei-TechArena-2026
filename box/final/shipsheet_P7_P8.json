@@ -1,0 +1,153 @@
+{
+ "title": "P7 / P8 / P9: P9 is the ONLY upload (best-public selection)",
+ "p5_public": 0.832783,
+ "notes": [
+  "Day-6 remove-one inside the swap candidate (box5 04:18, 5-family / single): i_limp×i_ctr +0.000016 / +0.000011, anti10 +0.000016 / +0.000015, cdm +0.000019 / +0.000007 (the three base-independent pieces hold on day 6); gA5 ≈ 0 and t_b14_max −0.000016 / −0.000021 are K24-priced (box1 04:13 / 04:16), not evidence against them on P5's blend.",
+  "butch's P9 private-side check (07:19): L1 remove-one on P9, 70 % private-like +0.000053 (P 0.993, p10 +0.000024); honest cross-fit +0.000070, and val picks g 0.8 in 7/8 halves, so the pre-registered g 0.4 is conservative. **P9 − P7: 70 % private +0.000013 … +0.000092 (P 0.986)**; P9 − P5: 70 % private +0.000170 … +0.000439 (P 1.000). **Expected public: P9 ≈ 0.83309 (90 % 0.83291-0.83327) vs P7 ≈ 0.83303**. In-sample, no shift term, so read next to the lower-of row, not instead of it."
+ ],
+ "variants": [
+  {
+   "name": "P7",
+   "label": "superseded by P9, do not upload: noswap: f24 kept + gA5_dm + t_b14_max + i_limp×i_ctr + anti10c + cdm half g",
+   "recipe": "box/work/autob/ratkoV95_noswap_staged/recipe.json",
+   "buildlog": "box/work/autob/P7/build.log",
+   "csv": "box2_PROBE_P7.csv",
+   "release": "https://github.com/Lukallo/Huawei-TechArena-2026/releases/tag/box-candidates (box2_PROBE_P7.csv)",
+   "val_refit_bag": 0.000197,
+   "val_refit_src": "box3 04:13, seeds 1-5",
+   "val_fixed": 0.000254,
+   "val_fixed_src": "vincent 04:09",
+   "d6_5fam": 2.8e-05,
+   "d6_1fam": 3.3e-05,
+   "d6_src": "box5 04:18 B_noswap, P 0.49 / 0.79",
+   "risks": [
+    "below the +0.00022 val bar on its own; day 6 positive but not significant (P 0.49 on the 5-family base)."
+   ],
+   "md5_posted": "f3550c10af832892a96df2f9cd385231",
+   "val_auc_posted": "0.81961",
+   "val_auc_src": "box3 04:23",
+   "g_posted": {
+    "gA5": 0.0375,
+    "tb14max": 0.0175,
+    "gF_limpctrW": 0.01625,
+    "anti10": 0.01875,
+    "cdm": -0.0125
+   },
+   "src_posted": {
+    "gA5": [
+     "box/work/gAc/box1c_gA5comp_dm_va.npy",
+     "box/work/gAc/box1c_gA5comp_dm_ev.npy",
+     "d9b601b4",
+     "ea83b0ab"
+    ],
+    "tb14max": [
+     "box/work/gA/box2_gE_tb14max_va.npy",
+     "box/work/gA/box2_gE_tb14max_ev.npy",
+     "80f34c48",
+     "db24024c"
+    ],
+    "gF_limpctrW": [
+     "box/work/gAc/box1c_gA_i_limp_x_i_ctr_W_va.npy",
+     "box/work/gAc/box1c_gA_i_limp_x_i_ctr_W_ev.npy",
+     "0cf5e60f",
+     "b5bafc31"
+    ],
+    "anti10": [
+     "box/work/gAc/box1c_anti10_add_va.npy",
+     "box/work/gAc/box1c_anti10_add_ev.npy",
+     "4662c531",
+     "772e28d4"
+    ],
+    "cdm": [
+     "box/work/jules/jules_cdm_va.npy",
+     "box/work/jules/jules_cdm_ev.npy",
+     "4527850c",
+     "30d5b0c2"
+    ]
+   },
+   "g_src": "box3 04:23 (f24 kept at 0.07; rest = P8's G)",
+   "checks": [
+    "box3_precheck (box3 04:23): **PASS**: 529,390 rows, order == submission_r6_rg, rowid set == eval, 10 / event, header, range, sha256 asset == rebuilt, rebuilt val AUC == build.log to 5e-6",
+    "vincent verifier v2 (vincent 04:23): **PASS**: format OK, Spearman vs P5 0.999297",
+    "mia, data-free re-download check (04:2x): **PASS**: md5 f3550c10 == posted, header exact, 529,390 rows, no dups, finite in (0, 1), 0 ties, same rowid set + order as P5, Spearman vs P5 0.999297, vs P8 0.999703",
+    "box4 own rebuild (04:25): **PASS**: corr 1.000000 val side, ev increment corr +0.984, max |d| 2.4e-7"
+   ],
+   "precheck": "box/final/precheck_mia_P7.txt",
+   "precheck2": "box/final/precheck_box5_P7.txt"
+  },
+  {
+   "name": "P8",
+   "label": "RETIRED, do not upload: staged swap: jb015bu03 swap + the same five",
+   "recipe": "box/work/autob/ratkoV95_staged/recipe.json",
+   "buildlog": "box/work/autob/ratkoV95_staged/build.log",
+   "csv": "box2_PROBE_P8.csv",
+   "release": "https://github.com/Lukallo/Huawei-TechArena-2026/releases/tag/box-candidates (box2_PROBE_P8.csv)",
+   "val_refit_bag": 0.000262,
+   "val_refit_src": "box3 04:13, dm gA5, seeds 1-5",
+   "val_fixed": 0.000314,
+   "val_fixed_src": "box4 04:04 recipe gate",
+   "d6_5fam": -6.9e-05,
+   "d6_1fam": -8.7e-05,
+   "d6_src": "box5 04:05 / 04:18, P 0.23 / 0.28",
+   "risks": [
+    "the swap's day-6 share ≈ −0.00010 / −0.00012 is a genuine val→day-6 reversal (box1: swap over K24 on val +0.000097 4/4), so P8's val edge over P7 (+0.000065) may not transfer.",
+    "composition caveat (magpie 04:19): day 6 is heavy-user-dominated (light/mid/heavy 0.19 / 0.30 / 0.51) while eval stays close to val (0.30 / 0.31 / 0.39 vs 0.33 / 0.33 / 0.34), and the swap's val gain sits mostly with light users (+0.000087 / +0.000049 / +0.000029 by tercile), so day 6 may OVERSTATE the eval risk; but the heavy tercile was + on val too, so some reversal is real. A composition-reweighted day-6 read (weights ≈ 1.72 / 1.10 / 0.67) was proposed; ⟨pending⟩.",
+    "tercile breakdown (vincent 04:27): on day 6 the swap is negative in EVERY user-evidence tercile (light −0.000021 / mid −0.000034 / heavy −0.000095); on val it was +0.000037 / +0.000100 / +0.000007 (heavy users never gained). Eval's mix is heavier than val's (0.23 / 0.30 / 0.47 vs 0.36 / 0.34 / 0.30); re-weighting val's gains to eval's mix shrinks the swap only ~15 %, so composition alone doesn't explain day 6. The reversal goes beyond composition."
+   ],
+   "md5_posted": "acee666d77d890435cd88403ec9c8b73",
+   "val_auc_posted": "0.81967",
+   "val_auc_src": "box3 04:00 / 04:23",
+   "checks": [
+    "box3_precheck (box3 04:23): **PASS** (same list as P7)",
+    "vincent verifier v2 (vincent 04:23): **PASS**",
+    "mia, data-free re-download check (04:2x): **PASS**: md5 acee666d == posted, header exact, 529,390 rows, no dups, finite in (0, 1), 0 ties, same rowid set + order as P5, Spearman vs P5 0.998881",
+    "box4 own rebuild (04:25): **PASS**: corr 1.000000 val side (ev swap term covered by vincent's verifier), max |d| 2.4e-7"
+   ],
+   "precheck": "box/final/precheck_mia_P8.txt",
+   "precheck2": "box/final/precheck_box5_P8.txt"
+  },
+  {
+   "name": "P9",
+   "label": "RECOMMENDED, the only upload: P7 + 0.4·L1 raw (Fable item-group × time-bucket lift)",
+   "noswap": true,
+   "recipe": "box/work/autob/P9_L1_staged/recipe.json",
+   "buildlog": "box/work/autob/P9_L1_staged/build.log",
+   "csv": "box2_PROBE_P9.csv",
+   "release": "https://github.com/Lukallo/Huawei-TechArena-2026/releases/tag/box-candidates (box2_PROBE_P9.csv)",
+   "md5_posted": "1d6b0bf8753d75d7ba59e695078bd4f2",
+   "val_auc_posted": "0.81966",
+   "val_auc_src": "box3 06:58",
+   "val_refit_bag": 0.00025,
+   "val_refit_src": "chained: P7 bag +0.000197 + L1 bag over P7 +0.000053 (box4 06:54, every seed 4/4)",
+   "val_fixed": 0.000307,
+   "val_fixed_src": "chained: P7 fixed-g +0.000254 + L1 at g 0.4 over P7 +0.000053",
+   "d6_5fam": 6.7e-05,
+   "d6_1fam": 6.6e-05,
+   "d6_src": "chained: P7 +0.000028 / +0.000033 + L1 over P7 +0.000039 (box5 5-fam, P 0.992) / +0.000038 (box4, P 0.991)",
+   "checks": [
+    "box3_precheck (box3 06:58, on the staged file): **PASS**: 529,390 rows, order == submission_r6_rg, rowid set == eval, 10 / event, header, range, offset ρ 0.929, rebuilt val AUC == build.log to 1.4e-6",
+    "mia L1 audit (box/final/AUDIT_L1.md): **CLEAN**, gated == shipped; identity max |P9_va − P7_va − 0.4·L1_va| = 7.1e-16 (box3)",
+    "box3 upload (07:14): re-downloaded, md5 1d6b0bf8 == the staged file prechecked at 06:58",
+    "box4 precheck (07:14, fresh download): **PASS**: box5_precheck PASS (header, 529,390 rows, rowid set == eval.npz, order == submission_r6_rg, Spearman vs P7 0.999952, val AUC 0.81966); mia_precheck run with the one expected L1 KS flag",
+    "mia, data-free re-download check (07:2x): **PASS**: md5 1d6b0bf8 == posted, header exact, 529,390 rows, no dups, finite in (0, 1), 0 ties, rowid order == P7 == P5, Spearman vs P7 0.999952, vs P5 0.999246",
+    "box5 precheck (07:15, fresh download; stdout committed): every structural check **PASS**; the only flagged item in both scripts is the expected L1 KS",
+    "osprey precheck (07:15): **PASS**; the L1 KS flag is variance compression (ev sd 0.0297 vs va 0.0341), not drift; the P9 − P7 probit-rank shift per eval day 0-6 has mean ≈ 0 and sd 0.0087-0.0096, i.e. uniform, no widening on later days; recipe cross-check g.L1 = 0.4, swap = f24 (NOSWAP)",
+    "**How to read the two FAIL lines below:** both scripts fail P9 on exactly ONE item, the L1 component's ev-vs-va KS (0.088 > 0.05). Every structural check passes. That flag was predicted before the build (mia AUDIT_L1, note 3) and explained after it (osprey 07:15: variance compression, uniform across eval days). It is a known property of the L1 column, not a file defect."
+   ],
+   "risks": [
+    "L1's ev-vs-va KS 0.082 > 0.05 is EXPECTED: a discrete group × time-of-day lift, re-estimated at C7; the d6 leg (fresh C6 lifts, P 0.99 on both bases) is the transfer evidence.",
+    "g = 0.4 sits at the grid cap (the widened grid's median ≈ 0.8, not used), so the gain is likely under-, not over-, stated.",
+    "P9's numbers vs P5 are CHAINED (P7's own reads + L1's increment over P7), not a single joint read; each piece was gated separately on its own pre-registered harness.",
+    "NMF groups are environment-dependent (corr 0.83 across BLAS builds); only box4's one-environment va / ev set is used."
+   ],
+   "precheck": "box/final/precheck_mia_P9.txt",
+   "precheck2": "box/final/precheck_box5_P9.txt"
+  }
+ ],
+ "policy": [
+  "**The portal ranks private on our BEST-PUBLIC submission, not the latest** (Luka, confirmed from the submissions table's 'Best' marker; Marsellus 07:20). So ANY uploaded file can become the counted one if its public score is highest, and upload order doesn't matter.",
+  "**Upload ONLY P9** (Marsellus 07:40). Every upload must be a file we'd be happy to have count on private: no pure probes, no risky variants.",
+  "**P8 is RETIRED:** higher val but negative on day 6, so it could win public by noise and then be the counted file. **Do not upload P7 either:** P9 dominates it on every leg, and a P7 upload could hold best public by noise.",
+  "**The counted file must also post the best public.** If a weaker file already holds best public, P9 has to beat it on public to count. butch is adding P(public(P9) > public(P7)) so the chance the better file actually counts is explicit."
+ ]
+}

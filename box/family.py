@@ -42,7 +42,7 @@ if MODE == "val":
     PRE = os.environ.get("PRE", "v_")
     Xtr = np.load(f"{DIR}/{PRE}Xtr.npy", mmap_mode="r"); ytr = np.load(f"{DIR}/{PRE}ytr.npy"); Rtr = np.load(f"{DIR}/{PRE}Rtr.npy")
     Xte = np.load(f"{DIR}/{PRE}Xva.npy"); Rte = np.load(f"{DIR}/{PRE}Rva.npy"); yte = np.load(f"{DIR}/{PRE}yva.npy")
-    cols = open(f"{DIR}/{PRE}cols.txt").read().split(); c_te = T0 + 4 * DAY
+    cols = open(f"{DIR}/{PRE}cols.txt").read().split(); c_te = T0 + int(os.environ.get("VAL_CDAY", 4)) * DAY   # VAL_CDAY: test cutoff day (4 = val; 6 = d6 forward read, box4 05:2x)
     te_u, te_i, te_ts = T["r_user"][Rte], T["r_item"][Rte], r_ts[Rte]
 else:
     Xtr = np.load(f"{DIR}/final_Xtr.npy", mmap_mode="r"); ytr = np.load(f"{DIR}/final_ytr.npy"); Rtr = np.load(f"{DIR}/final_Rtr.npy")
@@ -58,6 +58,12 @@ blk = np.zeros(len(Rtr), int); starts = np.r_[0, np.flatnonzero(np.diff(ets) < 0
 for b, s in enumerate(starts):
     blk[s:] = b + 1
 assert ((ets >= T0 + blk * DAY)).all(), "a training row lies before its block's cutoff"
+if MODE == "val" and int(os.environ.get("VAL_CDAY", 4)) != 4:   # d6 forward read (Marsellus 05:15 / mia 04:56): training targets strictly before the test cutoff
+    assert (ets < c_te).all(), f"training event at/after the test cutoff: max {ets.max()} vs {c_te}"
+    if os.environ.get("D6ROWS"):
+        _d6 = np.load(os.environ["D6ROWS"]); assert np.array_equal(np.sort(Rte), np.sort(_d6)), "test rows != box5_d6_rows"
+        assert not (set(T["r_ev"][Rtr].tolist()) & set(T["r_ev"][_d6].tolist())), "training events overlap box5_d6 events"
+    say(f"  d6 forward asserts OK: {len(Rtr):,} training rows all < cutoff day {os.environ.get('VAL_CDAY')}, test rows == D6ROWS")
 say(f"train rows {len(Rtr):,}, blocks {[(int(d), int((blk == d).sum())) for d in np.unique(blk)]}")
 
 
@@ -119,7 +125,7 @@ def q23(c, u, it, fm, KG=20):
     return np.column_stack([F[k] for k in GC]).astype(F32)
 
 
-XC = f"{DIR}/expo_{MODE}.npz"
+XC = f"{DIR}/expo_{MODE}.npz" if (MODE != "val" or PRE == "v_") else f"{DIR}/expo_{MODE}_{PRE}.npz"   # per-prefix expo cache (d6_ caches)
 if os.path.exists(XC):
     z = np.load(XC); Ate, Ftr, names = z["Ate"], z["Ftr"], list(z["names"]); assert len(Ftr) == len(Rtr)
     say(f"exposure features from {XC}")

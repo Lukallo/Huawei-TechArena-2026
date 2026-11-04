@@ -28,7 +28,7 @@ for spec in sys.argv[1:]:
     c = np.load(f).astype(np.float64).ravel(); assert len(c) == N, (name, len(c))
     if not mult:
         c = c - em(c) if kind == "within" else c; c = (c - c.mean()) / c.std()
-    comps.append((name, c, np.round(np.arange(-1.0, 3.01, 0.25), 2) if mult else np.round(np.arange(-0.05, 0.1001, float(os.environ.get('GSTEP', 0.0025))), 4)))
+    comps.append((name, c, np.round(np.arange(-1.0, 3.01, 0.25), 2) if mult else np.round(np.arange(-0.05, float(os.environ.get('GMAX', 0.1)) + 1e-4, float(os.environ.get('GSTEP', 0.0025))), 4)))
 rng = np.random.default_rng(0); splits = []
 for _ in range(2):
     h = np.repeat(rng.random(NE) < 0.5, 10); splits += [h, ~h]

@@ -1,0 +1,15 @@
+md5 f3550c10af832892a96df2f9cd385231 == posted f3550c10af832892a96df2f9cd385231
+header ['rowid', 'predicted_probability'] OK
+rows 529,390 vs eval 529,390 OK
+rowid set == eval.npz: True; duplicates 0
+finite True; range [1.9e-06, 0.9999981] in [0, 1]: True
+order == submission_r6_rg.csv: True
+Spearman vs box2_PROBE_P5.csv: 0.999297
+Spearman vs PREV >= 0.995: True
+  component gA5: ev rows 529,390 finite True; KS(std va, std ev) 0.0084 OK
+  component tb14max: ev rows 529,390 finite True; KS(std va, std ev) 0.0075 OK
+  component ilimp: ev rows 529,390 finite True; KS(std va, std ev) 0.0120 OK
+  component anti10: ev rows 529,390 finite True; KS(std va, std ev) 0.0040 OK
+  component cdm: ev rows 529,390 finite True; KS(std va, std ev) 0.0011 OK
+  component f24: ev rows 529,390 finite True; KS(std va, std ev) 0.0034 OK
+PRECHECK PASS

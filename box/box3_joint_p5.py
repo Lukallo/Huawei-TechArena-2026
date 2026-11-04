@@ -1,0 +1,80 @@
+#!/usr/bin/env python3
+"""box3 JOINT GATE ON P5 (Marsellus 08:06): every model-based offset passer, jointly, on top of P5's shipped stack.
+Base per house half = Caruana-48 refit of P5's member set on the train half; P5 form = probit(rank(blend)) + R + 0.105 J + OFF_P5
+(box2's shipped P5 offset column, box/work/box3/probe_p5/off_va.npy). Candidates come from env COMPS, each entry one of
+  name=path            additive column, z-scored on val, one g
+  name=path:split      r95-style split: event mean and within part each z-scored, two g's (name.m, name.w)
+  name=path:swap=<P5 part>   SWAP: replaces a P5 offset part (f24 / r102 / w6b / r95) of the same family; swap g grid 0..0.14
+md5 of every path is asserted when given as path@md5. All g's are refit jointly per train half (coordinate ascent, 3 passes);
+joint vs P5 and remove-one per candidate; select {0,1} / confirm {2,3}; stitched confirm-half 1000-event bootstrap.
+  COMPS="newsm=box/work/x/a_va.npy@1234abcd:split;r102b=box/work/y/b_va.npy" HSEED=0 python box/box3_joint_p5.py
+"""
+import hashlib, importlib.util, json, multiprocessing as mp, os, sys
+import numpy as np
+from scipy.stats import norm, rankdata
+from sklearn.metrics import roc_auc_score as AUC
+sys.argv = ["gate.py", "show"]
+spec = importlib.util.spec_from_file_location("G", "box/gate.py"); G = importlib.util.module_from_spec(spec); spec.loader.exec_module(G)
+A2 = "box/work/box3/repro/c14a/z/a2parts"; R = np.load(f"{A2}/a1terms_va.npy").astype(np.float64); J = np.load(f"{A2}/j14cen_va.npy").astype(np.float64)
+ld = lambda p: np.load(p).astype(np.float64).ravel()
+def std(v):                                   # = build_ratkoV95 transform: val z + clip at val 0.1 / 99.9 pct (mia 07:56 (2))
+    assert v.std() > 1e-12, "zero-variance column (e.g. the within part of an event-level column)"
+    z = (v - v.mean()) / v.std(); lo, hi = np.percentile(z, [0.1, 99.9]); return np.clip(z, lo, hi)
+OFF5 = ld("box/work/box3/probe_p5/off_va.npy")
+PARTS = {"f24": 0.07 * ld("box/work/box3/c13in/fm_f24_va.npy"), "r102": 0.02 * ld("box/work/r102/r102_va.npy"),
+         "w6b": 0.034 * ld("box/work/w6b/wolf_w6b_va.npy"), "r95": ld("box/work/box3/probe_p4/r95off_va.npy")}
+_sp = sum(PARTS.values()); assert np.allclose(OFF5, _sp, atol=1e-5), f"OFF5 != sum(PARTS): max |d| {np.abs(OFF5 - _sp).max():.2e}"   # mia (3)
+y = G.y.astype(int); N = len(y); E = N // 10
+em = lambda v: np.repeat(v.reshape(-1, 10).mean(1), 10); wi = lambda v: v - em(v)
+C, SWP = {}, {}
+for ent in [e for e in os.environ.get("COMPS", "").split(";") if e]:
+    name, spec_ = ent.split("=", 1); path, *opt = spec_.split(":"); opt = opt[0] if opt else ""
+    if "@" in path:
+        path, want = path.split("@"); got = hashlib.md5(open(path, "rb").read()).hexdigest()[:8]; assert got == want, f"md5 {path} {got} != {want}"
+    v = ld(path); assert len(v) == N and np.isfinite(v).all(), name
+    if opt == "split": C[name + ".m"] = std(em(v)); C[name + ".w"] = std(wi(v))
+    elif opt.startswith("swap="): part = opt[5:]; assert part in PARTS; SWP[name] = part; C[name] = std(v)
+    else: C[name] = std(v)
+print("components:", list(C), "swaps:", SWP, flush=True)
+G.kept = json.load(open("box/work/box3/repro/kept_combo14a_local.json")); Sv = G.pool("va"); X = np.column_stack([Sv[n][0] for n in Sv]).astype(np.float64)
+def wblend(Xm, w): return sum(float(w[j]) * Xm[:, j] for j in range(Xm.shape[1]) if w[j]) / float(np.sum(w))
+def caruana(Xm, yy, steps=48):
+    cnt = np.zeros(Xm.shape[1]); cur = np.zeros(len(Xm))
+    for t in range(steps):
+        j = max(range(Xm.shape[1]), key=lambda j: AUC(yy, (cur * t + Xm[:, j]) / (t + 1))); cnt[j] += 1; cur = (cur * t + Xm[:, j]) / (t + 1)
+    return cnt
+rng = np.random.default_rng(int(os.environ.get("HSEED", 0))); halves = []
+for rep in range(2):
+    h = np.repeat(rng.random(E) < 0.5, 10); halves += [h, ~h]
+GRID = np.round(np.arange(-0.04, 0.1201, 0.005), 4)
+SGRID = np.round(np.arange(0.0, 0.1401, 0.005), 4)                       # swaps: g >= 0 (mia (4))
+def fit(args):
+    h, names = args; tr = halves[h]
+    blend = norm.ppf(rankdata(wblend(X, caruana(X[tr], y[tr]))) / (N + 1)) + R + 0.105 * J
+    p5 = blend + OFF5
+    drop = sum(PARTS[SWP[k]] for k in names if k in SWP)                      # swapped-out P5 parts
+    base = blend + OFF5 - (drop if not isinstance(drop, int) else 0)
+    g = {k: 0.0 for k in names}; sc = lambda gg: base + sum(gg[k] * C[k] for k in names)
+    for _ in range(3):
+        for k in names: g[k] = float(max(SGRID if k in SWP else GRID, key=lambda v: AUC(y[tr], sc({**g, k: v})[tr])))
+    s = sc(g); te = ~tr
+    return h, names, g, AUC(y[te], s[te]) - AUC(y[te], p5[te]), s, p5
+ALL = list(C); sets = {"JOINT": ALL} | ({f"-{k}": [c for c in ALL if c != k] for k in ALL} if len(ALL) > 1 else {})
+jobs = [(h, tuple(v)) for v in sets.values() for h in range(4)]
+with mp.get_context("fork").Pool(min(len(jobs), 32)) as P: out = P.map(fit, jobs)
+res = {}
+for h, names, g, d, s, p5 in out: res.setdefault(names, {})[h] = (g, d, s, p5)
+rb = np.random.default_rng(1)
+for lab, v in sets.items():
+    r = res[tuple(v)]; d = [r[h][1] for h in range(4)]; bs = []
+    for _ in range(1000):
+        tot = 0.0
+        for h in (2, 3):
+            e = np.flatnonzero((~halves[h])[::10]); e = rb.choice(e, len(e)); i = (e[:, None] * 10 + np.arange(10)).ravel()
+            tot += AUC(y[i], r[h][2][i]) - AUC(y[i], r[h][3][i])
+        bs.append(tot / 2)
+    bs = np.array(bs); p, q = (bs > 0).mean(), np.percentile(bs, 10)
+    gm = {k: round(float(np.median([r[h][0][k] for h in range(4)])), 4) for k in v}
+    win = d[2] > 0 and d[3] > 0 and p >= 0.85 and q > 0           # p10 > 0 restored (mia (5))
+    print(f"JOINTP5 {lab:14s}: select [{d[0]*1e6:+.1f} {d[1]*1e6:+.1f}] confirm [{d[2]*1e6:+.1f} {d[3]*1e6:+.1f}]e-6 mean {np.mean(d):+.7f}; "
+          f"P {p:.3f} p10 {q:+.7f}; median g {gm}{'  CONFIRMED' if win else ''}", flush=True)

@@ -16,8 +16,11 @@ SRC = {  # name -> (va, ev, md5 va, md5 ev); CLEAN box1c_* files (box1 03:41), m
     "gF_limpctrW": ("box/work/gAc/box1c_gA_i_limp_x_i_ctr_W_va.npy", "box/work/gAc/box1c_gA_i_limp_x_i_ctr_W_ev.npy", "0cf5e60f", "b5bafc31"),
     "tb14max": ("box/work/gA/box2_gE_tb14max_va.npy", "box/work/gA/box2_gE_tb14max_ev.npy", "80f34c48", "db24024c"),
     "cdm": ("box/work/jules/jules_cdm_va.npy", "box/work/jules/jules_cdm_ev.npy", "4527850c", "30d5b0c2"),
+    "L1": ("box/work/L1/box4_L1_va.npy", "box/work/L1/box4_L1_ev.npy", "7fe9af0e", "13dee16c"),   # box4 06:54 Fable L1, RAW (no z / winsor), as gated
     "slateatt": ("box/work/vin/vincent_slateatt_va.npy", "box/work/vin/vincent_slateatt_ev.npy", "d8389a53", "21751c36"),
 }
+for _e in [e for e in os.environ.get("EXTRA_SRC", "").split(";") if e]:   # new model-offset passers (08:06 lane)
+    _n, _r = _e.split("=", 1); (_va, _mv), (_ev, _me) = [x.split("@") for x in _r.split(",")]; SRC[_n] = (_va, _ev, _mv, _me)
 import hashlib
 def md5ok(path, want):
     got = hashlib.md5(open(path, "rb").read()).hexdigest()[:8]; assert got == want, f"md5 {path}: {got} != {want}"; return path
@@ -30,16 +33,23 @@ offv = o5v - 0.07 * f24v + G["swap"] * swv; offe = o5e - 0.07 * f24e + G["swap"]
 print(f"{'comp':12s} {'g':>8s} {'va sd':>6s} {'ev sd':>6s} {'ev mean':>8s} {'ev |within mean|':>16s}")
 for k, g in G.items():
     if k == "swap": continue
-    va, ev = ld(md5ok(SRC[k][0], SRC[k][2])), ld(md5ok(SRC[k][1], SRC[k][3]))
+    base_k, part = (k.rsplit(".", 1) + [""])[:2] if k.endswith((".m", ".w")) else (k, "")
+    va, ev = ld(md5ok(SRC[base_k][0], SRC[base_k][2])), ld(md5ok(SRC[base_k][1], SRC[base_k][3]))
+    if part:                                                      # = box3_joint_p5 ':split' (mia 07:56 (1)): va events = 10-row blocks, ev by eval r_ev
+        mv = np.repeat(va.reshape(-1, 10).mean(1), 10); me = (np.bincount(rev, ev) / np.bincount(rev))[rev]
+        va, ev = (mv, me) if part == "m" else (va - mv, ev - me)
     assert len(va) == len(o5v) and len(ev) == len(o5e), (k, len(va), len(ev))
-    m, s = va.mean(), va.std(); zv, ze = (va - m) / s, (ev - m) / s
-    if os.environ.get("WINSOR", "1") == "1":                      # vincent 03:35: cap at VAL 0.1 / 99.9 pct, same cut on both sides
+    m, s = va.mean(), va.std(); assert s > 1e-12, f"{k}: zero variance on val (e.g. the within part of an event-level column)"
+    zv, ze = (va - m) / s, (ev - m) / s
+    RAWC = k in ("L1",)                                          # raw logit-scale lift: added as gated, no transform
+    if RAWC: zv, ze = va, ev
+    if os.environ.get("WINSOR", "1") == "1" and not RAWC:                      # vincent 03:35: cap at VAL 0.1 / 99.9 pct, same cut on both sides
         lo, hi = np.percentile(zv, [0.1, 99.9]); nv, ne = ((zv < lo) | (zv > hi)).mean(), ((ze < lo) | (ze > hi)).mean()
         zv, ze = np.clip(zv, lo, hi), np.clip(ze, lo, hi); print(f"  winsor {k}: [{lo:+.2f}, {hi:+.2f}] rows clipped va {nv:.4f} ev {ne:.4f}")
     wm = np.abs(np.bincount(rev, ze) / np.bincount(rev)).mean()
     print(f"{k:12s} {g:+8.4f} {zv.std():6.3f} {ze.std():6.3f} {ze.mean():+8.3f} {wm:16.4f}")
     offv += g * zv; offe += g * ze
-json.dump(dict(variant=V, g=G, src={k: SRC[k] for k in G if k in SRC}, swap=(("fm_f24 (NOSWAP)",) if os.environ.get("NOSWAP") else ("magpie_f24jb015bu03", "06906e8d", "716525fe")), winsor=os.environ.get("WINSOR", "1")), open(f"{P}/recipe.json", "w"), indent=1)
+json.dump(dict(variant=V, g=G, src={k: SRC[k] for k in G if k in SRC}, swap=(("fm_f24 (NOSWAP)",) if os.environ.get("NOSWAP") else ("magpie_f24jb015bu03", "06906e8d", "716525fe")), winsor=os.environ.get("WINSOR", "1"), kept_json=os.environ.get("KEPT_JSON", "box/work/box3/repro/kept_combo14a_local.json")), open(f"{P}/recipe.json", "w"), indent=1)
 np.save(f"{P}/off_va.npy", offv); np.save(f"{P}/off_ev.npy", offe)
 print(f"increment over P5: sd va {(offv - o5v).std():.4f} ev {(offe - o5e).std():.4f}", flush=True)
 if os.environ.get("NOBUILD"): sys.exit(0)
@@ -47,5 +57,5 @@ assert not os.environ.get("VA_ONLY"), "VA_ONLY refuses a CSV"
 S = "box/box3_build_va_p4.py"   # committed copy of the pinned blend / CSV writer (box2_combo_va.py lineage)
 env = dict(os.environ, OFF=f"{P}/off_va.npy:{P}/off_ev.npy:1.0", OMP_NUM_THREADS="1", BAG="16", WRITE=OUT)
 with open(f"{P}/build.log", "w") as f:
-    subprocess.run(["box/work/box3/env312/v/bin/python", S, f"{P}/out", f"{V}=box/work/box3/repro/kept_combo14a_local.json"], env=env, stdout=f, stderr=subprocess.STDOUT, check=True)
+    subprocess.run(["box/work/box3/env312/v/bin/python", S, f"{P}/out", f"{V}=" + os.environ.get("KEPT_JSON", "box/work/box3/repro/kept_combo14a_local.json")], env=env, stdout=f, stderr=subprocess.STDOUT, check=True)
 print(open(f"{P}/build.log").read().splitlines()[-2][:200])
