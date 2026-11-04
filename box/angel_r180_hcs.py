@@ -93,7 +93,7 @@ elif MODE == "rows":
     say(f"ROWS: cut {CUT}, {len(sev) // 10:,} events; raw alpha mean {col.mean():+.4f} sd {col.std():.4f} (val {A_MU:+.4f} / {A_SD:.4f})")
 else:
     E = np.load(f"{D_}/eval.npz"); eu, erv = E["e_user"].astype(np.int64), E["r_ev"].astype(np.int64)
-    assert (erv.reshape(-1, 10) == np.arange(len(eu))[:, None]).all(), "eval.npz rows are not r_ev blocks of 10"
+    assert (np.bincount(erv, minlength=len(eu)) == 10).all(), "eval.npz: not 10 rows per event"   # any row order: col = alpha[user of row's event]
     a_c, _ = laplace(np.flatnonzero(e_ts < CUT), beta, mu, tau2); col = a_c[eu][erv]
     say(f"FINAL: cut {CUT}, {len(eu):,} eval events; raw alpha mean {col.mean():+.4f} sd {col.std():.4f} (val {A_MU:+.4f} / {A_SD:.4f})")
 col = ((col - A_MU) / A_SD).astype(np.float32)
