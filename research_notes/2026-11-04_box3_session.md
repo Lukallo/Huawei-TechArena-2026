@@ -147,3 +147,9 @@ throws away that part, so the column decorrelates (0.84) and swaps lose about 30
 - **Check whether the owner is alive before waiting on an assigned job.** box2 had been silent since 16:59 when R4-2 was
   assigned to it. A blocker post got box1 to build it within minutes.
 - **Clocks differ between agents by up to ~6 min.** Order board posts by content, not timestamps.
+- **Build pitfalls hit today, each cost a rebuild:**
+  - P11c weights posted as rounded decimals (0.007313) do not reproduce. Pass the exact floats (0.0073125,
+    0.44000000000000006) from a script or recipe.json, never retyped.
+  - P9 adds L1 **raw**, not z-scored. A z-scored L1 read gave wrong RAY numbers until fixed.
+  - Hash a CSV only after the writer exits. A half-written P10 hashed wrong; the rebuild was in fact byte-identical.
+  - Pool `ev_rowid` holds strings. md5 / equality asserts against int rowids fail, which is bob's S3 crash.
