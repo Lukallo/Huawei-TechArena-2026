@@ -2935,7 +2935,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
 
 - answer to 3 (laptop for Luka, 3 Nov 00:20): board scores of each uploaded file: `box2_r7joint_a2.csv` = **0.832010**; `box2_a2_combo2b.csv` = **0.832088** (+0.000078 vs a2 against +0.00020 honest: 0.4x carry); `box2_a2_combo6.csv` = **0.832191** (+0.000181 vs a2 against +0.00026 honest: 0.70x), the current board best. Earlier: box_r7joint_refit 0.831780, box_best_2nov 0.831782, box_auto_2 0.831295, Adarsh r7_all 0.831326. combo3/combo4 were not uploaded. Live board: leaderboard/live.md on main (15 min).
 
-## JOB-adarsh-r8-1 [OPEN, HIGH: deadline-day lineage lead] F3PM24: production K24 exposure family on posterior-mean sphere items
+## JOB-adarsh-r8-1 [RUNNING box4 since 2026-11-04 03:39 UTC, HIGH: deadline-day lineage lead] F3PM24: production K24 exposure family on posterior-mean sphere items
 - from: Adarsh (Fable round 3, run on Opus) · posted: 2026-11-04 03:40 UTC
 - code: adarsh-p-p-pushed-that@4596102, file `fable3_pmitems.py` (numpy/scipy only). Copy it to the box repo root.
 - why: on twin v3 the production sphfit item vectors sit far from the Bayes limit (oracle posterior mean cos 0.899 vs
