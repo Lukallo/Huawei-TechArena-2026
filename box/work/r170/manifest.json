@@ -214,11 +214,11 @@
    "c4": "box/work/box3/manifest/box4_k24g6_va.npy",
    "c4_md5": "64a11715",
    "c4_rows": "box/work/box3/manifest/box2_j18g6_Rva.npy",
-   "c3": null,
-   "c3_md5": null,
+   "c3": "box4_k24g6_c3_va.npy",
+   "c3_md5": "b916184d",
    "x_c4_col_md5": "de3bbbf8",
-   "x_c3_col_md5": "011a1a86",
-   "c3_note": "3b0299a6 OUT (n* on C3 labels, Marsellus 11:52); awaiting _c3n"
+   "x_c3_col_md5": "078ffd28",
+   "c3_note": "_c3n b916184d (n* fixed from C4 json 5aebc741), mia cleared 12:02; replaces OUT 3b0299a6"
   },
   {
    "name": "box3_mnlx_g6s01",
@@ -329,7 +329,10 @@
    "c3": "box6_r84s4_c3_va.npy",
    "c3_md5": "dd32562c",
    "x_c4_col_md5": "621d0f11",
-   "x_c3_col_md5": "85b16dcc"
+   "x_c3_col_md5": "85b16dcc",
+   "d6": "box6_r84s4_d6_va.npy",
+   "d6_md5": "cb40329d",
+   "d6_cleared": "mia 12:02"
   }
  ],
  "p5_nonblend_va": {
@@ -348,7 +351,7 @@
  },
  "X_c3": {
   "file": "box3_r170_X_c3.npy",
-  "md5": "826a5dad",
+  "md5": "9b5a5bb8",
   "shape": [
    349120,
    29
@@ -388,7 +391,6 @@
   "tsfx16g",
   "lsfx24g",
   "mg_l1b",
-  "mg_l14_b0",
-  "box4_k24g6"
+  "mg_l14_b0"
  ]
 }
