@@ -187,3 +187,4 @@ owns: rglgb rinse (R1-R4), Q49 (BPMF/WALS sibling of rglgb), Q50 (LightGCN), B6/
 - 2026-11-04 01:07 UTC magpie R142 CLAIMED (box3 gate): blend own event-mean ADD h*M (stand-in +0.000031 4/4 over combo9+f24+R102).
 - 2026-11-04 01:32 UTC magpie R146 CLAIMED (box3 gate on P5): per-user beta f24 (beta_u = 14 exp(BUA z(log1p evidence))), stand-in SWAP +0.000052 (0.2) / +0.000061 (0.3) 4/4 P 1.00.
 - 2026-11-04 01:33 UTC magpie R110(b) DEAD (box1 final 01:32): Langevin posterior with item intercepts, offset below the +0.0002 stop rule.
+- 2026-11-04 01:49 UTC magpie R146 KEPT: per-user beta f24 SWAP confirmed on P5 (box1 +0.00009 4/4, box4 confirm halves); R147 WANY0 extra not confirmed.
