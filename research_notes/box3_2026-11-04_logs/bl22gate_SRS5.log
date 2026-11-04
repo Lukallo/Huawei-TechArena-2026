@@ -1,0 +1,15 @@
+base (B+L22 val side) AUC 0.819550; P5 0.819354
+g per train half: [0.005, 0.02, 0.015, 0.01]
+BL22GATE STANDARD: select [+23.6 -16.8] confirm [+18.4 +24.2]e-6 confirm mean +0.0000213; P 0.878 p10 -0.0000022  FAIL
+BL22GATE DELAY-WEIGHTED: select [+18.2 -78.5] confirm [-2.2 -4.5]e-6 confirm mean -0.0000033; P 0.436 p10 -0.0000338  FAIL
+BL22GATE ACTIVITY: select [+23.7 -19.9] confirm [+15.3 +25.2]e-6 confirm mean +0.0000202; P 0.846 p10 -0.0000058  PASS
+BL22GATE per-delay-day (confirm halves): d0 +22.8 d1 +52.9 d2 -54.0e-6
+BL22GATE LEG5 variance cost: g 0.0125 bar +0.0000250 vs confirm mean +0.0000213  FAIL
+d6 base (B+L22 at shipped scales) fresh AUC 0.844307
+g on all C4: 0.015
+  d6 half: scales control {'f24': 1.25, 'r102': 0.5, 'w6b': 0.5, 'r95': 0.5} arm {'f24': 1.25, 'r102': 0.5, 'w6b': 1.0, 'r95': 0.5} delta +0.0000490
+  d6 half: scales control {'f24': 1.5, 'r102': 0.0, 'w6b': 0.75, 'r95': 1.0} arm {'f24': 1.5, 'r102': 0.0, 'w6b': 1.0, 'r95': 1.0} delta +0.0000907
+  d6 half: scales control {'f24': 1.25, 'r102': 0.0, 'w6b': 0.5, 'r95': 0.75} arm {'f24': 1.5, 'r102': 0.0, 'w6b': 0.75, 'r95': 0.75} delta +0.0001070
+  d6 half: scales control {'f24': 1.25, 'r102': 0.5, 'w6b': 1.0, 'r95': 0.5} arm {'f24': 1.5, 'r102': 0.5, 'w6b': 1.25, 'r95': 0.5} delta +0.0000271
+BL22GATE D6 fresh CALIBRATED: delta +0.0000684 halves [+49.0 +90.7 +107.0 +27.1]e-6 P 1.000  PASS
+BL22GATE VERDICT: standard False delay-weighted False activity True d6 True variance-cost False -> FAIL
