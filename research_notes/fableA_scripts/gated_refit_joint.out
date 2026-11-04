@@ -1,0 +1,8 @@
+B+L22 val 0.819550; gate lag >= 48.0 h covers 0.083 of val rows; P5 rebuild 0.819354
+J40d+J26: counts of [J40d,J26,i2c] ctl [[np.float64(14.0), np.float64(7.0), np.float64(0.0)], [np.float64(14.0), np.float64(4.0), np.float64(9.0)]] arm [[np.float64(14.0), np.float64(8.0), np.float64(0.0)], [np.float64(12.0), np.float64(6.0), np.float64(8.0)]]
+   P5-level arm-ctl: halves [30.3 16.6 11.9 10.9] mean +17.4 | dw [54.3 31.4 33.9  8.4] | aw [31.5 16.4 13.2 11.4] | lag>=48 slice [ 86.  -1. 110. 118.] | lag<48 [19. 12.  1. 10.] | boot P [0.97 0.88 0.82 0.77]
+   transplanted on B+L22: Δ +12.2 halves [20.   4.7 12.7 12. ] boot P [0.92 0.66 0.82 0.8 ]
+all3: counts of [J40d,J26,i2c] ctl [[np.float64(14.0), np.float64(7.0), np.float64(0.0)], [np.float64(14.0), np.float64(4.0), np.float64(9.0)]] arm [[np.float64(14.0), np.float64(8.0), np.float64(0.0)], [np.float64(12.0), np.float64(6.0), np.float64(8.0)]]
+   P5-level arm-ctl: halves [28.3 19.2 11.9 10.9] mean +17.6 | dw [48.6 33.6 33.9  8.4] | aw [29.6 19.2 13.2 11.4] | lag>=48 slice [ 77.  27. 110. 118.] | lag<48 [18. 12.  1. 10.] | boot P [0.96 0.9  0.82 0.77]
+   transplanted on B+L22: Δ +12.4 halves [18.2  7.5 12.6 11.8] boot P [0.89 0.69 0.82 0.8 ]
+CTL refit vs shipped P5 (how far the per-half refit is from the shipped counts): [-102.4 -171.9  -69.5 -143.2]
