@@ -1,6 +1,6 @@
 # Phase 1 leaderboard (semi-live)
 
-Fetched 2026-11-04 17:33 UTC. 74 teams. Changes since the previous fetch are marked.
+Fetched 2026-11-04 17:48 UTC. 74 teams. Changes since the previous fetch are marked.
 
 **Learn2RecSmartly: #17 at 0.832820.** #15 is 0.833054, so we are below the line by 0.000234.
 
@@ -9,12 +9,12 @@ Fetched 2026-11-04 17:33 UTC. 74 teams. Changes since the previous fetch are mar
 | 1 | Latent Space | 0.834673 |  |
 | 2 | NextToken | 0.834618 |  |
 | 3 | Cybots | 0.834612 |  |
-| 4 | Access [-1] | 0.834506 |  |
+| 4 | Access [-1] | 0.834569 | +0.000063 |
 | 5 | The Dark Triad | 0.833869 |  |
 | 6 | CSDT | 0.833477 |  |
-| 7 | Him-An | 0.833476 | +0.011455 |
-| 8 | SSS | 0.833410 | +0.000403 |
-| 9 | prjkt-avengers | 0.833184 | +0.000021 |
+| 7 | Him-An | 0.833476 |  |
+| 8 | SSS | 0.833410 |  |
+| 9 | prjkt-avengers | 0.833184 |  |
 | 10 | Technological University Dublin | 0.833180 |  |
 | 11 | Team Signal | 0.833103 |  |
 | 12 | Slopify⁶⁷ | 0.833097 |  |
@@ -72,7 +72,7 @@ Fetched 2026-11-04 17:33 UTC. 74 teams. Changes since the previous fetch are mar
 | 64 | TCD Top-K | 0.815085 |  |
 | 65 | giv us j*b | 0.815077 |  |
 | 66 | EVA-1 | 0.812993 |  |
-| 67 | limerick_legends | 0.811698 | +0.000426 |
+| 67 | limerick_legends | 0.811698 |  |
 | 68 | UnevenGradient | 0.811629 |  |
 | 69 | Huawei TUDers | 0.810459 |  |
 | 70 | ANAtropy | 0.806421 |  |
