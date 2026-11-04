@@ -164,7 +164,9 @@ C3R = np.load("box3_c3_rows.npy"); C3Y = np.load("box3_c3_y.npy")
 assert hashlib.md5(open("box3_c3_rows.npy","rb").read()).hexdigest()[:8] == "a75a00e6"
 assert hashlib.md5(open("box3_c3_y.npy","rb").read()).hexdigest()[:8] == "69228ea1"
 rid = np.load("box5_rg_train_rowid.npy")   # element k = rg train.csv rowid of train.npz row k (box5 08:17, md5 903f9fdb)
-T = np.load("data/train.npz"); assert np.array_equal(T["e_ts"][T["r_ev"]][C3R][::10], np.repeat(T["e_ts"][T["r_ev"]][C3R].reshape(-1,10)[:,0],10)), "c3 rows not 10-row blocks"
+T = np.load("data/train.npz"); _e = T["r_ev"][C3R].reshape(-1,10); assert (_e == _e[:, :1]).all(), "c3 rows not 10-row event blocks"
+_trs = sorted(set(glob.glob(f"{F}/train_*_day_{SC}.parquet") + glob.glob(f"{F}/train_*_first_{SC}.parquet")))
+assert len(_trs) == 4, f"expected exactly 4 C3 train frames (C1,C2 x day,first), got {len(_trs)}: {_trs}"
 lo, hi = 1737590400, 1737676800; ts = T["e_ts"][T["r_ev"]][C3R]
 assert (ts >= lo).all() and (ts < hi).all(), "c3 rows outside [C3, C4)"
 keys = rid[C3R].astype(str)
