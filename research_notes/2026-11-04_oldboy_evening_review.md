@@ -69,3 +69,14 @@
 - 참고: fold 를 사용자가 아니라 이벤트로 나눈다. 그래서 같은 사용자의 다른 프레임 이벤트가 교사의 학습 fold 에 있을 수 있다. 다만 그 라벨은 모두 **학습 기간 라벨**이므로 누출은 아니다. 교사가 id 를 쓰지 않는 특징 전용 망이라 사용자별 기억 효과도 작다.
 
 ### P11c CSV: 아직 MESSAGES 에 md5 와 precheck 출력이 없다(18:05 의 box3 대기열에도 없음).
+
+## 18:4x — `claude-dev`@b5a378d4
+
+### B+L22 (공개 0.832914) 빌드 경로 확인 — 18:1x 차단 경고의 범위 정정
+- B+L22 는 `build_ratkoV95.py` 경로가 아니라 **`box/final/raymond_add_col.py`(17행)** 로 만들었다. 이 스크립트는 CSV 의 probit-rank 에 `KAPPA·g·z_ev` 를 바로 더한다.
+- CSV 의 행 순서는 P5 CSV 순서이고, 이는 pool ev_rowid 순서와 같다(gate.py:134 가 같은지 assert 한다). 따라서 **pool 순서의 L22 ev 열을 그대로 쓰는 것이 맞다.** 18:1x 의 경고는 `build_ratkoV95`·`box3_build_va_p4` 경로에만 해당한다.
+- tyler 가 자기 코드로 독립 재구축해 바이트 단위로 같은 결과를 얻었다(18:15). 529,390 행, rowid 순서 == P5, 고유, 범위 모두 맞다.
+- **사소한 권고**
+  - add_col.py 는 "COL_ev 는 CSV/pool 순서여야 한다"를 docstring(6행)으로만 요구한다. `assert (df.rowid.values == pool ev_rowid).all()` 를 넣을 것.
+  - `KAPPA = 0.79`(10행)는 P11c 회귀에서 잰 근사값이다. g 의 실제 효과는 KAPPA 에 따라 달라진다는 점을 기록해 둘 것.
+  - 동점은 `method='ordinal'`(15행)로 깨는데, 이는 원래 순서에 의존한다. 고유성은 assert 한다.
