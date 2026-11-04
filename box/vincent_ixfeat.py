@@ -47,6 +47,7 @@ def bm25_svd(k):
     u, s, vt = svds(X, k=k, random_state=0)
     U = u * s; V = vt.T.copy()
     U /= np.linalg.norm(U, axis=1, keepdims=True) + 1e-12; V /= np.linalg.norm(V, axis=1, keepdims=True) + 1e-12
+    if os.environ.get('SLATE'): np.save(f'vin/V_svd{k}_{SIDE}.npy', V.astype(np.float32))
     return (U[users] * V[items]).sum(1)
 
 def ppmi_svd(k):
@@ -58,12 +59,15 @@ def ppmi_svd(k):
     P = csr_matrix((pm[keep], (r[keep], c[keep])), shape=(NI, NI))
     u, s, vt = svds(P, k=k, random_state=0); E = u * np.sqrt(s)
     E /= np.linalg.norm(E, axis=1, keepdims=True) + 1e-12
+    if os.environ.get('SLATE'): np.save(f'vin/V_ppmi{k}_{SIDE}.npy', E.astype(np.float32))
     Uu = np.zeros((NU, k)); np.add.at(Uu, ku, E[kit]); Uu /= np.linalg.norm(Uu, axis=1, keepdims=True) + 1e-12
     return (Uu[users] * E[items]).sum(1)
 
-F = {"t_svd24": bm25_svd(24), "t_svd8": bm25_svd(8), "t_ppmi16": ppmi_svd(16)}
 if os.environ.get("MORE"):
     F = {f"t_svd{k}": bm25_svd(k) for k in (16, 32, 48)}; F.update({f"t_ppmi{k}": ppmi_svd(k) for k in (8, 32)})
+else:
+    F = {"t_svd24": bm25_svd(24), "t_svd8": bm25_svd(8), "t_ppmi16": ppmi_svd(16)}
+if os.environ.get("SLATE"): raise SystemExit
 print("taste built", list(F), flush=True)
 
 # --- user evidence
