@@ -1,0 +1,258 @@
+{
+ "c3_rows": {
+  "file": "box3_c3_rows.npy",
+  "md5": "a75a00e6"
+ },
+ "c3_y": {
+  "file": "box3_c3_y.npy",
+  "md5": "69228ea1"
+ },
+ "members": [
+  {
+   "name": "tsfx24g",
+   "w": 1,
+   "c4": "adx/pool_rg/pool_r6_rg.npz:va_tsfx24g",
+   "c3": null,
+   "c3_md5": null
+  },
+  {
+   "name": "mnlx_lsf_k24_seed0",
+   "w": 4,
+   "c4": "adx/pool_rg/pool_r6_rg.npz:va_mnlx_lsf_k24_seed0",
+   "c3": null,
+   "c3_md5": null
+  },
+  {
+   "name": "mnlx_tsf_k16_seed0",
+   "w": 5,
+   "c4": "adx/pool_rg/pool_r6_rg.npz:va_mnlx_tsf_k16_seed0",
+   "c3": null,
+   "c3_md5": null
+  },
+  {
+   "name": "mnlx_tsf_k20_seed0",
+   "w": 3,
+   "c4": "adx/pool_rg/pool_r6_rg.npz:va_mnlx_tsf_k20_seed0",
+   "c3": null,
+   "c3_md5": null
+  },
+  {
+   "name": "mnlx_warm_k12_seed0",
+   "w": 2,
+   "c4": "adx/pool_rg/pool_r6_rg.npz:va_mnlx_warm_k12_seed0",
+   "c3": null,
+   "c3_md5": null
+  },
+  {
+   "name": "tsfxw14g",
+   "w": 1,
+   "c4": "adx/pool_rg/pool_r6_rg.npz:va_tsfxw14g",
+   "c3": null,
+   "c3_md5": null
+  },
+  {
+   "name": "tsfx20g",
+   "w": 2,
+   "c4": "adx/pool_rg/pool_r6_rg.npz:va_tsfx20g",
+   "c3": null,
+   "c3_md5": null
+  },
+  {
+   "name": "tsfx16g",
+   "w": 8,
+   "c4": "adx/pool_rg/pool_r6_rg.npz:va_tsfx16g",
+   "c3": null,
+   "c3_md5": null
+  },
+  {
+   "name": "lsfx24g",
+   "w": 6,
+   "c4": "adx/pool_rg/pool_r6_rg.npz:va_lsfx24g",
+   "c3": null,
+   "c3_md5": null
+  },
+  {
+   "name": "rglgb",
+   "w": 16,
+   "c4": "adx/pool_rg/pool_r6_rg.npz:va_rglgb",
+   "c3": "rglgb_c3_va.npy",
+   "c3_md5": "db98c0cc"
+  },
+  {
+   "name": "mg_l1b",
+   "w": 2.0,
+   "c4": "box/work/box3/manifest/r7jr_mg_l1b_val.npy",
+   "c4_md5": "5c9128a0",
+   "c4_rows": "box/work/box3/manifest/box1_rgxg6_Rva.npy",
+   "c3": null,
+   "c3_md5": null
+  },
+  {
+   "name": "box5_r18_k20g6",
+   "w": 8.0,
+   "c4": "box/work/box3/c13in/box5_r18_k20g6_va.npy",
+   "c4_md5": "9a7442ce",
+   "c4_rows": "box/work/box3/c13in/box5_r18_k20g6_Rva.npy",
+   "c3": "box5_r18_k20g6_c3_va.npy",
+   "c3_md5": "c1dd6367"
+  },
+  {
+   "name": "mg_l14_b0",
+   "w": 4.0,
+   "c4": "box/work/box3/manifest/r7jr_mg_l14_b0_val.npy",
+   "c4_md5": "5e4c8c34",
+   "c4_rows": "box/work/box3/manifest/box1_rgxg6_Rva.npy",
+   "c3": null,
+   "c3_md5": null
+  },
+  {
+   "name": "l15_l1xm",
+   "w": 4.0,
+   "c4": "box/work/box3/manifest/r7jr_l15_l1xm_val.npy",
+   "c4_md5": "ee2be231",
+   "c4_rows": "box/work/box3/manifest/box2_j18g6_Rva.npy",
+   "c3": null,
+   "c3_md5": null
+  },
+  {
+   "name": "l15_l14xm",
+   "w": 8.0,
+   "c4": "box/work/box3/manifest/r7jr_l15_l14xm_val.npy",
+   "c4_md5": "dc8ed4cb",
+   "c4_rows": "box/work/box3/manifest/box2_j18g6_Rva.npy",
+   "c3": null,
+   "c3_md5": null
+  },
+  {
+   "name": "rggen",
+   "w": 2.0,
+   "c4": "box/work/box3/manifest/r7jr_rggen_val.npy",
+   "c4_md5": "6c0642b5",
+   "c4_rows": "box/work/box3/manifest/box1_rgxg6_Rva.npy",
+   "c3": "rggen_c3_va.npy",
+   "c3_md5": "dac9a384"
+  },
+  {
+   "name": "box2_l15_l14hg6",
+   "w": 8.0,
+   "c4": "box/work/box3/manifest/box2_l15_l14hg6xm_va.npy",
+   "c4_md5": "da15ff6d",
+   "c4_rows": "box/work/box3/manifest/box2_j18g6_Rva.npy",
+   "c3": null,
+   "c3_md5": null
+  },
+  {
+   "name": "box2_j18g6x",
+   "w": 8.0,
+   "c4": "box/work/box3/manifest/box2_j18g6x_va.npy",
+   "c4_md5": "8976bdc7",
+   "c4_rows": "box/work/box3/manifest/box2_j18g6_Rva.npy",
+   "c3": null,
+   "c3_md5": null
+  },
+  {
+   "name": "box3_i2c_r18gb1_g6s4",
+   "w": 8.0,
+   "c4": "box/work/i2c_r18gb1/fam_i2c_r18gb1_g6s4_pva_bag.npy",
+   "c4_md5": "017aba2a",
+   "c4_rows": "box/work/i2c_r18gb1/fam_i2c_r18gb1_g6s4_Rva.npy",
+   "c3": null,
+   "c3_md5": null
+  },
+  {
+   "name": "box4_k24g6",
+   "w": 8.0,
+   "c4": "box/work/box3/manifest/box4_k24g6_va.npy",
+   "c4_md5": "64a11715",
+   "c4_rows": "box/work/box3/manifest/box2_j18g6_Rva.npy",
+   "c3": "box4_k24g6_c3_va.npy",
+   "c3_md5": "3b0299a6"
+  },
+  {
+   "name": "box3_mnlx_g6s01",
+   "w": 8.0,
+   "c4": "box/work/box3/manifest/box3_mnlx_g6s01_va.npy",
+   "c4_md5": "3188a6e3",
+   "c4_rows": "box/work/box3/manifest/box2_j18g6_Rva.npy",
+   "c3": "box3_mnlx_g6s01_c3_va.npy",
+   "c3_md5": "d2731711"
+  },
+  {
+   "name": "box4_mnlx_g6s23s4",
+   "w": 8.0,
+   "c4": "box/work/box3/c13in/box4_mnlx_g6s23s4_va.npy",
+   "c4_md5": "ba6c9828",
+   "c4_rows": "box/work/box3/c13in/box4_mnlx_g6s23s4_Rva.npy",
+   "c3": "box4_mnlx_g6s23s4_c3_va.npy",
+   "c3_md5": "af22cc66"
+  },
+  {
+   "name": "box6_mnlx_g6k20s23",
+   "w": 8.0,
+   "c4": "box/work/box3/manifest/box6_mnlx_g6k20s23_va.npy",
+   "c4_md5": "77080165",
+   "c4_rows": "box/work/box3/manifest/box2_j18g6_Rva.npy",
+   "c3": "box6_mnlx_g6k20s23_c3_va.npy",
+   "c3_md5": "f346f10c"
+  },
+  {
+   "name": "box5_mnlx_g6s01_k16",
+   "w": 8.0,
+   "c4": "box/work/box3/manifest/box5_mnlx_g6s01_k16_va.npy",
+   "c4_md5": "f7452c08",
+   "c4_rows": "box/work/box3/manifest/box2_j18g6_Rva.npy",
+   "c3": "box5_mnlx_g6s01_k16_c3_va.npy",
+   "c3_md5": "ba7d0b41"
+  },
+  {
+   "name": "rgxg6",
+   "w": 4.0,
+   "c4": "box/work/box3/manifest/box1_rgxg6_va.npy",
+   "c4_md5": "9479d457",
+   "c4_rows": "box/work/box3/manifest/box1_rgxg6_Rva.npy",
+   "c3": "rgxg6_c3_va.npy",
+   "c3_md5": "0ba31c01"
+  },
+  {
+   "name": "box6_j26k20a",
+   "w": 8.0,
+   "c4": "box/work/box3/manifest/box6_j26k20a_va.npy",
+   "c4_md5": "70bee199",
+   "c4_rows": "box/work/box3/manifest/box2_j18g6_Rva.npy",
+   "c3": "box6_j26k20a_c3_va.npy",
+   "c3_md5": "8eafb593"
+  },
+  {
+   "name": "box6_j26k24r18gs4",
+   "w": 8.0,
+   "c4": "box/work/box3/c13in/box6_j26k24r18gs4_va.npy",
+   "c4_md5": "a11010c3",
+   "c4_rows": "box/work/box3/c13in/box6_j26k24r18g_Rva.npy",
+   "c3": "box6_j26k24r18gs4_c3_va.npy",
+   "c3_md5": "7a967fb8"
+  },
+  {
+   "name": "box5_r18j40dk16s4",
+   "w": 8.0,
+   "c4": "box/work/box3/c13in/box5_r18j40dk16s4_va.npy",
+   "c4_md5": "89709208",
+   "c4_rows": "box/work/box3/c13in/box5_r18j40dk16s4_Rva.npy",
+   "c3": "box5_r18j40dk16s4_c3_va.npy",
+   "c3_md5": "c90c9b6b"
+  },
+  {
+   "name": "box6_r84s4",
+   "w": 8.0,
+   "c4": "box/work/box3/c13in/box6_r84s4_va.npy",
+   "c4_md5": "62a840b1",
+   "c4_rows": "box/work/box3/c13in/box6_r84s4_Rva.npy",
+   "c3": null,
+   "c3_md5": null
+  }
+ ],
+ "p5_nonblend_va": {
+  "file": "box3_P5_nonblend_va.npy",
+  "md5": "0b9b8168",
+  "def": "R(a1terms) + 0.105 J(j14cen) + OFF_P5 (probe_p5/off_va), pool va_rowidx order; P5_va = probit(rank(blend)) + this"
+ }
+}
