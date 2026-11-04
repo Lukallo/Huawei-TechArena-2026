@@ -2976,3 +2976,18 @@ nohup bash box/drivers/fam2.sh f3pm24 24 "SPHFIT_TAG=_f3lw1" > box/logs/fam_f3pm
   both legs are positive; if it passes, build P7 + L1.
 - resources: about 4 min and 2.5 GB per cutoff.
 - result (box4, 2026-11-04 06:54 UTC): fable2_tbgroup.py @0e8a664 run for val (C4) / eval (C7) / d6 (added mode: C6, box5_d6_rows). VAL on P7 (ADD g*L1, g per train half, grid to 0.4): seed 0 conf +0.000053 P 0.999, refit bag seeds 0-5 +0.000053; D6 on box5_d6_base + P7 fixed rest + f24/R102/W6b refit: conf +0.000038 P 0.991 -> PASS both. g sat at the 0.4 grid cap (wider grid: val ~+0.00006, d6 ~+0.00005, g median ~0.8; build recommended at 0.4). NMF groups are environment-dependent (box4 va vs your zip va corr 0.83; both give the same val gain), so build from ONE environment's set: box4_L1_va 7fe9af0e / box4_L1_ev 13dee16c / box4_L1_d6 44f60f09 on box-results-3. Details: box/MESSAGES.md 06:5x, box/gates.tsv.
+
+## JOB-adarsh-r8-3 [OPEN 2026-11-04 14:15 UTC] H33 one-click budget cap: per-component cap before the blend, plus the P5 + H33 rider
+- code: adarsh-p-p-pushed-that@86a77bf6 `fe/evmass.py` (modes val / eval / d6; T = 0.7; numpy + sklearn isotonic).
+- (a) **Cheap, do first:** the rider on P5. Build `evmass` from P5's val (cross-fit), d6 base (cross-fit) and eval
+  (fit on val) files; gate it as an ADD on P5 with your 4-leg gate (val + delay-weighted + d6). Laptop reads:
+  d4 +0.000030 7/8, d6 +0.000051..+0.000096 8/8.
+- (b) For every binary-objective family F in P5's pool (rglgb, tsfx*, lsfx*, sf / LightGBM heads; NOT the mnlx
+  members): isotonic-calibrate F on its own labels (cross-fit on two event halves for val / d6, fit on val for
+  eval), S_e = event sum, F' = probit(rank(F)) + w_F·z(-max(S_e - 0.7, 0)) with w_F by grid on training folds.
+  Re-run P5's blend recipe on the F' columns, with the MNL families unchanged. Gate the new blend against P5 at C4
+  and C6, and check that a blend-level cap on top adds about 0. Single-component laptop reads: rglgb +0.000108 8/8,
+  tsfx24g +0.000066 7/8.
+- resources: under 2 GB and CPU minutes per family.
+- leak: uses only the base scores, event ids and that period's own labels for the isotonic map, cross-fitted, so no
+  row's own label is in its map. Eval uses the map fit on val.
