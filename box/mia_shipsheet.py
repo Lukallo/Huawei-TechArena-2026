@@ -145,9 +145,7 @@ out += ["## What could go wrong", "",
         "0.1 / 99.9 pct bounds the tail; the event-level shift itself is AUC-relevant only across events.",
         "- **Posterior offsets trend with delay** (jb015bu03 / W6b continue smoothly onto eval days 3-6, vincent 03:35): no "
         "extrapolation cliff seen, but eval's long-delay tail isn't covered by val.",
-        "- **Seed-0 split is generous** (box3 03:11: seed 0 > seeds 1-5). Read the seed-bag mean, not seed 0.",
-        "- **Licence.** rglgb (Russ-YANG / hw_comp, no licence) is still a P5 member; slateatt (which used it as an attraction "
-        "model) is OUT of this set. Luka's call on line B stands (Marsellus 02:00)."]
+        "- **Seed-0 split is generous** (box3 03:11: seed 0 > seeds 1-5). Read the seed-bag mean, not seed 0."]
 for n in F.get("notes", []):
     out.append(f"- {n}")
 out += ["", f"_Sources: recipe `{recipe_p}` ({'found' if R else 'missing'}), build.log `{blog_p}` ({'found' if blog else 'missing'}), "
