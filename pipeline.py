@@ -154,7 +154,17 @@ def build(c, D, evs, with_label):
     i_imp = np.bincount(Ti, minlength=NI).astype(F32); i_clk = np.bincount(Ti, Ty, NI).astype(F32)
     u_imp = np.bincount(Tu, minlength=NU).astype(F32); u_clk = np.bincount(Tu, Ty, NU).astype(F32)
     F["i_imp"] = i_imp[it]; F["i_clk"] = i_clk[it]
-    F["i_ctr"] = (i_clk[it] + 20 * gctr) / (i_imp[it] + 20)
+    # angel R185/L3 arm B (ICTR_EB=1, default off = shipped behaviour): empirical-Bayes Beta prior for the item CTR instead of the
+    # fixed 20 pseudo-impressions at gctr. Method of moments on items with >= 5 impressions < c (labels < c only, like R102's prior):
+    # a + b = m(1-m)/excess_var - 1 (~260 at C4, ~320 at C7), centre m; itb_ctr / i_ctr_2d inherit it through i_ctr. Plus the posterior sd.
+    if os.environ.get("ICTR_EB", "0") == "1":
+        _ok = i_imp >= 5; _r = i_clk[_ok] / i_imp[_ok]; _m = float(_r.mean()); _v = float(_r.var() - np.mean(_r * (1 - _r) / i_imp[_ok]))
+        _s = float(np.clip(_m * (1 - _m) / max(_v, 1e-7) - 1, 20, 5000)); _a, _b = _m * _s, (1 - _m) * _s
+        print(f"ICTR_EB: item CTR Beta prior a+b {_s:.1f} (mean {_m:.4f}, {int(_ok.sum())} items >= 5 imps, cut {c})", flush=True)
+        _pa = (i_clk[it] + _a) / (i_imp[it] + _s); F["i_ctr"] = _pa.astype(F32)
+        F["i_ctr_sd"] = np.sqrt(_pa * (1 - _pa) / (i_imp[it] + _s + 1)).astype(F32)
+    else:
+        F["i_ctr"] = (i_clk[it] + 20 * gctr) / (i_imp[it] + 20)
     F["u_imp"] = u_imp[u]; F["u_clk"] = u_clk[u]
     F["u_ctr"] = (u_clk[u] + 5 * gctr) / (u_imp[u] + 50)
     # properly smoothed (prior of 50 impressions at the global CTR); the old u_ctr shrinks toward gctr/10
