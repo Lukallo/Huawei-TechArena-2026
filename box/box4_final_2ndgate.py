@@ -29,7 +29,7 @@ COMP = {"swap_jb015": (0.07, L("magpie_f24jb015bu03_va.npy")), "gA5": (0.0375, g
         "gA2_iage_hlen_E": (-0.0125, L("box1_gA2_T3_i_age_x_h_len_E_va.npy")), "slateatt": (-0.02, L("../box4_r98/vin/vincent_slateatt_va.npy"))}
 if os.environ.get("EXTRA"):   # EXTRA=tag:file:g (file in gF dir), added to the FINAL set
     for x in os.environ["EXTRA"].split(","):
-        t, f, g = x.split(":"); COMP[t] = (float(g), L(f))
+        t, f, g = x.split(":"); COMP[t] = (float(g.rstrip("z")), zs(L(f)) if g.endswith("z") else L(f))   # g suffix z = z-score the file
 for t in [x for x in os.environ.get("DROP", "").split(",") if x]:   # DROP=tag,tag removes components from the set
     COMP.pop(t)
 F24 = H.F24
