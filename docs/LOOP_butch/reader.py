@@ -11,7 +11,7 @@ from scipy.special import ndtri
 from wauc import Sc, E
 L = lambda f: np.load(f).astype(np.float64).ravel(); u = lambda v: rankdata(v) / len(v)
 base = os.environ.get("BASE", "bl22")
-s = {"ray": lambda: ndtri(rankdata(0.6 * u(L("/root/w/dl/box2_PROBE_P5_va.npy")) + 0.4 * u(L("/root/w/cand/box2_PROBE_P9_va.npy"))) / (E * 10 + 1)), "p5": lambda: L("/root/w/dl/box2_PROBE_P5_va.npy"), "bl22": lambda: L("/root/w/dl/box5_BL22_va.npy")}[base]()
+s = {"ray": lambda: ndtri(rankdata(0.6 * u(L("/root/w/dl/box2_PROBE_P5_va.npy")) + 0.4 * u(L("/root/w/cand/box2_PROBE_P9_va.npy"))) / (E * 10 + 1)), "p5": lambda: L("/root/w/dl/box2_PROBE_P5_va.npy"), "bl22": lambda: L("/root/w/dl/box5_BL22_va.npy")}[base]() if not base.endswith(".npy") else L(base)
 c = L(sys.argv[1])
 if len(sys.argv) > 2 and sys.argv[2] != "-":   # remap to pool va order
     vri = np.load("/root/w/c14a_vri.npy") if os.path.exists("/root/w/c14a_vri.npy") else np.load("/root/w/dl/c14a/va_rowidx.npy")
