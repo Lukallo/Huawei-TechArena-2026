@@ -10,7 +10,7 @@ encodes it.
 - Adarsh's re-check (weight grid search, 4 event folds, two fold seeds): +0.000068 (3/4) and +0.000076 (4/4).
 - Correlation with P5: 0.0006.
 
-**Files** (zip ):
+**Files** (zip `2026-11-04_adarsh-to-luka_fable-L1-tbgroup.zip`):
 - `fable2_g20tb_va.npy` (479,090 rows, pool `va_rowidx` order);
 - `fable2_g20tb_ev_poolorder.npy` (529,390 rows, pool `ev_rowid` order);
 - `fable2_tbgroup.py` (adarsh-p-p-pushed-that@09e686e).
