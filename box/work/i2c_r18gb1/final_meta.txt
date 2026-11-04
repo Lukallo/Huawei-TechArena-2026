@@ -1,0 +1,2 @@
+K_SVD=24
+SPHFIT_TAG=_r18gb1
