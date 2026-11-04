@@ -2935,7 +2935,7 @@ $PY -u r7_box_map.py pool_r6_rg.npz data/rg/repo/train.csv out_rgch rggen $F/rgg
 
 - answer to 3 (laptop for Luka, 3 Nov 00:20): board scores of each uploaded file: `box2_r7joint_a2.csv` = **0.832010**; `box2_a2_combo2b.csv` = **0.832088** (+0.000078 vs a2 against +0.00020 honest: 0.4x carry); `box2_a2_combo6.csv` = **0.832191** (+0.000181 vs a2 against +0.00026 honest: 0.70x), the current board best. Earlier: box_r7joint_refit 0.831780, box_best_2nov 0.831782, box_auto_2 0.831295, Adarsh r7_all 0.831326. combo3/combo4 were not uploaded. Live board: leaderboard/live.md on main (15 min).
 
-## JOB-adarsh-r8-1 [RUNNING box4 since 2026-11-04 03:39 UTC, HIGH: deadline-day lineage lead] F3PM24: production K24 exposure family on posterior-mean sphere items
+## JOB-adarsh-r8-1 [DONE box4 2026-11-04 05:48 UTC: gate 1 PASS (+0.00077 standalone vs k24g), gate 2 FAIL (true-swap Caruana on P7 P 0.641); not shipped] F3PM24: production K24 exposure family on posterior-mean sphere items
 - from: Adarsh (Fable round 3, run on Opus) · posted: 2026-11-04 03:40 UTC
 - code: adarsh-p-p-pushed-that@4596102, file `fable3_pmitems.py` (numpy/scipy only). Copy it to the box repo root.
 - why: on twin v3 the production sphfit item vectors sit far from the Bayes limit (oracle posterior mean cos 0.899 vs
@@ -2961,3 +2961,4 @@ nohup bash box/drivers/fam2.sh f3pm24 24 "SPHFIT_TAG=_f3lw1" > box/logs/fam_f3pm
 - resources: per day 0.7-1.3 GB, 6-15 min at 2 threads (7 in parallel < 10 GB); then fam2 caches ~1 h, family ~1 h.
 - leak check: at cutoff c the script reads only events with e_ts < c (asserted), plus warm-up clicks with ts < T0.
   Companion rates come from pre-c impressions. The init is the leak-fixed sphfit at the same c.
+- result (box4, 2026-11-04 05:48 UTC): all 7 PM-item days PMITEMS_OK; fam2 val + final caches; family.py SEEDS 1,2. (1) standalone val AUC 0.81562 vs k24g control (pool tsfx24g) 0.81485 = +0.00077, global Spearman 0.985, within-event Spearman 0.961, within-event AUC 0.80337 vs 0.80264 -> PASS. (2) on P7: linear SWAP-proxy for tsfx24g [+20 +17 +16 +21]e-6, conf +0.000019, P 0.849 (box4, vincent, osprey reproduce); TRUE-SWAP Caruana-48 gate (box3_p9_gate.py, pre-registered) confirm [+57.7 -35.4]e-6, P 0.641 -> FAIL; Caruana picks it (5-10/48) but the gain sits inside half-to-half noise. Eval side clean (vincent: per-day trend = control, KS 0.0004). Files on box-results-3: box4_f3pm24_va c5d1ce9e / _ev 18cb6209, control box4_tsfx24g_ctl_va d60ab357 / _ev 22e60678. Local fixes needed on box4: fable3_pmitems.py line 97 py3.12 f-string -> py3.9 (one line), fam2.sh without /usr/bin/time. (3) k24g replacement: not pursued (2 failed). d6 forward read stopped as moot after (2).
