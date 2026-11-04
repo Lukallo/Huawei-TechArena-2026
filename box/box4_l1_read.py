@@ -6,7 +6,7 @@ method (same base construction, same winsorise 0.1/99.9 + z, same event-shuffle 
   (3 reps), event-bootstrap P (200), leg 5 = confirm mean net >= 2 |cost|.
   d6: fresh events (not in the C4 pool), base = BASE_D6 (box5_d6_rows order), the selected g, net / cost / bootstrap P.
   cold slice (record): events whose user has <= 2 train events before the cut (C4 val / C6 d6).
-BASE: RAY = P5_va + 0.4 (P9_va - P5_va) (raymond_transfer.py) with BASE_D6 = box3_RAY_d6_base.npy, until the B+L22 bases are released.
+BASE=BL22 (default): box5_BL22_va 80d4e368 / box5_BL22_d6 43ad953d (box5 18:24, the counted file's bases); BASE=RAY: P5 + 0.4 (P9 - P5) / box3_RAY_d6_base.
   NAME=x VA=<col va, k24 v_Rva order>@md5 [CTL_VA=<paired control>@md5] D6=<col d6, k24 d6_Rva order>@md5 [CTL_D6=..] [COLDONLY=1]
   python box/box4_l1_read.py
 Paired attribution: with CTL_*, every number is also given for (arm ADD) - (control ADD) at the same g.
@@ -21,7 +21,9 @@ R = "box/work/l1/read/"; Q = "../box4_r98/"
 GRID = [0.0125, 0.025, 0.0375, 0.05, 0.075, 0.1]
 Z = np.load(pinned("adx/pool_rg/pool_r6_rg.npz@26d29863")); y = Z["y_va"].astype(np.int8); vri = Z["va_rowidx"]; n = len(y)
 p5 = np.load(pinned("box/work/combo13/box2_PROBE_P5_va.npy@6653aceb")).astype(float); p9 = np.load(pinned(R + "box2_PROBE_P9_va.npy@1e404085")).astype(float)
-base = p5 + 0.4 * (p9 - p5)
+BASE = os.environ.get("BASE", "BL22"); assert BASE in ("BL22", "RAY")
+base = np.load(pinned(R + "box5_BL22_va.npy@80d4e368")).astype(float) if BASE == "BL22" else p5 + 0.4 * (p9 - p5)   # box5 18:24 (B+L22 counted)
+print(f"base {BASE}: AUC {((lambda s: (lambda o: ((y[o] * (np.cumsum(1 - y[o]) - (1 - y[o]))).sum() / (y.sum() * (1 - y).sum())))(np.argsort(s, kind='stable')))(base)):.6f}", flush=True)
 dw = np.load(pinned(Q + "r174/vincent_delayw_va.npy@0cdf0336")); aw = np.load(pinned(Q + "h33/butch_actw4d_fine_va.npy@bd621b61"))
 T = np.load("data/train.npz"); r_ev = T["r_ev"]; e_user = T["e_user"]; e_ts = T["e_ts"]
 ev = r_ev[vri]; assert np.all(ev.reshape(-1, 10) == ev.reshape(-1, 10)[:, :1]); E = n // 10
@@ -90,8 +92,9 @@ if os.environ.get("CTL_VA"):
 
 if os.environ.get("D6"):   # fresh-event d6 leg at the selected g
     rows6 = np.load(pinned(Q + "d6/box5_d6_rows.npy@dec258b6")); y6 = np.load(pinned(Q + "d6/box5_d6_y.npy@1d9fc130")).astype(np.int8)
-    b6 = np.load(pinned(R + "box3_RAY_d6_base.npy@eb2def67")).astype(float); ev6 = r_ev[rows6]
+    b6 = np.load(pinned(R + ("box5_BL22_d6.npy@43ad953d" if BASE == "BL22" else "box3_RAY_d6_base.npy@eb2def67"))).astype(float); ev6 = r_ev[rows6]
     fresh = ~np.isin(ev6, ev); dr = np.load("box/work/k24/d6_Rva.npy")
+    assert np.array_equal(fresh, np.load(pinned(R + "box5_d6_fresh_mask.npy@66fd0041")).astype(bool)), "fresh mask != box5's"
     def map6(col): o = np.argsort(dr); i = np.searchsorted(dr[o], rows6); assert np.array_equal(dr[o][i], rows6); return col[o][i]
     def auc6(s, m): s, yy = s[m], y6[m]; o = np.argsort(s, kind="stable"); yy = yy[o]; ng = 1 - yy; cn = np.cumsum(ng) - ng; return (yy * cn).sum() / (yy.sum() * ng.sum())
     cold6 = np.repeat(cold_mask(T0 + 6 * DAY, ev6[::10], e_user), 10)
