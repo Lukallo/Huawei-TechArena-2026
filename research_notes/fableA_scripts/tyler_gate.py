@@ -81,7 +81,8 @@ if d6p:
     # P5-like C6 base: box3_r171_X_d6 (0feebc2e; rank/N within d6, NaN = held) blended with P5's own Caruana counts (r170_final_weights.json w_p5_control_all_c4) renormalised over the 18 available, + 0.07 f24 + 0.034 W6b (no R102 / r95 d6 columns here)
     X6=np.load("dl/box3_r171_X_d6.npy").astype(float); WJ=json.load(open("dl/r170_final_weights.json")); wv=np.array(WJ["w_p5_control_all_c4"]); avail=~np.isnan(X6).any(0)
     print(f"(D6) P5-like base: {avail.sum()} of 29 members available at C6, weight covered {wv[avail].sum()/wv.sum():.3f}")
-    bl=(X6[:,avail]*wv[avail]).sum(1)/wv[avail].sum(); pb=pr(bl)+0.07*f6o+0.034*w6
+    r102_6=np.load('dl/magpie_d6_r102.npy').astype(float).ravel(); r95_6=np.load('dl/box5_r95off_d6.npy').astype(float).ravel(); assert md5('dl/magpie_d6_r102.npy')=='90894ee8' and md5('dl/box5_r95off_d6.npy')=='f7b82c80'
+    bl=(X6[:,avail]*wv[avail]).sum(1)/wv[avail].sum(); pb=pr(bl)+0.07*f6o+0.02*r102_6+1.0*r95_6+0.034*w6
     pb_old=norm.ppf(np.clip(b6,1e-6,1-1e-6))+0.07*f6o+0.034*w6
     print(f"(D6) base AUC on fresh events: P5-like {AUC(y6[np.repeat(~np.isin(r_ev[d6rows].reshape(-1,10)[:,0],evs),10)],pb[np.repeat(~np.isin(r_ev[d6rows].reshape(-1,10)[:,0],evs),10)]):.5f} vs 5-family {AUC(y6[np.repeat(~np.isin(r_ev[d6rows].reshape(-1,10)[:,0],evs),10)],pb_old[np.repeat(~np.isin(r_ev[d6rows].reshape(-1,10)[:,0],evs),10)]):.5f}"); z6=pr(n6); f6=fold(ev6); y610=y6.reshape(-1,10); pb10=pb.reshape(-1,10); z610=z6.reshape(-1,10)
     gs6=np.linspace(0,0.2,41); out=np.zeros_like(pb10); gp={}
@@ -90,7 +91,7 @@ if d6p:
         mc=np.isin(f6,conf); out[mc]=(pb10+g*z610)[mc]
     per=[AUC(y610[(f6==h)&fresh].ravel(),out[(f6==h)&fresh].ravel())-AUC(y610[(f6==h)&fresh].ravel(),pb10[(f6==h)&fresh].ravel()) for h in range(4)]
     P6=[boot(lambda s: AUC(y610[s].ravel(),out[s].ravel())-AUC(y610[s].ravel(),pb10[s].ravel()),(f6==h)&fresh,B=300,seed=10+h) for h in range(4)]
-    allm=fresh; print(f"(D6) offset-ADD on P5-like C6 base + 0.07 f24 + 0.034 W6b, fresh events, g {gp[(0,1)]:.3f}/{gp[(2,3)]:.3f}: per half e-5 {np.round(np.array(per)*1e5,1)} | pooled Δ {((AUC(y610[allm].ravel(),out[allm].ravel())-AUC(y610[allm].ravel(),pb10[allm].ravel()))*1e5):+.2f}e-5 | boot P per half {np.round(P6,2)}")
+    allm=fresh; print(f"(D6) offset-ADD on P5-like C6 base + f24 .07 + R102 .02 + r95off + W6b .034, fresh events, g {gp[(0,1)]:.3f}/{gp[(2,3)]:.3f}: per half e-5 {np.round(np.array(per)*1e5,1)} | pooled Δ {((AUC(y610[allm].ravel(),out[allm].ravel())-AUC(y610[allm].ravel(),pb10[allm].ravel()))*1e5):+.2f}e-5 | boot P per half {np.round(P6,2)}")
     d6d=(e_ts[ev6]-(C0+6*86400))/3600
     for a,b in [(0,8),(8,24),(24,200)]:
         m=fresh&(d6d>=a)&(d6d<b)
