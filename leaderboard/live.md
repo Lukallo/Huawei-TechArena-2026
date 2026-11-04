@@ -1,14 +1,14 @@
 # Phase 1 leaderboard (semi-live)
 
-Fetched 2026-11-04 02:43 UTC. 72 teams. Changes since the previous fetch are marked.
+Fetched 2026-11-04 03:58 UTC. 72 teams. Changes since the previous fetch are marked.
 
 **Learn2RecSmartly: #15 at 0.832783.** #15 is 0.832783, so we are above the line by 0.000000.
 
 | # | Team | Score | Change |
 |---|---|---|---|
 | 1 | Latent Space | 0.834673 |  |
-| 2 | Cybots | 0.834575 |  |
-| 3 | NextToken | 0.834560 | +0.000026 |
+| 2 | NextToken | 0.834583 | +0.000023 |
+| 3 | Cybots | 0.834575 |  |
 | 4 | access-1 | 0.834179 |  |
 | 5 | CSDT | 0.833477 |  |
 | 6 | The Dark Triad | 0.833202 |  |
@@ -34,7 +34,7 @@ Fetched 2026-11-04 02:43 UTC. 72 teams. Changes since the previous fetch are mar
 | 26 | Beyond Baseline | 0.830395 |  |
 | 27 | Success | 0.830018 |  |
 | 28 | Rustaceans | 0.829671 |  |
-| 29 | Yeepee | 0.829336 | +0.000035 |
+| 29 | Yeepee | 0.829336 |  |
 | 30 | MYS | 0.829112 |  |
 | 31 | Tensor Titans | 0.828987 |  |
 | 32 | SAFA | 0.828725 |  |
