@@ -19,3 +19,11 @@ clicks; 50/50 user split; metric = held-out cosine to the future mean.
 
 By-product (useful calibration for the cold cohort): the direction learning curve is cos 0.37 / 0.46 / 0.52 after 1 / 2 / 3 clicks
 (clicks only, no skips) — a 1-click user's direction carries ~70 % of a 3-click user's alignment with their future clicks.
+
+## Addendum: click dispersion (FINN amortised variance, `research_notes/pumpkin/kc3_spread.py`)
+spread_u = 1 − ‖mean of first-k clicked unit vectors‖² predicts how well the first-k direction aligns with the user's future clicks:
+corr(spread, future cosine) = −0.14 / −0.15 / −0.16 at k = 2 / 3 / 4; mean future cosine by spread quartile (tight → dispersed)
+0.504 / 0.482 / 0.459 / 0.405 (k=2), 0.562 / 0.542 / 0.516 / 0.460 (k=3), 0.599 / 0.574 / 0.544 / 0.501 (k=4).
+Real but NOT new: for fixed k, spread is a monotone function of ‖Σ v_click‖ = κ_u/β, which the shipped vMF posterior predictive already
+uses as the user's concentration (and KAPPA=1 exports it as a column). Only worth a 30-min column test if the GBDT cache lacks an
+explicit κ_u / ‖M_u‖ column on the cold rows.
