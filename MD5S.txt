@@ -1,0 +1,4 @@
+5a38ace330e3e8c5a888ae610395406d  box2_BL22_LSE010.csv
+7a7dbc3c697f895263409bf77ce28b2b  box2_BL22_LSE005.csv
+4e05809cda4fc0418cbdea139d5ffa02  tyler_BL22_lse_ev_poolorder.npy
+uncompressed md5s; gunzip then md5sum to verify. Built by research_notes/fableA_scripts/lse_build.py (loop-fableA) from box2_B_L22.csv f6d59085. NOT for the leaderboard without Luka's OK.
