@@ -28,8 +28,11 @@ for _ in range(2):
 rb = np.random.default_rng(1); BS = [rb.choice(E, E) for _ in range(1000)]
 print(f"P4 REF AUC {AUC(y, REF):.5f}", flush=True)
 cap = lambda v: np.clip(v, -3 * sd, 3 * sd)
+FORM = os.environ.get("FORM", "rank")   # rank: std probit(rank(c)); raw: c standardised, clipped +-5 sd (R117: keeps the calibration)
+def zraw(c):
+    c = np.asarray(c, np.float64).ravel(); c = (c - c.mean()) / c.std(); return np.clip(c, -5, 5)
 for f in sys.argv[1:]:
-    z = zs(np.load(f)); m = emean(z); d = z - m
+    z = zs(np.load(f)) if FORM == "rank" else zraw(np.load(f)); m = emean(z); d = z - m
     beta = np.linalg.lstsq(S, m, rcond=None)[0]; mr = m - S @ beta; mr = mr / mr.std(); r2 = 1 - mr.var() * 0 - ((m - S @ beta).var() / m.var())
     arms = {"MEAN": lambda g: REF + cap(g[0] * mr), "DEMEAN": lambda g: REF + cap(g[0] * d), "SPLIT": lambda g: REF + cap(g[0] * mr + g[1] * d)}
     for a, fn in arms.items():
@@ -42,5 +45,5 @@ for f in sys.argv[1:]:
             i = (e[:, None] * 10 + np.arange(10)).ravel(); bs.append(AUC(y[i], s[i]) - AUC(y[i], REF[i]))
         bs = np.array(bs); p, q10 = (bs > 0).mean(), np.percentile(bs, 10)
         ok = (dl > 0).all() and p >= 0.85 and q10 > 0
-        print(f"{os.path.basename(f):32s} {a:6s} (event-mean R2 on f24/R102/r95 {r2:.3f}): honest {dl.mean():+.6f} folds {np.round(dl * 1e6).astype(int).tolist()}e-6 "
+        print(f"{os.path.basename(f):32s} [{FORM}] {a:6s} (event-mean R2 on f24/R102/r95 {r2:.3f}): honest {dl.mean():+.6f} folds {np.round(dl * 1e6).astype(int).tolist()}e-6 "
               f"({int((dl > 0).sum())}/4), g -> {tuple(round(x, 3) for x in gm)}; bootstrap P(>0) {p:.2f}, p10 {q10:+.6f}{'  KEEP' if ok else ''}", flush=True)
