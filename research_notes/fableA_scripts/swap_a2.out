@@ -1,0 +1,13 @@
+A2 va: ctl vs P5's X column spearman 1.000000; arm vs ctl 0.99952; alone AUC X-col 0.81535 ctl 0.81535 arm 0.81540
+member's Caruana count (train{0,1}/train{2,3}): P5-col [np.float64(0.0), np.float64(0.0)] CTL [np.float64(0.0), np.float64(0.0)] ARM [np.float64(1.0), np.float64(0.0)]
+ARM swap − CTL swap      per half e-6 std [ 0.   0.  10.8 42.5] | dw [ 0.   0.   3.1 28.1] | aw [ 0.   0.   6.9 39.8]
+ARM swap − P5 refit      per half e-6 std [ 0.   0.  10.8 42.5] | dw [ 0.   0.   3.1 28.1] | aw [ 0.   0.   6.9 39.8]
+CTL swap − P5 refit      per half e-6 std [0. 0. 0. 0.] | dw [0. 0. 0. 0.] | aw [0. 0. 0. 0.]
+P5 refit − shipped P5    per half e-6 std [-102.4 -171.9  -69.5 -143.2] | dw [ -68.7 -240.4 -110.5 -143.2] | aw [ -96.  -183.   -69.  -150.2]
+fixed shipped counts, CTL column in place of the member (count 0.125): Δ vs P5 shipped -0.0e-6, per half [ 0.  0.  0. -0.]
+fixed shipped counts, ARM column in place of the member (count 0.125): Δ vs P5 shipped +0.1e-6, per half [ 0.2 -0.1 -0.   0.1]
+d6: ctl vs X6 column spearman 1.000000; arm vs ctl 0.99956; fresh alone AUC X6-col 0.84105 ctl 0.84105 arm 0.84106
+d6 ARM − CTL           fresh per half e-6 [ 0.   0.7 -0.2  0. ] | pooled +0.0
+d6 ARM − X6 shipped    fresh per half e-6 [ 0.   0.7 -0.2  0. ] | pooled +0.0
+d6 CTL − X6 shipped    fresh per half e-6 [0. 0. 0. 0.] | pooled +0.0
+== end A2
