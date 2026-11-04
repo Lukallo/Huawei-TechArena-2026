@@ -1,0 +1,28 @@
+diff --git a/box/box1_gridA_cols.py b/box/box1_gridA_cols.py
+index 8397d68..4ae1564 100644
+--- a/box/box1_gridA_cols.py
++++ b/box/box1_gridA_cols.py
+@@ -14,6 +14,7 @@ NI = 50000; T0, DAY = 1737331200, 86400; C4, C7 = T0 + 4 * DAY, T0 + 7 * DAY; W
+ T = np.load("data/train.npz"); Ev = np.load("data/eval.npz")
+ r_ev, r_u, r_i, r_c, ets, eu = T["r_ev"], T["r_user"].astype(np.int64), T["r_item"].astype(np.int64), T["r_click"], T["e_ts"], T["e_user"].astype(np.int64); rt = ets[r_ev]
+ unit = lambda X: X / (np.linalg.norm(X, axis=1, keepdims=True) + 1e-12); zs = lambda x: (x - x.mean()) / (x.std() + 1e-12)
++OB_N, OB_K = os.environ.get("OLDBOY_N", "ev"), float(os.environ.get("OLDBOY_K", "0")); OB_TAG = f"_ob{OB_N}{OB_K:g}" if OB_K > 0 else ""
+ NU = int(max(eu.max(), Ev["e_user"].max(), T["r_user"].max())) + 1
+ o = np.argsort(r_ev, kind="stable"); hc_ev = r_c[o].reshape(-1, 10).max(1)
+ def side(cut):
+@@ -30,6 +31,9 @@ def side(cut):
+     hk = ht < cut; cl = pre & (r_c == 1)
+     cu = np.r_[hu[hk], r_u[cl]]; ci = np.r_[hi[hk], r_i[cl]]
+     Us = np.zeros((NU, 8)); np.add.at(Us, cu, V[ci]); U = unit(Us)
++    if OB_K > 0:   # oldboy R154: 사용자 증거량 n 에 따른 축소 U <- U * n/(n+k)
++        nb = (np.bincount(eu[ets < cut], minlength=NU) if OB_N == "ev" else np.bincount(np.unique(cu * NI + ci) // NI, minlength=NU)).astype(float)
++        U = U * (nb / (nb + OB_K))[:, None]
+     f = {}
+     f["taste_r25"] = (U[u] * V[i]).sum(1)
+     Ub, Vb = jb["U"].astype(np.float64), unit(jb["V"].astype(np.float64)); f["taste_b14"] = (Ub[u] * Vb[i]).sum(1)
+@@ -67,4 +71,4 @@ for a, b, arm in STACK:
+     cv, ce = zs(cv), zs(ce); nm = f"{a}_x_{b}_{arm}"
+     ref = np.load(f"box/work/gridA/win_{nm}_va.npy").astype(float)
+     print(f"{nm}: val corr with GRID A column {np.corrcoef(cv, ref)[0, 1]:.6f}, max |d| {np.abs(cv - ref).max():.2e}; ev rows {len(ce):,}, finite {np.isfinite(ce).all()}", flush=True)
+-    np.save(f"{OUT}/box1_gA_{nm}_va.npy", cv.astype(np.float32)); np.save(f"{OUT}/box1_gA_{nm}_ev.npy", ce.astype(np.float32))
++    np.save(f"{OUT}/box1_gA_{nm}{OB_TAG}_va.npy", cv.astype(np.float32)); np.save(f"{OUT}/box1_gA_{nm}{OB_TAG}_ev.npy", ce.astype(np.float32))
