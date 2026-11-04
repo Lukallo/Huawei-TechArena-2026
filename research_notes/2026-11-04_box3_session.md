@@ -125,6 +125,16 @@ throws away that part, so the column decorrelates (0.84) and swaps lose about 30
   SWAP, 8-fold event CV for g, bar ≥ +50e-6 and ≥ 7/8. Takes 33 s per column.
 - `box/final/MANIFEST_B_L22.md`, `fetch_p5_inputs.py`, and raymond_blend_multi / raymond_add_col in box/final.
 - Gate logs: box/logs/r4_1_gate.log, r4_2_gate.log.
+- `box/box3_walk_hess_val.py` → `box/work/walk/hess_val.npz` (9e371bc1): quadratic AUC surface on RAY's val side over 13
+  directions: the P11c pieces, the 4 P5 offset scales, L1, and J6. It gives a gradient and Hessian on full val and on the 4
+  halves. **In-sample** for P9's g's and P5's offset scales, so use it only to rank directions, never as evidence. Base
+  columns for gates: `box/work/walk/box3_{P5,RAY,BL22}_{va,d6}_base.npy` (BL22 va 0b5309d3 / d6 92290a79 ==
+  box5's 80d4e368 / 43ad953d by Spearman).
+- `box/box3_expo_ev_check.py`: recomputes the eval exposure features in final_Rev order and compares them with the
+  shipped matrix (Zed / Marsellus 19:07). CLEAN: the eval exposure order is right.
+- F2 no-lag member release (19:39): `box3_i2c_r18gb1_g6s4_nolag_va` 54c3c909 / `_Rva` 20f75f1e. It's an LGB family
+  member, not a net. To restart its d6 / ev arms: DROP='^(hrs_since_cut|u_since_last_imp_h|h_since_last_h|h_span_h|in_hist_age_h|h_n_1d)$',
+  SEEDS 1-4, NSTAR_FROM fam_i2c_r18gb1_g6s4_nstar.json (family.py final mode reads fam_<NAME>_nstar.json, so pre-create it).
 
 ## Lessons (procedural, evening)
 
