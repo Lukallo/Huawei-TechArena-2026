@@ -12,10 +12,11 @@ import sys
 
 import numpy as np
 
-T0, DAY = 1737331200, 86400; C3 = T0 + 3 * DAY
+T0, DAY = 1737331200, 86400; CD = int(os.environ.get("CUTD", 3)); C3 = T0 + CD * DAY   # R171: CUTD=6 (origin C6); C3 = the origin cut
 D = sys.argv[1].rstrip("/") + "/"; args = sys.argv[2:]
 T = np.load("data/train.npz"); ets_all = T["e_ts"][T["r_ev"]]
-rows = np.load("../box5_dl/r170/box3_c3_rows.npy").astype(np.int64); yc3 = np.load("../box5_dl/r170/box3_c3_y.npy").astype(int)
+rows = np.load(os.environ.get("ROWS", "../box5_dl/r170/box3_c3_rows.npy")).astype(np.int64); yc3 = np.load(os.environ.get("YF", "../box5_dl/r170/box3_c3_y.npy")).astype(int)
+PX = os.environ.get("PFX", "c3_")
 R = np.load(D + "final_Rtr.npy").astype(np.int64); ets = ets_all[R]
 blk = np.zeros(len(R), int)
 for b, s in enumerate(np.r_[0, np.flatnonzero(np.diff(ets) < 0) + 1]):
@@ -25,20 +26,20 @@ assert (ets >= T0 + blk * DAY).all()
 assert blk.max() == 6 and set(np.unique(blk)) == set(range(1, 7)), np.unique(blk)
 for d in range(1, 7):
     e = ets[blk == d]; assert T0 + d * DAY <= e.min() < T0 + (d + 1) * DAY and (np.diff(e) >= 0).all(), d
-tr = np.flatnonzero((blk <= 2) & (ets < C3))
-b3 = np.flatnonzero(blk == 3); idx = {r: i for i, r in zip(b3, R[b3])}
-missing = [r for r in rows if r not in idx]; assert not missing, f"{len(missing)} c3 rows not in final block 3"
+tr = np.flatnonzero((blk <= CD - 1) & (ets < C3))
+b3 = np.flatnonzero(blk == CD); idx = {r: i for i, r in zip(b3, R[b3])}
+missing = [r for r in rows if r not in idx]; assert not missing, f"{len(missing)} test rows not in final block {CD}"
 te = np.array([idx[r] for r in rows]); assert np.array_equal(R[te], rows)
 assert (ets[tr] < C3).all() and not (set(T["r_ev"][R[tr]].tolist()) & set(T["r_ev"][rows].tolist())), "train / c3 overlap"
 ev = T["r_ev"][R[tr]]; assert (ev.reshape(-1, 10) == ev.reshape(-1, 10)[:, :1]).all(), "train slates broken"
-y = np.load(D + "final_ytr.npy"); assert np.array_equal(y[te].astype(int), yc3), "c3 labels != box3_c3_y"
-if not os.path.exists(D + "c3_Xva.npy"):
+y = np.load(D + "final_ytr.npy"); assert np.array_equal(y[te].astype(int), yc3), "test labels != YF"
+if not os.path.exists(D + PX + "Xva.npy"):
     X = np.load(D + "final_Xtr.npy", mmap_mode="r")
-    np.save(D + "c3_Xtr.npy", np.asarray(X[tr], np.float32)); np.save(D + "c3_ytr.npy", y[tr]); np.save(D + "c3_Rtr.npy", R[tr])
-    np.save(D + "c3_Xva.npy", np.asarray(X[te], np.float32)); np.save(D + "c3_yva.npy", y[te]); np.save(D + "c3_Rva.npy", rows)
-    np.save(D + "c3_pva_lgb.npy", np.zeros(len(te), np.float32))
-    open(D + "c3_cols.txt", "w").write(open(D + "final_cols.txt").read())
-print(f"{D}: c3 cache: train {len(tr):,} rows (blocks {[(int(b), int((blk[tr] == b).sum())) for b in (1, 2)]}), test {len(te):,} rows (block 3)", flush=True)
+    np.save(D + PX + "Xtr.npy", np.asarray(X[tr], np.float32)); np.save(D + PX + "ytr.npy", y[tr]); np.save(D + PX + "Rtr.npy", R[tr])
+    np.save(D + PX + "Xva.npy", np.asarray(X[te], np.float32)); np.save(D + PX + "yva.npy", y[te]); np.save(D + PX + "Rva.npy", rows)
+    np.save(D + PX + "pva_lgb.npy", np.zeros(len(te), np.float32))
+    open(D + PX + "cols.txt", "w").write(open(D + "final_cols.txt").read())
+print(f"{D}: {PX} cache: train {len(tr):,} rows (blocks {[(int(b), int((blk[tr] == b).sum())) for b in range(1, CD)]}), test {len(te):,} rows (block {CD})", flush=True)
 i = 0
 while i < len(args):
     a = args[i]
@@ -47,5 +48,5 @@ while i < len(args):
         np.savez(out, Ftr=z["Ftr"][tr], Ate=z["Ftr"][te], names=z["names"], Rtr=R[tr], Rte=rows, mode=np.array("val"), cuts=z["cuts"])
         print("  g6x c3 ->", out, z["Ftr"][tr].shape, flush=True); i += 2; continue
     src, out = a.split(":"); M = np.load(src, mmap_mode="r"); assert len(M) == len(R), (src, len(M), len(R))
-    np.save(out + "_c3_tr.npy", np.asarray(M[tr], np.float32)); np.save(out + "_c3_va.npy", np.asarray(M[te], np.float32))
+    np.save(out + f"_{PX}tr.npy", np.asarray(M[tr], np.float32)); np.save(out + f"_{PX}va.npy", np.asarray(M[te], np.float32))
     print("  expo c3 ->", out, M.shape[1], "cols", flush=True); i += 1

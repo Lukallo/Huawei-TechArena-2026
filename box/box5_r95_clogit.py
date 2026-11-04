@@ -19,7 +19,7 @@ from sklearn.metrics import roc_auc_score
 
 t0 = time.time(); say = lambda *a: print(f"[{time.time() - t0:6.0f}s]", *a, flush=True)
 MODE, FR, OUT, SEED = os.environ.get("MODE", "val"), os.environ["FR"], os.environ.get("OUT", "box/work/box5_r95"), int(os.environ.get("SEED", 0))
-os.makedirs(OUT, exist_ok=True); NAME = f"box5_r95clogit_s{SEED}"; SC = {"val": 1737676800, "c3": 1737590400}.get(MODE, 1737936000)   # c3: R170 origin C3 (box5 10:2x)
+os.makedirs(OUT, exist_ok=True); NAME = f"box5_r95clogit_s{SEED}"; SC = {"val": 1737676800, "c3": 1737590400, "c6": 1737849600}.get(MODE, 1737936000)   # c3 / c6: R170 / R171 origins (box5)
 meta = ["rowid", "event", "user", "clicked"]
 
 
@@ -29,7 +29,7 @@ def load(f):
     return p
 
 
-trf = sorted(glob.glob(f"{FR}/*train_*_{SC}.parquet")); tef = glob.glob(f"{FR}/*score_{SC}_*.parquet"); assert len(trf) == (4 if MODE == "c3" else 6) and len(tef) == 1, (len(trf), len(tef))
+trf = sorted(glob.glob(f"{FR}/*train_*_{SC}.parquet")); tef = glob.glob(f"{FR}/*score_{SC}_*.parquet"); assert len(trf) == (4 if MODE == "c3" else 6) and len(tef) == 1, (len(trf), len(tef))   # c6: 3 cuts C3-C5 x {day, first}
 te = load(tef[0]); cols = [c for c in te.columns if c not in meta]
 parts = [load(f) for f in trf]
 X = np.vstack([p.select(cols).to_numpy().astype(np.float32) for p in parts]); y = np.concatenate([p["clicked"].to_numpy() for p in parts]).astype(np.float64)
@@ -79,17 +79,17 @@ if MODE == "val":
     q = p[pos].copy(); q[miss] = np.median(p); np.save(f"{OUT}/{NAME}_va.npy", q); np.save(f"{OUT}/{NAME}_Rva.npy", vri)
     qh = ph[pos].copy(); qh[miss] = np.median(ph); np.save(f"{OUT}/{NAME}_half_va.npy", qh)
     json.dump({"nstar": n, "nhalf": nh, "auc": float(roc_auc_score(yte, p)), "auc_half": float(roc_auc_score(yte, ph))}, open(f"{OUT}/{NAME}_nstar.json", "w"))
-elif MODE == "c3":   # R170: FIXED rounds = the shipped C4 n* of this seed (no selection on C3 labels); scored rows = box3_c3_rows order
+elif MODE in ("c3", "c6"):   # R170: FIXED rounds = the shipped C4 n* of this seed (no selection on C3 labels); scored rows = box3_c3_rows order
     n = int(json.load(open(os.environ.get("NSTAR_JSON", f"box/work/box5_r95/{NAME}_nstar.json")))["nstar"]); bst = lgb.train(P, dtr, n)
     p = slate_p(bst.predict(xte, raw_score=True) + F0)
-    rows = np.load("../box5_dl/r170/box3_c3_rows.npy").astype(np.int64); yc3 = np.load("../box5_dl/r170/box3_c3_y.npy").astype(int)
+    rows = np.load(os.environ.get("ROWS", "../box5_dl/r170/box3_c3_rows.npy")).astype(np.int64); yc3 = np.load(os.environ.get("YF", "../box5_dl/r170/box3_c3_y.npy")).astype(int)
     trid = np.load("box/work/box5_train_rowid.npy")
     pos = pl.DataFrame({"rowid": trid[rows].astype(str)}).join(te.select(pl.col("rowid").cast(pl.String)).with_row_index("i"), on="rowid", how="left")["i"]
     nmiss = pos.null_count(); assert nmiss <= 200, f"{nmiss} c3 rows missing from the score frame"   # box1 10:37: 110 tie-break rows absent
     miss = pos.is_null().to_numpy(); pos = pos.fill_null(0).to_numpy().astype(np.int64)
     assert np.array_equal(te["clicked"].to_numpy().astype(int)[pos][~miss], yc3[~miss]), "labels != box3_c3_y"
-    q = p[pos].copy(); q[miss] = np.median(p); np.save(f"{OUT}/{NAME}_c3_va.npy", q); say(f"{nmiss} c3 rows absent from the frame, median-filled")
-    say(f"C3 R95 seed {SEED}: {n} rounds (fixed = C4 n*), C3 AUC {roc_auc_score(yc3, q):.5f}, rows {len(q):,} (box3_c3_rows order)")
+    q = p[pos].copy(); q[miss] = np.median(p); np.save(f"{OUT}/{NAME}_{MODE}_va.npy", q); say(f"{nmiss} {MODE} rows absent from the frame, median-filled")
+    say(f"{MODE.upper()} R95 seed {SEED}: {n} rounds (fixed = C4 n*), AUC {roc_auc_score(yc3, q):.5f}, rows {len(q):,} (ROWS order)")
 else:
     n = int(round(json.load(open(f"{OUT}/{NAME}_nstar.json"))["nstar"] * 1.42)); bst = lgb.train(P, dtr, n)
     p = slate_p(bst.predict(xte, raw_score=True) + F0)
