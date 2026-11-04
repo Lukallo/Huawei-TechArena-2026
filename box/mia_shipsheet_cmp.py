@@ -41,6 +41,8 @@ def md5(p):
 num = lambda x, nd=6: PEND if not isinstance(x, (int, float)) else f"{x:+.{nd}f}"
 for v in VS:
     v["_R"] = json.loads(rd(v.get("recipe")) or "{}")
+    if v.get("noswap") and "swap" in v["_R"].get("g", {}):     # NOSWAP builds keep f24 at 0.07 under the 'swap' key: not a jb015 swap
+        v["_R"] = {**v["_R"], "g": {k: g for k, g in v["_R"]["g"].items() if k != "swap"}}
     if not v["_R"].get("g") and v.get("g_posted"):          # recipe not committed: G as posted (source named in the sheet)
         v["_R"] = {"g": v["g_posted"], "src": v.get("src_posted", {}), "swap": v.get("swap_posted")}; v["_gsrc"] = v.get("g_src", "posted")
     bl = rd(v.get("buildlog")); m = re.findall(r"in-sample val AUC [0-9.]+", bl or "")
@@ -64,7 +66,7 @@ out = [f"# Ship sheet: {C.get('title', ' vs '.join(names))}", "",
        row("release", [v.get("release", PEND) for v in VS]),
        row("in-sample val AUC (build.log)", [v["_auc"] for v in VS]), "",
        "## Honest numbers vs P5 (higher = better; the build rule's bar was +0.00022 on both)", "", hdr, sep,
-       row("val, refit seed bag (honest)", [f"{num(v.get('val_refit_bag'))} ({v.get('val_refit_src', '')})" for v in VS]),
+       row("val, refit seed bag (honest; P9 = P7 bag + L1 increment, chained)", [f"{num(v.get('val_refit_bag'))} ({v.get('val_refit_src', '')})" for v in VS]),
        row("val, fixed g (reads ~5e-5 high)", [f"{num(v.get('val_fixed'))} ({v.get('val_fixed_src', '')})" for v in VS]),
        row("day 6 (R152), 5-family base", [f"{num(v.get('d6_5fam'))} ({v.get('d6_src', '')})" for v in VS]),
        row("day 6 (R152), single-family base", [num(v.get("d6_1fam")) for v in VS]),
