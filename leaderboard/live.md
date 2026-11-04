@@ -1,13 +1,13 @@
 # Phase 1 leaderboard (semi-live)
 
-Fetched 2026-11-04 21:34 UTC. 74 teams. Changes since the previous fetch are marked.
+Fetched 2026-11-04 21:50 UTC. 74 teams. Changes since the previous fetch are marked.
 
 **Learn2RecSmartly: #17 at 0.832914.** #15 is 0.833069, so we are below the line by 0.000155.
 
 | # | Team | Score | Change |
 |---|---|---|---|
 | 1 | Latent Space | 0.834673 |  |
-| 2 | Cybots | 0.834657 | +0.000008 |
+| 2 | Cybots | 0.834657 |  |
 | 3 | NextToken | 0.834618 |  |
 | 4 | Access [-1] | 0.834569 |  |
 | 5 | The Dark Triad | 0.833923 |  |
@@ -15,13 +15,13 @@ Fetched 2026-11-04 21:34 UTC. 74 teams. Changes since the previous fetch are mar
 | 7 | Him-An | 0.833476 |  |
 | 8 | SSS | 0.833410 |  |
 | 9 | Slopify⁶⁷ | 0.833287 |  |
-| 10 | prjkt-avengers | 0.833199 | +0.000008 |
+| 10 | prjkt-avengers | 0.833199 |  |
 | 11 | Technological University Dublin | 0.833180 |  |
-| 12 | What?! | 0.833179 | +0.000007 |
+| 12 | What?! | 0.833179 |  |
 | 13 | Team Signal | 0.833103 |  |
-| 14 | free lunch | 0.833092 |  |
+| 14 | free lunch | 0.833101 | +0.000009 |
 | 15 ✂ | Rererererecommendation | 0.833069 |  |
-| 16 | PROMETHEUS | 0.833014 | +0.000036 |
+| 16 | PROMETHEUS | 0.833045 | +0.000031 |
 | 17 | **Learn2RecSmartly** | 0.832914 |  |
 | 18 | P3 Labs | 0.832748 |  |
 | 19 | YLZ | 0.832606 |  |
@@ -30,7 +30,7 @@ Fetched 2026-11-04 21:34 UTC. 74 teams. Changes since the previous fetch are mar
 | 22 | Vitality | 0.831692 |  |
 | 23 | MUnemployed | 0.831363 |  |
 | 24 | Recommended For You | 0.831048 |  |
-| 25 | the recommenders | 0.830999 | +0.001217 |
+| 25 | the recommenders | 0.830999 |  |
 | 26 | Beyond Baseline | 0.830819 |  |
 | 27 | Triple T | 0.830564 |  |
 | 28 | ⚡THUNDERSTORM~Boom⚡Ka⚡Ka | 0.830479 |  |
