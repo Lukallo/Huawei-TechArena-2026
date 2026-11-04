@@ -1,6 +1,6 @@
 # Phase 1 leaderboard (semi-live)
 
-Fetched 2026-11-04 19:34 UTC. 74 teams. Changes since the previous fetch are marked.
+Fetched 2026-11-04 20:04 UTC. 74 teams. Changes since the previous fetch are marked.
 
 **Learn2RecSmartly: #17 at 0.832914.** #15 is 0.833069, so we are below the line by 0.000155.
 
@@ -10,7 +10,7 @@ Fetched 2026-11-04 19:34 UTC. 74 teams. Changes since the previous fetch are mar
 | 2 | Cybots | 0.834632 |  |
 | 3 | NextToken | 0.834618 |  |
 | 4 | Access [-1] | 0.834569 |  |
-| 5 | The Dark Triad | 0.833923 | +0.000054 |
+| 5 | The Dark Triad | 0.833923 |  |
 | 6 | CSDT | 0.833477 |  |
 | 7 | Him-An | 0.833476 |  |
 | 8 | SSS | 0.833410 |  |
@@ -25,7 +25,7 @@ Fetched 2026-11-04 19:34 UTC. 74 teams. Changes since the previous fetch are mar
 | 17 | **Learn2RecSmartly** | 0.832914 |  |
 | 18 | P3 Labs | 0.832748 |  |
 | 19 | YLZ | 0.832606 |  |
-| 20 | Nova | 0.832499 | +0.000004 |
+| 20 | Nova | 0.832499 |  |
 | 21 | Epsilon | 0.831984 |  |
 | 22 | Vitality | 0.831692 |  |
 | 23 | MUnemployed | 0.831363 |  |
@@ -37,15 +37,15 @@ Fetched 2026-11-04 19:34 UTC. 74 teams. Changes since the previous fetch are mar
 | 29 | Rustaceans | 0.829671 |  |
 | 30 | Yeepee | 0.829336 |  |
 | 31 | MYS | 0.829112 |  |
-| 32 | Tensor Titans | 0.828987 |  |
-| 33 | SAFA | 0.828725 |  |
-| 34 | M-IRE | 0.827868 |  |
-| 35 | Conversion | 0.827727 |  |
-| 36 | 404 Found | 0.827608 |  |
-| 37 | The Clanker Program | 0.827539 |  |
-| 38 | HalluciNation | 0.827524 |  |
-| 39 | ClickBait | 0.827131 |  |
-| 40 | the recommenders | 0.826168 |  |
+| 32 | the recommenders | 0.829038 | +0.002870 |
+| 33 | Tensor Titans | 0.828987 |  |
+| 34 | SAFA | 0.828725 |  |
+| 35 | M-IRE | 0.827868 |  |
+| 36 | Conversion | 0.827727 |  |
+| 37 | 404 Found | 0.827608 |  |
+| 38 | The Clanker Program | 0.827539 |  |
+| 39 | HalluciNation | 0.827524 |  |
+| 40 | ClickBait | 0.827131 |  |
 | 41 | Elevated | 0.825825 |  |
 | 42 | VNAI | 0.825718 |  |
 | 43 | MCMF | 0.825715 |  |
@@ -60,7 +60,7 @@ Fetched 2026-11-04 19:34 UTC. 74 teams. Changes since the previous fetch are mar
 | 52 | SmartRec | 0.823422 |  |
 | 53 | NextClick AI | 0.823268 |  |
 | 54 | Overfitters | 0.822518 |  |
-| 55 | Tourist | 0.822340 | +0.001447 |
+| 55 | Tourist | 0.822340 |  |
 | 56 | Six Six Six | 0.822039 |  |
 | 57 | LocalPulse | 0.821904 |  |
 | 58 | this is our awesome project | 0.821358 |  |
@@ -71,7 +71,7 @@ Fetched 2026-11-04 19:34 UTC. 74 teams. Changes since the previous fetch are mar
 | 63 | Algorithmic Frontier: Generative Sequential Recommendation | 0.816794 |  |
 | 64 | TCD Top-K | 0.815085 |  |
 | 65 | giv us j*b | 0.815077 |  |
-| 66 | EVA-1 | 0.812993 |  |
+| 66 | EVA-1 | 0.813231 | +0.000238 |
 | 67 | limerick_legends | 0.811698 |  |
 | 68 | UnevenGradient | 0.811629 |  |
 | 69 | Huawei TUDers | 0.810459 |  |
