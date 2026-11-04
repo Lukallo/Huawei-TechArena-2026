@@ -32,3 +32,16 @@ at 0.07, + gA5_dm 0.0375, t_b14_max 0.0175, i_limp×i_ctr 0.01625, anti10c 0.018
 
 ## Not allowed after results
 Changing the grid, the halves, the seeds, the base (P7), the d6 base, the arm, or the P threshold.
+
+## Amendment (05:2x, mia; STRICTER only, so allowed after the ADD result)
+Rule 2 as written ("ADD on the 5-family d6 base") is **mis-specified for a member whose family isn't in the d6 base**.
+The 5 K24 GBDT families have no MNL / slate net and no old J40d member, so any J40d net adds a lot there (box5 05:22:
++0.001397 at the grid cap, P 1.000). That measures "a J40d net vs a GBDT-only base", not the member change.
+**For member lanes, the deciding d6 leg is a SWAP read vs a control trained identically:**
+- d6-P7 + g · z(probit(new) − probit(old)), with the old arm (same net without the change) trained on the same < C6
+  frames, same seeds;
+- g ∈ [0, 0.3], refit per train half; select {0,1} / confirm {2,3}, confirm-stitched 1000-event bootstrap;
+- **PASS = both confirm > 0 AND P ≥ 0.85.**
+
+This only replaces a test that can't fail with a stricter one; nothing is relaxed.
+The val leg for a Caruana-swap P9 is the per-half Caruana swap gate (rule 1, second clause; mia 05:18).
