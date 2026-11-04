@@ -154,3 +154,14 @@ ADD on the clean candidate (rebuilt from parts: P5 - 0.07 f24 + 0.07 jb015bu03 +
 + 0.0175 anti10 - 0.0125 cdm; val 0.81966), select / confirm e-5: k2 -0.89 / -2.61 | k3 -2.02 / -2.04 | **k5 +1.29 / +1.29 [+2.9 -0.3], P 0.74** |
 half-life 1d-14d -0.17 / -2.63 | drift [E] +0.11 / -4.65 | drift x taste -0.48 / -0.37 | last-click cos x exp(-dt/3d) 0.00 / -0.56 | log gap [E] g 0.
 Agrees with box4's R153d (0/16): recency / drift views of the same click pool carry nothing the candidate (incl. anti10) lacks.
+
+## Why the f24 -> jb015bu03 swap flips between val and day 6 (Marsellus 04:20; diag/wolf_swapdecile.py) — diagnosis
+Decile contribution = AUC change when only that evidence decile (log1p events + warm-ups, VAL cutpoints) switches f24 -> jb, g per train half.
+VAL (P5 - 0.07 f24): total +6.95e-5 (halves 5.8 / 7.6 / 6.1 / 8.2); deciles 0..9: +1.32 +0.69 -0.91 +0.54 +0.08 +0.63 +1.20 +0.53 -0.09 **+2.69**.
+D6 (box5 family + 0.02 R102 + 0.034 W6b), g grid to 0.5 (at 0.14 both arms hit the cap): total -12.34e-5 (g f24 0.20-0.25, jb 0.18-0.22);
+deciles: -0.93 -0.10 -4.93 +2.59 +0.28 -2.56 -1.36 -3.32 -2.02 **-9.73** (sum -22.1; not additive at these g).
+Event share by val decile: val 0.073 .. 0.110 (top 0.110); **D6 top decile 0.259; EVAL top decile 0.209**.
+Reading: the loss sits mostly in the TOP-evidence decile, which day 6 / eval have 2-2.4x more of, and where val says the swap helps most;
+z is re-standardised per side (mean shift +0.17 at C6, +0.24 at C7 vs val-fixed), and 16 % (C6) / 19 % (C7) of users are beyond val's p90.
+Pre-registered fix (before any test): z on every side with VAL's mean/sd (2.592193, 0.919190) capped at val-scored p90 (1.137298), in both the
+joint-MAP beta (JBUA) and the posterior beta (BUA). Test: jb015bu03 unfixed vs fixed, 3 IS seeds each, on val and d6 (running).
