@@ -1,0 +1,8 @@
+P7-P5 split 70%: full-val in-sample +0.000252 | subset mean +0.000253 P(>0) 1.000 | noise sd at eval size 0.000064 | 90% band +0.000145 .. +0.000358
+P7-P5 split 30%: full-val in-sample +0.000252 | subset mean +0.000254 P(>0) 0.981 | noise sd at eval size 0.000114 | 90% band +0.000065 .. +0.000442
+P7-P5 split 50%: full-val in-sample +0.000252 | subset mean +0.000257 P(>0) 0.997 | noise sd at eval size 0.000084 | 90% band +0.000119 .. +0.000395
+P8-P5 split 70%: full-val in-sample +0.000311 | subset mean +0.000312 P(>0) 1.000 | noise sd at eval size 0.000073 | 90% band +0.000194 .. +0.000431
+P8-P5 split 30%: full-val in-sample +0.000311 | subset mean +0.000314 P(>0) 0.986 | noise sd at eval size 0.000131 | 90% band +0.000090 .. +0.000528
+P8-P5 split 50%: full-val in-sample +0.000311 | subset mean +0.000318 P(>0) 0.999 | noise sd at eval size 0.000096 | 90% band +0.000163 .. +0.000474
+P8-P7 split 70%: full-val in-sample +0.000059 | subset mean +0.000060 P(>0) 0.982 | noise sd at eval size 0.000028 | 90% band +0.000014 .. +0.000104
+P8-P7 split 30%: full-val in-sample +0.000059 | subset mean +0.000060 P(>0) 0.878 | noise sd at eval size 0.000049 | 90% band -0.000018 .. +0.000140

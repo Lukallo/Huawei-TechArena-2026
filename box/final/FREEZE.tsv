@@ -99,3 +99,11 @@ offset:CAND	jules_cdm_va.npy	box-results-3	1916488	61b19ee00a5fd152f0154022093c4
 offset:CAND	jules_cdm_ev.npy	box-results-3	2117688	375c1eb405d4afd9dc07b17d19231c2b613ca0a12fef948a62e709722cc3fb17	30d5b0c2f34ef2f9f58d1ba954526b1d	clean candidate (D6SAFE+anti10+cdm)
 offset:CAND	magpie_f24jb015bu03_va.npy	box-results-3	1916488	d0699379d8d6f2fbbbbeb3f8672301fab42bfd10b0d1f9f0e9069107c4d078a0	06906e8d9b3c17e14e241027a80d84ac	clean candidate (D6SAFE+anti10+cdm)
 offset:CAND	magpie_f24jb015bu03_ev.npy	box-results-3	2117688	2a5985233c63368f248aa9706f1b6539a50c7973c250f13d2b9559b7d13edcd1	716525fe4322b9e1ec48e8b9bf65eb23	clean candidate (D6SAFE+anti10+cdm)
+candidate	box2_PROBE_P7.csv	box-candidates	24881358	585cd17adfab660fe05af0f5172fcca58aa4ae776d5882bd5961812df02d72c2	f3550c10af832892a96df2f9cd385231	RECOMMENDED: P5 + gA5_dm .0375 + tb14max .0175 + ilimp*ictr .01625 + anti10c .01875 - cdm .0125 (no swap)
+candidate	box2_PROBE_P8.csv	box-candidates	24881358	96dbd88f9d15e6482c19d737aa5e2c19280fa14b8188efafcf8b02b22011ab6d	acee666d77d890435cd88403ec9c8b73	FALLBACK: P7 with f24 -> 0.085 jb015bu03
+valside	box2_PROBE_P7_va.npy	box-candidates	1916488	4553d410176522dc856c678e7d21a762b1f208849dd69a74a7a6604ab04af821	a551ae0b3cf71efd482e9af683551b6e	float32
+valside	box2_PROBE_P8_va.npy	box-candidates	1916488	50d9ff126a4b7d2e093d0e79781153606e3325403f054199829ce117b1729643	95c2216190e141c542e381a989f6ac6f	float32
+offset:P7	box3_P7_off_va.npy	box-results-3	1916488	b1a04765982a7e12fbe76dd8edfcf706b6013e4a8735f973eabd0e8369cf2e47	95843862b9cf862a7d4aea92aa3c5d55	P7 full OFF column as built
+offset:P7	box1c_gA5comp_dm_va.npy	box-results-3	1916488	fba531b0a721caf8882c73876e935f1f74694f9d32e0c37cf23028258658ef10	d9b601b461451bc85ec0bc976c9afd27	day-demeaned gA5c (P7/P8 use this, not box1c_gA5comp)
+offset:P7	box3_P7_off_ev.npy	box-results-3	2117688	3e9cabd32fea7afe00ef815e13ed56d0fff65fa36d90b9d5715329e1d7192181	57cfd29b6ba4b02e43b91a75992c489c	P7 full OFF column as built
+offset:P7	box1c_gA5comp_dm_ev.npy	box-results-3	2117688	7b49b822420f3b4b869ad52444bf6d3d9221e67dff5d208157ed1ac40b833517	ea83b0ab1821032152315aece05f502a	day-demeaned gA5c (P7/P8 use this, not box1c_gA5comp)
