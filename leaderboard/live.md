@@ -1,13 +1,13 @@
 # Phase 1 leaderboard (semi-live)
 
-Fetched 2026-11-04 21:50 UTC. 74 teams. Changes since the previous fetch are marked.
+Fetched 2026-11-04 22:05 UTC. 75 teams. Changes since the previous fetch are marked.
 
 **Learn2RecSmartly: #17 at 0.832914.** #15 is 0.833069, so we are below the line by 0.000155.
 
 | # | Team | Score | Change |
 |---|---|---|---|
-| 1 | Latent Space | 0.834673 |  |
-| 2 | Cybots | 0.834657 |  |
+| 1 | Cybots | 0.834683 | +0.000026 |
+| 2 | Latent Space | 0.834673 |  |
 | 3 | NextToken | 0.834618 |  |
 | 4 | Access [-1] | 0.834569 |  |
 | 5 | The Dark Triad | 0.833923 |  |
@@ -15,13 +15,13 @@ Fetched 2026-11-04 21:50 UTC. 74 teams. Changes since the previous fetch are mar
 | 7 | Him-An | 0.833476 |  |
 | 8 | SSS | 0.833410 |  |
 | 9 | Slopify⁶⁷ | 0.833287 |  |
-| 10 | prjkt-avengers | 0.833199 |  |
+| 10 | prjkt-avengers | 0.833241 | +0.000042 |
 | 11 | Technological University Dublin | 0.833180 |  |
 | 12 | What?! | 0.833179 |  |
-| 13 | Team Signal | 0.833103 |  |
-| 14 | free lunch | 0.833101 | +0.000009 |
+| 13 | free lunch | 0.833104 | +0.000003 |
+| 14 | Team Signal | 0.833103 |  |
 | 15 ✂ | Rererererecommendation | 0.833069 |  |
-| 16 | PROMETHEUS | 0.833045 | +0.000031 |
+| 16 | PROMETHEUS | 0.833045 |  |
 | 17 | **Learn2RecSmartly** | 0.832914 |  |
 | 18 | P3 Labs | 0.832748 |  |
 | 19 | YLZ | 0.832606 |  |
@@ -29,7 +29,7 @@ Fetched 2026-11-04 21:50 UTC. 74 teams. Changes since the previous fetch are mar
 | 21 | Epsilon | 0.831984 |  |
 | 22 | Vitality | 0.831692 |  |
 | 23 | MUnemployed | 0.831363 |  |
-| 24 | Recommended For You | 0.831048 |  |
+| 24 | Recommended For You | 0.831329 | +0.000281 |
 | 25 | the recommenders | 0.830999 |  |
 | 26 | Beyond Baseline | 0.830819 |  |
 | 27 | Triple T | 0.830564 |  |
@@ -77,6 +77,7 @@ Fetched 2026-11-04 21:50 UTC. 74 teams. Changes since the previous fetch are mar
 | 69 | Huawei TUDers | 0.810459 |  |
 | 70 | ANAtropy | 0.806421 |  |
 | 71 | GCDstud | 0.805514 |  |
-| 72 | Messi | 0.716626 |  |
-| 73 | EirHack | 0.619958 |  |
-| 74 | Learn2Rec | 0.580584 |  |
+| 72 | Ping Panthers | 0.731661 | new |
+| 73 | Messi | 0.716626 |  |
+| 74 | EirHack | 0.619958 |  |
+| 75 | Learn2Rec | 0.580584 |  |
