@@ -44,6 +44,7 @@ _P7 weights from box3 04:23 (f24 kept at 0.07; rest = P8's G) (its recipe.json i
 - vincent verifier v2 (vincent 04:23): **PASS**: format OK, Spearman vs P5 0.999297
 - mia, data-free re-download check (04:2x): **PASS**: md5 f3550c10 == posted, header exact, 529,390 rows, no dups, finite in (0, 1), 0 ties, same rowid set + order as P5, Spearman vs P5 0.999297, vs P8 0.999703
 - box4 own rebuild (04:25): **PASS**: corr 1.000000 val side, ev increment corr +0.984, max |d| 2.4e-7
+- osprey integrity (05:19): **PASS**: md5 f3550c10, 529,390 rows, rowids unique and set-equal to eval.npz, finite, rank-scaled; row order = P5's shipped order (not eval.npz order), fine since grading joins by rowid
 - mia_precheck.py: OVERALL: PASS  csv md5 f3550c10
 - box5_precheck.py: PRECHECK PASS
 
@@ -52,6 +53,7 @@ _P7 weights from box3 04:23 (f24 kept at 0.07; rest = P8's G) (its recipe.json i
 - vincent verifier v2 (vincent 04:23): **PASS**
 - mia, data-free re-download check (04:2x): **PASS**: md5 acee666d == posted, header exact, 529,390 rows, no dups, finite in (0, 1), 0 ties, same rowid set + order as P5, Spearman vs P5 0.998881
 - box4 own rebuild (04:25): **PASS**: corr 1.000000 val side (ev swap term covered by vincent's verifier), max |d| 2.4e-7
+- osprey integrity (05:19): **PASS**: md5 acee666d, same checks; per eval day, P8 − P7 mean rank > 0 from day 1 on (the swap is the contested piece)
 - mia_precheck.py: OVERALL: PASS  csv md5 acee666d
 - box5_precheck.py: PRECHECK PASS
 
