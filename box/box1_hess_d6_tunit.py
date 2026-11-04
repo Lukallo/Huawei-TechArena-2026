@@ -9,7 +9,7 @@ Direction units (t = 1 = one full shipped dose of that column, added on top of R
   s2pt (P6)  : NO d6 build exists (only box4_s2pt_va / _ev on the releases) -> omitted, NaN in the outputs.
 Grid: t in linspace(-1, 1, 11) per direction (1-D) and per pair (11 x 11, others at 0). Subsets: 0 = all fresh events, 1..4 = house halves
 (rng(0) 2 reps, event level, on the fresh d6 events) -> curvature error bars. Quadratic LSQ fit per pair -> g (gradient at 0), H (Hessian).
-Out: box/work/walk/hess_d6.npz (names, tgrid, grid1 [S,K,11], grid2 [S,K,K,11,11], g [S,K], H [S,K,K], base_auc [S])."""
+Out: box/work/walk/hess_d6_tunit.npz (names, tgrid, grid1 [S,K,11], grid2 [S,K,K,11,11], g [S,K], H [S,K,K], base_auc [S])."""
 import hashlib, json, os, itertools
 import numpy as np
 from multiprocessing import Pool
@@ -79,10 +79,10 @@ if __name__ == "__main__":
                 c2, *_ = np.linalg.lstsq(M, G2[s, i, j].ravel(), rcond=None); H[s, i, j] = H[s, j, i] = c2[5]
                 rms[s, i, j] = rms[s, j, i] = np.sqrt(np.mean((M @ c2 - G2[s, i, j].ravel()) ** 2))
     os.makedirs("box/work/walk", exist_ok=True)
-    np.savez("box/work/walk/hess_d6.npz", names=np.array(names), tgrid=TG, grid1=G1, grid2=G2, g=g, H=H, fit_rms=rms, base_auc=base,
+    np.savez("box/work/walk/hess_d6_tunit.npz", names=np.array(names), tgrid=TG, grid1=G1, grid2=G2, g=g, H=H, fit_rms=rms, base_auc=base,
              subsets=np.array(["all_fresh", "h0", "~h0", "h1", "~h1"]), units=np.array([__doc__]))
     print("1-D (all fresh): gradient g and curvature H_kk (e-6 per unit t), single-direction optimum t* = -g/H, gain:")
     for i, k in enumerate(names[:KD]):
         ts = -g[0, i] / H[0, i, i] if H[0, i, i] < 0 else np.nan
         print(f"  {k:12s} g {g[0, i] * 1e6:+8.1f} [halves {' '.join(f'{v * 1e6:+.0f}' for v in g[1:, i])}]  H {H[0, i, i] * 1e6:+8.1f}  t* {ts:+.2f}  gain {(-.5 * g[0, i] ** 2 / H[0, i, i]) * 1e6 if H[0, i, i] < 0 else np.nan:+.1f}e-6", flush=True)
-    print(f"max pair fit rms {np.nanmax(rms[0]) * 1e6:.2f}e-6; md5 {md5('box/work/walk/hess_d6.npz')}", flush=True)
+    print(f"max pair fit rms {np.nanmax(rms[0]) * 1e6:.2f}e-6; md5 {md5('box/work/walk/hess_d6_tunit.npz')}", flush=True)
