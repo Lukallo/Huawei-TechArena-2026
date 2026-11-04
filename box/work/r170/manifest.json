@@ -143,7 +143,7 @@
    "c3": "l15_l1xm_c3_va.npy",
    "c3_md5": "e9348d1d",
    "x_c4_col_md5": "d6d489fb",
-   "x_c3_col_md5": "011a1a86",
+   "x_c3_col_md5": "f5a4ca8d",
    "c3_note": "near-twin rebuild ACCEPTED (Marsellus 11:52)"
   },
   {
@@ -155,7 +155,7 @@
    "c3": "l15_l14xm_c3_va.npy",
    "c3_md5": "41315704",
    "x_c4_col_md5": "1d5a24f9",
-   "x_c3_col_md5": "011a1a86",
+   "x_c3_col_md5": "38f963f9",
    "c3_note": "near-twin rebuild ACCEPTED (Marsellus 11:52)"
   },
   {
@@ -211,7 +211,7 @@
    "c3": null,
    "c3_md5": null,
    "x_c4_col_md5": "de3bbbf8",
-   "x_c3_col_md5": "6c31e3da",
+   "x_c3_col_md5": "011a1a86",
    "c3_note": "3b0299a6 OUT (n* on C3 labels, Marsellus 11:52); awaiting _c3n"
   },
   {
@@ -342,7 +342,7 @@
  },
  "X_c3": {
   "file": "box3_r170_X_c3.npy",
-  "md5": "7c85f6b4",
+  "md5": "826a5dad",
   "shape": [
    349120,
    29
@@ -383,7 +383,6 @@
   "lsfx24g",
   "mg_l1b",
   "mg_l14_b0",
-  "l15_l1xm",
-  "l15_l14xm"
+  "box4_k24g6"
  ]
 }
