@@ -1,0 +1,47 @@
+{
+ "variant": "ratkoV95_noswap_staged",
+ "g": {
+  "swap": 0.07,
+  "gA5": 0.0375,
+  "tb14max": 0.0175,
+  "gF_limpctrW": 0.01625,
+  "anti10": 0.01875,
+  "cdm": -0.0125
+ },
+ "src": {
+  "gA5": [
+   "box/work/gAc/box1c_gA5comp_dm_va.npy",
+   "box/work/gAc/box1c_gA5comp_dm_ev.npy",
+   "d9b601b4",
+   "ea83b0ab"
+  ],
+  "tb14max": [
+   "box/work/gA/box2_gE_tb14max_va.npy",
+   "box/work/gA/box2_gE_tb14max_ev.npy",
+   "80f34c48",
+   "db24024c"
+  ],
+  "gF_limpctrW": [
+   "box/work/gAc/box1c_gA_i_limp_x_i_ctr_W_va.npy",
+   "box/work/gAc/box1c_gA_i_limp_x_i_ctr_W_ev.npy",
+   "0cf5e60f",
+   "b5bafc31"
+  ],
+  "anti10": [
+   "box/work/gAc/box1c_anti10_add_va.npy",
+   "box/work/gAc/box1c_anti10_add_ev.npy",
+   "4662c531",
+   "772e28d4"
+  ],
+  "cdm": [
+   "box/work/jules/jules_cdm_va.npy",
+   "box/work/jules/jules_cdm_ev.npy",
+   "4527850c",
+   "30d5b0c2"
+  ]
+ },
+ "swap": [
+  "fm_f24 (NOSWAP)"
+ ],
+ "winsor": "1"
+}

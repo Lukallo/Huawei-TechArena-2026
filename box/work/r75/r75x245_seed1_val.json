@@ -1,0 +1,1 @@
+{"n_star": 1, "obj": "rank_xendcg", "seed": 1, "blocks": ["box/work/box3/g6x_val.npz", "box/work/k24/expo_val.npz", "box/work/box3/expoB_val.npz", "box/work/r75/r55_drift_val.npz", "box/work/r75/r58_cold_val.npz"], "ncols": 245, "auc": 0.806004196654236, "curve": [0.806004196654236, 0.7722515668940675, 0.7271798899519555, 0.7089936077077843, 0.7047306795799974]}
