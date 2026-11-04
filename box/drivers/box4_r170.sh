@@ -28,7 +28,7 @@ Rte = np.load(f"{D}/c3_Rva.npy"); pos = {r: k for k, r in enumerate(Rte)}; asser
 idx = np.array([pos[r] for r in rows])
 def out(name, v):
     p = f"../box4_r98/c3/{name}_c3_va.npy"; np.save(p, v[idx].astype(np.float64)); print(name, len(rows), hashlib.md5(open(p, "rb").read()).hexdigest()[:8])
-fam = np.load(f"{D}/fam_box4_k24g6_c3_pva_bag.npy"); assert np.array_equal(np.load(f"{D}/fam_box4_k24g6_c3_Rva.npy"), Rte); out("box4_k24g6", fam)
+fam = np.load(f"{D}/fam_box4_k24g6_c3n_pva_bag.npy"); assert np.array_equal(np.load(f"{D}/fam_box4_k24g6_c3n_Rva.npy"), Rte); out("box4_k24g6", fam)   # -> box4_k24g6_c3_va.npy; the posted R170 file is box4_k24g6_c3n_va.npy b916184d (same mapping)
 V = [np.load(f) for f in sorted(glob.glob(f"{D}/c3_box4_mnlx_g6_c3_va_seed*.npy"))]; assert len(V) == 4 and all(len(v) == len(Rte) for v in V)
 out("box4_mnlx_g6s23s4", sum(rankdata(v) for v in V) / (4 * len(Rte)))
 y = np.load("../box4_r98/c3/box3_c3_y.npy").ravel(); from sklearn.metrics import roc_auc_score as A
