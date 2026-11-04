@@ -45,10 +45,31 @@ def val(args):
             costs.append((auc(base + g * cb.ravel()) - b0) * 1e6)
         cost = np.mean(costs); print(f'  g {g:.4f}: net {net:+7.1f} / delay-w {ndw:+7.1f} / act-w {naw:+7.1f}   event-shuffle cost {cost:+7.1f} (sd {np.std(costs):.1f})   gross {net-cost:+7.1f}   leg-5 (net >= 2|cost|): {"PASS" if net >= 2*abs(cost) else "FAIL"}')
 
-if __name__ == '__main__':
+if __name__ == '__main__' and not (len(sys.argv) > 1 and sys.argv[1] == 'd6'):
     ap = argparse.ArgumentParser(); sub = ap.add_subparsers(dest='cmd')
     v = sub.add_parser('val'); v.add_argument('col'); v.add_argument('--g', type=float); v.add_argument('--base', default='P5'); v.add_argument('--demean', action='store_true'); v.add_argument('--raw', action='store_true'); v.add_argument('--reps', type=int, default=3)
     e = sub.add_parser('est'); e.add_argument('--val-gross', type=float, required=True); e.add_argument('--cost', type=float, required=True); e.add_argument('--d6-gross', type=float, required=True); e.add_argument('--f-noise', type=float, default=0.1)
     a = ap.parse_args()
     if a.cmd == 'val': val(a)
     else: est(a.val_gross, a.cost, a.d6_gross, a.f_noise)
+
+# ---- d6 leg (fresh events, P5-like base rebuilt by raymond_d6base.py: AUC 0.844194 == box3 / angel) ----
+# usage: python3 raymond_transfer.py d6 COL_d6.npy --g 0.025 [--demean] [--raw] [--reps 3]     (COL in box5_d6_rows order, 351,380 rows)
+def d6(args):
+    base = np.load(D + 'd6_base.npy'); fresh = np.load(D + 'd6_fresh.npy'); y = np.load(D + 'box5_d6_y.npy').astype(np.int8); n = len(y)
+    def auc(s, m=fresh):
+        s = s[m]; yy = y[m]; o = np.argsort(s, kind='stable'); yy = yy[o]; neg = 1 - yy; cneg = np.cumsum(neg) - neg; return (yy * cneg).sum() / (yy.sum() * neg.sum())
+    c = np.load(args.col).astype(float).ravel(); assert len(c) == n, len(c); c = np.nan_to_num(c, nan=np.nanmedian(c))
+    if args.demean: c = (c.reshape(-1, 10) - c.reshape(-1, 10).mean(1, keepdims=True)).ravel()
+    if not args.raw:
+        lo, hi = np.percentile(c, [0.1, 99.9]); c = np.clip(c, lo, hi); c = (c - c.mean()) / c.std()
+    b0 = auc(base); rng = np.random.default_rng(0)
+    gs = [args.g] if args.g is not None else [0.0125, 0.025, 0.0375, 0.05]
+    for g in gs:
+        net = (auc(base + g * c) - b0) * 1e6
+        costs = [(auc(base + g * c.reshape(-1, 10)[rng.permutation(n // 10)].ravel()) - b0) * 1e6 for _ in range(args.reps)]
+        print(f'  d6 fresh g {g:.4f}: net {net:+7.1f}  cost {np.mean(costs):+7.1f} (sd {np.std(costs):.1f})  gross {net-np.mean(costs):+7.1f}')
+
+if __name__ == '__main__' and len(sys.argv) > 1 and sys.argv[1] == 'd6':
+    ap = argparse.ArgumentParser(); ap.add_argument('cmd'); ap.add_argument('col'); ap.add_argument('--g', type=float); ap.add_argument('--demean', action='store_true'); ap.add_argument('--raw', action='store_true'); ap.add_argument('--reps', type=int, default=3)
+    d6(ap.parse_args())
