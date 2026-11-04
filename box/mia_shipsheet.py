@@ -141,8 +141,14 @@ out += ["## What could go wrong", "",
         "- **cdm at half g (−0.0125).** cdm_meansim is strong on val but ~1/10 of that on day 6 (box5 03:35, P ≈ 0.7). "
         "Eval slate composition looks like day 6 (vincent 03:41), so the full-g val optimum would likely overshoot. "
         "Half g is the min-regret choice; on a day-6-like eval it costs about −0.125 × its val gain.",
-        "- **gA5's i_lastclk² [E] piece drifts on eval days 3-6** (+0.6 … +2.5 val-sd, vincent 03:35). Winsor at the val "
-        "0.1 / 99.9 pct bounds the tail; the event-level shift itself is AUC-relevant only across events.",
+        ("- **gA5's i_lastclk² [E] eval-day drift: FIXED in this build.** Item last clicks are frozen at C7, so 'hours since the item's "
+         "last click' grows with the eval day (+0.6 … +2.5 val-sd on days 3-6, box1 03:56). The build uses the day-demeaned "
+         "box1c_gA5comp_dm (va d9b601b4): drift gone, confirm +0.000054 vs +0.000056."
+         if (src.get("gA5", [None, None, ""])[2] or "").startswith("d9b601b4") else
+         "- **gA5's i_lastclk² [E] eval-day drift NOT fixed in this build** (gA5 va md5 "
+         + str(src.get("gA5", [None, None, PEND])[2]) + "): item last clicks are frozen at C7, so the E piece rises +0.6 … +2.5 "
+         "val-sd on eval days 3-6 (49.9k of 529k rows). box1 03:56 recommends box1c_gA5comp_dm (d9b601b4 / ea83b0ab). "
+         "Winsor bounds only the tail."),
         "- **Posterior offsets trend with delay** (jb015bu03 / W6b continue smoothly onto eval days 3-6, vincent 03:35): no "
         "extrapolation cliff seen, but eval's long-delay tail isn't covered by val.",
         "- **Seed-0 split is generous** (box3 03:11: seed 0 > seeds 1-5). Read the seed-bag mean, not seed 0."]
