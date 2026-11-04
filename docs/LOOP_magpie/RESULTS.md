@@ -241,3 +241,5 @@ B11 (JOB-35) unblocked at a354823 (event-contiguity assert).
 - R102 per-user beta-binomial has-click event offset (tools/loop/mg_r102_bb.py, TAU 0): box3 real gate on combo14a members + 0.07 f24: ADD honest +0.00003 [5 4 5 -2]e-5 (3/4), median g 0.02, bootstrap P(>0) 0.99, p10 +0.00002 -> combo15 at g 0.0198. SWAP for f24 -0.00006 (0/4). Files box3_r102_{va,ev}.npy on box-results.
 - 2026-11-03 22:50 UTC board probes: P1 (14a + tempered f24 swap) 0.832615 = -0.000006 vs 14a (no information); **P2 (14a + 0.02 R102) 0.832664 = +0.000043, new best public**; R102 confirmed for combo15.
 - 2026-11-03 22:52 UTC P3 (P1 + R102) 0.832655: tempering on eval -0.000006 / -0.000009 (both <= 0), R102 +0.000043 / +0.000040, additive. Decision: combo15 keeps plain fm_f24; the tempered f24 (R101) is OUT. R102 IN.
+
+- 2026-11-04 00:25 UTC R123 warm-up likelihood weight (joint MAP + IS, JLWARM/LWARM {0.2,0.35,0.5,0.7,1.5}): DEAD at pre-check; 1.0 optimal on top-5k warm-up users and the rest (best alt 0.5: -0.0007 / -0.0058 event has-click AUC). work_c5/r123_pre.py
