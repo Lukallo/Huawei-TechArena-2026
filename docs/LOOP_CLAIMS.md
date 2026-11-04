@@ -182,3 +182,4 @@ owns: rglgb rinse (R1-R4), Q49 (BPMF/WALS sibling of rglgb), Q50 (LightGCN), B6/
 2026-11-03 23:49 | loop-magpie | R119 Fable offset trio: user has-click lift by repeat-in-slate stratum (+0.000001), by session-start (-0.000008), item other-click slate rate (-0.000009) | DEAD
 - 2026-11-04 00:25 UTC magpie R123 DEAD: warm-up likelihood weight in joint-MAP b14 + F24 IS; 1.0 optimal both sides (0.2-0.7, 1.5 all lose event has-click AUC on warm-up-heavy and other users).
 - 2026-11-04 00:45 UTC magpie R137 DEAD (no change needed): F24 IS MC noise negligible; more runs / larger K do not move the P4 offset (+-2e-6).
+- 2026-11-04 00:52 UTC magpie R138 DEAD (sub-bar): F24 W_ANY=0 has-click weight, independent replication of wolf: +0.000006 (3/4, P 0.74).
