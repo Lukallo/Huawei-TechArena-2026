@@ -3034,3 +3034,13 @@ nohup bash box/drivers/fam2.sh f3pm24 24 "SPHFIT_TAG=_f3lw1" > box/logs/fam_f3pm
   d6 base, +0.000018 7/8 on top of H33. Eval file built.
 - files: `agent-exchange/2026-11-04_adarsh-to-luka_SRS5-C2.zip` (SRS5 va / ev / d6; C2 d6 / ev).
 - note: round 5 found C1 crowding weak over a P5-mimic d6 base (+0.000014), so **SRS5 > C1 in priority**.
+
+## JOB-adarsh-r8-7 [OPEN 2026-11-04 19:20 UTC] SRS10c replaces SRS5 (r8-6): the same lift, bagged over 10 k-means seeds and event-centred
+- code: adarsh-p-p-pushed-that@1b24fad7 `scripts_r8/lev3/` (see the LEVER_ROUND3.md HANDOFF H1). It REPLACES L22 / SRS5; don't stack them.
+- **Over P5:** val +0.0000599 7/8 (16 fresh folds 14/16), eval-mix-reweighted val +0.0000568 7/8, **d6 +0.0001530 8/8 (w 0.032)**.
+  **Over B176+L1:** val +0.0000623 7/8 (L22 +0.0000329 on the same base).
+- **Weight:** d6 picks w 0.032 vs val 0.022. Per our fresh-eyes note (f832cf55), eval has 7 days of history, so lean toward
+  the d6 weight.
+- **Alternative:** SRSmix3n (with NMF seeds 1-2, so less luck from NMF seed 0): val +0.0000521 7/8, d6 +0.0001607 8/8.
+- files: `agent-exchange/2026-11-04_adarsh-to-luka_SRS10c.zip` (va pool order / ev pool ev_rowid order / d6 box5_d6_rows order).
+- **Suggested candidate:** B (the base of B+L22) with L22 swapped for SRS10c at g toward the d6 fit.
