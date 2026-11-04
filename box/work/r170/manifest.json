@@ -218,7 +218,10 @@
    "c3_md5": "b916184d",
    "x_c4_col_md5": "de3bbbf8",
    "x_c3_col_md5": "078ffd28",
-   "c3_note": "_c3n b916184d (n* fixed from C4 json 5aebc741), mia cleared 12:02; replaces OUT 3b0299a6"
+   "c3_note": "_c3n b916184d (n* fixed from C4 json 5aebc741), mia cleared 12:02; replaces OUT 3b0299a6",
+   "d6": "box4_k24g6_d6_va.npy",
+   "d6_md5": "b84102b9",
+   "d6_cleared": "mia 12:10"
   },
   {
    "name": "box3_mnlx_g6s01",
@@ -229,7 +232,10 @@
    "c3": "box3_mnlx_g6s01_c3_va.npy",
    "c3_md5": "d2731711",
    "x_c4_col_md5": "a81ad6a6",
-   "x_c3_col_md5": "5ca8dc12"
+   "x_c3_col_md5": "5ca8dc12",
+   "d6": "box3_mnlx_g6s01_d6_va.npy",
+   "d6_md5": "a2794e07",
+   "d6_cleared": "mia 12:10"
   },
   {
    "name": "box4_mnlx_g6s23s4",
@@ -240,7 +246,10 @@
    "c3": "box4_mnlx_g6s23s4_c3_va.npy",
    "c3_md5": "af22cc66",
    "x_c4_col_md5": "098318fd",
-   "x_c3_col_md5": "93d1e324"
+   "x_c3_col_md5": "93d1e324",
+   "d6": "box4_mnlx_g6s23s4_d6_va.npy",
+   "d6_md5": "b4dcab68",
+   "d6_cleared": "mia 12:10"
   },
   {
    "name": "box6_mnlx_g6k20s23",
