@@ -10,3 +10,4 @@ Baseline (shipped form): ALL 0.8059 | users ≤2 pre clicks 0.6939 | 3–9 click
 
 Data fact (for the record): history clicks (h_ts) start 2026-01-06, two weeks before the first logged event (2026-01-20), in both
 train and eval — the 'warm-up' clicks the fleet already folds into the fits (R10).
+| P1 (20:4x): does the (decayed) mean of ALL items SHOWN to a warm user (the policy's belief) add to the click Rocchio for predicting FUTURE clicks? Ridge on [Rocchio, shown-mean] vs Rocchio, 50/50 user split, held-out cosine | `pumpkin/kc12_shown_mean.py` | DEAD. k=1/2/3/5: Rocchio 0.3689/0.4622/0.5253/0.5821; ridge[R] 0.3687/0.4618/0.5249/0.5815; ridge[R, shown-mean] 0.3679/0.4615/0.5245/0.5808 (decayed hl 3 events identical). Shown-mean alone +0.07..+0.12 cosine, only because it contains the clicked items; ‖shown-mean‖ 0.27→0.12 ≈ 1/√(10·events), i.e. the sampler is user-independent. |
