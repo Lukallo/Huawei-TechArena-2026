@@ -137,7 +137,9 @@ def refresh():
         load = {}
         for fn in os.listdir(d):
             try:
-                j = json.load(open(os.path.join(d, fn))); load[j["box"]] = j
+                j = json.load(open(os.path.join(d, fn)))
+                if "load5" in j:   # skip non-load beacons such as box6_poll.json (same "box" key, other schema)
+                    load[j["box"]] = j
             except Exception:
                 pass
         STATE["load"] = load; STATE["load_at"] = time.time()
