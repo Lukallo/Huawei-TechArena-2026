@@ -770,5 +770,20 @@
    "bytes": 92252860,
    "release_asset": "organiser data"
   }
- ]
+ ],
+ "recipes": {
+  "w6b": {
+   "doc": "loop-wolf@3716210 docs/LOOP_wolf/REPRO_W6b.md",
+   "builder": "docs/LOOP_wolf/repro/wolf_logitpp_c568c02.py (+ wolf_avg.py)",
+   "caches": {
+    "docs/LOOP_wolf/repro/w6b_joint_c4.npz": "660be726",
+    "docs/LOOP_wolf/repro/w6b_joint_c7.npz": "c5c36a39"
+   },
+   "outputs": {
+    "wolf_w6b_va": "f35f2475",
+    "wolf_w6b_ev": "c5e21f22"
+   },
+   "note": "bitwise from the caches; from-scratch refit only to corr 0.993/0.995 (torch reduction order)"
+  }
+ }
 }

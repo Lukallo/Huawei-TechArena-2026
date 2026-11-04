@@ -70,7 +70,12 @@ on box-candidates) + `box6_r84s4`. Per-family recipes:
 
 Offsets: **fm_f24** = Nihal's posterior-predictive (`box3_r99_f24.py` lineage, B 14, C 3.5, joint-b14 U/V, 3 IS runs);
 **R102** = box3_r102 (MESSAGES 11-03 22:37); **r95** = box5_r95_clogit.py (11-03 22:13); **W6b** = wolf's user posterior
-predictive (loop-wolf docs/LOOP_wolf, MESSAGES 11-04 00:23 / 00:44).
+predictive (loop-wolf docs/LOOP_wolf, MESSAGES 11-04 00:23 / 00:44). **W6b exact rebuild, bitwise verified (wolf 2026-11-04 15:23):**
+loop-wolf@3716210 `docs/LOOP_wolf/REPRO_W6b.md`. Builder pinned at c568c02 (`docs/LOOP_wolf/repro/wolf_logitpp_c568c02.py`) +
+`wolf_avg.py`, 2 seeds × va / ev, mean-p averaging, from the committed joint-MAP caches `w6b_joint_c4.npz` **660be726** and
+`w6b_joint_c7.npz` **c5c36a39** → `wolf_w6b_va` f35f2475 / `wolf_w6b_ev` c5e21f22 (max |d| 0). **The caches are part of the
+recipe:** refitting the joint from scratch reproduces only to IS-noise level (corr 0.993 va / 0.995 ev), because torch's float
+reduction order varies with thread count.
 
 ## 5. Known gaps (for a from-raw-data re-run)
 
