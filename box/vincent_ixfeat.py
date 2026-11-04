@@ -62,7 +62,9 @@ def ppmi_svd(k):
     return (Uu[users] * E[items]).sum(1)
 
 F = {"t_svd24": bm25_svd(24), "t_svd8": bm25_svd(8), "t_ppmi16": ppmi_svd(16)}
-print("taste built", {k: round(float(np.corrcoef(F["t_svd24"], v)[0, 1]), 3) for k, v in F.items()}, flush=True)
+if os.environ.get("MORE"):
+    F = {f"t_svd{k}": bm25_svd(k) for k in (16, 32, 48)}; F.update({f"t_ppmi{k}": ppmi_svd(k) for k in (8, 32)})
+print("taste built", list(F), flush=True)
 
 # --- user evidence
 emk = T["e_ts"] < cut; eu = T["e_user"].astype(np.int64)
@@ -76,6 +78,11 @@ udays = np.bincount(dk // 1000, minlength=NU).astype(float)
 ulast = np.full(NU, -np.inf); np.maximum.at(ulast, eu[emk], T["e_ts"][emk].astype(float))
 hlen = np.diff(D["h_off"])[evs].astype(float)
 lt = np.where(np.isfinite(ulast[users]), ulast[users], cut - 7 * 86400)
+rc48 = clk & (r_ts >= cut - 48 * 3600); n48 = np.bincount(ri[rc48], minlength=NI).astype(float)
+s48 = np.bincount(ri[pre & (r_ts >= cut - 48 * 3600)], minlength=NI).astype(float)
+F.update({"pop48": np.log1p(n48[items]), "shows48": np.log1p(s48[items])})
+if os.environ.get("MORE"):
+    np.savez(f"vin/feat2_{'va' if SIDE == 'val' else 'ev'}.npz", **{k: v.astype(np.float32) for k, v in F.items()}); print("saved feat2", list(F)); raise SystemExit
 F.update({"uev": np.log1p(uev[users]), "uclk": np.log1p(uclk[users]), "ukeys": np.log1p(ukeys[users]), "hlen": np.log1p(hlen),
           "unc": np.log1p(unc[users]), "udays": udays[users], "urec": np.log1p(np.maximum(ets - lt, 0) / 3600),
           "pop": np.log1p(nclk[items]), "shows": np.log1p(nshow[items]), "ctr": ctr[items],
