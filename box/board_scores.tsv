@@ -20,3 +20,4 @@ box2_PROBE_P5.csv	0.832783	2026-11-04 01:00	Luka upload; NEW BEST public; = P4 +
 box2_PROBE_P6.csv	0.832767	2026-11-04 01:30	Luka upload; = P5 + 0.024 box4_s2pt (within-event pop x taste); -0.000016 vs P5 (honest +0.000042); md5 34724c85
 box2_PROBE_P9.csv	0.832744	2026-11-04 07:5x	Luka upload; = P7 + 0.4 L1; -0.000039 vs P5 (val +0.00025, d6 +0.000067 predicted); md5 1d6b0bf8
 box2_PROBE_P10.csv	0.832735	2026-11-04 12:3x	Luka upload; = P5 + 0.025 J6-n16; -0.000048 vs P5 (val +0.000022, d6 +0.000047); md5 ba8dc2e5
+box2_RAY_P5P9w04.csv	0.832820	2026-11-04 16:4x	Luka upload; = rank-uniform(0.6 P5 + 0.4 P9); +0.000037 vs P5 (butch +45 / raymond +32 predicted); NEW BEST public; md5 6e57e54a
