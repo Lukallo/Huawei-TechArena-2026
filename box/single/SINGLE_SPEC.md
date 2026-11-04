@@ -18,7 +18,9 @@ For candidate j of event e, user u, item i:
        + beta[nb(u)] * t_ej                                   # (1) explicit taste term; t = cache col postJ (joint-posterior u.v);
                                                               #     nb = history-click bucket {0,1-2,3-5,6-10,11-20,21+}, 6 scalars
        + w[seg(u,e), grp(i)]                                  # (2) SRS-style segment x exposure-group table, 21 x 20, learned
-       + b_i                                                  # (3) item bias, nn.Embedding(NI,1), L2 toward 0 (EB shrink)
+       + b[grp(i)]                                            # (3) group bias, 20 scalars (AMENDED 21:0x after N1: 50k free b_i
+                                                              #     overfit the frames, within AUC 0.762 vs postJ 0.794; the tower
+                                                              #     already carries i_ctr / item embedding)
   z_e0 (no-click) = NC_head(user token, slate token) + c[seg(u,e)] + gamma * ehc_u      # (4) outside option
        ehc_u = logit of the user's beta-binomial event has-click rate from events < c (box1's R190 prior, a 1.06 / b 0.61
                at C6; refit per cut by MoM), 0.5-prior for users with no events
