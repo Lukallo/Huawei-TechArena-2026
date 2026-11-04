@@ -1,6 +1,6 @@
 # Phase 1 leaderboard (semi-live)
 
-Fetched 2026-11-04 13:17 UTC. 73 teams. Changes since the previous fetch are marked.
+Fetched 2026-11-04 13:32 UTC. 73 teams. Changes since the previous fetch are marked.
 
 **Learn2RecSmartly: #16 at 0.832783.** #15 is 0.832845, so we are below the line by 0.000062.
 
@@ -10,7 +10,7 @@ Fetched 2026-11-04 13:17 UTC. 73 teams. Changes since the previous fetch are mar
 | 2 | NextToken | 0.834618 |  |
 | 3 | Cybots | 0.834575 |  |
 | 4 | Access [-1] | 0.834418 |  |
-| 5 | The Dark Triad | 0.833809 |  |
+| 5 | The Dark Triad | 0.833869 | +0.000060 |
 | 6 | CSDT | 0.833477 |  |
 | 7 | Technological University Dublin | 0.833180 |  |
 | 8 | prjkt-avengers | 0.833157 |  |
@@ -19,7 +19,7 @@ Fetched 2026-11-04 13:17 UTC. 73 teams. Changes since the previous fetch are mar
 | 11 | free lunch | 0.833090 |  |
 | 12 | What?! | 0.833077 |  |
 | 13 | Rererererecommendation | 0.833014 |  |
-| 14 | SSS | 0.833007 | +0.000203 |
+| 14 | SSS | 0.833007 |  |
 | 15 ✂ | PROMETHEUS | 0.832845 |  |
 | 16 | **Learn2RecSmartly** | 0.832783 |  |
 | 17 | P3 Labs | 0.832748 |  |
@@ -69,10 +69,10 @@ Fetched 2026-11-04 13:17 UTC. 73 teams. Changes since the previous fetch are mar
 | 61 | Algorithmic Frontier: Generative Sequential Recommendation | 0.816794 |  |
 | 62 | TCD Top-K | 0.815085 |  |
 | 63 | giv us j*b | 0.815077 |  |
-| 64 | Him-An | 0.812241 |  |
-| 65 | UnevenGradient | 0.811629 |  |
-| 66 | limerick_legends | 0.811272 |  |
-| 67 | EVA-1 | 0.810948 |  |
+| 64 | EVA-1 | 0.812676 | +0.001728 |
+| 65 | Him-An | 0.812241 |  |
+| 66 | UnevenGradient | 0.811629 |  |
+| 67 | limerick_legends | 0.811272 |  |
 | 68 | Huawei TUDers | 0.810459 |  |
 | 69 | ANAtropy | 0.806421 |  |
 | 70 | GCDstud | 0.805514 |  |
