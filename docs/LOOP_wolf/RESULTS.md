@@ -99,3 +99,7 @@ R3.1 event random intercept in W6b: replaces W6b (+0.000004 swap), adds 0. R3.4 
 **R3.3 hybrid** (W6b's logistic posterior, predictive conditioned on <= 1 click per slate: per sample MNL with utilities a_u + 5 u.v, outside 0):
 alone 0.78825; on P4 +0.0000459 (3/4, P 0.98) vs W6b +0.0000245; as a SWAP for W6b on P5 (3-seed) +0.0000045 honest (3/4, P 0.94) — sub-bar.
 Files /home/user/work/disc3/r33_se0.8_mnl_s012_va.npy (df5f36dd), ev single seed r31_se0.8_sa0.5_s0_mnl_ev.npy (74fc78b3).
+
+## W7 user PP under a GAUSSIAN-prior logistic MF (free-norm u, v in R^8, Laplace-Gaussian IS posterior + a_u) — DEAD (02:0x, diag/wolf_gausspp.py)
+Prior sd (u, v): (2, 2) alone 0.74510 (overfits, train ll -0.193); (1, 1) 0.77083; (1, 2) 0.76048; (0.7, 2) 0.76768; (1.5, 1) 0.76261.
+On P6: (1, 1) -0.0000032 and (0.7, 2) -0.0000029, g 0 on 3/4 halves. The unit-ball vMF (W6b) is the better prior; nothing left after W6b.
