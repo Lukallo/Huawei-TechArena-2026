@@ -38,6 +38,9 @@ def gate(y, bases, c):
     return out, bootP(y, st, bs)
 cv, nv = col("va"); cd, nd = col("d6"); ce, ne = col("ev")
 yv = np.load("adx/pool_rg/pool_r6_rg.npz")["y_va"].astype(int); P5 = L("box/work/combo13/box2_PROBE_P5_va.npy")
+BADD = os.environ.get("BASEADD")   # "va_file,d6_file,g": e.g. J6-n16 at 0.025 -> the base becomes P10 (P5 + 0.025 J6-n16) on val and its d6 mirror
+if BADD:
+    _fv, _fd, _g = BADD.split(","); P5 = P5 + float(_g) * zs(L(_fv)); print(f"base + {_g} x {_fv} (P10 mirror)", flush=True)
 ov, Pv = gate(yv, P5, cv)
 yd = L("box/work/combo13/box5_d6_y.npy").astype(int); B0 = pr(L("box/work/combo13/box5_d6_base_va.npy"))
 X6 = [zs(L("box/work/bu08/magpie_d6_f24.npy")), zs(L("box/work/bu08/magpie_d6_r102.npy")), zs(L("box/work/bu08/wolf_w6b_d6.npy"))]; GG = [0, 0.03, 0.06, 0.09, 0.12, 0.15, 0.18, 0.22, 0.27]
@@ -46,7 +49,7 @@ for tr in [H6[0], ~H6[0], H6[1], ~H6[1]]:
     g = [0.18, 0.0, 0.15]
     for _ in range(2):
         for j in range(3): g[j] = max(GG, key=lambda v: A(yd[tr], (B0 + sum((v if i == j else g[i]) * X6[i] for i in range(3)))[tr]))
-    B6.append(B0 + sum(g[i] * X6[i] for i in range(3)))
+    B6.append(B0 + sum(g[i] * X6[i] for i in range(3)) + (float(BADD.split(",")[2]) * zs(L(BADD.split(",")[1])) if BADD else 0))
 od, Pd = gate(yd, B6, cd)
 em = lambda v: np.repeat(v.reshape(-1, 10).mean(1), 10)
 wshare = 1 - em(cd).var() / cd.var()
