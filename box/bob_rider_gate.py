@@ -27,11 +27,15 @@ def wauc(yy, s, w=None):
     wn = np.bincount(inv, weights=w * (~yy), minlength=len(u)); wp = np.bincount(inv, weights=w * yy, minlength=len(u)); cn = np.cumsum(wn) - wn
     return float(np.sum(wp * (cn + 0.5 * wn)) / (wn.sum() * wp.sum()))
 Z = np.load(f"{DL}/p5in_adx__pool_rg__pool_r6_rg.npz"); y = Z["y_va"].astype(bool); N = len(y); E = N // 10
-P5 = ld("box2_PROBE_P5_va.npy", "6653aceb"); P9 = ld("box2_PROBE_P9_va.npy", "1e404085"); L22 = zw(ld("lev2_L22B30_va.npy", "743adf6e"))
+P5 = ld("box2_PROBE_P5_va.npy", "6653aceb")
+# P9_va is not on any release; P9 shares P5's member blend, so P9_va = P5_va - OFF_P5 (box3_P5_off_va 0b40df3c) + OFF_P9 (rayin_autob__P9_L1_staged__off_va 433fb3e2);
+# check: AUC(P9) - AUC(P5) = +0.000304 (raymond / box3: +0.0003044) and AUC(RAY) - AUC(P5) = +0.000176 (+0.0001762) -- both reproduce to 1e-6.
+P9 = P5 - ld("box3_P5_off_va.npy", "0b40df3c") + ld("rayin_autob__P9_L1_staged__off_va.npy", "433fb3e2"); L22 = zw(ld("lev2_L22B30_va.npy", "743adf6e"))
 BASE = 0.6 * pr(P5) + 0.4 * pr(P9) + 0.010 * L22
 col = zw(pinned(os.environ["COL"])); assert len(col) == N
 DW = ld("vincent_delayw_va.npy", "0cdf0336"); AW = ld("butch_actw4d_fine_va.npy", "bd621b61")
 cw = col - col.reshape(-1, 10).mean(1).repeat(10)
+print(f"check: P5 {wauc(y, P5):.6f} P9 {wauc(y, P9):.6f} (P5 + 0.000304) RAY {wauc(y, 0.6 * pr(P5) + 0.4 * pr(P9)):.6f} (P5 + 0.000176)", flush=True)
 print(f"{NAME}: base RAY+L22 val AUC {wauc(y, BASE):.6f}; col alone {wauc(y, col):.5f}; within-event sd {cw.std():.3f}; corr(col, L22) {np.corrcoef(col, L22)[0, 1]:+.3f}; corr(col, base) {np.corrcoef(col, BASE)[0, 1]:+.3f}", flush=True)
 rng = np.random.default_rng(HSEED); halves = []
 for rep in range(2):
