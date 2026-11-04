@@ -103,3 +103,11 @@ Files /home/user/work/disc3/r33_se0.8_mnl_s012_va.npy (df5f36dd), ev single seed
 ## W7 user PP under a GAUSSIAN-prior logistic MF (free-norm u, v in R^8, Laplace-Gaussian IS posterior + a_u) — DEAD (02:0x, diag/wolf_gausspp.py)
 Prior sd (u, v): (2, 2) alone 0.74510 (overfits, train ll -0.193); (1, 1) 0.77083; (1, 2) 0.76048; (0.7, 2) 0.76768; (1.5, 1) 0.76261.
 On P6: (1, 1) -0.0000032 and (0.7, 2) -0.0000029, g 0 on 3/4 halves. The unit-ball vMF (W6b) is the better prior; nothing left after W6b.
+
+## W6b-BU = R146 per-user beta inside W6b (BL_u = 5 exp(BUA z_u), z_u = std log1p(events + warm-up keys) per side) — marginal (01:5x)
+Grid (2 IS seeds, SA 0.5, same fits), SWAP for W6b: (A) screen on base P5 - 0.034 W6b (g refit per half; BUA 0 = W6b = +0.0000245):
+BUA 0.1 +0.0000312 | 0.2 +0.0000335 | 0.3 +0.0000365 [-0.2 6.2 3.1 5.6] | 0.45 +0.0000375 | 0.6 +0.0000348 (4/4) | 0.8 +0.0000282. Alone AUC falls
+0.7801 -> 0.7744 (0.3) -> 0.7570 (0.8). (B) paired vs SHIPPED P5 (diag/wolf_swapsel.py; select halves {0,1}, confirm {2,3}, 500-event boot on
+confirm halves): 0.2 select -0.26 / confirm +1.03 (P 0.84); **0.3 select +0.05 / confirm +1.23 [+0.1 +2.3] e-5, P 0.854, p10 -0.29e-5**;
+0.45 -0.19 / +1.39 (P 0.83); 0.6 +0.02 / +0.65 (P 0.67). Selected BUA 0.3: confirm both halves > 0 and P 0.854 (rule >= 0.85) but p10 < 0:
+a ~+0.00001 swap at best. Files docs/LOOP_wolf/out/wolf_w6bu03_va.npy b9326338 / _ev.npy 95b2493d (corr W6b 0.973 va / 0.962 ev).
