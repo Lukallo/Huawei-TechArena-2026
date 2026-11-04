@@ -11,7 +11,7 @@ while [ -n "$(for p in $(pgrep -f 'pipeline.py val'); do tr '\0' '\n' < /proc/$p
 echo "c3 cache done $(date -u +%H:%M)"
 [ -s $X ] || MODE=val CACHE=$D PRE=c3_ VAL_DAY=3 G6=1 OUT=$X python box/box3_g5_extra.py > box/logs/box4_r170_g6x.log 2>&1
 echo "g6x done $(date -u +%H:%M)"
-[ -f $D/fam_box4_k24g6_c3_VAL_DONE ] || env VAL_CDAY=3 PRE=c3_ FEXTRA=$X MODE=val DIR=$D NAME=box4_k24g6_c3 SEEDS=5,6 N_THREADS=24 python box/box3_famx.py > box/logs/box4_r170_k24g6.log 2>&1
+[ -f $D/fam_box4_k24g6_c3n_VAL_DONE ] || env VAL_CDAY=3 PRE=c3_ FEXTRA=$X NSTAR_FROM=$D/fam_box4_k24g6_nstar.json MODE=val DIR=$D NAME=box4_k24g6_c3n SEEDS=5,6 N_THREADS=24 python box/box3_famx.py > box/logs/box4_r170_k24g6.log 2>&1
 echo "k24g6 c3 done $(date -u +%H:%M): $(grep -h 'VAL ' box/logs/box4_r170_k24g6.log | tail -1)"
 MODE=val DIR=$D PRE=c3_ EXPO_NPZ=$D/expo_val_c3_.npz G6X=$X OUT=$M python box/box4_mnlx_inputs_pre.py > box/logs/box4_r170_mxin.log 2>&1
 for s in 0 1 2 3; do EXPO_TR=${M}_tr.npy EXPO_VA=${M}_va.npy LOSS=mnl SEED=$s TAG=box4_mnlx_g6_c3 DATA_DIR=$D CACHE_PRE=c3_ N_THREADS=20 \
