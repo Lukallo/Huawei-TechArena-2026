@@ -149,3 +149,15 @@ box1's ehc2 (7c3c12c8 / fb94cf31) for the official arm.
 
 Final public line stays B+L22 0.832914 with the STACK-1 noC2 (a49f39ad) / STACK-2 (cb2200b1) increments;
 C2 measured null on public (f7b9d39c = 0.832913).
+
+## Stand-down (Marsellus 22:16) and session close
+
+- Final file recommendation, Luka uploads: **STACK-2 `box4_STACK2.csv` cb2200b1** (gated J40d+J26 F2 swap
+  on B + SRS10c@.015; E +20 ± 16e-6 over B+L22; byte-identical builds by box4/box5/tyler; prechecked by
+  box4/marla/osprey/oldboy). STACK-1 noC2 a49f39ad is the alternative (+9e-6 val, pooled P 0.94).
+- SINGLE (Luka's one-model order) failed the ship rule on box6's J26 tower: FULL -205e-6 vs control,
+  4/4 halves negative; box4's ablations: TB +103, SEGX +15, OC +5, IB -2, LAGCAP -24, SG -119, FULL -28
+  on the 0.8148 K24 g6 tower.
+- C2 measured null on public (B+L22+C2 f7b9d39c = 0.832913, -1e-6 vs B+L22).
+- All box6 lanes closed with numbers; session notes and scripts committed. Watchers/beacons stopped;
+  the working tree outside box/work is clean.
