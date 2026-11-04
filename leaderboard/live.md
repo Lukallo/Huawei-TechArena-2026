@@ -1,35 +1,35 @@
 # Phase 1 leaderboard (semi-live)
 
-Fetched 2026-11-04 23:05 UTC. 75 teams. Changes since the previous fetch are marked.
+Fetched 2026-11-04 23:20 UTC. 76 teams. Changes since the previous fetch are marked.
 
 **Learn2RecSmartly: #17 at 0.832926.** #15 is 0.833103, so we are below the line by 0.000177.
 
 | # | Team | Score | Change |
 |---|---|---|---|
-| 1 | Latent Space | 0.834695 | +0.000022 |
+| 1 | Latent Space | 0.834695 |  |
 | 2 | Cybots | 0.834683 |  |
 | 3 | NextToken | 0.834618 |  |
 | 4 | Access [-1] | 0.834569 |  |
 | 5 | The Dark Triad | 0.833923 |  |
-| 6 | SSS | 0.833577 | +0.000167 |
+| 6 | SSS | 0.833680 | +0.000103 |
 | 7 | CSDT | 0.833477 |  |
 | 8 | Him-An | 0.833476 |  |
-| 9 | prjkt-avengers | 0.833319 |  |
+| 9 | prjkt-avengers | 0.833364 | +0.000045 |
 | 10 | Slopify⁶⁷ | 0.833314 |  |
 | 11 | What?! | 0.833206 |  |
 | 12 | Technological University Dublin | 0.833180 |  |
 | 13 | Rererererecommendation | 0.833124 |  |
 | 14 | free lunch | 0.833104 |  |
 | 15 ✂ | Team Signal | 0.833103 |  |
-| 16 | PROMETHEUS | 0.833045 |  |
+| 16 | PROMETHEUS | 0.833050 | +0.000005 |
 | 17 | **Learn2RecSmartly** | 0.832926 |  |
 | 18 | P3 Labs | 0.832748 |  |
 | 19 | YLZ | 0.832606 |  |
 | 20 | Nova | 0.832499 |  |
-| 21 | Epsilon | 0.831984 |  |
-| 22 | Recommended For You | 0.831899 |  |
-| 23 | Vitality | 0.831692 |  |
-| 24 | the recommenders | 0.831691 |  |
+| 21 | Recommended For You | 0.832023 | +0.000124 |
+| 22 | Epsilon | 0.831984 |  |
+| 23 | the recommenders | 0.831854 | +0.000163 |
+| 24 | Vitality | 0.831692 |  |
 | 25 | MUnemployed | 0.831363 |  |
 | 26 | Beyond Baseline | 0.830819 |  |
 | 27 | Triple T | 0.830564 |  |
@@ -66,7 +66,7 @@ Fetched 2026-11-04 23:05 UTC. 75 teams. Changes since the previous fetch are mar
 | 58 | this is our awesome project | 0.821358 |  |
 | 59 | SPB | 0.820842 |  |
 | 60 | ChaiScript | 0.819799 |  |
-| 61 | TCD Top-K | 0.819783 | +0.000822 |
+| 61 | TCD Top-K | 0.819783 |  |
 | 62 | UCD Hack Club | 0.819557 |  |
 | 63 | UOG | 0.817241 |  |
 | 64 | Algorithmic Frontier: Generative Sequential Recommendation | 0.816794 |  |
@@ -77,7 +77,8 @@ Fetched 2026-11-04 23:05 UTC. 75 teams. Changes since the previous fetch are mar
 | 69 | Huawei TUDers | 0.810459 |  |
 | 70 | ANAtropy | 0.806421 |  |
 | 71 | GCDstud | 0.805514 |  |
-| 72 | Ping Panthers | 0.803167 |  |
-| 73 | Messi | 0.716626 |  |
+| 72 | Ping Panthers | 0.803425 | +0.000258 |
+| 73 | Messi | 0.716965 | +0.000339 |
 | 74 | EirHack | 0.619958 |  |
 | 75 | Learn2Rec | 0.580584 |  |
+| 76 | Legion | 0.525997 | new |
