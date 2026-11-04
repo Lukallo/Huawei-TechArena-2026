@@ -3,6 +3,49 @@
 依頼元:Marsellus(02:22 UTC)。データ:チームの release `data-npz-2026-11-01`(train/eval/meta.npz、sha256 39e42878… がリリースの digest と一致)。
 スクリプト(loop-hattori):`tools/hattori/pl_expo_test.py`、`pl_user_tilt.py`、`pl_user_beta.py`、`pl_reshow_src.py`(すべて `python -I <script> <data_dir>`、各 10〜20 秒、4 コア)。
 
+## (1) P5(combo14a の 19 メンバー + プール)の評価側予測は C7 まで再学習しているか
+
+**結論:19 メンバーすべてとプールが C7 = 1737936000 で再学習(または C7 で再計算)されている。C4 までのモデルを評価に流用しているメンバーはない。**
+確認方法:コードとドライバの読解(サブエージェントが 59 回の参照で全体を調べ、私が `pipeline.py:836-846`、`box/family.py:44-52, 218-225`、`box/osprey_r84.py:22-26` を直接確かめた)。loop-magpie の脚本は GitHub API で読んだ(loop-magpie @ 445a655)。
+
+共通の学習経路:
+- P(`pipeline.py` final):`end = CUT = T0 + 7·DAY`、学習の区切りは 1〜6 日目、評価行は C7 で特徴量を作る(`final_Xtr` / `final_Xev`)。
+- F(`box/family.py` final):`final_Xtr` / `final_Xev`、`c_te = T0 + 7·DAY`、露出と Q23 列を C7 で作り直し、LightGBM を `n*×1.42` 回で学び直す。
+- N(`box3_mnlx.py` → `r5b_slatenet_expo.py` の final 分岐):`final_Xtr` で `train()` し直し、`final_Xev` を予測。
+- H(loop-magpie `mg_head.py` HMODE=final):学習 6 日、`END_TR = C7`、列は d = 1〜7 の各区切りで作り直し。
+- RG(Russ-YANG の rg4 フレーム):提出用フレームは区切り 4〜6 日目、終端 C7、評価フレーム `*_1737936000_eval_0`。
+
+| # | メンバー | 経路 | 評価側の学習 | 根拠 | 確度 |
+|---|---|---|---|---|---|
+| 1 | mg_l1b | loop-magpie `mg_l1_sals.py` MODE=final | C7 再学習 | MANIFEST.md「MODE=final TRDAYS=1..6」、`F7 = fit(C7)` | 高 |
+| 2 | box5_r18_k20g6 | `box/drivers/box5_r18final.sh`(P + F/famx) | C7 再学習 | `pipeline.py final` + `box3_famx.py MODE=final` | 高 |
+| 3 | mg_l14_b0 | loop-magpie `mg_l14_sph.py` b0 final | C7 再学習 | `F7 = fit(C7, ev_s)`。起動スクリプト(job_m13)は未コミット | 高(コード)/中(実行記録) |
+| 4 | l15_l1xm | `mg_l15_driver.sh` + `mg_head.py` final | C7 再学習 | `final_prep` で d1〜7 の列、`head_arm ... final` | 高 |
+| 5 | l15_l14xm | 同上 | C7 再学習 | 同上 | 高 |
+| 6 | rggen | `box/drivers/j8.sh` 第1段 | C7 で再計算(教師ありモデルなし) | 評価 = `gen_1737936000.parquet` の gen_p。外部コード(hw_comp)は未読 | 中〜高 |
+| 7 | box2_l15_l14hg6 | `box2_g6_finals.sh` → `box2_jg_head.sh final` | C7 再学習 | G6 MODE=final → H final | 高 |
+| 8 | box2_j18g6x | `box2_g6_finals.sh` → `box2_j18_head.sh final` | C7 再学習 | NR=850 final | 高 |
+| 9 | box3_i2c_r18gb1_g6s4 | `box/item2cols.sh` FINAL=1 + famx final(4 seed 版) | C7 再学習 | 4 seed 版の起動スクリプトは未コミット(MESSAGES の記録のみ) | 高/中〜高 |
+| 10 | box4_k24g6 | `box/drivers/box4_g6fam.sh` | C7 再学習 | `MODE=final ... box3_famx.py` | 高 |
+| 11 | box3_mnlx_g6s01 | `box/drivers/box3_mnlg6b.sh` | C7 再学習 | `box3_mnlx.py final` | 高 |
+| 12 | box4_mnlx_g6s23s4 | `box4_mnlg6b.sh` + `box4_mnlg6s4.sh` | C7 再学習 | final 4 seed のランク平均 | 高 |
+| 13 | box6_mnlx_g6k20s23 | `box/drivers/box6_j23.sh` | C7 再学習 | `box3_mnlx.py final` | 高 |
+| 14 | box5_mnlx_g6s01_k16 | `box/drivers/box5_j23.sh` | C7 再学習 | `expo_final` + `box3_mnlx.py final` | 高 |
+| 15 | rgxg6 | `box/drivers/j24.sh` | C7 再学習(RG、4〜6 日目) | `rgg6_frames.py submit`、`r7_rg_lgbx.py --mode submit` seed 0〜6 | 高 |
+| 16 | box6_j26k20a | `box/drivers/box6_j26k20.sh` | C7 再学習 | L14 final 列 d1〜7、`box3_mnlx.py final` | 高 |
+| 17 | box6_j26k24r18gs4 | `box/drivers/osprey_j26r18_final.sh` | C7 再学習 | final キャッシュ + `box3_mnlx.py final` 4 seed | 高 |
+| 18 | box5_r18j40dk16s4 | `box5_r18final.sh`(seed 0,1)+ `box5_r60.sh`(seed 2,3) | C7 再学習 | J40d 列は「区切り d ≤ 6 日目、評価行は C7」 | 高 |
+| 19 | box6_r84s4 | `box/osprey_r84.py MODE=final` | C7 再学習(RG、4〜6 日目) | `SC = "1737936000"`(final)。起動記録は MESSAGES のみ | 高/中 |
+| — | プール(tsfx*、mnlx_*、lsfx24g、rglgb) | Adarsh の r6/r5b、rglgb は rg submit | C7 再学習(レシピから推定) | `r6_q28_family.py` final、`c_te = T0 + 7·DAY`。実行ログは未確認 | 中 |
+
+C4 から持ち越しているもの(モデルではない):
+- 検証で選んだ設定:`family.py` の `n*`(×1.42)、ネットとヘッドの固定エポック数・NR。
+- R18 ミキサー(`r18_model.pt`):ツイン合成データで 1 回だけ学習し、d1〜7 の各区切りのベクトルに適用。
+- `pipeline.py` の選択モデル定数(約 10 個、検証期間のラベルで当てた値)。検証スコアがわずかに楽観的になるだけで、評価側の流用ではない。
+- **RG 系(rggen、rgxg6、box6_r84s4、rglgb)は最後の 3 日分のフレームだけで学ぶ**(他は 1〜6 日目)。設計どおりで、流用ではない。
+
+→ 私の前回報告の「最も試す価値のある 3 つ」の③(全期間再学習の確認)は**対応不要**。
+
 ## (2) Plackett–Luce 検定
 
 ### 前提
