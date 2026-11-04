@@ -1,0 +1,18 @@
+# FREEZE notes (butch, draft; companion to FREEZE.tsv)
+
+## Known data / construction facts that bear on the private score
+1. **Rocchio pool dedup (mia leak audit 03:19, box1 confirmed 03:25).** box1's GRID A / anti10 / gA2 Rocchio pool concatenated the
+   histories of ALL train events (on va incl. events in [C4, C7)) with no (u, i, ts) dedupe, so each pre-cut click is weighted by how many
+   later windows show it. That leaks post-cut activity into the va side (stronger on va than on ev) and the d6 columns share it.
+   **Any gA5 / anti10 / T3 file in the final must be the deduped rebuild (pool = events < cut + the row's own history, unique on (u, i, ts)),
+   and FREEZE.tsv must list the rebuilt md5s, not 47a32f01 / 152435af / f3a4c5a5 / 47cdb260 / 7122e4e6.**
+   Clean per audits: f24 / R146 bu03 / jb015bu03 (np.unique on (user, item, minute)), R102, cdm_meansim, slateattlf, t_b14_max.
+2. **Item age shifts between val and eval (vincent / box4 03:27; reproduced by butch).** Item age = log1p(h since first impression < cut),
+   left-censored at C0. Mean within-slate sd of log age: **val 0.0225, d6 0.0165, eval 0.0132**. Per-side standardisation stretches
+   the smaller eval contrast, so the val-fitted g acts on a different variable. **Drop i_age x h_len (W and gA2 T3 E) from the final.**
+3. **P5's 19 members do NOT lean on item age (butch, docs/LOOP_butch/agelean.tsv).** Within-slate corr of each rank-normalised member
+   with within-slate log age: |corr| <= 0.025 on val for all 29 columns (P5-weighted mean −0.0077 va / −0.0023 ev). Largest: rggen
+   +0.025 / +0.023 and box6_r84s4 −0.019 / −0.017 (stable va to ev); the rest drift from ≈ −0.008 to ≈ −0.002, an explained within-slate
+   variance below 0.0002 on either side. **No P5-wide covariate-shift risk from item age.**
+4. Seed robustness: Caruana bag-16 seeds 0-7 honest sd 0.0000082; shipped seed 0 = mean; bag-128 = bag-16 (docs/LOOP_butch/seed_spread.log).
+5. Public probes are noise at this scale (single-offset public noise sd 0.00004-0.00006; docs/LOOP_butch/butch_transfer.tsv).
