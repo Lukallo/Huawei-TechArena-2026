@@ -6,7 +6,7 @@
  DAY, T0 = 86400, 1737331200
 -C4, C7 = T0 + 4 * DAY, T0 + 7 * DAY
 -NTR_DAYS = 3 if HMODE == "val" else 6
-+VCD = int(os.environ.get("VCD", 4)); assert VCD in (3, 4), VCD   # box2 R170: val test cutoff day (4 = shipped; 3 = the C3 origin)
++VCD = int(os.environ.get("VCD", 4)); assert VCD in (3, 4, 6), VCD   # box2 R170: val test cutoff day (4 = shipped; 3 = the C3 origin)
 +C4, C7 = T0 + VCD * DAY, T0 + 7 * DAY   # C4 = the val test cutoff (C3 when VCD=3)
 +NTR_DAYS = VCD - 1 if HMODE == "val" else 6
  TEST_DAY = NTR_DAYS + 1
@@ -20,7 +20,7 @@
  LEAKTEST = int(os.environ.get("LEAKTEST", 0))
 -NTR_DAYS = 3 if MODE == "val" else 6; TEST_DAY = NTR_DAYS + 1
 -END_TR = T0 + (4 if MODE == "val" else 7) * DAY
-+VCD = int(os.environ.get("VCD", 4)); assert VCD in (3, 4), VCD   # box2 R170: val test cutoff day (4 = shipped)
++VCD = int(os.environ.get("VCD", 4)); assert VCD in (3, 4, 6), VCD   # box2 R170: val test cutoff day (4 = shipped)
 +NTR_DAYS = VCD - 1 if MODE == "val" else 6; TEST_DAY = NTR_DAYS + 1
 +END_TR = T0 + (VCD if MODE == "val" else 7) * DAY
  NAMES = ["exB_cos", "exB_dot", "exB_nimp", "exB_gap", "cen_ex_cos", "cen_exB_cos", "cen_exB_gap"]
