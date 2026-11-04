@@ -3007,3 +3007,18 @@ nohup bash box/drivers/fam2.sh f3pm24 24 "SPHFIT_TAG=_f3lw1" > box/logs/fam_f3pm
   it passes, RAY + C1 is the candidate.
 - files: `agent-exchange/2026-11-04_adarsh-to-luka_C1-crowd.zip` (columns on P5 va, B176 va / ev pool order, d6 base).
 - resources: about 1-2 GB, minutes per period.
+
+## JOB-adarsh-r8-5 [OPEN 2026-11-04 17:25 UTC] L22 seg20 (user segment x item group lift) rider on RAY, 4-leg gate
+- code: adarsh-p-p-pushed-that@7c0abf8f `scripts_r8/lev2/l22.py` (modes va / d6 / ev). Labels strictly < cut. NMF groups and
+  k-means segments use impressions < cut plus the target rows' own slates (label-free).
+- laptop reads over P5: **val +0.0000306 7/8** (w +0.0166); **d6 over a P5-weighted day-6 blend +0.0001463 8/8** (w +0.031).
+  Independent of L1 both ways, so it's additive on RAY, which already holds 0.4·P9 ⊃ L1.
+- **Why this might carry where P9 didn't:** the d6 gain sits in users with 21+ prior events, who are val 7% / **eval 17%** /
+  d6 20%. Eval looks like d6 here. The riders file (B176 + L1 + L22) lost because of its B176 pieces (gA5comp -0.84 0/8
+  on d6), not L22.
+- risks: k-means seed noise on val (+0.9..+2.3e-5 for other seeds; d6 +10..+16e-5 for every seed). The bag
+  `lev2_L22B30` removes the seed lottery (val +3.08 6/8, d6 +16.5 7/8).
+- files: `agent-exchange/2026-11-04_adarsh-to-luka_L22-d6.zip` (seg20 va / ev / d6, plus the B30 bag va / ev / d6; d6 in
+  box5_d6_rows order).
+- build: score = probit(rank(RAY)) + w·z(L22) with w by grid on training halves (expect ~0.017). Please gate it on
+  RAY together with JOB r8-4 (C1). If both pass, RAY + L22 + C1 is the candidate.
