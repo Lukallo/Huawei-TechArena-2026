@@ -18,3 +18,4 @@ box2_PROBE_P3.csv	0.832655	2026-11-03 22:51	Luka probe; = P2 with tempered f24 i
 box2_PROBE_P4.csv	0.832747	2026-11-03 23:24	Luka upload; NEW BEST public; = P2 + r95clogit split offset (0.147 m + 0.059 (z-m)); +0.000083 vs P2 (honest ~+0.00003-0.00005); md5 424dcae1
 box2_PROBE_P5.csv	0.832783	2026-11-04 01:00	Luka upload; NEW BEST public; = P4 + 0.034 wolf_w6b; +0.000036 vs P4 (honest +0.00002); md5 c38dfb6f
 box2_PROBE_P6.csv	0.832767	2026-11-04 01:30	Luka upload; = P5 + 0.024 box4_s2pt (within-event pop x taste); -0.000016 vs P5 (honest +0.000042); md5 34724c85
+box2_PROBE_P9.csv	0.832744	2026-11-04 07:5x	Luka upload; = P7 + 0.4 L1; -0.000039 vs P5 (val +0.00025, d6 +0.000067 predicted); md5 1d6b0bf8
