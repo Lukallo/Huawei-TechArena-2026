@@ -35,6 +35,14 @@ For each frame cut c in tr_cuts and for the scoring cut (C4 val, C6 d6, C7 final
 Files: box/work/single/{PRE}seg.npy, {PRE}grp.npy aligned to {PRE}Rtr, {PRE}Rva and final_Rtr / final_Rev
 (int16, one value per ROW; seg constant within an event). Assert: no label is read; NMF / k-means inputs are rows with r_ts < c.
 
+## (6) AMENDMENT 21:0x — segment-conditioned tower (after box5's N2, 20:59)
+N2 showed exposure-segment-specific interactions exist (MoE vs random-partition MoE +3.4e-4, within-event +4.0e-4,
+boot P 0.997) but splitting the data costs −4.1e-4. So learn them INSIDE the one model on all data:
+  SEGX=1:  tok = feat(x) + E_seg[seg(e)]   with E_seg = nn.Embedding(21, d), init 0, weight decay 1e-3
+so every candidate token of the slate is shifted by the user's exposure segment BEFORE the slate transformer and the
+head (the nonlinear layers then give segment-specific feature interactions with a shared trunk). Uses the same box1
+seg files as term (2). Switchable; init 0 keeps epoch 0 == control. Read as its own ablation arm.
+
 ## Training
 Frames as pipeline.py (val: cuts C1-C3, END C4; final: C1-C6, END C7), MNL loss over events, Adam OneCycle 1e-3,
 8 epochs, batch 512 events; w, b_i, c get weight decay 1e-3; beta init 1.0, gamma 0, w / b / c init 0
