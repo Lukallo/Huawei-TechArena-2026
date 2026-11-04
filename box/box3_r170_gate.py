@@ -122,5 +122,15 @@ win = np.mean(d[2:]) > 0 and d[2] >= 0 and d[3] >= 0 and p >= 0.85 and np.mean(d
 wc = {n: round(float(np.mean([out[(h, 'control', b)][j] for h in range(4) for b in range(NB)])), 2) for j, n in enumerate(names)}
 ww = {n: round(float(np.mean([out[(h, 'W', b)][j] for h in range(4) for b in range(NB)])), 2) for j, n in enumerate(names)}
 print("mean counts control:", {k: v for k, v in wc.items() if v}, flush=True); print("mean counts W      :", {k: v for k, v in ww.items() if v}, flush=True)
+if os.environ.get("FINAL") == "1":   # R171 d6 leg: the weights R170 would ship = BAG-16 arm W on ALL C3 + ALL C4 (held at the all-C4 control count)
+    def _fin(b):
+        r = np.random.default_rng(1000 + b); s4 = r.random(E4) < 0.5; i4 = evrows(s4); s3 = r.random(E3) < 0.5; i3 = evrows(s3)
+        ctl = caruana([(X4[i4], y4[i4], 1.0)])
+        if not HELD: return ctl, caruana([(X3[i3], Y3[i3], 0.5), (X4[i4], y4[i4], 0.5)])
+        hc = np.zeros(len(names)); hc[HELD] = ctl[HELD]; return ctl, caruana_held(X3[i3], Y3[i3], X4[i4], y4[i4], hc)
+    with mp.get_context("fork").Pool(16) as P: fo = P.map(_fin, range(16))
+    wP5 = np.mean([a for a, _ in fo], 0); wW = np.mean([b for _, b in fo], 0)
+    json.dump({"names": names, "held": [names[j] for j in HELD], "w_p5_control_all_c4": wP5.tolist(), "w_r170_W": wW.tolist()}, open(f"{W3}/r170_final_weights.json", "w"), indent=1)
+    print("FINAL weights written: box/work/r170/r170_final_weights.json (control-on-all-C4 == P5's shipped counts by REPRO)", flush=True)
 print(f"R170 seed {os.environ.get('HSEED', 0)}: select [{d[0]*1e6:+.1f} {d[1]*1e6:+.1f}] confirm [{d[2]*1e6:+.1f} {d[3]*1e6:+.1f}]e-6 "
       f"confirm mean {np.mean(d[2:]):+.7f}; P {p:.3f} p10 {q:+.7f}{'  PASS' if win else '  FAIL'}", flush=True)
