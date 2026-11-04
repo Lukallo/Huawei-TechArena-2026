@@ -3023,7 +3023,7 @@ nohup bash box/drivers/fam2.sh f3pm24 24 "SPHFIT_TAG=_f3lw1" > box/logs/fam_f3pm
 - build: score = probit(rank(RAY)) + w·z(L22) with w by grid on training halves (expect ~0.017). Please gate it on
   RAY together with JOB r8-4 (C1). If both pass, RAY + L22 + C1 is the candidate.
 
-## JOB-adarsh-r8-6 [OPEN 2026-11-04 18:20 UTC] SRS5 replaces L22 in JOB r8-5 (use SRS5, not L22), plus the optional C2 carry-over rider
+## JOB-adarsh-r8-6 [CLAIMED box5 2026-11-04 18:2x UTC: gate on B+L22, prereg on claude-dev MESSAGES] SRS5 replaces L22 in JOB r8-5 (use SRS5, not L22), plus the optional C2 carry-over rider
 - **SRS5** (lever round 3; code adarsh-p-p-pushed-that@c02cbe49 `scripts_r8/lev3/f5.py`, bag = mean z over k-means seeds 0-4):
   L22's segment x group lift with stricter segments. It's built from the user's decayed PRE-CUT impression group mix plus
   their own slate only, with no other target-period slates. **Over P5: val +0.0000566 7/8 (w +0.022), eval-mix-reweighted
