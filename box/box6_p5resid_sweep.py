@@ -8,12 +8,15 @@ from scipy.special import logit
 CFG=os.environ.get('CFG','c0'); LEAVES=int(os.environ.get('LEAVES',63)); LR=float(os.environ.get('LR',.03)); ROUNDS=int(os.environ.get('ROUNDS',400))
 MIN=int(os.environ.get('MIN',200)); FF=float(os.environ.get('FF',.8)); SEED=int(os.environ.get('SEED',0)); NT=int(os.environ.get('NT',6))
 C='box/work/i2c_r18g'; O='box/work/osp_r10'
-X=np.load(f'{C}/v_Xva.npy',mmap_mode='r'); E=np.load(f'{O}/mx_a_va.npy',mmap_mode='r'); R=np.load(f'{C}/v_Rva.npy')
-Z=np.load('adx/pool_rg/pool_r6_rg.npz'); y=Z['y_va'].astype(int); va=Z['va_rowidx']
-pos={int(r):j for j,r in enumerate(R)}; idx=np.array([pos[int(r)] for r in va]); n=len(idx)
-Xf=np.empty((n,X.shape[1]+E.shape[1]),np.float32)
-for s in range(0,n,200000):
-    e=min(s+200000,n); Xf[s:e,:X.shape[1]]=np.asarray(X[idx[s:e]]); Xf[s:e,X.shape[1]:]=np.asarray(E[idx[s:e]])
+Z=np.load('adx/pool_rg/pool_r6_rg.npz'); y=Z['y_va'].astype(int); n=len(y)
+F=os.environ.get('FEATS','')
+if F: Xf=np.load(F).astype(np.float32); assert len(Xf)==n,(Xf.shape,n)
+else:
+    X=np.load(f'{C}/v_Xva.npy',mmap_mode='r'); E=np.load(f'{O}/mx_a_va.npy',mmap_mode='r'); R=np.load(f'{C}/v_Rva.npy'); va=Z['va_rowidx']
+    pos={int(r):j for j,r in enumerate(R)}; idx=np.array([pos[int(r)] for r in va])
+    Xf=np.empty((n,X.shape[1]+E.shape[1]),np.float32)
+    for s in range(0,n,200000):
+        e=min(s+200000,n); Xf[s:e,:X.shape[1]]=np.asarray(X[idx[s:e]]); Xf[s:e,X.shape[1]:]=np.asarray(E[idx[s:e]])
 p5=np.load('box2_PROBE_P5_va.npy').ravel().astype(np.float64)   # probit-scaled (Marla R183)
 from sklearn.linear_model import LogisticRegression
 ev=np.repeat(np.arange(n//10),10); fold=(ev.astype(np.int64)*2654435761 % (2**32) % 4)
