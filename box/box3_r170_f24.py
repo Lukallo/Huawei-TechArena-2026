@@ -23,6 +23,8 @@ B = float(os.environ.get("B", 14)); c = float(os.environ.get("C", 3.5)); TAG = o
 CFG = [(96, 0.7, 0), (96, 0.5, 2), (192, 0.7, 1)]; NRUN = int(os.environ.get("NRUN", 16))
 RUNS = (CFG + [(CFG[(s - 3) % 3][0], CFG[(s - 3) % 3][1], s) for s in range(3, 16)])[:NRUN]   # box1 R167: shipped 3 + 13 cycling the same configs at seeds 3..15
 T = np.load("data/train.npz"); T = {k: T[k] for k in ("r_ev", "r_user", "r_item", "r_click", "e_user", "e_ts", "h_off", "h_item", "h_ts")}
+_cutkey = {"c3": "_cut1737590400", "d6": "_cut1737849600"}.get(MODE)   # mia 10:44: a C3 / d6 column must not read the C4 joint
+if _cutkey: assert _cutkey in os.environ["VFILE"] and _cutkey in os.environ.get("UFILE", ""), f"MODE {MODE}: UFILE / VFILE must be the {_cutkey} joint"
 V = torch.from_numpy(np.load(os.environ["VFILE"]).astype(np.float32))
 o = np.argsort(T["r_ev"], kind="stable")
 cand = T["r_item"][o].reshape(-1, 10); yev = T["r_click"][o].reshape(-1, 10)
