@@ -12,6 +12,8 @@ Source: docs/RESEARCH_LOG.md, research_notes/2026-11-02_literature_scan*.md, box
 | MC-u posterior marginalisation | shipped (postF/postU); +0.00127 structural, ~0 carry into GBDT | RESEARCH_LOG §9 |
 | Per-user choice temperature beta_u, per-user c_u | explored; split-half mixed | EXTERNAL_BRIEF_ROUND3 |
 | Activity-conditioned (light/medium/heavy) Caruana blend weights (R174) | LOSES, P 0.002 | MESSAGES 13:59 vincent |
+| Probability-weighted skips in the user posterior (item-specific weight p_tj for unclicked slate items, exact MNL gradient) + per-user outside utility | SHIPPED as PSKIP / UCU (pskip_exp.py, pskip_iter.py; RESEARCH_LOG v16); UCU ~0 beyond existing | Pumpkin 17:34 |
+| Session-kNN / short-horizon item dynamics (time-decayed transitions, IDF, 1-6 h popularity) | tr_last / tr_sum5 / i_lc_* present; R91, R92 (48 cols) DEAD; remaining gaps judged low value | tyler 17:06 |
 | Level-2 stackers | failed (overfit) | box notes |
 | 1-D logistic recalibration by stratum | no level error; loss = within-event precision for thin users | MESSAGES 16:56 tyler |
 | Slate-relative features block | closed | MESSAGES 16:56 |
