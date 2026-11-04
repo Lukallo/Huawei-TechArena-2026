@@ -1,13 +1,13 @@
 # Phase 1 leaderboard (semi-live)
 
-Fetched 2026-11-04 20:19 UTC. 74 teams. Changes since the previous fetch are marked.
+Fetched 2026-11-04 20:49 UTC. 74 teams. Changes since the previous fetch are marked.
 
 **Learn2RecSmartly: #17 at 0.832914.** #15 is 0.833069, so we are below the line by 0.000155.
 
 | # | Team | Score | Change |
 |---|---|---|---|
 | 1 | Latent Space | 0.834673 |  |
-| 2 | Cybots | 0.834632 |  |
+| 2 | Cybots | 0.834649 | +0.000017 |
 | 3 | NextToken | 0.834618 |  |
 | 4 | Access [-1] | 0.834569 |  |
 | 5 | The Dark Triad | 0.833923 |  |
@@ -34,9 +34,9 @@ Fetched 2026-11-04 20:19 UTC. 74 teams. Changes since the previous fetch are mar
 | 26 | Triple T | 0.830564 |  |
 | 27 | ⚡THUNDERSTORM~Boom⚡Ka⚡Ka | 0.830479 |  |
 | 28 | Success | 0.830073 |  |
-| 29 | Rustaceans | 0.829671 |  |
-| 30 | Yeepee | 0.829336 |  |
-| 31 | the recommenders | 0.829240 | +0.000202 |
+| 29 | the recommenders | 0.829782 | +0.000542 |
+| 30 | Rustaceans | 0.829671 |  |
+| 31 | Yeepee | 0.829336 |  |
 | 32 | MYS | 0.829112 |  |
 | 33 | Tensor Titans | 0.828987 |  |
 | 34 | SAFA | 0.828725 |  |
@@ -67,7 +67,7 @@ Fetched 2026-11-04 20:19 UTC. 74 teams. Changes since the previous fetch are mar
 | 59 | SPB | 0.820771 |  |
 | 60 | ChaiScript | 0.819799 |  |
 | 61 | UCD Hack Club | 0.819557 |  |
-| 62 | TCD Top-K | 0.818504 | +0.003419 |
+| 62 | TCD Top-K | 0.818504 |  |
 | 63 | UOG | 0.817241 |  |
 | 64 | Algorithmic Frontier: Generative Sequential Recommendation | 0.816794 |  |
 | 65 | giv us j*b | 0.815077 |  |
