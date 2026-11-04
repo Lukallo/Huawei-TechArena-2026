@@ -22,6 +22,9 @@ r_ts = T["e_ts"][T["r_ev"]]
 if SIDE == "val":
     cut = 1737676800; R = Z["va_rowidx"]; D = T
     users, items, evs = T["r_user"][R].astype(np.int64), T["r_item"][R].astype(np.int64), T["r_ev"][R]
+elif SIDE == "d6":
+    cut = 1737849600; R = np.load("vin/dl/magpie_d6_rows.npy"); D = T
+    users, items, evs = T["r_user"][R].astype(np.int64), T["r_item"][R].astype(np.int64), T["r_ev"][R]
 else:
     cut = 1737936000; D = EV
     users, items, evs = EV["r_user"].astype(np.int64), EV["r_item"].astype(np.int64), EV["r_ev"]
@@ -86,7 +89,7 @@ rc48 = clk & (r_ts >= cut - 48 * 3600); n48 = np.bincount(ri[rc48], minlength=NI
 s48 = np.bincount(ri[pre & (r_ts >= cut - 48 * 3600)], minlength=NI).astype(float)
 F.update({"pop48": np.log1p(n48[items]), "shows48": np.log1p(s48[items])})
 if os.environ.get("MORE"):
-    np.savez(f"vin/feat2_{'va' if SIDE == 'val' else 'ev'}.npz", **{k: v.astype(np.float32) for k, v in F.items()}); print("saved feat2", list(F)); raise SystemExit
+    np.savez(f"vin/feat2_{ {'val': 'va', 'd6': 'd6'}.get(SIDE, 'ev') }.npz", **{k: v.astype(np.float32) for k, v in F.items()}); print("saved feat2", list(F)); raise SystemExit
 F.update({"uev": np.log1p(uev[users]), "uclk": np.log1p(uclk[users]), "ukeys": np.log1p(ukeys[users]), "hlen": np.log1p(hlen),
           "unc": np.log1p(unc[users]), "udays": udays[users], "urec": np.log1p(np.maximum(ets - lt, 0) / 3600),
           "pop": np.log1p(nclk[items]), "shows": np.log1p(nshow[items]), "ctr": ctr[items],
@@ -94,5 +97,5 @@ F.update({"uev": np.log1p(uev[users]), "uclk": np.log1p(uclk[users]), "ukeys": n
           "irec": np.log1p(np.maximum(ets - np.where(np.isfinite(lastc[items]), lastc[items], cut - 7 * 86400), 0) / 3600)})
 hk = np.unique(np.repeat(np.arange(len(D["e_ts"])), np.diff(D["h_off"])).astype(np.int64) * NI + D["h_item"].astype(np.int64))
 F["rep"] = np.isin(evs.astype(np.int64) * NI + items, hk).astype(float)
-np.savez(f"vin/feat_{'va' if SIDE == 'val' else 'ev'}.npz", evs=evs, **{k: v.astype(np.float32) for k, v in F.items()})
+np.savez(f"vin/feat_{ {'val': 'va', 'd6': 'd6'}.get(SIDE, 'ev') }.npz", evs=evs, **{k: v.astype(np.float32) for k, v in F.items()})
 print(SIDE, "saved", list(F))
