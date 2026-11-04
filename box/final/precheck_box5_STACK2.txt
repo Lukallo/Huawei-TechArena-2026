@@ -1,0 +1,8 @@
+md5 cb2200b1805642c6c133c4a6b44b5a8a
+header ['rowid', 'predicted_probability'] OK
+rows 529,390 vs eval 529,390 OK
+rowid set == eval.npz: True; duplicates 0
+finite True; range [1.9e-06, 0.9999981] in [0, 1]: True
+order == submission_r6_rg.csv: True
+PRECHECK PASS
+Spearman vs B+L22 f6d59085 0.999947 | vs gated B ef6a0b60 0.999926 | vs STACK-1 noC2 a49f39ad 0.999971
