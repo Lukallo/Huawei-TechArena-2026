@@ -6,6 +6,8 @@ assert hashlib.md5(open(f"{C}/box3_c3_rows.npy", "rb").read()).hexdigest().start
 rows = np.load(f"{C}/box3_c3_rows.npy").astype(np.int64); y = np.load(f"{C}/box3_c3_y.npy").astype(int); assert len(rows) == len(y)
 rid = pl.scan_csv(f"{H}/rg/train.csv", schema_overrides={"rowid": pl.String}).select("rowid").collect()["rowid"].to_numpy().astype(str)
 keys = pl.DataFrame({"rowid": rid[rows]})
+_clk = pl.scan_csv(f"{H}/rg/train.csv").select("clicked").collect()["clicked"].to_numpy()   # oldboy 11:07 (b): train.csv order -> labels
+assert (_clk[rows] == y).all(), "train.csv clicked at box3_c3_rows != box3_c3_y (row-order mismatch)"
 def put(df, col, name):
     p = keys.join(df.select(pl.col("rowid").cast(pl.String), pl.col(col)), on="rowid", how="left")[col].to_numpy().astype(float)
     miss = int(np.isnan(p).sum()); assert miss <= 150, f"{name}: {miss} rows missing"
