@@ -1,14 +1,14 @@
 # Phase 1 leaderboard (semi-live)
 
-Fetched 2026-11-04 18:49 UTC. 74 teams. Changes since the previous fetch are marked.
+Fetched 2026-11-04 19:04 UTC. 74 teams. Changes since the previous fetch are marked.
 
 **Learn2RecSmartly: #17 at 0.832914.** #15 is 0.833069, so we are below the line by 0.000155.
 
 | # | Team | Score | Change |
 |---|---|---|---|
 | 1 | Latent Space | 0.834673 |  |
-| 2 | NextToken | 0.834618 |  |
-| 3 | Cybots | 0.834612 |  |
+| 2 | Cybots | 0.834632 | +0.000020 |
+| 3 | NextToken | 0.834618 |  |
 | 4 | Access [-1] | 0.834569 |  |
 | 5 | The Dark Triad | 0.833869 |  |
 | 6 | CSDT | 0.833477 |  |
@@ -48,7 +48,7 @@ Fetched 2026-11-04 18:49 UTC. 74 teams. Changes since the previous fetch are mar
 | 40 | the recommenders | 0.826168 |  |
 | 41 | Elevated | 0.825825 |  |
 | 42 | VNAI | 0.825718 |  |
-| 43 | MCMF | 0.825715 | +0.000932 |
+| 43 | MCMF | 0.825715 |  |
 | 44 | HackBots | 0.825658 |  |
 | 45 | SignalRank – Lean Sequential Recommender | 0.825657 |  |
 | 46 | Orbit | 0.824919 |  |
@@ -63,7 +63,7 @@ Fetched 2026-11-04 18:49 UTC. 74 teams. Changes since the previous fetch are mar
 | 55 | Six Six Six | 0.822039 |  |
 | 56 | LocalPulse | 0.821763 |  |
 | 57 | this is our awesome project | 0.821358 |  |
-| 58 | Tourist | 0.820893 | +0.001859 |
+| 58 | Tourist | 0.820893 |  |
 | 59 | SPB | 0.820771 |  |
 | 60 | ChaiScript | 0.819799 |  |
 | 61 | UCD Hack Club | 0.819557 |  |
