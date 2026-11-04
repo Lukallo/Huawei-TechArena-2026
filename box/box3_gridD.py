@@ -32,6 +32,8 @@ tsv = pd.read_csv("research_notes/2026-11-03_osprey_r89_frontier.tsv", sep="\t")
 for _, r in tsv.iterrows():
     n = r["name"][:-len("_va.npy")] if r["name"].endswith("_va.npy") else r["name"]
     rows = "_POOL_Rva.npy" if str(r["rows"]) == "POOL" else str(r["rows"])
+    if n.startswith(("box2_combo", "box2_PROBE", "box2_a2", "box2_r7joint", "combo")):   # whole blends / probes: not members
+        continue
     if n in bnames or not (os.path.exists(f"{D}/{r['name']}") and os.path.exists(f"{D}/{rows}")):
         continue
     extra.append(dict(name="X_" + n, val=f"{D}/{r['name']}", val_rows=f"{D}/{rows}", w=1.0))
@@ -81,7 +83,7 @@ def fit(job):
     return job, caruana(X[sub][:, bidx], y[sub])
 
 
-jobs = [("REF", h, 0) for h in range(4)] + [("D1", h, 0) for h in range(4)] + [("BAG", h, b) for h in range(4) for b in range(64)]
+jobs = [("REF", h, 0) for h in range(4)] + [("D1", h, 0) for h in range(4)] + ([] if os.environ.get("ONLY") == "D1" else [("BAG", h, b) for h in range(4) for b in range(64)])
 with mp.get_context("fork").Pool(NP) as P:
     out = dict(P.map(fit, jobs, chunksize=1))
 arms = {}
@@ -90,13 +92,13 @@ for h in range(4):
     wr = np.zeros(X.shape[1]); wr[bidx] = out[("REF", h, 0)]; ref = post(X, wr)
     w1 = out[("D1", h, 0)]; d1 = post(X, w1)
     s = {"REF": ref, "D1": d1}
-    for nb in (16, 64):
+    for nb in (() if os.environ.get("ONLY") == "D1" else (16, 64)):
         wb = np.zeros(X.shape[1]); wb[bidx] = np.mean([out[("BAG", h, b)] for b in range(nb)], 0); s[f"D2_{nb}"] = post(X, wb)
     for k, v in s.items(): arms.setdefault(k, []).append((v, te))
     picked = {acols[j]: int(c) for j, c in enumerate(w1) if c and j not in set(bidx)}
     print(f"half {h}: D1 picked inventory {picked}", flush=True)
 ev = np.arange(E); rb = np.random.default_rng(1)
-for a in ("D1", "D2_16", "D2_64"):
+for a in (("D1",) if os.environ.get("ONLY") == "D1" else ("D1", "D2_16", "D2_64")):
     d = [AUC(y[te], v[te]) - AUC(y[te], arms["REF"][h][0][te]) for h, (v, te) in enumerate(arms[a])]
     ci = np.concatenate([np.flatnonzero(arms[a][h][1][::10]) for h in (2, 3)])          # confirm test-half events
     sa = [arms[a][h][0] for h in (2, 3)]; sr = [arms["REF"][h][0] for h in (2, 3)]; te2 = [arms[a][h][1] for h in (2, 3)]
