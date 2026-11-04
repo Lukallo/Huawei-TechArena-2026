@@ -24,7 +24,7 @@ NP = int(os.environ.get("NP", 48))
 sys.argv = ["gate.py", "show"]
 spec = importlib.util.spec_from_file_location("G", "box/gate.py"); G = importlib.util.module_from_spec(spec); spec.loader.exec_module(G)
 A2 = "box/work/box3/repro/c14a/z/a2parts"; R = np.load(f"{A2}/a1terms_va.npy"); J = np.load(f"{A2}/j14cen_va.npy")
-OFF = np.load("box/work/box3/probe_p5/off_va.npy").astype(np.float64).ravel()
+OFF = np.load(os.environ.get("OFFV", "box/work/box3/probe_p5/off_va.npy")).astype(np.float64).ravel()   # R153: B176 offsets
 y = G.y.astype(int); N = len(y); E = N // 10
 base = json.load(open("box/work/box3/repro/kept_combo14a_local.json")); bnames = {m["name"] for m in base}
 D = "box/work/gridD/r89"; np.save(f"{D}/_POOL_Rva.npy", np.load("adx/pool_rg/pool_r6_rg.npz")["va_rowidx"])
