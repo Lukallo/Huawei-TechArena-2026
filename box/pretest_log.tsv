@@ -133,3 +133,5 @@
 11-03 15:24	osp_r84r9192_c13s	../box6_tmp/r10/box6_r84r9192_va.npy	../box6_dl/r89/box2_combo13s_va.npy	0.81303	0.940	0.81913	house +0.00001 (3/4) folds [ 1.e-05  3.e-05 -3.e-05  3.e-05], cand weight 3.0/48
 11-03 15:57	box5_r95clogit_c13s	box/work/box5_r95/box5_r95clogit_va.npy	../box5_dl/c13s/box2_combo13s_va.npy	0.81413	0.946	0.81913	house +0.00000 (3/4) folds [ 1.e-05  1.e-05 -3.e-05  2.e-05], cand weight 2.2/48
 11-03 16:12	box5_r95clogit_c14a	box/work/box5_r95/box5_r95clogit_va.npy	../box5_dl/c13s/box2_combo14a_va.npy	0.81413	0.945	0.81923	house +0.00001 (3/4) folds [ 2.e-05  2.e-05 -2.e-05  2.e-05], cand weight 2.5/48
+11-03 15:56	box1_r97D6	box/work/r97/box1_r97D6_va.npy	box/work/combo13/box2_combo13s_va.npy	0.78180	0.853	0.81913	house +0.00000 (0/4) folds [0. 0. 0. 0.], cand weight 0.0/48
+11-03 15:56	box1_r97D24	box/work/r97/box1_r97D24_va.npy	box/work/combo13/box2_combo13s_va.npy	0.79257	0.890	0.81913	house +0.00000 (0/4) folds [0. 0. 0. 0.], cand weight 0.0/48

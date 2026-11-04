@@ -56,7 +56,9 @@ def evaluate(item):
         te = ~splits[h]; s_new[te] = (REF + gs[h][0] * m + gs[h][1] * d)[te]; s_old[te] = (REF + CUR[1][h][0] * CUR[2] + CUR[1][h][1] * CUR[3])[te]
     if os.environ.get("BOOTMODE", "stitched") == "perhalf":   # within each confirm test half on the resampled events, averaged: no cross-half score comparison
         HE = [np.flatnonzero(~splits[h][::10]) for h in (2, 3)]
-        bs = np.array([np.mean([(lambda i: AUC(y[i], s_new[i]) - AUC(y[i], s_old[i]))((ev[e % len(ev)][:, None] * 10 + np.arange(10)).ravel()) for ev in HE]) for e in BS])
+        rh = [np.random.default_rng(11 + h) for h in range(len(HE))]   # resample len(ev) events WITHIN each half (fix: was NE draws = 2x the half)
+        bs = np.array([np.mean([(lambda i: AUC(y[i], s_new[i]) - AUC(y[i], s_old[i]))((ev[r.integers(0, len(ev), len(ev))][:, None] * 10 + np.arange(10)).ravel())
+                                for ev, r in zip(HE, rh)]) for _ in BS])
     else:
         bs = np.array([(lambda i: AUC(y[i], s_new[i]) - AUC(y[i], s_old[i]))((e[:, None] * 10 + np.arange(10)).ravel()) for e in BS])
     p = (bs > 0).mean(); ok = dd[2] > 0 and dd[3] > 0 and p >= 0.85
