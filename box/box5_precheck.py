@@ -3,7 +3,7 @@
 Checks: md5 (vs EXPECT if given), header == [rowid, predicted_probability], row count == eval.npz rows, rowid set == eval.npz r_rowid,
 no duplicates, all finite, range within [0, 1], row order == adx/pool_rg/submission_r6_rg.csv's order, Spearman vs a previous candidate
 (PREV), and (if VAL given) the val side's AUC on pool y_va.
-  EXPECT=<md5> PREV=<prev csv> VAL=<val npy> python -I box/box5_precheck.py <candidate.csv>
+  EXPECT=<md5> PREV=<prev csv> [SPMIN=0.995] VAL=<val npy> [COMPS='name:va.npy:ev.npy,...' KSMAX=0.05] python -I box/box5_precheck.py <candidate.csv>
 """
 import hashlib
 import os
@@ -28,6 +28,19 @@ o = bool((ref.rowid.to_numpy() == d.rowid.to_numpy()).all()); print(f"order == s
 if os.environ.get("PREV"):
     q = pd.read_csv(os.environ["PREV"], dtype={"rowid": str}); q = q.set_index("rowid").loc[d.rowid, "predicted_probability"].to_numpy()
     print(f"Spearman vs {os.path.basename(os.environ['PREV'])}: {spearmanr(p, q).correlation:.6f}")
+if os.environ.get("PREV"):
+    sp = spearmanr(p, q).correlation; mn = float(os.environ.get("SPMIN", 0)); ok &= sp >= mn
+    if mn:
+        print(f"Spearman vs PREV >= {mn}: {sp >= mn}")
+# per-component val/ev distribution match (Marsellus 03:14): COMPS='name:va.npy:ev.npy,...' -> KS on standardised columns (stat < KSMAX)
+if os.environ.get("COMPS"):
+    from scipy.stats import ks_2samp
+    kmax = float(os.environ.get("KSMAX", 0.05))
+    for spec in os.environ["COMPS"].split(","):
+        nm, fv, fe = spec.split(":"); a = np.load(fv).astype(float).ravel(); b = np.load(fe).astype(float).ravel()
+        za, zb = (a - a.mean()) / a.std(), (b - b.mean()) / b.std(); k = ks_2samp(za, zb).statistic
+        good = bool(np.isfinite(b).all() and len(b) == len(rid) and k < kmax); ok &= good
+        print(f"  component {nm}: ev rows {len(b):,} finite {bool(np.isfinite(b).all())}; KS(std va, std ev) {k:.4f} {'OK' if good else 'CHECK'}")
 if os.environ.get("VAL"):
     from sklearn.metrics import roc_auc_score
     y = np.load("adx/pool_rg/pool_r6_rg.npz")["y_va"]; print(f"val side AUC {roc_auc_score(y, np.load(os.environ['VAL']).ravel()):.5f}")
