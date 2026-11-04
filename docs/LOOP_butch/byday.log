@@ -1,0 +1,9 @@
+events per val day: [35022  8914  3973]
+P2-14a: all +0.000043 | day0 +0.000045 day1 +0.000050 day2 +0.000020 | slope/day -0.000012 | public +0.000043
+P4-P2: all +0.000050 | day0 +0.000035 day1 +0.000052 day2 +0.000137 | slope/day +0.000051 | public +0.000083
+P5-P4: all +0.000032 | day0 +0.000046 day1 +0.000009 day2 -0.000082 | slope/day -0.000064 | public +0.000036
+P6-P5: all +0.000045 | day0 +0.000050 day1 +0.000021 day2 +0.000055 | slope/day +0.000003 | public -0.000016
+P9-P5: all +0.000304 | day0 +0.000281 day1 +0.000363 day2 +0.000330 | slope/day +0.000024 | public -0.000039
+P7-P5: all +0.000252 | day0 +0.000228 day1 +0.000342 day2 +0.000210 | slope/day -0.000009 | public n/a
+P9-P7: all +0.000053 | day0 +0.000053 day1 +0.000021 day2 +0.000120 | slope/day +0.000033 | public n/a
+P10-P5: all +0.000053 | day0 +0.000054 day1 +0.000021 day2 +0.000115 | slope/day +0.000031 | public n/a
