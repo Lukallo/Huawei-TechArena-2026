@@ -495,3 +495,4 @@ Gate: s0 = fm_a1joint14_va (A1 + 0.105 cen(j14)), Gate.one 4 user folds; noise -
   F33 consideration-set MNL: plain MNL best (NLL +0.00000); F34 F24 posterior at NLL-optimal beta 8 / c 4.0: standalone 0.79906 (f24 0.79109) but ADD
   -0.000008 (1/4), swap for f24 -0.000004. Side read: f24 inside P5 is positive in both halves (early +0.000033 / late +0.000103).
   **Round 8 close: 8 items + 2 bomb items, all DEAD over P5; nothing to build or hand over.** Realistic read: no +0.0001 from new columns today.
+- 12:45 (Nihal 'one more try'): fm-bomb-5 spawned over P5 (slate cross-item interactions / item temporal dynamics / P5 residuals by slate composition); items by 14:30, gate + eval build + box-results upload by ~17:00. Team: P10 (P5 + 0.025 J6) public -0.000048 vs P5; butch 12:33: three post-P5 losses (P6 -16, P9 -39, P10 -48e-6) = the adds don't help on eval.
