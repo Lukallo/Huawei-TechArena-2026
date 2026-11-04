@@ -3,3 +3,4 @@ box/gate_log.tsv merge=union
 agent-exchange/README.md merge=union
 leaderboard/history.csv merge=union
 box/pretest_log.tsv merge=union
+box/gates.tsv merge=union
