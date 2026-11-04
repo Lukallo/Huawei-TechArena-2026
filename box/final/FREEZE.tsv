@@ -107,3 +107,7 @@ offset:P7	box3_P7_off_va.npy	box-results-3	1916488	b1a04765982a7e12fbe76dd8edfcf
 offset:P7	box1c_gA5comp_dm_va.npy	box-results-3	1916488	fba531b0a721caf8882c73876e935f1f74694f9d32e0c37cf23028258658ef10	d9b601b461451bc85ec0bc976c9afd27	day-demeaned gA5c (P7/P8 use this, not box1c_gA5comp)
 offset:P7	box3_P7_off_ev.npy	box-results-3	2117688	3e9cabd32fea7afe00ef815e13ed56d0fff65fa36d90b9d5715329e1d7192181	57cfd29b6ba4b02e43b91a75992c489c	P7 full OFF column as built
 offset:P7	box1c_gA5comp_dm_ev.npy	box-results-3	2117688	7b49b822420f3b4b869ad52444bf6d3d9221e67dff5d208157ed1ac40b833517	ea83b0ab1821032152315aece05f502a	day-demeaned gA5c (P7/P8 use this, not box1c_gA5comp)
+candidate	box2_PROBE_P9.csv	box-candidates	24881358	b8fbff0e6ae4fbd65238ed1aa39d7554dc741117018f4bd37aa807deab0b7f59	1d6b0bf8753d75d7ba59e695078bd4f2	P9 = rank(P7 + 0.4 L1_raw)
+valside	box2_PROBE_P9_va.npy	box-candidates	1916488	1ecf5106196c81372680335fdb20c3597d8158a91ab82faceb6ebe3e5e9878ca	1e4040856fb73f72164622c4cdbcca72	float32
+offset:P9	box4_L1_va.npy	box-results-3	1916488	b9929cf7553b1dfc1aa26c8d6af7420a6de31adec12ec8a720ab2208bbf14d25	7fe9af0e6b9d2d169afe0fd8cea0ec16	Fable L1 raw, g 0.4
+offset:P9	box4_L1_ev.npy	box-results-3	2117688	0ce85e0909aec68ad86c296598221d31f539f2e43f6267496e0f2c4171a4ebdf	13dee16c6946514a620e734966bd8a2f	Fable L1 raw, g 0.4

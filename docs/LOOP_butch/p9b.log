@@ -1,0 +1,8 @@
+P9-P5: val in-sample +0.000304, val se 0.000054
+  30% split: predictive sd 0.000108 -> 90% band +0.000127..+0.000482, P(>0) 0.998; split-vs-full-eval sd 0.000078
+  50% split: predictive sd 0.000090 -> 90% band +0.000156..+0.000453, P(>0) 1.000; split-vs-full-eval sd 0.000051
+  70% split: predictive sd 0.000082 -> 90% band +0.000170..+0.000439, P(>0) 1.000; split-vs-full-eval sd 0.000034
+P9-P7: val in-sample +0.000053, val se 0.000016
+  30% split: predictive sd 0.000032 -> 90% band +0.000000..+0.000105, P(>0) 0.951; split-vs-full-eval sd 0.000023
+  50% split: predictive sd 0.000027 -> 90% band +0.000009..+0.000096, P(>0) 0.976; split-vs-full-eval sd 0.000015
+  70% split: predictive sd 0.000024 -> 90% band +0.000013..+0.000092, P(>0) 0.986; split-vs-full-eval sd 0.000010
