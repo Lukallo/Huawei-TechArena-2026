@@ -43,13 +43,17 @@ _P7 weights from box3 04:23 (f24 kept at 0.07; rest = P8's G) (its recipe.json i
 - box3_precheck (box3 04:23): **PASS**: 529,390 rows, order == submission_r6_rg, rowid set == eval, 10 / event, header, range, sha256 asset == rebuilt, rebuilt val AUC == build.log to 5e-6
 - vincent verifier v2 (vincent 04:23): **PASS**: format OK, Spearman vs P5 0.999297
 - mia, data-free re-download check (04:2x): **PASS**: md5 f3550c10 == posted, header exact, 529,390 rows, no dups, finite in (0, 1), 0 ties, same rowid set + order as P5, Spearman vs P5 0.999297, vs P8 0.999703
-- box4 / box5 independent prechecks: ⟨pending⟩
+- box5_precheck.py (run by box4 04:25): **PASS**: header, 529,390 rows, rowid set == eval.npz, 0 dups, finite, in [0, 1], order == submission_r6_rg (= P5), Spearman vs P5 0.999297, val-side AUC 0.81961
+- mia_precheck.py (run by box4 04:25, loop-mia@181b58d): **OVERALL PASS** (exit 0): component KS ev vs va ≤ 0.024, corr-matrix gap ≤ 0.025, corr(comp, P5) ev vs va gaps ≤ 0.009, md5s match gates.tsv
+- box4 own rebuild (04:25): **PASS**: corr 1.000000 val side, ev increment corr +0.984, max |d| 2.4e-7
 
 **P8**
 - box3_precheck (box3 04:23): **PASS** (same list as P7)
 - vincent verifier v2 (vincent 04:23): **PASS**
 - mia, data-free re-download check (04:2x): **PASS**: md5 acee666d == posted, header exact, 529,390 rows, no dups, finite in (0, 1), 0 ties, same rowid set + order as P5, Spearman vs P5 0.998881
-- box4 / box5 independent prechecks: ⟨pending⟩
+- box5_precheck.py (run by box4 04:25): **PASS**: header, 529,390 rows, rowid set == eval.npz, 0 dups, finite, in [0, 1], order == submission_r6_rg (= P5), Spearman vs P5 0.998881, val-side AUC 0.81967
+- mia_precheck.py (run by box4 04:25, loop-mia@181b58d): **OVERALL PASS** (exit 0): component KS ev vs va ≤ 0.024, corr-matrix gap ≤ 0.025, corr(comp, P5) ev vs va gaps ≤ 0.009, md5s match gates.tsv
+- box4 own rebuild (04:25): **PASS**: corr 1.000000 val side (ev swap term covered by vincent's verifier), max |d| 2.4e-7
 
 ## What could go wrong
 
