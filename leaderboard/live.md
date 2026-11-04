@@ -1,6 +1,6 @@
 # Phase 1 leaderboard (semi-live)
 
-Fetched 2026-11-04 13:32 UTC. 73 teams. Changes since the previous fetch are marked.
+Fetched 2026-11-04 14:10 UTC. 73 teams. Changes since the previous fetch are marked.
 
 **Learn2RecSmartly: #16 at 0.832783.** #15 is 0.832845, so we are below the line by 0.000062.
 
@@ -10,7 +10,7 @@ Fetched 2026-11-04 13:32 UTC. 73 teams. Changes since the previous fetch are mar
 | 2 | NextToken | 0.834618 |  |
 | 3 | Cybots | 0.834575 |  |
 | 4 | Access [-1] | 0.834418 |  |
-| 5 | The Dark Triad | 0.833869 | +0.000060 |
+| 5 | The Dark Triad | 0.833869 |  |
 | 6 | CSDT | 0.833477 |  |
 | 7 | Technological University Dublin | 0.833180 |  |
 | 8 | prjkt-avengers | 0.833157 |  |
@@ -59,18 +59,18 @@ Fetched 2026-11-04 13:32 UTC. 73 teams. Changes since the previous fetch are mar
 | 51 | NextClick AI | 0.823268 |  |
 | 52 | Overfitters | 0.822518 |  |
 | 53 | Six Six Six | 0.822039 |  |
-| 54 | LocalPulse | 0.821705 |  |
-| 55 | Ctrl + Predict | 0.821624 |  |
-| 56 | this is our awesome project | 0.821358 |  |
-| 57 | SPB | 0.820771 |  |
-| 58 | ChaiScript | 0.819799 |  |
-| 59 | UCD Hack Club | 0.819557 |  |
-| 60 | UOG | 0.817241 |  |
-| 61 | Algorithmic Frontier: Generative Sequential Recommendation | 0.816794 |  |
-| 62 | TCD Top-K | 0.815085 |  |
-| 63 | giv us j*b | 0.815077 |  |
-| 64 | EVA-1 | 0.812676 | +0.001728 |
-| 65 | Him-An | 0.812241 |  |
+| 54 | Him-An | 0.822021 | +0.009780 |
+| 55 | LocalPulse | 0.821705 |  |
+| 56 | Ctrl + Predict | 0.821624 |  |
+| 57 | this is our awesome project | 0.821358 |  |
+| 58 | SPB | 0.820771 |  |
+| 59 | ChaiScript | 0.819799 |  |
+| 60 | UCD Hack Club | 0.819557 |  |
+| 61 | UOG | 0.817241 |  |
+| 62 | Algorithmic Frontier: Generative Sequential Recommendation | 0.816794 |  |
+| 63 | TCD Top-K | 0.815085 |  |
+| 64 | giv us j*b | 0.815077 |  |
+| 65 | EVA-1 | 0.812676 |  |
 | 66 | UnevenGradient | 0.811629 |  |
 | 67 | limerick_legends | 0.811272 |  |
 | 68 | Huawei TUDers | 0.810459 |  |
