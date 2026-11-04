@@ -1,6 +1,6 @@
 # Phase 1 leaderboard (semi-live)
 
-Fetched 2026-11-04 17:03 UTC. 74 teams. Changes since the previous fetch are marked.
+Fetched 2026-11-04 17:18 UTC. 74 teams. Changes since the previous fetch are marked.
 
 **Learn2RecSmartly: #16 at 0.832820.** #15 is 0.832920, so we are below the line by 0.000100.
 
@@ -8,7 +8,7 @@ Fetched 2026-11-04 17:03 UTC. 74 teams. Changes since the previous fetch are mar
 |---|---|---|---|
 | 1 | Latent Space | 0.834673 |  |
 | 2 | NextToken | 0.834618 |  |
-| 3 | Cybots | 0.834575 |  |
+| 3 | Cybots | 0.834612 | +0.000037 |
 | 4 | Access [-1] | 0.834506 |  |
 | 5 | The Dark Triad | 0.833869 |  |
 | 6 | CSDT | 0.833477 |  |
@@ -16,7 +16,7 @@ Fetched 2026-11-04 17:03 UTC. 74 teams. Changes since the previous fetch are mar
 | 8 | prjkt-avengers | 0.833163 |  |
 | 9 | Team Signal | 0.833103 |  |
 | 10 | Slopify⁶⁷ | 0.833097 |  |
-| 11 | free lunch | 0.833092 | +0.000002 |
+| 11 | free lunch | 0.833092 |  |
 | 12 | What?! | 0.833077 |  |
 | 13 | Rererererecommendation | 0.833054 |  |
 | 14 | SSS | 0.833007 |  |
@@ -29,7 +29,7 @@ Fetched 2026-11-04 17:03 UTC. 74 teams. Changes since the previous fetch are mar
 | 21 | Vitality | 0.831692 |  |
 | 22 | MUnemployed | 0.831363 |  |
 | 23 | Recommended For You | 0.831048 |  |
-| 24 | Beyond Baseline | 0.830783 |  |
+| 24 | Beyond Baseline | 0.830819 | +0.000036 |
 | 25 | Triple T | 0.830564 |  |
 | 26 | ⚡THUNDERSTORM~Boom⚡Ka⚡Ka | 0.830479 |  |
 | 27 | Success | 0.830073 |  |
@@ -66,12 +66,12 @@ Fetched 2026-11-04 17:03 UTC. 74 teams. Changes since the previous fetch are mar
 | 58 | SPB | 0.820771 |  |
 | 59 | ChaiScript | 0.819799 |  |
 | 60 | UCD Hack Club | 0.819557 |  |
-| 61 | Tourist | 0.819034 | +0.003503 |
+| 61 | Tourist | 0.819034 |  |
 | 62 | UOG | 0.817241 |  |
 | 63 | Algorithmic Frontier: Generative Sequential Recommendation | 0.816794 |  |
 | 64 | TCD Top-K | 0.815085 |  |
 | 65 | giv us j*b | 0.815077 |  |
-| 66 | EVA-1 | 0.812676 |  |
+| 66 | EVA-1 | 0.812993 | +0.000317 |
 | 67 | UnevenGradient | 0.811629 |  |
 | 68 | limerick_legends | 0.811272 |  |
 | 69 | Huawei TUDers | 0.810459 |  |
