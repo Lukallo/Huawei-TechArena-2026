@@ -81,6 +81,7 @@ def extras(D, R, Xraw, cols, seg_f, grp_f, ehc_f, tstat, r_f=None):
         if not f: return np.zeros(n, dt)
         a = np.load(f).reshape(-1, 10); assert len(a) == n and (a == a[:, :1]).all(), f"{f}: not per-row / not constant in event"; return a[:, 0].astype(dt)
     sg = per_ev(seg_f, np.int64); eh = per_ev(ehc_f, np.float32)
+    assert np.isfinite(eh).all(), f'{ehc_f}: non-finite ehc (oldboy 21:22: MoM a, b -> 0 at early cuts)'
     gp = np.load(grp_f).reshape(-1, 10).astype(np.int64) if grp_f else np.zeros((n, 10), np.int64)
     assert gp.shape == (n, 10) and sg.max() < NSEG and gp.max() < NGRP
     T_ = lambda a, dt: torch.from_numpy(np.ascontiguousarray(a).astype(dt))
