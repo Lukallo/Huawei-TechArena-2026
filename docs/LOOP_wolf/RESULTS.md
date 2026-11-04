@@ -1,5 +1,7 @@
 # loop-wolf results (newest last). Screen = diag/wolf_screen.py on the fixed P2 val side (house halves, 1000-event bootstrap).
 
+> **PASS (4 Nov 00:38, box3 formal gate on P4): W6b** honest +0.00002 [0 3 2 4]e-5 3/4, g 0.035 -> 0.034, P 0.97, p10 +1e-5. Files wolf_w6b_va f35f2475 / wolf_w6b_ev c5e21f22 (box-results, mirrored by box3).
+
 ## W0 harness check (23:10)
 R102 on combo14a: +0.0000297 [4.8 3.8 5.0 -1.7] 3/4, g 0.02, P 0.988, p10 +1.95e-5 = box3's formal gate. F24 rebuilt here
 (joint MAP b14 from sphfit_c1737676800_k24_r10 start, mg_r101_f24pp.py): row corr 0.993 with fm_f24, on P2 g -> 0 (sanity).

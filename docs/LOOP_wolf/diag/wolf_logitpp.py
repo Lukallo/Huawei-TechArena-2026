@@ -36,13 +36,14 @@ V = torch.from_numpy(np.load(JOINT)['V']).float(); V = V / V.norm(dim=1, keepdim
 S0 = torch.zeros(NU, 8).index_add_(0, AU, AY[:, None] * V[AI]); U = S0 / (S0.norm(dim=1, keepdim=True) + 1e-9)
 a = float(np.log(AY.mean() / (1 - AY.mean())))
 nU = torch.zeros(NU).index_add_(0, AU, AW); nI = torch.zeros(NI).index_add_(0, AI, AW)
+BI_S = float(os.environ.get('BI_S', 0)); bI = torch.zeros(NI)
 Lu = BL ** 2 * (0.25 * nU + 1e-3); Li = BL ** 2 * (0.25 * nI + 1e-3)
 def step(U, V, which, a, iters=100):
     X = (U if which == 'u' else V).clone(); Xp = X.clone(); tk = 1.0
     for _ in range(iters):
         tn = (1 + (1 + 4 * tk * tk) ** 0.5) / 2; Yb = X + ((tk - 1) / tn) * (X - Xp); tk = tn
         Uc, Vc = (Yb, V) if which == 'u' else (U, Yb)
-        r = AW * (AY - torch.sigmoid(a + BL * (Uc[AU] * Vc[AI]).sum(1)))
+        r = AW * (AY - torch.sigmoid(a + bI[AI] + BL * (Uc[AU] * Vc[AI]).sum(1)))
         if which == 'u': g = BL * torch.zeros(NU, 8).index_add_(0, AU, r[:, None] * Vc[AI]); Xn = Yb + g / Lu[:, None]
         else: g = BL * torch.zeros(NI, 8).index_add_(0, AI, r[:, None] * Uc[AU]); Xn = Yb + g / Li[:, None]
         Xn = Xn / torch.clamp(Xn.norm(dim=1, keepdim=True), min=1.0); Xp, X = X, Xn
@@ -50,21 +51,24 @@ def step(U, V, which, a, iters=100):
 TAG = f'bl{BL:g}' + ('' if MODE == 'va' else '_ev') + os.environ.get('JSFX', os.environ.get('SFX', ''))
 CACHE = f'{OUTD}/logit_{TAG}.npz'
 if os.path.exists(CACHE):
-    _z = np.load(CACHE); U = torch.from_numpy(_z['U']); V = torch.from_numpy(_z['V']); a = float(_z['a']); say('loaded', CACHE)
+    _z = np.load(CACHE); U = torch.from_numpy(_z['U']); V = torch.from_numpy(_z['V']); a = float(_z['a']); bI = torch.from_numpy(_z['bI']) if 'bI' in _z.files else torch.zeros(NI); say('loaded', CACHE)
 else:
     for it in range(OUTER):
         U = step(U, V, 'u', a); V = step(U, V, 'v', a)
         for _ in range(20):   # refit a by Newton
-            p = torch.sigmoid(a + BL * (U[AU] * V[AI]).sum(1)); a += float((AW * (AY - p)).sum() / (AW * p * (1 - p)).sum())
+            p = torch.sigmoid(a + bI[AI] + BL * (U[AU] * V[AI]).sum(1)); a += float((AW * (AY - p)).sum() / (AW * p * (1 - p)).sum())
+            if BI_S > 0:
+                gI = torch.zeros(NI).index_add_(0, AI, AW * (AY - p)) - bI / BI_S ** 2; hI = torch.zeros(NI).index_add_(0, AI, AW * p * (1 - p)) + 1 / BI_S ** 2
+                bI = bI + gI / hI
         ll = (AY * torch.log(p + 1e-9) + (1 - AY) * torch.log(1 - p + 1e-9)).mean()
         say(f'outer {it}: a {a:.3f}, mean ll {ll:.5f}, mean |u| {U.norm(dim=1).mean():.3f}')
 
-    np.savez(CACHE, U=U.numpy(), V=V.numpy(), a=a)
+    np.savez(CACHE, U=U.numpy(), V=V.numpy(), a=a, bI=bI.numpy())
 Vn = V / V.norm(dim=1, keepdim=True).clamp(min=1e-9); Un_ = U / U.norm(dim=1, keepdim=True).clamp(min=1e-9)
 nod = (U.norm(dim=1) < 1e-6).numpy(); mu = Un_.numpy().copy(); mu[nod] = rng.standard_normal((nod.sum(), 8)); mu /= np.linalg.norm(mu, axis=1, keepdims=True)
 mu_t = torch.from_numpy(mu.astype(np.float32))
 # Laplace kappa: grad.mu + tr(H)/8 at mu
-p = torch.sigmoid(a + BL * (mu_t[AU] * Vn[AI]).sum(1))
+p = torch.sigmoid(a + bI[AI] + BL * (mu_t[AU] * Vn[AI]).sum(1))
 g = BL * torch.zeros(NU, 8).index_add_(0, AU, (AW * (AY - p))[:, None] * Vn[AI]); trH = BL ** 2 * torch.zeros(NU).index_add_(0, AU, AW * p * (1 - p) * (Vn[AI] ** 2).sum(1))
 kap = np.clip(((g * mu_t).sum(1) + trH / 8).numpy(), 0.5, None) * KS
 say(f'kappa users median {np.median(kap):.1f}')
@@ -89,18 +93,18 @@ for s in range(0, len(need), 3000):
     loc = np.full(NU, -1); loc[us] = np.arange(len(us))
     rows = np.concatenate([np.arange(off[u], off[u + 1]) for u in us]); lu = torch.from_numpy(loc[AUs.numpy()[rows]])
     Au = torch.from_numpy((a + SA * rng.standard_normal((len(us), K))).astype(np.float32))
-    zz = Au[lu] + BL * torch.einsum('rd,rkd->rk', Vn[AIs[rows]], Sm[lu])
+    zz = Au[lu] + bI[AIs[rows]][:, None] + BL * torch.einsum('rd,rkd->rk', Vn[AIs[rows]], Sm[lu])
     lli = AYs[rows][:, None] * torch.nn.functional.logsigmoid(zz) + (1 - AYs[rows])[:, None] * torch.nn.functional.logsigmoid(-zz)
     ll = torch.zeros(len(us), K).index_add_(0, lu, AWs[rows][:, None] * lli)
     lq = torch.from_numpy(kap[us].astype(np.float32))[:, None] * torch.einsum('nkd,nd->nk', Sm, mu_t[us])
     lw = ll - lq; lw = lw - lw.max(1, keepdim=True).values; w = torch.exp(lw); w = w / w.sum(1, keepdim=True)
     vr = np.concatenate([vo[voff[u]:voff[u + 1]] for u in us]); lv = torch.from_numpy(loc[vu[vr]])
-    zv = Au[lv] + BL * torch.einsum('rd,rkd->rk', Vn[vi[vr]], Sm[lv])
+    zv = Au[lv] + bI[vi[vr]][:, None] + BL * torch.einsum('rd,rkd->rk', Vn[vi[vr]], Sm[lv])
     pred[vr] = (w[lv] * torch.sigmoid(zv)).sum(1).numpy()
-    plug[vr] = torch.sigmoid(a + BL * (Un_[torch.from_numpy(vu[vr])] * Vn[vi[vr]]).sum(1)).numpy()
+    plug[vr] = torch.sigmoid(a + bI[vi[vr]] + BL * (Un_[torch.from_numpy(vu[vr])] * Vn[vi[vr]]).sum(1)).numpy()
 from sklearn.metrics import roc_auc_score as AUC
 lg = lambda p: np.log(p + 1e-9) - np.log(1 - p + 1e-9); std = lambda v: ((v - v.mean()) / v.std()).astype(np.float32)
-sx = '_va' if MODE == 'va' else '_ev'; tg = f'bl{BL:g}' + (f'_sa{SA:g}' if SA else '') + os.environ.get('SFX', '')
+sx = '_va' if MODE == 'va' else '_ev'; tg = f'bl{BL:g}' + (f'_sa{SA:g}' if SA else '') + (f'_bi{BI_S:g}' if BI_S else '') + os.environ.get('SFX', '')
 np.save(f'{OUTD}/w6_pp_{tg}{sx}.npy', std(lg(pred))); np.save(f'{OUTD}/w6_plug_{tg}{sx}.npy', std(lg(plug)))
 np.save(f'{OUTD}/w6_raw_{tg}{sx}.npz.npy', np.stack([pred, plug]).astype(np.float32))
 say(f'saved {tg}{sx}: rows {len(pred):,}, mean p PP {pred.mean():.4f}, plug {plug.mean():.4f}' + (f'; AUC PP {AUC(y, pred):.5f}, plug-in {AUC(y, plug):.5f}' if MODE == 'va' else ''))
