@@ -69,6 +69,9 @@ def single(name):
 
 if __name__ == "__main__":
     CANDS = sys.argv[1].split(",") if len(sys.argv) > 1 else None
+    if os.environ.get("PAIRS") == "1":   # all event-level products of the non-excluded features
+        EX = {"time_dow", "e_dt", "s_new_items", "s_distinct_items", "t_b14_max"}; base_ = [n for j, n in enumerate(FN) if n not in EX and FX[:, j].std() > 0]
+        CANDS = [f"{a}*{b}" for i, a in enumerate(base_) for b in base_[i + 1:]]
     if CANDS is None:
         EXCL = {"time_dow", "e_dt", "s_new_items", "s_distinct_items", "t_b14_max"}
         CANDS = [n for j, n in enumerate(FN) if n not in EXCL and FX[:, j].std() > 0]
@@ -84,10 +87,11 @@ if __name__ == "__main__":
                 + (f"\tboot P {bt[0]:.3f} p10 {bt[1]:+.6f}" + ("\tCONFIRMED" if (s[0][1] > 0 and s[1][1] > 0 and bt[0] >= .85 and bt[1] > 0) else "") if bt else ""))
         rows.append((sel, line))
     rows.sort(key=lambda r: -r[0])
-    open(f"{W}/r2_singles.tsv", "w").write("\n".join(r[1] for r in rows) + "\n")
+    open(f"{W}/r2_{os.environ.get('TAG', 'singles')}.tsv", "w").write("\n".join(r[1] for r in rows) + "\n")
     say("singles done; top:"); [print("   ", r[1][:230]) for r in rows[:12]]
     # ---- greedy forward stack on the select halves
     sel_ok = [n for n, r, _ in res if r is not None and r[0][0][1] > 0 and r[0][1][1] > 0]
+    sel_ok = sorted(sel_ok, key=lambda n: -np.mean([x[1] for x in dict((a, b) for a, b, _ in res)[n][0]]))[:int(os.environ.get("TOPK", 30))]   # greedy over the top-K by select only
     COL = {n: column(n)[0] for n in sel_ok}
     cur = {k: BASE[k].copy() for k in range(4)}; chosen = []; total = 0.0
     while sel_ok and len(chosen) < 8:

@@ -85,7 +85,10 @@ i_imp = np.bincount(r_item[pr], minlength=NI).astype(float); i_clk = np.bincount
 gctr = i_clk.sum() / i_imp.sum()
 i_first = np.full(NI, np.iinfo(np.int64).max); np.minimum.at(i_first, r_item[pr], e_ts[r_ev[pr]])
 i_lastc = np.full(NI, -1, np.int64); np.maximum.at(i_lastc, r_item[pc], e_ts[r_ev[pc]])
-hp = np.flatnonzero(h_ts < CUT); i_hist = np.bincount(h_item[hp], minlength=NI).astype(float)
+# history entries of PAST events only (mia's 03:23 audit: histories of post-cut events re-count pre-cut clicks once per later
+# window, a val-only path, since eval has no events after C7); entries h_ts < CUT of events with e_ts < CUT
+hev_all = np.repeat(np.arange(len(e_ts)), np.diff(h_off)); hp = np.flatnonzero((h_ts < CUT) & (e_ts[hev_all] < CUT))
+i_hist = np.bincount(h_item[hp], minlength=NI).astype(float)
 stats = {"pop": lg(i_imp), "clk": lg(i_clk), "ctr": (i_clk + 20 * gctr) / (i_imp + 20), "histpop": lg(i_hist),
          "age_h": np.where(i_first < np.iinfo(np.int64).max, (CUT - i_first) / H, 0.0),
          "lastclk_h": np.where(i_lastc >= 0, (CUT - i_lastc) / H, 1e3)}
