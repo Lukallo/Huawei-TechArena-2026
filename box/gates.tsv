@@ -27,3 +27,5 @@ time_utc	owner	component	kind	base	sel_delta	conf_delta	conf_halves	P_conf	g	va_
 2026-11-04 02:21	wolf	W6b BUA 0.3 KS 0.7 2-seed swap	posterior-swap	P5	+0.0000005	+0.0000123	+,+	0.854	-	wolf_w6bu03_va.npy	b9326338	wolf_w6bu03_ev.npy	95b2493d	loop-wolf@8a1121c	dead	withdrawn (p10<0)
 2026-11-04 02:21	wolf	W7 Gaussian-prior logistic user PP	posterior-add	P6	-	-0.0000032	-	-	0	-	-	-	-	-	dead	
 2026-11-04 02:21	wolf	W1/W3/W4/W5/W6c/W6d/R125 + 4 interactions	misc	P4-P6	-	<=0	-	-	-	-	-	-	-	-	dead	completeness
+2026-11-04 02:35	vincent	replication: t_b14_max with independent taste (svd24/ppmi16/svd8 slate max)	event-level	P5	-0.000025..-0.000007	-0.000001..+0.000002	mixed	<0.65	-	-	-	-	-	-	dead	box2's own file reproduces (+0.000025 P 0.93); construction-specific to b14 taste
+2026-11-04 02:35	vincent	replication: GridA taste x u_hc E / taste x h_len W / i_lastclk^2 E with independent builds	mixed	P5	-	<=+0.000004	mixed	<0.70	-	-	-	-	-	-	dead	only pop x taste replicates; others construction-specific
