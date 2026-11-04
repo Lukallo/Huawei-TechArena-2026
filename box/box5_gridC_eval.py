@@ -54,13 +54,19 @@ def evaluate(item):
     s_new, s_old = REF.copy(), REF.copy()     # stitched OUT-OF-SAMPLE (oldboy 02:51): each event scored with the g of the confirm half where it was test
     for h in (2, 3):
         te = ~splits[h]; s_new[te] = (REF + gs[h][0] * m + gs[h][1] * d)[te]; s_old[te] = (REF + CUR[1][h][0] * CUR[2] + CUR[1][h][1] * CUR[3])[te]
-    bs = np.array([(lambda i: AUC(y[i], s_new[i]) - AUC(y[i], s_old[i]))((e[:, None] * 10 + np.arange(10)).ravel()) for e in BS])
+    if os.environ.get("BOOTMODE", "stitched") == "perhalf":   # within each confirm test half on the resampled events, averaged: no cross-half score comparison
+        HE = [np.flatnonzero(~splits[h][::10]) for h in (2, 3)]
+        bs = np.array([np.mean([(lambda i: AUC(y[i], s_new[i]) - AUC(y[i], s_old[i]))((ev[e % len(ev)][:, None] * 10 + np.arange(10)).ravel()) for ev in HE]) for e in BS])
+    else:
+        bs = np.array([(lambda i: AUC(y[i], s_new[i]) - AUC(y[i], s_old[i]))((e[:, None] * 10 + np.arange(10)).ravel()) for e in BS])
     p = (bs > 0).mean(); ok = dd[2] > 0 and dd[3] > 0 and p >= 0.85
     return name, len(files), dd, sel, gs, p, np.percentile(bs, 10), ok
 
 
 if __name__ == "__main__":
     dirs = sorted(glob.glob(sys.argv[1] if len(sys.argv) > 1 else "box/work/box5_gridC/*_l*_m*"))
+    if os.environ.get("ONLY"):   # comma-separated candidate dir basenames
+        keep = set(os.environ["ONLY"].split(",")); dirs = [d_ for d_ in dirs if os.path.basename(d_) in keep]
     items = []
     for d_ in dirs:
         for tag in ("", "_half"):
