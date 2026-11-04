@@ -471,3 +471,13 @@ Gate: s0 = fm_a1joint14_va (A1 + 0.105 cen(j14)), Gate.one 4 user folds; noise -
 - A5/F24 posted (Nihal 3 Nov): note main d444da4 `agent-exchange/2026-11-03_nihal-to-box2-adarsh_f24-column.md` + README row; release box-results assets fm_f24_va.npy (pool va_rowidx order), fm_f24_ev.npy (eval.npz order), fm_f24_ev_evrowid.npy (pool ev_rowid order), standardised float32. Ask: include in combo13's greedy (base + 0.07 f24) or gate on the box.
 - Watch 13:18: new box2_a2_combo13.csv (13:14; laptop verified md5 ff5b6e71, Spearman vs combo10bag4 0.99964; A2-form, built on combo10bag4 + R18 swaps, honest +0.00060 vs a2) -> contains A2, no BOX_JOBS request. Laptop 13:00: ship combo13 only; combo14 waits for NEW information. F24 (A5) not yet mentioned in box/MESSAGES.md.
 - Watch 14:38: new box2_a2_combo13s.csv (14:22): Spearman vs combo13 0.99998, vs box2_r7joint_a2 0.99853, vs refit 0.99705 -> contains A2. Laptop 14:27: combo13s cleared for Luka's upload (md5 7ef8506e; R63 combo13s - combo13 +0.00000), fallback combo13. No BOX_JOBS request. F24 still not picked up.
+
+## 4 Nov (final day) catch-up, coordinator 11:10
+- Board (10:38 fetch): Learn2RecSmartly **#16 0.832783** (= P5); #15 SSS 0.832804 (gap 0.000021). Private ranking uses our BEST-PUBLIC submission
+  (Luka 07:20, portal marks 'Best'), so upload order doesn't matter and any upload can become the counted file.
+- P7 (noswap) / P8 (fallback probe) prepared 04:33 (ship sheet box/final/SHIPSHEET_P7_P8.md); P8 = P7 + (0.085 jb015bu03 - 0.07 f24 ...) per butch 04:49:
+  **F24 (fm_f24) is in the shipped offset stack.** P9 = P7 + 0.4 x box4 L1 rider: public 0.832744 = -0.000039 vs P5 (08:00, below the 0.83280
+  transfer-failure line). R157 true-swap FAIL (05:26). R84d PLR E2 FAIL (09:59). J6 clbu045n8 as P5 + 0.025 col +0.000021 (P helps 0.90).
+- R170 two-origin weight fit (C3 + C4, average of both origins' AUCs; pre-registered by lee/jules/hattori): box3_f24_c3 (01f4dd4a, Nihal's estimator
+  verbatim at C3, audited PASS by mia 10:44), box6_r84s4_c3, W6b at C3 delivered; 9 K24-pool members keep C4 weights (no faithful C3 rebuild).
+- Heartbeat replaced (job 3cc7bf0d, 17/37/57) with the final-pick watch: report the FINAL PICK file + `~/fm_final_pick.sh <file>.csv`; never upload.
