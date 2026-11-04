@@ -26,6 +26,15 @@ vu = T["r_user"][vri].astype(np.int64); vi = T["r_item"][vri].astype(np.int64); 
 ev = T["r_ev"][vri]; _, inv = np.unique(ev, return_inverse=True); cnt = np.bincount(inv); evm = lambda x: (np.bincount(inv, weights=x) / cnt)[inv]
 sR = np.where(has, (UR[vu_] * V[vi]).sum(1), 0.0)
 print(f"clicks < C4 {len(u):,}, users {(n > 0).sum():,}, median clicks per user {np.median(n[n > 0]):.0f}")
+ct = k[:, 2] * 60; lastt = np.full(NU, -1, np.int64); np.maximum.at(lastt, u, ct)
+for H in [int(x) for x in os.environ.get("HOURS", "").split(",") if x]:   # R128b real-time forgetting: weight exp(-age_hours / H), age vs C4
+    age = (C4 - ct) / 3600.0; assert (age > 0).all()
+    UH = np.zeros((NU, 8)); np.add.at(UH, u, np.exp(-age / H)[:, None] * V[it]); UH /= np.linalg.norm(UH, axis=1, keepdims=True) + 1e-12
+    sH = np.where(has, (UH[vu_] * V[vi]).sum(1), 0.0); diff = sH - sR
+    d = diff - evm(diff); d = d / (d.std() + 1e-12); m = evm(diff); m = (m - m.mean()) / (m.std() + 1e-12)
+    from sklearn.metrics import roc_auc_score
+    print(f"H {H}h: val AUC <u_H,v> {roc_auc_score(Z['y_va'], sH):.5f} vs Rocchio {roc_auc_score(Z['y_va'], sR):.5f}; within-part sd {diff.std():.4f}")
+    np.save(f"{OUT}/m_H{H}.npy", m); np.save(f"{OUT}/d_H{H}.npy", d)
 for L in (3, 5, 10):
     UL = np.zeros((NU, 8)); np.add.at(UL, u, np.exp(-kk / L)[:, None] * V[it]); UL /= np.linalg.norm(UL, axis=1, keepdims=True) + 1e-12
     sL = np.where(has, (UL[vu_] * V[vi]).sum(1), 0.0); diff = sL - sR
