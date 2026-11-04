@@ -102,3 +102,7 @@ time_utc	owner	component	kind	base	sel_delta	conf_delta	conf_halves	P_conf	g	va_
 2026-11-04 03:37	wolf	gA5 on V_avg swap	posterior-swap	B176	-0.0000110	-0.0000039	+,+	0.22	-0.39e-5	-	-	-	-	local	dead	V_avg click-weighted Procrustes joint-b14 onto R25; sel -1.10e-5 conf -0.39e-5
 2026-11-04 03:37	wolf	t_b14_max on V_avg swap	posterior-swap	B176	-0.0000064	+0.0000006	+,+	0.52	+0.06e-5	-	-	-	-	local	dead	V_avg; sel -0.64e-5 conf +0.06e-5
 2026-11-04 03:37	wolf	neighbour-shrunk V (lam 1,5) in gA5 / t_b14_max	posterior-swap	B176	-0.0000191	-0.0000185	+,+	-	-1.85e-5	-	-	-	-	local	dead	co-impression shrinkage lam 1/5 all negative (gA5 -1.91/-3.35e-5, t_b14_max -1.12/-1.91e-5); b14/R25 agree at 20+ clicks (cos .990)
+2026-11-04 03:41	box1	gA5_clean	B176	gA5 deduped future-free pool	+0.000056	4/4	P0.990	CONFIRMED clean (va a249da3c ev 20fbf015)
+2026-11-04 03:41	box1	anti10_clean	B176+gA5clean	anti10 ADD deduped pool	+0.000032	4/4	P0.927	CONFIRMED clean (va 4662c531 ev 772e28d4)
+2026-11-04 03:41	box1	R153e_itemV	B176+anti10	r16 boot-bag / multi-recipe V in gA5	~0	-	<0.6	dead
+2026-11-04 03:41	box1	R153d_diff	B176+anti10	taste-difference W/E columns	<=0	-	<0.4	dead
