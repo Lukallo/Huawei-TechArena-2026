@@ -151,7 +151,11 @@ print(f"R170 DELAY-WEIGHTED seed {os.environ.get('HSEED', 0)}: select [{dw[0]*1e
       f"confirm mean {np.mean(dw[2:]):+.7f}; weighted P {pw:.3f} p10 {np.percentile(bw, 10):+.7f}{'  PASS' if winw else '  FAIL'}", flush=True)
 # ACTIVITY-weighted leg (Marsellus 12:39 (c)): butch's label-free file, md5 given in env ACTW_MD5; same rule as the delay leg
 if os.environ.get("ACTW"):
-    AW = os.environ["ACTW"]; assert hashlib.md5(open(AW, "rb").read()).hexdigest()[:8] == os.environ["ACTW_MD5"]; wa = np.load(AW).astype(np.float64); assert len(wa) == N4
+    AW = os.environ["ACTW"]; _am = hashlib.md5(open(AW, "rb").read()).hexdigest()[:8]; assert _am == os.environ["ACTW_MD5"]
+    ACT_FAILED = {"6ee551fa", "cc60c879"}            # butch's unmatched-window files, FAILED by mia 12:46 (mia 12:52 guard)
+    ACT_CLEARED = set(os.environ.get("ACTW_CLEARED", "").split(",")) - {""}   # md5s mia has cleared, passed explicitly
+    assert _am not in ACT_FAILED, f"activity file {_am} FAILED the matched-window audit"; assert _am in ACT_CLEARED, f"activity file {_am} not in the cleared list"
+    wa = np.load(AW).astype(np.float64); assert len(wa) == N4
     da = [AUC(y4[evrows(~halves[h])], S[(h, "W")][evrows(~halves[h])], sample_weight=wa[evrows(~halves[h])])
           - AUC(y4[evrows(~halves[h])], S[(h, "control")][evrows(~halves[h])], sample_weight=wa[evrows(~halves[h])]) for h in range(4)]
     rba = np.random.default_rng(3); ba = []
