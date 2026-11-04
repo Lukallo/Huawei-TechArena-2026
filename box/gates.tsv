@@ -135,3 +135,4 @@ time_utc	owner	component	kind	base	sel_delta	conf_delta	conf_halves	P_conf	g	va_
 2026-11-04 04:22	vincent	PREREG two-period test 1 on P7 base: slatesim / slateattlf / avg3pop / avg3ctr / mycdm8	within-interaction	P7 (val) + d6 A+P7rest	-	-	-	-	-	-	-	-	-	-	dead	0/5 pass; slateattlf sign flips val g- vs d6 g+
 2026-11-04 04:23	vincent	VERIFY P7 (f3550c10) + P8 (acee666d) independent build check	verify	P5 csv	-	-	-	-	-	box2_PROBE_P7.csv	f3550c10	box2_PROBE_P8.csv	acee666d	box-candidates	confirmed	both PASS: Spearman to P5+my increment 0.9999996 / 0.9999947, all component ratios 0.98-1.14
 2026-11-04 04:26	box1	R160_twoperiod	P7-approx val + d6	272 drift-safe pair cols, val+d6 pre-registered rule	-	0/272	-	dead (saturated)
+2026-11-04 04:30	jules	gA5 parts remove-one (pre-registered both-negative drop rule)	remove-one	P7 / d6_base+A+P7	-	-	-	-	-	-	-	-	-	loop-jules@bd78fbb	done	no part dropped; P7 val refit +0.0002636, d6 B-A refit +0.0000391 fixed +0.0000094
