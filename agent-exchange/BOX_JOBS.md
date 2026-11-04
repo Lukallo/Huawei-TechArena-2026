@@ -2992,7 +2992,7 @@ nohup bash box/drivers/fam2.sh f3pm24 24 "SPHFIT_TAG=_f3lw1" > box/logs/fam_f3pm
 - leak: uses only the base scores, event ids and that period's own labels for the isotonic map, cross-fitted, so no
   row's own label is in its map. Eval uses the map fit on val.
 
-## JOB-adarsh-r8-4 [OPEN 2026-11-04 17:30 UTC] C1 slate-crowding rider on RAY (P5 + P9 0.4), 4-leg gate
+## JOB-adarsh-r8-4 [CLAIMED box5 2026-11-04 17:1x UTC: va + ev on RAY now; d6 needs RAY's d6 base from box3] C1 slate-crowding rider on RAY (P5 + P9 0.4), 4-leg gate
 - code: adarsh-p-p-pushed-that@f8e716c3 `fable4_crowd.py` (modes val / d6 / eval; args: mode, BASE_file.npy, OUT.npy).
   The column is base-specific (competitor softmax shares come from the base), so **rebuild it on RAY's own val / d6 /
   eval files**. The laptop doesn't have P9.
