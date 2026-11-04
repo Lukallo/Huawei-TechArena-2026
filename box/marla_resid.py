@@ -12,7 +12,8 @@ SELECT pair, CONFIRM read once. Reads: delta AUC vs the base alone on the test h
 FEATS: comma list of "X.npy:R.npy" (values with their train-row index file; mapped onto ROWS; rows missing -> NaN) or "X.npy" (already in
 ROWS order). RAW=1 adds 8 label-free row columns from train.npz / eval.npz at CUT (per-day user event / click rates < cut, has-click rate,
 hist len, log1p hours from the last history click to the cut, time bucket, day type, repeat flag). RANKNORM=1 = set F2 (per-side probit-rank
-of every column, label-free, transfer-safe).
+of every column, label-free, transfer-safe). INTER=cold = set F1c: interaction constraints so every tree combines a feature only with the
+evidence columns (hlen, user event / click rates, has-click rate) = an evidence-dependent correction (Marsellus 16:57 (4)).
 """
 import hashlib, json, os, time
 import lightgbm as lgb, numpy as np
@@ -67,6 +68,10 @@ for spec in [s for s in os.environ.get("FEATS", "").split(",") if s]:
     feats.append(Xa); names += [f"{os.path.basename(xp)}:{j}" for j in range(Xa.shape[1])]
 if RAW: feats.append(raw_cols(D, rows, r_ev, CUT)); names += ["u_ev_rate", "u_clk_rate", "u_hc", "hlen", "last_cut_h", "tb", "dt", "rep"]
 assert feats, "no features"; X = np.concatenate(feats, 1); del feats
+INTER = os.environ.get("INTER", "")   # Marsellus 16:57 (4): INTER=cold -> every tree may combine a feature only with the evidence columns (hlen, user event / click rates, has-click rate)
+if INTER == "cold":
+    assert RAW, "INTER=cold needs RAW=1 (the evidence columns)"; cold = [names.index(c) for c in ("u_ev_rate", "u_clk_rate", "u_hc", "hlen")]
+    BASEP["interaction_constraints"] = [sorted(set([j] + cold)) for j in range(X.shape[1])]; say(f"interaction constraints: each feature x the evidence columns {cold}")
 if RANKNORM:
     for j in range(X.shape[1]):
         c = X[:, j]; ok = np.isfinite(c); c[ok] = norm.ppf(rankdata(c[ok]) / (ok.sum() + 1)); X[:, j] = c
