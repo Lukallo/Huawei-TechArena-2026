@@ -204,3 +204,9 @@ half): [+2.0 -3.2 | +3.1 +0.7]e-5, **confirm +1.90e-5, boot P 0.910, p10 +0.09e-
 On top of J6 (P5 + 0.03 J6): ADD -1.22 / +0.16 (P 0.59); SWAP for J6 -1.13 / +0.14 (P 0.55). VERDICT: same signal as J6 with a different V;
 carries nothing J6 doesn't; do not add. (J6 itself on d6 +6.7e-5 >> J6w +1.9e-5: b14 V is the better item side for this posterior.)
 R166 frames: all 6 delivered; box3's R166 member DEAD on the true-swap gate (09:34).
+
+## R170 two-origin blend weights: W6b at origin C3 (10:1x) — delivered
+Rows = each user's first train event in [C3, C7), events sorted by e_ts, 10 rows per event in train row order (the C4 pool's construction;
+the pool also drops 19 of its 47,928 first events, so box3 may remap): 50,155 events / 501,550 rows (day 3 69.6 %, 4 17.9 %, 5 8.0 %, 6 4.5 %).
+W6b recipe, fit < C3 (= the R166 frame-C3 fit: start V R10 sphfit at C3, events < C3, warm-ups < T0), a_u SA 0.5, IS seeds 0+1, std over
+these rows. Alone 0.7680. Files docs/LOOP_wolf/out/wolf_w6b_o3.npy + wolf_origin_c3_rows.npy.
