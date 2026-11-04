@@ -54,7 +54,10 @@ if not D6ONLY:
     for a,b in [(0,4),(5,12),(13,19),(20,20)]:
         m=(hl[evs]>=a)&(hl[evs]<=b); print(f"   h_len {a}-{b} share {m.mean():.3f}: Δ {((AUC(y10[m].ravel(),out10[m].ravel())-AUC(y10[m].ravel(),p5.reshape(-1,10)[m].ravel()))*1e5):+.2f}e-5")
     # ---- (B) Caruana refit
-    XP=np.column_stack([pr(X[:,k]) for k in range(X.shape[1])]); X30=np.column_stack([XP,znew])
+    if os.environ.get('AONLY'): raise SystemExit(print('(B) skipped (AONLY)'))
+    NB=np.load('dl/box3_P5_nonblend_va.npy').astype(float).ravel(); assert md5('dl/box3_P5_nonblend_va.npy')=='0b9b8168'
+    rn=lambda c: rankdata(c)/N
+    XP=np.column_stack([rn(X[:,k]) for k in range(X.shape[1])]); X30=np.column_stack([XP,rn(new)])   # exact P5 form: rank/N member columns, blend, probit(rank) + non-blend term
     def caruana(Xm,yy,steps=48):
         cnt=np.zeros(Xm.shape[1]); cur=np.zeros(len(yy))
         for t in range(steps):
@@ -66,11 +69,11 @@ if not D6ONLY:
     jobs=[(h,a) for h in (0,1,4) for a in (29,30)]
     with mp.get_context("fork").Pool(min(len(jobs),int(os.environ.get("NP",4)))) as P: W=dict(P.map(job,jobs,chunksize=1))
     blend=lambda Xm,w: Xm@(w/w.sum())
-    resid=p5-pr(blend(XP,W[(4,29)])); print(f"(B) resid sd {resid.std():.4f} (P5 minus probit-rank of the 29-member Caruana on all C4); new member's Caruana count: train{{0,1}} {W[(0,30)][-1]:.0f}/48, train{{2,3}} {W[(1,30)][-1]:.0f}/48, all {W[(4,30)][-1]:.0f}/48")
+    resid=NB; print(f"(B) exact P5 form (rank/N members + box3_P5_nonblend); new member's Caruana count: train{{0,1}} {W[(0,30)][-1]:.0f}/48, train{{2,3}} {W[(1,30)][-1]:.0f}/48, all {W[(4,30)][-1]:.0f}/48")
     base10=np.zeros((E,10)); arm10=np.zeros((E,10))
     for h,conf in [(0,(2,3)),(1,(0,1))]:
         mc=np.isin(fe,conf); base10[mc]=(pr(blend(XP,W[(h,29)]))+resid).reshape(-1,10)[mc]; arm10[mc]=(pr(blend(X30,W[(h,30)]))+resid).reshape(-1,10)[mc]
-    print(f"   control reproduces P5? AUC(base) {AUC(y,base10.ravel()):.5f} vs P5 {AUC(y,p5):.5f}")
+    wP=np.array(json.load(open('dl/r170_final_weights.json'))['w_p5_control_all_c4']); print(f"   control (per-half Caruana refit) AUC {AUC(y,base10.ravel()):.5f}; P5's shipped counts + nonblend {AUC(y,pr(blend(XP,wP))+NB):.6f} vs P5 {AUC(y,p5):.6f}")
     legs(base10,arm10,"(B) Caruana-refit ADD confirm")
 # ---- (D6)
 if d6p:
