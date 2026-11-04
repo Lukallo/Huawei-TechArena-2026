@@ -9,7 +9,7 @@ event_tensors, SlateNet, predict, train) + a SingleNet subclass that adds the sp
   final_Rev (seg and ehc constant within an event; asserted). Init: beta 1.0, w / b / c / gamma 0. Weight decay 1e-3 on w / b / c / gamma.
 All flags off (the default) == the plain R60 slatenet (paired CONTROL, same seed). LOSS must be mnl.
   val:   LOSS=mnl SEED=0 TAG=x DATA_DIR=<cache> CACHE_PRE=<pre> EXPO_TR=.. EXPO_VA=.. [SG=1 TB=1 IB=1 OC=1 LAGCAP=48]
-         SEG_TR=.. SEG_TE=.. GRP_TR=.. GRP_TE=.. EHC_TR=.. EHC_TE=.. python box/single/single_net.py val
+         SEG_TR=.. SEG_TE=.. GRP_TR=.. GRP_TE=.. EHC_TR=.. EHC_TE=.. R_TR=<box1 Rtr> R_TE=<box1 Rva|Rev> python box/single/single_net.py val
   final: same with EXPO_TR / EXPO_EV, FINAL_K, ... python box/single/single_net.py final
 """
 import os, sys
@@ -45,7 +45,8 @@ class SingleNet(Base):
         self.s_gamma = nn.Parameter(torch.zeros(1), requires_grad=OC)
 
     def forward(self, x, cand, hist, gap, xe, t, nb, sg, gp, eh):
-        out = super().forward(x, cand, hist, gap, xe)
+        assert not self.use_items, 'SINGLE needs the features-only tower (item path returns 10 logits, no no-click column)'   # tyler 20:54 (2)
+        out = super().forward(x, cand, hist, gap, xe); assert out.shape[1] == 11, out.shape
         cand_u = out[:, :10]; nc = out[:, 10]
         if TB: cand_u = cand_u + self.s_beta[nb][:, None] * t
         if SG: cand_u = cand_u + self.s_W[sg[:, None], gp]
@@ -57,7 +58,10 @@ class SingleNet(Base):
 g["SlateNet"] = SingleNet   # train() builds SlateNet(...) from its own globals
 
 
-def extras(D, R, Xraw, cols, seg_f, grp_f, ehc_f, tstat):
+def extras(D, R, Xraw, cols, seg_f, grp_f, ehc_f, tstat, r_f=None):
+    # tyler 20:54 (1): box1's shipped row file must equal this cache's R before any per-row SEG / GRP / EHC file is trusted
+    if seg_f or grp_f or ehc_f:
+        assert r_f, 'per-row SEG / GRP / EHC given without its row file (R_TR / R_TE)'; assert np.array_equal(np.load(r_f), R), f'{r_f} != cache R'
     ev = D["r_ev"][R].reshape(-1, 10); e = ev[:, 0]
     t = Xraw[:, cols.index("postJ")].astype(np.float64)
     if tstat is None: tstat = (t.mean(), t.std())
@@ -90,10 +94,10 @@ if __name__ == "__main__":
     if MODE == "val":
         cols = open(f"{DATA}/{PRE}cols.txt").read().split()
         Rtr, Rva = np.load(f"{DATA}/{PRE}Rtr.npy"), np.load(f"{DATA}/{PRE}Rva.npy")
-        Xr = loadX(f"{DATA}/{PRE}Xtr.npy", cols); xtr, ts = extras(T, Rtr, Xr, cols, ev_("SEG_TR"), ev_("GRP_TR"), ev_("EHC_TR"), None)
+        Xr = loadX(f"{DATA}/{PRE}Xtr.npy", cols); xtr, ts = extras(T, Rtr, Xr, cols, ev_("SEG_TR"), ev_("GRP_TR"), ev_("EHC_TR"), None, ev_("R_TR"))
         Xtr, stats = prep(Xr); del Xr; ytr = np.load(f"{DATA}/{PRE}ytr.npy")
         Etr, es = prep(np.load(os.environ["EXPO_TR"])); Eva, _ = prep(np.load(os.environ["EXPO_VA"]), es)
-        Xr = loadX(f"{DATA}/{PRE}Xva.npy", cols); xva, _ = extras(T, Rva, Xr, cols, ev_("SEG_TE"), ev_("GRP_TE"), ev_("EHC_TE"), ts)
+        Xr = loadX(f"{DATA}/{PRE}Xva.npy", cols); xva, _ = extras(T, Rva, Xr, cols, ev_("SEG_TE"), ev_("GRP_TE"), ev_("EHC_TE"), ts, ev_("R_TE"))
         Xva, _ = prep(Xr, stats); del Xr; yva = np.load(f"{DATA}/{PRE}yva.npy")
         tr = event_tensors(T, Rtr, Xtr, Etr) + xtr; del Xtr
         va = event_tensors(T, Rva, Xva, Eva) + xva; del Xva
@@ -106,10 +110,10 @@ if __name__ == "__main__":
         assert meta.startswith(f"K_SVD={KF}\n"), f"Q31 guard: {DATA}/final_* is not the K{KF} cache"
         cols = open(f"{DATA}/final_cols.txt").read().split()
         Rtr, Rev = np.load(f"{DATA}/final_Rtr.npy"), np.load(f"{DATA}/final_Rev.npy")
-        Xr = loadX(f"{DATA}/final_Xtr.npy", cols); xtr, ts = extras(T, Rtr, Xr, cols, ev_("SEG_TR"), ev_("GRP_TR"), ev_("EHC_TR"), None)
+        Xr = loadX(f"{DATA}/final_Xtr.npy", cols); xtr, ts = extras(T, Rtr, Xr, cols, ev_("SEG_TR"), ev_("GRP_TR"), ev_("EHC_TR"), None, ev_("R_TR"))
         Xtr, stats = prep(Xr); del Xr; ytr = np.load(f"{DATA}/final_ytr.npy")
         Etr, es = prep(np.load(os.environ["EXPO_TR"])); Eev, _ = prep(np.load(os.environ["EXPO_EV"]), es)
-        Xr = loadX(f"{DATA}/final_Xev.npy", cols); xev, _ = extras(E, Rev, Xr, cols, ev_("SEG_TE"), ev_("GRP_TE"), ev_("EHC_TE"), ts)
+        Xr = loadX(f"{DATA}/final_Xev.npy", cols); xev, _ = extras(E, Rev, Xr, cols, ev_("SEG_TE"), ev_("GRP_TE"), ev_("EHC_TE"), ts, ev_("R_TE"))
         Xev, _ = prep(Xr, stats); del Xr
         tr = event_tensors(T, Rtr, Xtr, Etr) + xtr; del Xtr
         evt = event_tensors(E, Rev, Xev, Eev) + xev; del Xev
