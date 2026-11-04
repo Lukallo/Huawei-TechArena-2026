@@ -41,6 +41,10 @@ Numbers are AUC deltas in 1e-5 with positive folds out of 8. Scripts in scratchp
 | 25 | Base dependence (risk check): SRS10c and L22 on single-family d6 bases instead of the P5-weighted v3 blend | box5_d6_base_va (0.83544), box5_r18j40dk16s4 (0.83880) | - | - | SRS10c +0.50 (5/8) / -0.08 (5/8); L22 +0.26 (4/8) / +0.54 (5/8) | Same caveat as round 2's L22: the gain fills a gap that P5's member mix (rg members + f24 / W6b offsets) leaves, so it only shows on a P5-like base. v3 is the P5 proxy, so the HANDOFF numbers stand for P5-family bases, not for other bases |
 | 26 | Val leg on the shipped-blend bases: B176 + L1 (`data/r8_b176_L1only_va.npy`) and B176 (`data/r8/b176_va.npy`); SRS10c vs L22 vs SRSmix3n | - | B176+L1: **SRS10c +6.23 (7/8)**, L22 +3.29 (7/8), mix +5.66 (7/8); B176: SRS10c +6.03 (7/8), L22 +3.21 (7/8), mix +5.47 (7/8) | B176+L1: **+6.67 (7/8)**, +3.71 (6/8), +5.61 (7/8); B176: +6.74 (7/8), +3.73 (6/8), +5.65 (7/8) | (no B176 d6 base) | On the shipped blend's base, swapping L22 for SRS10c is worth about +3e-5 on val (+3e-5 on eval-mix val too) |
 | 27 | Item groups from age x popularity at the cut instead of NMF (`f10_agepop.py`) | - | - | - | - | DEGENERATE, not gated: every target item was first shown more than 48 h (val) / 96 h (d6) before the cut, so "age" is constant and this reduces to round 2's segment x popularity test (dead) |
+| 28 | SRS bagged over half-lives 0.5 / 1 / 2 d (k-means seeds 0-2 each, 9 columns), centred | `SRShl3c` | +5.73 (7/8) | +4.73 (7/8) | +15.10 (8/8) | no better than hl 1 alone (3-seed: +6.20 / +5.60 / +14.25) |
+| 29 | **SRS with the user's own decayed pre-cut CLICKS added to the segmentation vector** (impression counts + CW x click counts, same 1-day decay; `f11.py`), 3-seed bags, centred | `SRScw{2,5,15}c` | CW 2 **+8.12 (8/8)**; CW 5 +6.70 (7/8); CW 15 +3.82 (7/8) | +6.93 (6/8); +6.29 (6/8); +3.44 (6/8) | +13.62 (8/8); **+16.72 (8/8)**; +13.70 (7/8) | Clicks in the segmentation vector help a little (CW 0 3-seed reference: +6.20 / +5.60 / +14.25), too much click weight hurts. The two legs pick different CW, so I bag CW 0 / 2 / 5 instead of choosing (test 30) |
+| 30 | 10-seed bags for CW 2 and CW 5, and **SRScwmix** = z-sum of SRS10c (CW 0), CW 2 and CW 5 bags (pairwise corr 0.85-0.94) | `lev3_SRScw{2,5}c10`, `lev3_SRScwmix` | CW2 +7.17 (8/8); CW5 +7.50 (7/8); **mix +7.45 (7/8)** w +0.0244 | +6.05 (6/8); +6.79 (6/8); **mix +6.80 (7/8)** | +13.66 (7/8); +14.63 (7/8); **mix +15.25 (7/8)** w +0.0322 | **PASSES; HANDOFF H2.** +1.5e-5 over SRS10c on val, d6 equal |
+| 31 | SRScwmix robustness: 16 fresh folds; shipped-blend base B176 + L1; by activity (w 0.025) | `lev3_SRScwmix` | fresh **+7.06 (15/16)**; on B176 + L1 **+7.68 (7/8)** | fresh +6.64 (14/16); B176 + L1 +7.88 (7/8) | fresh +15.20 (14/16) | holds. By activity: val [0,2) +12.1, [2,5) +1.7, [5,8) +11.7, [8,13) +6.4, [13,21) +19.4, 21+ -3.7 (1/4); d6 -5.2, +24.7, +12.3, +6.7, +8.2, **21+ +35.2 (4/4)** |
 
 ## HANDOFF
 
@@ -79,4 +83,20 @@ Numbers are AUC deltas in 1e-5 with positive folds out of 8. Scripts in scratchp
   sd 1.94-1.98, so use z on each side). val **+0.0000521, 7/8** (w +0.021); vaW +0.0000450, 7/8; d6 **+0.0001607,
   8/8** (w +0.034). The eval NMF groups for seeds 1 and 2 are the round-2 caches `lev2_nmfg_ev_s{1,2}_g20.npy`.
 - Pick H1 if you trust the val read, H1c if you would rather not bet on NMF seed 0. Both replace L22.
+
+### H2. SRScwmix: SRS with the user's own recent clicks in the segmentation vector (stronger, a little more tuned)
+- **What:** H1's construction, plus the user's decayed pre-cut labelled clicks (same 1-day half-life) added to the
+  segmentation vector at weight CW: `Uc = decayed impression group counts + CW * decayed click group counts`.
+  Labels and impressions < cut plus the row's own slate, as in H1. 10-seed bags at CW 0 (= SRS10c), 2 and 5, each
+  event-centred, then z-summed. I bagged over CW because the two legs prefer different CW (test 29).
+- **Files:** val `data/r8/d6/lev3/lev3_SRScwmix_va.npy` (pool `va_rowidx` order, md5 70294023); eval
+  `data/r8/d6/lev3/lev3_SRScwmix_ev.npy` (pool `ev_rowid` order, md5 1d9c3933); d6
+  `data/r8/d6/lev3/lev3_SRScwmix_d6.npy` (`box5_d6_rows` order, md5 e89d24a6). sd 2.90-2.91, so use z on each side.
+- **Numbers:** val over P5 **+0.0000745, 7/8** (w +0.0244); vaW **+0.0000680, 7/8**; d6 **+0.0001525, 7/8**
+  (w +0.0322). 16 fresh folds: val 15/16, vaW 14/16, d6 14/16. On B176 + L1: val +7.68e-5 7/8, vaW +7.88e-5 7/8.
+- **Build:** `score = probit(rank(base)) + 0.024 * z(col)`. It replaces L22, and it replaces H1 (H1 is one third of it).
+- **Scripts:** `scripts_r8/lev3/f11.py` (`CW=2 python f11.py {va|d6|ev} 1 20 SEED 1`, seeds 0-9; CW 5 likewise), then
+  `bagc.py <dir>/f5cw2_h1_k20 10 lev3_SRScw2c10` (and cw5), then the z-sum with `lev3_SRS10c`.
+- **Choice:** H2 is the stronger read on both val legs and on fresh folds. H1 is the more conservative one, with one
+  fewer tuned knob. The risks are the same as H1's, including base dependence (test 25).
 

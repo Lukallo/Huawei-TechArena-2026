@@ -281,10 +281,10 @@ wrapper sets the seed). Frames are streamed into float32 (the first try ran out 
 `r7_expo_frames.py val|submit`: r5b_expo.exposure_feats per rg4 frame, base = our train rows before the frame cutoff,
 plus the frame's own slates -> `data/rg/repo/data/feat/rgx_*.parquet` (38 `o_ex*` columns). Check: the val frame
 matches `data/r5b_expo_spec_va.npy` exactly (corr 1.0000). Then `r7_rg_lgbx.py --extra rgx --seeds 0`.
-## R3 [RUNNING] rg choice head, seeds 0+1 (`rgch`), `logs_r6/r7_driver3.sh`
+## R3 [ON BOX: JOB-adarsh-r7-1 @5c0579b; local driver3 stopped by coordinator] rg choice head, seeds 0+1 (`rgch`), `logs_r6/r7_driver3.sh`
 `r7_rg_choice.py`: same Head / loss / EMA / preprocessing as choice_head.py, streamed float32 inputs (expected about
 7 GB, against 10 GB for theirs). Declared 8 GB, HEADROOM 0.6.
-## R4 [WAITING for discoverer spec] rg columns (`wals9_dotavg*`, `wals8b_*`, `gen_p`, `gen_dot`) in our tsfx24g bag
+## R4 [DROPPED: cut: low expected gain] rg columns (`wals9_dotavg*`, `wals8b_*`, `gen_p`, `gen_dot`) in our tsfx24g bag
 
 ## Round 7 (rinse): discoverer ranking, 1 Nov 22:30
 Evidence: `docs/R5_LOOP/diag/r7r_rinse.py` / `.out` and `r7r_raw.py` / `.out` (light, cached val predictions only;
@@ -305,7 +305,7 @@ the 10 families the rg greedy picked reproduce its gate exactly: +0.00139, folds
 
 Rough sum of the live items (they overlap): +0.0004 to +0.0008, against the +0.00052 gap.
 
-## R6 [KEPT: +0.00012 4/4; rgw8 rider gating] (logs_r6/r7_driver6.sh) Russ-YANG generative choice likelihood `gen_p` as its own family (`rggen`), no build
+## R6 [KEPT: +0.00012 4/4; rgw8 rider DEAD 0/4] (logs_r6/r7_driver6.sh) Russ-YANG generative choice likelihood `gen_p` as its own family (`rggen`), no build
 `gen_features.py` outputs already exist for the val cutoff (`gen_1737676800.parquet`, every row from 24 Jan on, 0
 val rows missing, AUC 0.79714) and for eval (`gen_1737936000.parquet`, 529,390 rows). It is a separate estimator
 (WALS-anchored choice model fit with warm-up clicks) that rglgb uses only as one column of 204; as a family it
@@ -336,7 +336,7 @@ passed to `caruana`. The output stays `rankdata(Xev @ w)/(n+1)`. Run driver5's c
 Z=1 STEPS=96) and keep the higher held-out. Measured on the 10 picked families: Z +0.00003 4/4, 96 steps +0.00001 4/4.
 3 GB, about 60 min at 96 steps (twice the 48-step time). Leak: none (blending only).
 
-## R8 [QUEUED, logs_r6/r7_driver7.sh; r7_rg_lgbx.py now takes --userprop --histdisp] rg LightGBM with `--userprop --histdisp`, seed 4 (`rgfx`)
+## R8 [DROPPED: cut: low expected gain (user, 1 Nov night); driver7 stopped while waiting] rg LightGBM with `--userprop --histdisp`, seed 4 (`rgfx`)
 Both flags are computed at load time from files that already exist (`events.parquet`, `din_wals_<cutoff>.npz` for
 every cutoff incl. the final 24–26 Jan and 27 Jan), so no frame rebuild. If `r7_rg_lgbx.py` does not pass these
 flags through, add them by calling `train_lgb.add_userprop` / `add_histdisp(df, cutoff)` on each part after
@@ -345,7 +345,7 @@ $FEAT/val_pred_rg4fx_1737676800.parquet` (7 GB gate, as R1) → `r7_rg_fam.py �
 pool + rgsd. Final as R1 (`--mode submit`, ~15 min on the cached frames). Disk: 30 MB. Leak: userprop uses warm-up
 history before TRAIN_START plus pre-cutoff events; histdisp uses the cutoff's WALS and the row's own history.
 
-## R4 spec (discoverer): rg columns inside our tsfx24g bag. LOW, after R6
+## R4 spec (discoverer) [DROPPED: cut: low expected gain]: rg columns inside our tsfx24g bag
 If there is RAM and time after R2/R3/R6: join `wals9_dotavg, wals9_dotavg_dev, wals8b_dot, wals8b_dot_dev,
 wals8b_dotavg_dev, gen_p, gen_p_dev, gen_dot` (rowid-keyed from the rg4 val/day/first frames and `gen_<cutoff>`
 parquets, mapped to our cache rows with `data/rg/repo/data/rows.parquet` row order = train.npz) into the
