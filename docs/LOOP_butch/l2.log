@@ -1,0 +1,14 @@
+history bins (0 / 1-2 / 3-5 / 6+): events [  552  2337  5527 39493] | v_h (member disagreement) [0.0134 0.0282 0.0326 0.0443]
+RAY 4x4 block AUC (rows = positive's bin, cols = negative's bin), share of pos-neg pairs in brackets:
+  pos bin 0: 0.5837 [0.000]  0.5684 [0.000]  0.5995 [0.001]  0.6489 [0.007]
+  pos bin 1: 0.7744 [0.001]  0.7355 [0.002]  0.7431 [0.005]  0.7632 [0.038]
+  pos bin 2: 0.7958 [0.001]  0.7642 [0.005]  0.7692 [0.013]  0.7837 [0.091]
+  pos bin 3: 0.8515 [0.010]  0.8222 [0.041]  0.8234 [0.097]  0.8307 [0.688]
+REAL bins: std mean +0.0e-6 halves [0.0, 0.0, 0.0, 0.0] c [0, 0, 0, 0] | delay mean +0.0e-6 halves [0.0, 0.0, 0.0, 0.0] c [0, 0, 0, 0] | act mean +0.0e-6 halves [0.0, 0.0, 0.0, 0.0] c [0, 0, 0, 0]
+   full-val curve over c [0, 0.25, 0.5, 1, 2, 4]: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]e-6
+PLACEBO (bins shuffled across events) 0: std mean -0.4e-6 halves [0.0, 0.0, -1.6, 0.0] c [0, 0, 0.5, 0] | delay mean -0.4e-6 halves [0.0, 0.0, -1.6, 0.0] c [0, 0, 0.5, 0] | act mean -0.4e-6 halves [0.0, 0.0, -1.6, 0.0] c [0, 0, 0.5, 0]
+   full-val curve over c [0, 0.25, 0.5, 1, 2, 4]: [0.0, -0.3, -0.7, -1.6, -3.6, -8.7]e-6
+PLACEBO (bins shuffled across events) 1: std mean +0.7e-6 halves [-0.6, 0.0, 2.7, 0.6] c [4, 0, 4, 4] | delay mean +1.3e-6 halves [0.4, 0.0, 2.9, 1.7] c [4, 0, 4, 4] | act mean +0.8e-6 halves [-0.3, 0.0, 2.9, 0.4] c [4, 0, 4, 4]
+   full-val curve over c [0, 0.25, 0.5, 1, 2, 4]: [0.0, 0.1, 0.2, 0.5, 1.0, 1.6]e-6
+PLACEBO (bins shuffled across events) 2: std mean +0.0e-6 halves [0.0, 0.0, 0.0, 0.0] c [0, 0, 0, 0] | delay mean +0.0e-6 halves [0.0, 0.0, 0.0, 0.0] c [0, 0, 0, 0] | act mean +0.0e-6 halves [0.0, 0.0, 0.0, 0.0] c [0, 0, 0, 0]
+   full-val curve over c [0, 0.25, 0.5, 1, 2, 4]: [0.0, -0.2, -0.5, -1.3, -3.0, -7.5]e-6
