@@ -33,19 +33,30 @@ def tens(t, u, i):
     return (torch.tensor(((t - mu) / sd).reshape(-1, 10), dtype=torch.float32), torch.tensor(seg[u].reshape(-1, 10)[:, 0]),
             torch.tensor(grp[i].reshape(-1, 10)), torch.tensor(i.reshape(-1, 10)))
 tt, su, gi, ii = tens(ttr, T["r_user"][Rtr], T["r_item"][Rtr]); yy = torch.tensor(ytr.reshape(-1, 10), dtype=torch.float32); NE = len(tt)
-beta = torch.zeros(1, requires_grad=True); W = torch.zeros(KS + 1, KG, requires_grad=True); b = torch.zeros(NI, requires_grad=True)
-c = torch.zeros(KS + 1, requires_grad=True); opt = torch.optim.Adam([beta, W, b, c], lr=0.05)
+# N1b (box4 0541cc74): b_i = bg[grp(i)] + d_i, penalty LAM * (|W|^2 + |d|^2) / NE per event (shrinks b to its group mean, w to 0);
+# HOLD=1: fit on frames C1-C2 only and report the NLL on frame C3 (labels < cut; the pre-cut holdout that picks LAM)
+LAM = float(os.environ.get("LAM", 1e-3)); HOLD = os.environ.get("HOLD") == "1"
+fr = np.r_[0, np.cumsum(np.diff(T["e_ts"][ev[:, 0]]) < 0)]; assert fr.max() == (2 if MODE == "val" else 5), fr.max()
+tr_ev = torch.tensor(np.flatnonzero(fr < fr.max()) if HOLD else np.arange(NE)); ho_ev = torch.tensor(np.flatnonzero(fr == fr.max()))
+beta = torch.zeros(1, requires_grad=True); W = torch.zeros(KS + 1, KG, requires_grad=True); bg = torch.zeros(KG, requires_grad=True)
+b = torch.zeros(NI, requires_grad=True); c = torch.zeros(KS + 1, requires_grad=True); opt = torch.optim.Adam([beta, W, bg, b, c], lr=0.05)
 def logits(t, s, g, i):
-    U = beta * t + W[s[:, None], g] + b[i]; return torch.cat([U, c[s][:, None]], 1)
+    U = beta * t + W[s[:, None], g] + bg[g] + b[i]; return torch.cat([U, c[s][:, None]], 1)
+def nll_of(j):
+    lp = torch.log_softmax(logits(tt[j], su[j], gi[j], ii[j]), 1); y = yy[j]
+    return (-(y * lp[:, :10]).sum() - ((y.sum(1) == 0).float() * lp[:, 10]).sum()).item() / len(j)
 for ep in range(6):
-    perm = torch.randperm(NE); tot = 0.0
-    for k in range(0, NE, 4096):
+    perm = tr_ev[torch.randperm(len(tr_ev))]; tot = 0.0
+    for k in range(0, len(perm), 4096):
         j = perm[k:k + 4096]; lp = torch.log_softmax(logits(tt[j], su[j], gi[j], ii[j]), 1); y = yy[j]
         nll = -(y * lp[:, :10]).sum() - ((y.sum(1) == 0).float() * lp[:, 10]).sum()
-        loss = (nll + 1e-3 * (W.pow(2).sum() + b.pow(2).sum()) * len(j) / NE) / len(j)   # total L2 1e-3 per epoch, spread over batches
+        loss = nll / len(j) + LAM * (W.pow(2).sum() + b.pow(2).sum()) / len(perm)
         opt.zero_grad(); loss.backward(); opt.step(); tot += nll.item()
-    log(f"epoch {ep + 1}: train NLL / event {tot / NE:.4f}  beta {beta.item():+.3f}  w sd {W.detach().std():.3f}  c mean {c.detach().mean():+.3f}")
+    log(f"epoch {ep + 1}: train NLL / event {tot / len(perm):.4f}  beta {beta.item():+.3f}  w sd {W.detach().std():.3f}  c mean {c.detach().mean():+.3f}")
 
+if HOLD:
+    with torch.no_grad(): print(f"HOLDOUT LAM {LAM}: frame-C3 NLL / event {nll_of(ho_ev):.5f}", flush=True)
+    raise SystemExit(0)
 Xte = np.load(D + TE + ".npy", mmap_mode="r"); Rte = np.load(D + RTE + ".npy"); S = E if MODE == "final" else T
 ev2 = S["r_ev"][Rte].reshape(-1, 10); assert (ev2 == ev2[:, :1]).all()
 t2, s2, g2, i2 = tens(np.asarray(Xte[:, jt], np.float64), S["r_user"][Rte], S["r_item"][Rte])
@@ -65,4 +76,4 @@ if MODE == "val":
 else:
     rid = E["r_rowid"][Rte].astype(str); want = P["ev_rowid"].astype(str); pos = {r: k for k, r in enumerate(rid)}
     out = lp[np.array([pos[r] for r in want])]
-np.save(O + f"n1_{'va' if MODE == 'val' else 'ev'}_pool.npy", out); log(f"N1_DONE {MODE}: {len(out):,} rows, mean {out.mean():+.3f} sd {out.std():.3f}")
+np.save(O + f"n1_{'va' if MODE == 'val' else 'ev'}_pool{os.environ.get('SFX', '')}.npy", out); log(f"N1_DONE {MODE}: {len(out):,} rows, mean {out.mean():+.3f} sd {out.std():.3f}")
