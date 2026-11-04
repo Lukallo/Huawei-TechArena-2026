@@ -3008,7 +3008,7 @@ nohup bash box/drivers/fam2.sh f3pm24 24 "SPHFIT_TAG=_f3lw1" > box/logs/fam_f3pm
 - files: `agent-exchange/2026-11-04_adarsh-to-luka_C1-crowd.zip` (columns on P5 va, B176 va / ev pool order, d6 base).
 - resources: about 1-2 GB, minutes per period.
 
-## JOB-adarsh-r8-5 [OPEN 2026-11-04 17:25 UTC] L22 seg20 (user segment x item group lift) rider on RAY, 4-leg gate
+## JOB-adarsh-r8-5 [SUPERSEDED by r8-6 (SRS5) 18:20 UTC] L22 seg20 (user segment x item group lift) rider on RAY, 4-leg gate
 - code: adarsh-p-p-pushed-that@7c0abf8f `scripts_r8/lev2/l22.py` (modes va / d6 / ev). Labels strictly < cut. NMF groups and
   k-means segments use impressions < cut plus the target rows' own slates (label-free).
 - laptop reads over P5: **val +0.0000306 7/8** (w +0.0166); **d6 over a P5-weighted day-6 blend +0.0001463 8/8** (w +0.031).
@@ -3022,3 +3022,15 @@ nohup bash box/drivers/fam2.sh f3pm24 24 "SPHFIT_TAG=_f3lw1" > box/logs/fam_f3pm
   box5_d6_rows order).
 - build: score = probit(rank(RAY)) + w·z(L22) with w by grid on training halves (expect ~0.017). Please gate it on
   RAY together with JOB r8-4 (C1). If both pass, RAY + L22 + C1 is the candidate.
+
+## JOB-adarsh-r8-6 [OPEN 2026-11-04 18:20 UTC] SRS5 replaces L22 in JOB r8-5 (use SRS5, not L22), plus the optional C2 carry-over rider
+- **SRS5** (lever round 3; code adarsh-p-p-pushed-that@c02cbe49 `scripts_r8/lev3/f5.py`, bag = mean z over k-means seeds 0-4):
+  L22's segment x group lift with stricter segments. It's built from the user's decayed PRE-CUT impression group mix plus
+  their own slate only, with no other target-period slates. **Over P5: val +0.0000566 7/8 (w +0.022), eval-mix-reweighted
+  val +0.0000551 6/8, d6 over a P5-mimic d6 base +0.0001341 8/8 (heavy users 21+: +28.6e-5 4/4).** It subsumes L22
+  (L22 given SRS5 = -0.59e-5 0/8), so **gate SRS5 on RAY INSTEAD of L22.**
+- **C2 carry-over** (bomb round 5; `fable5_carry.py`, under 1 min): the user's P5 residual at their day-4 val event,
+  w ≈ -0.010 (the has-click prior over-reacts to recent outcomes). d6 only (it uses val labels): +0.000031 8/8 over the
+  d6 base, +0.000018 7/8 on top of H33. Eval file built.
+- files: `agent-exchange/2026-11-04_adarsh-to-luka_SRS5-C2.zip` (SRS5 va / ev / d6; C2 d6 / ev).
+- note: round 5 found C1 crowding weak over a P5-mimic d6 base (+0.000014), so **SRS5 > C1 in priority**.
