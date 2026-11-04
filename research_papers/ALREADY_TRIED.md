@@ -1,0 +1,22 @@
+# Already tried / excluded (so lanes below do not repeat them)
+
+Source: docs/RESEARCH_LOG.md, research_notes/2026-11-02_literature_scan*.md, box/MESSAGES.md (4 Nov).
+
+| Idea | Status | Where |
+|---|---|---|
+| EASE / SLIM / EDLAE, graph filters (GF-CF, BSPM, RP3beta) | scanned 2 Nov, lineage built | literature_scan.md |
+| Context-dependent MNL (CDM), choice-set confounding IPW | scanned, cdm member exists (P9 component) | literature_scan.md, MESSAGES 16:55 |
+| ExpoMF / deconfounded rec | scanned | literature_scan.md |
+| JRC / RCR losses, P(any) recalibration | P(any) recalibration NEGATIVE | literature_scan.md note |
+| Hierarchical / group priors (RLFM, Macau), iALS freq-reg, BPMF variance, choice-based MF, BPR view-negatives | scanned round 2 | literature_scan2.md |
+| MC-u posterior marginalisation | shipped (postF/postU); +0.00127 structural, ~0 carry into GBDT | RESEARCH_LOG §9 |
+| Per-user choice temperature beta_u, per-user c_u | explored; split-half mixed | EXTERNAL_BRIEF_ROUND3 |
+| Activity-conditioned (light/medium/heavy) Caruana blend weights (R174) | LOSES, P 0.002 | MESSAGES 13:59 vincent |
+| Level-2 stackers | failed (overfit) | box notes |
+| 1-D logistic recalibration by stratum | no level error; loss = within-event precision for thin users | MESSAGES 16:56 tyler |
+| Slate-relative features block | closed | MESSAGES 16:56 |
+| Evidence-dependent within-event temperature for cold users | IN FLIGHT (tyler, R-cold arm 1) | MESSAGES 16:58 |
+| Bootstrap item-vector ensemble (R178) | IN FLIGHT (wolf / box5) | MESSAGES 16:58 |
+| P5-residual GBDT (R183) | IN FLIGHT (marla / box1) | MESSAGES 16:51 |
+
+Recurring failure mode: val-positive, public-negative for within-event terms (P6 −16, P9 −39, P10 −48 e-6 public vs val positive). Any new lane must be read on the house halves with the event-shuffle noise cost, and gets credit only if it transfers.
