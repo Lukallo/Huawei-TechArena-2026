@@ -54,6 +54,16 @@ def caruana(parts, steps=48):
         cur = [(c * t + X[:, j]) / (t + 1) for (X, _, _), c in zip(parts, cur)]
     return cnt
 def evrows(mask_ev): return (np.flatnonzero(mask_ev)[:, None] * 10 + np.arange(10)).ravel()
+if os.environ.get("REPRO") == "1":   # mia / hattori: the CONTROL procedure on ALL C4 must reproduce P5's shipped Caruana counts
+    evr = np.arange(E4)
+    def _bag(b):
+        r = np.random.default_rng(1000 + b).random(E4) < 0.5          # = box3_build_va_p4.py's bag draws
+        return caruana([(X4[evrows(r)], y4[evrows(r)], 1.0)])
+    with mp.get_context("fork").Pool(16) as P: ws = P.map(_bag, range(16))
+    w = np.mean(ws, 0); ship = json.load(open("box/work/autob/zerotest/out/meta.json"))["zerotest"]["weights"]
+    diff = max(abs(float(w[j]) - ship.get(n, 0.0)) for j, n in enumerate(names))
+    print(f"REPRO control-on-all-C4 vs P5 shipped weights: max |count diff| = {diff:.4f}  {'IDENTICAL' if diff < 1e-9 else 'DIFFERS'}", flush=True)
+    sys.exit(0)
 rng = np.random.default_rng(int(os.environ.get("HSEED", 0))); halves = []
 for rep in range(2):
     h = rng.random(E4) < 0.5; halves += [h, ~h]
