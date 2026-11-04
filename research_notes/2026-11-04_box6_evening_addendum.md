@@ -129,3 +129,23 @@ d6-fresh rider on B+L22 (fixed g): SRS10c val 0.5688 / d6 0.5729, corr L22 0.801
   box6's independent build (val AUC A 0.5007 / B 0.5006, d6 0.4954/0.4957, rider g=0). Closed.
 - Raymond 20:22: no built file has material P(public >= 0.833069); honest best ~1e-6 over the counted
   file. The evening's realistic ceiling is ~0.83292-0.83295 (STACK-1 noC2 / STACK-2).
+
+## SINGLE (Luka's one-model order) — val ship read FAILS (box6, J26 r18g tower)
+
+Spec box/single/SINGLE_SPEC.md; single_net.py (box4) + single_seggrp.py (box1); terms inside the 11-way
+softmax: TB beta[nb]·postJ, SG w[seg,grp], IB b[grp], OC c[seg]+gamma·ehc, LAGCAP=48, SEGX E_seg[seg].
+
+box6 built the val seg/grp independently (cuts C1-C4 + rows v_; seg/grp md5s match box1's exactly:
+tr seg 300a32e3 / grp 41b6752e; va seg 0ac30f69 / grp 68a00d56; Rtr 3fa9228d / Rva 20f75f1e) and used
+box1's ehc2 (7c3c12c8 / fb94cf31) for the official arm.
+
+- CONTROL (flags off, same code path) val pool AUC 0.817569 (shipped seed-0 0.81756).
+- FULL (SG TB IB OC SEGX LAGCAP=48) **0.817365, delta -205e-6**; per house half -2.5e-5 / -3.9e-4 /
+  -1.9e-4 / -2.2e-4 (4/4 negative); lag <24 h -174e-6, 24-48 h -305e-6, >=48 h -533e-6.
+- vs P5 0.819354 / B+L22 0.819550: ~2.2e-3 below -> NOT shippable. Second run with a per-cut ehc guard
+  also negative (-1.6e-4), so not an ehc artefact.
+- Files box/work/i2c_r18g/v_box6_j26single_ehc2_va_seed0.npy (FULL) and
+  v_box6_j26single_ctl20_va_seed0.npy (CONTROL).
+
+Final public line stays B+L22 0.832914 with the STACK-1 noC2 (a49f39ad) / STACK-2 (cb2200b1) increments;
+C2 measured null on public (f7b9d39c = 0.832913).
