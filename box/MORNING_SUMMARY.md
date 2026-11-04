@@ -40,5 +40,9 @@ Sections 6-7 added to loop-lee report: organiser Fiz Pontiveros (Cambridge combi
 - osprey picked up R136 (two calibration tables, heartbeat commits stopped).
 - ratkoV95 rule: build ONLY when the confirmed bundle on P5 reaches +0.00012 honest (exclusive to 0.8329+, no fallback).
 
+## ratkoV95 bundle tracker (needs >= +0.00012 confirmed on P5)
+- 01:55 UTC: confirmed components (select {0,1} / confirm {2,3}): **R146 f24 -> per-user-beta f24 swap +0.00004** (bu03 conf +0.000047 P 0.986; bu02 conf +0.000043 P 0.996; box4 + jules agree); **taste x item popularity within-slate (s2pt family) +0.00004-0.00005** (box1 GRID A conf +0.000050-0.000052 P 0.98; vincent robust across taste sources). Overlaps: taste x user-events ~ R146 (sharpness). **Joint gate (R146 + s2pt + box5_ixn_act) running on box3, ~02:10.** Expected joint ~+0.00008-0.00009: about 2/3 of the way.
+- Note: jules's '+0.000113' was vs P5 without f24 (corrected).
+
 ## Recommended uploads for the day
 (to be filled)
