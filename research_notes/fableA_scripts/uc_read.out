@@ -1,0 +1,7 @@
+P9 rebuilt: AUC 0.819659 (P5 0.819354, +304.4e-6; box3 posted +304); RAY val 0.819530 (box3 0.819530)
+== UC_s0_k20: finite 1.0000, nonzero 0.8244, alone AUC 0.53313, corr with L22B30 +0.025, within-corr with base +0.054, event-mean |mean| 0.315; base AUC 0.819566
+val: g +0.002/-0.002 | confirm std e-6 [ 4.1 -5.5 -1.8 -2.4] mean -1.4 | dw [ 7.3 -8.  -2.2 -4.4] mean -1.8 | aw [ 3.2 -5.4 -2.8 -2.4] | boot P [0.77 0.18 0.37 0.33] | shuffle cost +0.0 (bar +0.0) -> leg5 FAIL
+   fixed g 0.005: val pooled -3.6e-6 halves [-13.  12.  -5.  -7.]
+   fixed g 0.01: val pooled -14.3e-6 halves [-31.  17. -19. -24.]
+   fixed g 0.02: val pooled -56.3e-6 halves [-91.   5. -67. -76.]
+== end UC_s0_k20
