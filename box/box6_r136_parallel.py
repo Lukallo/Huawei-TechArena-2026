@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """box6 R136 parallel knob grid (Marsellus 01:47): ~60 settings, one process each, closest fidelity table."""
-import itertools, json, multiprocessing as mp
+import itertools, json, os, multiprocessing as mp
 import numpy as np
 W='/home/dcvetkovic/work/perftest/box6_jobs/r6/work_c4/twin3'
 tw=np.load(f'{W}/twin.npz'); tm=np.load(f'{W}/train.npz'); tr=np.load(f'{W}/truth.npz',allow_pickle=True)
@@ -10,7 +10,7 @@ z=(P['beta']*np.einsum('nd,nkd->nk',U[eu],V[C]) + P['a']*LPI[eu[:,None],lab[C]]
    + P['b']*np.einsum('nd,nkd->nk',E[eu],G[C]-mg[lab[C]]) + P['gamma']*rep.astype(np.float64)).astype(np.float64)
 cu=(P['c0']+P['sigma']*ZU[eu]).astype(np.float64)
 imp=np.log1p(np.bincount(C.ravel(),minlength=NI).astype(float)); imp=(imp-imp.mean())/imp.std(); qn=np.random.default_rng(12).standard_normal(NI)
-warm=np.bincount(tw['Wu'],minlength=NU); TGT=dict(has=.629016,empty=.429144,item=.00015765661831895137,corr=.1445,persist=.085241)
+GSEED=int(os.environ.get('GSEED',7)); warm=np.bincount(tw['Wu'],minlength=NU); TGT=dict(has=.629016,empty=.429144,item=.00015765661831895137,corr=.1445,persist=.085241)
 SET=[]
 for QS,QRHO,EM,ST in itertools.product([.21,.22,.23],[.10,.12,.14],[0.0,.2],['lam.10','lam.12','lam.15']):
     SET.append(dict(QS=QS,QRHO=QRHO,empty=EM,state=ST,choice='mnl'))
@@ -40,8 +40,8 @@ def one(cfg):
     q=(cfg['QS']*(cfg['QRHO']*imp+np.sqrt(1-cfg['QRHO']**2)*qn))[C]; zq=z+q; base=cu+cfg['empty']*(Lev==0)
     lam={'none':0.0,'lam.10':.10,'lam.12':.12,'lam.15':.15}[cfg['state']]
     def ev(s):
-        if lam: return state_draw(zq,base+s,lam,seed=7)
-        return draw(zq,base+s,cfg['choice'],seed=7)
+        if lam: return state_draw(zq,base+s,lam,seed=GSEED)
+        return draw(zq,base+s,cfg['choice'],seed=GSEED)
     lo,hi=-1.0,3.0; best=None
     for _ in range(4):
         s=(lo+hi)/2; h=stats(ev(s))['has']
@@ -53,7 +53,7 @@ def one(cfg):
     return st
 if __name__=='__main__':
     print(f'{len(SET)} settings, pool 60',flush=True)
-    with mp.get_context('fork').Pool(60) as pool:
+    with mp.get_context('fork').Pool(int(os.environ.get('POOL',60))) as pool:
         rows=pool.map(one,SET)
     rows=sorted(rows,key=lambda r:r['err'])
     print('QS\tQRHO\tempty_shift\tstate\tchoice\tshift\thas\tempty_has\titem\tcorr\tpersist\terr')
