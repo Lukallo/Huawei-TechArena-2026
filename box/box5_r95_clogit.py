@@ -82,7 +82,11 @@ if MODE == "val":
 elif MODE in ("c3", "c6"):   # R170: FIXED rounds = the shipped C4 n* of this seed (no selection on C3 labels); scored rows = box3_c3_rows order
     n = int(json.load(open(os.environ.get("NSTAR_JSON", f"box/work/box5_r95/{NAME}_nstar.json")))["nstar"]); bst = lgb.train(P, dtr, n)
     p = slate_p(bst.predict(xte, raw_score=True) + F0)
-    rows = np.load(os.environ.get("ROWS", "../box5_dl/r170/box3_c3_rows.npy")).astype(np.int64); yc3 = np.load(os.environ.get("YF", "../box5_dl/r170/box3_c3_y.npy")).astype(int)
+    import hashlib   # mia 11:53: defaults keyed on MODE, rows file md5 asserted
+    DF = {"c3": ("../box5_dl/r170/box3_c3_rows.npy", "../box5_dl/r170/box3_c3_y.npy", "a75a00e6"),
+          "c6": ("box/work/box5_r152/box5_d6_rows.npy", "box/work/box5_r152/box5_d6_y.npy", "dec258b6")}[MODE]
+    RF = os.environ.get("ROWS", DF[0]); assert hashlib.md5(open(RF, "rb").read()).hexdigest()[:8] == DF[2], f"{RF} md5 != {DF[2]}"
+    rows = np.load(RF).astype(np.int64); yc3 = np.load(os.environ.get("YF", DF[1])).astype(int)
     trid = np.load("box/work/box5_train_rowid.npy")
     pos = pl.DataFrame({"rowid": trid[rows].astype(str)}).join(te.select(pl.col("rowid").cast(pl.String)).with_row_index("i"), on="rowid", how="left")["i"]
     nmiss = pos.null_count(); assert nmiss <= 200, f"{nmiss} c3 rows missing from the score frame"   # box1 10:37: 110 tie-break rows absent
