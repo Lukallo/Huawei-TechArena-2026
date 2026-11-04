@@ -1,0 +1,22 @@
+diff --git a/box/drivers/fam2.sh b/box/drivers/fam2.sh
+index 3a25f631..d37c074c 100644
+--- a/box/drivers/fam2.sh
++++ b/box/drivers/fam2.sh
+@@ -32,7 +32,7 @@ val() {
+   if [ -n "$o" ]; then
+     echo "  adopting running val pipeline $o"; while kill -0 $o 2>/dev/null; do sleep 30; done
+   else
+-    /usr/bin/time -v env $BASE $EXTRA K_SVD=$K VAL_DAY=4 CACHE_PRE=v_ N_THREADS=8 python pipeline.py val > $W/val.log 2>&1
++    python /home/dcvetkovic/work/perftest/Huawei-TechArena-2026/box/drivers/box4_peak.py env $BASE $EXTRA K_SVD=$K VAL_DAY=4 CACHE_PRE=v_ N_THREADS=8 python pipeline.py val > $W/val.log 2>&1
+   fi
+   [ -f $W/v_Xva.npy ] && touch $W/VAL_CACHE_DONE && echo "  val cache done $(date +%T)"
+ }
+@@ -40,7 +40,7 @@ final() {
+   [ -f $W/FINAL_CACHE_DONE ] && return
+   for f in $W/train.npz $W/eval.npz $W/meta.npz $W/ft_*.npz $W/sphfit_*.npy; do [ -e $W/F/$(basename $f) ] || ln -s ../$(basename $f) $W/F/$(basename $f); done
+   mkdir -p $W/l1
+-  /usr/bin/time -v env $BASE $EXTRA K_SVD=$K N_THREADS=8 DATA_DIR=$W/F PRED_OUT=$W/l1/sf_ev.npy python pipeline.py final > $W/final.log 2>&1
++  python /home/dcvetkovic/work/perftest/Huawei-TechArena-2026/box/drivers/box4_peak.py env $BASE $EXTRA K_SVD=$K N_THREADS=8 DATA_DIR=$W/F PRED_OUT=$W/l1/sf_ev.npy python pipeline.py final > $W/final.log 2>&1
+   for f in $W/F/final_*; do ln -sf F/$(basename $f) $W/$(basename $f); done
+   printf "K_SVD=%s\n%s\n" $K "$EXTRA" > $W/final_meta.txt
+   touch $W/FINAL_CACHE_DONE; echo "  final cache done $(date +%T)"
