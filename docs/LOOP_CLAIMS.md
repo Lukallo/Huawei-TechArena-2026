@@ -184,3 +184,4 @@ owns: rglgb rinse (R1-R4), Q49 (BPMF/WALS sibling of rglgb), Q50 (LightGCN), B6/
 - 2026-11-04 00:45 UTC magpie R137 DEAD (no change needed): F24 IS MC noise negligible; more runs / larger K do not move the P4 offset (+-2e-6).
 - 2026-11-04 00:52 UTC magpie R138 DEAD (sub-bar): F24 W_ANY=0 has-click weight, independent replication of wolf: +0.000006 (3/4, P 0.74).
 - 2026-11-04 00:55 UTC magpie: the R138 line above = S3-WANY (label clash with box1 R138 satisfaction).
+- 2026-11-04 01:07 UTC magpie R142 CLAIMED (box3 gate): blend own event-mean ADD h*M (stand-in +0.000031 4/4 over combo9+f24+R102).
