@@ -8,6 +8,9 @@
 ## Running overnight
 See the OVERNIGHT QUEUE line in box/MESSAGES.md (00:39 UTC). Every agent has a lane + shared lane.
 
+## Lee's report (00:43 UTC)
+loop-lee research_notes/2026-11-04_lee_cn_sources.md: top 15 confirmed (registration page, Eventbrite, Silicon Republic); selection phase 5-6 Nov; 9 Nov announcement; on-site top 8 on 14 Nov. Nothing on Chinese web about this task. 5 speculative mechanisms from public simulators queued as R128 ext / R129 note / R138-R140.
+
 ## Passed since P4
 (none yet)
 
