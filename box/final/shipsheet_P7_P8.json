@@ -3,7 +3,8 @@
  "p5_public": 0.832783,
  "notes": [
   "Day-6 remove-one inside the swap candidate (box5 04:18, 5-family / single): i_limp×i_ctr +0.000016 / +0.000011, anti10 +0.000016 / +0.000015, cdm +0.000019 / +0.000007 (the three base-independent pieces hold on day 6); gA5 ≈ 0 and t_b14_max −0.000016 / −0.000021 are K24-priced (box1 04:13 / 04:16), not evidence against them on P5's blend.",
-  "butch's P9 private-side check (07:19): L1 remove-one on P9, 70 % private-like +0.000053 (P 0.993, p10 +0.000024); honest cross-fit +0.000070, and val picks g 0.8 in 7/8 halves, so the pre-registered g 0.4 is conservative. **P9 − P7: 70 % private +0.000013 … +0.000092 (P 0.986)**; P9 − P5: 70 % private +0.000170 … +0.000439 (P 1.000). **Expected public: P9 ≈ 0.83309 (90 % 0.83291-0.83327) vs P7 ≈ 0.83303**. In-sample, no shift term, so read next to the lower-of row, not instead of it."
+  "butch's P9 private-side check (07:19): L1 remove-one on P9, 70 % private-like +0.000053 (P 0.993, p10 +0.000024); honest cross-fit +0.000070, and val picks g 0.8 in 7/8 halves, so the pre-registered g 0.4 is conservative. **P9 − P7: 70 % private +0.000013 … +0.000092 (P 0.986)**; P9 − P5: 70 % private +0.000170 … +0.000439 (P 1.000). **Expected public: P9 ≈ 0.83309 (90 % 0.83291-0.83327) vs P7 ≈ 0.83303**. In-sample, no shift term, so read next to the lower-of row, not instead of it.",
+  "Bootstrap recheck (box5 09:14): the day-6 P values were first computed with a stitched bootstrap that pools two confirm halves fitted with different g's, which pulls P toward 0.5. The per-half form gives P7 0.92 / 0.95 and P8 0.11 / 0.07, so the deltas are unchanged and P7-over-P8 on day 6 is clearer than first posted."
  ],
  "variants": [
   {
@@ -19,9 +20,9 @@
    "val_fixed_src": "vincent 04:09",
    "d6_5fam": 2.8e-05,
    "d6_1fam": 3.3e-05,
-   "d6_src": "box5 04:18 B_noswap, P 0.49 / 0.79",
+   "d6_src": "box5 04:18 B_noswap; P 0.92 / 0.95 per-half bootstrap (box5 09:14 recheck; was 0.49 / 0.79 stitched)",
    "risks": [
-    "below the +0.00022 val bar on its own; day 6 positive but not significant (P 0.49 on the 5-family base)."
+    "below the +0.00022 val bar on its own; day 6 positive, P 0.92 per-half (box5 09:14; the earlier stitched 0.49 was biased toward 0.5)."
    ],
    "md5_posted": "f3550c10af832892a96df2f9cd385231",
    "val_auc_posted": "0.81961",
@@ -88,7 +89,7 @@
    "val_fixed_src": "box4 04:04 recipe gate",
    "d6_5fam": -6.9e-05,
    "d6_1fam": -8.7e-05,
-   "d6_src": "box5 04:05 / 04:18, P 0.23 / 0.28",
+   "d6_src": "box5 04:05 / 04:18; P 0.11 / 0.07 per-half bootstrap (box5 09:14 recheck; was 0.23 / 0.28 stitched)",
    "risks": [
     "the swap's day-6 share ≈ −0.00010 / −0.00012 is a genuine val→day-6 reversal (box1: swap over K24 on val +0.000097 4/4), so P8's val edge over P7 (+0.000065) may not transfer.",
     "composition caveat (magpie 04:19): day 6 is heavy-user-dominated (light/mid/heavy 0.19 / 0.30 / 0.51) while eval stays close to val (0.30 / 0.31 / 0.39 vs 0.33 / 0.33 / 0.34), and the swap's val gain sits mostly with light users (+0.000087 / +0.000049 / +0.000029 by tercile), so day 6 may OVERSTATE the eval risk; but the heavy tercile was + on val too, so some reversal is real. A composition-reweighted day-6 read (weights ≈ 1.72 / 1.10 / 0.67) was proposed; ⟨pending⟩.",
