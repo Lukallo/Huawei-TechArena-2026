@@ -79,4 +79,7 @@ def at_cut(c, name, Z, rows):
             log(f"  {name} AUC {tag}: all {AUC(y, col):.5f}  cold(h_len<=2) {AUC(y[hl <= 2], col[hl <= 2]):.5f}  warm {AUC(y[hl > 2], col[hl > 2]):.5f}")
 at_cut(T0 + 4 * DAY, "va", T, P["va_rowidx"].astype(np.int64))
 if os.environ.get("D6ROWS"): at_cut(T0 + 6 * DAY, "d6", T, np.load(os.environ["D6ROWS"]).astype(np.int64))
-at_cut(T0 + 7 * DAY, "ev", E, P["ev_rowid"].astype(np.int64))
+# ev side: pool ev_rowid holds eval row-id STRINGS (box1 17:35 blocker 1); map them onto eval.npz's r_rowid order
+_rid = E["r_rowid"].astype(str); _o = np.argsort(_rid); _pos = _o[np.searchsorted(_rid[_o], P["ev_rowid"].astype(str))]
+assert (_rid[_pos] == P["ev_rowid"].astype(str)).all(), "pool ev_rowid not found in eval r_rowid"
+at_cut(T0 + 7 * DAY, "ev", E, _pos.astype(np.int64))
