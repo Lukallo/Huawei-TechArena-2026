@@ -36,11 +36,18 @@ have = {n: f"{W3}/c3/{n}_c3_va.npy" for n in names if os.path.exists(f"{W3}/c3/{
 miss = [n for n in names if n not in have]
 print(f"C3 members present {len(have)} / {len(names)}; missing: {miss}", flush=True)
 if miss and os.environ.get("REQUIRE_ALL", "1") == "1": sys.exit("REQUIRE_ALL: not every member exists at C3")
+if SMOKE and os.environ.get("SMOKE_HELD"):
+    for n in os.environ["SMOKE_HELD"].split(","): have.pop(n, None)
+HELD = [j for j, n in enumerate(names) if n not in have]   # declared fallback: C4 weight held (count from the same bag's control fit)
+AV = [j for j in range(len(names)) if j not in HELD]
+print(f"HELD at C4 weights: {[names[j] for j in HELD]}", flush=True)
+for n in names:
+    if n not in have and not SMOKE: have[n] = None
 X3 = (np.column_stack([rankdata(X3s[:, j]) / N3 for j in range(len(names))]) if SMOKE else
-      np.column_stack([rankdata(np.load(have[n]).astype(np.float64).ravel()) / N3 for n in names]))   # ranked within C3
+      np.column_stack([rankdata(np.load(have[n]).astype(np.float64).ravel()) / N3 if have[n] else np.zeros(N3) for n in names]))   # ranked within C3; held = unused zeros
 assert X3.shape[0] == N3
-a3 = np.array([AUC(Y3, X3[:, j]) for j in range(len(names))]); a4 = np.array([AUC(y4, X4[:, j]) for j in range(len(names))])
-rho = spearmanr(a3, a4).correlation
+a3 = np.array([AUC(Y3, X3[:, j]) if j in AV else np.nan for j in range(len(names))]); a4 = np.array([AUC(y4, X4[:, j]) for j in range(len(names))])
+rho = spearmanr(a3[AV], a4[AV]).correlation
 print(f"standalone AUC rank Spearman C3 vs C4 = {rho:.3f}{'  WARNING (< 0.8): C3 favours some families' if rho < 0.8 else ''}", flush=True)
 for n, x, z in sorted(zip(names, a3, a4), key=lambda t: -t[2]): print(f"  {n:24s} C4 {z:.5f}  C3 {x:.5f}", flush=True)
 
@@ -52,6 +59,16 @@ def caruana(parts, steps=48):
         def obj(j): return sum(wt * AUC(yy, (c * t + X[:, j]) / (t + 1)) for (X, yy, wt), c in zip(parts, cur))
         j = max(range(len(cnt)), key=obj); cnt[j] += 1
         cur = [(c * t + X[:, j]) / (t + 1) for (X, _, _), c in zip(parts, cur)]
+    return cnt
+def caruana_held(X3s, y3s, X4s, y4s, held_cnt, steps=48):
+    """arm W under the fallback: held members' counts fixed (from the same bag's control fit); the remaining
+    steps chosen among available members on 0.5 AUC_C3(available-only blend) + 0.5 AUC_C4(full blend)."""
+    cnt = held_cnt.astype(float).copy(); t4 = int(cnt.sum())
+    cur4 = (X4s[:, HELD] @ cnt[HELD] / t4) if t4 else np.zeros(len(y4s)); cur3 = np.zeros(len(y3s)); t3 = 0
+    for _ in range(steps - t4):
+        def obj(j): return 0.5 * AUC(y3s, (cur3 * t3 + X3s[:, j]) / (t3 + 1)) + 0.5 * AUC(y4s, (cur4 * t4 + X4s[:, j]) / (t4 + 1))
+        j = max(AV, key=obj); cnt[j] += 1
+        cur3 = (cur3 * t3 + X3s[:, j]) / (t3 + 1); cur4 = (cur4 * t4 + X4s[:, j]) / (t4 + 1); t3 += 1; t4 += 1
     return cnt
 def evrows(mask_ev): return (np.flatnonzero(mask_ev)[:, None] * 10 + np.arange(10)).ravel()
 if os.environ.get("REPRO") == "1":   # mia / hattori: the CONTROL procedure on ALL C4 must reproduce P5's shipped Caruana counts
@@ -74,7 +91,9 @@ def fit(args):
     sub4 = tr_ev & (r.random(E4) < 0.5); i4 = evrows(sub4)
     if arm == "control": return args, caruana([(X4[i4], y4[i4], 1.0)])
     sub3 = r.random(E3) < 0.5; i3 = evrows(sub3)
-    return args, caruana([(X3[i3], Y3[i3], 0.5), (X4[i4], y4[i4], 0.5)])
+    if not HELD: return args, caruana([(X3[i3], Y3[i3], 0.5), (X4[i4], y4[i4], 0.5)])
+    ctl = caruana([(X4[i4], y4[i4], 1.0)]); held_cnt = np.zeros(len(names)); held_cnt[HELD] = ctl[HELD]   # same bag sub-sample as control
+    return args, caruana_held(X3[i3], Y3[i3], X4[i4], y4[i4], held_cnt)
 jobs = [(h, a, b) for h in range(4) for a in ("control", "W") for b in range(NB)]
 with mp.get_context("fork").Pool(int(os.environ.get("NP", 48))) as P: out = dict(P.map(fit, jobs, chunksize=1))
 post = lambda w: norm.ppf(rankdata(wblend(X4, w)) / (N4 + 1)) + R + 0.105 * J + OFF

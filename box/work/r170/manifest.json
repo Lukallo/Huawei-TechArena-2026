@@ -156,8 +156,8 @@
    "c4": "box/work/i2c_r18gb1/fam_i2c_r18gb1_g6s4_pva_bag.npy",
    "c4_md5": "017aba2a",
    "c4_rows": "box/work/i2c_r18gb1/fam_i2c_r18gb1_g6s4_Rva.npy",
-   "c3": null,
-   "c3_md5": null
+   "c3": "box3_i2c_r18gb1_g6s4_c3_va.npy",
+   "c3_md5": "725ed1cb"
   },
   {
    "name": "box4_k24g6",
