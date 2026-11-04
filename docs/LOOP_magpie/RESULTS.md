@@ -260,3 +260,4 @@ B11 (JOB-35) unblocked at a354823 (event-contiguity assert).
 - 2026-11-04 07:42 UTC R165 per-user has-click logistic on the slate model P(any) (a_u + b_u * slate quality, EB): slope has no spread (sb 0.05, sd b 0.007) -> dead; intercept ~R102 (corr 0.65), conf +0.000003. DEAD.
 - 2026-11-04 07:44 UTC R166 kernel R102 (user has-click weighted by slate similarity to the scored slate, kap 2/5/10): DEAD (confirm -0.000009..-0.000013).
 - 2026-11-04 07:44 UTC User has-click x 6-h time bucket (q_u,tb shrunk to q_u, event level): already screened as arm (b) of r163_tb (base reduced to the stand-in since L1-like g=0): g 0 over a grid incl. negatives -> DEAD.
+- 2026-11-04 10:30 UTC R166 (box3 rgxg6 member + magpie per-frame f24 / R102): DEAD on the true-swap Caruana gate on P5 (+0.0024 standalone, absorbed). Note: mg_r101_f24pp.py uses OUTER=4 joint fit vs fm_f24 OUTER=2 (corr ~0.995, not a reproduction; box1 09:43).
