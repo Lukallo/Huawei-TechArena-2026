@@ -24,6 +24,10 @@ MODE = os.environ.get("MODE", "val"); SC = {"val": "1737676800", "d6": "17378496
 VAL = f"{F}/score_{SC}_val_0.parquet" if MODE in ("val", "d6") else f"{F}/score_{SC}_eval_0.parquet"
 TRS = sorted(set(glob.glob(f"{F}/train_*_day_{SC}.parquet") + glob.glob(f"{F}/train_*_first_{SC}.parquet")))
 assert TRS and os.path.exists(VAL), (TRS, VAL)
+if MODE == "d6":   # mia 09:48 (1): exactly the 6 pre-registered frames (C3 / C4 / C5 x {day, first}), every cut < C6
+    assert len(TRS) == 6, f"d6 expects 6 train frames, found {len(TRS)}: {TRS}"
+    _cuts = sorted({int(os.path.basename(p).split("_")[1]) for p in TRS})
+    assert _cuts == [1737590400, 1737676800, 1737763200] and all(c < 1737849600 for c in _cuts), _cuts
 DROP = {"rowid", "event", "user", "clicked", "label", "y", "target"}
 
 
@@ -106,6 +110,14 @@ if MODE == "final":   # eval rowid order (data/eval.npz r_rowid), Rev = arange
 P = np.load("adx/pool_rg/pool_r6_rg.npz")
 rid = pl.scan_csv("train.csv", schema_overrides={"rowid": pl.String}).select("rowid").collect()["rowid"].to_numpy()
 D6R = np.load("/home/dcvetkovic/work/perftest/combo_in/box5_d6_rows.npy") if MODE == "d6" else None
+if MODE == "d6":   # mia 09:48 (2): pinned d6 rows, in [C6, C7), and train.csv row order == train.npz row order
+    import hashlib
+    assert hashlib.md5(open("/home/dcvetkovic/work/perftest/combo_in/box5_d6_rows.npy", "rb").read()).hexdigest().startswith("dec258b6"), "box5_d6_rows md5"
+    _T = np.load("data/train.npz"); _ts = _T["e_ts"][_T["r_ev"]]
+    assert ((_ts[D6R] >= 1737849600) & (_ts[D6R] < 1737936000)).all(), "d6 rows outside [C6, C7)"
+    _csv = pl.scan_csv("train.csv").select("clicked", "timestamp").collect()
+    assert len(_csv) == len(_T["r_click"]) and (_csv["clicked"].to_numpy() == _T["r_click"]).all() and (_csv["timestamp"].to_numpy() == _ts).all(), "train.csv row order != train.npz"
+    say("d6 asserts passed: 6 frames (C3/C4/C5), D6R md5 dec258b6 in [C6, C7), train.csv rows == train.npz rows")
 keys = (rid[D6R] if MODE == "d6" else rid[P["va_rowidx"]]).astype(str)
 pp = pl.DataFrame({"rowid": keys}).join(pl.DataFrame({"rowid": rv.astype(str), "pred": pv}), on="rowid", how="left")["pred"].to_numpy().astype(float)
 miss = np.isnan(pp).mean(); say(f"pool val rows matched {1 - miss:.4f}")
