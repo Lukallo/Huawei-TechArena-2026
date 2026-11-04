@@ -170,3 +170,4 @@ time_utc	owner	component	kind	base	sel_delta	conf_delta	conf_halves	P_conf	g	va_
 2026-11-04 08:47	box2	rg4-frame 11-way softmax	model-offset	P5	+0.000018	+0.000003	+,-	0.599		box2_rgmnl_va.npy					dead	corr 0.989 with r95; SWAP -0.000019 P 0.07
 2026-11-04 08:47	box2	J18 all-blocks 11-way softmax	model-offset	P5	+0.000014	-0.000006	-,-	0.287		box2_j18mnl_va_pool.npy					dead	alone 0.81710 (4 seeds); SWAP for r95 confirm [+26.8 -24.7] P 0.53
 2026-11-04 08:47	box2	R84d arm 3 (mix loss) + all-3	member	P5						box2_r84dmix4_va.npy					dead	arm3 bag 0.81371 = r84s4 0.81370 (Spearman 0.9996); all-3 collapses (USAMP)
+2026-11-04 08:49	box1	R166_union_l255	P5 (vincent member gate)	union LGB 255 leaves 8-seed bag (0.81742), SWAP rg	-0.000011	-	P0.19	absorbed; lane closed
