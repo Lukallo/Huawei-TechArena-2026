@@ -1,0 +1,15 @@
+# Estimation of Choice-Based Models Using Sales Data from a Single Firm
+- **Authors / venue / year:** Jeffrey P. Newman, Mark E. Ferguson, Laurie A. Garrow, Timothy L. Jacobs / Manufacturing & Service Operations Management 16(2) / 2014 (DOI 10.1287/msom.2014.0475)
+- **URL:** https://doi.org/10.1287/msom.2014.0475 (restated in arXiv 2602.11505 §2.2 and §5.2)
+- **Found via:** seed of Part 1 (level 0); cited by Abdallah & Vulcano 2021 (level 1)
+- **Topic lane:** 5 choice-model / simulator inversion
+## 3-line takeaway
+1. Factorise the MNL likelihood of a slate outcome as P(click j | S) = P(any click | S) × P(j | click, S). The CONDITIONAL part P(j | click, S) = e^{z_j}/Σ_{k∈S} e^{z_k} does not contain the outside utility at all; it identifies the inside utilities (our taste direction) up to an additive constant from clicked events only, consistently, whatever the no-click rate.
+2. The MARGINAL part P(any click | S) = 1 − e^{c}/(e^{c} + Σ_S e^{z}) is the only place the outside utility enters; Newman et al. estimate it in a second step (with a common arrival rate) — a two-step estimator that is consistent but less efficient than the full MLE because the no-purchase slates' information about the inside utilities (the −Σ p_k v_k push, see B_G_abdallah_vulcano) is discarded.
+3. Efficiency loss of the two-step vs full likelihood is small when the inclusive value of the slate varies little across offers — which is our case (10 items uniform on the sphere, inclusive values nearly constant across slates for a thin user).
+## Relevance to our problem
+Gives a principled DIAGNOSTIC for the no-click-evidence question: fit the per-user taste two ways, (A) conditional / clicks-only (w = 0, i.e. Qsum only — the house Rocchio-without-skips direction) and (B) full (Qsum − Qp_u with the c_u-coupled push). If, on warm users truncated to n ∈ {1,2,3} clicks, the held-out within-slate log-likelihood of (B) is not better than (A), the no-click slates carry no usable direction information under this sampler and the whole skip family can be closed. The point that transfers to the GBDT: (A) and (B) disagree exactly for users whose shown items are concentrated (same exposure group re-shown), so cos(M_A, M_B) and dot_B − dot_A are between-user columns that flag "this user's taste is inferred from what they refused, not from what they clicked".
+## Testable in ≤3 h on GBDT + posterior-taste features?
+**yes.** Recipe (~1 h): compute M_A = β·Qsum and M_B = β(Qsum − Qp_u) (from the B_G_abdallah_vulcano recipe or the existing PSKIP Qp); columns: cos(M_A, M_B), ‖M_B‖/‖M_A‖, dot_B(v_j) − dot_A(v_j), and for 0-click users dot_B alone (M_A = 0). Validate: half A / half B, cold slice 0–2 clicks and global; also the held-out truncated-history likelihood test above as the go/no-go for the family.
+## Expected effect on global AUC and risk
++0.0000 .. +0.0002 global; mainly a cheap go/no-go for the skip-evidence family. Risk: none beyond a few columns; between-user, transfers. Overlaps existing ft_skip / postU columns (both directions probably already exist) — new only if the agreement/ratio columns are not yet in the K24 cache.
