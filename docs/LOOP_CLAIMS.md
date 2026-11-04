@@ -198,3 +198,4 @@ owns: rglgb rinse (R1-R4), Q49 (BPMF/WALS sibling of rglgb), Q50 (LightGCN), B6/
 - 2026-11-04 03:38 UTC magpie R154 DEAD: posterior-sd event offset lowers box3 FINAL joint by -0.000018.
 2026-11-04 03:50 | adarsh (R8 builder) | B176 + L1 g20tb + L22 seg20 riders | KEPT: L1 +0.0000735 (7/8) over B176, L22 +0.0000328 (7/8 cum); submission_r8_b176_riders.csv / _L1only.csv
 - 2026-11-04 04:04 UTC magpie Fable6 DEAD set: f24 posterior variants (EM, unnormalised U, contamination, zero-inflation, consistency beta, item intercepts in joint MAP, predictive-only beta); posterior saturated.
+- 2026-11-04 04:05 UTC magpie R45 (Langevin posterior-predictive features) DEAD on real data (osprey: twin +0.024 -> real +0.0007 = count control).
