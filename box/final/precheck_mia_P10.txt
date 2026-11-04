@@ -1,0 +1,27 @@
+
+== component distributions (raw) ==
+component                   va mean     va sd    ev mean     ev sd      KS  KSshape
+J6                         -0.00000   1.00000   -0.00000   1.00000  0.0103   0.0103
+
+== md5 ==
+CSV                      ba8dc2e5  ba8dc2e588aa3c6565e26385ad966501  box2_PROBE_P10.csv
+P5 ev                    c38dfb6f  c38dfb6fe6379471499a83dc4b1747fb  box2_PROBE_P5.csv
+J6 va                    d0c6a162  d0c6a16284a8b06678d8d843a9826e31  box1_j6n16_va.npy
+J6 ev                    bf216ed5  bf216ed565757f6d2c54bc549046757b  box1_j6n16_ev.npy
+
+== PRECHECK ==
+PASS  eval.npz rows == --n                        529,390 vs 529,390
+PASS  (1) CSV header                              'rowid,predicted_probability'
+PASS  (1) CSV row count                           529,390 rows, 0 malformed
+PASS  (1) rowids = every eval rowid exactly once  permutation of eval.npz rowids
+PASS  (1) row order == P5 CSV row order           same order as P5
+PASS  (1) values finite, no NaN                   0 non-finite
+PASS  (1) values in [0, 1]                        min 1.9e-06 max 0.999998
+PASS  (1) not constant / ties                     529,390 distinct values
+PASS  P5 ev length / finite                       529,390
+PASS  (2) J6 lengths / finite                     va 479,090 (pool 479,090) ev 529,390; finite True
+PASS  (2) J6 KS(ev, va) va-standardised <= 0.05   KS 0.0103 (shape-only 0.0103)
+PASS  (3) Spearman(CSV, P5 ev) >= 0.995           rho 0.99996
+PASS  (4) md5 CSV vs registry                     ba8dc2e5 vs ['ba8dc2e5']
+
+OVERALL: PASS  csv md5 ba8dc2e5
