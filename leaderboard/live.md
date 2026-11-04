@@ -1,12 +1,12 @@
 # Phase 1 leaderboard (semi-live)
 
-Fetched 2026-11-04 22:05 UTC. 75 teams. Changes since the previous fetch are marked.
+Fetched 2026-11-04 22:20 UTC. 75 teams. Changes since the previous fetch are marked.
 
 **Learn2RecSmartly: #17 at 0.832914.** #15 is 0.833069, so we are below the line by 0.000155.
 
 | # | Team | Score | Change |
 |---|---|---|---|
-| 1 | Cybots | 0.834683 | +0.000026 |
+| 1 | Cybots | 0.834683 |  |
 | 2 | Latent Space | 0.834673 |  |
 | 3 | NextToken | 0.834618 |  |
 | 4 | Access [-1] | 0.834569 |  |
@@ -14,11 +14,11 @@ Fetched 2026-11-04 22:05 UTC. 75 teams. Changes since the previous fetch are mar
 | 6 | CSDT | 0.833477 |  |
 | 7 | Him-An | 0.833476 |  |
 | 8 | SSS | 0.833410 |  |
-| 9 | Slopify⁶⁷ | 0.833287 |  |
-| 10 | prjkt-avengers | 0.833241 | +0.000042 |
-| 11 | Technological University Dublin | 0.833180 |  |
-| 12 | What?! | 0.833179 |  |
-| 13 | free lunch | 0.833104 | +0.000003 |
+| 9 | Slopify⁶⁷ | 0.833314 | +0.000027 |
+| 10 | prjkt-avengers | 0.833241 |  |
+| 11 | What?! | 0.833206 | +0.000027 |
+| 12 | Technological University Dublin | 0.833180 |  |
+| 13 | free lunch | 0.833104 |  |
 | 14 | Team Signal | 0.833103 |  |
 | 15 ✂ | Rererererecommendation | 0.833069 |  |
 | 16 | PROMETHEUS | 0.833045 |  |
@@ -27,9 +27,9 @@ Fetched 2026-11-04 22:05 UTC. 75 teams. Changes since the previous fetch are mar
 | 19 | YLZ | 0.832606 |  |
 | 20 | Nova | 0.832499 |  |
 | 21 | Epsilon | 0.831984 |  |
-| 22 | Vitality | 0.831692 |  |
-| 23 | MUnemployed | 0.831363 |  |
-| 24 | Recommended For You | 0.831329 | +0.000281 |
+| 22 | Recommended For You | 0.831897 | +0.000568 |
+| 23 | Vitality | 0.831692 |  |
+| 24 | MUnemployed | 0.831363 |  |
 | 25 | the recommenders | 0.830999 |  |
 | 26 | Beyond Baseline | 0.830819 |  |
 | 27 | Triple T | 0.830564 |  |
@@ -64,7 +64,7 @@ Fetched 2026-11-04 22:05 UTC. 75 teams. Changes since the previous fetch are mar
 | 56 | Six Six Six | 0.822039 |  |
 | 57 | LocalPulse | 0.821904 |  |
 | 58 | this is our awesome project | 0.821358 |  |
-| 59 | SPB | 0.820771 |  |
+| 59 | SPB | 0.820842 | +0.000071 |
 | 60 | ChaiScript | 0.819799 |  |
 | 61 | UCD Hack Club | 0.819557 |  |
 | 62 | TCD Top-K | 0.818504 |  |
@@ -77,7 +77,7 @@ Fetched 2026-11-04 22:05 UTC. 75 teams. Changes since the previous fetch are mar
 | 69 | Huawei TUDers | 0.810459 |  |
 | 70 | ANAtropy | 0.806421 |  |
 | 71 | GCDstud | 0.805514 |  |
-| 72 | Ping Panthers | 0.731661 | new |
+| 72 | Ping Panthers | 0.782042 | +0.050381 |
 | 73 | Messi | 0.716626 |  |
 | 74 | EirHack | 0.619958 |  |
 | 75 | Learn2Rec | 0.580584 |  |
