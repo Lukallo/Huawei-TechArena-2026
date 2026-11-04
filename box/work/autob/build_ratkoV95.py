@@ -34,6 +34,9 @@ for k, g in G.items():
         else: raise FileNotFoundError(SRC[k][1])
     assert len(va) == len(o5v) and len(ev) == len(o5e), (k, len(va), len(ev))
     m, s = va.mean(), va.std(); zv, ze = (va - m) / s, (ev - m) / s
+    if os.environ.get("WINSOR", "1") == "1":                      # vincent 03:35: cap at VAL 0.1 / 99.9 pct, same cut on both sides
+        lo, hi = np.percentile(zv, [0.1, 99.9]); nv, ne = ((zv < lo) | (zv > hi)).mean(), ((ze < lo) | (ze > hi)).mean()
+        zv, ze = np.clip(zv, lo, hi), np.clip(ze, lo, hi); print(f"  winsor {k}: [{lo:+.2f}, {hi:+.2f}] rows clipped va {nv:.4f} ev {ne:.4f}")
     wm = np.abs(np.bincount(rev, ze) / np.bincount(rev)).mean()
     print(f"{k:12s} {g:+8.4f} {zv.std():6.3f} {ze.std():6.3f} {ze.mean():+8.3f} {wm:16.4f}")
     offv += g * zv; offe += g * ze
