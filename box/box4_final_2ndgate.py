@@ -1,0 +1,54 @@
+#!/usr/bin/env python3
+"""box4 2nd gate (FIXED g's = box3's medians, no refit) of box3's FINAL ratkoV95 set vs P5 (Marsellus 02:51 / box3 02:59).
+Per house half h: B = per-half refit of 14a's members + 0.02 R102 + r95 split + 0.034 W6b (P5's offsets without f24).
+  P5_h    = B + 0.07 fm_f24
+  FINAL_h = B + 0.07 jb015bu03 + 0.0375 gA5 + 0.0125 t_b14_max − 0.0175 iage×hlen[W] + 0.0125 ilimp×ictr[W] − 0.0125 gA2 iage×hlen[E] − 0.02 slateatt
+  gA5 = zs(0.025 tr25×ilclk[W] + 0.0175 tr25×ulev[W] − 0.015 ilastclk²[E] − 0.015 tr25×uhc[E] + 0.005 tb14×hlen[W]) (box1's internal g's).
+Report select {0,1} / confirm {2,3} deltas FINAL − P5, 4-half mean, stitched confirm-half bootstrap; and remove-one (each component's g → 0).
+"""
+import multiprocessing as mp
+import os
+import sys
+
+os.environ["BASE"] = "P5"; os.environ.setdefault("CAND", "box5_r95clogit")
+for k, v in (("ZD", "../box4_r98/c13s"), ("M", "../box4_r98/c13/m"), ("R89", "../box4_r98/r89")):
+    os.environ.setdefault(k, v)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import numpy as np
+from sklearn.metrics import roc_auc_score
+
+import box4_r98b_offsets as H
+
+y, HV, D = H.y, H.HALVES, "../box4_r98/gF"
+L = lambda f: H.load_col(f"{D}/{f}") if not f.startswith("..") else H.load_col(f)
+zs = lambda v: (v - v.mean()) / v.std()
+g5 = zs(0.025 * L("box1_gA_taste_r25_x_i_lclk_W_va.npy") + 0.0175 * L("box1_gA_taste_r25_x_u_lev_W_va.npy") - 0.015 * L("box1_gA_i_lastclk_x_i_lastclk_E_va.npy")
+        - 0.015 * L("box1_gA_taste_r25_x_u_hc_E_va.npy") + 0.005 * L("box1_gA_taste_b14_x_h_len_W_va.npy"))
+COMP = {"swap_jb015": (0.07, L("magpie_f24jb015bu03_va.npy")), "gA5": (0.0375, g5), "t_b14_max": (0.0125, L("box2_gE_tb14max_va.npy")),
+        "iage_hlen_W": (-0.0175, L("box1_gA_i_age_x_h_len_W_va.npy")), "ilimp_ictr_W": (0.0125, L("box1_gA_i_limp_x_i_ctr_W_va.npy")),
+        "gA2_iage_hlen_E": (-0.0125, L("box1_gA2_T3_i_age_x_h_len_E_va.npy")), "slateatt": (-0.02, L("../box4_r98/vin/vincent_slateatt_va.npy"))}
+F24 = H.F24
+
+
+def score(B, drop=None):
+    return B + sum(g * c for k, (g, c) in COMP.items() if k != drop) + (0.07 * F24 if drop == "swap_jb015" else 0.0)
+
+
+if __name__ == "__main__":
+    with mp.get_context("fork").Pool(4) as P:
+        BB = [b - 0.07 * F24 for b in P.map(H.half_base, [(h, None) for h in range(4)])]
+    p5 = [roc_auc_score(y[~HV[h]], (BB[h] + 0.07 * F24)[~HV[h]]) for h in range(4)]
+    for drop in [None] + list(COMP):
+        d = []; sb = np.zeros(len(y)); sc = np.zeros(len(y))
+        for h in range(4):
+            te = ~HV[h]; s = score(BB[h], drop); d.append(roc_auc_score(y[te], s[te]) - p5[h])
+            if h >= 2:
+                sb[te] = (BB[h] + 0.07 * F24)[te]; sc[te] = s[te]
+        d = np.array(d)
+        if drop is None:
+            bt = H.wauc_boot(sc) - H.wauc_boot(sb)
+            print(f"FINAL (fixed g) vs P5: select {np.round(d[:2] * 1e5, 1)} confirm {np.round(d[2:] * 1e5, 1)}e-5  4-half mean {d.mean():+.6f}  confirm mean {d[2:].mean():+.6f}  "
+                  f"stitched-confirm P {(bt > 0).mean():.3f} p10 {np.percentile(bt, 10):+.6f}", flush=True)
+            full = d.mean()
+        else:
+            print(f"  remove {drop:16s}: 4-half mean {d.mean():+.6f}  (component's marginal {full - d.mean():+.6f})", flush=True)
