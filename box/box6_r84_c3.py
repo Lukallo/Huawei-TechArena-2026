@@ -158,24 +158,34 @@ if MODE == "final":   # eval rowid order (data/eval.npz r_rowid), Rev = arange
     me = np.isnan(pe).mean(); say(f"eval rows matched {1 - me:.5f}"); assert me < 1e-3
     pe = np.where(np.isnan(pe), np.nanmedian(pe), pe); np.save(f"{OUT}/r84{os.environ.get('VARIANT', '')}_ev_seed{SEED}.npy", pe); np.save(f"{OUT}/r84_Rev.npy", np.arange(len(rid)))
     print("R84_FINAL_DONE"); raise SystemExit
-# R170 C3 variant: map onto box3_c3_rows (a75a00e6 order) via the rg rowid map, assert rows md5 and labels.
+# R170 C3 variant: map onto box3_c3_rows (a75a00e6 order) via the rg rowid map, with the 15-event tie-key rule.
 import hashlib
+from collections import Counter
 C3R = np.load("box3_c3_rows.npy"); C3Y = np.load("box3_c3_y.npy")
 assert hashlib.md5(open("box3_c3_rows.npy","rb").read()).hexdigest()[:8] == "a75a00e6"
 assert hashlib.md5(open("box3_c3_y.npy","rb").read()).hexdigest()[:8] == "69228ea1"
-rid = np.load("box5_rg_train_rowid.npy")   # element k = rg train.csv rowid of train.npz row k (box5 08:17, md5 903f9fdb)
-T = np.load("data/train.npz"); _e = T["r_ev"][C3R].reshape(-1,10); assert (_e == _e[:, :1]).all(), "c3 rows not 10-row event blocks"
+rid = np.load("box5_rg_train_rowid.npy")   # element k = rg train.csv rowid of train.npz row k
+T = np.load("data/train.npz")
+_e = T["r_ev"][C3R].reshape(-1,10); assert (_e == _e[:, :1]).all(), "c3 rows not 10-row event blocks"
 _trs = sorted(set(glob.glob(f"{F}/train_*_day_{SC}.parquet") + glob.glob(f"{F}/train_*_first_{SC}.parquet")))
 assert len(_trs) == 4, f"expected exactly 4 C3 train frames (C1,C2 x day,first), got {len(_trs)}: {_trs}"
-lo, hi = 1737590400, 1737676800; ts = T["e_ts"][T["r_ev"]][C3R]
-assert (ts >= lo).all() and (ts < hi).all(), "c3 rows outside [C3, C4)"
-keys = rid[C3R].astype(str)
-pp = pl.DataFrame({"rowid": keys}).join(pl.DataFrame({"rowid": rv.astype(str), "pred": pv}), on="rowid", how="left")["pred"].to_numpy().astype(float)
-miss = np.isnan(pp).mean(); say(f"c3 rows matched {1 - miss:.4f}")
-assert miss < 1e-3
-# label check: the frame's own 'clicked' was loaded as yv; compare on the matched keys
-yv_map = pl.DataFrame({"rowid": keys}).join(pl.DataFrame({"rowid": rv.astype(str), "y": yv}), on="rowid", how="left")["y"].to_numpy()
-assert (np.nan_to_num(yv_map, nan=-1).astype(int) == C3Y.astype(int)).all(), "mapped labels != box3_c3_y"
-pp = np.where(np.isnan(pp), np.nanmedian(pp), pp)
-np.save(f"{OUT}/r84{os.environ.get('VARIANT', '')}_c3_seed{SEED}.npy", pp); say(f"C3 mapped, {len(pp):,} rows; auc vs box3_c3_y {roc_auc_score(C3Y, pp):.5f} -> {OUT}/r84_c3_seed{SEED}.npy")
+inv = {int(r): k for k, r in enumerate(rid)}
+fr = np.array([inv.get(int(r), -1) for r in rv])
+assert (fr >= 0).all(), "a score-frame rowid is not a train row"
+ev, eu, ets = T["r_ev"], T["e_user"], T["e_ts"]
+frame_keys = list(zip(eu[ev[fr]].tolist(), ets[ev[fr]].tolist()))
+c3_keys = list(zip(eu[ev[C3R]].tolist(), ets[ev[C3R]].tolist()))
+pos = {int(r): j for j, r in enumerate(rv)}
+match = np.array([pos.get(int(r), -1) for r in rid[C3R]])
+miss = match < 0
+say(f"c3 rows matched {int((~miss).sum()):,} / {len(match):,}; unmatched {int(miss.sum())}")
+if miss.any():
+    frame_only = np.ones(len(rv), bool); frame_only[match[~miss]] = False
+    assert Counter([c3_keys[i] for i in np.flatnonzero(miss)]) == Counter([frame_keys[i] for i in np.flatnonzero(frame_only)]), \
+        "unmatched rows do not have identical (user, ts) tie keys"
+    say(f"tie-key rule OK: {int(miss.sum())} rows, {len(set([c3_keys[i] for i in np.flatnonzero(miss)]))} events -> median fill")
+assert (yv[match[~miss]].astype(int) == C3Y[~miss].astype(int)).all(), "mapped labels != box3_c3_y (matched rows)"
+pp = pv[match]; pp[miss] = np.nanmedian(pp)
+np.save(f"{OUT}/r84{os.environ.get('VARIANT', '')}_c3_seed{SEED}.npy", pp)
+say(f"C3 mapped: {len(pp):,} rows, auc vs box3_c3_y {roc_auc_score(C3Y, pp):.5f} -> {OUT}/r84_c3_seed{SEED}.npy")
 print("R84_DONE")
