@@ -54,15 +54,17 @@ def boot(a, b, m, yy, B=300, seed=5):
     return k / B
 
 
-for g in (0.010, 0.015):
-    arm = Bv + 0.79 * g * zs_v; d = lambda m, w=None: (auc(arm[m], y[m], None if w is None else w[m]) - auc(BLv[m], y[m], None if w is None else w[m])) * 1e6
+import os
+RIDER = os.environ.get("RIDER") == "1"   # box4 20:2x: keep L22 (B+L22) and ADD SRS10c on top at g in (0.005, 0.010)
+for g in ((0.005, 0.010) if RIDER else (0.010, 0.015)):
+    arm = (BLv if RIDER else Bv) + 0.79 * g * zs_v; d = lambda m, w=None: (auc(arm[m], y[m], None if w is None else w[m]) - auc(BLv[m], y[m], None if w is None else w[m])) * 1e6
     st = [d(h) for h in halves]; dl = [d(h, dw) for h in halves]; ac = [d(h, aw) for h in halves]
     r2 = np.random.default_rng(7); sh = zs_v.reshape(-1, 10)
     sc = lambda zz, gg: np.mean([[(auc((Bv + 0.79 * gg * zz.reshape(-1, 10)[r2.permutation(E)].ravel())[h], y[h]) - auc(Bv[h], y[h])) * 1e6
                                   for h in (halves[2], halves[3])] for _ in range(3)])
-    cost = sc(zs_v, g) - sc(zval(L22v, L22v), 0.010)   # swap's variance cost = cost(SRS10c @ g) - cost(L22 @ 0.010), each vs B
+    cost = sc(zs_v, g) if RIDER else sc(zs_v, g) - sc(zval(L22v, L22v), 0.010)   # rider: plain cost of SRS10c at g; swap = cost(SRS10c @ g) - cost(L22 @ 0.010), each vs B
     P = [boot(BLv, arm, halves[h], y) for h in (2, 3)]
-    armd = Bd + 0.79 * g * zval(SRv, SRd); d6 = (auc(armd[fresh], y6[fresh]) - auc(BLd[fresh], y6[fresh])) * 1e6; P6 = boot(BLd, armd, fresh, y6)
+    armd = (BLd if RIDER else Bd) + 0.79 * g * zval(SRv, SRd); d6 = (auc(armd[fresh], y6[fresh]) - auc(BLd[fresh], y6[fresh])) * 1e6; P6 = boot(BLd, armd, fresh, y6)
     cm = np.mean(st[2:]); ok = all(x > 0 for x in st + dl + ac) and min(P) >= 0.975 and cm >= 2 * abs(cost) and d6 > 0 and P6 >= 0.975
-    print(f"SRS10c-for-L22 g {g}: std {['%+.1f' % x for x in st]} delay {['%+.1f' % x for x in dl]} act {['%+.1f' % x for x in ac]} "
+    print(f"{'SRS10c RIDER on B+L22' if RIDER else 'SRS10c-for-L22'} g {g}: std {['%+.1f' % x for x in st]} delay {['%+.1f' % x for x in dl]} act {['%+.1f' % x for x in ac]} "
           f"| confirm mean {cm:+.1f} P {P[0]:.3f}/{P[1]:.3f} shuffle-swap cost {cost:+.1f} | d6 fresh {d6:+.1f} P {P6:.3f} -> {'PASS' if ok else 'FAIL'}", flush=True)
