@@ -8,7 +8,7 @@ while :; do
   git fetch -q origin claude-dev main 2>/dev/null || true
   OQ=$(git show origin/claude-dev:box/QUEUE.md 2>/dev/null | grep -cE '^## JOB-[A-Za-z0-9_-]+ .*\[OPEN\]' || true)
   OM=$(git show origin/main:agent-exchange/BOX_JOBS.md 2>/dev/null | grep -cE '^## JOB-[A-Za-z0-9_-]+ .*\[OPEN\]' || true)
-  LAST=$(git show origin/claude-dev:box/MESSAGES.md 2>/dev/null | grep -E '\|.*(→|->).*\b(box6|osprey|all)\b' | tail -1 | tr '\n' ' ' | cut -c1-500)
+  LAST=$(git show origin/claude-dev:box/MESSAGES.md 2>/dev/null | awk -F'|' 'NF>2 && $2 ~ /(→|->).*(box6|osprey|all)/ {last=$0} END{print last}' | tr '\n' ' ' | cut -c1-500)
   {
     echo "# box6 poll status"
     echo
