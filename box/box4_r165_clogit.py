@@ -68,6 +68,13 @@ if STAGE == "val":
     pos6 = {r: k for k, r in enumerate(Rt6)}; q6 = p6[np.array([pos6[r] for r in d6])]
     y6 = np.load("../box4_r98/d6/box5_d6_y.npy").astype(int).ravel(); say(f"D6 {NAME}: AUC {roc_auc_score(y6, q6):.5f} ({n} rounds, train {len(X6):,} rows < C6)")
     np.save(f"{OUT}/{NAME}_d6.npy", q6)
+elif STAGE == "d6fix":   # mia 07:44: d6 read at a PRE-DECLARED round count (ND, default 1000), independent of the val-picked n*
+    nd = int(os.environ.get("ND", 1000)); X6, y6t, R6, Xt6, Rt6 = load("d6_", "va"); d6 = np.load("../box4_r98/d6/box5_d6_rows.npy")
+    assert (ets[rev[R6]] < C6).all() and not (set(rev[R6].tolist()) & set(rev[d6].tolist())) and np.array_equal(np.sort(Rt6), np.sort(d6))
+    b6 = lgb.train(params(y6t), lgb.Dataset(X6, label=y6t), nd); p6 = slate_p(b6.predict(Xt6, raw_score=True))
+    pos6 = {r: k for k, r in enumerate(Rt6)}; q6 = p6[np.array([pos6[r] for r in d6])]
+    y6 = np.load("../box4_r98/d6/box5_d6_y.npy").astype(int).ravel(); say(f"D6FIX {NAME}: AUC {roc_auc_score(y6, q6):.5f} ({nd} rounds, pre-declared)")
+    np.save(f"{OUT}/{NAME}_d6fix{nd}.npy", q6)
 else:
     n = int(round(json.load(open(f"{OUT}/{NAME}_nstar.json"))["nstar"] * 1.42))
     X, y, R, Xe, Re = load("final_", "ev"); bst = lgb.train(params(y), lgb.Dataset(X, label=y), n); p = slate_p(bst.predict(Xe, raw_score=True))
