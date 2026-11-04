@@ -16,6 +16,7 @@ SRC = {  # name -> (va, ev, md5 va, md5 ev); CLEAN box1c_* files (box1 03:41), m
     "gF_limpctrW": ("box/work/gAc/box1c_gA_i_limp_x_i_ctr_W_va.npy", "box/work/gAc/box1c_gA_i_limp_x_i_ctr_W_ev.npy", "0cf5e60f", "b5bafc31"),
     "tb14max": ("box/work/gA/box2_gE_tb14max_va.npy", "box/work/gA/box2_gE_tb14max_ev.npy", "80f34c48", "db24024c"),
     "cdm": ("box/work/jules/jules_cdm_va.npy", "box/work/jules/jules_cdm_ev.npy", "4527850c", "30d5b0c2"),
+    "L1": ("box/work/L1/box4_L1_va.npy", "box/work/L1/box4_L1_ev.npy", "7fe9af0e", "13dee16c"),   # box4 06:54 Fable L1, RAW (no z / winsor), as gated
     "slateatt": ("box/work/vin/vincent_slateatt_va.npy", "box/work/vin/vincent_slateatt_ev.npy", "d8389a53", "21751c36"),
 }
 import hashlib
@@ -33,7 +34,9 @@ for k, g in G.items():
     va, ev = ld(md5ok(SRC[k][0], SRC[k][2])), ld(md5ok(SRC[k][1], SRC[k][3]))
     assert len(va) == len(o5v) and len(ev) == len(o5e), (k, len(va), len(ev))
     m, s = va.mean(), va.std(); zv, ze = (va - m) / s, (ev - m) / s
-    if os.environ.get("WINSOR", "1") == "1":                      # vincent 03:35: cap at VAL 0.1 / 99.9 pct, same cut on both sides
+    RAWC = k in ("L1",)                                          # raw logit-scale lift: added as gated, no transform
+    if RAWC: zv, ze = va, ev
+    if os.environ.get("WINSOR", "1") == "1" and not RAWC:                      # vincent 03:35: cap at VAL 0.1 / 99.9 pct, same cut on both sides
         lo, hi = np.percentile(zv, [0.1, 99.9]); nv, ne = ((zv < lo) | (zv > hi)).mean(), ((ze < lo) | (ze > hi)).mean()
         zv, ze = np.clip(zv, lo, hi), np.clip(ze, lo, hi); print(f"  winsor {k}: [{lo:+.2f}, {hi:+.2f}] rows clipped va {nv:.4f} ev {ne:.4f}")
     wm = np.abs(np.bincount(rev, ze) / np.bincount(rev)).mean()
