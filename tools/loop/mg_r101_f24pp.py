@@ -151,15 +151,15 @@ cols = {}
 for a in ARMS:
     if a == 'f24':
         _pr = predictive(); cols[a] = std(np.log(_pr + 1e-12))
-        np.savez(f'{OUTD}/r106_evstats' + (f'_c{CP:g}' if CP != C else '') + (f'_tau{TAU:g}' if TAU else '') + '.npz', **EV_STATS)
-        np.save(f'{OUTD}/r101_raw_' + (f'c{CP:g}' if CP != C else 'c3.5') + (f'_tau{TAU:g}' if TAU else '') + (f'_k0d{K0D:g}_taup{TAUP:g}' if K0D else '') + (f'_lw{LWARM:g}' if LWARM != 1 else '') + (f'_jlw{JLW:g}' if JLW != 1 else '') + '_p.npy', _pr.astype(np.float32))
+        np.savez(f'{OUTD}/r106_evstats' + (f'_c{CP:g}' if CP != C else '') + (f'_tau{TAU:g}' if TAU else '') + os.environ.get('TAG', '') + '.npz', **EV_STATS)
+        np.save(f'{OUTD}/r101_raw_' + (f'c{CP:g}' if CP != C else 'c3.5') + (f'_tau{TAU:g}' if TAU else '') + (f'_k0d{K0D:g}_taup{TAUP:g}' if K0D else '') + (f'_lw{LWARM:g}' if LWARM != 1 else '') + (f'_jlw{JLW:g}' if JLW != 1 else '') + os.environ.get('TAG', '') + '_p.npy', _pr.astype(np.float32))
     elif a.startswith('cold'): cols[a] = std(np.log(predictive(prior_k0=float(a[4:])) + 1e-12))
     elif a == 'cuI': cols[a] = std(np.log(predictive(cu_sd='I') + 1e-12))
     elif a.startswith('cu'): cols[a] = std(np.log(predictive(cu_sd=float(a[2:])) + 1e-12))
     elif a.startswith('shr'):
         f = cols.get('f24'); f = f if f is not None else std(np.log(predictive() + 1e-12)); kk = float(a[3:]); n_ = np.repeat(nobs[eu_v], 10)
         cols[a] = std(f * n_ / (n_ + kk))
-    np.save(f'{OUTD}/r101_{a}_b{B:g}' + (f'_c{CP:g}' if CP != C else '') + (f'_tau{TAU:g}' if TAU else '') + (f'_k0d{K0D:g}_taup{TAUP:g}' if K0D else '') + (f'_lw{LWARM:g}' if LWARM != 1 else '') + ('_itempp' if ITEMPP else '') + (f'_jlw{JLW:g}' if JLW != 1 else '') + '_va.npy', cols[a].astype(np.float32)); say(f'arm {a}: standalone AUC {AUC(y, cols[a]):.5f}')
+    np.save(f'{OUTD}/r101_{a}_b{B:g}' + (f'_c{CP:g}' if CP != C else '') + (f'_tau{TAU:g}' if TAU else '') + (f'_k0d{K0D:g}_taup{TAUP:g}' if K0D else '') + (f'_lw{LWARM:g}' if LWARM != 1 else '') + ('_itempp' if ITEMPP else '') + (f'_jlw{JLW:g}' if JLW != 1 else '') + os.environ.get('TAG', '') + '_va.npy', cols[a].astype(np.float32)); say(f'arm {a}: standalone AUC {AUC(y, cols[a]):.5f}')
 
 # ---------------- laptop screen: offset over BASE + 0.07 * f24 (combo14b stand-in when BASE = combo13s/14b is not local)
 if os.environ.get('BASE'):
