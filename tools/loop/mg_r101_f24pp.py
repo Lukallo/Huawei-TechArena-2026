@@ -93,7 +93,7 @@ cu_sd_u = 1.0 / np.sqrt(I_u + 1.0 / 0.6 ** 2)        # prior sd 0.6 (= the betwe
 eoff = np.searchsorted(eu_np, np.arange(NU + 1))
 BUA = float(os.environ.get('BUA', 0))   # R146: per-user beta_u = B * exp(BUA * z(log1p nobs)) in the IS posterior + predictive
 BUZ = os.environ.get('BUZ', 'all'); _ze = np.log1p({'all': nobs, 'ev': nev.numpy(), 'warm': nwarm.numpy(), 'clk': (torch.zeros(NU).index_add_(0, eu, Ye.sum(1)) + nwarm).numpy()}[BUZ]); _ze = (_ze - _ze.mean()) / _ze.std(); Bu = torch.from_numpy((B * np.exp(BUA * _ze)).astype(np.float32))
-BUS = float(os.environ.get('BUS', 0))   # R148: per-sample beta multiplier exp(BUS * N(0,1)) per (user, IS draw): beta_u learned by the posterior
+CUA = float(os.environ.get('CUA', 0)); BUS = float(os.environ.get('BUS', 0))   # R148: per-sample beta multiplier exp(BUS * N(0,1)) per (user, IS draw): beta_u learned by the posterior
 CP = float(os.environ.get('CPOST', C))                 # (c) outside constant used in the posterior + predictive (V, U fixed)
 LWARM = float(os.environ.get('LWARM', 1)); K0D = float(os.environ.get('K0D', 0)); TAUP = float(os.environ.get('TAUP', 48))
 WANY = float(os.environ.get('WANY', 1)); TAU = float(os.environ.get('TAU', 0))                 # (d) delay tempering: ll x exp(-delay_u / TAU h) (power posterior)
@@ -116,7 +116,7 @@ def predictive(prior_k0=0.0, cu_sd=0.0):
     for a in range(0, NU, 3000):
         b_ = min(NU, a + 3000); S = torch.from_numpy(vmf(mu_np[a:b_], kap[a:b_], K))
         sd_ = cu_sd_u[a:b_, None] if (isinstance(cu_sd, str) and cu_sd == 'I') else cu_sd
-        cs = torch.from_numpy((np.repeat(c_hat[a:b_, None], K, 1) + sd_ * rng.standard_normal((b_ - a, K))).astype(np.float32)) if (isinstance(cu_sd, str) or cu_sd > 0) else torch.full((b_ - a, K), CP)
+        cs = torch.from_numpy((np.repeat(c_hat[a:b_, None], K, 1) + sd_ * rng.standard_normal((b_ - a, K))).astype(np.float32)) if (isinstance(cu_sd, str) or cu_sd > 0) else (torch.full((b_ - a, K), CP) + torch.from_numpy((CUA * _ze[a:b_]).astype(np.float32))[:, None])
         e0, e1 = eoff[a], eoff[b_]; lu = torch.from_numpy(eu_np[e0:e1] - a)
         Mk = torch.from_numpy(np.exp(BUS * rng.standard_normal((b_ - a, K))).astype(np.float32)) if BUS > 0 else torch.ones(b_ - a, K)
         zz = (Bu[a:b_][lu][:, None] * Mk[lu])[:, :, None] * torch.einsum('ekd,eid->eki', S[lu], V[Ce[e0:e1]])
@@ -161,15 +161,15 @@ cols = {}
 for a in ARMS:
     if a == 'f24':
         _pr = predictive(); cols[a] = std(np.log(_pr + 1e-12))
-        np.savez(f'{OUTD}/r106_evstats' + (f'_c{CP:g}' if CP != C else '') + (f'_tau{TAU:g}' if TAU else '') + (f'_wany{WANY:g}' if WANY != 1 else '') + (f'_bua{BUA:g}' if BUA else '') + (f'_bus{BUS:g}' if BUS else '') + (f'_bia{BIA:g}' if BIA else '') + (f'_{BUZ}' if BUZ != 'all' else '') + os.environ.get('TAG', '') + '.npz', **EV_STATS)
-        np.save(f'{OUTD}/r101_raw_' + (f'c{CP:g}' if CP != C else 'c3.5') + (f'_tau{TAU:g}' if TAU else '') + (f'_k0d{K0D:g}_taup{TAUP:g}' if K0D else '') + (f'_lw{LWARM:g}' if LWARM != 1 else '') + (f'_jlw{JLW:g}' if JLW != 1 else '') + (f'_wany{WANY:g}' if WANY != 1 else '') + (f'_bua{BUA:g}' if BUA else '') + (f'_bus{BUS:g}' if BUS else '') + (f'_bia{BIA:g}' if BIA else '') + (f'_{BUZ}' if BUZ != 'all' else '') + os.environ.get('TAG', '') + '_p.npy', _pr.astype(np.float32))
+        np.savez(f'{OUTD}/r106_evstats' + (f'_c{CP:g}' if CP != C else '') + (f'_tau{TAU:g}' if TAU else '') + (f'_wany{WANY:g}' if WANY != 1 else '') + (f'_bua{BUA:g}' if BUA else '') + (f'_bus{BUS:g}' if BUS else '') + (f'_bia{BIA:g}' if BIA else '') + (f'_cua{CUA:g}' if CUA else '') + (f'_{BUZ}' if BUZ != 'all' else '') + os.environ.get('TAG', '') + '.npz', **EV_STATS)
+        np.save(f'{OUTD}/r101_raw_' + (f'c{CP:g}' if CP != C else 'c3.5') + (f'_tau{TAU:g}' if TAU else '') + (f'_k0d{K0D:g}_taup{TAUP:g}' if K0D else '') + (f'_lw{LWARM:g}' if LWARM != 1 else '') + (f'_jlw{JLW:g}' if JLW != 1 else '') + (f'_wany{WANY:g}' if WANY != 1 else '') + (f'_bua{BUA:g}' if BUA else '') + (f'_bus{BUS:g}' if BUS else '') + (f'_bia{BIA:g}' if BIA else '') + (f'_cua{CUA:g}' if CUA else '') + (f'_{BUZ}' if BUZ != 'all' else '') + os.environ.get('TAG', '') + '_p.npy', _pr.astype(np.float32))
     elif a.startswith('cold'): cols[a] = std(np.log(predictive(prior_k0=float(a[4:])) + 1e-12))
     elif a == 'cuI': cols[a] = std(np.log(predictive(cu_sd='I') + 1e-12))
     elif a.startswith('cu'): cols[a] = std(np.log(predictive(cu_sd=float(a[2:])) + 1e-12))
     elif a.startswith('shr'):
         f = cols.get('f24'); f = f if f is not None else std(np.log(predictive() + 1e-12)); kk = float(a[3:]); n_ = np.repeat(nobs[eu_v], 10)
         cols[a] = std(f * n_ / (n_ + kk))
-    np.save(f'{OUTD}/r101_{a}_b{B:g}' + (f'_c{CP:g}' if CP != C else '') + (f'_tau{TAU:g}' if TAU else '') + (f'_k0d{K0D:g}_taup{TAUP:g}' if K0D else '') + (f'_lw{LWARM:g}' if LWARM != 1 else '') + ('_itempp' if ITEMPP else '') + (f'_jlw{JLW:g}' if JLW != 1 else '') + (f'_wany{WANY:g}' if WANY != 1 else '') + (f'_bua{BUA:g}' if BUA else '') + (f'_bus{BUS:g}' if BUS else '') + (f'_bia{BIA:g}' if BIA else '') + (f'_{BUZ}' if BUZ != 'all' else '') + os.environ.get('TAG', '') + '_va.npy', cols[a].astype(np.float32)); say(f'arm {a}: standalone AUC {AUC(y, cols[a]):.5f}')
+    np.save(f'{OUTD}/r101_{a}_b{B:g}' + (f'_c{CP:g}' if CP != C else '') + (f'_tau{TAU:g}' if TAU else '') + (f'_k0d{K0D:g}_taup{TAUP:g}' if K0D else '') + (f'_lw{LWARM:g}' if LWARM != 1 else '') + ('_itempp' if ITEMPP else '') + (f'_jlw{JLW:g}' if JLW != 1 else '') + (f'_wany{WANY:g}' if WANY != 1 else '') + (f'_bua{BUA:g}' if BUA else '') + (f'_bus{BUS:g}' if BUS else '') + (f'_bia{BIA:g}' if BIA else '') + (f'_cua{CUA:g}' if CUA else '') + (f'_{BUZ}' if BUZ != 'all' else '') + os.environ.get('TAG', '') + '_va.npy', cols[a].astype(np.float32)); say(f'arm {a}: standalone AUC {AUC(y, cols[a]):.5f}')
 
 # ---------------- laptop screen: offset over BASE + 0.07 * f24 (combo14b stand-in when BASE = combo13s/14b is not local)
 if os.environ.get('BASE'):

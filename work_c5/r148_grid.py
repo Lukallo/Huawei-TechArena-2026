@@ -11,7 +11,7 @@ def pick(c): return max((AUC(y[S], b0[S] + g * c[S]), g) for g in GS)
 ref_s, gr = pick(f1); ref_c = AUC(y[Cf], b0[Cf] + gr * f1[Cf])
 rows = []
 for w in ('x',):
-    for a in ('bua0.3', 'bua0.3_bia-0.1', 'bua0.3_bia-0.2', 'bua0.3_bia-0.3', 'bua0.3_bia0.1'):
+    for a in ('bua0.3', 'bua0.3_cua-0.3', 'bua0.3_cua0.3', 'bua0.3_cua0.6'):
         nm = f'r101_f24_b14_{a}_va.npy'
         if not os.path.exists(D + nm): continue
         c = np.load(D + nm).astype(float); s_, g = pick(c); cc = AUC(y[Cf], b0[Cf] + g * c[Cf]); rows.append((s_ - ref_s, cc - ref_c, w, a, g))
