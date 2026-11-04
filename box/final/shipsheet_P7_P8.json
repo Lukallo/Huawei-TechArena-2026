@@ -2,7 +2,8 @@
  "title": "P7 / P8 / P9: probe candidates for Luka (P9 recommended if its prechecks pass)",
  "p5_public": 0.832783,
  "notes": [
-  "Day-6 remove-one inside the swap candidate (box5 04:18, 5-family / single): i_limp×i_ctr +0.000016 / +0.000011, anti10 +0.000016 / +0.000015, cdm +0.000019 / +0.000007 (the three base-independent pieces hold on day 6); gA5 ≈ 0 and t_b14_max −0.000016 / −0.000021 are K24-priced (box1 04:13 / 04:16), not evidence against them on P5's blend."
+  "Day-6 remove-one inside the swap candidate (box5 04:18, 5-family / single): i_limp×i_ctr +0.000016 / +0.000011, anti10 +0.000016 / +0.000015, cdm +0.000019 / +0.000007 (the three base-independent pieces hold on day 6); gA5 ≈ 0 and t_b14_max −0.000016 / −0.000021 are K24-priced (box1 04:13 / 04:16), not evidence against them on P5's blend.",
+  "butch's P9 private-side check (07:19): L1 remove-one on P9, 70 % private-like +0.000053 (P 0.993, p10 +0.000024); honest cross-fit +0.000070, and val picks g 0.8 in 7/8 halves, so the pre-registered g 0.4 is conservative. **P9 − P7: 70 % private +0.000013 … +0.000092 (P 0.986)**; P9 − P5: 70 % private +0.000170 … +0.000439 (P 1.000). **Expected public: P9 ≈ 0.83309 (90 % 0.83291-0.83327) vs P7 ≈ 0.83303**. In-sample, no shift term, so read next to the lower-of row, not instead of it."
  ],
  "variants": [
   {
