@@ -1,4 +1,5 @@
 # Generative Adversarial User Model for Reinforcement Learning Based Recommendation System
+> **House status (Pumpkin audit 17:40 UTC): the model-implied p_k-weighted unclicked items are ALREADY SHIPPED as PSKIP (pskip_exp.py / pskip_iter.py, RESEARCH_LOG v16 "probability-weighted skips, exact MNL gradient"), and the per-user outside utility as UCU ("~0 beyond existing"). The only un-shipped piece is feeding c_u back into p_k (≈10 % cross-term, expected ≤ noise). Treat the "unclicked-item weights" recipe below as CLOSED; the κ(n)/prior-strength and 0-click activity-scalar parts remain.**
 - **Authors / venue / year:** Xinshi Chen, Shuang Li, Hui Li, Shaohua Jiang, Yuan Qi, Le Song (Georgia Tech / Ant Financial) / ICML 2019, PMLR 97:1052–1061; arXiv 1812.10613 / 2019
 - **URL:** https://arxiv.org/abs/1812.10613 (HTML: https://arxiv.org/html/1812.10613)
 - **Found via:** backward ref of RL4RS (2110.11073) → Chen et al. 2019b "Adversarial User Model" (level 1; RL4RS uses it as one of its five environment-simulation baselines)

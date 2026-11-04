@@ -1,4 +1,5 @@
 # Individual-Level Parameters (Train, Discrete Choice Methods with Simulation, 2nd ed., Ch. 11) / Customer-Specific Taste Parameters and Mixed Logit (Revelt & Train 2000)
+> **House status (Pumpkin audit 17:40 UTC): the model-implied p_k-weighted unclicked items are ALREADY SHIPPED as PSKIP (pskip_exp.py / pskip_iter.py, RESEARCH_LOG v16 "probability-weighted skips, exact MNL gradient"), and the per-user outside utility as UCU ("~0 beyond existing"). The only un-shipped piece is feeding c_u back into p_k (≈10 % cross-term, expected ≤ noise). Treat the "unclicked-item weights" recipe below as CLOSED; the κ(n)/prior-strength and 0-click activity-scalar parts remain.**
 - **Authors / venue / year:** Kenneth Train / Cambridge UP, 2009 (Ch. 11, pp. 259–281); David Revelt & Kenneth Train / UC Berkeley working paper E00-274, 2000
 - **URL:** https://eml.berkeley.edu/books/choice2nd/Ch11_p259-281.pdf ; https://eml.berkeley.edu/wp/train0999.pdf
 - **Found via:** simulator-inversion thread (choice models) (level 1 seed)

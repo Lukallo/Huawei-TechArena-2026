@@ -1,4 +1,5 @@
 # SlateQ: A Tractable Decomposition for Reinforcement Learning with Recommendation Sets (user-choice assumptions only)
+> **House status (Pumpkin audit 17:40 UTC): the model-implied p_k-weighted unclicked items are ALREADY SHIPPED as PSKIP (pskip_exp.py / pskip_iter.py, RESEARCH_LOG v16 "probability-weighted skips, exact MNL gradient"), and the per-user outside utility as UCU ("~0 beyond existing"). The only un-shipped piece is feeding c_u back into p_k (≈10 % cross-term, expected ≤ noise). Treat the "unclicked-item weights" recipe below as CLOSED; the κ(n)/prior-strength and 0-click activity-scalar parts remain.**
 - **Authors / venue / year:** Eugene Ie, Vihan Jain, Jing Wang, Sanmit Narvekar, Ritesh Agarwal, Rui Wu, Heng-Tze Cheng, Tushar Chandra, Craig Boutilier (Google) / IJCAI'19; long version arXiv 1905.12767 / 2019
 - **URL:** https://arxiv.org/abs/1905.12767
 - **Found via:** backward ref of RL4RS (2110.11073) → Ie et al. 2019b SlateQ (level 1)
