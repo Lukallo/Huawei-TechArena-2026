@@ -132,9 +132,10 @@ def twin_source(d, real_T):
         assert ets[-1] < tcut and np.array_equal(ets, real_T["e_ts"][:n]) and np.array_equal(eu, real_T["e_user"][:n].astype(np.int64)), "twin events != the real prefix < cut"
         assert (len(real_T["e_ts"]) == n or real_T["e_ts"][n] >= tcut) and (np.diff(Z["h_off"]) <= HW).all()
         h_off, h_item, h_ts = Z["h_off"].astype(np.int64), Z["h_item"], Z["h_ts"]; hev_ts = np.repeat(ets, np.diff(h_off)); tie = h_ts >= hev_ts
+        nfut = int((h_ts > hev_ts).sum()); assert nfut == 0, f"{nfut} twin history entries AFTER their event (future leak)"   # box5 13:25: counted BEFORE the filter
         if tie.any():   # box5 13:19: box6_r172_fmt.py puts a same-minute EARLIER event's click into the history (h_ts == e_ts, ~1e-4 of entries); drop those entries
             keep = ~tie; L = np.bincount(np.repeat(np.arange(n), np.diff(h_off))[keep], minlength=n); h_off = np.concatenate([[0], np.cumsum(L)]); h_item, h_ts = h_item[keep], h_ts[keep]
-            say(f"[twin {d}] dropped {int(tie.sum()):,} history entries with h_ts >= their event's ts ({tie.mean():.1e} of entries; {int((h_ts > hev_ts[keep]).sum())} were > , must be 0)")
+            say(f"[twin {d}] dropped {int(tie.sum()):,} history entries with h_ts == their event's ts ({tie.mean():.1e} of entries; 0 were >)")
         assert (h_ts < np.repeat(ets, np.diff(h_off))).all(), "twin histories must be strictly before their event"
         vf = TWVEC.replace("{CUT}", str(CS)); V = np.load(vf).astype(np.float32)
         say(f"[twin {d}] train.npz: {n:,} events < {tcut}, history rows {Z['h_off'][-1]:,} (mean len {np.diff(Z['h_off']).mean():.2f}), click rate {yev.mean():.4f}, vectors {os.path.basename(vf)}")
