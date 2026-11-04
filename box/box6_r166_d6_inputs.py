@@ -8,6 +8,10 @@ T=np.load('data/train.npz'); ets=T['e_ts'][T['r_ev']]
 Rtr=np.load(f'{C}/d6_Rtr.npy'); Rte=np.load(f'{C}/d6_Rva.npy')
 e=ets[Rtr]; starts=np.r_[0,np.flatnonzero(np.diff(e)<0)+1]; blk=np.zeros(len(Rtr),int)
 for i,s in enumerate(starts): blk[s:]=i+1
+assert np.unique(blk).tolist()==[1,2,3,4,5], f'd6 cache blocks {np.unique(blk).tolist()} != 1..5'
+assert (starts%10==0).all(), 'a d6 block does not start on an event boundary'
+for d in range(1,6):
+    bb=blk==d; assert bb.sum()%10==0 and (bb[::10].sum()==bb.sum()//10), f'block {d} not event-aligned'
 print('blocks',[(d,int((blk==d).sum())) for d in np.unique(blk)],flush=True)
 ex=np.load(f'{C}/expo_val_d6_.npz'); g=np.load(f'{O}/g6x_d6.npz')
 assert len(ex['Ftr'])==len(Rtr) and len(ex['Ate'])==len(Rte), 'expo rows'
