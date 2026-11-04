@@ -37,6 +37,8 @@ Z = np.load(JOINT); V = torch.from_numpy(Z['V']).float(); V = V / V.norm(dim=1, 
 # box4 J6x arms (jules 08:46 pre-registration): VSRC b14 (joint-b14 V) | r25 (sphfit_k24_r25gb1 at the side's cut) | avg (unit mean of both);
 # CENTRE rocchio = unit Rocchio over that V (clicks < cut + warm-ups), used for ALL three arms (A' / B / C)
 VSRC = os.environ.get('VSRC', 'b14'); CENTRE = os.environ.get('CENTRE', 'rocchio')
+MIXA = float(os.environ.get('MIXA', 0)); CAP = float(os.environ.get('CAP', 0)); ESS, WS = [], []
+from scipy.special import ive
 if VSRC in ('r25', 'avg'):
     R25 = np.load(f'box/work/k24r25/sphfit_c{T0 + (7 if MODE == "ev" else 4) * DAY}_k24_r25gb1.npy')   # mia 08:57: same cut convention as arm A (C4 V for va AND d6, C7 for ev)
     R25 = R25.astype(np.float32); R25 = torch.from_numpy(R25 / np.linalg.norm(R25, axis=1, keepdims=True).clip(1e-9))
@@ -68,6 +70,7 @@ def vmf(mu_b, kap_b, n):
     return (w[:, None] * M + np.sqrt(np.clip(1 - w ** 2, 0, None))[:, None] * v).reshape(mm, n, d).astype(np.float32)
 if MODE in ('va', 'd6'):
     PZ = np.load('adx/pool_rg/pool_r6_rg.npz'); ri = PZ['va_rowidx'] if MODE == 'va' else np.load('../box4_r98/d6/box5_d6_rows.npy'); y = PZ['y_va'] if MODE == 'va' else T['r_click'][ri]
+    if MODE == 'd6': assert (T['e_ts'][T['r_ev'][ri]] >= CUT).all(), 'd6 rows before C6'   # mia 09:01
     vu = T['r_user'][ri].astype(np.int64); vi = T['r_item'][ri].astype(np.int64)
 else:
     vu = E['r_user'].astype(np.int64); vi = E['r_item'].astype(np.int64)
@@ -76,13 +79,25 @@ eu_v = vu[::10]; Vv = V[torch.from_numpy(vi.reshape(-1, 10))]; share = np.zeros(
 ev_order = np.argsort(eu_v, kind='stable')
 users = np.unique(eu_v)
 for s0 in range(0, len(users), 3000):
-    us = users[s0:s0 + 3000]; S = torch.from_numpy(vmf(mu[us], kap[us], K)); loc = np.full(NU, -1); loc[us] = np.arange(len(us))
+    us = users[s0:s0 + 3000]; loc = np.full(NU, -1); loc[us] = np.arange(len(us))
+    if MIXA > 0:   # Lee 19 defensive mixture (jules 09:12): K - nU vMF draws + nU uniform-sphere draws
+        nU = int(round(MIXA * K)); Su = rng.standard_normal((len(us), nU, 8)); Su /= np.linalg.norm(Su, axis=2, keepdims=True)
+        S = torch.from_numpy(np.concatenate([vmf(mu[us], kap[us], K - nU), Su.astype(np.float32)], 1))
+    else:
+        S = torch.from_numpy(vmf(mu[us], kap[us], K))
     ev = np.concatenate([np.arange(eoff[u], eoff[u + 1]) for u in us]); lu = torch.from_numpy(loc[eu_np[ev]]); bu = Bt[torch.from_numpy(us)]
     zz = bu[lu][:, None, None] * torch.einsum('ekd,eid->eki', S[lu], V[Ce[ev]]) + AC[ev][:, None, :]
     lle = (Ye[ev][:, None, :] * zz).sum(2) - Ye[ev].sum(1)[:, None] * torch.logsumexp(zz, 2)
     ll = torch.zeros(len(us), K).index_add_(0, lu, lle) + LW * bu[:, None] * torch.einsum('nkd,nd->nk', S, Sw[us])
     lq = torch.from_numpy(kap[us].astype(np.float32))[:, None] * torch.einsum('nkd,nd->nk', S, mu_t[us])
+    if MIXA > 0:   # log[(1-a) vMF(u; mu, kap) + a Unif(S^7)], vMF log-normaliser C_8(kap) = 3 log kap - 4 log 2pi - log I_3(kap)
+        kk = kap[us].astype(np.float64); logC = 3 * np.log(kk) - 4 * np.log(2 * np.pi) - (np.log(ive(3, kk)) + kk)
+        lv = lq.double() + torch.from_numpy(logC)[:, None]; lu_ = torch.full_like(lv, -np.log(np.pi ** 4 / 3))   # |S^7| = pi^4 / 3
+        lq = torch.logaddexp(np.log(1 - MIXA) + lv, np.log(MIXA) + lu_).float()
     lw = ll - lq; lw = lw - lw.max(1, keepdim=True).values; w = torch.exp(lw); w = w / w.sum(1, keepdim=True)
+    ESS.append((1.0 / (w.double() ** 2).sum(1)).numpy()); WS.append(w[:200].double().numpy())   # diagnostics on the raw normalised weights
+    if CAP > 0:
+        w = torch.clamp(w, max=CAP / w.shape[1]); w = w / w.sum(1, keepdim=True)
     vr = np.flatnonzero(np.isin(eu_v, us)); lv = torch.from_numpy(loc[eu_v[vr]])
     zv = bu[lv][:, None, None] * torch.einsum('nkd,nid->nki', S[lv], Vv[vr])
     share[vr] = (w[lv][:, :, None] * torch.softmax(zv, 2)).sum(1).numpy()
@@ -91,11 +106,18 @@ for s0 in range(0, len(users), 3000):
     plug[vr] = torch.softmax(bu[lv][:, None] * torch.einsum('nd,nid->ni', mu_t[torch.from_numpy(eu_v[vr])], Vv[vr]), 1).numpy()
 ls = np.log(share + 1e-12); dm = ls - ls.mean(1, keepdims=True)
 std = lambda v: ((v - v.mean()) / v.std()).astype(np.float32)
-tg = f'{VSRC}_{CENTRE}_b{B:g}' + (f'_bua{BUA:g}' if BUA else '') + (f'_lw{LW:g}' if LW != 1 else '') + (f'_al{ALPHA:g}' if ALPHA else '') + (f'_s{SEED}' if SEED else '')
+tg = f'{VSRC}_{CENTRE}' + (f'_mix{MIXA:g}_cap{CAP:g}' if MIXA else '') + f'_b{B:g}' + (f'_bua{BUA:g}' if BUA else '') + (f'_lw{LW:g}' if LW != 1 else '') + (f'_al{ALPHA:g}' if ALPHA else '') + (f'_s{SEED}' if SEED else '')
 np.save(f'{OUTD}/jcl_{tg}_{MODE}.npy', std(dm.ravel())); np.save(f'{OUTD}/jclraw_{tg}_{MODE}.npy', share.ravel().astype(np.float32))
 np.save(f'{OUTD}/jmax_{tg}_{MODE}.npy', std(np.repeat(emax, 10))); np.save(f'{OUTD}/jlse_{tg}_{MODE}.npy', std(np.repeat(esm, 10)))
 np.save(f'{OUTD}/jgap_{tg}_{MODE}.npy', std((ecos - emax[:, None]).ravel()))
 msg = f'saved jcl_{tg}_{MODE}'
+from scipy.stats import genpareto
+_ess = np.concatenate(ESS); _W = np.concatenate(WS); _M = int(min(_W.shape[1] / 5, 3 * np.sqrt(_W.shape[1]))); _kh = []
+for _w in _W[:400]:
+    _s = np.sort(_w); _t = _s[-_M - 1]; _x = _s[-_M:] - _t
+    try: _kh.append(genpareto.fit(_x, floc=0)[0])
+    except Exception: pass
+_kh = np.array(_kh); msg += f'; ESS median {np.median(_ess):.1f} (of {K}); PSIS k-hat (n={len(_kh)} users) median {np.median(_kh):.3f}, share > 0.7 {(_kh > 0.7).mean():.3f}' 
 if MODE in ('va', 'd6'):
     from sklearn.metrics import roc_auc_score as AUC
     yy = y.reshape(-1, 10); hc = yy.sum(1) > 0
