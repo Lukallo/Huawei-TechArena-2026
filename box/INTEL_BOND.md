@@ -103,3 +103,26 @@ These are recorded as Bond wrote them. See the triage note at the top for what w
 9. **Predicted user factor** regressed from cold-available inputs.
 
 **Counter-view (Bond):** competition evidence for segment-wise blending is thin; top teams fixed cold users through features. The diagnostic decides which of the two views holds.
+
+## 8. Optimising pooled AUC across segments (Bond, 17:17 UTC)
+
+**Neither paper has an AUC optimiser.**
+- Sudjianto & Liu (2508.07495) is a diagnostic decomposition only.
+- Kallus & Zhou's Appendix E minimises xAUC *disparity*, and it lowered overall AUC in 3 of 4 datasets. Do NOT copy it.
+
+**Recipes for butch's arm (b):**
+
+- **8a. Per-segment affine transform on the final blend logit.** s'_k = a_k s + b_k over the 5 h_len buckets, with one bucket fixed (8 free parameters).
+  - Fit by maximising exact pooled AUC on the select half (Nelder–Mead), then confirm on the other half.
+  - The monotone piecewise-linear version (~20 parameters) costs the same.
+- **8b. Reweight val to the EVAL h_len mix before fitting** (eval's histories are observable). Weight = eval bucket share / val bucket share, using a bucket base rate taken from val.
+- **8c.** Per-segment Caruana weights for the top ~8 columns, with 8a on top.
+- **8d.** If all a_k ≈ 1, a single offset per segment is the whole fix.
+- **8f. Smooth surrogate** (from Kallus & Zhou §6, under a Gaussian assumption):
+
+  AUC_surr = Σ_ij w_ij Φ((a_i μ_i1 + b_i − a_j μ_j0 − b_j) / √(a_i² σ_i1² + a_j² σ_j0²))
+
+  Fit it with BFGS, then confirm with the exact AUC on the confirm half.
+- **Quantile-map variant:** align each segment's positive-score distribution to a warm reference segment. Treat it as one more candidate transform.
+
+**Order:** 8b → 8f → exact confirm → 8d → 8c. Report pooled AUC and the 5×5 AUC_ij matrix before and after.
