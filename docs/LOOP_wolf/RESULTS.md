@@ -261,3 +261,5 @@ fit NLL 1.69199 (worse). Sign flip vs Pumpkin kc8 = click-count definition (trai
 Step-0 on w6b_joint_c4: |U| n=1 0.990 (96% at the ball edge), n=2 0.994, 3-5 0.997, 51+ 0.982, n=0 0.195: thin users sit at full length.
 Hooks posted to box5 (MESSAGES cb11f62): Ucal = A8(kappa_u) U/|U| in the item step only (wolf_logitpp.py:52, wolf_bootV.py step 'v'),
 refit BL/B by pre-C4 NLL (V clamped at |v|<=1), re-export W6b per REPRO_W6b.md, SWAP at g 0.034 on B+L22, 5 legs.
+R188 (BL by NLL -> 8): RC-RC0 within -0.00273, early kill. R188b (BL fixed 5): SWAP in P5 on B+L22: RC vs shipped val +5e-6 (P 0.77), d6 0;
+RC vs RC0 -5e-6 (4/4 halves neg). RC0 refresh +10e-6 val P 0.98, d6 0: not registered. CLOSED.
