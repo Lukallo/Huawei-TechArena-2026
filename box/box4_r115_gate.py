@@ -9,7 +9,7 @@ import multiprocessing as mp
 import os
 import sys
 
-os.environ["BASE"] = "P4"; os.environ.setdefault("CAND", "box5_r95clogit")
+os.environ.setdefault("BASE", "P4"); os.environ.setdefault("CAND", "box5_r95clogit")
 os.environ.setdefault("ZD", "../box4_r98/c13s"); os.environ.setdefault("M", "../box4_r98/c13/m"); os.environ.setdefault("R89", "../box4_r98/r89")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
