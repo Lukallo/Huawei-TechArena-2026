@@ -17,7 +17,7 @@ from sklearn.metrics import roc_auc_score as AUC
 
 D = "../box5_dl/c13s/"
 y = np.load("adx/pool_rg/pool_r6_rg.npz")["y_va"].astype(int); N = len(y); E = N // 10
-REF = norm.ppf(rankdata(np.load(D + "box2_PROBE_P4_va.npy").ravel()) / (N + 1)); sd = REF.std()
+BASEF = os.environ.get("BASE", D + "box2_PROBE_P4_va.npy"); REF = norm.ppf(rankdata(np.load(BASEF).ravel()) / (N + 1)); sd = REF.std()
 zs = lambda c: (lambda q: (q - q.mean()) / q.std())(norm.ppf(rankdata(np.asarray(c, np.float64).ravel()) / (N + 1)))
 emean = lambda v: np.repeat(v.reshape(-1, 10).mean(1), 10)
 S = np.column_stack([np.ones(N)] + [emean(zs(np.load(f))) for f in (D + "fm_f24_va.npy", D + "box3_r102_va.npy", "box/work/box5_r95/box5_r95clogit_va.npy")])
@@ -26,7 +26,7 @@ rng = np.random.default_rng(0); splits = []
 for _ in range(2):
     h = np.repeat(rng.random(E) < 0.5, 10); splits += [h, ~h]
 rb = np.random.default_rng(1); BS = [rb.choice(E, E) for _ in range(1000)]
-print(f"P4 REF AUC {AUC(y, REF):.5f}", flush=True)
+print(f"REF {BASEF} AUC {AUC(y, REF):.5f}", flush=True); ARMSEL = os.environ.get("ARMS", "MEAN,DEMEAN,SPLIT").split(",")
 cap = lambda v: np.clip(v, -3 * sd, 3 * sd)
 FORM = os.environ.get("FORM", "rank")   # rank: std probit(rank(c)); raw: c standardised, clipped +-5 sd (R117: keeps the calibration)
 def zraw(c):
@@ -36,6 +36,8 @@ for f in sys.argv[1:]:
     beta = np.linalg.lstsq(S, m, rcond=None)[0]; mr = m - S @ beta; mr = mr / mr.std(); r2 = 1 - mr.var() * 0 - ((m - S @ beta).var() / m.var())
     arms = {"MEAN": lambda g: REF + cap(g[0] * mr), "DEMEAN": lambda g: REF + cap(g[0] * d), "SPLIT": lambda g: REF + cap(g[0] * mr + g[1] * d)}
     for a, fn in arms.items():
+        if a not in ARMSEL:
+            continue
         cands = [(g,) for g in GRID] if a != "SPLIT" else [(g1, g2) for g1 in GRID[::2] for g2 in GRID[::2]]
         dl, gs = [], []
         for tr in splits:
