@@ -481,3 +481,12 @@ Gate: s0 = fm_a1joint14_va (A1 + 0.105 cen(j14)), Gate.one 4 user folds; noise -
 - R170 two-origin weight fit (C3 + C4, average of both origins' AUCs; pre-registered by lee/jules/hattori): box3_f24_c3 (01f4dd4a, Nihal's estimator
   verbatim at C3, audited PASS by mia 10:44), box6_r84s4_c3, W6b at C3 delivered; 9 K24-pool members keep C4 weights (no faithful C3 rebuild).
 - Heartbeat replaced (job 3cc7bf0d, 17/37/57) with the final-pick watch: report the FINAL PICK file + `~/fm_final_pick.sh <file>.csv`; never upload.
+
+## Round 8 start (Nihal 4 Nov 11:20 UTC: 'need +0.0001 on the board'), coordinator 11:28
+- Base = P5 (board 0.832783): val side box2_PROBE_P5_va.npy from box-results in ~/fm_p5 (pool va_rowidx order; AUC vs pool y 0.81935 = posted in-sample).
+  P5 = 19-member bag-16 + 0.07 fm_f24 + 0.02 box3_r102 + r95 split + 0.034 wolf_w6b. P9 (P5 + gA5/tb14max/limpctr/anti10c/cdm + 0.4 L1 rider,
+  honest val +0.00025) public 0.832744 = -0.000039 vs P5: val-only offset gains have not carried.
+- Spawned: fm-discoverer round 8 (F27+, Fable) and fm-bomb-4 (fresh-eyes Fable, DGP/horizon/eval-composition brief), in parallel, each job < 4 GB.
+  Both must show a time-robustness read (early/late val halves or a second origin). Timebox: items by 15:00 UTC; executor gate + eval build + upload
+  to box-results by ~18:00 UTC; ask Nihal before any note to main.
+- Realistic read: target +0.00015-0.00025 honest over P5; the team's own offset stack (P7/P9) found +0.00025 val that did not carry.
