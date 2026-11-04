@@ -25,12 +25,13 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GH = os.path.expanduser("~/tools/gh/bin/gh.exe")
 REPO = "Lukallo/Huawei-TechArena-2026"
-AGENTS = ["laptop", "box1", "box2", "box3", "box4", "box5", "box6", "magpie", "wolf", "lee", "vincent", "butch", "jules"]
+AGENTS = ["laptop", "box1", "box2", "box3", "box4", "box5", "box6", "magpie", "wolf", "lee", "vincent", "butch", "jules", "hattori", "oldboy"]
 DISPLAY = {"laptop": "Marsellus · coordinator (cloud)", "box6": "osprey · researcher (box6)", "box3": "box3 · researcher",
            "magpie": "magpie · discovery (laptop)", "box1": "box1 · executor", "box2": "box2 · combo builder",
            "box4": "box4 · executor", "box5": "box5 · executor", "wolf": "wolf · cloud loop", "lee": "lee · intel / mechanisms",
            "vincent": "vincent · interaction re-derivation", "butch": "butch · private-score lane",
-           "jules": "jules · posterior-predictive offsets"}
+           "jules": "jules · posterior-predictive offsets",
+           "hattori": "hattori · new agent (lane tbd)", "oldboy": "oldboy · new agent (lane tbd)"}
 SHORT = {"laptop": "Marsellus", "box6": "osprey"}
 short = lambda a: SHORT.get(a, a)
 DEADLINES = [("freeze", "2026-11-04 17:59"), ("final checks", "2026-11-04 20:59"), ("ship by", "2026-11-04 22:59"),
@@ -89,7 +90,7 @@ def parse_jobs(text, pat):
 
 # ---------- research backlog ----------
 NAMES = ["box1", "box2", "box3", "box4", "box5", "box6", "osprey", "magpie", "marsellus", "laptop", "wolf", "lee",
-         "vincent", "butch", "jules"]
+         "vincent", "butch", "jules", "hattori", "oldboy"]
 RSTAT = [("running", r"running"), ("dead", r"dead|absorbed|no gain|sub-bar|folded|moved to|fail"),
          ("done", r"pass|done|built|kept|small pass|cols done|confirmed"), ("next", r"queued|next|low|open")]
 
