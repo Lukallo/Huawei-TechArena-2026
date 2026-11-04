@@ -1,0 +1,8 @@
+# Structural evidence-weighting checks that came back NULL (Pumpkin, 4 Nov 2026, 18:20–18:30 UTC)
+Held-out last train day [C5, C6), vMF posterior-predictive score (β 4.6, skip w 0.03), item concentration A(2n+0.1m); AUC by user bucket.
+Baseline (shipped form): ALL 0.8059 | users ≤2 pre clicks 0.6939 | 3–9 clicks 0.7908 | ≥10 clicks 0.8301.
+
+| check | script | result |
+|---|---|---|
+| Weight the user's clicked items by ITEM precision A(κ_j) inside the user posterior (Bayes: M_u = βΣA_j v_j) instead of unit vectors | `pumpkin/kc9_user_sum_item_precision.py` | NULL / slightly worse: A(2n) 0.8048, A(2n+0.1m) 0.8055, sqrt 0.8058, on skips too 0.8055 (≤2-click users 0.6909–0.6934 vs 0.6939). Only 3–4 % of clicks land on items with <3 pre clicks, so there is no leverage. |
+| Repeated clicks on the same item: count once / weight 1/r / 0.5 / 1.5 instead of full weight | `pumpkin/kc10_repeat_clicks.py` | NULL: 0.8056–0.8060 vs 0.8059 (repeats are 6.6 % of clicks, 1.3 % for ≤2-click users). |
