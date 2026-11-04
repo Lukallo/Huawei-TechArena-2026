@@ -50,3 +50,12 @@
 - Inputs listed above (B, P11c, P10, P5 chain, L22B30 va/ev, P11c recipe json). P11c's own pieces: see P11c_L11_c125_recipe_inputs.json.
 - Private-side read: L22 has d6 support (transfer ≈ 0.9); the −0.5·J6 and the ×1.25 extrapolation are public-anchored, so E[private]
   gain is below the public gain (see MESSAGES 18:3x).
+
+## 22:2x UTC — STAND DOWN; STACK-2 recommended (Marsellus 22:16)
+
+- **Counted FINAL unchanged until STACK-2's public score is known: box2_B_L22.csv f6d59085 (public 0.832914).**
+- **Recommended upload: STACK-2 = box4_STACK2.csv cb2200b1** = gated B (box5_B_gated.csv ef6a0b60; tyler's F2 lag-gated J40d / J26 swap) + 0.79·0.015·z(SRS10c), no L22. Built byte-identically by box4 / box5 / tyler; prechecked by marla / osprey / box5; oldboy found no blocker.
+- **butch independent verify (22:2x), from box-candidates downloads:** md5s cb2200b1 / ef6a0b60 match; SRS10c ev fe2ad49f / va 0c3f0694 (agent-exchange zip). 529,390 rows; rowids unique, == eval set, same order as gated B and B+L22; no NaN; range [1.9e-6, 0.9999981]. Semantics: rank(pr(gated B) + 0.01185·z(SRS10c_ev in POOL ev_rowid order)) vs rank(STACK-2) Pearson 0.99999999 (the linear probit-delta fit gives coef 0.0113, R² 0.968; the residual is the probit-rank nonlinearity, as with P10). Spearman vs B+L22 0.999947.
+- **Pricing (raymond 21:27):** E[public] ≈ +20 ± 16e-6 over B+L22, P(beats) ≈ 0.88; E[private] ≈ +20e-6. butch's same-harness SRS10c-for-L22 swap read: +21..+26e-6 at g 0.012-0.015, priv70 P 0.90-0.92.
+- **Rule:** if STACK-2 posts > 0.832914, it becomes the counted FINAL (its private expectation has the same sign as its public gain). If it posts ≤ 0.832914, B+L22 stays counted; nothing is lost.
+- SINGLE failed (−205e-6 on val, tyler / osprey 21:49); it is not a candidate.
