@@ -1,0 +1,29 @@
+--- a.py	2026-11-04 17:55:50.468615983 +0000
++++ pipeline.py	2026-11-04 17:55:50.502120989 +0000
+@@ -370,6 +370,10 @@
+                 Qk_sum = np.zeros((NU, SPH_D), F32); np.add.at(Qk_sum, su_, Vu_[si_])
+                 # item uncertainty: expected item vector shrinks by the vMF mean resultant length A8(2 x item clicks)
+                 icl_ = np.bincount(li_, minlength=NI).astype(np.float64)
++                # R186: impression-aware item concentration, icl + r * pre-cut impressions (ITEM_IMP_R=0 -> shipped)
++                IMP_R = float(os.environ.get("ITEM_IMP_R", "0"))
++                if IMP_R:
++                    icl_ = icl_ + IMP_R * np.bincount(T["r_item"][T["r_ts"] < c], minlength=NI).astype(np.float64)
+                 Ai = (ive(SPH_D / 2, np.maximum(2 * icl_, 1e-6)) / ive(SPH_D / 2 - 1, np.maximum(2 * icl_, 1e-6))).astype(F32)
+                 Vi_ = Vu_ * Ai[:, None] if POST_ITEM else Vu_
+                 for bt in (6.7, 10.0):
+@@ -389,6 +393,7 @@
+                 if POST_FIT:
+                     # jointly fitted Bayesian choice model (MLE): beta 4.61, skip 0.029, item scale 2.55, repeat 0.167, no-click 2.77
+                     bt, wsk, scl, gam, c0f = 4.61, 0.029, 2.55, 0.167, 2.77
++                    scl = float(os.environ.get("ITEM_SC", scl))
+                     Aif = (ive(SPH_D / 2, np.maximum(scl * icl_, 1e-6)) / ive(SPH_D / 2 - 1, np.maximum(scl * icl_, 1e-6))).astype(F32)
+                     Vif = Vu_ * Aif[:, None]
+                     Mk = bt * (Qs_sum - wsk * Qk_sum); kap_ = np.linalg.norm(Mk, axis=1)
+@@ -487,6 +492,7 @@
+                         # exact joint user+item vMF predictive (Gegenbauer series, Monte Carlo verified), refitted params
+                         from joint_vmf import log_joint
+                         bj, sj, gj, cj = 4.71, 2.25, 0.322, 2.79
++                        sj = float(os.environ.get("ITEM_SJ", sj))
+                         Mj = (bj / bt) * Mk; kj = np.linalg.norm(Mj, axis=1)
+                         muj = Mj / np.maximum(kj[:, None], 1e-9)
+                         tj = np.clip(np.einsum("ij,ij->i", muj[u], Vu_[it]), -1, 1)
