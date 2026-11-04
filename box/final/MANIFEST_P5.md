@@ -77,6 +77,19 @@ loop-wolf@3716210 `docs/LOOP_wolf/REPRO_W6b.md`. Builder pinned at c568c02 (`doc
 recipe:** refitting the joint from scratch reproduces only to IS-noise level (corr 0.993 va / 0.995 ev), because torch's float
 reduction order varies with thread count.
 
+## 4b. Host numerics: give the organisers the STORED-column path (mia / box2 / box4, 2026-11-04 16:05–16:07)
+
+The **G6 extras are not bit-reproducible across hosts.** With the same commands and byte-identical inputs (train.npz 4b9cc18d,
+pool 26d29863, same rows), columns 71–85 of the G6 npz (the `ta` L1-taste block, magpie's `mg_l1_sals` ALS fit) differ by
+host BLAS / thread count: max |d| 44, 11.6 % of cells. `box3_g5.py` fixes its own seeds, so this is numerics, not a bug or a
+leak. Consequences:
+- **Stored-column path (the one to hand over):** P5 rebuilt from the stored member columns is byte-identical (§1).
+- **From-raw path:** a rebuild of the G6-family members (k24g6, mnlx_g6\*, j26\*, r18\*_g6) will differ slightly by host. Pin
+  `OMP_NUM_THREADS=OPENBLAS_NUM_THREADS=MKL_NUM_THREADS=1` and box/final/requirements-lock.txt for the G6 step, and pin the shipped
+  G6 npz by md5, e.g. box3's `g6x_val.npz` 832e7607 / `g6x_final.npz` 795268a8 (MANIFEST_box3_families.md). Don't expect a
+  from-raw G6 rebuild to match bit for bit.
+- The same holds for **W6b**: it is bitwise only from its committed joint-MAP caches (§4).
+
 ## 5. Known gaps (for a from-raw-data re-run)
 
 - The table above names each family's builder. The nine families not in an earlier MANIFEST have their recipe in the cited
