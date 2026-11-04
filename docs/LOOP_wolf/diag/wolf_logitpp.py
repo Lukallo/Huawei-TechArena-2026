@@ -36,7 +36,7 @@ ZM = os.environ.get('ZMODE', 'all'); _l = np.log1p({'all': _ev + _wk, 'events': 
 ZU = ((_l - _l.mean()) / _l.std()).astype(np.float32); BUF = torch.from_numpy(np.exp(BUA * ZU).astype(np.float32))   # per-user beta factor (R146)
 WW = float(os.environ.get('W_WARM', 1)); AW = torch.cat([torch.ones(len(ru)), torch.full((len(wu),), WW)])
 nU = torch.bincount(AU, minlength=NU).float(); nI = torch.bincount(AI, minlength=NI).float()
-V = torch.from_numpy(np.load(JOINT)['V']).float(); V = V / V.norm(dim=1, keepdim=True).clamp(min=1e-9)
+V = torch.from_numpy(np.load(os.environ['VFIX']) if os.environ.get('VFIX') else np.load(JOINT)['V']).float(); V = V / V.norm(dim=1, keepdim=True).clamp(min=1e-9)
 S0 = torch.zeros(NU, 8).index_add_(0, AU, AY[:, None] * V[AI]); U = S0 / (S0.norm(dim=1, keepdim=True) + 1e-9)
 a = float(np.log(AY.mean() / (1 - AY.mean())))
 nU = torch.zeros(NU).index_add_(0, AU, AW); nI = torch.zeros(NI).index_add_(0, AI, AW)
@@ -58,7 +58,8 @@ if os.path.exists(CACHE):
     _z = np.load(CACHE); U = torch.from_numpy(_z['U']); V = torch.from_numpy(_z['V']); a = float(_z['a']); bI = torch.from_numpy(_z['bI']) if 'bI' in _z.files else torch.zeros(NI); say('loaded', CACHE)
 else:
     for it in range(OUTER):
-        U = step(U, V, 'u', a); V = step(U, V, 'v', a)
+        U = step(U, V, 'u', a)
+        if not os.environ.get('VFIX'): V = step(U, V, 'v', a)
         for _ in range(20):   # refit a by Newton
             p = torch.sigmoid(a + aU[AU] + bI[AI] + BL * (U[AU] * V[AI]).sum(1)); a += float((AW * (AY - p)).sum() / (AW * p * (1 - p)).sum())
             if AUFIT > 0:
