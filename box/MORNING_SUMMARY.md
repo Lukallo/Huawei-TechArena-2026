@@ -58,7 +58,7 @@ Sections 6-7 added to loop-lee report: organiser Fiz Pontiveros (Cambridge combi
 - 05:14 UTC: **Expected board (butch, in-sample val, no val→eval shift): P7 ≈ 0.83303 (90 % 0.83287-0.83320), P8 ≈ 0.83309**; only a P7 public < ~0.83280 would be real evidence of transfer failure. P7 remove-one on private-like subsets: every component positive (r95d is the only P < 0.8; optional 0.5×). **Lee: private ranking uses the portal's selectionPolicy ('best' → best submission, otherwise LATEST), shown as 'Best'/'Latest' under the counted row in Luka's submissions table → make the last upload the preferred file.** Member lane: **box5 R157 J40d (+ jb015bu03 / R102 features) passes VAL (box5 +0.000027 P 0.905; vincent ADD +0.00004 P 0.972, true swap P 0.874), d6 forward read ~06:00**; box4 F3PM24 swap on the bar (P 0.849), d6 pending. Dead: R163 K24 more frames (both legs), R157b rg, ZFIX.
 - 05:50 UTC: **F3PM24 dead (true-swap Caruana val gate P 0.641); R157 dead (P 0.634); both d6 runs stopped unread (guardrail). All lanes closed. P7 is the final recommendation.**
 
-## Recommended uploads for the day
-1. **box2_PROBE_P7.csv** (md5 f3550c10af832892a96df2f9cd385231) = P5 offsets with gA5_dm + t_b14_max + i_limp×i_ctr + anti10c + cdm (half g); val refit bag +0.000197, day 6 +0.000028; expected public ≈ 0.83303 (90 % 0.83287-0.83320, butch, in-sample). Make it the LAST upload if the portal counts 'Latest' (check Best/Latest in the submissions table).
-2. Fallback probe: box2_PROBE_P8.csv (md5 acee666d77d890435cd88403ec9c8b73) = P7 + per-user-beta swap; val +0.000262 but day 6 −0.000069.
-3. No ratkoV95 (rule not met).
+## Recommended uploads for the day (07:40 UTC; portal counts BEST public)
+1. **Upload ONLY box2_PROBE_P9.csv** (md5 1d6b0bf8753d75d7ba59e695078bd4f2) = rank(P7 + 0.4·L1). P9 vs P5: val refit bag +0.000250, day 6 +0.000067, lower-of → implied ≈ 0.83285; all prechecks PASS (box3, box4, box5, mia, osprey; L1 KS flag expected); butch L1 private P 0.993.
+2. Don't upload P7 or P8 as probes: with 'Best' selection, a weaker file that wins public by noise would be the one counted. P8 retired.
+3. No ratkoV95.
