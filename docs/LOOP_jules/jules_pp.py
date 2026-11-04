@@ -47,6 +47,8 @@ if MODE == 'ev':
     k = np.union1d(k, np.setdiff1d(ke, np.union1d(k, kl)))
 say(f'mode {MODE} link {LINK} BL {BL} SA {SA} TDF {TDF} BUA {BUA}: events < cut {len(pe):,}, warm-up keys {len(k):,}')
 wu = torch.from_numpy(k // (NI * (1 << 22))); wi = torch.from_numpy((k // (1 << 22)) % NI)
+RTAU = float(os.environ.get('RTAU', 0)); RFL = float(os.environ.get('RFL', 0))
+wts = (k % (1 << 22)) * 60 + T0 - 30 * DAY; AT = np.concatenate([np.repeat(T['e_ts'][pe], 10), wts]); AGE = np.clip((CUT - AT) / 3600.0, 0, None)
 AU = torch.cat([ru, wu]); AI = torch.cat([rI, wi]); AY = torch.cat([ry, torch.ones(len(wu))]); AW = torch.ones(len(AU))
 V = torch.from_numpy(np.load(JOINT)['V']).float(); V = V / V.norm(dim=1, keepdim=True).clamp(min=1e-9)
 S0 = torch.zeros(NU, 8).index_add_(0, AU, AY[:, None] * V[AI]); U = S0 / (S0.norm(dim=1, keepdim=True) + 1e-9)
@@ -90,13 +92,20 @@ def vmf(mu_b, kap_b, n):
         acc = kk[todo] * ww + (d - 1) * np.log(1 - x0[todo] * ww) - c0[todo] >= np.log(rng.random(len(todo))); w[todo[acc]] = ww[acc]; todo = todo[~acc]
     M = np.repeat(mu_b, n, 0); v = rng.standard_normal((len(kk), d)); v -= (v * M).sum(1, keepdims=True) * M; v /= np.linalg.norm(v, axis=1, keepdims=True)
     return (w[:, None] * M + np.sqrt(np.clip(1 - w ** 2, 0, None))[:, None] * v).reshape(mm, n, d).astype(np.float32)
-oa = torch.from_numpy(np.argsort(AU.numpy(), kind='stable')); AUs, AIs, AYs, AWs = AU[oa], AI[oa], AY[oa], AW[oa]; off = np.searchsorted(AUs.numpy(), np.arange(NU + 1))
+oa = torch.from_numpy(np.argsort(AU.numpy(), kind='stable')); TW = torch.from_numpy((RFL + (1 - RFL) * np.exp(-AGE / RTAU)).astype(np.float32)) if RTAU > 0 else torch.ones(len(AU)); AUs, AIs, AYs, AWs = AU[oa], AI[oa], AY[oa], (AW * TW)[oa]; off = np.searchsorted(AUs.numpy(), np.arange(NU + 1))
 if MODE == 'va':
     PZ = np.load('/home/user/cdev/adx/pool_rg/pool_r6_rg.npz'); ri = PZ['va_rowidx']; y = PZ['y_va']
     vu = T['r_user'][ri].astype(np.int64); vi = torch.from_numpy(T['r_item'][ri].astype(np.int64))
 else:
     vu = E['r_user'].astype(np.int64); vi = torch.from_numpy(E['r_item'].astype(np.int64))
-need = np.unique(vu); pred = np.zeros(len(vu)); plug = np.zeros(len(vu))
+UTAU = float(os.environ.get('UTAU', 0)); temp_u = np.ones(NU, np.float32)
+if UTAU > 0:
+    _last = np.full(NU, -1, np.int64); np.maximum.at(_last, T['e_user'][pe].astype(np.int64), T['e_ts'][pe])
+    _vts = np.zeros(NU, np.int64)
+    if MODE == 'va': _vts[vu] = T['e_ts'][T['r_ev'][ri]]
+    else: _vts[E['e_user'].astype(np.int64)] = E['e_ts']
+    _d = np.where(_last >= 0, (_vts - _last) / 3600.0, 1e3); temp_u = np.exp(-_d / UTAU).astype(np.float32); say(f'temp_u median {np.median(temp_u[np.unique(vu)]):.3f}')
+need = np.unique(vu); pred = np.zeros(len(vu)); plug = np.zeros(len(vu)); pany = np.zeros(len(vu) // 10)
 vo = np.argsort(vu, kind='stable'); vus = vu[vo]; voff = np.searchsorted(vus, np.arange(NU + 1))
 for s0 in range(0, len(need), 3000):
     us = need[s0:s0 + 3000]; Sm = torch.from_numpy(vmf(mu[us], kap[us], K))
@@ -107,15 +116,18 @@ for s0 in range(0, len(need), 3000):
     zr = Au[lu] + Bu[lu] * torch.einsum('rd,rkd->rk', Vn[AIs[rows]], Sm[lu])
     lli = AYs[rows][:, None] * logF(zr) + (1 - AYs[rows])[:, None] * log1mF(zr)
     ll = torch.zeros(len(us), K).index_add_(0, lu, AWs[rows][:, None] * lli)
+    ll = ll * torch.from_numpy(temp_u[us])[:, None]
     lq = torch.from_numpy(kap[us].astype(np.float32))[:, None] * torch.einsum('nkd,nd->nk', Sm, mu_t[us])
     lw = ll - lq; lw = lw - lw.max(1, keepdim=True).values; w = torch.exp(lw); w = w / w.sum(1, keepdim=True)
     vr = np.concatenate([vo[voff[u]:voff[u + 1]] for u in us]); lv = torch.from_numpy(loc[vu[vr]])
     zv = Au[lv] + Bu[lv] * torch.einsum('rd,rkd->rk', Vn[vi[vr]], Sm[lv])
     pred[vr] = (w[lv] * Fz(zv)).sum(1).numpy()
+    evr = vr // 10; ue, ie = np.unique(evr, return_inverse=True); sl = torch.zeros(len(ue), K).index_add_(0, torch.from_numpy(ie), log1mF(zv))
+    pany[ue] = (w[torch.from_numpy(loc[vu[ue * 10]])] * (1 - torch.exp(sl))).sum(1).numpy()
     plug[vr] = Fz(a + BLu[torch.from_numpy(vu[vr])] * (Un_[torch.from_numpy(vu[vr])] * Vn[vi[vr]]).sum(1)).numpy()
 lg = lambda p: np.log(p + 1e-9) - np.log(1 - p + 1e-9); std = lambda v: ((v - v.mean()) / v.std()).astype(np.float32)
-tg = os.environ.get('TAG') or f'{LINK}_bl{BL:g}_sa{SA:g}' + (f'_t{TDF:g}' if TDF else '') + (f'_bua{BUA:g}' if BUA else '') + (f'_s{SEED}' if SEED else '')
-np.save(f'{OUTD}/jpp_{tg}_{MODE}.npy', std(lg(pred))); np.save(f'{OUTD}/jraw_{tg}_{MODE}.npy', pred.astype(np.float32))
+tg = os.environ.get('TAG') or f'{LINK}_bl{BL:g}_sa{SA:g}' + (f'_t{TDF:g}' if TDF else '') + (f'_bua{BUA:g}' if BUA else '') + (f'_rt{RTAU:g}_fl{RFL:g}' if RTAU else '') + (f'_ut{os.environ.get("UTAU")}' if float(os.environ.get('UTAU', 0)) else '') + (f'_s{SEED}' if SEED else '')
+np.save(f'{OUTD}/jpp_{tg}_{MODE}.npy', std(lg(pred))); np.save(f'{OUTD}/jany_{tg}_{MODE}.npy', np.repeat(pany, 10).astype(np.float32)); np.save(f'{OUTD}/jraw_{tg}_{MODE}.npy', pred.astype(np.float32))
 msg = f'saved {tg}_{MODE}: rows {len(pred):,}, mean p {pred.mean():.4f}'
 if MODE == 'va':
     from sklearn.metrics import roc_auc_score as AUC; msg += f'; AUC PP {AUC(y, pred):.5f}, plug {AUC(y, plug):.5f}'
