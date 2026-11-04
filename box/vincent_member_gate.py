@@ -41,13 +41,13 @@ if E_("NEW_D6"):
         h = np.repeat(r.random(E6) < 0.5, 10); S6 += [h, ~h]
     G7 = {"box1c_gA5comp_dm_d6": 0.0375, "box2_tb14max_d6": 0.0175, "box1c_gA_i_limp_x_i_ctr_W_d6": 0.01625, "box1c_anti10_add_d6": 0.01875, "jules_cdm_meansim_d6": -0.0125}
     b6 = G.pr(L("vin/dl/box5_d6_base_va.npy")) + (sum(g * z(L(f"vin/dl/{k}.npy")) for k, g in G7.items()) if E_("REST7") else 0)
-    X6 = [z(L("vin/dl/magpie_d6_f24.npy")), z(L("vin/dl/magpie_d6_r102.npy")), z(L("vin/dl/wolf_w6b_d6.npy"))]; GG = [0, 0.03, 0.06, 0.09, 0.12, 0.15, 0.18, 0.22, 0.27]
+    X6 = [z(L("vin/dl/magpie_d6_f24.npy")), z(L("vin/dl/magpie_d6_r102.npy")), z(L("vin/dl/wolf_w6b_d6.npy"))] + ([z(L(E_("R95_D6")))] if E_("R95_D6") else []); GG = [0, 0.03, 0.06, 0.09, 0.12, 0.15, 0.18, 0.22, 0.27]
     B6 = []
     for tr in S6:
-        g = [0.18, 0.0, 0.15]
+        g = [0.18, 0.0, 0.15] + ([0.1] if E_("R95_D6") else [])
         for _ in range(2):
-            for j in range(3): g[j] = max(GG, key=lambda v: AUC(y6[tr], (b6 + sum((v if i == j else g[i]) * X6[i] for i in range(3)))[tr]))
-        B6.append(b6 + sum(g[i] * X6[i] for i in range(3)))
+            for j in range(len(X6)): g[j] = max(GG, key=lambda v: AUC(y6[tr], (b6 + sum((v if i == j else g[i]) * X6[i] for i in range(len(X6))))[tr]))
+        B6.append(b6 + sum(g[i] * X6[i] for i in range(len(X6))))
     n6 = G.pr(L(E_("NEW_D6"))); r6 = resid(n6, G.pr(B6[0])); w6 = G.within(r6, std=False); arms = [("ADD", z(r6)), ("ADD-W", w6 / w6.std()), ("ADD-B", (r6 - w6) / (r6 - w6).std())]
     if E_("OLD_D6"): arms.insert(0, ("SWAP", n6 - G.pr(L(E_("OLD_D6")))))
     print(f"D6: AUC new {AUC(y6, n6):.5f}")
