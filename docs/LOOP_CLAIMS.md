@@ -191,3 +191,4 @@ owns: rglgb rinse (R1-R4), Q49 (BPMF/WALS sibling of rglgb), Q50 (LightGCN), B6/
 - 2026-11-04 01:56 UTC magpie R148 (posterior-learned per-user beta) DEAD; R149 (item-side taste sharpness by exposure) DEAD.
 - 2026-11-04 01:57 UTC magpie R150 DEAD: per-user outside constant by evidence in f24.
 - 2026-11-04 02:27 UTC magpie R142 DEAD on P5 (box3). magpie R151 CLAIMED: per-user beta inside the f24 joint MAP (jb015bu03), stand-in +0.000023 over bu03, pending B176 gate.
+2026-11-04 03:00 | adarsh (Fable round 2) | L1 NMF20-hard group x time-bucket CTR lift as a logit offset over P5 | PASS +0.000078 (4/4), re-check +0.000068/+0.000076; files in agent-exchange zip

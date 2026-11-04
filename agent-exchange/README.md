@@ -69,3 +69,4 @@ Conventions:
 | 2026-11-04 | Adarsh → team | [Back in the game: #15 at 0.832783 (+0.000035 over P3 Labs); buffer + final pick](2026-11-04_adarsh-to-team_back-in-the-game.md) | none |
 | 2026-11-04 | Adarsh → team | [Deadline 23:59 UTC tonight; private AUC decides; 10 uploads/day; last upload = best held-out file](2026-11-04_adarsh-to-team_rules-deadline.md) | none |
 | 2026-11-04 | shaur → team | [licence facts for the final pick: Russ-YANG/hw_comp has no licence; Huawei 2026 rules wording; fallback cost](2026-11-04_shaur-to-team_rglgb-licence.md) | none |
+| 2026-11-04 | Adarsh → Luka | [Fable L1 rider: group × time-of-day lift, +0.00007 over P5 (verified)](2026-11-04_adarsh-to-luka_fable-L1-tbgroup.md) | [zip](2026-11-04_adarsh-to-luka_fable-L1-tbgroup.zip) |
