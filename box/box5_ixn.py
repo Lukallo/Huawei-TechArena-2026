@@ -7,6 +7,7 @@ taste = <u_Rocchio, v_j>, u = unit sum of K24 production sphere vectors (box/wor
   urec  s = log1p hours since the user's last train event < cut (none: the max)
   rep   s = 1[candidate in the scored event's own history]
   act   s = log1p number of the user's train events < cut
+  actclk s = log1p number of the user's distinct (user, item) clicks < cut (train clicks + history)
 and (no taste)  popact x = (log1p clicks_j < cut - mean) * (log1p user events < cut - mean).
 Each x is demeaned within its event and standardised on its side -> box/work/box5_ixn/box5_ixn_<name>_{va,ev}.npy.
   python box/box5_ixn.py
@@ -46,7 +47,8 @@ def side(cut, D, rows_users, rows_items, evs):
     nev = np.log1p(np.bincount(eu[pe], minlength=NU).astype(np.float64))
     pop = np.log1p(np.bincount(T["r_item"][clk].astype(np.int64), minlength=NI).astype(np.float64))
     rep = hist_flag(D, evs, rows_items)
-    S_ = {"irec": irec[rows_items], "urec": urec[rows_users], "rep": rep, "act": nev[rows_users]}
+    ncl = np.log1p(np.bincount(key // NI, minlength=NU).astype(np.float64))          # distinct (user, item) clicks < cut
+    S_ = {"irec": irec[rows_items], "urec": urec[rows_users], "rep": rep, "act": nev[rows_users], "actclk": ncl[rows_users]}
     X = {k: (v - v.mean()) * taste for k, v in S_.items()}
     a, b = pop[rows_items], nev[rows_users]; X["popact"] = (a - a.mean()) * (b - b.mean())
     _, inv = np.unique(evs, return_inverse=True); c = np.bincount(inv); assert (c == 10).all()
