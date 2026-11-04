@@ -229,3 +229,12 @@ variance share 0.316 (it does move between-event). Base = P10 val side rebuilt a
 formula, float order). VAL ADD, g per train half: **standard select +1.21 / confirm +1.49e-5 [+0.8 +2.2], P 0.836, p10 -0.34e-5** (below 0.85);
 **delay-weighted (vincent 0cdf0336) +1.10 / +1.34e-5, P 0.762**; activity leg not run (butch's file FAILED mia's audit). D6 ADD (box5 family +
 f24 / R102 / W6b / J6-n8 refit per half): [+1.7 -4.5 | +2.8 +0.5]e-5, confirm +1.63e-5. Positive everywhere, nowhere strong: not a passer.
+
+## Eval-side support check (Marsellus 13:43): NP11 (marla) — CLEAN; PW2 too (14:0x, diag/wolf_evsupport.py)
+Columns probit-rank-normalised per side; delay day since the side's cut; P5 eval from box2_PROBE_P5.csv (c38dfb6f) mapped by rowid.
+NP11 prelim4 (va c10d4d94 = pool order via va_R 08eba41f; ev f55e8c16 = eval.npz order, ev_R arange): within-slate sd VAL d0 0.965 / d1 0.855 /
+d2 0.796 vs EVAL 0.975 / 0.884 / 0.821 / d3 0.779 / d4 0.755 / d5 0.703 / d6 0.714; event-mean sd 0.235 / 0.212 / 0.200 vs 0.252 / 0.217 / 0.209 ...;
+Spearman with P5 per day VAL 0.953 / 0.950 / 0.947 vs EVAL 0.951 / 0.951 / 0.949 / 0.943 / 0.941 / 0.933 / 0.937; within-event Spearman with P5
+0.916 / 0.907 / 0.896 vs 0.911 / 0.916 / 0.908 / 0.897 / 0.893 / 0.875 / 0.878; KS va vs ev raw 0.0000, within-demeaned 0.0017, day-0 0.0094;
+overall Spearman with P5 val 0.9518 / eval 0.9500. Eval days 3-6 continue val's d0-d2 trend smoothly. No drift.
+PW2 (fableB_pw2 va / ev): same pattern, Spearman with P5 val 0.978 / eval 0.984, within-demeaned KS 0.0034.
