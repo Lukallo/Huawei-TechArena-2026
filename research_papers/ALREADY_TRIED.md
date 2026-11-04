@@ -15,6 +15,7 @@ Source: docs/RESEARCH_LOG.md, research_notes/2026-11-02_literature_scan*.md, box
 | Probability-weighted skips in the user posterior (item-specific weight p_tj for unclicked slate items, exact MNL gradient) + per-user outside utility | SHIPPED as PSKIP / UCU (pskip_exp.py, pskip_iter.py; RESEARCH_LOG v16); UCU ~0 beyond existing | Pumpkin 17:34 |
 | Session-kNN / short-horizon item dynamics (time-decayed transitions, IDF, 1-6 h popularity) | tr_last / tr_sum5 / i_lc_* present; R91, R92 (48 cols) DEAD; remaining gaps judged low value | tyler 17:06 |
 | Mixture / prototype priors over USER tastes | DEAD: user taste directions uniform on S^7 (Pumpkin isotropy check, research_notes/2026-11-04_pumpkin_kc1_user_isotropy.md) | Pumpkin 17:40 |
+| Learned map from first 1–3 clicks to future taste (fMF / Golbandi / Vartak; bounds MELT-user and VM-Rec) | DEAD: ridge = scalar·identity, kNN and GBDT worse than the plain first-k direction (research_notes/2026-11-04_pumpkin_lane2_pretest.md) | Pumpkin 17:44 |
 | Level-2 stackers | failed (overfit) | box notes |
 | 1-D logistic recalibration by stratum | no level error; loss = within-event precision for thin users | MESSAGES 16:56 tyler |
 | Slate-relative features block | closed | MESSAGES 16:56 |
