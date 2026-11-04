@@ -245,3 +245,4 @@ B11 (JOB-35) unblocked at a354823 (event-contiguity assert).
 - 2026-11-04 00:25 UTC R123 warm-up likelihood weight (joint MAP + IS, JLWARM/LWARM {0.2,0.35,0.5,0.7,1.5}): DEAD at pre-check; 1.0 optimal on top-5k warm-up users and the rest (best alt 0.5: -0.0007 / -0.0058 event has-click AUC). work_c5/r123_pre.py
 - 2026-11-04 00:45 UTC R137 F24 IS Monte-Carlo variance: negligible (single-run corr 0.9955; x10 / K384 swap within +-2e-6, P 0.38); keep fm_f24. work_c5/r137_an.py
 - 2026-11-04 00:52 UTC R138 (S3) F24 W_ANY has-click weight replication: W0 +0.0000073 / 3-seed +0.0000058 (3/4, P 0.74) swap on stand-in; sub-bar, agrees with wolf. work_c5/r138*.py
+- 2026-11-04 01:49 UTC R146 per-user beta f24 KEPT: stand-in SWAP +0.00005-0.000065 4/4; confirmed on P5 by box1 (+0.00009 4/4) and box4. Brackets 0.25/0.4 shipped. R147 (WANY0+BUA): select-only edge, not confirmed. R145 interaction screen handed to box1.

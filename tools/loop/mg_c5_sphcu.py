@@ -97,6 +97,14 @@ A_i = (n_i / (n_i + QW)) if QW > 0 else np.ones(NI)
 A_t = torch.as_tensor(A_i.astype(np.float32)); wcl_t = torch.zeros(NU).index_add_(0, torch.as_tensor(cu), A_t[torch.as_tensor(ci)])
 def a8(k):   # Amos-type approximation of I_4(k)/I_3(k), the 8-D vMF mean resultant length
     return k / (3.0 + torch.sqrt(k * k + 49.0))
+BOOT = int(os.environ.get("BOOT", 0))
+WEV = np.ones(len(T["e_ts"]), np.float32); WW = np.ones(len(w_u), np.float32)
+if BOOT:   # R16 weighted likelihood bootstrap: Exp(1) weights on training events and warm-up pseudo-choices
+    _rb = np.random.default_rng(1000 + BOOT)
+    WEV[tr_ev] = _rb.exponential(1.0, len(tr_ev)); WW = _rb.exponential(1.0, len(w_u)).astype(np.float32)
+    out = out.replace(".npy", f"_wboot{BOOT}.npy")
+    log(f"  R16 weighted bootstrap {BOOT}: Exp(1) weights on {len(tr_ev):,} events and {len(w_u):,} warm-up choices")
+WEV_t = torch.as_tensor(WEV); WW_t = torch.as_tensor(WW)
 tt = torch.as_tensor
 cu_t, ci_t, su_t, si_t, ncl_t, nsk_t = tt(cu), tt(ci), tt(su), tt(si), tt(ncl), tt(nsk)
 V = torch.nn.Parameter(tt(V0.copy()))
@@ -128,14 +136,14 @@ def ev_loss(Q, S, ev):
     q = user(Q, S, u, own, torch.where(tt(yev[ev] == 0), C, torch.full_like(C, -1)))
     z = beta * torch.einsum("bd,bkd->bk", q, V[C]) + gam * tt(rep[ev])
     z = torch.cat([z, (c0 + scu * off_t[u])[:, None]], 1)
-    return torch.nn.functional.cross_entropy(z, cp)
+    return (torch.nn.functional.cross_entropy(z, cp, reduction="none") * WEV_t[tt(ev)]).mean()
 
 
 def warm_loss(Q, S, idx):
     u = tt(w_u[idx]); C = tt(w_c[idx])
     q = user(Q, S, u, C[:, 0], torch.full_like(C, -1))
     z = beta * torch.einsum("bd,bkd->bk", q, V[C])
-    return torch.nn.functional.cross_entropy(z, torch.zeros(len(z), dtype=torch.long))
+    return (torch.nn.functional.cross_entropy(z, torch.zeros(len(z), dtype=torch.long), reduction="none") * WW_t[tt(idx)]).mean()
 
 
 vev = P.first_events(c, P.T0 + 7 * P.DAY); vev = vev[has[vev]]

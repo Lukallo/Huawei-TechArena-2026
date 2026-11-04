@@ -30,8 +30,19 @@ def run(name, Vu, Vc):
     return res
 
 V0 = g['V']; base.update(run('baseline sphfit K24 (unit)', V0, V0))
+def run_F(name, F):
+    res = {}
+    for tag, extra in (('a', None), ('a+c', [F * lni, lictr])):
+        nl, th = fit_eval(F, extra); res[tag] = nl
+        log(f'{name:38s} [{tag:3s}] NLL {nl.mean():.5f} d {(nl - base[tag]).mean():+.5f} (SE {(nl - base[tag]).std() / np.sqrt(nE):.5f}) | within AUC(f) {wauc(F):.5f}')
+
 for a in ARGS:
-    if '|' in a:
+    if a.startswith('BAG='):   # R16: mean over files of the taste term (posterior-predictive score average)
+        import glob as _g
+        fs = sorted(_g.glob(a[4:])); Fs = [F_of(load(f), load(f)) for f in fs]
+        run_F(f'BAG mean taste x{len(fs)}', np.mean(Fs, 0))
+        Vb = np.mean([unit(load(f)) for f in fs], 0); run(f'BAG mean vector x{len(fs)}', Vb, Vb)
+    elif '|' in a:
         pu, pc = a.split('|'); run(os.path.basename(pu) + '|cand', load(pu), load(pc))
     else:
         Vx = load(a); run(os.path.basename(a), Vx, Vx)
