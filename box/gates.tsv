@@ -259,3 +259,6 @@ time_utc	owner	component	kind	base	sel_delta	conf_delta	conf_halves	P_conf	g	va_
 2026-11-04 21:49	box4	SINGLE ablations on K24 g6 tower (seed 0)	single model, terms inside 11-way softmax	val pool vs flags-off control 0.814790	TB +102.8, SEGX +14.8, OC +4.9, IB -1.8, LAG -24.0, SG -118.6, FULL -28.4 (e-6)	-	RECORD (ship FAIL per osprey J26 -205)	v_sg_*_va_seed0
 2026-11-04 22:02	box1 (build) / box3 (gate)	R4-1 CHOICE-SRS	add given SRS10c	STACK-2		-0.0000038	0/8		~0	lev4_SRSch10c_va.npy	0615ab04	lev4_SRSch10c_ev.npy	bc5ca916	box-results-3	fail	box3 20:55; swap -35.2
 2026-11-04 22:02	box1 (build) / box3 (gate)	R4-2 HEAVY-LABEL SRS	add given SRS10c	STACK-2		-0.0000037	1/8		~0.0025	lev4_SRShl10c_va.npy	4e655efa	lev4_SRShl10c_ev.npy	5e3ceb3d	box-results-3	fail	box3 22:01; swap -32.4; withdrawn by author 20:48
+2026-11-04 22:17	box1	R186 regression-calibrated sphfit (kill test)	member input	K24 C4 sphfit		+0.0002 within-AUC				box1_sphfit_rc.py				local	fail	bar +0.0005; thin events <=5% of fit
+2026-11-04 22:17	box1	P1 policy-informed taste (kill test)	diagnostic	Rocchio		+0.0003 cos				box1_p1_kill.py				local	fail	bar +0.01 cos
+2026-11-04 22:17	box1	F2 no-lag plain K24 LGB	diagnostic	K24 v_ cache		+0.0000921	4/4			f2/arm_b_v.npy				local	stopped	members lose overall (i2c -46 J26 -80 mnlx -83); d6 -64; raymond/Marsellus 19:41 stop
