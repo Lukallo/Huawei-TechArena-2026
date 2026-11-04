@@ -1,6 +1,6 @@
 # Phase 1 leaderboard (semi-live)
 
-Fetched 2026-11-04 18:19 UTC. 74 teams. Changes since the previous fetch are marked.
+Fetched 2026-11-04 18:34 UTC. 74 teams. Changes since the previous fetch are marked.
 
 **Learn2RecSmartly: #17 at 0.832914.** #15 is 0.833069, so we are below the line by 0.000155.
 
@@ -14,7 +14,7 @@ Fetched 2026-11-04 18:19 UTC. 74 teams. Changes since the previous fetch are mar
 | 6 | CSDT | 0.833477 |  |
 | 7 | Him-An | 0.833476 |  |
 | 8 | SSS | 0.833410 |  |
-| 9 | prjkt-avengers | 0.833191 | +0.000007 |
+| 9 | prjkt-avengers | 0.833191 |  |
 | 10 | Technological University Dublin | 0.833180 |  |
 | 11 | Team Signal | 0.833103 |  |
 | 12 | Slopify⁶⁷ | 0.833097 |  |
@@ -22,7 +22,7 @@ Fetched 2026-11-04 18:19 UTC. 74 teams. Changes since the previous fetch are mar
 | 14 | What?! | 0.833077 |  |
 | 15 ✂ | Rererererecommendation | 0.833069 |  |
 | 16 | PROMETHEUS | 0.832920 |  |
-| 17 | **Learn2RecSmartly** | 0.832914 | +0.000094 |
+| 17 | **Learn2RecSmartly** | 0.832914 |  |
 | 18 | P3 Labs | 0.832748 |  |
 | 19 | YLZ | 0.832606 |  |
 | 20 | Nova | 0.832495 |  |
@@ -42,8 +42,8 @@ Fetched 2026-11-04 18:19 UTC. 74 teams. Changes since the previous fetch are mar
 | 34 | M-IRE | 0.827868 |  |
 | 35 | Conversion | 0.827727 |  |
 | 36 | 404 Found | 0.827608 |  |
-| 37 | HalluciNation | 0.827524 |  |
-| 38 | The Clanker Program | 0.827405 |  |
+| 37 | The Clanker Program | 0.827539 | +0.000134 |
+| 38 | HalluciNation | 0.827524 |  |
 | 39 | ClickBait | 0.827131 |  |
 | 40 | the recommenders | 0.826168 |  |
 | 41 | Elevated | 0.825825 |  |
