@@ -49,8 +49,16 @@ def fit(args):
     if NB > 1:
         r = np.random.default_rng(10_000 * h + b); tr = tr & np.repeat(r.random(E) < 0.5, 10)
     return args, caruana(X[tr], y[tr])
+def p5bag(b):   # P5's exact BAG-16 halves on ALL C4 (box3_build_va_p4.py: default_rng(1000 + b)), on the 30 columns (Marsellus 14:40 d6 leg)
+    evr = np.arange(N)[::10]; r = np.random.default_rng(1000 + b).random(len(evr)) < 0.5
+    half = np.zeros(N, bool); half[np.repeat(evr[r], 10) + np.tile(np.arange(10), r.sum())] = True
+    return ("P5BAG", b), caruana(X6[half], y[half])
 jobs = [(h, a, b) for h in range(5) for a in (5, 6) for b in range(NB)]
-with mp.get_context("fork").Pool(min(len(jobs), int(os.environ.get("NP", 32)))) as P: out = dict(P.map(fit, jobs, chunksize=1))
+def _run(j): return p5bag(j[1]) if j[0] == "P5BAG" else fit(j)
+with mp.get_context("fork").Pool(min(len(jobs) + 16, int(os.environ.get("NP", 32)))) as P: out = dict(P.map(_run, jobs + [("P5BAG", b) for b in range(16)], chunksize=1))
+W6P5 = np.mean([out[("P5BAG", b)] for b in range(16)], 0)
+_F = json.load(open("box/work/r170/r170_final_weights.json")); assert _F["names"] == names, "final-weights names != pool order"
+W5P5 = np.array(_F["w_p5_control_all_c4"], float)   # P5's shipped counts (REPRO-identical to the bag-16 on all C4)
 W = {(h, a): np.mean([out[(h, a, b)] for b in range(NB)], 0) for h in range(5) for a in (5, 6)}
 S = {(h, a): post(X5 if a == 5 else X6, W[(h, a)]) for h in range(4) for a in (5, 6)}
 print("new member's Caruana count per half:", [round(float(W[(h, 6)][-1]), 2) for h in range(4)], "| on all C4:", round(float(W[(4, 6)][-1]), 2), flush=True)
@@ -116,9 +124,10 @@ if os.environ.get("D6"):
             assert MAN.get(n, {}).get("d6_md5") == md5(p), f"{n}: d6 md5 not cleared"; cols.append(rankdata(np.load(p).astype(np.float64).ravel()) / N6); have.append(k)
     v6 = np.load(pinned(os.environ["D6"])).astype(np.float64).ravel(); assert len(v6) == N6 and np.isfinite(v6).all()
     X6d = np.column_stack(cols + [rankdata(v6) / N6]); X5d = X6d[:, :-1]
-    w5, w6 = W[(4, 5)][have], np.append(W[(4, 6)][have], W[(4, 6)][-1])
+    # Marsellus 14:40 / mia 14:39: P5-LIKE d6 base = the 18 C6 members at P5's OWN counts (control) vs P5's bag-16 procedure with the member added (arm)
+    w5, w6 = W5P5[have], np.append(W6P5[:-1][have], W6P5[-1])
     drop = [k for k in range(len(names)) if k not in have]
-    print(f"d6: {len(have)} / {len(names)} P5 members at C6; dropped weight share control {W[(4, 5)][drop].sum() / W[(4, 5)].sum():.3f} arm {W[(4, 6)][drop].sum() / W[(4, 6)].sum():.3f}", flush=True)
+    print(f"d6: {len(have)} / {len(names)} P5 members at C6; member's P5-bag count {W6P5[-1]:.3f} / 48; dropped weight share control {W5P5[drop].sum() / W5P5.sum():.3f} arm {W6P5[:-1][drop].sum() / W6P5.sum():.3f}", flush=True)
     off6 = sum(g * np.load(p).astype(np.float64).ravel() for p, g, m in (("box/work/r170/d6off/magpie_d6_f24.npy", 0.07, "6f3a4afd"), ("box/work/r170/d6off/magpie_d6_r102.npy", 0.02, "90894ee8"),
                ("box/work/r170/d6off/wolf_w6b_d6.npy", 0.034, "a9416101"), ("box/work/r170/d6off/box5_r95off_d6.npy", 1.0, "f7b82c80")) if md5(p) == m or sys.exit(f"d6 offset md5 {p}"))
     s5 = norm.ppf(rankdata(wblend(X5d, w5)) / (N6 + 1)) + off6; s6 = norm.ppf(rankdata(wblend(X6d, w6)) / (N6 + 1)) + off6
@@ -128,6 +137,7 @@ if os.environ.get("D6"):
     for _ in range(1000):
         e = rb.choice(ev, len(ev)); i = (e[:, None] * 10 + np.arange(10)).ravel(); bs.append(AUC(y6[i], s6[i]) - AUC(y6[i], s5[i]))
     p6 = (np.array(bs) > 0).mean(); ok_d = dd > 0 and p6 >= 0.85
+    print(f"d6 control check: AUC (P5 counts, fresh) {AUC(y6[i0], s5[i0]):.6f} (R171's P5-weights fresh AUC was 0.844194)", flush=True)
     print(f"ADDGATE {NAME} D6 fresh: delta {dd:+.7f} P {p6:.3f} p10 {np.percentile(bs, 10):+.7f}  {'PASS' if ok_d else 'FAIL'}", flush=True)
 print(f"ADDGATE {NAME} seed {os.environ.get('HSEED', 0)} VERDICT: standard {ok_s} delay-weighted {ok_w} activity {ok_a} d6 {ok_d} variance-cost {ok_v} -> "
       f"{'PASS (all 5 legs)' if ok_s and ok_w and ok_a and ok_d and ok_v else 'FAIL'}", flush=True)
