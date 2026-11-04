@@ -19,6 +19,8 @@ SRC = {  # name -> (va, ev, md5 va, md5 ev); CLEAN box1c_* files (box1 03:41), m
     "L1": ("box/work/L1/box4_L1_va.npy", "box/work/L1/box4_L1_ev.npy", "7fe9af0e", "13dee16c"),   # box4 06:54 Fable L1, RAW (no z / winsor), as gated
     "slateatt": ("box/work/vin/vincent_slateatt_va.npy", "box/work/vin/vincent_slateatt_ev.npy", "d8389a53", "21751c36"),
 }
+for _e in [e for e in os.environ.get("EXTRA_SRC", "").split(";") if e]:   # new model-offset passers (08:06 lane)
+    _n, _r = _e.split("=", 1); (_va, _mv), (_ev, _me) = [x.split("@") for x in _r.split(",")]; SRC[_n] = (_va, _ev, _mv, _me)
 import hashlib
 def md5ok(path, want):
     got = hashlib.md5(open(path, "rb").read()).hexdigest()[:8]; assert got == want, f"md5 {path}: {got} != {want}"; return path
@@ -31,9 +33,14 @@ offv = o5v - 0.07 * f24v + G["swap"] * swv; offe = o5e - 0.07 * f24e + G["swap"]
 print(f"{'comp':12s} {'g':>8s} {'va sd':>6s} {'ev sd':>6s} {'ev mean':>8s} {'ev |within mean|':>16s}")
 for k, g in G.items():
     if k == "swap": continue
-    va, ev = ld(md5ok(SRC[k][0], SRC[k][2])), ld(md5ok(SRC[k][1], SRC[k][3]))
+    base_k, part = (k.rsplit(".", 1) + [""])[:2] if k.endswith((".m", ".w")) else (k, "")
+    va, ev = ld(md5ok(SRC[base_k][0], SRC[base_k][2])), ld(md5ok(SRC[base_k][1], SRC[base_k][3]))
+    if part:                                                      # = box3_joint_p5 ':split' (mia 07:56 (1)): va events = 10-row blocks, ev by eval r_ev
+        mv = np.repeat(va.reshape(-1, 10).mean(1), 10); me = (np.bincount(rev, ev) / np.bincount(rev))[rev]
+        va, ev = (mv, me) if part == "m" else (va - mv, ev - me)
     assert len(va) == len(o5v) and len(ev) == len(o5e), (k, len(va), len(ev))
-    m, s = va.mean(), va.std(); zv, ze = (va - m) / s, (ev - m) / s
+    m, s = va.mean(), va.std(); assert s > 1e-12, f"{k}: zero variance on val (e.g. the within part of an event-level column)"
+    zv, ze = (va - m) / s, (ev - m) / s
     RAWC = k in ("L1",)                                          # raw logit-scale lift: added as gated, no transform
     if RAWC: zv, ze = va, ev
     if os.environ.get("WINSOR", "1") == "1" and not RAWC:                      # vincent 03:35: cap at VAL 0.1 / 99.9 pct, same cut on both sides
