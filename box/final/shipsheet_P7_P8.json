@@ -1,0 +1,52 @@
+{
+ "title": "P7 (noswap) vs P8 (swap): probe candidates for Luka",
+ "p5_public": 0.832783,
+ "notes": [
+  "Day-6 remove-one inside the swap candidate (box5 04:18, 5-family / single): i_limp×i_ctr +0.000016 / +0.000011, anti10 +0.000016 / +0.000015, cdm +0.000019 / +0.000007 (the three base-independent pieces hold on day 6); gA5 ≈ 0 and t_b14_max −0.000016 / −0.000021 are K24-priced (box1 04:13 / 04:16), not evidence against them on P5's blend."
+ ],
+ "variants": [
+  {
+   "name": "P7",
+   "label": "noswap: f24 kept + gA5_dm + t_b14_max + i_limp×i_ctr + anti10c + cdm half g",
+   "recipe": "box/work/autob/P7/recipe.json",
+   "buildlog": "box/work/autob/P7/build.log",
+   "csv": "box/work/autob/P7/box2_PROBE_P7.csv",
+   "release": "⟨pending⟩",
+   "precheck": "box/final/precheck_P7_mia.txt",
+   "precheck2": "box/final/precheck_P7_box5.txt",
+   "verifier": "box/final/verify_P7_vincent.txt",
+   "val_refit_bag": 0.000197,
+   "val_refit_src": "box3 04:13, seeds 1-5",
+   "val_fixed": 0.000254,
+   "val_fixed_src": "vincent 04:09",
+   "d6_5fam": 2.8e-05,
+   "d6_1fam": 3.3e-05,
+   "d6_src": "box5 04:18 B_noswap, P 0.49 / 0.79",
+   "risks": [
+    "below the +0.00022 val bar on its own; day 6 positive but not significant (P 0.49 on the 5-family base)."
+   ]
+  },
+  {
+   "name": "P8",
+   "label": "staged swap: jb015bu03 swap + the same five",
+   "recipe": "box/work/autob/ratkoV95_staged/recipe.json",
+   "buildlog": "box/work/autob/ratkoV95_staged/build.log",
+   "csv": "box/work/autob/P8/box2_PROBE_P8.csv",
+   "release": "⟨pending⟩",
+   "precheck": "box/final/precheck_P8_mia.txt",
+   "precheck2": "box/final/precheck_P8_box5.txt",
+   "verifier": "box/final/verify_P8_vincent.txt",
+   "val_refit_bag": 0.000262,
+   "val_refit_src": "box3 04:13, dm gA5, seeds 1-5",
+   "val_fixed": 0.000314,
+   "val_fixed_src": "box4 04:04 recipe gate",
+   "d6_5fam": -6.9e-05,
+   "d6_1fam": -8.7e-05,
+   "d6_src": "box5 04:05 / 04:18, P 0.23 / 0.28",
+   "risks": [
+    "the swap's day-6 share ≈ −0.00010 / −0.00012 is a genuine val→day-6 reversal (box1: swap over K24 on val +0.000097 4/4), so P8's val edge over P7 (+0.000065) may not transfer.",
+    "composition caveat (magpie 04:19): day 6 is heavy-user-dominated (light/mid/heavy 0.19 / 0.30 / 0.51) while eval stays close to val (0.30 / 0.31 / 0.39 vs 0.33 / 0.33 / 0.34), and the swap's val gain sits mostly with light users (+0.000087 / +0.000049 / +0.000029 by tercile), so day 6 may OVERSTATE the eval risk; but the heavy tercile was + on val too, so some reversal is real. A composition-reweighted day-6 read (weights ≈ 1.72 / 1.10 / 0.67) was proposed; ⟨pending⟩."
+   ]
+  }
+ ]
+}
