@@ -139,3 +139,4 @@ time_utc	owner	component	kind	base	sel_delta	conf_delta	conf_halves	P_conf	g	va_
 2026-11-04 04:32	box1	R161_t3two	P7-approx val + d6	312 taste x stat x stat cols, pre-registered two-period	-	0/312	-	dead (closest: tavg x u_lclk x u_hc W val P0.843 d6 +2.2e-5)
 2026-11-04 04:33	box2	gE t_b14_max day-6 gate	event-level	d6 (box5_d6_base)		-0.000015	-,-	0.004		box2_tb14max_d6.npy	af738ec3			box-results-3	pending	standalone d6 negative 0/4; agrees with box5 R152 remove-one -0.000016/-0.000021; + on val; stays in P7 under the both-periods drop rule
 2026-11-04 04:47	box5	R152 refit-penalty placebo (5 event-shuffled add cols)	analysis	d6 blend5	-	-0.000022	+,-	0.07	refit	-	-	-	-	-	dead	penalty -0.000012 4-half; corrected d6: noswap ~+0.000040 (fixed-g +0.000041), swap cand ~-0.000057
+2026-11-04 04:34	box1	bu08cl0_d6	d6 base + R102 + box1c d6 adds	f24 -> bu08cl0 swap (pre-registered >= +1e-5)	-0.000063	1/4	-	dead; per-user-beta closes (val over K24 +13.4e-5 = val-only)
