@@ -63,3 +63,23 @@
   Symmetric, no val-label use.
 - **Still open:** C (ev path) only matters if the val + d6 rule passes. D (non-first in-block events) is a
   distribution note, not a leak. **box5's lane is eligible to be read under PREREG_R157.md.**
+
+## CORRECTION (04:58): my forward-d6 recipe for box4 leaked (found by box4, 04:54)
+I recommended "train on the C4 val frame (+ init OFF), score the C6 frame rows". **That leaks:**
+- the val window is [C4, C7), so it CONTAINS day 6;
+- users whose first post-C4 event falls in [C6, C7) are in both sets: 3,973 of 35,138 box5_d6 events, 11 %, with labels;
+- box4's fake +0.002 came from that. My error.
+
+**Rule for every forward-d6 read:** train only on rows whose event ts < C6 (or frames whose label window ends ≤ C6), and
+assert zero event overlap with box5_d6_rows.
+
+Status of the lanes:
+- **box4 R157b:** rerun with the filter (box4 04:54).
+- **box5 R157 d6:** unaffected (train = final blocks ∩ e_ts < C6, asserted).
+- **box1 R163 d6 caches:** unaffected (pipeline VAL_DAY=6, end = C6).
+
+**Also affected, more weakly: FIXED-g day-6 reads.**
+- Any d6 read that applies g's fitted on VAL (vincent's fixed-G d6 arms, box5_r152_fixedg.py) chose those g's on labels
+  that include the 11 % overlap events.
+- That's one scalar per component, so the bias is small but not zero.
+- R152's own reads refit g per d6 half and are clean.
