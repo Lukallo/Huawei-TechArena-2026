@@ -123,6 +123,10 @@ for nm, p in src.items():
     S = np.einsum("ek,ejk->ej", U, V[slate])
     add(f"t_{nm}_mean", S.mean(1)); add(f"t_{nm}_sd", S.std(1)); add(f"t_{nm}_max", S.max(1)); add(f"t_{nm}_min", S.min(1))
     add(f"t_{nm}_top3", np.sort(S, 1)[:, -3:].mean(1)); add(f"t_{nm}_upos", (S > 0).sum(1))
+    # round 2 (Marsellus 02:23): quantiles, #items with cos > 0.5, popularity-weighted taste mean
+    add(f"t_{nm}_q25", np.quantile(S, 0.25, axis=1)); add(f"t_{nm}_q75", np.quantile(S, 0.75, axis=1))
+    add(f"t_{nm}_n05", (S > 0.5).sum(1))
+    wp = lg(i_imp)[slate]; add(f"t_{nm}_popw", (S * wp).sum(1) / np.maximum(wp.sum(1), 1e-9))
     say(f"taste {nm} done")
 
 # ---------- time
