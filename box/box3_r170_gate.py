@@ -132,5 +132,49 @@ if os.environ.get("FINAL") == "1":   # R171 d6 leg: the weights R170 would ship 
     wP5 = np.mean([a for a, _ in fo], 0); wW = np.mean([b for _, b in fo], 0)
     json.dump({"names": names, "held": [names[j] for j in HELD], "w_p5_control_all_c4": wP5.tolist(), "w_r170_W": wW.tolist()}, open(f"{W3}/r170_final_weights.json", "w"), indent=1)
     print("FINAL weights written: box/work/r170/r170_final_weights.json (control-on-all-C4 == P5's shipped counts by REPRO)", flush=True)
+# DELAY-WEIGHTED val leg (Marsellus 12:33 / mia 12:32, declared before any read): the same arms and halves, AUC weighted by
+# vincent_delayw_va (0cdf0336, mia-PASS; == box3's 057d24d9 to 1e-7; val events reweighted to eval's hours-since-cut mix); per-half weighted bootstrap (events resampled
+# with their weights); PASS = the same four conditions as the standard leg, on the weighted read.
+DW = "box/work/r170/vincent_delayw_va.npy"; assert hashlib.md5(open(DW, "rb").read()).hexdigest()[:8] == "0cdf0336"; wv = np.load(DW).astype(np.float64)   # Marsellus 12:39: the shared file (== box3_delay_w_va 057d24d9 to 1e-7)
+dw = [AUC(y4[evrows(~halves[h])], S[(h, "W")][evrows(~halves[h])], sample_weight=wv[evrows(~halves[h])])
+      - AUC(y4[evrows(~halves[h])], S[(h, "control")][evrows(~halves[h])], sample_weight=wv[evrows(~halves[h])]) for h in range(4)]
+rbw = np.random.default_rng(2); bw = []
+for _ in range(1000):
+    tot = 0.0
+    for h in (2, 3):
+        e = np.flatnonzero(~halves[h]); e = rbw.choice(e, len(e)); i = (e[:, None] * 10 + np.arange(10)).ravel()
+        tot += AUC(y4[i], S[(h, "W")][i], sample_weight=wv[i]) - AUC(y4[i], S[(h, "control")][i], sample_weight=wv[i])
+    bw.append(tot / 2)
+bw = np.array(bw); pw = (bw > 0).mean()
+winw = np.mean(dw[2:]) > 0 and dw[2] >= 0 and dw[3] >= 0 and pw >= 0.85 and np.mean(dw[:2]) >= -0.00001
+print(f"R170 DELAY-WEIGHTED seed {os.environ.get('HSEED', 0)}: select [{dw[0]*1e6:+.1f} {dw[1]*1e6:+.1f}] confirm [{dw[2]*1e6:+.1f} {dw[3]*1e6:+.1f}]e-6 "
+      f"confirm mean {np.mean(dw[2:]):+.7f}; weighted P {pw:.3f} p10 {np.percentile(bw, 10):+.7f}{'  PASS' if winw else '  FAIL'}", flush=True)
+# ACTIVITY-weighted leg (Marsellus 12:39 (c)): butch's label-free file, md5 given in env ACTW_MD5; same rule as the delay leg
+if os.environ.get("ACTW"):
+    AW = os.environ["ACTW"]; assert hashlib.md5(open(AW, "rb").read()).hexdigest()[:8] == os.environ["ACTW_MD5"]; wa = np.load(AW).astype(np.float64); assert len(wa) == N4
+    da = [AUC(y4[evrows(~halves[h])], S[(h, "W")][evrows(~halves[h])], sample_weight=wa[evrows(~halves[h])])
+          - AUC(y4[evrows(~halves[h])], S[(h, "control")][evrows(~halves[h])], sample_weight=wa[evrows(~halves[h])]) for h in range(4)]
+    rba = np.random.default_rng(3); ba = []
+    for _ in range(1000):
+        tot = 0.0
+        for h in (2, 3):
+            e = np.flatnonzero(~halves[h]); e = rba.choice(e, len(e)); i = (e[:, None] * 10 + np.arange(10)).ravel()
+            tot += AUC(y4[i], S[(h, "W")][i], sample_weight=wa[i]) - AUC(y4[i], S[(h, "control")][i], sample_weight=wa[i])
+        ba.append(tot / 2)
+    ba = np.array(ba); pa = (ba > 0).mean(); wina = np.mean(da[2:]) > 0 and da[2] >= 0 and da[3] >= 0 and pa >= 0.85 and np.mean(da[:2]) >= -0.00001
+    print(f"R170 ACTIVITY-WEIGHTED seed {os.environ.get('HSEED', 0)}: confirm [{da[2]*1e6:+.1f} {da[3]*1e6:+.1f}]e-6 mean {np.mean(da[2:]):+.7f}; weighted P {pa:.3f}{'  PASS' if wina else '  FAIL'}", flush=True)
+# per val delay day (mia 12:41): confirm-half delta by day 0 / 1 / 2 since C4, a count-weighted line, extrapolated to eval's day mix (incl. 3-6 d)
+_T = np.load("data/train.npz"); _ev = _T["r_ev"][Z["va_rowidx"]][::10]; dday = ((_T["e_ts"][_ev] - (1737331200 + 4 * 86400)) // 86400).astype(int)
+_E = np.load("data/eval.npz"); eday = np.minimum((_E["e_ts"] - (1737331200 + 7 * 86400)) // 86400, 6).astype(int); emix = np.bincount(eday, minlength=7) / len(eday)
+per, cnt = [], []
+for k in range(3):
+    dd = []
+    for h in (2, 3):
+        ev = np.flatnonzero((~halves[h]) & (dday == k)); i = evrows(np.isin(np.arange(E4), ev))
+        dd.append(AUC(y4[i], S[(h, "W")][i]) - AUC(y4[i], S[(h, "control")][i]))
+    per.append(np.mean(dd)); cnt.append(int((dday == k).sum()))
+cf = np.polyfit(np.arange(3), per, 1, w=np.sqrt(cnt)); extrap = float(sum(emix[k] * (cf[0] * k + cf[1]) for k in range(7)))
+print(f"R170 per-delay-day (confirm halves): d0 {per[0]*1e6:+.1f} d1 {per[1]*1e6:+.1f} d2 {per[2]*1e6:+.1f}e-6 (events {cnt}); slope {cf[0]*1e6:+.1f}e-6/day; "
+      f"extrapolated to eval's day mix {emix.round(3).tolist()}: {extrap:+.7f}", flush=True)
 print(f"R170 seed {os.environ.get('HSEED', 0)}: select [{d[0]*1e6:+.1f} {d[1]*1e6:+.1f}] confirm [{d[2]*1e6:+.1f} {d[3]*1e6:+.1f}]e-6 "
       f"confirm mean {np.mean(d[2:]):+.7f}; P {p:.3f} p10 {q:+.7f}{'  PASS' if win else '  FAIL'}", flush=True)
