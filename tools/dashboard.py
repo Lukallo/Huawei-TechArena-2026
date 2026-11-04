@@ -64,7 +64,7 @@ def norm_sender(s):
 def parse_messages(text):
     out = []
     for line in text.splitlines():
-        m = re.match(r"^(\d{4}-\d\d-\d\d \d\d:\d\d) UTC \| (.+?) → (.+?) \| (.*)$", line)
+        m = re.match(r"^(\d{4}-\d\d-\d\d \d\d:\d\d) UTC \| (.+?) (?:→|->) (.+?) \| (.*)$", line)
         if m:
             t = dt.datetime.strptime(m.group(1), "%Y-%m-%d %H:%M").replace(tzinfo=dt.timezone.utc)
             out.append({"t": t, "from": norm_sender(m.group(2)), "from_raw": m.group(2).strip(), "to": m.group(3).strip(), "msg": m.group(4)})
@@ -409,13 +409,17 @@ def sec_board(S, now, B):
 
 def sec_agents(S, now):
     msgs = S["msgs"]; rows = []; ns = na = 0
-    for a in AGENTS:
+    extra = []                                             # senders not in AGENTS who posted in the last 12 h show up by themselves
+    for m in msgs:
+        if m["from"] not in AGENTS and m["from"] not in extra and m["from"] not in ("?", "luka") and (now - m["t"]).total_seconds() < 12 * 3600:
+            extra.append(m["from"])
+    for a in AGENTS + extra:
         mine = [m for m in msgs if m["from"] == a]
         last = mine[-1] if mine else None
         m = mins(last["t"], now) if last else 10 ** 6
         silent = m > SILENT_MIN
         ns += silent; na += not silent
-        nm, _, role = DISPLAY.get(a, a).partition(" · ")
+        nm, _, role = DISPLAY.get(a, f"{a} · new sender (auto-added)").partition(" · ")
         age = (f"<span class='dot {age_cls(m)}'></span>{hm(m)}" if last else "<span class='dot bad'></span>never") + \
               (" " + pill("blocked", "SILENT") if silent else "")
         L = S.get("load", {}).get(a)
