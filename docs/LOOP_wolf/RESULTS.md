@@ -181,3 +181,10 @@ VAL unfixed +5.70e-5 [3.0 7.2 5.0 7.5] | **fixed +5.12e-5 [1.6 7.4 4.5 7.0]** (t
 D6 unfixed -14.99e-5 [-7.6 -25.9 -17.2 -9.2] | **fixed -10.39e-5 [-4.1 -19.2 -12.0 -6.2]** (top decile -10.10 -> -6.73; deciles 2 / 5 / 7 / 8 stay negative).
 VERDICT: the cap recovers ~1/3 of the day-6 loss and costs ~0.6e-5 on val, but day 6 stays clearly negative -> FAILS the two-period rule;
 the swap's day-6 loss is not just top-decile extrapolation. P7 (noswap) stands.
+
+## Model-based posterior has-click offsets (Marsellus 08:06 lane) — all DEAD on P5 (08:3x, diag/wolf_hcadj.py)
+W8 slate-adjusted user propensity: MNL joint b14 (box1 c4) P(any) per past event with a REFIT global outside c (3.5 -> 6.459: c 3.5 predicts
+mean P(any) 0.909 vs observed 0.629); delta_u = shrunk Newton step sum(hc - p) / (sum p(1-p) + 1/s^2), EB s 1.17; event corr R102 0.80.
+ADD on P5 (select / confirm e-5): delta_u 0.00 / -0.65 (g 0 on 3/4 halves); delta_u x scored-slate p(1-p) 0.00 / -0.69. R102 already holds it.
+W9 posterior P(any) of the scored slate: W6b logistic PP 1 - prod(1 - p_k) (event corr R102 0.20): -0.63 / 0.00 (g ~0);
+F24 posterior pbar (R106 evstats; corr R102 0.01): -2.41 / +0.31 (P 0.77). Dead.
