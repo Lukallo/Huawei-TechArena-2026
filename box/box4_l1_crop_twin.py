@@ -13,7 +13,9 @@ import shutil
 import numpy as np
 
 DAY, T0 = 86400, 1737331200
-LEG, OUT = int(os.environ["LEG"]), os.environ["OUT"]; C = T0 + LEG * DAY; FRAC = 0.30; HMIN = 5
+LEG, OUT = int(os.environ["LEG"]), os.environ["OUT"]; C = T0 + LEG * DAY; HMIN = 5
+AUG = os.environ.get("AUG", "crop"); assert AUG in ("crop", "drop")   # S1 (box4 17:2x prereg): AUG=drop = per-click drop, 40 % sample
+FRAC = 0.30 if AUG == "crop" else 0.40
 os.makedirs(OUT, exist_ok=True)
 T = dict(np.load("data/train.npz")); meta = dict(np.load("data/meta.npz")); NU = int(meta["n_users"])
 ne, nr = len(T["e_ts"]), len(T["r_ev"]); hl = np.diff(T["h_off"])
@@ -23,9 +25,14 @@ cand = np.flatnonzero((T["e_ts"] < C) & (hl >= HMIN))
 pick = np.sort(np.random.default_rng(0).choice(cand, int(FRAC * len(cand)), replace=False)); nd = len(pick); j = np.arange(nd); k = j % 3
 print(f"leg {LEG}: {len(cand):,} candidate events (e_ts < C{LEG}, history >= {HMIN}) -> {nd:,} duplicates; k counts {np.bincount(k).tolist()}")
 
-# duplicate histories: the LAST k entries of the original's CSR row (rows are time-ascending)
-d_len = np.minimum(k, hl[pick]); d_start = T["h_off"][pick + 1] - d_len
-d_idx = np.concatenate([np.arange(s, s + n) for s, n in zip(d_start, d_len)]) if d_len.sum() else np.zeros(0, np.int64)
+if AUG == "crop":   # L1: the LAST k entries of the original's CSR row (rows are time-ascending)
+    d_len = np.minimum(k, hl[pick]); d_start = T["h_off"][pick + 1] - d_len
+    d_idx = np.concatenate([np.arange(s, s + n) for s, n in zip(d_start, d_len)]) if d_len.sum() else np.zeros(0, np.int64)
+else:              # S1: each entry kept independently with prob q_j = (0.2, 0.4, 0.6)[j mod 3], rng 1, order preserved
+    qv = np.array([0.2, 0.4, 0.6])[j % 3]; rng1 = np.random.default_rng(1); keeps = []
+    for jj, e in enumerate(pick):
+        a, b = T["h_off"][e], T["h_off"][e + 1]; keeps.append(np.arange(a, b)[rng1.random(b - a) < qv[jj]])
+    d_len = np.array([len(x) for x in keeps], np.int64); d_idx = np.concatenate(keeps) if d_len.sum() else np.zeros(0, np.int64)
 d_hitem, d_hts = T["h_item"][d_idx], T["h_ts"][d_idx]
 
 # merged event order: real events 0..ne-1 then duplicates ne..ne+nd-1, stable-sorted by e_ts (a duplicate follows its original)
@@ -63,6 +70,6 @@ meta2 = dict(meta); meta2["n_users"] = np.array(NU + nd); np.savez(f"{OUT}/meta.
 for f in ("eval.npz",):
     if not os.path.exists(f"{OUT}/{f}"):
         os.symlink(os.path.abspath(f"data/{f}"), f"{OUT}/{f}")
-json.dump(dict(leg=LEG, cut=C, frac=FRAC, hmin=HMIN, n_cand=int(len(cand)), n_dup=int(nd), NU=NU, n_real_rows=nr, k_counts=np.bincount(k).tolist()),
+json.dump(dict(leg=LEG, aug=AUG, cut=C, frac=FRAC, hmin=HMIN, n_cand=int(len(cand)), n_dup=int(nd), NU=NU, n_real_rows=nr, k_counts=np.bincount(k).tolist()),
           open(f"{OUT}/l1_twin.json", "w"), indent=1)
 print(f"L1_TWIN_OK {OUT}: events {ne:,} + {nd:,}, rows {nr:,} + {10 * nd:,}, history entries + {int(d_len.sum()):,}, n_users {NU + nd:,}")
