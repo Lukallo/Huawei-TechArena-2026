@@ -33,8 +33,8 @@ ra = resid(pn, po, G.pr(b7)); Wr = G.within(ra, std=False); Br = ra - Wr
 arms = [("SWAP", pn - po, GS), ("ADD", z(ra), GA), ("ADD-W", Wr / Wr.std(), GA), ("ADD-B", Br / Br.std(), GA)]
 print(f"ADD residual: between-event share of variance {Br.var() / ra.var():.3f}")
 for nm, c, grid in arms:
-    ds, gs, out = gate(y, b7, c, G.SPL, grid); bb = b7.copy(); P, _ = G.boot(out, b7, B=1000)
-    print("VAL", line(nm, ds, gs, P), flush=True)
+    ds, gs, out = gate(y, b7, c, G.SPL, grid); P, _ = G.boot(out, b7, B=1000); Pph, q10 = G.boot_ph(b7, c, gs, B=1000)
+    print("VAL", line(nm, ds, gs, P) + f" | per-half P {Pph:.3f} p10 {q10:+.6f}", flush=True)
 if E_("NEW_D6"):
     y6 = np.load("vin/dl/box5_d6_y.npy").astype(int); E6 = len(y6) // 10; r = np.random.default_rng(0); S6 = []
     for _ in range(2):

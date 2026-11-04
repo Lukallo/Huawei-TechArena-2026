@@ -50,3 +50,14 @@ def boot(s, b, B=1000, seed=1):
 def fmt(name, ds, gs):
     return (f"{name}: sel{{0,1}} {ds[:2].mean():+.6f} conf{{2,3}} {ds[2:].mean():+.6f} all {ds.mean():+.6f} "
             f"[{' '.join(f'{x*1e6:.0f}' for x in ds)}]e-6 ({int((ds > 0).sum())}/4) g {gs}")
+
+def boot_ph(b, c, gs, B=1000, seed=1):
+    """PER-HALF bootstrap (box5 09:14 form, declared vincent 09:2x before use): for each confirm split k in {2,3}, resample events of
+    its TEST half, AUC(b + g_k c) - AUC(b) on the resample; average the two halves per draw. Returns P(>0), p10."""
+    r = np.random.default_rng(seed); d = np.zeros(B)
+    for k in (2, 3):
+        te = np.where(~SPL[k])[0]; ev = np.unique(te // 10); s = b + gs[k] * c
+        for i in range(B):
+            e = r.choice(ev, len(ev)); idx = (e[:, None] * 10 + np.arange(10)).ravel()
+            d[i] += 0.5 * (AUC(y[idx], s[idx]) - AUC(y[idx], b[idx]))
+    return float((d > 0).mean()), float(np.percentile(d, 10))
