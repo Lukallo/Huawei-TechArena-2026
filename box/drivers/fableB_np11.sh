@@ -7,6 +7,8 @@ mkdir -p box/work/vec box/work/fableB box/logs
 for c in 1737417600 1737504000 1737590400 1737676800 1737763200 1737849600 1737936000; do
   [ -f box/work/vec/sphfit_c${c}_k24_r25gb1.npy ] || (cd box/work/vec && $PY $ROOT/box/ghrel.py download box-results sphfit_c${c}_k24_r25gb1.npy)
 done
+if [ -n "$PRETRAIN_va$PRETRAIN_d6$PRETRAIN_ev" ]; then for c in 1737676800 1737849600 1737936000; do   # R172 twin vectors (osprey 13:08: aca200de / 40ea8466 / be75fff8)
+  [ -f box/work/vec/sphfit_c${c}_k24_r172.npy ] || (cd box/work/vec && $PY $ROOT/box/ghrel.py download box-results-3 sphfit_c${c}_k24_r172.npy); done; fi
 for f in box5_d6_rows.npy box5_d6_y.npy; do [ -f box/work/fableB/$f ] || (cd box/work/fableB && ($PY $ROOT/box/ghrel.py download box-results-3 $f || $PY $ROOT/box/ghrel.py download box-results $f)); done   # box2 13:00: the d6 files live on box-results-3
 md5sum box/work/fableB/box5_d6_rows.npy | grep -q ^dec258b6 || { echo "box5_d6_rows md5 != dec258b6"; exit 1; }
 md5sum box/work/fableB/box5_d6_y.npy | grep -q ^1d9fc130 || { echo "box5_d6_y md5 != 1d9fc130"; exit 1; }

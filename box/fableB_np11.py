@@ -19,8 +19,8 @@ Frames (house 3-cut recipe): MODE=va  cuts C1..C3 -> score the pool va rows (ROW
                              MODE=ev  cuts C4..C6 -> score eval.npz rows with V_C7
 Training frames per cut Ck: first event per user in [Ck, Cscore) (FRAMES=first) UNION all events in [Ck, Ck+1) (FRAMES=both).
 EPOCHS fixed, LAST epoch scored (val AUC per epoch printed for information only), seeds rank-averaged downstream.
-R172 SYNTHETIC PRETRAINING (PRETRAIN=dir1,dir2,...; each dir holds osprey's box6_r172_twin.py outputs twin.npz + truth.npz, generated with
-TWIN_CUT = this leg's score cut): the same frames are built from each twin (events = the real users / timestamps < CUT with the twin's
+R172 SYNTHETIC PRETRAINING (PRETRAIN=dir1,dir2,...; each dir = osprey's box/work/r172/c{d}_s{seed}: train.npz from box6_r172_fmt.py +
+r6_twin3.json, or twin.npz + truth.npz; generated with TWIN_CUT = this leg's score cut; item vectors TWVEC = sphfit_c{CUT}_k24_r172.npy at the leg cut): the same frames are built from each twin (events = the real users / timestamps < CUT with the twin's
 slates C and clicks y; histories = the twin's own clicks cl_u / cl_i / cl_t before the event, last 20; item vectors = truth.npz Vhat
 (truth degraded to cos 0.833, the twin's estimator stand-in) at every cut; pop tables from the twin's own events), the net is trained
 EPOCHS_PRE epochs on them (own OneCycle), the pretrained net is scored on the real score frame (diagnostic *_pre.npy), then fine-tuned
@@ -116,9 +116,24 @@ def real_source():
     return Src("real", cand, yev, T["e_user"], T["e_ts"], T["h_off"], T["h_item"], T["h_ts"], T["e_tb"], T["e_dt"], Vs), T, slot_of_row
 
 
+TWVEC = os.environ.get("TWVEC", "box/work/vec/sphfit_c{CUT}_k24_r172.npy")   # osprey 13:08: generator true V degraded to cos .833, one file per leg cut
+
+
 def twin_source(d, real_T):
-    """osprey box6_r172_twin.py output: events = the real events < TWIN_CUT (same users / timestamps / order), slates C, clicks y;
-    histories rebuilt from the twin's own clicks (cl_u, cl_i, cl_t: warm-up pseudo-clicks + in-window clicks) strictly before the event."""
+    """osprey's R172 twin dir. Preferred: {d}/train.npz from box6_r172_fmt.py (real train.npz keys; events = the real users /
+    timestamps < TWIN_CUT with the twin's slates / clicks; histories = the twin's own visible last-20 clicks before the event) +
+    r6_twin3.json (cut) + the leg's TWVEC vectors at every cut. Fallback: {d}/twin.npz + truth.npz (histories rebuilt from cl_*, Vhat)."""
+    jp = f"{d}/r6_twin3.json"; tcut = int(json.load(open(jp))["cut"]) if os.path.exists(jp) else None
+    if os.path.exists(f"{d}/train.npz"):
+        Z = dict(np.load(f"{d}/train.npz")); n = len(Z["e_ts"]); o = np.argsort(Z["r_ev"], kind="stable")
+        cand = Z["r_item"][o].reshape(-1, 10).astype(np.int32); yev = Z["r_click"][o].reshape(-1, 10).astype(np.int8)
+        ets = Z["e_ts"].astype(np.int64); eu = Z["e_user"].astype(np.int64)
+        tcut = tcut if tcut is not None else CS; assert tcut == CS, f"twin {d} cut {tcut} != this leg's score cut {CS}"
+        assert ets[-1] < tcut and np.array_equal(ets, real_T["e_ts"][:n]) and np.array_equal(eu, real_T["e_user"][:n].astype(np.int64)), "twin events != the real prefix < cut"
+        assert (len(real_T["e_ts"]) == n or real_T["e_ts"][n] >= tcut) and (np.diff(Z["h_off"]) <= HW).all() and (Z["h_ts"] < np.repeat(ets, np.diff(Z["h_off"]))).all(), "twin histories must be strictly before their event"
+        vf = TWVEC.replace("{CUT}", str(CS)); V = np.load(vf).astype(np.float32)
+        say(f"[twin {d}] train.npz: {n:,} events < {tcut}, history rows {Z['h_off'][-1]:,} (mean len {np.diff(Z['h_off']).mean():.2f}), click rate {yev.mean():.4f}, vectors {os.path.basename(vf)}")
+        return Src(f"twin:{os.path.basename(d.rstrip('/'))}", cand, yev, eu, ets, Z["h_off"], Z["h_item"], Z["h_ts"], Z["e_tb"], Z["e_dt"], [V] * NC)
     Z = np.load(f"{d}/twin.npz"); TR_ = np.load(f"{d}/truth.npz"); prm = json.loads(str(TR_["params"])); tcut = int(prm["cut"])
     assert tcut == CS, f"twin {d} was generated at cut {tcut}, this leg's score cut is {CS}"
     n = len(Z["C"]); ets = real_T["e_ts"].astype(np.int64)[:n]; eu = real_T["e_user"].astype(np.int64)[:n]
@@ -128,7 +143,7 @@ def twin_source(d, real_T):
     hi = np.searchsorted(ck, eu * (1 << 32) + ets); uo = np.searchsorted(ck, eu * (1 << 32)); lo = np.maximum(uo, hi - HW); L = hi - lo
     h_off = np.concatenate([[0], np.cumsum(L)]); idx = np.repeat(lo, L) + (np.arange(h_off[-1]) - np.repeat(h_off[:-1], L))
     Vhat = TR_["Vhat"].astype(np.float32); assert Vhat.shape == (NI, 8)
-    say(f"[twin {d}] {n:,} events < {tcut}, {len(ck):,} twin clicks, history rows {h_off[-1]:,} (mean len {L.mean():.2f}), Vhat cos truth {(Vhat * TR_['V']).sum(1).mean():.3f}")
+    say(f"[twin {d}] twin.npz: {n:,} events < {tcut}, {len(ck):,} twin clicks, history rows {h_off[-1]:,} (mean len {L.mean():.2f}), Vhat cos truth {(Vhat * TR_['V']).sum(1).mean():.3f}")
     return Src(f"twin:{os.path.basename(d.rstrip('/'))}", Z["C"].astype(np.int32), Z["y"].astype(np.int8), eu, ets, h_off, ci_[idx], ct[idx],
                real_T["e_tb"][:n], real_T["e_dt"][:n], [Vhat] * NC)
 
