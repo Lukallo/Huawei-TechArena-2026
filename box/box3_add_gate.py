@@ -130,16 +130,23 @@ if os.environ.get("D6"):
     w5, w6 = W5P5[have], np.append(W6P5[:-1][have], W6P5[-1])
     drop = [k for k in range(len(names)) if k not in have]
     print(f"d6: {len(have)} / {len(names)} P5 members at C6; member's P5-bag count {W6P5[-1]:.3f} / 48; dropped weight share control {W5P5[drop].sum() / W5P5.sum():.3f} arm {W6P5[:-1][drop].sum() / W6P5.sum():.3f}", flush=True)
-    off6 = sum(g * np.load(p).astype(np.float64).ravel() for p, g, m in (("box/work/r170/d6off/magpie_d6_f24.npy", 0.07, "6f3a4afd"), ("box/work/r170/d6off/magpie_d6_r102.npy", 0.02, "90894ee8"),
-               ("box/work/r170/d6off/wolf_w6b_d6.npy", 0.034, "a9416101"), ("box/work/r170/d6off/box5_r95off_d6.npy", 1.0, "f7b82c80")) if md5(p) == m or sys.exit(f"d6 offset md5 {p}"))
+    PD6 = {}
+    for _k, _p, _g, _m in (("f24", "box/work/r170/d6off/magpie_d6_f24.npy", 0.07, "6f3a4afd"), ("r102", "box/work/r170/d6off/magpie_d6_r102.npy", 0.02, "90894ee8"),
+                           ("w6b", "box/work/r170/d6off/wolf_w6b_d6.npy", 0.034, "a9416101"), ("r95", "box/work/r170/d6off/box5_r95off_d6.npy", 1.0, "f7b82c80")):
+        assert md5(_p) == _m, f"d6 offset md5 {_p}"; PD6[_k] = _g * np.load(_p).astype(np.float64).ravel()
+    off6 = sum(PD6.values())
     s5 = norm.ppf(rankdata(wblend(X5d, w5)) / (N6 + 1)) + off6; s6 = norm.ppf(rankdata(wblend(X6d, w6)) / (N6 + 1)) + off6
     c4ev = np.unique(T["r_ev"][vri]); ev6 = T["r_ev"][rows].reshape(-1, 10)[:, 0]; fresh = ~np.isin(ev6, c4ev); assert int(fresh.sum()) == 31165
     ev = np.flatnonzero(fresh); i0 = (ev[:, None] * 10 + np.arange(10)).ravel(); dd = AUC(y6[i0], s6[i0]) - AUC(y6[i0], s5[i0])
     rb = np.random.default_rng(4); bs = []
     for _ in range(1000):
         e = rb.choice(ev, len(ev)); i = (e[:, None] * 10 + np.arange(10)).ravel(); bs.append(AUC(y6[i], s6[i]) - AUC(y6[i], s5[i]))
-    p6 = (np.array(bs) > 0).mean(); ok_d = dd > 0 and p6 >= PBAR
+    p6 = (np.array(bs) > 0).mean()
     print(f"d6 control check: AUC (P5 counts, fresh) {AUC(y6[i0], s5[i0]):.6f} (R171's P5-weights fresh AUC was 0.844194)", flush=True)
-    print(f"ADDGATE {NAME} D6 fresh: delta {dd:+.7f} P {p6:.3f} p10 {np.percentile(bs, 10):+.7f}  {'PASS' if ok_d else 'FAIL'}", flush=True)
+    print(f"ADDGATE {NAME} D6 fresh UNCALIBRATED (record): delta {dd:+.7f} P {p6:.3f} p10 {np.percentile(bs, 10):+.7f}", flush=True)
+    sys.path.insert(0, "box"); from box3_d6cal import cal_delta   # Marsellus 16:06 binding rule: offsets' scales refit jointly per d6 half, both sides
+    _bc = norm.ppf(rankdata(wblend(X5d, w5)) / (N6 + 1)); _ba = norm.ppf(rankdata(wblend(X6d, w6)) / (N6 + 1))
+    dcal, percal, pcal = cal_delta(y6, fresh, _bc, _ba, PD6); ok_d = dcal > 0 and pcal >= PBAR
+    print(f"ADDGATE {NAME} D6 fresh CALIBRATED (decides): delta {dcal:+.7f} halves [{' '.join(f'{x*1e6:+.1f}' for x in percal)}]e-6 P {pcal:.3f}  {'PASS' if ok_d else 'FAIL'}", flush=True)
 print(f"ADDGATE {NAME} seed {os.environ.get('HSEED', 0)} VERDICT: standard {ok_s} delay-weighted {ok_w} activity {ok_a} d6 {ok_d} variance-cost {ok_v} -> "
       f"{'PASS (all 5 legs)' if ok_s and ok_w and ok_a and ok_d and ok_v else 'FAIL'}", flush=True)

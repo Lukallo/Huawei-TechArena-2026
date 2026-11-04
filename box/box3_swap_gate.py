@@ -112,8 +112,9 @@ if CTRL: c6 = ld(pinned(os.environ["CTRL_D6"])); assert len(c6) == N6; Dc[:, jj]
 wA = np.mean([out[("P5BAG", "a", b)] for b in range(16)], 0)
 wC = np.mean([out[("P5BAG", "c", b)] for b in range(16)], 0) if CTRL else np.array(_F["w_p5_control_all_c4"], float)
 print(f"d6: NAME's P5-bag count control {wC[j]:.3f} arm {wA[j]:.3f} / 48", flush=True)
-off6 = (0.07 * ld("box/work/r170/d6off/magpie_d6_f24.npy") + 0.02 * ld("box/work/r170/d6off/magpie_d6_r102.npy")
-        + 0.034 * ld("box/work/r170/d6off/wolf_w6b_d6.npy") + ld("box/work/r170/d6off/box5_r95off_d6.npy"))
+PD6 = {"f24": 0.07 * ld("box/work/r170/d6off/magpie_d6_f24.npy"), "r102": 0.02 * ld("box/work/r170/d6off/magpie_d6_r102.npy"),
+       "w6b": 0.034 * ld("box/work/r170/d6off/wolf_w6b_d6.npy"), "r95": ld("box/work/r170/d6off/box5_r95off_d6.npy")}
+off6 = sum(PD6.values())
 for p_, m_ in (("magpie_d6_f24", "6f3a4afd"), ("magpie_d6_r102", "90894ee8"), ("wolf_w6b_d6", "a9416101"), ("box5_r95off_d6", "f7b82c80")):
     assert md5(f"box/work/r170/d6off/{p_}.npy") == m_, p_
 s6c = norm.ppf(rankdata(wblend(Dc, wC[have])) / (N6 + 1)) + off6; s6a = norm.ppf(rankdata(wblend(Da, wA[have])) / (N6 + 1)) + off6
@@ -123,7 +124,11 @@ if not CTRL: print(f"d6 control check: AUC (P5 counts, fresh) {AUC(y6[i0], s6c[i
 dd = AUC(y6[i0], s6a[i0]) - AUC(y6[i0], s6c[i0]); rb = np.random.default_rng(4); bs = []
 for _ in range(1000):
     e = rb.choice(ev, len(ev)); i = (e[:, None] * 10 + np.arange(10)).ravel(); bs.append(AUC(y6[i], s6a[i]) - AUC(y6[i], s6c[i]))
-p6 = (np.array(bs) > 0).mean(); ok_d = dd > 0 and p6 >= PBAR
-print(f"SWAPGATE {NAME} [{LINE}] D6 fresh: delta {dd:+.7f} P {p6:.3f} p10 {np.percentile(bs, 10):+.7f}  {'PASS' if ok_d else 'FAIL'}", flush=True)
+p6 = (np.array(bs) > 0).mean()
+print(f"SWAPGATE {NAME} [{LINE}] D6 fresh UNCALIBRATED (record): delta {dd:+.7f} P {p6:.3f} p10 {np.percentile(bs, 10):+.7f}", flush=True)
+sys.path.insert(0, "box"); from box3_d6cal import cal_delta   # Marsellus 16:06 binding: offsets' scales refit jointly per d6 half, both sides
+_bc = norm.ppf(rankdata(wblend(Dc, wC[have])) / (N6 + 1)); _ba = norm.ppf(rankdata(wblend(Da, wA[have])) / (N6 + 1))
+dcal, percal, pcal = cal_delta(y6, fresh, _bc, _ba, PD6); ok_d = dcal > 0 and pcal >= PBAR
+print(f"SWAPGATE {NAME} [{LINE}] D6 fresh CALIBRATED (decides): delta {dcal:+.7f} halves [{' '.join(f'{x*1e6:+.1f}' for x in percal)}]e-6 P {pcal:.3f}  {'PASS' if ok_d else 'FAIL'}", flush=True)
 print(f"SWAPGATE {NAME} [{LINE}] seed {os.environ.get('HSEED', 0)} VERDICT: standard {ok_s} delay-weighted {ok_w} activity {ok_a} d6 {ok_d} variance-cost {ok_v} -> "
       f"{'PASS (all 5 legs)' if ok_s and ok_w and ok_a and ok_d and ok_v else 'FAIL'}", flush=True)
