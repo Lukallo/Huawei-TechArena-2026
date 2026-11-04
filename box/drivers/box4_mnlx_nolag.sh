@@ -1,14 +1,14 @@
 #!/bin/bash
 # box4 F2 NO-LAG rebuild (Marsellus 19:13 (2)) of P5 member box4_mnlx_g6s23s4: the SHIPPED val + final commands (box4_mnlg6b.sh / box4_mnlg6s4.sh:
 # box3_mnlx.py, LOSS=mnl, seeds 0-3, last epoch, same EXPO inputs mx_g6_{tr,va,ftr,fev}) on box/work/k24nolag = the K24 v_ / final_ caches with
-# the two lag columns hrs_since_cut and u_since_last_imp_h REMOVED from every X matrix (and cols lists); all other files symlinked.
+# the SIX lag-set columns (arm b2: hrs_since_cut, u_since_last_imp_h, h_since_last_h, h_span_h, in_hist_age_h, h_n_1d) REMOVED from every X matrix (and cols lists); all other files symlinked.
 cd /home/dcvetkovic/work/perftest/Huawei-TechArena-2026; . .venv/bin/activate
 S=box/work/k24; D=box/work/k24nolag; W=box/work/box4; TAG=box4_mnlx_g6nolag; mkdir -p $D
 python - <<'PY'
 import numpy as np, os
-S, D = "box/work/k24/", "box/work/k24nolag/"; DROP = ("hrs_since_cut", "u_since_last_imp_h")
+S, D = "box/work/k24/", "box/work/k24nolag/"; DROP = ("hrs_since_cut", "u_since_last_imp_h", "h_since_last_h", "h_span_h", "in_hist_age_h", "h_n_1d")   # zed / Marsellus 19:14 arm b2
 for pre, xs in (("v_", ("Xtr", "Xva")), ("final_", ("Xtr", "Xev"))):
-    cols = open(S + pre + "cols.txt").read().split(); keep = [i for i, c in enumerate(cols) if c not in DROP]; assert len(cols) - len(keep) == 2
+    cols = open(S + pre + "cols.txt").read().split(); keep = [i for i, c in enumerate(cols) if c not in DROP]; assert len(cols) - len(keep) == 6
     open(D + pre + "cols.txt", "w").write("\n".join(cols[i] for i in keep))
     for x in xs:
         o = D + pre + x + ".npy"
