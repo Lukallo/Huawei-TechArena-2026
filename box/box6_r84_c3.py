@@ -169,14 +169,14 @@ T = np.load("data/train.npz")
 _e = T["r_ev"][C3R].reshape(-1,10); assert (_e == _e[:, :1]).all(), "c3 rows not 10-row event blocks"
 _trs = sorted(set(glob.glob(f"{F}/train_*_day_{SC}.parquet") + glob.glob(f"{F}/train_*_first_{SC}.parquet")))
 assert len(_trs) == 4, f"expected exactly 4 C3 train frames (C1,C2 x day,first), got {len(_trs)}: {_trs}"
-inv = {int(r): k for k, r in enumerate(rid)}
-fr = np.array([inv.get(int(r), -1) for r in rv])
+inv = {str(r): k for k, r in enumerate(rid)}
+fr = np.array([inv.get(str(r), -1) for r in rv])
 assert (fr >= 0).all(), "a score-frame rowid is not a train row"
 ev, eu, ets = T["r_ev"], T["e_user"], T["e_ts"]
 frame_keys = list(zip(eu[ev[fr]].tolist(), ets[ev[fr]].tolist()))
 c3_keys = list(zip(eu[ev[C3R]].tolist(), ets[ev[C3R]].tolist()))
-pos = {int(r): j for j, r in enumerate(rv)}
-match = np.array([pos.get(int(r), -1) for r in rid[C3R]])
+pos = {str(r): j for j, r in enumerate(rv)}
+match = np.array([pos.get(str(r), -1) for r in rid[C3R]])
 miss = match < 0
 say(f"c3 rows matched {int((~miss).sum()):,} / {len(match):,}; unmatched {int(miss.sum())}")
 if miss.any():
@@ -190,6 +190,7 @@ if miss.any():
     assert int(miss.sum()) <= 200, f"too many unmatched rows: {int(miss.sum())}"
 assert (yv[match[~miss]].astype(int) == C3Y[~miss].astype(int)).all(), "mapped labels != box3_c3_y (matched rows)"
 pp = pv[match]; pp[miss] = np.nanmedian(pp)
+np.save(f"{OUT}/r84{os.environ.get('VARIANT', '')}_c3raw_seed{SEED}.npy", pv)
 np.save(f"{OUT}/r84{os.environ.get('VARIANT', '')}_c3_seed{SEED}.npy", pp)
 say(f"C3 mapped: {len(pp):,} rows, auc vs box3_c3_y {roc_auc_score(C3Y, pp):.5f} -> {OUT}/r84_c3_seed{SEED}.npy")
 print("R84_DONE")
