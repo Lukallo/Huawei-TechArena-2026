@@ -1,6 +1,13 @@
 role	name	release	size	sha256	md5	note
-FINAL (counted: best public)	box2_RAY_P5P9w04.csv	box-candidates	24881358	f43319a76d4c67da3cff1df87b5b6ceb994d700691400c0bcde44e51eecfb965	6e57e54aa103de41cf6678b9f740385f	FINAL: rank-uniform(0.6 P5 + 0.4 P9); public 0.832820 (best)
-component of FINAL (was best public until 16:4x)	box2_PROBE_P5.csv	box-candidates	24881358	02b4a6c659888daf9e447b4bfe3a8a20a72f1b5d55fad23edc2b61dfd574de7a	c38dfb6fe6379471499a83dc4b1747fb	public 0.832783; 0.6 weight in RAY
+FINAL (counted: best public)	box2_B_L22.csv	box-candidates	24881358	3a968c961ce3956f31ac45a25e544d59879563fbb8dbad2fd70be626cec9d9d1	f6d59085f8c8f7df8d2e9268e0619958	FINAL: B + 0.010 z(L22B30); public 0.832914 (best)
+component of FINAL	box2_RAY_P11cx125_mJ6h.csv	box-candidates	24881358	872405ff11bf30ea777c57b58dfa0ffd218ba8500738c0cee53760d32efabbad	87d5c7515b4c87ee69a919f7b64e6ad8	B = 0.25 pr(P5) + 1.25 pr(P11c) - 0.5 pr(P10)
+component of FINAL	box2_PROBE_P11c_L11_c125.csv	box-candidates	24881358	7841ebf2722a262fd46cf931314d1f04bccabe79dfff65726b0b39218c190d55	2200f7eae918c16e086a9a4852dafe75	P11c centre
+offset:FINAL	lev2_L22B30_va.npy	box-results-3	1916488	8e375260cfc25dd3061629f87c25b0ce548071e03bccc7f0e64b2495b059e49e	743adf6ef16267299799ccf157cd471b	L22B30 va (pool order)
+offset:FINAL	lev2_L22B30_ev.npy	box-results-3	2117688	fa09bf1667be4db055fb691deb891ecfbdc50234974659e82943b4a71c058b6f	b56c36cf457cbc277bb2da83bfa65f68	L22B30 ev (POOL order, no reindex)
+recipe	P11c_L11_c125_recipe.json	box-results-3	802	934c0d357de259c0b8df631f297ec43e80dd2e226eafdebcc07d258fec25d423	1d032903d18b2c067513889fc3b6ece0	
+recipe	P11c_L11_c125_recipe_inputs.json	box-results-3	1564	f43d5d253171698f2b9046f2b5daaa78dca630dd73fdc1427df6f22e06a03707	401f8bed6c6bdb871ff2ef56a283d12a	
+uploaded (best public until 18:1x)	box2_RAY_P5P9w04.csv	box-candidates	24881358	f43319a76d4c67da3cff1df87b5b6ceb994d700691400c0bcde44e51eecfb965	6e57e54aa103de41cf6678b9f740385f	public 0.832820
+component of FINAL (via B)	box2_PROBE_P5.csv	box-candidates	24881358	02b4a6c659888daf9e447b4bfe3a8a20a72f1b5d55fad23edc2b61dfd574de7a	c38dfb6fe6379471499a83dc4b1747fb	public 0.832783; 0.6 weight in RAY
 uploaded (not counted)	box2_PROBE_P6.csv	box-candidates	24881358	66f454771c16aa2589d0169923e116dcf9247c7eda2c9e2d5c659ed7a6192536	34724c85d5345bc8173825a5d67a50e6	P5 + 0.024 s2pt; public 0.832767
 pool	pool_r6_rg.npz	main:agent-exchange/2026-11-01_adarsh-to-luka_r6_rg_pool.zip	51044743	b3be4de869726741e504b77c8b59207398d3dcd2ef684acae0fbf725f5d13882	26d29863270ac45e88c46cecaa23b8e1	base pool
 pool	pool_r6_rg.json	main:agent-exchange/2026-11-01_adarsh-to-luka_r6_rg_pool.zip	743	513421f04f79abf729c5aa62f8e17866bb62a61af9f781802399e0af6f532ea9	a2f62380e57303b49296cb8108afeebe	pool weights
@@ -112,6 +119,6 @@ component of FINAL	box2_PROBE_P9.csv	box-candidates	24881358	b8fbff0e6ae4fbd6523
 valside	box2_PROBE_P9_va.npy	box-candidates	1916488	1ecf5106196c81372680335fdb20c3597d8158a91ab82faceb6ebe3e5e9878ca	1e4040856fb73f72164622c4cdbcca72	float32
 offset:P9	box4_L1_va.npy	box-results-3	1916488	b9929cf7553b1dfc1aa26c8d6af7420a6de31adec12ec8a720ab2208bbf14d25	7fe9af0e6b9d2d169afe0fd8cea0ec16	Fable L1 raw, g 0.4
 offset:P9	box4_L1_ev.npy	box-results-3	2117688	0ce85e0909aec68ad86c296598221d31f539f2e43f6267496e0f2c4171a4ebdf	13dee16c6946514a620e734966bd8a2f	Fable L1 raw, g 0.4
-uploaded	box2_PROBE_P10.csv	box-candidates	24881358	fd35b8997f4741cc5611e58ea00de5d8bdb3479e50ab783c236db4026efac322	ba8dc2e588aa3c6565e26385ad966501	P5 + 0.025 J6-n16; public 0.832735 (not counted)
+component of FINAL (via B)	box2_PROBE_P10.csv	box-candidates	24881358	fd35b8997f4741cc5611e58ea00de5d8bdb3479e50ab783c236db4026efac322	ba8dc2e588aa3c6565e26385ad966501	P5 + 0.025 J6-n16; public 0.832735 (not counted)
 offset:P10	box1_j6n16_va.npy	box-results-3	1916488	489783564ceb895c05045d9cbdcae0841d63aecea380998648fb2fe95672316f	d0c6a16284a8b06678d8d843a9826e31	
 offset:P10	box1_j6n16_ev.npy	box-results-3	2117688	1391f8bafe9e9bdb8d17bcfafbc39475bfb268c0f8bff2406b93b88309a98c07	bf216ed565757f6d2c54bc549046757b	

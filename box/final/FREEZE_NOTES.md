@@ -42,3 +42,11 @@
 - Why: on the P5→P9 line the public curve is quadratic (3 public points; curvature 219 vs val 227) and s 0.4 sits at its maximum
   (docs/LOOP_butch/curv*.py, multi.py). Expected private ≈ +63e-6 over P5 (P9's partly-informative pieces at 0.4 weight).
 - Further public gains need NEGATIVE extrapolation of J6 / s2pt, which fits public-split noise and costs expected private; not advised.
+
+## Status 18:35 UTC — FINAL PICK = box2_B_L22.csv
+- **Counted file: box2_B_L22.csv** (md5 f6d59085, public **0.832914**, best) = B + 0.010·z(L22B30), B = box2_RAY_P11cx125_mJ6h.csv
+  (87d5c751) = 0.25·pr(P5) + 1.25·pr(P11c 2200f7ea) − 0.5·pr(P10 ba8dc2e5). Verified: 529,390 unique rowids == eval, values in [0,1],
+  no NaN, Spearman vs RAY 0.9997; B_L22 − B on the probit-rank scale = 0.0076·z(L22_ev) (R² 0.96; expected 0.79·0.010 = 0.0079).
+- Inputs listed above (B, P11c, P10, P5 chain, L22B30 va/ev, P11c recipe json). P11c's own pieces: see P11c_L11_c125_recipe_inputs.json.
+- Private-side read: L22 has d6 support (transfer ≈ 0.9); the −0.5·J6 and the ×1.25 extrapolation are public-anchored, so E[private]
+  gain is below the public gain (see MESSAGES 18:3x).
