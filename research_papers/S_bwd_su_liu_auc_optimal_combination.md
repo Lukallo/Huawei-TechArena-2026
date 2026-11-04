@@ -1,0 +1,18 @@
+# Linear combinations of multiple diagnostic markers (+ Pepe & Thompson 2000, direct AUC maximisation)
+> **Lane status (17:22 UTC): the EB / posterior-variance rank-transform lane (A2) is CLOSED by the fleet (null on all train halves; cold gap is separability, not scale). Kept as a record of what the reference tree contains; do not spend compute on the recipe below.**
+- **Authors / venue / year:** John Q. Su, Jun S. Liu / JASA 88(424):1350-1355 / 1993 (DOI 10.1080/01621459.1993.10476417). Companion: M. S. Pepe, M. L. Thompson, "Combining diagnostic test results to increase accuracy", Biostatistics 1(2):123-140, 2000.
+- **URL:** https://doi.org/10.1080/01621459.1993.10476417 ; https://doi.org/10.1093/biostatistics/1.2.123
+- **Found via:** backward refs of McIntosh & Pepe 2002 and Dodd & Pepe 2003 [6] in Sudjianto & Liu (level 2)
+- **Topic lane:** 4 AUC calibration
+## 3-line takeaway
+1. For markers X | Y=1 ~ N(mu_1, Sigma_1), X | Y=0 ~ N(mu_0, Sigma_0) with UNEQUAL covariances (heteroscedastic errors), the linear combination a'X with maximal AUC is a* proportional to (Sigma_0 + Sigma_1)^{-1} (mu_1 - mu_0): Fisher's discriminant with the SUM (not the pooled average) of the class covariances; AUC(a*) = Phi( sqrt((mu_1-mu_0)' (Sigma_0+Sigma_1)^{-1} (mu_1-mu_0)) ). The same a* is optimal for the whole ROC only when Sigma_0 is proportional to Sigma_1; otherwise a different combination is best at each FPR (they give the FPR-specific optimum).
+2. Pepe & Thompson 2000: drop Normality and maximise the empirical AUC (Mann-Whitney U-statistic) directly over a; for two markers this is a 1-D grid search over the ratio a_2/a_1 (rank-based, distribution-free); for more markers, coordinate-wise search; logistic regression is a good starting point but is NOT AUC-optimal when the class-conditional distributions differ in shape or scale.
+3. Both papers show that when one marker is noisier in one subpopulation, the optimal weight on that marker is lower in that subpopulation - the optimal combination is subpopulation-specific unless the noise structure is homogeneous.
+## Relevance to our problem
+Question (c) (AUC-optimal blending of scorers with heteroscedastic errors): the literature's answer is (i) Su-Liu closed form with per-member covariances estimated from clicked vs non-clicked rows, (ii) direct U-statistic maximisation (which is what the Caruana rank-blend greedy search approximates), and (iii) group-specific weights when noise is group-specific. Point (iii) is the "activity-conditioned blend weights" lane that was already tried and LOSES, so the practical take-away is narrower: use Su-Liu's closed form as a sanity check of the Caruana weights (it is one matrix solve on the member logits), and use it inside each seed-bag to combine seeds by inverse-noise weighting rather than plain averaging - which collapses to the mean when seeds are exchangeable, so expect nothing there.
+## Testable in <=3 h on GBDT + posterior-taste features?
+**yes (cheap, low expectation).** Recipe:
+1. Member logits Z (N x 29) on half A; compute mu_1 - mu_0 and S = Cov(Z | y=1) + Cov(Z | y=0) (29x29); a* = S^{-1}(mu_1 - mu_0); score = Z a*. Compare global AUC on half B with the Caruana blend; also the block matrix.
+2. If a* beats Caruana on half B (unlikely by > 1e-4 since Caruana already maximises AUC directly), use it as an extra member or as the blend initialiser. Do NOT re-run per-history-bin a* (closed lane).
+## Expected effect on global AUC and risk
+0 to +0.0001; mainly documents that there is no untried heteroscedastic-blend trick beyond the closed activity-conditioned lane. Risk: none (read-only comparison). Not new; included to close question (c).
