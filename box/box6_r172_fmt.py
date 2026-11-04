@@ -26,18 +26,17 @@ sev = np.r_[np.zeros(len(Wu), np.int64), hit]
 o = np.lexsort((sev, sts, sph, su)); su, sts, sit, sev, sph = su[o], sts[o], sit[o], sev[o], sph[o]
 ustart = np.searchsorted(su, np.arange(NU)); nW = np.bincount(Wu, minlength=NU)
 
-# clicks of the user processed before event e = nW[u] + #(user's clicked events processed before e)
-order = np.lexsort((np.arange(nE), ets, eu))
-clk_o = y.any(1)[order].astype(np.int64)
-first = np.r_[True, eu[order][1:] != eu[order][:-1]]
-cs = np.cumsum(clk_o); grp_start = np.maximum.accumulate(np.where(first, np.arange(nE), 0))
-before = cs - clk_o - np.r_[0, cs][grp_start]
-nb = np.empty(nE, np.int64); nb[order] = before
-end = ustart[eu] + nW[eu] + nb; L = np.minimum(nW[eu] + nb, 20); start = end - L
+# clicks strictly before event e (ts < e_ts; same-ts events do not see each other, as in the real data)
+BIG = np.int64(1) << 40
+ck = np.sort(su.astype(np.int64) * BIG + sts.astype(np.int64))
+base = eu.astype(np.int64) * BIG
+nb = np.searchsorted(ck, base + ets.astype(np.int64), side='left') - np.searchsorted(ck, base, side='left')
+end = ustart[eu] + nb; L = np.minimum(nb, 20); start = end - L   # nb already counts warm + simulated clicks strictly before e_ts
 h_off = np.r_[0, np.cumsum(L)].astype(np.int64)
 idx = np.repeat(start, L) + (np.arange(h_off[-1]) - np.repeat(h_off[:-1], L))
 h_item = sit[idx].astype(np.int32); h_ts = sts[idx].astype(np.int64)
 assert (su[idx] == np.repeat(eu, L)).all()
+assert (h_ts < np.repeat(ets, L)).all(), 'history entry not strictly before its event'
 r2, _ = rep_flags(C, h_off, h_item)
 print(f'rep flag agreement with the simulator: {(r2 == rep).mean():.6f}; repeat share {rep.mean():.4f}')
 assert (r2 == rep).mean() > 0.9999
