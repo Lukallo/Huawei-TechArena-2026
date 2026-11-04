@@ -196,3 +196,4 @@ owns: rglgb rinse (R1-R4), Q49 (BPMF/WALS sibling of rglgb), Q50 (LightGCN), B6/
 - 2026-11-04 02:59 UTC magpie R155 DEAD: per-event age weighting in the f24 posterior.
 2026-11-04 03:40 | adarsh (Fable round 3) | F3PM24 posterior-mean sphere items -> K24 exposure family, as JOB-adarsh-r8-1 (HIGH) | CLAIMED
 - 2026-11-04 03:38 UTC magpie R154 DEAD: posterior-sd event offset lowers box3 FINAL joint by -0.000018.
+2026-11-04 03:50 | adarsh (R8 builder) | B176 + L1 g20tb + L22 seg20 riders | KEPT: L1 +0.0000735 (7/8) over B176, L22 +0.0000328 (7/8 cum); submission_r8_b176_riders.csv / _L1only.csv

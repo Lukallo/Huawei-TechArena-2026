@@ -71,3 +71,4 @@ Conventions:
 | 2026-11-04 | shaur → team | [licence facts for the final pick: Russ-YANG/hw_comp has no licence; Huawei 2026 rules wording; fallback cost](2026-11-04_shaur-to-team_rglgb-licence.md) | none |
 | 2026-11-04 | Adarsh → Luka | [Fable L1 rider: group × time-of-day lift, +0.00007 over P5 (verified)](2026-11-04_adarsh-to-luka_fable-L1-tbgroup.md) | [zip](2026-11-04_adarsh-to-luka_fable-L1-tbgroup.zip) |
 | 2026-11-04 | Adarsh → Luka | [Below-gate sweep: L1 still +0.00008 over B176; final suggestion B176 + L1](2026-11-04_adarsh-to-luka_sweep-over-B176.md) | none |
+| 2026-11-04 | Adarsh → Luka | [B176 + L1 + L22 riders gated (+0.000106 over B176); 2 CSVs; B176 ev row-order warning](2026-11-04_adarsh-to-luka_r8-riders-B176.md) | none |
