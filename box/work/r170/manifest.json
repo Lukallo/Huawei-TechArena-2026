@@ -170,10 +170,10 @@
    "c4": "box/work/box3/manifest/box2_l15_l14hg6xm_va.npy",
    "c4_md5": "da15ff6d",
    "c4_rows": "box/work/box3/manifest/box2_j18g6_Rva.npy",
-   "c3": null,
-   "c3_md5": null,
+   "c3": "box2_l15_l14hg6_c3_va.npy",
+   "c3_md5": "96955106",
    "x_c4_col_md5": "ecf74e89",
-   "x_c3_col_md5": "011a1a86"
+   "x_c3_col_md5": "1bcc8074"
   },
   {
    "name": "box2_j18g6x",
@@ -181,10 +181,10 @@
    "c4": "box/work/box3/manifest/box2_j18g6x_va.npy",
    "c4_md5": "8976bdc7",
    "c4_rows": "box/work/box3/manifest/box2_j18g6_Rva.npy",
-   "c3": null,
-   "c3_md5": null,
+   "c3": "box2_j18g6x_c3_va.npy",
+   "c3_md5": "359ad806",
    "x_c4_col_md5": "96d72430",
-   "x_c3_col_md5": "011a1a86"
+   "x_c3_col_md5": "b2ba2ad3"
   },
   {
    "name": "box3_i2c_r18gb1_g6s4",
@@ -286,7 +286,10 @@
    "c3": "box6_j26k24r18gs4_c3_va.npy",
    "c3_md5": "7a967fb8",
    "x_c4_col_md5": "14b1467b",
-   "x_c3_col_md5": "0448eb95"
+   "x_c3_col_md5": "0448eb95",
+   "d6": "box6_j26k24r18gs4_d6_va.npy",
+   "d6_md5": "ab62daca",
+   "d6_cleared": "mia 11:49"
   },
   {
    "name": "box5_r18j40dk16s4",
@@ -308,7 +311,7 @@
    "c3": "box6_r84s4_c3_va.npy",
    "c3_md5": "dd32562c",
    "x_c4_col_md5": "621d0f11",
-   "x_c3_col_md5": "011a1a86"
+   "x_c3_col_md5": "85b16dcc"
   }
  ],
  "p5_nonblend_va": {
@@ -327,7 +330,7 @@
  },
  "X_c3": {
   "file": "box3_r170_X_c3.npy",
-  "md5": "9177be78",
+  "md5": "7c85f6b4",
   "shape": [
    349120,
    29
@@ -369,9 +372,6 @@
   "mg_l1b",
   "mg_l14_b0",
   "l15_l1xm",
-  "l15_l14xm",
-  "box2_l15_l14hg6",
-  "box2_j18g6x",
-  "box6_r84s4"
+  "l15_l14xm"
  ]
 }

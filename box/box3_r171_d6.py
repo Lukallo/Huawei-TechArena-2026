@@ -20,6 +20,8 @@ from sklearn.metrics import roc_auc_score as AUC
 md5 = lambda p: hashlib.md5(open(p, "rb").read()).hexdigest()[:8]
 D6R = os.environ.get("D6ROWS", "box/work/r170/box5_d6_rows.npy"); assert md5(D6R) == "dec258b6"
 rows = np.load(D6R).astype(np.int64); T = np.load("data/train.npz"); y = T["r_click"][rows].astype(int); N = len(y); E = N // 10
+C6, C7 = 1737331200 + 6 * 86400, 1737331200 + 7 * 86400; _ts = T["e_ts"][T["r_ev"][rows]]
+assert ((_ts >= C6) & (_ts < C7)).all(), "d6 rows outside [C6, C7)"   # hattori 11:48
 F = json.load(open("box/work/r170/r170_final_weights.json")); names = F["names"]
 MAN = {e["name"]: e for e in json.load(open("box/work/r170/manifest.json"))["members"]}
 wP5, wW = np.array(F["w_p5_control_all_c4"]), np.array(F["w_r170_W"])
@@ -52,7 +54,7 @@ sP5 = norm.ppf(rankdata(blend(wP5)) / (N + 1)) + off; sW = norm.ppf(rankdata(ble
 vri = np.load("adx/pool_rg/pool_r6_rg.npz")["va_rowidx"]; c4ev = np.unique(T["r_ev"][vri])
 ev_d6 = T["r_ev"][rows].reshape(-1, 10)[:, 0]; fresh = ~np.isin(ev_d6, c4ev)
 print(f"d6 events {E}; in the C4 pool {int((~fresh).sum())}; fresh {int(fresh.sum())} ({fresh.mean():.3f})", flush=True)
-assert 0.80 < fresh.mean() < 0.95, "fresh share far from mia's ~89 %"
+assert int(fresh.sum()) == 31165, f"fresh d6 events {int(fresh.sum())} != 31,165 (fixed before any read; oldboy 11:49)"
 def leg(evmask, tag):
     ev = np.flatnonzero(evmask); i0 = (ev[:, None] * 10 + np.arange(10)).ravel()
     d = AUC(y[i0], sW[i0]) - AUC(y[i0], sP5[i0])
