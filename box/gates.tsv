@@ -86,3 +86,5 @@ time_utc	owner	component	kind	base	sel_delta	conf_delta	conf_halves	P_conf	g	va_
 2026-11-04 03:17	jules	cdm_meansim (mean cos to other 9 slate items, avg b14+R25)	within-substitution	FINAL+anti10 proxy	+0.0000473	+0.0000551	+,+	0.973	-0.025	jules_cdm_va.npy	4527850c	jules_cdm_ev.npy	30d5b0c2	loop-jules@265295a (needs mirror)	pending	proxy base = B176-0.02 slateatt+0.0175 anti10; corr slateatt 0.40
 2026-11-04 03:17	jules	IIA GPS phi .5/1/2, PCL lambda .25/.5/.75, sim_better/worse, mmr (hattori)	within-substitution	FINAL+anti10 proxy	+0.0000213	+0.0000430	+,+	0.942	0.02..0.05	iia_*_avg_va.npy	-	-	-	local	dead	unstable g, half 0 negative; embed P5
 2026-11-04 03:17	jules	J9 16-D logistic joint user PP	posterior-swap	P5	-	-	-	-	-	-	-	-	-	local	dead	standalone AUC 0.754 vs 0.779 (overfit)
+2026-11-04 03:17	wolf	gA5 posterior-mean taste swap	swap	B176	-0.0000139	-0.0000123	-,-	0.18	-	-	-	-	-	-	dead	E[u] cos 0.99 to MAP
+2026-11-04 03:17	wolf	t_b14_max posterior-mean taste swap	swap	B176	-0.0000030	-0.0000079	-,-	0.24	-	-	-	-	-	-	dead	
