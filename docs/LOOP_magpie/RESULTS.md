@@ -243,3 +243,4 @@ B11 (JOB-35) unblocked at a354823 (event-contiguity assert).
 - 2026-11-03 22:52 UTC P3 (P1 + R102) 0.832655: tempering on eval -0.000006 / -0.000009 (both <= 0), R102 +0.000043 / +0.000040, additive. Decision: combo15 keeps plain fm_f24; the tempered f24 (R101) is OUT. R102 IN.
 
 - 2026-11-04 00:25 UTC R123 warm-up likelihood weight (joint MAP + IS, JLWARM/LWARM {0.2,0.35,0.5,0.7,1.5}): DEAD at pre-check; 1.0 optimal on top-5k warm-up users and the rest (best alt 0.5: -0.0007 / -0.0058 event has-click AUC). work_c5/r123_pre.py
+- 2026-11-04 00:45 UTC R137 F24 IS Monte-Carlo variance: negligible (single-run corr 0.9955; x10 / K384 swap within +-2e-6, P 0.38); keep fm_f24. work_c5/r137_an.py
