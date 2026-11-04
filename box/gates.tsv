@@ -248,3 +248,5 @@ time_utc	owner	component	kind	base	sel_delta	conf_delta	conf_halves	P_conf	g	va_
 2026-11-04 18:53	box1	R187 L22-clk k20g20 _i	rider on B+L22	B+L22		-0.0000100		0.103		R187_L22-clk_k20g20__i_va	f17a87f5			local	fail	box1_l22_gate.py; leg5 fail
 2026-11-04 18:53	box1	R187 L22-clk k50g40	rider on B+L22	B+L22		+0.0000028		0.628		R187_L22-clk_k50g40_va	3b0f18fb			local	fail	box1_l22_gate.py; leg5 fail
 2026-11-04 18:53	box1	R187 L22-clk k50g40 _i	rider on B+L22	B+L22		-0.0000086		0.216		R187_L22-clk_k50g40__i_va	e8649e5c			local	fail	box1_l22_gate.py; leg5 fail
+2026-11-04 19:01	box1	R190 carry (prior base, indep. of box5)	rider replace C2	B+L22+C2		-0.0000269			-0.010	box1_r190_h3k2_d6.npy	4272f0f9	box1_r190_h3k2_ev.npy	e588f213	local	fail	d6 fresh read (a); (b) +8.4 (c) -17.4
+2026-11-04 19:01	box1	R190 carry (K24-LGB proxy base)	rider replace C2	B+L22+C2		-0.0000133			-0.010	box1_r190k24_h3k2_d6.npy	e84bceb0	box1_r190k24_h3k2_ev.npy	3f054cf2	local	fail	d6 fresh read (a); (b) +21.7 (c) -6.0
