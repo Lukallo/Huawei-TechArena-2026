@@ -159,3 +159,4 @@ time_utc	owner	component	kind	base	sel_delta	conf_delta	conf_halves	P_conf	g	va_
 2026-11-04 07:52	box1	R78_r95split	P5	11-way softmax K24+R25+J26 union, r95 split ADD / SWAP-bag	-0.000016 / +0.000008	0-2/4	P0.00/0.79	dead
 2026-11-04 07:52	box1	R165_k24mnl	P5	11-way softmax plain K24 (fixed rounds, 3 seeds), r95 split ADD / SWAP-bag	-0.000015 / -0.000009	0-2/4	P0.01/0.25	dead
 2026-11-04 08:09	wolf	W6b-R25 VFIX (item vectors fixed at R25)	add/swap	P5	-	-0.0000370	-,-	0.03	0	-	-	-	-	-	dead	ADD g 0; SWAP -3.72/-3.70e-5
+2026-11-04 08:15	box4	R165 11-way softmax-with-outside (box5_r95 objective) on K24 / F3PM24 pipeline inputs, r95-split ADD on P5 (3 single-seed models)	r95-split	P5	-0.000010 / -0.000009 / -0.000010	-	0/4, 2/4, 0/4	<=0.84	~0.005-0.02	box/work/r165/	-	-	-	local	dead (val)	event mean R^2 0.86-0.87 on (f24, R102, r95) event means, beta on r95 0.86-0.87: same signal as r95; d6 f3pm +0.000194 is a base effect (d6 base has no r95), k24 d6 -0.000002
