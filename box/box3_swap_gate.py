@@ -81,20 +81,34 @@ def leg(wt, tag, seed, rule):
     bs = np.array(bs); p, q = (bs > 0).mean(), np.percentile(bs, 10); ok = rule(d, p, q)
     print(f"SWAPGATE {NAME} [{LINE}] {tag} seed {os.environ.get('HSEED', 0)}: select [{d[0]*1e6:+.1f} {d[1]*1e6:+.1f}] confirm [{d[2]*1e6:+.1f} {d[3]*1e6:+.1f}]e-6 "
           f"confirm mean {np.mean(d[2:]):+.7f}; P {p:.3f} p10 {q:+.7f}  {'PASS' if ok else 'FAIL'}", flush=True)
-    return ok, np.mean(d[2:])
-ok_s, dconf = leg(None, "STANDARD", 1, lambda d, p, q: d[2] > 0 and d[3] > 0 and p >= PBAR and q > 0)
-ok_w, _ = leg(np.load(DW).astype(np.float64), "DELAY-WEIGHTED", 2, lambda d, p, q: np.mean(d[2:]) > 0)
-ok_a, _ = leg(np.load(AW).astype(np.float64), "ACTIVITY", 3, lambda d, p, q: np.mean(d[2:]) > 0)
+    return ok, np.mean(d[2:]), bs
+ok_s, dconf, BS_STD = leg(None, "STANDARD", 1, lambda d, p, q: d[2] > 0 and d[3] > 0 and p >= PBAR and q > 0)
+ok_w, _, _ = leg(np.load(DW).astype(np.float64), "DELAY-WEIGHTED", 2, lambda d, p, q: np.mean(d[2:]) > 0)
+ok_a, _, _ = leg(np.load(AW).astype(np.float64), "ACTIVITY", 3, lambda d, p, q: np.mean(d[2:]) > 0)
 T = np.load("data/train.npz"); vri = np.load("adx/pool_rg/pool_r6_rg.npz")["va_rowidx"]
 DDAY = np.repeat(((T["e_ts"][T["r_ev"][vri][::10]] - (1737331200 + 4 * 86400)) // 86400).astype(int), 10)
 per = [np.mean([AUC(y[(~halves[h]) & (DDAY == k)], S[(h, "a")][(~halves[h]) & (DDAY == k)]) - AUC(y[(~halves[h]) & (DDAY == k)], S[(h, "c")][(~halves[h]) & (DDAY == k)]) for h in (2, 3)]) for k in range(3)]
 print(f"SWAPGATE {NAME} [{LINE}] per-delay-day (confirm halves): d0 {per[0]*1e6:+.1f} d1 {per[1]*1e6:+.1f} d2 {per[2]*1e6:+.1f}e-6", flush=True)
-# LEG 5: the change (arm col - control col), shuffled within events, added to the control column, at the ARM's counts
-_pr = np.random.default_rng(7); _perm = (np.argsort(_pr.random((E, 10)), 1) + (np.arange(E) * 10)[:, None]).ravel()
-Xpl = Xc.copy(); Xpl[:, j] = Xc[:, j] + (Xa[:, j] - Xc[:, j])[_perm]
-dpl = np.mean([AUC(y[~halves[h]], post(Xpl, W[(h, "a")])[~halves[h]]) - AUC(y[~halves[h]], S[(h, "c")][~halves[h]]) for h in (2, 3)])
-cost = max(0.0, -dpl); ok_v = dconf >= 2 * cost
-print(f"SWAPGATE {NAME} [{LINE}] LEG5 variance cost: placebo (shuffled change at the arm's counts) confirm mean {dpl:+.7f} -> bar {2 * cost:+.7f}; real {dconf:+.7f}  {'PASS' if ok_v else 'FAIL'}", flush=True)
+# LEG 5 (mia 16:33 ruling, declared before any R172b read): D = arm col − control col on the scale the blend takes (rank/N here),
+# split D = B + W (B = event mean). Placebo = control col + W shuffled within each event + B permuted across events within the same
+# delay day; entered at the ARM's per-half counts; 20 shuffle seeds. Bar = mean placebo confirm delta (sd reported).
+# PASS = real confirm mean > placebo mean AND P(bootstrap confirm mean > placebo mean) >= 0.85.
+Dv = Xa[:, j] - Xc[:, j]; Bv = np.repeat(Dv.reshape(-1, 10).mean(1), 10); Wv = Dv - Bv; DDE = DDAY[::10]
+def placebo_col(seed):
+    r = np.random.default_rng(1000 + seed)
+    wperm = (np.argsort(r.random((E, 10)), 1) + (np.arange(E) * 10)[:, None]).ravel()
+    eperm = np.arange(E)
+    for k in np.unique(DDE):
+        idx = np.flatnonzero(DDE == k); eperm[idx] = r.permutation(idx)
+    Bp = np.repeat(Bv.reshape(-1, 10)[:, 0][eperm], 10)
+    return Xc[:, j] + Wv[wperm] + Bp
+def pl_job(seed):
+    Xp = Xc.copy(); Xp[:, j] = placebo_col(seed)
+    return np.mean([AUC(y[~halves[h]], post(Xp, W[(h, "a")])[~halves[h]]) - AUC(y[~halves[h]], S[(h, "c")][~halves[h]]) for h in (2, 3)])
+with mp.get_context("fork").Pool(min(20, int(os.environ.get("NP", 40)))) as P: PL = np.array(P.map(pl_job, range(20)))
+pbar = float(PL.mean()); p5 = float((np.array(BS_STD) > pbar).mean()); ok_v = dconf > pbar and p5 >= 0.85
+print(f"SWAPGATE {NAME} [{LINE}] LEG5 variance cost (mia 16:33 placebo, 20 seeds): placebo confirm mean {pbar:+.7f} sd {PL.std():.7f}; "
+      f"real {dconf:+.7f}; P(real > placebo mean) {p5:.3f}  {'PASS' if ok_v else 'FAIL'}", flush=True)
 # LEG 4: d6 on the P5-like base
 D6R = "box/work/r170/box5_d6_rows.npy"; assert md5(D6R) == "dec258b6"
 rows = np.load(D6R).astype(np.int64); y6 = T["r_click"][rows].astype(int); N6 = len(y6)
@@ -130,5 +144,15 @@ sys.path.insert(0, "box"); from box3_d6cal import cal_delta   # Marsellus 16:06 
 _bc = norm.ppf(rankdata(wblend(Dc, wC[have])) / (N6 + 1)); _ba = norm.ppf(rankdata(wblend(Da, wA[have])) / (N6 + 1))
 dcal, percal, pcal = cal_delta(y6, fresh, _bc, _ba, PD6); ok_d = dcal > 0 and pcal >= PBAR
 print(f"SWAPGATE {NAME} [{LINE}] D6 fresh CALIBRATED (decides): delta {dcal:+.7f} halves [{' '.join(f'{x*1e6:+.1f}' for x in percal)}]e-6 P {pcal:.3f}  {'PASS' if ok_d else 'FAIL'}", flush=True)
+# leg 5 on d6 (mia 16:33: the placebo goes through the same per-half offset refit as the arm): d6 change split B + W, W shuffled within
+# events, B permuted across events (d6 is one day), at the ARM's counts; 20 seeds through cal_delta; real calibrated delta must beat the mean.
+Dd = Da[:, jj] - Dc[:, jj]; E6 = N6 // 10; Bd = Dd.reshape(-1, 10).mean(1); Wd = Dd - np.repeat(Bd, 10)
+def pl6(seed):
+    r = np.random.default_rng(2000 + seed); wperm = (np.argsort(r.random((E6, 10)), 1) + (np.arange(E6) * 10)[:, None]).ravel()
+    Dp = Dc.copy(); Dp[:, jj] = Dc[:, jj] + Wd[wperm] + np.repeat(Bd[r.permutation(E6)], 10)
+    return cal_delta(y6, fresh, _bc, norm.ppf(rankdata(wblend(Dp, wA[have])) / (N6 + 1)), PD6, nboot=1, verbose=False)[0]
+with mp.get_context("fork").Pool(min(20, int(os.environ.get("NP", 40)))) as P: PL6 = np.array(P.map(pl6, range(20)))
+ok_v6 = dcal > PL6.mean(); ok_v = ok_v and ok_v6
+print(f"SWAPGATE {NAME} [{LINE}] LEG5 on d6 (calibrated, 20 seeds): placebo mean {PL6.mean():+.7f} sd {PL6.std():.7f}; real {dcal:+.7f}  {'PASS' if ok_v6 else 'FAIL'} -> leg 5 overall {'PASS' if ok_v else 'FAIL'}", flush=True)
 print(f"SWAPGATE {NAME} [{LINE}] seed {os.environ.get('HSEED', 0)} VERDICT: standard {ok_s} delay-weighted {ok_w} activity {ok_a} d6 {ok_d} variance-cost {ok_v} -> "
       f"{'PASS (all 5 legs)' if ok_s and ok_w and ok_a and ok_d and ok_v else 'FAIL'}", flush=True)
