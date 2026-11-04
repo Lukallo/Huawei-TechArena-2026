@@ -302,8 +302,8 @@
    "c4": "box/work/box3/c13in/box6_r84s4_va.npy",
    "c4_md5": "62a840b1",
    "c4_rows": "box/work/box3/c13in/box6_r84s4_Rva.npy",
-   "c3": null,
-   "c3_md5": null,
+   "c3": "box6_r84s4_c3_va.npy",
+   "c3_md5": "dd32562c",
    "x_c4_col_md5": "621d0f11",
    "x_c3_col_md5": "011a1a86"
   }

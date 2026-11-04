@@ -80,6 +80,15 @@ if os.environ.get("REPRO") == "1":   # mia / hattori: the CONTROL procedure on A
     w = np.mean(ws, 0); ship = json.load(open("box/work/autob/zerotest/out/meta.json"))["zerotest"]["weights"]
     diff = max(abs(float(w[j]) - ship.get(n, 0.0)) for j, n in enumerate(names))
     print(f"REPRO control-on-all-C4 vs P5 shipped weights: max |count diff| = {diff:.4f}  {'IDENTICAL' if diff < 1e-9 else 'DIFFERS'}", flush=True)
+    # wolf 11:00 gap: the post form with the shipped weights must reproduce P5's shipped val side (catches a wrong OFF / R / J file)
+    wsh = np.array([ship.get(n, 0.0) for n in names])
+    p5hat = norm.ppf(rankdata(wblend(X4, wsh)) / (N4 + 1)) + R + 0.105 * J + OFF
+    p5 = np.load("box/work/autob/zerotest/out/zerotest_va.npy").astype(np.float64)   # = box2_PROBE_P5's val side (zero test, byte-identical CSV)
+    dd = float(np.abs(p5hat - p5).max()); nr = int((np.abs(p5hat - p5) > 1e-9).sum())
+    rk = np.abs(np.round(norm.cdf(p5 - (R + 0.105 * J + OFF)) * (N4 + 1)) - rankdata(wblend(X4, wsh))).max()   # summation order can swap near-tied ranks
+    a_hat, a_p5 = AUC(y4, p5hat), AUC(y4, p5)
+    ok = rk <= 1 and abs(a_hat - a_p5) < 1e-9
+    print(f"REPRO post(shipped weights) vs P5 shipped val side: {nr} rows differ, max |d| {dd:.2e}, max |rank diff| {rk:.0f}, AUC {a_hat:.9f} vs {a_p5:.9f}  {'OK (tie order only)' if ok else 'MISMATCH'}", flush=True)
     sys.exit(0)
 rng = np.random.default_rng(int(os.environ.get("HSEED", 0))); halves = []
 for rep in range(2):
