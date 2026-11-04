@@ -147,7 +147,10 @@
    "c3_md5": "e9348d1d",
    "x_c4_col_md5": "d6d489fb",
    "x_c3_col_md5": "f5a4ca8d",
-   "c3_note": "near-twin rebuild ACCEPTED (Marsellus 11:52)"
+   "c3_note": "near-twin rebuild ACCEPTED (Marsellus 11:52)",
+   "d6": "l15_l1xm_d6_va.npy",
+   "d6_md5": "35eb2102",
+   "d6_cleared": "mia 13:05"
   },
   {
    "name": "l15_l14xm",
@@ -159,7 +162,10 @@
    "c3_md5": "41315704",
    "x_c4_col_md5": "1d5a24f9",
    "x_c3_col_md5": "38f963f9",
-   "c3_note": "near-twin rebuild ACCEPTED (Marsellus 11:52)"
+   "c3_note": "near-twin rebuild ACCEPTED (Marsellus 11:52)",
+   "d6": "l15_l14xm_d6_va.npy",
+   "d6_md5": "9faf7966",
+   "d6_cleared": "mia 13:05"
   },
   {
    "name": "rggen",
@@ -184,7 +190,10 @@
    "c3": "box2_l15_l14hg6_c3_va.npy",
    "c3_md5": "96955106",
    "x_c4_col_md5": "ecf74e89",
-   "x_c3_col_md5": "1bcc8074"
+   "x_c3_col_md5": "1bcc8074",
+   "d6": "box2_l15_l14hg6_d6_va.npy",
+   "d6_md5": "a3860877",
+   "d6_cleared": "mia 13:05"
   },
   {
    "name": "box2_j18g6x",
@@ -195,7 +204,10 @@
    "c3": "box2_j18g6x_c3_va.npy",
    "c3_md5": "359ad806",
    "x_c4_col_md5": "96d72430",
-   "x_c3_col_md5": "b2ba2ad3"
+   "x_c3_col_md5": "b2ba2ad3",
+   "d6": "box2_j18g6x_d6_va.npy",
+   "d6_md5": "6b7912fb",
+   "d6_cleared": "mia 13:05"
   },
   {
    "name": "box3_i2c_r18gb1_g6s4",
