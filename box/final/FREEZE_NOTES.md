@@ -34,3 +34,11 @@
   lost on held-out C4 and failed d6 (docs/LOOP_butch/r170read.log). Activity re-weighting does not explain the losses.
 - P5's private-side profile: every offset component P(helps on private) ≥ 0.79 (R102 lowest; docs/LOOP_butch/boot_P6.log),
   blend seed noise sd 0.0000082 (seed_spread.log) — no fragility found.
+
+## Status 16:55 UTC — FINAL PICK = RAY (box2_RAY_P5P9w04.csv)
+- **Counted file: box2_RAY_P5P9w04.csv** (md5 6e57e54a, sha256 f43319a7…; public **0.832820**, best) = rank-uniform(0.6·P5 + 0.4·P9);
+  verified: 529,390 rows, no NaN, Spearman 1.0 vs 0.6·rank(P5) + 0.4·rank(P9) rebuilt from the two shipped CSVs. Inputs = P5 + P9
+  (both in this table with all their inputs; P5's full reproduction = box3's MANIFEST_P5, P9's = build_ratkoV95 recipe + box4_L1).
+- Why: on the P5→P9 line the public curve is quadratic (3 public points; curvature 219 vs val 227) and s 0.4 sits at its maximum
+  (docs/LOOP_butch/curv*.py, multi.py). Expected private ≈ +63e-6 over P5 (P9's partly-informative pieces at 0.4 weight).
+- Further public gains need NEGATIVE extrapolation of J6 / s2pt, which fits public-split noise and costs expected private; not advised.

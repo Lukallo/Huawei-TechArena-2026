@@ -1,5 +1,6 @@
 role	name	release	size	sha256	md5	note
-FINAL (counted: best public)	box2_PROBE_P5.csv	box-candidates	24881358	02b4a6c659888daf9e447b4bfe3a8a20a72f1b5d55fad23edc2b61dfd574de7a	c38dfb6fe6379471499a83dc4b1747fb	FINAL: best public 0.832783; private ranking uses best-public submission
+FINAL (counted: best public)	box2_RAY_P5P9w04.csv	box-candidates	24881358	f43319a76d4c67da3cff1df87b5b6ceb994d700691400c0bcde44e51eecfb965	6e57e54aa103de41cf6678b9f740385f	FINAL: rank-uniform(0.6 P5 + 0.4 P9); public 0.832820 (best)
+component of FINAL (was best public until 16:4x)	box2_PROBE_P5.csv	box-candidates	24881358	02b4a6c659888daf9e447b4bfe3a8a20a72f1b5d55fad23edc2b61dfd574de7a	c38dfb6fe6379471499a83dc4b1747fb	public 0.832783; 0.6 weight in RAY
 uploaded (not counted)	box2_PROBE_P6.csv	box-candidates	24881358	66f454771c16aa2589d0169923e116dcf9247c7eda2c9e2d5c659ed7a6192536	34724c85d5345bc8173825a5d67a50e6	P5 + 0.024 s2pt; public 0.832767
 pool	pool_r6_rg.npz	main:agent-exchange/2026-11-01_adarsh-to-luka_r6_rg_pool.zip	51044743	b3be4de869726741e504b77c8b59207398d3dcd2ef684acae0fbf725f5d13882	26d29863270ac45e88c46cecaa23b8e1	base pool
 pool	pool_r6_rg.json	main:agent-exchange/2026-11-01_adarsh-to-luka_r6_rg_pool.zip	743	513421f04f79abf729c5aa62f8e17866bb62a61af9f781802399e0af6f532ea9	a2f62380e57303b49296cb8108afeebe	pool weights
@@ -107,7 +108,7 @@ offset:P7	box3_P7_off_va.npy	box-results-3	1916488	b1a04765982a7e12fbe76dd8edfcf
 offset:P7	box1c_gA5comp_dm_va.npy	box-results-3	1916488	fba531b0a721caf8882c73876e935f1f74694f9d32e0c37cf23028258658ef10	d9b601b461451bc85ec0bc976c9afd27	day-demeaned gA5c (P7/P8 use this, not box1c_gA5comp)
 offset:P7	box3_P7_off_ev.npy	box-results-3	2117688	3e9cabd32fea7afe00ef815e13ed56d0fff65fa36d90b9d5715329e1d7192181	57cfd29b6ba4b02e43b91a75992c489c	P7 full OFF column as built
 offset:P7	box1c_gA5comp_dm_ev.npy	box-results-3	2117688	7b49b822420f3b4b869ad52444bf6d3d9221e67dff5d208157ed1ac40b833517	ea83b0ab1821032152315aece05f502a	day-demeaned gA5c (P7/P8 use this, not box1c_gA5comp)
-uploaded (not counted)	box2_PROBE_P9.csv	box-candidates	24881358	b8fbff0e6ae4fbd65238ed1aa39d7554dc741117018f4bd37aa807deab0b7f59	1d6b0bf8753d75d7ba59e695078bd4f2	P9 = rank(P7 + 0.4 L1_raw)
+component of FINAL	box2_PROBE_P9.csv	box-candidates	24881358	b8fbff0e6ae4fbd65238ed1aa39d7554dc741117018f4bd37aa807deab0b7f59	1d6b0bf8753d75d7ba59e695078bd4f2	public 0.832744; 0.4 weight in RAY
 valside	box2_PROBE_P9_va.npy	box-candidates	1916488	1ecf5106196c81372680335fdb20c3597d8158a91ab82faceb6ebe3e5e9878ca	1e4040856fb73f72164622c4cdbcca72	float32
 offset:P9	box4_L1_va.npy	box-results-3	1916488	b9929cf7553b1dfc1aa26c8d6af7420a6de31adec12ec8a720ab2208bbf14d25	7fe9af0e6b9d2d169afe0fd8cea0ec16	Fable L1 raw, g 0.4
 offset:P9	box4_L1_ev.npy	box-results-3	2117688	0ce85e0909aec68ad86c296598221d31f539f2e43f6267496e0f2c4171a4ebdf	13dee16c6946514a620e734966bd8a2f	Fable L1 raw, g 0.4
