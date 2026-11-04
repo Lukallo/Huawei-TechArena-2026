@@ -579,3 +579,46 @@ as a column gives -0.000009 (3/4, noise level). No item-scale structure was foun
 - Gate.one over P5, centred and uncentred (`fm_b4_scan.out`): rep -0.000007 / -0.000002, log1p n_clicks -0.000006 / -0.000002, rep x log age -0.000007 / -0.000005, rep x shows since click -0.000006 / -0.000000, skipped re-show -0.000004 / -0.000002, log1p n_shows -0.000002 / -0.000003, log item imps -0.000004 / -0.000002, item CTR -0.000014 / -0.000008, user CTR -0.000002, log gap since last event -0.000002, last click age -0.000003, time bucket -0.000002, day type -0.000001. Noise centred -0.000008, uncentred +0.000005. P5 already prices the repeat channel.
 - Caution for anyone reshaping arrays: train.npz / eval.npz rows are NOT event-contiguous (r_ev == repeat(arange, 10) for 1.5% / 13.8% of rows). Group by r_ev and never reshape r_item(-1, 10).
 - Leak: features use train events < C4, the own slate and own history (h_ts < event) only (`fm_b4_feat.py`). Train labels are used only for the descriptive sampler statistics. Build: none.
+
+## F31 [DEAD: log p_joint over P5 -0.000002 (0/4); part orthogonal to f24 -0.000003 (0/4), early +0.000002 / late -0.000007; rare-item rows only -0.000008 (1/4)] ITEM-side (joint user x item) posterior predictive as an offset over P5 (fm-discoverer round 8, batch 2)
+**Mechanism.** F25 read the item and user predictive only over combo6. This is the first read as an offset over P5, which already holds f24.
+**Evidence (`diag/fm_d8_item.py` -> `fm_d8_item.out`; cache `data/fm_d7_item_joint_va.npy` from fm_d7_item.py).**
+- corr(log p_joint, f24) 0.9847; the orthogonal part has sd 0.77 against 4.40.
+- Over P5: -0.000002 (0/4) for the full column, -0.000003 (0/4) for the part orthogonal to f24.
+- Restricted to rows whose item has <= 5 pre-C4 event clicks (49.5% of rows by this event-only count): -0.000008 (1/4), late half -0.000018.
+- Item uncertainty adds nothing over f24 inside P5.
+**Gate/build:** none. **Leak:** as F25 (events < C4, warm-up clicks < T0).
+
+## F32 [DEAD: (u, beta_u) predictive ADD -0.000003 (2/4); orth to f24 -0.000004; between-only log P(any) -0.000010 (late -0.000020); within-only -0.000002; post-mean log beta_u -0.000003; BUA 0.25 orth +0.000002 (2/4)] Per-user choice sharpness beta_u integrated WITH u inside the outside-option MNL (between + within)
+**Mechanism.** J6 (jules) puts a per-user beta in a conditional logit: clicked events only, within-event. Here beta_u also moves P(any), because the outside option is kept. Prior log beta_u ~ N(log 14, 0.45^2), sampled with u; the IS weight is the full likelihood of events < C4. Warm-up clicks stay at a fixed beta 14: as a linear term without a normaliser they are unbounded in beta. A first run without that fix collapsed to ESS 1 and is discarded.
+**Evidence (`diag/fm_d8_ubeta.py` via `logs_feinmaster/driver_d8b.sh` (+ `driver_d8c.out` for the seed-0 rerun), 3 runs K 192, peak 1.34 GB, about 25 s each; gate `diag/fm_d8_ubeta_gate.py` -> `fm_d8_ubeta_gate.out`).**
+- Posterior mean beta_u median 9.0 (p10 6.3, p90 16.1); ESS p10 about 5 of 192.
+- Standalone AUC 0.7899 (f24 0.7911); corr with f24 0.9345; run-to-run corr 0.988.
+- All arms are at noise over P5 (numbers in the title).
+**Gate/build:** none. **Leak:** events < C4 (labels + slates), warm-up clicks < T0.
+
+## F33 [DEAD: once beta is profiled, the consideration-set MNL loses: best = plain MNL (beta 8, q 1), day-3 held-out NLL gain +0.00000/event] Consideration-set MNL (each slate item examined with prob q, then MNL with outside option over the examined items)
+**Mechanism.** A random examination set would change both the within-slate shares (the top item is sometimes missed) and how P(any) saturates. That is a different between-event structure from a temperature change. Not found in the team notes.
+**Evidence (`diag/fm_d8_consider.py` -> `fm_d8_consider.out`, `fm_d8_consider_grid1.out`; U, V = joint b14 MAP, unit u; fit on 60k day 0-2 events, held-out NLL on 60k day-3 events).**
+- At beta 10, q 0.9 beats q 1 (1.23305 vs 1.23597). That is beta misspecification: at beta 8, q 1 is best (1.21405) and every q < 1 is worse (q 0.95 1.21485, q 0.9 1.21715).
+- No val column was built.
+**Gate/build:** none. **Leak:** events < C4 only.
+
+## F34 [DEAD: standalone much stronger than f24 (AUC 0.79906 vs 0.79109) but SWAP for f24 in P5 -0.000004 (2/4); ADD -0.000008 (1/4); orth -0.000010] F24-type user posterior predictive at the held-out-NLL optimum (beta 8, c 4.0) instead of (14, 3.5)
+**Mechanism.** F33's likelihood grid shows that the unit-sphere MNL with the joint MAP U, V fits much better at beta 8 / c 4.0 than at beta 14: day-3 NLL 1.21405 vs 1.36218. F24's posterior uses beta 14, c 3.5, so a better-calibrated likelihood should give a better predictive.
+**Evidence (`fm_d8_ubeta.py` with FM_B 8, FM_C 4.0, BUA 0; `logs_feinmaster/driver_d8e.sh`, 3 runs, peak about 1.3 GB; gate `diag/fm_d8_b8_gate.py` -> `fm_d8_b8_gate.out`).**
+- Standalone AUC 0.79864-0.79909 per run (F24 0.79096), within 0.791 vs 0.788; ESS p10 26-76; corr with f24 0.983.
+- Over P5:
+  - ADD -0.000008 (1/4).
+  - Orthogonal part -0.000010.
+  - SWAP (base P5 - 0.07 f24): f24 back in +0.000075 (4/4; early +0.000033 3/4 / late +0.000103 4/4); F34 in its place +0.000071 (4/4; early +0.000033 2/4 / late +0.000098); F34 - f24 -0.000004 (2/4).
+- The blend already carries the extra standalone strength. Only the posterior averaging (F24's part) is new to P5, and it is already there.
+- Side read (time robustness of F24 in P5): f24 is positive in both halves, larger late.
+**Gate/build:** none. **Leak:** as F24.
+
+**Round 8 batch 2 verdict (12:30 UTC):**
+- Nothing is OPEN, so there is no joint stack.
+- The other two candidates were already dead on the team side (no rerun):
+  - outside-option posterior: magpie R101 (b) c_u posterior and (c) c grid;
+  - predictive variance / entropy: R106 Jensen gap +0.000008, R154 ppsd fails.
+- Over P5, model-derived posteriors beyond f24 give nothing: item side, per-user beta with outside option, consideration set, recalibrated (beta, c).

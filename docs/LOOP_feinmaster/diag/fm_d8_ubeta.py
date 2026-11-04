@@ -18,7 +18,8 @@ K = int(sys.argv[1]) if len(sys.argv) > 1 else 96
 KS = float(sys.argv[2]) if len(sys.argv) > 2 else 0.7
 SEED = int(sys.argv[3]) if len(sys.argv) > 3 else 0
 BUA = float(sys.argv[4]) if len(sys.argv) > 4 else 0.45
-B, c, d = 14.0, 3.5, 8
+B, c, d = float(_os.environ.get("FM_B", 14.0)), float(_os.environ.get("FM_C", 3.5)), 8  # F34: FM_B / FM_C override (default = F24)
+TAG = _os.environ.get("FM_TAG", "")
 C4 = T0 + 4 * DAY; NU, NI = 54456, 50000
 T = np.load(f"{_FMR}/data/train.npz"); T = {k: T[k] for k in ("r_ev", "r_user", "r_item", "r_click", "e_user", "e_ts", "h_off", "h_item", "h_ts")}
 U = np.load(f"{_FMR}/data/fm_b2_joint_b14_U.npy"); V = torch.from_numpy(np.load(f"{_FMR}/data/fm_b2_joint_b14_V.npy").astype(np.float32))
@@ -112,7 +113,7 @@ for a in range(0, Ev, 4000):
     z1 = B * torch.einsum("nd,nid->ni", mu[uu], Vv[a:b_]); l1 = torch.logsumexp(torch.cat([z1, torch.full((len(z1), 1), c)], 1), 1)
     plug[a:b_] = (z1 - l1[:, None]).numpy()
 pred = pred.ravel(); plug = plug.ravel(); pmean = pmean.ravel(); panyr = np.repeat(pany, 10)
-np.save(f"{_FMR}/data/fm_d8_ubeta_K{K}_b{BUA:g}_s{SEED}_va.npy", pred.astype(np.float32))
+np.save(f"{_FMR}/data/fm_d8_ubeta{TAG}_K{K}_b{BUA:g}_s{SEED}_va.npy", pred.astype(np.float32))
 lp = np.log(pred + 1e-12)
 std = lambda v: (v - v.mean()) / (v.std() + 1e-12)
 print(f"standalone global AUC: plug-in log p {AUC(y, plug):.5f}, Bayes pred {AUC(y, pred):.5f}; "
@@ -120,4 +121,4 @@ print(f"standalone global AUC: plug-in log p {AUC(y, plug):.5f}, Bayes pred {AUC
 print(f"event P(any) AUC for has-click: {AUC(y.reshape(-1, 10).max(1), pany):.4f}; corr(lp, plug) {np.corrcoef(lp, plug)[0, 1]:.4f}", flush=True)
 
 eb = (Wl * Bs).sum(1); print(f"posterior mean beta_u quantiles {np.round(np.percentile(eb, [1, 10, 50, 90, 99]), 2)}", flush=True)
-np.save(f"{_FMR}/data/fm_d8_ubeta_K{K}_b{BUA:g}_s{SEED}_ebeta.npy", eb.astype(np.float32))
+np.save(f"{_FMR}/data/fm_d8_ubeta{TAG}_K{K}_b{BUA:g}_s{SEED}_ebeta.npy", eb.astype(np.float32))

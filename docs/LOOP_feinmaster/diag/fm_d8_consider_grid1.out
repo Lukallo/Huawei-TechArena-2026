@@ -1,0 +1,10 @@
+  beta   10 q 1.00 c 4.85: train NLL 1.23773 held-out day-3 NLL 1.23597
+  beta   10 q 0.90 c 4.70: train NLL 1.23529 held-out day-3 NLL 1.23305
+  beta   10 q 0.75 c 4.40: train NLL 1.23532 held-out day-3 NLL 1.23407
+  beta   10 q 0.60 c 4.05: train NLL 1.24616 held-out day-3 NLL 1.24187
+  beta   10 q 0.45 c 3.50: train NLL 1.27267 held-out day-3 NLL 1.27199
+  beta   14 q 1.00 c 6.50: train NLL 1.36497 held-out day-3 NLL 1.36218
+  beta   14 q 0.90 c 6.45: train NLL 1.35151 held-out day-3 NLL 1.34727
+  beta   14 q 0.75 c 6.00: train NLL 1.31515 held-out day-3 NLL 1.31472
+Command terminated by signal 15
+fm_peak: peak 857484 KB wall 260.23 s

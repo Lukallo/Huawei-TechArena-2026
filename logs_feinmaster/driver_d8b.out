@@ -1,0 +1,8 @@
+11:48:18 skip d8_ubeta_s0 (done)
+11:48:18 start d8_ubeta_s1 (attempt 1, peak 3 GB, free 25.92 GB)
+11:48:42 done d8_ubeta_s1
+11:50:42 start d8_ubeta_s2 (attempt 1, peak 3 GB, free 26.17 GB)
+11:51:05 done d8_ubeta_s2
+11:53:05 start d8_ubeta_b25 (attempt 1, peak 3 GB, free 26.19 GB)
+11:53:33 done d8_ubeta_b25
+11:53:33 DRIVER_D8B finished

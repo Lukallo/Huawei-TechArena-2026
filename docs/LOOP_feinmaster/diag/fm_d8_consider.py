@@ -1,7 +1,7 @@
 """fm-discoverer round 8, F33: CONSIDERATION-SET MNL (each slate item examined independently with prob q, then MNL with outside
 option over the examined items) vs the plain outside-option MNL, with the joint b14 MAP U, V fixed.
 P(click i) = q * E_{S ~ Bern(q) on the other 9} [ e^{z_i} / (e^c + e^{z_i} + sum_{j in S} e^{z_j}) ], z = beta u.v (MC, M masks).
-Step 1 (likelihood): (q, c, beta) fitted by grid on events in days 0-2, NLL read on day-3 events (< C4); MNL = q 1.
+Step 1 (likelihood; grid1 = beta 10/14/20 x q 1..0.45 in fm_d8_consider_grid1.out, best at the beta 10 edge, so this grid): (q, c, beta) fitted by grid on events in days 0-2, NLL read on day-3 events (< C4); MNL = q 1.
 Step 2 (only if the held-out NLL improves): val predictive under the consideration model at the MAP u, gated over P5 as
 log p and as (log p_consider - log p_MNL), with early/late halves.
 Leak-free: U, V fitted on events < C4 + warm-up clicks < T0; parameters fitted on events < C4; val labels only in AUCs / g.
@@ -57,8 +57,8 @@ tr = rng.choice(tr, 60000, replace=False); te = rng.choice(te, 60000, replace=Fa
 cs_tr, cs_te = cos_ev(tr), cos_ev(te)
 Y_tr, Y_te = torch.from_numpy(yev[tr].astype(np.float32)), torch.from_numpy(yev[te].astype(np.float32))
 res = []
-for beta in (10.0, 14.0, 20.0):
-    for q in (1.0, 0.9, 0.75, 0.6, 0.45):
+for beta in (6.0, 8.0, 10.0, 12.0):
+    for q in (1.0, 0.95, 0.9, 0.85, 0.8):
         cbest = min(np.arange(1.0, 8.01, 0.25), key=lambda c: nll(cs_tr, Y_tr, q, c, beta))
         cbest = min(np.arange(cbest - 0.2, cbest + 0.201, 0.05), key=lambda c: nll(cs_tr, Y_tr, q, c, beta))
         a_, b_ = nll(cs_tr, Y_tr, q, cbest, beta), nll(cs_te, Y_te, q, cbest, beta)

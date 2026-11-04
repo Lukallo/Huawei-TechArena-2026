@@ -1,0 +1,22 @@
+  beta    6 q 1.00 c 3.25: train NLL 1.24322 held-out day-3 NLL 1.24191
+  beta    6 q 0.95 c 3.15: train NLL 1.24648 held-out day-3 NLL 1.24520
+  beta    6 q 0.90 c 3.10: train NLL 1.25032 held-out day-3 NLL 1.24892
+  beta    6 q 0.85 c 3.05: train NLL 1.25491 held-out day-3 NLL 1.25336
+  beta    6 q 0.80 c 2.95: train NLL 1.26003 held-out day-3 NLL 1.25860
+  beta    8 q 1.00 c 4.00: train NLL 1.21531 held-out day-3 NLL 1.21405
+  beta    8 q 0.95 c 3.95: train NLL 1.21606 held-out day-3 NLL 1.21485
+  beta    8 q 0.90 c 3.85: train NLL 1.21814 held-out day-3 NLL 1.21715
+  beta    8 q 0.85 c 3.80: train NLL 1.22090 held-out day-3 NLL 1.22102
+  beta    8 q 0.80 c 3.75: train NLL 1.22460 held-out day-3 NLL 1.22291
+  beta   10 q 1.00 c 4.85: train NLL 1.23773 held-out day-3 NLL 1.23597
+  beta   10 q 0.95 c 4.80: train NLL 1.23736 held-out day-3 NLL 1.23622
+  beta   10 q 0.90 c 4.70: train NLL 1.23529 held-out day-3 NLL 1.23305
+  beta   10 q 0.85 c 4.60: train NLL 1.23495 held-out day-3 NLL 1.23398
+  beta   10 q 0.80 c 4.55: train NLL 1.23513 held-out day-3 NLL 1.23389
+  beta   12 q 1.00 c 5.65: train NLL 1.29121 held-out day-3 NLL 1.28903
+  beta   12 q 0.95 c 5.70: train NLL 1.29122 held-out day-3 NLL 1.28917
+  beta   12 q 0.90 c 5.65: train NLL 1.28403 held-out day-3 NLL 1.28010
+  beta   12 q 0.85 c 5.55: train NLL 1.27843 held-out day-3 NLL 1.27768
+  beta   12 q 0.80 c 5.35: train NLL 1.27432 held-out day-3 NLL 1.27126
+best by train NLL (8.0, 1.0, np.float64(3.999999999999999), 1.2153071614583333, 1.2140458658854167); best MNL (8.0, 1.0, np.float64(3.999999999999999), 1.2153071614583333, 1.2140458658854167); held-out gain +0.00000 per event
+fm_peak: peak 857520 KB wall 646.04 s

@@ -491,3 +491,7 @@ Gate: s0 = fm_a1joint14_va (A1 + 0.105 cen(j14)), Gate.one 4 user folds; noise -
   to box-results by ~18:00 UTC; ask Nihal before any note to main.
 - Realistic read: target +0.00015-0.00025 honest over P5; the team's own offset stack (P7/P9) found +0.00025 val that did not carry.
 - fm-bomb-4 (11:54): FB4.1 horizon / event-composition corrections over P5 DEAD (best dev^2 +0.000009 3/4 but early -0.000025 / late +0.000023); FB4.2 sampler re-show of clicked items DEAD (13 label-free columns <= +0.000000; noise +0.000005). Its warning 'rows not grouped by event' is a FALSE ALARM: checked 11:58, eval.npz 52,939 runs = 52,939 events, train.npz 686,824 = 686,824, every 10-row block uniform (1.0), pool va rows too; A1/A2/F24 eval columns are fine.
+- Round 8 batch 2 (discoverer, done ~12:35): F31 item-side predictive over P5 -0.000002 (0/4); F32 per-user beta_u + outside option -0.000003 (2/4);
+  F33 consideration-set MNL: plain MNL best (NLL +0.00000); F34 F24 posterior at NLL-optimal beta 8 / c 4.0: standalone 0.79906 (f24 0.79109) but ADD
+  -0.000008 (1/4), swap for f24 -0.000004. Side read: f24 inside P5 is positive in both halves (early +0.000033 / late +0.000103).
+  **Round 8 close: 8 items + 2 bomb items, all DEAD over P5; nothing to build or hand over.** Realistic read: no +0.0001 from new columns today.
