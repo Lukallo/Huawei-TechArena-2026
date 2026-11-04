@@ -105,6 +105,7 @@ if UTAU > 0:
     if MODE == 'va': _vts[vu] = T['e_ts'][T['r_ev'][ri]]
     else: _vts[E['e_user'].astype(np.int64)] = E['e_ts']
     _d = np.where(_last >= 0, (_vts - _last) / 3600.0, 1e3); temp_u = np.exp(-_d / UTAU).astype(np.float32); say(f'temp_u median {np.median(temp_u[np.unique(vu)]):.3f}')
+MIX = float(os.environ.get('MIX', 0)); MIXK = float(os.environ.get('MIXK', 0.3))
 need = np.unique(vu); pred = np.zeros(len(vu)); plug = np.zeros(len(vu)); pany = np.zeros(len(vu) // 10)
 vo = np.argsort(vu, kind='stable'); vus = vu[vo]; voff = np.searchsorted(vus, np.arange(NU + 1))
 for s0 in range(0, len(need), 3000):
@@ -113,20 +114,30 @@ for s0 in range(0, len(need), 3000):
     rows = np.concatenate([np.arange(off[u], off[u + 1]) for u in us]); lu = torch.from_numpy(loc[AUs.numpy()[rows]])
     eps = rng.standard_t(TDF, (len(us), K)) if TDF > 0 else rng.standard_normal((len(us), K))
     Au = torch.from_numpy((a + SA * eps).astype(np.float32)); Bu = BLu[torch.from_numpy(us)][:, None]
+    if MIX:
+        Sm2 = torch.from_numpy(vmf(mu[us], np.maximum(kap[us] * MIXK, 0.5), K)); PI = torch.from_numpy(rng.beta(MIX, MIX, (len(us), K)).astype(np.float32))
+        lq2 = torch.from_numpy((np.maximum(kap[us] * MIXK, 0.5)).astype(np.float32))[:, None] * torch.einsum('nkd,nd->nk', Sm2, mu_t[us])
     zr = Au[lu] + Bu[lu] * torch.einsum('rd,rkd->rk', Vn[AIs[rows]], Sm[lu])
-    lli = AYs[rows][:, None] * logF(zr) + (1 - AYs[rows])[:, None] * log1mF(zr)
+    if MIX:
+        zr2 = Au[lu] + Bu[lu] * torch.einsum('rd,rkd->rk', Vn[AIs[rows]], Sm2[lu]); pm = (PI[lu] * Fz(zr) + (1 - PI[lu]) * Fz(zr2)).clamp(1e-7, 1 - 1e-7)
+        lli = AYs[rows][:, None] * torch.log(pm) + (1 - AYs[rows])[:, None] * torch.log1p(-pm)
+    else:
+        lli = AYs[rows][:, None] * logF(zr) + (1 - AYs[rows])[:, None] * log1mF(zr)
     ll = torch.zeros(len(us), K).index_add_(0, lu, AWs[rows][:, None] * lli)
     ll = ll * torch.from_numpy(temp_u[us])[:, None]
     lq = torch.from_numpy(kap[us].astype(np.float32))[:, None] * torch.einsum('nkd,nd->nk', Sm, mu_t[us])
-    lw = ll - lq; lw = lw - lw.max(1, keepdim=True).values; w = torch.exp(lw); w = w / w.sum(1, keepdim=True)
+    lw = ll - lq - (lq2 if MIX else 0); lw = lw - lw.max(1, keepdim=True).values; w = torch.exp(lw); w = w / w.sum(1, keepdim=True)
     vr = np.concatenate([vo[voff[u]:voff[u + 1]] for u in us]); lv = torch.from_numpy(loc[vu[vr]])
     zv = Au[lv] + Bu[lv] * torch.einsum('rd,rkd->rk', Vn[vi[vr]], Sm[lv])
-    pred[vr] = (w[lv] * Fz(zv)).sum(1).numpy()
-    evr = vr // 10; ue, ie = np.unique(evr, return_inverse=True); sl = torch.zeros(len(ue), K).index_add_(0, torch.from_numpy(ie), log1mF(zv))
+    if MIX:
+        zv2 = Au[lv] + Bu[lv] * torch.einsum('rd,rkd->rk', Vn[vi[vr]], Sm2[lv]); FV = PI[lv] * Fz(zv) + (1 - PI[lv]) * Fz(zv2)
+    else: FV = Fz(zv)
+    pred[vr] = (w[lv] * FV).sum(1).numpy()
+    evr = vr // 10; ue, ie = np.unique(evr, return_inverse=True); sl = torch.zeros(len(ue), K).index_add_(0, torch.from_numpy(ie), torch.log1p(-FV.clamp(max=1 - 1e-7)))
     pany[ue] = (w[torch.from_numpy(loc[vu[ue * 10]])] * (1 - torch.exp(sl))).sum(1).numpy()
     plug[vr] = Fz(a + BLu[torch.from_numpy(vu[vr])] * (Un_[torch.from_numpy(vu[vr])] * Vn[vi[vr]]).sum(1)).numpy()
 lg = lambda p: np.log(p + 1e-9) - np.log(1 - p + 1e-9); std = lambda v: ((v - v.mean()) / v.std()).astype(np.float32)
-tg = os.environ.get('TAG') or f'{LINK}_bl{BL:g}_sa{SA:g}' + (f'_t{TDF:g}' if TDF else '') + (f'_bua{BUA:g}' if BUA else '') + (f'_rt{RTAU:g}_fl{RFL:g}' if RTAU else '') + (f'_ut{os.environ.get("UTAU")}' if float(os.environ.get('UTAU', 0)) else '') + (f'_s{SEED}' if SEED else '')
+tg = os.environ.get('TAG') or f'{LINK}_bl{BL:g}_sa{SA:g}' + (f'_t{TDF:g}' if TDF else '') + (f'_bua{BUA:g}' if BUA else '') + (f'_rt{RTAU:g}_fl{RFL:g}' if RTAU else '') + (f'_ut{os.environ.get("UTAU")}' if float(os.environ.get('UTAU', 0)) else '') + (f'_mix{MIX:g}k{MIXK:g}' if MIX else '') + (f'_s{SEED}' if SEED else '')
 np.save(f'{OUTD}/jpp_{tg}_{MODE}.npy', std(lg(pred))); np.save(f'{OUTD}/jany_{tg}_{MODE}.npy', np.repeat(pany, 10).astype(np.float32)); np.save(f'{OUTD}/jraw_{tg}_{MODE}.npy', pred.astype(np.float32))
 msg = f'saved {tg}_{MODE}: rows {len(pred):,}, mean p {pred.mean():.4f}'
 if MODE == 'va':
