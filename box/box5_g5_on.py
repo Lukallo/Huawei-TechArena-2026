@@ -8,5 +8,8 @@ root = os.path.dirname(os.path.abspath(__file__)); src = open(os.path.join(root,
 old = "F = cols(END_TR, Rte, S_te); Ate = np.column_stack([F[n] for n in NAMES]).astype(np.float32)"
 assert src.count(old) == 1, "test-block line"
 src = src.replace(old, "if len(Rte): " + old + "\nelse: Ate = np.zeros((0, len(NAMES)), np.float32); say('  test block EMPTY (twin): Ate has 0 rows')")
+fin = "assert np.isfinite(Ftr).all() and np.isfinite(Ate).all()"
+assert src.count(fin) == 1, "finite assert"
+src = src.replace(fin, "_nf = ~np.isfinite(Ftr)\nif _nf.any():\n    for _j, _n in enumerate(NAMES):\n        if _nf[:, _j].any(): say(f'  NON-FINITE {_n}: {int(_nf[:, _j].sum()):,} rows; by block ' + str([(int(d), int(_nf[blk == d, _j].sum())) for d in np.unique(blk)]))\n    np.save(OUT + '.Ftr_nonfinite_debug.npy', Ftr)\n" + fin)
 sys.argv = [os.path.join(root, "box3_g5_extra.py")] + sys.argv[1:]; sys.path.insert(0, root)
 exec(compile(src, "box3_g5_extra.py+empty-test", "exec"), {"__name__": "__main__", "__file__": sys.argv[0]})
