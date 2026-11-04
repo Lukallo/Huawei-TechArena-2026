@@ -1,0 +1,7 @@
+bu02 g 0.06 vs P5: in-sample +0.000033 | priv70 B2000 mean +0.000033 P 0.972 p5 +0.000005
+bu02 g 0.075 vs P5: in-sample +0.000042 | priv70 B2000 mean +0.000041 P 0.988 p5 +0.000010
+bu02 g 0.09 vs P5: in-sample +0.000043 | priv70 B2000 mean +0.000042 P 0.955 p5 +0.000000
+bu03 g 0.06 vs P5: in-sample +0.000038 | priv70 B2000 mean +0.000037 P 0.964 p5 +0.000003
+bu03 g 0.075 vs P5: in-sample +0.000046 | priv70 B2000 mean +0.000046 P 0.971 p5 +0.000007
+bu03 g 0.09 vs P5: in-sample +0.000047 | priv70 B2000 mean +0.000046 P 0.939 p5 -0.000003
+bu03 g 0.075 vs P6: in-sample +0.000045 | priv70 B2000 mean +0.000045 P 0.969 p5 +0.000005

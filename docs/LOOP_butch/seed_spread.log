@@ -1,0 +1,11 @@
+seed 0: in-sample 0.819354 (vs P5 +0.0000000) honest 0.819286 halves [0.819252 0.819319] | spearman vs P5 1.000000
+seed 1: in-sample 0.819363 (vs P5 +0.0000088) honest 0.819270 halves [0.819214 0.819325] | spearman vs P5 0.999986
+seed 2: in-sample 0.819362 (vs P5 +0.0000082) honest 0.819283 halves [0.819233 0.819334] | spearman vs P5 0.999987
+seed 3: in-sample 0.819353 (vs P5 -0.0000014) honest 0.819285 halves [0.819245 0.819324] | spearman vs P5 0.999987
+seed 4: in-sample 0.819360 (vs P5 +0.0000055) honest 0.819286 halves [0.819254 0.819318] | spearman vs P5 0.999991
+seed 5: in-sample 0.819348 (vs P5 -0.0000059) honest 0.819296 halves [0.819262 0.81933 ] | spearman vs P5 0.999987
+seed 6: in-sample 0.819361 (vs P5 +0.0000068) honest 0.819282 halves [0.819244 0.81932 ] | spearman vs P5 0.999985
+seed 7: in-sample 0.819359 (vs P5 +0.0000048) honest 0.819295 halves [0.819258 0.819332] | spearman vs P5 0.999983
+SPREAD in-sample sd 0.0000052 range 0.0000147 | honest sd 0.0000082 range 0.0000268 mean 0.819285
+weight sd per member (/48): {'tsfx24g': 0.0057, 'mnlx_tsf_k20_seed0': 0.0054, 'mnlx_warm_k12_seed0': 0.0054, 'tsfx20g': 0.0079, 'tsfx16g': 0.0079, 'box5_r18_k20g6': 0.0069, 'l15_l14xm': 0.0065, 'box2_l15_l14hg6': 0.0054, 'box2_j18g6x': 0.0054, 'box3_i2c_r18gb1_g6s4': 0.011, 'box4_mnlx_g6s23s4': 0.005, 'rgxg6': 0.0074, 'box6_j26k24r18gs4': 0.0175, 'box5_r18j40dk16s4': 0.0142, 'box6_r84s4': 0.008}
+bag-128 (all 8 seeds pooled): in-sample 0.819359 honest 0.819288 [0.819247 0.819328]
