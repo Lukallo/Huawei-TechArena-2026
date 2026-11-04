@@ -200,3 +200,4 @@ owns: rglgb rinse (R1-R4), Q49 (BPMF/WALS sibling of rglgb), Q50 (LightGCN), B6/
 - 2026-11-04 04:04 UTC magpie Fable6 DEAD set: f24 posterior variants (EM, unnormalised U, contamination, zero-inflation, consistency beta, item intercepts in joint MAP, predictive-only beta); posterior saturated.
 - 2026-11-04 04:05 UTC magpie R45 (Langevin posterior-predictive features) DEAD on real data (osprey: twin +0.024 -> real +0.0007 = count control).
 - 2026-11-04 04:26 UTC magpie R146/R151 swap: val-confirmed but REVERSES on fresh day 6 (box5 R152, -0.00010) -> demoted, not in the next build. R162 one-sided beta CLAIMED (pending day-6 arm).
+- 2026-11-04 04:35 UTC magpie R162 DEAD (one-sided per-user beta fails day 6, -0.000063); per-user-beta line closed (R146/R151 demoted, R162 dead).
