@@ -1,0 +1,4 @@
+component	day0	day1	day2	mean_g	signs	verdict
+i_age_x_h_len_W	7e-06	7.6e-05	5.1e-05	-0.017	+++	stable real
+i_age_x_h_len_E	0.0	1e-06	0.000206	-0.013	+++	stable real
+i_limp_x_i_ctr_W	2.3e-05	-2.3e-05	5.6e-05	0.016	+-+	day1 negative: fragile

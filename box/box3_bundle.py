@@ -28,6 +28,11 @@ gA = {"taste_r25_x_i_lclk_W": 0.025, "taste_r25_x_u_lev_W": 0.0175, "i_lastclk_x
 gAcomp = sum(g * ld(f"box/work/gA/box1_gA_{c}_va.npy") for c, g in gA.items())
 COMP = {"pt3s2": std(ld("box/work/vin/vincent_pt3s2_va.npy")), "tb14max": std(ld("box/work/gA/box2_gE_tb14max_va.npy")),
         "gA5": std(gAcomp), "ixnact": std(ld("box/work/joint/ixn_act_within_va.npy"))}
+_nva = len(np.load("adx/pool_rg/pool_r6_rg.npz")["va_rowidx"])   # oldboy 02:51: every column must be in pool va_rowidx order
+for _k, _v in {"f24": f24, "bu3": bu3, "R": R, "J": J, **COMP}.items():
+    assert len(_v) == _nva, f"{_k}: {len(_v)} rows != pool va {_nva}"
+    assert np.isfinite(_v).all(), f"{_k}: non-finite"
+assert all(np.allclose(np.ptp(v.reshape(-1, 10), 1), 0) for v in (COMP["tb14max"],)), "event column not constant within events: row order?"
 GRID = np.round(np.arange(-0.02, 0.0801, 0.005), 4); SWAPG = np.round(np.arange(0.0, 0.1401, 0.01), 3)
 y = G.y.astype(int); N = len(y); E = N // 10
 G.kept = json.load(open("box/work/box3/repro/kept_combo14a_local.json")); Sv = G.pool("va"); X = np.column_stack([Sv[n][0] for n in Sv]).astype(np.float64)

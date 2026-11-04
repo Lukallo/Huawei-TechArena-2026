@@ -13,12 +13,13 @@ import numpy as np
 t0 = time.time(); say = lambda *a: print(f"[{time.time() - t0:5.0f}s]", *a, flush=True)
 SIDE = sys.argv[1]; OUT = "box/work/gridE"; os.makedirs(OUT, exist_ok=True)
 T0, DAY, H = 1737331200, 86400, 3600.0
-CUT = 1737676800 if SIDE == "val" else 1737936000
+CUT = {"val": 1737676800, "eval": 1737936000, "d6": 1737849600}[SIDE]   # d6: R152 fresh split (box5's day-6 rows, cut C6)
 T = np.load("data/train.npz"); r_ev, r_user, r_item, r_click = T["r_ev"], T["r_user"].astype(np.int64), T["r_item"].astype(np.int64), T["r_click"]
 e_ts, e_user, h_off, h_item, h_ts = T["e_ts"].astype(np.int64), T["e_user"].astype(np.int64), T["h_off"], T["h_item"].astype(np.int64), T["h_ts"].astype(np.int64)
 NI = int(r_item.max()) + 1
-if SIDE == "val":
-    vri = np.load("adx/pool_rg/pool_r6_rg.npz")["va_rowidx"].astype(np.int64)
+if SIDE in ("val", "d6"):
+    vri = (np.load("adx/pool_rg/pool_r6_rg.npz")["va_rowidx"] if SIDE == "val"
+           else np.load("/home/dcvetkovic/work/perftest/combo_in/box5_d6_rows.npy")).astype(np.int64)
     EV = r_ev[vri][::10]; assert (r_ev[vri].reshape(-1, 10) == EV[:, None]).all()
     eu, ets = e_user[EV], e_ts[EV]; slate = r_item[vri].reshape(-1, 10)
     hoff = np.stack([h_off[EV], h_off[EV + 1]], 1); HI, HT = h_item, h_ts
@@ -111,7 +112,7 @@ say("repeat counts done")
 
 # ---------- taste alignment (Rocchio user = mean of own-history item vectors, else past-click items; cos with slate items)
 src = {"lw": f"box/work/k24/sphfit_c{CUT}_k24_lw.npy", "r25": f"box/work/i2c_r25gb1/sphfit_c{CUT}_k24_r25gb1.npy",
-       "b14": ("box/work/r101/joint_b14.npz" if SIDE == "val" else "box/work/r101/joint_ev_b14.npz")}
+       "b14": {"val": "box/work/r101/joint_b14.npz", "eval": "box/work/r101/joint_ev_b14.npz", "d6": "box/work/r101c6/joint_b14.npz"}[SIDE]}
 for nm, p in src.items():
     V = (np.load(p)["V"] if p.endswith(".npz") else np.load(p)).astype(np.float64)
     V = V / (np.linalg.norm(V, axis=1, keepdims=True) + 1e-12)
@@ -123,6 +124,10 @@ for nm, p in src.items():
     S = np.einsum("ek,ejk->ej", U, V[slate])
     add(f"t_{nm}_mean", S.mean(1)); add(f"t_{nm}_sd", S.std(1)); add(f"t_{nm}_max", S.max(1)); add(f"t_{nm}_min", S.min(1))
     add(f"t_{nm}_top3", np.sort(S, 1)[:, -3:].mean(1)); add(f"t_{nm}_upos", (S > 0).sum(1))
+    # round 2 (Marsellus 02:23): quantiles, #items with cos > 0.5, popularity-weighted taste mean
+    add(f"t_{nm}_q25", np.quantile(S, 0.25, axis=1)); add(f"t_{nm}_q75", np.quantile(S, 0.75, axis=1))
+    add(f"t_{nm}_n05", (S > 0.5).sum(1))
+    wp = lg(i_imp)[slate]; add(f"t_{nm}_popw", (S * wp).sum(1) / np.maximum(wp.sum(1), 1e-9))
     say(f"taste {nm} done")
 
 # ---------- time

@@ -58,6 +58,12 @@ for r in rows:
     except Exception as e:
         print(f"skip {r['component']}: {e}", flush=True)
 comps.sort(key=lambda c: -c["conf"])
+_seen = set(); _d = []
+for c in comps:                                     # registry may list the same file twice (re-gates / release fixes): keep the best row
+    k = os.path.basename(c["va"])
+    if k in _seen: continue
+    _seen.add(k); _d.append(c)
+comps = _d
 print(f"{stamp} confirmed P5 components: {[c['name'] for c in comps]}", flush=True)
 
 sys.argv = ["gate.py", "show"]

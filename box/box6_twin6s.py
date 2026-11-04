@@ -93,7 +93,8 @@ def excess_var(has, users):
 def true_var(Pany, users):
     n = np.bincount(users, minlength=NU); k = np.bincount(users, weights=Pany, minlength=NU); ok = n >= 10
     return float((k[ok] / n[ok]).var())
-tgt = dict(has=float(Yb.any(1).mean()), rep=float(Yr[REPr].mean()), xvar=excess_var(Yb.any(1).astype(float), eu))
+tgt = dict(has=float(Yb.any(1).mean()), rep=float(Yr[REPr].mean()), xvar=excess_var(Yb.any(1).astype(float), eu),
+           empty=float(Yb.any(1)[Lr == 0].mean()))
 log(f'real targets {tgt}')
 guard('after fit')
 
@@ -292,6 +293,36 @@ for it in range(6):
     P['beta'] = float(P['beta'] * ((tgtB['taste'] - .5) / (mB['taste'] - .5)) ** 2.0)
     rate_used = np.clip(rate_used * np.where(rep_by_L > 0, rate_real / np.maximum(rep_by_L, 1e-6), 1), 0, 0.5)
 
+if STATEL:
+    # final outside-constant calibration for the engagement state AND empty-history users (calib_c has neither)
+    def probe_c0(P_, lo, hi, n=5):
+        for _ in range(n):
+            mid = (lo + hi) / 2.0
+            St = simulate(dict(P_, c0=mid), Cf, Cw, rate_used); h = float(St['y'].any(1).mean())
+            log(f'   state c0 probe {mid:.3f}: has {h:.4f} (target {tgt["has"]:.4f})')
+            if h > tgt['has']: lo = mid
+            else: hi = mid
+        return (lo + hi) / 2.0
+    P['c0'] = probe_c0(P, P['c0'] - 2.0, P['c0'] + 12.0)
+    for it_e in range(3):
+        lo, hi = EMPTY - 8.0, EMPTY + 4.0
+        for _ in range(5):
+            mid = (lo + hi) / 2.0; EMPTY = mid
+            St = simulate(P, Cf, Cw, rate_used); Le = St['Lev']; he = float(St['y'].any(1)[Le == 0].mean())
+            log(f'   empty probe {mid:.3f}: empty_has {he:.4f} (target {tgt["empty"]:.4f})')
+            if he > tgt['empty']: lo = mid
+            else: hi = mid
+        EMPTY = (lo + hi) / 2.0
+        P['c0'] = probe_c0(P, P['c0'] - 2.0, P['c0'] + 2.0)
+        St = simulate(P, Cf, Cw, rate_used); Le = St['Lev']
+        log(f'   state iter {it_e}: c0 {P["c0"]:.3f} empty {EMPTY:.3f} has {float(St["y"].any(1).mean()):.4f}'
+            f' empty_has {float(St["y"].any(1)[Le == 0].mean()):.4f}')
+    Psim = dict(P)
+    S = simulate(P, Cf, Cw, rate_used)
+    hitE = S['y'].any(1); ce = np.flatnonzero(hitE); ck = S['y'][ce].argmax(1)
+    S['cl_u'] = np.r_[Wu, eu[ce]]; S['cl_i'] = np.r_[S['wclk'], S['C'][ce, ck]]; S['cl_t'] = np.r_[Wts, ets[ce]]
+    log(f'   final state c0 {P["c0"]:.3f} empty {EMPTY:.3f}: has {S["y"].any(1).mean():.4f}'
+        f' empty_has {float(S["y"].any(1)[S["Lev"] == 0].mean()):.4f}')
 np.savez(f'{OUT}/twin.npz', C=S['C'], y=S['y'], p=S['p'], rep=S['rep'], Lev=S['Lev'], rnk=S['rnk'],
          cl_u=S['cl_u'], cl_i=S['cl_i'], cl_t=S['cl_t'], Cw=Cw, Wu=Wu, Wts=Wts, wclk=S['wclk'])
 np.savez(f'{OUT}/truth.npz', Q=LNI, U=Ut, V=V, Vhat=Vhat, PI=PI.astype(F32), LPI=LPI, pg=pg, E=Etrue, G=Ga, lab=laba, mg=mg,
