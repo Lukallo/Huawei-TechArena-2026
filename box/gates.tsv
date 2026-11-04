@@ -1,0 +1,4 @@
+time_utc	owner	component	kind	base	sel_delta	conf_delta	conf_halves	P_conf	g	va_file	va_md5	ev_file	ev_md5	release	status	note
+2026-11-04 01:51	box4	R146 f24bu03 swap	posterior-swap	P5	+0.000036	+0.000047	+,+	0.986	0.085	magpie_f24bu03_va.npy	f3bd5a46	magpie_f24bu03_ev.npy	dcba31f7	box-results	confirmed	replaces 0.07 fm_f24; saturated ~+0.00004
+2026-11-04 02:10	vincent	pt3s2 pop x taste avg	within-interaction	P5	+0.000058	+0.000062	+,+	1.000	0.025	vincent_pt3s2_va.npy	ca27e0dd	vincent_pt3s2_ev.npy	00599b24	loop-vincent@e4d734a	confirmed	replaces 0.024 s2pt; needs mirror to a release
+2026-11-04 02:06	box2	gE t_b14_max	event-level	P5	+0.000025	+0.000025	+,+	0.933	0.0175	box2_gE_tb14max_va.npy	80f34c48	box2_gE_tb14max_ev.npy	db24024c	box-results	confirmed	slate max taste cos (joint-b14 V)
