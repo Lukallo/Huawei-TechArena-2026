@@ -20,6 +20,9 @@ loop-lee research_notes/2026-11-04_lee_cn_sources.md: top 15 confirmed (registra
 ## Candidate files
 - **P5 = box2_PROBE_P5.csv** (md5 c38dfb6f), https://github.com/Lukallo/Huawei-TechArena-2026/releases/download/box-candidates/box2_PROBE_P5.csv = P4 + 0.034 W6b. box3 precheck PASS (sha256 re-download 02b4a6c6, val 0.81935 vs P4 0.81932). Expected ~+0.00002 over P4 (inside public noise).
 
+## P6 BUILT + 3 independent prechecks PASS (01:22-01:27 UTC)
+**box2_PROBE_P6.csv md5 34724c85**, https://github.com/Lukallo/Huawei-TechArena-2026/releases/download/box-candidates/box2_PROBE_P6.csv = P5 + 0.024 box4_s2pt. val 0.81940 (P5 0.81935). Expected ~0.83282.
+
 ## P6 candidate (01:10 UTC)
 P6 = P5 + 0.024 x box4_s2pt (item popularity x taste, within-event): +0.000042 on P5 (4/4, bootstrap P 0.966). box3 building, box4 prechecking. If it carries: ~0.83282 -> Luka's 0.8328 target.
 
