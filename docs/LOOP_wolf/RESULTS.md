@@ -195,3 +195,12 @@ Alone 0.79194 (W6b 0.78005); corr W6b 0.931, F24 0.838. On P5: ADD g 0 on all ha
 (refit, b14-started) item side.
 
 ## R166: W6b per rg frame cut (Marsellus 08:05) — building (k = 1..6, frames = all train events in [Ck, Ck + 1 d), start V < Ck)
+
+## J6w (pre-registered 09:0x): jules's J6 conditional-logit user posterior with W6b's logistic-joint item side as V — passes alone, REDUNDANT with J6
+Recipe = jules_cl.py exactly (B12 / BUA 0.45 / K 96 / KS 0.7, 8 IS seeds, within-event-demeaned log predictive share, std per side) with V =
+W6b's logistic joint V (C4 va, C6 d6) and the unit Rocchio centre over that V. Corr F24 0.82, W6b 0.86, **J6 (clbu045n8) 0.935 va / 0.923 d6**.
+VAL ADD on P5: select +1.16 / **confirm +2.31e-5 [+3.1 +1.5], P 0.922, p10 +0.16e-5** (PASS). D6 ADD (box5 family + f24 / R102 / W6b refit per
+half): [+2.0 -3.2 | +3.1 +0.7]e-5, **confirm +1.90e-5, boot P 0.910, p10 +0.09e-5** (PASS; within-part = the whole column, sign +).
+On top of J6 (P5 + 0.03 J6): ADD -1.22 / +0.16 (P 0.59); SWAP for J6 -1.13 / +0.14 (P 0.55). VERDICT: same signal as J6 with a different V;
+carries nothing J6 doesn't; do not add. (J6 itself on d6 +6.7e-5 >> J6w +1.9e-5: b14 V is the better item side for this posterior.)
+R166 frames: all 6 delivered; box3's R166 member DEAD on the true-swap gate (09:34).
