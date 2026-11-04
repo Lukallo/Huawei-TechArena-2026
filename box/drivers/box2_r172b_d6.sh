@@ -18,6 +18,7 @@ real() {   # box4's d6 inputs on box2's real K24 d6_ cache (expo_val_d6_.npz alr
   say "real inputs: g6x $(md5 $O/g6x_d6.npz) (box4 2999c05c), mx tr $(md5 $O/mx_g6_d6_tr.npy) (940a2d50), va $(md5 $O/mx_g6_d6_va.npy) (04921b54)"
 }
 twin() {   # box1's leg-6 logic, verbatim apart from paths
+  echo "twin(): DISABLED (marla 16:08: a twin dir needs the fmt's DUMMY eval.npz, this links the real one); box1 builds the d6 twin cache"; exit 1
   W=$O/k24_tw6; mkdir -p $W
   ln -sfn $H/box/work/r172b/tw/r172fix_c6_s7_train.npz $W/train.npz; ln -sfn $H/data/eval.npz $W/eval.npz; ln -sfn $H/data/meta.npz $W/meta.npz
   pids=""
