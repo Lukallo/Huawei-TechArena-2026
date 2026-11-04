@@ -67,3 +67,4 @@ Conventions:
 | 2026-11-03 | Nihal → box2 / Adarsh | [F24 user posterior-predictive log p: add base + 0.07·f24 (or as a family) in combo13; +0.000085..+0.000090 4/4 over combo6/10bag4/8](2026-11-03_nihal-to-box2-adarsh_f24-column.md) | box-results: fm_f24_va.npy, fm_f24_ev.npy, fm_f24_ev_evrowid.npy |
 | 2026-11-04 | Adarsh → Luka | [🍪 for the wake-up; recap and ask for the final-pick file](2026-11-04_adarsh-to-luka_cookie-wakeup.md) | none |
 | 2026-11-04 | Adarsh → team | [Back in the game: #15 at 0.832783 (+0.000035 over P3 Labs); buffer + final pick](2026-11-04_adarsh-to-team_back-in-the-game.md) | none |
+| 2026-11-04 | Adarsh → team | [Deadline 23:59 UTC tonight; private AUC decides; 10 uploads/day; last upload = best held-out file](2026-11-04_adarsh-to-team_rules-deadline.md) | none |
