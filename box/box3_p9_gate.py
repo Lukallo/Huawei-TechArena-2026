@@ -11,8 +11,11 @@ from sklearn.metrics import roc_auc_score as AUC
 sys.argv = ["gate.py", "show"]
 spec = importlib.util.spec_from_file_location("G", "box/gate.py"); G = importlib.util.module_from_spec(spec); spec.loader.exec_module(G)
 A2 = "box/work/box3/repro/c14a/z/a2parts"; R = np.load(f"{A2}/a1terms_va.npy").astype(np.float64); J = np.load(f"{A2}/j14cen_va.npy").astype(np.float64)
-OFFP = "box/work/autob/ratkoV95_noswap_staged/up/box3_P7_off_va.npy"
-assert hashlib.md5(open(OFFP, "rb").read()).hexdigest()[:8] == "95843862"; OFF = np.load(OFFP).astype(np.float64)
+BASE = os.environ.get("BASE", "P7")                                  # P7 (default) or P5 (08:06 lane)
+if BASE == "P5": OFF = np.load("box/work/box3/probe_p5/off_va.npy").astype(np.float64).ravel()
+else:
+    OFFP = "box/work/autob/ratkoV95_noswap_staged/up/box3_P7_off_va.npy"
+    assert hashlib.md5(open(OFFP, "rb").read()).hexdigest()[:8] == "95843862"; OFF = np.load(OFFP).astype(np.float64)
 y = G.y.astype(int); N = len(y); E = N // 10
 K7 = json.load(open("box/work/box3/repro/kept_combo14a_local.json"))
 NAME, VA, VAR = os.environ["NAME"], os.environ["VA"], os.environ["VAROWS"]
@@ -49,5 +52,5 @@ for _ in range(1000):
 bs = np.array(bs); p, q = (bs > 0).mean(), np.percentile(bs, 10)
 wnew = [int(S[(h, 9)][0][j]) for h in range(4)]; wold = [int(S[(h, 7)][0][j]) for h in range(4)]
 win = d[2] > 0 and d[3] > 0 and p >= 0.85
-print(f"P9GATE {NAME} seed {os.environ.get('HSEED', 0)}: select [{d[0]*1e6:+.1f} {d[1]*1e6:+.1f}] confirm [{d[2]*1e6:+.1f} {d[3]*1e6:+.1f}]e-6 mean {np.mean(d):+.7f}; "
+print(f"P9GATE[{BASE}] {NAME} seed {os.environ.get('HSEED', 0)}: select [{d[0]*1e6:+.1f} {d[1]*1e6:+.1f}] confirm [{d[2]*1e6:+.1f} {d[3]*1e6:+.1f}]e-6 mean {np.mean(d):+.7f}; "
       f"confirm-boot P {p:.3f} p10 {q:+.7f}; Caruana counts of the slot old {wold} new {wnew}{'  PASS' if win else '  FAIL'}", flush=True)
