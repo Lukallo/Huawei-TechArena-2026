@@ -1,0 +1,13 @@
+g per train half: [0.01, 0.025, 0.015, 0.02]
+RAYGATE STANDARD: select [+54.5 -12.2] confirm [+63.6 +18.5]e-6 confirm mean +0.0000410; P 0.951 p10 +0.0000088  PASS
+RAYGATE DELAY-WEIGHTED: select [+46.1 -67.6] confirm [+68.5 -47.9]e-6 confirm mean +0.0000103; P 0.622 p10 -0.0000283  PASS
+RAYGATE ACTIVITY: select [+53.9 -13.0] confirm [+61.5 +19.1]e-6 confirm mean +0.0000403; P 0.914 p10 +0.0000044  PASS
+RAYGATE per-delay-day (confirm halves): d0 +52.9 d1 +14.8 d2 -12.9e-6
+RAYGATE LEG5 variance cost: g 0.0175 bar +0.0000490 vs confirm mean +0.0000410  FAIL
+g on all C4: 0.015
+  d6 half: scales control {'f24': 1.0, 'r102': 0.5, 'w6b': 0.0, 'r95': 0.5} arm {'f24': 1.25, 'r102': 0.5, 'w6b': 0.5, 'r95': 0.5} delta +0.0001130
+  d6 half: scales control {'f24': 1.5, 'r102': 0.0, 'w6b': 0.5, 'r95': 1.25} arm {'f24': 1.5, 'r102': 0.0, 'w6b': 0.75, 'r95': 1.0} delta +0.0001319
+  d6 half: scales control {'f24': 1.25, 'r102': 0.0, 'w6b': 0.0, 'r95': 1.0} arm {'f24': 1.5, 'r102': 0.0, 'w6b': 0.5, 'r95': 1.0} delta +0.0001498
+  d6 half: scales control {'f24': 1.25, 'r102': 0.5, 'w6b': 0.5, 'r95': 0.75} arm {'f24': 1.5, 'r102': 0.75, 'w6b': 1.0, 'r95': 0.5} delta +0.0000460
+RAYGATE D6 fresh CALIBRATED: delta +0.0001102 halves [+113.0 +131.9 +149.8 +46.0]e-6 P 1.000  PASS
+RAYGATE VERDICT: standard True delay-weighted True activity True d6 True variance-cost False -> FAIL
