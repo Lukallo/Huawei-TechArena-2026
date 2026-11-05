@@ -629,3 +629,21 @@ as a column gives -0.000009 (3/4, noise level). No item-scale structure was foun
 - Angles (a) and (b) were not rebuilt because the team has already covered them: (a) slate substitution / IIA = vincent slatesim / slateatt and jules cdm_meansim ("cdm is the whole substitution signal, and it's saturated"; PCL / GPS / sim-to-better are DEAD), and cdm is in P9, which lost on public. (b) item dynamics = R92 (48 cols: momentum, 24 h impressions, age) DEAD on the rg frames (box1 21:29, 3 Nov).
 - Verdict: over P5 there is no slate-composition residual left that a single column captures. Cohorts not read (nothing passes). Build: none.
 - Leak: columns use only data/fm_b4_feat_va.npz (train events < C4, own slate, own history h_ts < event) and P5 itself; no labels.
+
+---
+# PHASE 2 PREP / ORCHESTRATOR LOOP (from 5 Nov ~00:30 UTC; operating prompt docs/LOOP_feinmaster/ORCHESTRATOR.md)
+
+## Assumptions (coordinator, Nihal asleep)
+- A1 Phase One closed; no uploads possible. Tonight = Phase 2 prep on Phase One data. Boxes stood down: no box jobs, no box/MESSAGES.md posts; all gating local.
+- A2 Base: STACK-2 (box4_STACK2.csv cb2200b1) has NO released val side. The local gate base is its parent **B+L22**: val `~/fm_base/box3_BL22_va_base.npy` (0b5309d3, AUC 0.819550, pool va_rowidx order) and day-6 `~/fm_base/box3_BL22_d6_base.npy` (92290a79, AUC 0.839673, rows `box5_d6_rows.npy` dec258b6, labels `box5_d6_y.npy` == train r_click). STACK-2 = B+L22 + gated J40d/J26 swap + SRS10c@0.015 (~+20e-6); gains over B+L22 that are orthogonal to those two pieces should carry to STACK-2.
+- A3 The 0.832955 board entry (fetch 23:35) is not attributed in MESSAGES/BOX_JOBS; not rebuildable here -> keep STACK-2 / B+L22.
+- A4 Cycle 1 ideas seeded by the coordinator from Nihal's named directions (residual features on P5/STACK-2 saturated: F27-F34, FB4, FB5 = 3 dead cycles). Discoverer briefs start from cycle 2.
+- A5 Memory cap 13 GB for the loop (Nihal 5 Nov), one 6 GB+ job at a time.
+- A6 "Time halves" rule = KEEP must be positive on early AND late val halves AND at the second origin (day 6) where a d6 build exists.
+
+## NEEDS APPROVAL
+- (none yet)
+
+## Cycle 1 (selected 00:40 UTC, before any result)
+- **C1.1 [RUNNING] Two-origin local gate harness** (time-aware validation): `tools/loop/fm_gate2.py` = residual over B+L22 at C4 (4 user folds, cross-fitted g, noise control, early/late halves) AND at the day-6 origin (same, d6 rows). Validation: reproduce a known null (noise) and a known passer (fm_f24 at C4 is in the base already -> use j14/F24-free check) before use. Why: every later gate needs it; val-only gains failed on public 3 times (P6/P9/P10).
+- **C1.2 [RUNNING] TE-GBDT: a new model family from time-respecting target encodings** (model diversity + target encoding): LightGBM on Bayesian-smoothed, recency-weighted, strictly-before-cutoff target encodings (user CTR / has-click rate, item CTR by exposure count, user x item-cluster CTR, item CTR within user-activity bucket) + slate-relative versions, trained on per-day frames before the cutoff; scored at C4 (val), C6 (d6) and C7 (eval). Gated as a column over B+L22 at both origins. Why: no TE model exists in the team's member list (all members are sphere/exposure GBDTs, MNL nets, rg/rgxe); expected low Spearman (<= 0.94) and Δ 0.00005-0.0002 if it carries.
