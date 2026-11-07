@@ -47,7 +47,11 @@ keep which event happened and when (order, elapsed time, sessions). Our Phase 1 
 drift within the week. Worth checking whether that still holds on Phase 2 data.
 
 **Still unknown** (section 4): the exact model interface, how many items an agent offers, how the user picks between
-agents, the score, the time and hardware limits, and what feedback comes back each round.
+agents, the score, the time limits and RAM, and what feedback comes back each round.
+
+**Compute onsite** (Adarsh, 7 Nov): no outside compute. We get one H100 and whatever RAM the organisers provide.
+Phase 1 reached the top 15 with no GPU, so treat the H100 as headroom: it makes neural agents and the round-to-round
+refits (`end2end.py`, `sphere_fit.py`) cheap, but LightGBM as we run it is CPU-bound and gains little.
 
 ## 1. What transfers
 
@@ -87,7 +91,7 @@ If Phase 2 uses the same generator as Phase 1, we already know how users choose:
 
 - The LightGBM bag and the blend of dozens of families. A full pipeline run peaks around 6.6 GB and takes hours. Between rounds we will probably have minutes to an hour.
 - Anything tuned to the leaderboard's global AUC. A marketplace will likely score clicks won, share or revenue, not AUC.
-- Luka's box, unless the rules allow outside compute onsite.
+- Luka's boxes. No outside compute is allowed onsite; we have one H100 and the organisers' RAM.
 
 ## 2. What to build before 14 Nov
 
@@ -123,5 +127,8 @@ Suggested split for four people: rules + packaging (1, 7); agent v0 + round loop
    agents, and can they pick none?
 5. What data do we get between rounds: our own outcomes only, or everyone's?
 6. Time and hardware limits for running and for updating between rounds. Internet and outside compute allowed?
+   **Partly answered (7 Nov):** no outside compute; one H100 and whatever RAM they give. Still open: how much RAM,
+   time limits, internet.
 7. Can we bring pretrained artifacts (item vectors, fitted constants), or must everything be built onsite?
-8. Language and dependency constraints (Python version, allowed libraries, GPU or not).
+8. Language and dependency constraints (Python version, allowed libraries). GPU: yes, one H100 (see 6). Does the
+   model we hand in also run on a GPU when the organisers evaluate it, or on CPU?
