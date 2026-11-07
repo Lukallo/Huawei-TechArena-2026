@@ -12,7 +12,7 @@ If you use a different Claude setup that can read the repo, paste the prompt at 
 |---|---|---|
 | 0. Hello | 3 | What you already know, and how deep you want to go |
 | 1. The Phase 1 game | 12 | What we were given, what we had to predict, and how Huawei scored it |
-| 2. How we played it | 20 | How the practice test, the taste map, the helper model and the model families fit together |
+| 2. How we played it | 10 | The four big moves: a practice test, a taste map, a helper model, many models blended |
 | 3. How it went | 5 | Which ideas moved the score, and the lesson behind them |
 | 4. Phase 2 | 8 | What we know about the onsite round, and what we don't know yet |
 | 5. What carries over | 8 | Which of our knowledge, code and habits we can reuse, and what we'd build |
@@ -78,20 +78,17 @@ Part 1. The Phase 1 game (12 min).
   the hidden 70%.
 - Check question: why does only the order of our numbers matter, not their exact size?
 
-Part 2. How we played it (20 min). Show `docs/onboarding_stages.png` and walk its five columns.
-- Practice test (the validation split): we hide the last days of the training week, guess them from earlier days,
-  and check. That's how we knew whether an idea helped before spending an upload.
-- The taste map: every item gets a position on a map, built from who clicked what. Items clicked by the same
-  people end up close together. Then we kept adjusting positions so that, in past events, the clicked item came out
-  closest to the user. The big discovery: the map that fits best has exactly 8 directions, and every item sits at
-  the same distance from the centre (a ball). They don't need to picture 8 directions; "close means likes" is enough.
-- A user's position: the average of the items they clicked, pushed a little away from the items they were shown
-  and skipped. Users with few clicks get a fuzzy position, and we account for that uncertainty.
-- The helper model (the base model): closeness is the main clue, but not the only one. The helper also checks
-  whether this user clicks much at all, whether they've clicked this exact item before, how popular the item is,
-  and how it compares with the other 9. It starts from the closeness guess and learns corrections.
-- Families: one complete run of the recipe with one set of settings is a "family". Change a setting and you get
-  another. We blended many families. Ask: why would blending ten near-identical models barely help?
+Part 2. How we played it (10 min). Stay at the level of ideas, not mechanics. Show `docs/onboarding_stages.png`
+as the map of the whole thing, then cover four moves in two or three sentences each:
+- Practice test: we hid the last days of the training week and guessed them, so we could tell whether an idea
+  helped before spending an upload.
+- Taste map: every user and item gets a position, and close means "likes". The surprise was that the simulator's
+  map is a ball with exactly 8 directions. They don't need to picture it.
+- Helper model: closeness is the main clue, and a second model adds the other clues (does this user click much,
+  have they clicked this item before, is it popular) to turn it into one probability per row.
+- Many models blended: we built lots of variations and combined their answers. A variation is called a "family".
+Ask one question: why would blending ten near-identical models barely help? Only go into how any of these is built
+if they ask.
 
 Part 3. How it went (5 min). Walk the score journey from the README table and `leaderboard/live.md`: the biggest
 jumps came from new information (the 8-direction ball, noticing which items the system tends to show each user)
