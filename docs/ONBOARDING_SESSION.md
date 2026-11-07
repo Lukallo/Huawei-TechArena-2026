@@ -107,9 +107,15 @@ and show the slides in `docs/webinar/` as you go.
   Four rounds of: build, hand the model in, organisers run it on new data, we get the results back and improve.
   They want better quality and better speed each round.
 - Slide 5: what you offer decides what you learn. A click only tells you about items the person was actually shown.
-- What we still don't know, from section 4 (the exact model format, how many items per offer, the score, time
-  limits).
-Ask: what would you want to find out first, and why?
+- What the slides don't say yet: present the open questions from section 4 as a short list (the model's exact
+  inputs and outputs, one item or a list, how the user picks between agents, the score and how speed counts, time
+  and hardware limits, feedback each round). Say plainly that we expect the rules to answer all of them. Our plan
+  is to prepare for each likely answer in advance and cross off what doesn't apply on the day.
+- Give one example of why an answer changes the build: if the agent gets the whole catalogue, it searches for the
+  item closest to the user; if it gets a short list, it ranks that list as in Phase 1.
+Ask: "If it turns out each agent can only offer one item, and several agents might offer the same popular item,
+what would you want our agent to do?" Any sensible answer is fine (offer it anyway, offer the next-best item,
+depends on how credit is shared); use it to make the point that competing changes what "best item" means.
 
 Part 5. What carries over (8 min). From `docs/PHASE2_PREP.md`:
 - Knowledge: how simulated users choose (the ball, the "click nothing" option, the bonus for items clicked
