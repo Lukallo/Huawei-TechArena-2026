@@ -2,12 +2,52 @@
 
 Written 7 Nov 2026. **We got accepted for Phase 2.** The onsite hackathon is 14–15 Nov.
 
-**What we know about Phase 2** is one line from the opening webinar ([RESEARCH_LOG.md §6](RESEARCH_LOG.md)):
-a simulated marketplace where agents compete for user choice over 4 rounds, with models updated between rounds.
-We don't know the submission format (code run by the organisers, or data in and outputs back each round), the
-time budget, the hardware, or what an agent outputs (scores, a ranked slate, a fixed-size slate). Section 4 lists
-the questions to answer from the rules page behind the team login. Until then, build things that work under
-either format.
+## 0. What the organisers told us
+
+Source: the opening webinar slides, 14 Oct 2026 (`docs/huawei_opening_webinar.pdf`, not in git; the three slides
+that matter are saved in `docs/webinar/`). Slide numbers below are the ones printed on the slides.
+
+**Slide 6: the two phases.** Phase 1 asked "how likely is this user to click this candidate?", and we submitted a
+file of probabilities. Phase 2 asks **"which item should your agent offer?"**
+
+| | Phase 2, from the slide |
+|---|---|
+| Given | A simulated marketplace and user histories |
+| Build | A recommendation agent competing for user choice |
+| Submit | **Models**, for evaluation at round boundaries |
+
+The slide's footer: "Use what you learn about user behaviour to make better decisions."
+
+![Slide 6: two phases](webinar/slide6_two_phases.png)
+
+**Slide 8: the marketplace and the rounds.** The same listener and history go to several agents. In the figure each
+agent offers one item ("Your agent: Acoustic live", "Agent A: Jazz classics", "Agent B: Dance hits"), and a
+simulated user responds to the offers. Then four rounds, each a loop:
+
+1. **Develop**: initial data, plus feedback from earlier rounds.
+2. **Submit**: the organisers collect our model.
+3. **Evaluate**: they run it on new data.
+4. **Release responses**: we get the results and learn for the next round.
+
+"Start with a baseline. Improve quality and **efficiency** with each round." So we hand over a runnable model, they
+run it, and speed is likely to count, not just quality.
+
+![Slide 8: marketplace and four rounds](webinar/slide8_marketplace_rounds.png)
+
+**Slide 5: what we offer shapes what we learn.** A logged click reflects both preference and exposure; for an item
+never shown, the response is unknown; choosing recommendations changes which interactions we observe. "Predicting a
+response and choosing an action are connected problems" (Schnabel et al., ICML 2016, propensity-weighted learning).
+That is the exposure effect we found in Phase 1, and in Phase 2 our own offers become the exposure.
+
+![Slide 5: offer, response, new data](webinar/slide5_feedback_loop.png)
+
+**Slides 2 to 4: the organisers' framing.** They present recommendation as next-event prediction over a user's
+history, as language models do with text (SASRec, TIGER, HSTU are cited), and stress that the representation must
+keep which event happened and when (order, elapsed time, sessions). Our Phase 1 finding was that taste doesn't
+drift within the week. Worth checking whether that still holds on Phase 2 data.
+
+**Still unknown** (section 4): the exact model interface, how many items an agent offers, how the user picks between
+agents, the score, the time and hardware limits, and what feedback comes back each round.
 
 ## 1. What transfers
 
@@ -61,8 +101,8 @@ Ordered by priority. Sizes assume one person each.
 | 4 | **Round-update loop**: take new round data, refit user posteriors and item vectors, rerun the agent | "Models updated between rounds" is the core mechanic | 1 day | One command from new data to new agent in under 10 minutes |
 | 5 | **Bayesian explore/exploit agent**: sample a user vector from the vMF posterior (Thompson sampling) for uncertain users, act greedily for well-known ones | Empty-history and few-click users are where agents differ most | 1 to 2 days | Beats agent v0 in the simulator on users with < 5 clicks, no loss on the rest |
 | 6 | **Competitor models in the simulator**: popularity agent, greedy-taste agent, random agent, a copy of our own | Tells us what to do when rivals are strong or weak | half a day | Results table of our agents against each rival type |
-| 7 | **Packaging**: one entry point, pinned `requirements.txt`, CPU-only, fixed seeds, a smoke test | If organisers run our code, a crash scores zero | half a day | Fresh clone + install + run passes on a second machine |
-| 8 | **Exposure-aware variant** (only if §4 says the platform's sampler is part of the market) | Uses our biggest late Phase 1 finding | 1 day | Gate in the simulator vs agent v0 |
+| 7 | **Packaging + speed**: one entry point, pinned `requirements.txt`, CPU-only, fixed seeds, a smoke test, a timing report | Slide 6: the organisers collect our model and run it, so a crash scores zero. Slide 8 asks for better efficiency each round | half a day, start with item 2 | Fresh clone + install + run passes on a second machine, with run time and peak memory logged |
+| 8 | **Exposure-aware agent**: account for the fact that past clicks depend on what users were shown, including our own offers | Slide 5 says clicks reflect exposure and our offers change future data. That's our biggest late Phase 1 finding | 1 day | Gate in the simulator vs agent v0 |
 
 Suggested split for four people: rules + packaging (1, 7); agent v0 + round loop (2, 4); simulator + competitors (3, 6); explore/exploit (5). Item 8 goes to whoever finishes first.
 
@@ -75,10 +115,12 @@ Suggested split for four people: rules + packaging (1, 7); agent v0 + round loop
 
 ## 4. Questions for the rules page or the organisers
 
-1. What does an agent submit: code, a container, a ranked list per user, or a fixed slate?
+1. We submit a model (slide 6). In what form: a Python function or class with a set interface, a container, a
+   notebook? What does it receive and return per call?
 2. Is it the same user/item world as Phase 1 (same ids, same generator)? Can Phase 1 data and item vectors be reused?
-3. What is the score: clicks won, share of choices, revenue, or something else?
-4. How many items does each agent show, and how are the agents' items combined in front of a user?
+3. What is the score: clicks won, share of choices, revenue, or something else? How is efficiency measured?
+4. Slide 8 shows each agent offering one item. Is it always one, or a list? How does the simulated user pick between
+   agents, and can they pick none?
 5. What data do we get between rounds: our own outcomes only, or everyone's?
 6. Time and hardware limits for running and for updating between rounds. Internet and outside compute allowed?
 7. Can we bring pretrained artifacts (item vectors, fitted constants), or must everything be built onsite?

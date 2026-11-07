@@ -77,7 +77,7 @@ one modest unfound mechanism (~0.001–0.002). The big insight (sphere) we have 
 
 ## 6. Phase 2 (the real decider)
 
-Webinar: Phase 2 is a **simulated marketplace, agents competing for user choice over 4 rounds**, models updated
+Webinar (slides 5, 6 and 8 in `docs/webinar/`, detail in `docs/PHASE2_PREP.md` §0): Phase 2 is a **simulated marketplace, agents competing for user choice over 4 rounds**, models updated
 between rounds. Our reverse-engineered generator (`twin.py`, the choice model) is a ready offline simulator to
 train/test a competing agent — a genuine head start.
 

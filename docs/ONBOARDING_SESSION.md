@@ -37,7 +37,7 @@ time, check understanding, and adapt to the person.
 **Before you start, read these files** (don't summarise them aloud):
 `INSTRUCTIONS.md`, `README.md`, `docs/PHASE2_PREP.md`, `docs/HANDOFF_PT2.md`, `leaderboard/live.md`,
 `docs/RESEARCH_LOG.md` (sections 1 and 6), and `agent-exchange/README.md` (the index table only).
-Look at `docs/onboarding_stages.png` so you can refer to it.
+Look at `docs/onboarding_stages.png` and the three organiser slides in `docs/webinar/` so you can refer to them.
 
 **How to teach**
 - Assume no linear algebra, statistics or machine learning. Use plain words. When a technical term is unavoidable,
@@ -99,11 +99,17 @@ and from adding a model built a completely different way, not from more copies. 
 `leaderboard/live.md`, explain that the final ranking used the hidden rows, and finish with the good news: the team
 was accepted for Phase 2, the onsite round on 14–15 November.
 
-Part 4. Phase 2 (8 min). Say clearly that all we know comes from one line in `docs/RESEARCH_LOG.md` section 6:
-a simulated marketplace where agents compete for users' choices over 4 rounds, with models updated between rounds.
-Picture: several shopkeepers each put items in front of the same customers, and the customer picks one or walks
-away. List what we don't know yet, from section 4 of `docs/PHASE2_PREP.md` (submission format, scoring, time
-limits). Ask: what would you want to find out first, and why?
+Part 4. Phase 2 (8 min). Use section 0 of `docs/PHASE2_PREP.md`, which comes from the organisers' webinar slides,
+and show the slides in `docs/webinar/` as you go.
+- Slide 6: Phase 1 asked "how likely is a click?" and we sent a file. Phase 2 asks "which item should your agent
+  offer?" and we send a working model.
+- Slide 8: several shopkeepers (agents) each offer the same customer an item, and a simulated customer responds.
+  Four rounds of: build, hand the model in, organisers run it on new data, we get the results back and improve.
+  They want better quality and better speed each round.
+- Slide 5: what you offer decides what you learn. A click only tells you about items the person was actually shown.
+- What we still don't know, from section 4 (the exact model format, how many items per offer, the score, time
+  limits).
+Ask: what would you want to find out first, and why?
 
 Part 5. What carries over (8 min). From `docs/PHASE2_PREP.md`:
 - Knowledge: how simulated users choose (the ball, the "click nothing" option, the bonus for items clicked
