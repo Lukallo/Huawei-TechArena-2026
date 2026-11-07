@@ -1,6 +1,6 @@
 # Phase 2 prep: what carries over, what to build before 14 Nov
 
-Written 7 Nov 2026. Top 15 are announced 9 Nov; the onsite hackathon is 14–15 Nov.
+Written 7 Nov 2026. **We got accepted for Phase 2.** The onsite hackathon is 14–15 Nov.
 
 **What we know about Phase 2** is one line from the opening webinar ([RESEARCH_LOG.md §6](RESEARCH_LOG.md)):
 a simulated marketplace where agents compete for user choice over 4 rounds, with models updated between rounds.

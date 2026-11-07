@@ -3,6 +3,9 @@
 A guided session with your own Claude: Phase 1, Phase 2, and what carries over.
 No maths background needed.
 
+> **We got accepted for Phase 2!** Learn2RecSmartly is through to the onsite round on 14–15 Nov.
+> `docs/PHASE2_PREP.md` is the plan for getting ready.
+
 **How to start:** open Claude Code in a clone of this repo and type `/onboard`.
 If you use a different Claude setup that can read the repo, paste the prompt at the bottom of this file instead.
 
@@ -93,8 +96,8 @@ if they ask.
 Part 3. How it went (5 min). Walk the score journey from the README table and `leaderboard/live.md`: the biggest
 jumps came from new information (the 8-direction ball, noticing which items the system tends to show each user)
 and from adding a model built a completely different way, not from more copies. Give the last public position from
-`leaderboard/live.md` and say the final ranking uses the hidden rows, with the top 15 announced on 9 November.
-Don't speculate about the outcome.
+`leaderboard/live.md`, explain that the final ranking used the hidden rows, and finish with the good news: the team
+was accepted for Phase 2, the onsite round on 14–15 November.
 
 Part 4. Phase 2 (8 min). Say clearly that all we know comes from one line in `docs/RESEARCH_LOG.md` section 6:
 a simulated marketplace where agents compete for users' choices over 4 rounds, with models updated between rounds.
