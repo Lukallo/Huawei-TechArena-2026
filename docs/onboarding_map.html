@@ -1,0 +1,261 @@
+<title>TechArena Repo Map</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one horizontal pipeline of clickable stages; the chosen stage opens a sub-flow below, whose steps expand in place. */
+/* Why: bricolage for headings (a bit of character for a team doc), Plex Sans for reading, Plex Mono only for flags, files, numbers. Ochre accent marks "this is where score came from"; nothing else uses it. */
+:root{
+  --bg:#f5f6f8; --surface:#ffffff; --ink:#1a2230; --muted:#4f5b6d; --line:#c9d0db;
+  --accent:#8a5a00; --accent-soft:#f6ead2; --sel:#1f3a5f; --sel-ink:#ffffff; --code-bg:#eceff4;
+  --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body:"IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --f-mono:"IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12161d; --surface:#1a2029; --ink:#e7ebf1; --muted:#a7b1c0; --line:#38414f;
+  --accent:#f0b54a; --accent-soft:#3a2d14; --sel:#cfe0f5; --sel-ink:#10161f; --code-bg:#232a35; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12161d; --surface:#1a2029; --ink:#e7ebf1; --muted:#a7b1c0; --line:#38414f;
+  --accent:#f0b54a; --accent-soft:#3a2d14; --sel:#cfe0f5; --sel-ink:#10161f; --code-bg:#232a35; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 var(--f-body);
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:28px 56px}
+.wrap{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(28px,4.5vw,40px)}
+h2{font-size:24px}
+h3{font-size:17px}
+p{margin:0;max-width:68ch}
+code,.mono{font-family:var(--f-mono);font-size:.88em}
+code{background:var(--code-bg);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+.lede{color:var(--muted);font-size:16px}
+header{display:flex;flex-direction:column;gap:12px}
+
+/* identity motif: one event = 10 candidates, at most one clicked */
+.slate{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.slate i{width:18px;height:18px;border:1.5px solid var(--line);border-radius:2px;display:block}
+.slate i.hit{background:var(--accent);border-color:var(--accent)}
+.slate span{color:var(--muted);font-size:13px;margin-left:8px}
+
+/* overview flow */
+.flow-scroll{overflow-x:auto;padding-bottom:6px}
+.flow{display:flex;align-items:stretch;gap:0;min-width:max-content}
+.node{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:4px;width:150px;padding:12px 12px 14px;
+  background:var(--surface);border:1.5px solid var(--line);border-radius:6px;transition:border-color .15s, background .15s}
+.node:hover{border-color:var(--ink)}
+.node:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.node .k{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.node .t{font-family:var(--f-display);font-weight:600;font-size:16px;line-height:1.2}
+.node .s{font-size:12.5px;color:var(--muted);line-height:1.4}
+.node.gain{border-color:var(--accent)}
+.node.gain .k::after{content:" · score lever";color:var(--accent)}
+.node[aria-current="true"]{background:var(--sel);border-color:var(--sel)}
+.node[aria-current="true"] .t,.node[aria-current="true"] .s,.node[aria-current="true"] .k{color:var(--sel-ink)}
+.arrow{align-self:center;width:26px;height:2px;background:var(--line);position:relative;flex:none}
+.arrow::after{content:"";position:absolute;right:-1px;top:-4px;border:5px solid transparent;border-left:7px solid var(--line);border-right:0}
+.side{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--muted)}
+.side .node{width:auto;flex-direction:row;align-items:baseline;gap:8px;padding:8px 12px}
+.side .node .t{font-size:14px}
+.hint{font-size:13px;color:var(--muted)}
+
+/* detail panel */
+#detail{background:var(--surface);border:1.5px solid var(--line);border-radius:8px;padding:22px clamp(16px,3vw,28px);display:flex;flex-direction:column;gap:18px}
+.dhead{display:flex;flex-direction:column;gap:6px}
+.sub{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sub .chip{font-family:var(--f-mono);font-size:12.5px;border:1px solid var(--line);border-radius:4px;padding:3px 8px;background:var(--bg)}
+.sub .to{color:var(--muted)}
+.steps{display:flex;flex-direction:column;gap:8px}
+details{border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+details[open]{background:var(--surface)}
+summary{cursor:pointer;padding:10px 14px;display:flex;gap:10px;align-items:baseline;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--f-mono);color:var(--muted);width:12px;flex:none}
+details[open] summary::before{content:"−"}
+summary:focus-visible{outline:3px solid var(--accent);outline-offset:-3px;border-radius:6px}
+summary b{font-weight:600}
+summary .m{color:var(--muted);font-size:13.5px}
+.body{padding:0 14px 14px 36px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.body ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.files{font-size:13px;color:var(--muted)}
+.lever{background:var(--accent-soft);border-radius:4px;padding:8px 12px;font-size:14px}
+.lever b{color:var(--accent)}
+
+/* timeline */
+.tl-scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:560px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--muted);font-size:12.5px}
+td.n{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.big td.n{color:var(--accent);font-weight:500}
+section{display:flex;flex-direction:column;gap:12px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px}
+.two > div{display:flex;flex-direction:column;gap:8px;min-width:0}
+footer{font-size:12.5px;color:var(--muted)}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>TechArena 2026: how the repo fits together</h1>
+  <p class="lede">Phase 1 asks for a click probability on every row of <code>evaluation.csv</code>, scored by ROC AUC over all rows. Each event shows one user 10 items, and at most one gets clicked. Every stage below exists to rank those 10 better.</p>
+  <div class="slate" aria-label="One event: 10 candidates, one clicked"><i></i><i></i><i></i><i class="hit"></i><i></i><i></i><i></i><i></i><i></i><i></i><span>one event: 10 candidates, 0 or 1 click</span></div>
+</header>
+
+<section aria-labelledby="ov">
+  <h2 id="ov">The pipeline, left to right</h2>
+  <p class="hint">Click a stage to open its sub-flow below. Click a step inside it for the detail. Ochre outlines mark the stages where most of the score was won.</p>
+  <div class="flow-scroll"><div class="flow" id="flow"></div></div>
+  <div class="side" id="side"><span>Runs alongside everything:</span></div>
+</section>
+
+<div id="detail" aria-live="polite"></div>
+
+<section aria-labelledby="tl">
+  <h2 id="tl">How the score moved</h2>
+  <p class="hint">Public board, 30% of eval rows. From the README, <code>docs/PT2_STATUS.md</code> and the agent-exchange notes. Ochre rows are the step changes.</p>
+  <div class="tl-scroll"><table>
+    <thead><tr><th>Version</th><th>What changed</th><th>Public AUC</th></tr></thead>
+    <tbody>
+      <tr><td>v1 to v3</td><td>SVD taste vectors + LightGBM</td><td class="n">0.7436 → 0.7980</td></tr>
+      <tr class="big"><td>v4</td><td>Item vectors fine-tuned with a within-slate softmax</td><td class="n">0.8140</td></tr>
+      <tr class="big"><td>v10</td><td>Project taste onto the 8-dim unit sphere</td><td class="n">0.8205</td></tr>
+      <tr><td>v16</td><td>Bayesian vMF posterior + probability-weighted skips</td><td class="n">0.8236</td></tr>
+      <tr><td>v39 / v68</td><td>Rank blend of 7 K_SVD runs, then + SlateNet</td><td class="n">0.825154</td></tr>
+      <tr><td>pt2 greedy</td><td>tsf families (WARM, TARGETS=all, SPHFIT), greedy blend</td><td class="n">0.826853</td></tr>
+      <tr class="big"><td>exposure blend</td><td>Exposure channel: how slates get sampled, not just taste</td><td class="n">0.829024</td></tr>
+      <tr class="big"><td>r6_rg</td><td>Independent lineage (rglgb), within-event corr 0.906</td><td class="n">0.830878</td></tr>
+      <tr><td>box_r7joint_refit</td><td>Joint greedy over the box families</td><td class="n">0.831780</td></tr>
+      <tr><td>4 Nov</td><td>Magpie lineages + Nihal's A2/F24 in the line, #15</td><td class="n">0.832783</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section aria-labelledby="hard">
+  <h2 id="hard">So is the hard part the number of models?</h2>
+  <div class="two">
+    <div>
+      <h3>Breadth is the cost</h3>
+      <p>By the end, one submission is a greedy blend over dozens of families: GBDT bags at K_SVD 14 to 28, MNL nets, SlateNet, exposure variants, the rglgb lineage and the magpie and feinmaster families. Each family needs a VAL_DAY=4 file and an eval file on the same row order, one pipeline peaks around 6.6 GB, and heavy jobs went to Luka's box. Keeping that pool aligned and leak-free is real work.</p>
+    </div>
+    <div>
+      <h3>Signal and noise are the difficulty</h3>
+      <p>Adding more of the same stopped paying early. Our families sat at within-event correlation of 0.95 or more, so blending them stalled. The jumps came from new information (the sphere, the exposure channel) or from a lineage built differently enough to disagree (rglgb at 0.906). Late gains are 0.0001 to 0.0005, about the size of the public/private split noise, which is why every family has to pass a paired 4-fold gate before it goes in.</p>
+    </div>
+  </div>
+</section>
+
+<footer>Built from the repo docs on 7 Nov 2026. Draft without a design direction file. Source: <code>docs/onboarding_map.html</code>.</footer>
+</div>
+
+<script>
+const STAGES = [
+ {id:"data", k:"01", t:"Data", s:"7 GB CSV to arrays", files:"convert.py · INSTRUCTIONS.md",
+  intro:"Train covers 20 to 27 Jan 2025: 686,824 events, 6,868,240 rows. Eval is each user's first event after the cutoff: 52,939 events. Histories hold the last 20 clicks, including clicks from a warm-up period whose impressions we never see.",
+  chain:["train.csv","convert.py","data/train.npz","data/eval.npz","data/meta.npz"],
+  steps:[
+   ["Streaming convert","convert.py, about 1 minute",["Streams the CSV and parses the JSON history columns into padded arrays.","Ids stay opaque. Never treat rowid or event_id as numbers."],"convert.py"],
+   ["What the warm-up means","history without impressions",["A user can have clicks in history and no row in train.","WARM=1 rebuilds training targets from those warm-up clicks (later lever, see Families)."],"pipeline.py: warm_events()"],
+   ["Synthetic data for tests","make_synth.py",["Small fake dataset so the whole workflow runs in about 2 minutes.","CI runs it on every pull request."],"make_synth.py · tests/smoke_test.sh · .github/workflows/smoke-test.yml"]
+  ]},
+ {id:"split", k:"02", t:"Validation split", s:"VAL_DAY=4, eval-like", files:"pipeline.py · pt2_shared.py",
+  intro:"There are no eval labels, so we rebuild the eval setup inside train: fit on events before a cutoff day, score each user's first event after it. Everything later is measured on this split.",
+  chain:["cutoff day 4","first event per user, days 4 to 7","479,090 val rows","AUC"],
+  steps:[
+   ["VAL_DAY=4 vs day 6","which split to trust",["Day 6 is faster but further from the board.","VAL_DAY=4 is the leaderboard-faithful proxy. Tune on it."],"README.md · pipeline.py"],
+   ["Val to board carry","measured, not assumed",["In the pt2 era, board was about val + 0.0137 at VAL_DAY=4.","Only about 2/3 of val gains on taste features carried to the board early on, so new gains are checked with an upload."],"docs/PT2_STATUS.md · docs/HANDOFF_PT2.md"],
+   ["Leak rule","applies to every feature",["Labels and impressions strictly before each row's cutoff, plus the row's own slate.","Transductive tricks were tried and closed for leaking."],"agent-exchange loop-league note"]
+  ]},
+ {id:"taste", k:"03", t:"Taste model", s:"8-dim sphere, Bayesian", gain:true, files:"pipeline.py · softmax_ft.py · sphere_fit.py · joint_vmf.py",
+  intro:"The main finding about the simulator: item taste is a unit vector in exactly 8 dimensions, users are uniform on that sphere and don't drift. Most features are built on that.",
+  chain:["SVD","FT softmax","SPH 8-dim","Rocchio skips","vMF posterior","exposure PCs"],
+  steps:[
+   ["SVD then fine-tune","K_SVD, FT=1",["Start from SVD item vectors (size 14 was best for one model).","Fine-tune them with a within-slate softmax for 8 epochs."],"pipeline.py · softmax_ft.py"],
+   ["Sphere projection","SPH=1, the biggest single gain",["Centre, keep the top 8 principal components, normalise to length 1.","No item bias needed. v10 went to 0.8205 on this alone."],"pipeline.py · sphere_fit.py (SPHFIT refit)"],
+   ["Skips carry taste","Rocchio, PSKIP=1",["User taste = mean of clicked items minus 0.8 × shrunk mean of skipped items.","PSKIP weights each skip by its predicted click probability (exact likelihood gradient)."],"pipeline.py"],
+   ["Bayesian layer","POST, POST_ITEM, POST_FIT, UCU, JOINT",["von Mises-Fisher posterior predictive for the user, with item uncertainty shrinkage.","Per-user no-click utility (UCU) and an exact joint user+item predictive (JOINT)."],"pipeline.py · joint_vmf.py · mc_iv.py"],
+   ["Exposure channel","found 30 Oct, +0.0015 class",["Fine-tuned PCs 9 to 19 describe how slates get sampled to each user, separate from taste.","Hinge-shaped, additive in logit, acts on within-slate share. Our twin simulators missed it, so twin-based ceilings were wrong."],"exposure_test.py · agent-exchange 2026-10-30 notes"]
+  ]},
+ {id:"gbdt", k:"04", t:"Base model", s:"LightGBM on residuals", files:"pipeline.py · hpo.py · slatenet.py",
+  intro:"One pipeline run turns the taste features into a model. Production stacks most flags at once and bags several configs and seeds.",
+  chain:["features","logit(postU_pclick) init","LightGBM","BAG configs × seeds","rank average"],
+  steps:[
+   ["Production flags","copy this line",["PSKIP=1 BACKBONE=1 BB_COL=postU_pclick UCU=1 JOINT=1 POST_FIT=1 POST_ITEM=1 POST=1 RATES=1 NOCAL=1 OE=1 KAPPA=1 K_SVD=14 SPH=1 BAG=1 MF=1 FT=1 EV=1 python pipeline.py final","Run val with the same flags so it scores exactly what final ships."],"README.md: Production configuration"],
+   ["Backbone","BACKBONE=1",["Trees start from the structural model's logit and learn residuals."],"pipeline.py: backbone()"],
+   ["Neural side models","SlateNet, MNL nets",["SlateNet is a slate transformer over cached features (needs CACHE_X=1 first).","MNL nets fit the 10-way choice directly. They add diversity in blends, little alone."],"slatenet.py · choicenet.py · joint_mnl.py"]
+  ]},
+ {id:"fam", k:"05", t:"Families", s:"many variants of L1", gain:true, files:"run_final_families.sh · run_*.sh · agent-exchange/",
+  intro:"A family is one model recipe with a val file and an eval file on the shared row order. This is where the breadth lives: each teammate's loop produced its own.",
+  chain:["tsf K14..K28","warm","MNL nets","expo","rglgb","magpie L*","Nihal A1/A2/F24"],
+  steps:[
+   ["tsf and warm","WARM=1 WARM_W=0.5 TARGETS=all SPHFIT=1",["Same production flags at K_SVD 14, 16, 18, 20, 24, 28. Best alone: K20 at 0.81298 val.","Measured levers: WARM +0.00075, SPHFIT +0.0006, TARGETS=all +0.0004."],"run_final_families.sh · docs/HANDOFF_PT2.md"],
+   ["Exposure families","GBDT and MNL with the exposure term",["+0.00175 on the full stack, about +0.0012 held-out in the blend."],"agent-exchange 2026-10-30 notes"],
+   ["rglgb, the independent lineage","rebuild of a public pipeline",["Our run of Russ-YANG/hw_comp's approach (WALS with skip confidences, ALS, generative choice features) on our split.","Standalone 0.81156, but within-event correlation 0.906 with our blend, so +0.00139 held-out."],"agent-exchange 2026-11-01 BOMB note"],
+   ["Team loops","magpie, wasabi, feinmaster",["Luka (magpie): signed ALS lineages L1, L14, L15, L22 on the box.","Nihal (feinmaster): expo residual A1, joint map A2, F24, cohort work.","Shaur (wasabi): fresh-eyes checks, mostly closed lines."],"docs/LOOP_CLAIMS.md · agent-exchange/BOX_JOBS.md"]
+  ]},
+ {id:"gate", k:"06", t:"Gate", s:"paired held-out, 4 folds", files:"warm_gate.py · consensus_gate.py · box/gate.py",
+  intro:"A family only goes in if it improves the current pool on held-out events, in a paired test. 'It helped' without fold numbers doesn't count.",
+  chain:["candidate","pool (r6_rg + kept)","Caruana refit on event halves","2 reps × 2 halves","per-fold delta"],
+  steps:[
+   ["Why paired","noise is the size of the gains",["Late gains are 0.0001 to 0.0005. Split noise on the public board is about 0.00016 for a model pair.","Comparing on the same folds cancels most of the shared noise."],"Huawei_Top15_Analysis.md"],
+   ["Rule of thumb for new lineages","from the discovery loop",["A new lineage needs about 0.8115 standalone at val correlation ≤ 0.955 with r6_rg to give +0.0005.","Weaker lineages have to be proportionally less correlated."],"agent-exchange loop-league note"]
+  ]},
+ {id:"blend", k:"07", t:"Blend", s:"rank, greedy", gain:true, files:"blend.py · super_v2.py · l2stack.py · blends/ · stacks/",
+  intro:"Final predictions are rank blends. Only the ranking matters for AUC, so families are converted to ranks before mixing.",
+  chain:["family ranks","greedy (Caruana) weights","fit on VAL_DAY=4","apply to eval","submission.csv"],
+  steps:[
+   ["Recipe blends","blend.py + blends/*.json",["Every uploaded file has a recipe and a manifest of its inputs.","v68_nn25 = v39 + 0.25 SlateNet is the classic example."],"blend.py · blends/v68_nn25.json"],
+   ["Greedy over groups","super_v2.py",["Groups families, fits weights on the shared val split, writes CSVs.","Greedy selection gave about +0.0005 over fixed group weights."],"super_v2.py · stacks/pt2_super.json"],
+   ["What didn't work","closed, don't redo",["Learned or context-aware stackers, nets on top of the GBDT families (+0.00000), adding old v39 back in (-0.00018 on board)."],"docs/PT2_STATUS.md"]
+  ]},
+ {id:"ship", k:"08", t:"Ship", s:"verify, upload", files:"verify_sub.py · make_sub.py · leaderboard/",
+  intro:"10 uploads per team per day. Ranking is by private AUC, revealed after Phase 1, so the final pick goes by held-out val rather than small public-score differences.",
+  chain:["verify_sub.py","upload","public board","leaderboard/ snapshots"],
+  steps:[
+   ["Check before upload","verify_sub.py",["Every format rule from INSTRUCTIONS.md, plus rank correlation with your last upload."],"verify_sub.py"],
+   ["Leaderboard tracking","automated commits",["The leaderboard/ folder is snapshotted every 15 minutes by commit."],"leaderboard/"]
+  ]}
+];
+const SIDE = [
+ {id:"team", t:"Team coordination", s:"agent-exchange, box, claims", files:"agent-exchange/README.md · BOX_JOBS.md · docs/LOOP_CLAIMS.md",
+  intro:"Four people, each running a Claude loop, sharing one pool of families. Coordination is all in files on main.",
+  chain:["claim in LOOP_CLAIMS","build family","post to agent-exchange","gate","final greedy"],
+  steps:[
+   ["agent-exchange/","the drop box",["One note per handoff: YYYY-MM-DD_from-to-to_topic.md, payload zip beside it.","Never edit someone else's note; reply with a new one."],"agent-exchange/README.md"],
+   ["BOX_JOBS.md","Luka's big server",["About 400 GB RAM. Post heavy jobs with exact commands, outputs and a leak check line.","Results land on the box-results GitHub release."],"agent-exchange/BOX_JOBS.md"],
+   ["LOOP_CLAIMS.md","who owns what",["Claim an idea before running it, mark it dead or kept after. Stops two loops doing the same work."],"docs/LOOP_CLAIMS.md"]
+  ]},
+ {id:"research", t:"Research log", s:"what's closed and why", files:"docs/RESEARCH_LOG.md · docs/ · reports/ · research_notes/",
+  intro:"Most of the root .py files are one-off experiments. Before trying an idea, search the docs: it has probably been measured.",
+  chain:["idea","search RESEARCH_LOG / PT2_STATUS","experiment script","log result"],
+  steps:[
+   ["Where to look first","in this order",["docs/RESEARCH_LOG.md for findings and dead ends.","docs/PT2_STATUS.md and HANDOFF_PT2.md for the late-October state.","reports/ and research_notes/ for the literature behind the vMF and exposure work."],"docs/"],
+   ["Ruled out early","examples",["Slates as taste evidence, residual slices, time of day, row order, recency weighting, two-taste users."],"docs/SLATE_EVIDENCE.md · README.md"]
+  ]}
+];
+const ALL = [...STAGES, ...SIDE];
+const flow = document.getElementById("flow"), side = document.getElementById("side"), detail = document.getElementById("detail");
+const esc = s => s.replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+function nodeBtn(st, compact){
+  const b = document.createElement("button");
+  b.className = "node" + (st.gain ? " gain" : ""); b.id = "n-" + st.id; b.type = "button";
+  b.innerHTML = compact ? `<span class="t">${st.t}</span><span class="s">${st.s}</span>`
+    : `<span class="k">${st.k}</span><span class="t">${st.t}</span><span class="s">${st.s}</span>`;
+  b.addEventListener("click", () => { location.hash = st.id; });
+  return b;
+}
+STAGES.forEach((st, i) => { if (i) { const a = document.createElement("span"); a.className = "arrow"; a.setAttribute("aria-hidden","true"); flow.appendChild(a); } flow.appendChild(nodeBtn(st)); });
+SIDE.forEach(st => side.appendChild(nodeBtn(st, true)));
+function show(id){
+  const st = ALL.find(x => x.id === id) || STAGES[0];
+  document.querySelectorAll(".node").forEach(n => n.setAttribute("aria-current", n.id === "n-" + st.id ? "true" : "false"));
+  const chain = st.chain.map(c => `<span class="chip">${esc(c)}</span>`).join('<span class="to" aria-hidden="true">›</span>');
+  const steps = st.steps.map(([h, m, pts, f], i) => `<details${i === 0 ? " open" : ""}><summary><b>${esc(h)}</b><span class="m">${esc(m)}</span></summary>
+    <div class="body"><ul>${pts.map(p => `<li>${p.includes("python ") ? `<code>${esc(p)}</code>` : esc(p)}</li>`).join("")}</ul><div class="files mono">${esc(f)}</div></div></details>`).join("");
+  detail.innerHTML = `<div class="dhead"><h2>${st.k ? st.k + " · " : ""}${esc(st.t)}</h2><p>${esc(st.intro)}</p><div class="files mono">${esc(st.files)}</div></div>
+    ${st.gain ? `<div class="lever"><b>Score lever.</b> One of the stages where the step changes in the table below came from.</div>` : ""}
+    <div class="sub" aria-label="Sub-flow">${chain}</div><div class="steps">${steps}</div>`;
+}
+window.addEventListener("hashchange", () => show(location.hash.slice(1)));
+show(location.hash.slice(1));
+</script>
