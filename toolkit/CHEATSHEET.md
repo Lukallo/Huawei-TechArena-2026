@@ -27,6 +27,11 @@ ops `lessons/2026-11-huawei-techarena.md`. **UNVERIFIED** marks things we have n
 | Only feature family that held on public | the recommender's exposure taxonomy (user segment × item group: L22 / SRS10c) |
 | Blend vs best single model | blend +0.0015 AUC; a hero model was −0.0022 |
 
+**Check on day 1: does the test set have several events per user?** If it does, a later event's click history can
+reveal the labels of that user's earlier test rows (found in the rehearsal design, 8 Nov; on synthetic data the flag alone gave AUC 0.81).
+That's a data leak. **Don't build on it.** Tell Luka, who decides whether to raise it with the organisers. It could also
+make our own validation look too good if the validation split has the same structure.
+
 **Hint about the challenge (UNVERIFIED, second-hand):** "Competing in the Intelligent Marketplace: Generative Sequential
 Recommendation Under Constraints". Our agent offers items to a simulated listener, competing with other teams' agents.
 
