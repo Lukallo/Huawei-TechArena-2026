@@ -1,0 +1,22 @@
+# Huawei TechArena 2026 Phase 2: packages requested for the venue VM (Python 3.12, CUDA 13.0).
+# Companion to drafts/2026-11-08_huawei-phase2-accept.md. Already on the VM per the organisers: numpy, scipy,
+# scikit-learn, torch, tensorflow. Pins match our Phase 1 lock where it matters (box/final/requirements-lock.txt).
+# Also used to build the offline wheelhouse we bring in case the VM has no internet: pip download -r this file.
+polars==2.1.0
+pyarrow
+pandas==3.1.0
+duckdb
+lightgbm==4.7.0        # GPU build at the venue if offered
+xgboost
+catboost
+faiss-gpu              # CUDA 13-compatible build if available; faiss-cpu as a fallback
+implicit
+numba
+optuna
+onnx
+onnxruntime-gpu
+threadpoolctl
+joblib
+tqdm
+matplotlib
+# Optional, if available for CUDA 13: cudf, cuml (RAPIDS)
