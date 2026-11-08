@@ -1,0 +1,17 @@
+OK   polars==2.1.0
+OK   pyarrow
+OK   pandas==3.1.0
+OK   duckdb
+OK   lightgbm==4.7.0
+OK   xgboost
+OK   catboost
+OK   faiss-gpu
+OK   implicit
+OK   numba
+OK   optuna
+OK   onnx
+OK   onnxruntime-gpu
+OK   threadpoolctl
+OK   joblib
+OK   tqdm
+OK   matplotlib
