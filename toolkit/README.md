@@ -26,4 +26,18 @@ run_anytime(X, stages, "preds.csv", ids=ids, budget_s=LIMIT - 60, safety_s=30, m
   or one row per user: make each "row" a user and the prediction a string, or extend `_fmt`.
 - The writer's JSON report (`log_path=`) gives rows per stage and seconds per row: keep it for the presentation.
 
-**Not yet done:** the validation harness, data loader, GBDT and GPU templates, cheat sheets. See `box/STATE_PHASE2.md` §3.
+## valid.py: the Phase 1 gate (pre-register → select/confirm halves → group bootstrap → paired control → noise cost)
+```python
+from toolkit.valid import preregister, gate, noise_cost
+preregister("ledger.jsonl", "my change", {"w": 0.02}, "auc")            # BEFORE reading any result
+nc = noise_cost(y, base, new_col, groups)                               # only if the change adds a column
+v = gate(y, base, cand, groups, "auc", noise=nc["cost"](0.02), ledger="ledger.jsonl", name="my change")
+print(v["summary"])     # PASS needs P(better) >= 0.85 on BOTH halves and Δ >= 2x noise
+```
+- Metrics: `auc` (weighted, tie-correct, O(n) per bootstrap draw: 1M rows × 100 draws ≈ 8 s here), `logloss`,
+  and per-group `ndcg@k`, `hit@k`, `mrr`. Any `metric(y, pred)` object with `__call__(w)` works too.
+- The bootstrap resamples **groups** (users / slates). Halves are a stable hash of the group id, the same on every machine.
+- `transfer_estimate(Δ, family)` gives the Phase 1 priors (val-backed 0.9, re-rank 0.35, later-cut-only 0). Re-fit them on site.
+- Self-tests: `python toolkit/test_valid.py` (~10 s).
+
+**Not yet done:** data loader, GBDT and GPU templates, cheat sheets. See `box/STATE_PHASE2.md` §3.
