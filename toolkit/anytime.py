@@ -134,8 +134,8 @@ def _nrows(X) -> int:
     return len(X)
 
 
-def _fmt(v: float) -> str:
-    return repr(float(v))
+def _fmt(v) -> str:
+    return v if isinstance(v, str) else repr(float(v))  # strings pass through (e.g. ranked item lists)
 
 
 class _Deadline:

@@ -5,7 +5,7 @@ Saturday: (a) **score lost per second of inference time** and (b) **how long eac
 
 **Where:** muthur (or hal). Zero's cap: ≤ 32 of 96 cores, windows ≤ 6 h, each claimed in ops #2. No GPU, so GPU
 steps are CPU-scaled and flagged as first-run-at-venue risks (CHEATSHEET p.4).
-**When:** proposed 10 Nov 18:00–24:00 UTC (6 h), or 11 Nov evening for a second pass with whoever attends.
+**When:** 10 Nov 18:00–24:00 UTC on muthur (approved by zero, ops #4). The executable runbook is `rehearsal/RUNBOOK.md`.
 **Who:** the humans who'll be at the venue type every command on the box, as they would on the VM. Agents (this
 session, other boxes' agents) may only prepare: the data drop, the hidden labels and the scorer. **Agents do not
 type into the rehearsal shell**, so the rehearsal measures human speed, as at the venue.
