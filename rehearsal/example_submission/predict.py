@@ -27,8 +27,11 @@ def main():
     ap.add_argument("--format", default=os.environ.get("OUT_FORMAT", "rowid_prob"), choices=["rowid_prob", "event_ranked"])
     ap.add_argument("--budget", type=float, default=float(os.environ.get("BUDGET_S", os.environ.get("TIME_LIMIT_S", 300))),
                     help="seconds; defaults to $BUDGET_S, else $TIME_LIMIT_S (set by the rehearsal scorer), else 300")
-    ap.add_argument("--safety", type=float, default=float(os.environ.get("SAFETY_S", 20)))
+    ap.add_argument("--safety", type=float, default=None,
+                    help="seconds kept free; default $SAFETY_S, else min(20, 10%% of the budget)")
     a = ap.parse_args()
+    if a.safety is None:
+        a.safety = float(os.environ["SAFETY_S"]) if "SAFETY_S" in os.environ else min(20.0, 0.1 * a.budget)
     raw = pickle.load(open(os.path.join(HERE, "stats.pkl"), "rb"))
     st = {"global_ctr": raw["global_ctr"], "item": pl.DataFrame(raw["item"]), "user": pl.DataFrame(raw["user"])}
     X = F.build(F.read(a.test), st)

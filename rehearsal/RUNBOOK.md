@@ -27,10 +27,10 @@ chmod 700 ~/work/nesto/huawei/rdata/.hidden                                     
 ```bash
 cd ~/work/nesto/huawei
 for r in 1 2 4; do /usr/bin/time -v python3 tk/rehearsal/example_submission/train_baseline.py \
-    --train rdata/round$r/train.csv --out subs/ref$r --student 2>&1 | tail -30 > subs/ref$r.log; done
-python3 tk/rehearsal/example_submission/train_baseline.py --train rdata/round3/train.csv --out subs/ref3
+    --train rdata/.hidden/rounds/round$r/train.csv --out subs/ref$r --student 2>&1 | tail -30 > subs/ref$r.log; done
+python3 tk/rehearsal/example_submission/train_baseline.py --train rdata/.hidden/rounds/round3/train.csv --out subs/ref3
 python3 tk/rehearsal/score.py subs/ref1 --round 1 --data rdata --tag ref
-OUT_FORMAT=event_ranked python3 tk/rehearsal/score.py subs/ref3 --round 3 --data rdata --tag ref
+python3 tk/rehearsal/score.py subs/ref3 --round 3 --data rdata --tag ref     # score.py sets OUT_FORMAT per round
 ```
 
 **A3. Measurements, from 23:00.** Agent-scripted. They need nobody at the keyboard.
@@ -57,13 +57,20 @@ Then release muthur in ops #2.
 
 Setup for the operator: one terminal on muthur in `tmux new -s reh`, one laptop with an AI chat.
 Only these are allowed: `tk/toolkit/CHEATSHEET.md`, `tk/rehearsal/example_submission/` (the template) and the data folder
-`rdata/roundN/`. **Not** `rdata/.hidden/`, and not `rdata/scores.tsv` until a round is over.
+of the current round, `rdata/roundN/`. **Not** `rdata/.hidden/` (later rounds' train files contain earlier rounds' answers),
+and not `rdata/scores.tsv` until a round is over.
+
+**Hand-out** (operator types it at T+0 of each round; it copies only that round out of `.hidden/`):
+```bash
+python3 tk/rehearsal/make_rounds.py --out rdata --release N
+```
 
 **Score a submission** (the "submit" button of the rehearsal, typed by the operator):
 ```bash
 python3 tk/rehearsal/score.py SUBDIR --round N --data rdata --tag rN-try1
 ```
-Each round allows **3 submissions**; the last one counts.
+Each round allows **3 submissions**; the last one counts. A status of `NO_VALID_ROWS` means nothing in your output
+parsed (wrong format, wrong columns, crash): fix it before anything else.
 
 ### Round 1: 75 min. Limit 300 s. Metric AUC. Output `rowid,predicted_probability`
 Task: predict the click probability of every row of `rdata/round1/test.csv`.
@@ -80,8 +87,8 @@ Task: predict the click probability of every row of `rdata/round1/test.csv`.
 - [ ] Adapt the template (hint: `OUT_FORMAT=event_ranked`, or write it yourself)
 - [ ] First valid submission by T+30
 
-### Round 4: 60 min. Limit **60 s, including model load**. AUC on **all** events of the last day (not only first events)
-- [ ] Note the selection change: does your validation still mimic the test?
+### Round 4: 60 min. Limit **60 s, including model load**. AUC on each user's first event over the **last 2 days**
+- [ ] Note the selection change (a 2-day test window; training ends a day earlier). Does your validation still mimic the test?
 - [ ] Freeze at T+30: only gated changes after that. Timed dry run, then final submission.
 
 **Debrief (15 min, 23:00):** per round, the time to first valid submission, the best score, the errors hit. Post to

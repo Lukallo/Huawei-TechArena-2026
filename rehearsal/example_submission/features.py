@@ -50,7 +50,7 @@ def build(df: pl.DataFrame, stats: dict) -> pl.DataFrame:
                             .add(1).log().alias("log_since_last_click"))
               .with_columns(  # within-slate context: item ctr relative to the slate
                   (pl.col("item_ctr") - pl.col("item_ctr").mean().over("event_id")).alias("item_ctr_rel"),
-                  pl.col("item_ctr").rank("ordinal", descending=True).over("event_id").alias("item_ctr_rank"),
+                  pl.col("item_ctr").rank("min", descending=True).over("event_id").alias("item_ctr_rank"),
                   pl.len().over("event_id").alias("slate_size")))
     return out
 
