@@ -40,4 +40,25 @@ print(v["summary"])     # PASS needs P(better) >= 0.85 on BOTH halves and Δ >= 
 - `transfer_estimate(Δ, family)` gives the Phase 1 priors (val-backed 0.9, re-rank 0.35, later-cut-only 0). Re-fit them on site.
 - Self-tests: `python toolkit/test_valid.py` (~10 s).
 
-**Not yet done:** data loader, GBDT and GPU templates, cheat sheets. See `box/STATE_PHASE2.md` §3.
+## load.py: first look at unknown data
+`python -m toolkit.load DATA_DIR` profiles every csv / tsv / parquet / feather / json(l) / npz / npy file: dtype, nulls,
+uniques, ranges and a role guess (id / time / TARGET? / list / cat / num). Polars if present, else pandas; parquet cache in `DATA_DIR/.cache`.
+
+## gbdt.py: LightGBM / XGBoost template (Phase 1 recipe)
+`fit(Xtr, ytr, Xva, yva, task="binary"|"regression"|"rank", lib="lgb"|"xgb", device="gpu")`, with early stopping, plus
+`bag()`, `rank_avg()`, `save()` / `load()`, `importance()` and `predict_fn(m)` for an anytime Stage.
+- **The PyPI LightGBM wheel has NO CUDA** (verified here: "CUDA Tree Learner was not enabled in this build"). `fit`
+  falls back to CPU automatically. For GPU boosting, use `lib="xgb"` (the PyPI xgboost wheel includes CUDA), or a
+  CUDA LightGBM build if the organisers provide one.
+- XGBoost falls back to CPU *silently*, with only a warning, when no GPU is visible. Check `nvidia-smi` while it trains.
+- Test: tested on synthetic data (lgb, the bag, rank, xgb, save/load); CPU only.
+
+## slatenet.py: slate softmax / transformer (GPU template, from Phase 1 r5b_slatenet_expo.py)
+Variable-size slates (mask), optional item ids and history; losses `mnl` (K+1-way with no-click), `bce`, `list`.
+`python toolkit/test_slatenet.py` passes on CPU (~15 s). **It has never run on a GPU: run this test on the H100 first.**
+
+## Other files
+- `CHEATSHEET.md`: four printable pages (rules and simulator facts, gate, commands per role, time budget).
+- `REHEARSAL.md`: the timed 4-round rehearsal plan and box-time request.
+- `PACKAGE_REQUEST.md`: our record. The email Luka sends is ops `drafts/2026-11-08_huawei-phase2-accept.md`.
+- `build_wheelhouse.sh`: an offline wheelhouse (Python 3.12, manylinux) for a VM without internet.
