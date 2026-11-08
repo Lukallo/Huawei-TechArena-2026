@@ -63,7 +63,7 @@ scp -r toolkit/ USER@VM:~/work/            # or: git clone, if the VM has intern
 # 1. env check (VM, human)
 nvidia-smi; python -c "import torch;print(torch.cuda.is_available())"; pip list 2>/dev/null | grep -iE "lightgbm|xgboost|polars|faiss"
 # 1b. no internet? offline wheels from the laptop:
-pip install --no-index --find-links ~/wheelhouse -r requirements.txt
+pip install --no-index --find-links ~/wheelhouse -r toolkit/requirements-venue.txt   # pinned file ONLY: a bare "pandas" gets 3.1.1 (catboost dep), not the 3.1.0 pin
 # 2. first look at the data (≤10 min)
 python -m toolkit.load DATA_DIR | tee profile.txt
 # 3. self-tests (30 s): they prove the toolkit runs on this VM
