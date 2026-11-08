@@ -61,10 +61,10 @@ def _sim(effect, n_users=3000, per=20, seed=0):
 
 def test_gate_pass_on_real_gain_fail_on_null():
     y, base, cand, g, _ = _sim(0.5)
-    assert gate(y, base, cand, g, "auc", n_boot=200)["verdict"] == "PASS"
+    assert gate(y, base, cand, g, "auc", noise=0.0, n_boot=200)["verdict"] == "PASS"
     y, base, _, g, _ = _sim(0.0)
     null = base + 0.3 * np.random.default_rng(9).normal(size=len(base))
-    assert gate(y, base, null, g, "auc", n_boot=200)["verdict"] == "FAIL"
+    assert gate(y, base, null, g, "auc", noise=0.0, n_boot=200)["verdict"] == "FAIL"
 
 
 def test_gate_requires_preregistration():
@@ -72,19 +72,19 @@ def test_gate_requires_preregistration():
     with tempfile.TemporaryDirectory() as d:
         L = os.path.join(d, "ledger.jsonl")
         try:
-            gate(y, base, cand, g, ledger=L, name="x", n_boot=50)
+            gate(y, base, cand, g, noise=0.0, ledger=L, name="x", n_boot=50)
             raise AssertionError("should refuse")
         except RuntimeError:
             pass
         preregister(L, "x", {"w": 0.5}, "auc")
-        assert gate(y, base, cand, g, ledger=L, name="x", n_boot=50)["verdict"] == "PASS"
+        assert gate(y, base, cand, g, noise=0.0, ledger=L, name="x", n_boot=50)["verdict"] == "PASS"
         assert sum(1 for _ in open(L)) == 2
 
 
 def test_noise_cost_positive_and_quadratic():
     y, base, _, g, x = _sim(0.0, n_users=2000)
     base = base / base.std()
-    nc = noise_cost(y, base, x, g, weights=(0.1, 0.2, 0.4), n_perm=3)
+    nc = noise_cost(y, base, x, g, weights=(0.1, 0.2, 0.4), n_perm=3)  # global shuffle for AUC
     L = nc["loss_by_weight"]
     assert nc["k"] > 0 and L[0.4] > L[0.1]
 
@@ -103,6 +103,50 @@ def test_speed_1m_rows():
     dt = time.monotonic() - t
     print(f"  (1M rows, 100 boots: {dt:.1f}s)")
     assert dt < 120
+
+
+# ---- regressions from the independent review (2026-11-08) -------------------------------------------
+
+def test_ties_pessimistic_and_order_independent():
+    y = np.array([1, 0, 0, 0]); s = np.zeros(4); g = np.zeros(4)
+    a = GroupRank(y, s, g, "mrr")(); b = GroupRank(y[::-1], s, g, "mrr")()
+    assert a == b == 0.25
+
+
+def test_noise_cost_never_negative_with_between_group_signal():
+    rng = np.random.default_rng(3)
+    G = 2000; g = np.repeat(np.arange(G), 10); ug = rng.normal(size=G)[g]
+    y = (rng.random(len(g)) < 1 / (1 + np.exp(-(ug - 1)))).astype(int)
+    base = rng.normal(size=len(g))                      # weak base, so a column carrying ug would "help"
+    nc = noise_cost(y, base, ug + 0.1 * rng.normal(size=len(g)), g, n_perm=3)
+    assert nc["k"] >= 0
+
+
+def test_halves_int_float_same():
+    assert (halves(np.arange(500)) == halves(np.arange(500).astype(float))).all()
+
+
+def test_gate_guards():
+    y, base, cand, g, _ = _sim(0.5)
+    with tempfile.TemporaryDirectory() as d:
+        L = os.path.join(d, "l.jsonl")
+        preregister(L, "x", {}, "logloss")
+        for bad in (dict(metric="auc"),):
+            try:
+                gate(y, base, cand, g, noise=0.0, ledger=L, name="x", n_boot=20, **bad); raise AssertionError
+            except RuntimeError:
+                pass
+        preregister(L, "y", {}, "auc")
+        gate(y, base, cand, g, noise=0.0, ledger=L, name="y", n_boot=20)
+        try:
+            gate(y, base, cand, g, noise=0.0, ledger=L, name="y", n_boot=20, seed=5); raise AssertionError
+        except RuntimeError:
+            pass
+        gate(y, base, cand, g, noise=0.0, ledger=L, name="y", n_boot=20, seed=5, rerun=True)
+    try:
+        gate(y, base, cand, g, n_boot=20); raise AssertionError
+    except ValueError:
+        pass
 
 
 if __name__ == "__main__":

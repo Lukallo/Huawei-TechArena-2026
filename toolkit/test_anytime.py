@@ -120,6 +120,99 @@ def test_sigterm_flushes():
     _kill_test(signal.SIGTERM)
 
 
+
+# ---- regressions from the independent review (2026-11-08) -------------------------------------------
+
+def _run(stages, budget, safety=0.3, mode="replace", n=N, chunk=5_000, **kw):
+    d = tempfile.mkdtemp()
+    p = os.path.join(d, "o.csv")
+    t0 = time.monotonic()
+    rep = run_anytime(np.zeros((n, 2)), stages, p, budget_s=budget, safety_s=safety, mode=mode, chunk_rows=chunk,
+                      t0=t0, verbose=False, **kw)
+    return rep, p, time.monotonic() - t0, d
+
+
+def test_slow_setup_does_not_overrun():
+    st = [Stage("a", _slow(0, 0.0)), Stage("b", _slow(0, 1.0), setup=lambda: time.sleep(4))]
+    rep, p, el, _ = _run(st, 2.0)
+    assert el < 2.0, el
+    ids, v = _read(p)
+    assert ids == list(range(N)) and (v == 0.0).all()
+    assert rep["errors"]
+
+
+def test_unknown_speed_large_chunk_does_not_overrun():
+    st = [Stage("a", _slow(0, 0.0)), Stage("b", _slow(3e-4, 1.0))]
+    rep, p, el, _ = _run(st, 2.0, chunk=20_000)
+    assert el < 2.0, el
+    assert _read(p)[0] == list(range(N))
+
+
+def test_append_budget_exhausted_still_writes_every_row():
+    st = [Stage("a", _slow(0, 0.0)), Stage("b", _slow(1e-4, 1.0))]
+    rep, p, el, _ = _run(st, budget=0.0, safety=0.0, mode="append")
+    ids, v = _read(p)
+    assert ids == list(range(N)), len(ids)
+
+
+def test_append_behind_schedule_no_rows_lost():
+    st = [Stage("a", _slow(0, 0.0)), Stage("b", _slow(4e-5, 1.0), sec_per_row=1e-6)]  # lies: claims 40x faster
+    rep, p, el, _ = _run(st, 1.0, safety=0.1, mode="append", n=30_000, chunk=2_000)
+    ids, v = _read(p)
+    assert ids == list(range(30_000))
+
+
+def test_append_fast_stage_with_setup_is_used():
+    st = [Stage("a", _slow(0, 0.0)), Stage("b", _slow(0, 1.0), setup=lambda: time.sleep(1.0))]
+    rep, p, el, _ = _run(st, 6.0, mode="append", n=200_000, chunk=20_000)
+    _, v = _read(p)
+    assert (v == 1.0).mean() > 0.9, rep["rows_by_stage"]
+
+
+def _boom(x):
+    raise RuntimeError("boom")
+
+
+def test_stage_exception_keeps_rows_and_continues():
+    calls = {"n": 0}
+
+    def flaky(x):
+        calls["n"] += 1
+        if calls["n"] > 3:
+            raise RuntimeError("flaky")
+        return np.full(len(x), 1.0)
+    st = [Stage("a", _slow(0, 0.0)), Stage("b", flaky), Stage("c", _slow(0, 2.0))]
+    rep, p, el, _ = _run(st, 10.0, chunk=2_000)
+    _, v = _read(p)
+    assert (v == 2.0).all() and rep["errors"]
+    rep, p, el, _ = _run([Stage("a", _slow(0, 0.0)), Stage("b", _boom)], 10.0, mode="append", n=10_000, chunk=2_000)
+    ids, v = _read(p)
+    assert ids == list(range(10_000)) and (v == 0.0).all()
+
+
+def test_stage0_failure_writes_fill():
+    rep, p, el, _ = _run([Stage("a", _boom)], 5.0, fill_value=0.5)
+    ids, v = _read(p)
+    assert ids == list(range(N)) and (v == 0.5).all()
+    rep, p, el, _ = _run([Stage("a", _boom)], 5.0, mode="append", fill_value=0.5, n=1000)
+    ids, v = _read(p)
+    assert ids == list(range(1000)) and (v == 0.5).all()
+
+
+def test_no_tmp_files_left_and_stale_ones_removed():
+    st = [Stage("a", _slow(0, 0.0)), Stage("b", _slow(0, 1.0))]
+    d = tempfile.mkdtemp()
+    open(os.path.join(d, ".o.csv.tmp999"), "w").write("junk")
+    run_anytime(np.zeros((N, 2)), st, os.path.join(d, "o.csv"), budget_s=10, safety_s=1, t0=time.monotonic(), verbose=False)
+    assert os.listdir(d) == ["o.csv"], os.listdir(d)
+
+
+def test_t0_defaults_to_process_start():
+    from toolkit import anytime
+    age = time.monotonic() - anytime._PROCESS_T0
+    assert age >= 0
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

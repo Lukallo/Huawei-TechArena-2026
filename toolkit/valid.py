@@ -82,7 +82,7 @@ class GroupRank:
     def __init__(self, y, pred, groups, kind="ndcg@10"):
         g, G = _group_index(groups)
         y = np.asarray(y, float)
-        o = np.lexsort((-np.asarray(pred, float), g))
+        o = np.lexsort((y, -np.asarray(pred, float), g))  # ties: positives last (pessimistic, order-independent)
         g, y = g[o], y[o]
         start = np.r_[0, np.flatnonzero(np.diff(g)) + 1]
         rank = np.arange(len(g)) - np.repeat(start, np.diff(np.r_[start, len(g)]))  # 0-based within group
@@ -126,7 +126,10 @@ def make_metric(metric: Union[str, Callable], y, pred, groups=None):
 
 def halves(groups, seed: int = 20261114) -> np.ndarray:
     """Deterministic select(0) / confirm(1) split BY GROUP (hash of the group id, stable across machines)."""
-    u, inv = np.unique(np.asarray(groups).astype(str), return_inverse=True)
+    g = np.asarray(groups)
+    if g.dtype.kind == "f" and np.all(np.isfinite(g)) and np.all(g == np.round(g)):
+        g = g.astype(np.int64)  # 7.0 and 7 must land in the same half
+    u, inv = np.unique(g.astype(str), return_inverse=True)
     h = np.array([int(hashlib.md5(f"{seed}:{x}".encode()).hexdigest()[:8], 16) & 1 for x in u], dtype=np.int8)
     return h[inv]
 
@@ -177,8 +180,12 @@ def paired_bootstrap(y, base, cand, groups, metric="auc", n_boot: int = 400, see
 
 
 def noise_cost(y, base, column, groups, weights=(0.005, 0.01, 0.02, 0.04), metric="auc", n_perm: int = 5,
-               seed: int = 0, combine: Optional[Callable] = None) -> dict:
-    """Cost of adding an UNINFORMATIVE column at weight g: shuffle `column` WITHIN groups, add it, measure the loss.
+               seed: int = 0, combine: Optional[Callable] = None, within_groups: Optional[bool] = None) -> dict:
+    """Cost of adding an UNINFORMATIVE column at weight g: shuffle `column`, add it, measure the loss.
+    within_groups: shuffle inside each group (right for per-group ranking metrics, where only within-group order
+    matters) or globally (right for global metrics such as AUC / logloss: a within-group shuffle keeps the column's
+    between-group signal, which can make the "cost" negative). Default: within groups only for ranking metrics.
+    k is clipped at 0.
     Fits loss ≈ k·g². The gate demands net gain ≥ 2× this cost at the chosen weight.
     combine(base, col, g) defaults to base + g·zscore(col) (score space)."""
     y, base, column, groups = map(np.asarray, (y, base, column, groups))
@@ -188,6 +195,10 @@ def noise_cost(y, base, column, groups, weights=(0.005, 0.01, 0.02, 0.04), metri
     m0 = make_metric(metric, y, base, groups)
     sign = 1.0 if m0.higher_is_better else -1.0
     rng = np.random.default_rng(seed)
+    if within_groups is None:
+        within_groups = isinstance(m0, GroupRank)
+    if not within_groups:
+        g_idx = np.zeros_like(g_idx)  # one group = global shuffle
     order = np.argsort(g_idx, kind="stable")
     bounds = np.r_[0, np.flatnonzero(np.diff(g_idx[order])) + 1, len(order)]
     losses = {}
@@ -203,7 +214,7 @@ def noise_cost(y, base, column, groups, weights=(0.005, 0.01, 0.02, 0.04), metri
             ls.append(sign * (m0() - make_metric(metric, y, combine(base, zs, w), groups)()))
         losses[w] = float(np.mean(ls))
     ws = np.array(list(losses)); L = np.array(list(losses.values()))
-    k = float((L * ws**2).sum() / (ws**4).sum())
+    k = max(0.0, float((L * ws**2).sum() / (ws**4).sum()))
     return {"loss_by_weight": losses, "k": k, "cost": lambda g: k * g * g}
 
 
@@ -220,26 +231,47 @@ def preregister(ledger: str, name: str, settings: dict, metric: str, rule: str =
     return e
 
 
-def _registered(ledger: str, name: str) -> Optional[dict]:
+def _registered(ledger: str, name: str):
+    """(last prereg for name, number of results logged for name AFTER it)."""
     if not os.path.exists(ledger):
-        return None
-    last = None
+        return None, 0
+    last, n_after = None, 0
     for line in open(ledger):
         e = json.loads(line)
-        if e.get("type") == "prereg" and e.get("name") == name:
-            last = e
-    return last
+        if e.get("name") != name:
+            continue
+        if e.get("type") == "prereg":
+            last, n_after = e, 0
+        elif e.get("type") == "result":
+            n_after += 1
+    return last, n_after
+
+
+SPLIT_SEED = 20261114  # fixed for the event: the select / confirm halves must not be re-drawn per experiment
 
 
 def gate(y, base, cand, groups, metric="auc", p_min: float = 0.85, noise: Optional[float] = None,
-         ledger: Optional[str] = None, name: str = "", n_boot: int = 400, seed: int = 20261114) -> dict:
+         ledger: Optional[str] = None, name: str = "", n_boot: int = 400, seed: int = 0,
+         split_seed: int = SPLIT_SEED, rerun: bool = False) -> dict:
     """Select / confirm gate. PASS only if both halves have P(better) ≥ p_min and the full delta ≥ 2×noise.
-    `noise`: measured noise cost at the chosen weight (noise_cost(...)['cost'](g)); 0 if the change adds no column."""
+    noise: REQUIRED. The measured noise cost at the chosen weight (noise_cost(...)['cost'](g)); pass 0.0 if the change
+           adds no column. (None raises: a silently skipped noise rule is how Phase 1 shipped noise.)
+    seed:  bootstrap seed only. The halves use split_seed, which is fixed: changing it to find a passing split is
+           seed-shopping. Use a new split_seed only for a NEW round's data, and say so in the ledger.
+    ledger: if given, `name` must be pre-registered with the same metric, and gets ONE result per pre-registration
+           (rerun=True overrides it, and the override is logged)."""
+    if noise is None:
+        raise ValueError("pass noise= explicitly (0.0 if the change adds no column)")
     if ledger:
-        reg = _registered(ledger, name)
+        reg, n_after = _registered(ledger, name)
         if reg is None:
             raise RuntimeError(f"'{name}' is not pre-registered in {ledger}. Register BEFORE reading results.")
-    h = halves(groups, seed)
+        if reg.get("metric") != metric:
+            raise RuntimeError(f"'{name}' was pre-registered with metric {reg.get('metric')!r}, not {metric!r}.")
+        if n_after and not rerun:
+            raise RuntimeError(f"'{name}' already has {n_after} result(s) since its pre-registration. Re-register a "
+                               f"new version, or pass rerun=True (logged).")
+    h = halves(groups, split_seed)
     sel = paired_bootstrap(y, base, cand, groups, metric, n_boot, seed, mask=h == 0)
     con = paired_bootstrap(y, base, cand, groups, metric, n_boot, seed + 1, mask=h == 1)
     full = paired_bootstrap(y, base, cand, groups, metric, n_boot, seed + 2)
@@ -248,18 +280,19 @@ def gate(y, base, cand, groups, metric="auc", p_min: float = 0.85, noise: Option
         reasons.append(f"select P={sel['p_better']:.2f}<{p_min}")
     if not con["p_better"] >= p_min:
         reasons.append(f"confirm P={con['p_better']:.2f}<{p_min}")
-    if noise is not None and full["delta"] < 2 * noise:
+    if full["delta"] < 2 * noise:
         reasons.append(f"delta {full['delta']:.2e} < 2x noise {noise:.2e}")
     verdict = "PASS" if not reasons else "FAIL"
     summary = (f"{name or 'change'} [{metric}] Δ={full['delta']:+.2e} (90% {full['ci90'][0]:+.1e}..{full['ci90'][1]:+.1e}); "
                f"select Δ={sel['delta']:+.2e} P={sel['p_better']:.2f}; confirm Δ={con['delta']:+.2e} P={con['p_better']:.2f}"
-               + (f"; noise={noise:.1e}" if noise is not None else "") + f" → {verdict}"
+               + f"; noise={noise:.1e}" + f" → {verdict}"
                + (f" ({'; '.join(reasons)})" if reasons else ""))
     out = {"verdict": verdict, "summary": summary, "select": sel, "confirm": con, "full": full, "reasons": reasons}
     if ledger:
         with open(ledger, "a") as f:
             f.write(json.dumps({"type": "result", "t": time.strftime("%Y-%m-%dT%H:%M:%S"), "name": name,
-                                "verdict": verdict, "summary": summary}) + "\n")
+                                "verdict": verdict, "summary": summary, "rerun": bool(rerun),
+                                "split_seed": split_seed}) + "\n")
     return out
 
 
