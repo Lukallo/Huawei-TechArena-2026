@@ -49,7 +49,10 @@ make our own validation look too good if the validation split has the same struc
 
 1. **Pre-register** the change, its settings, the metric and the pass rule *before* any result is read.
    `toolkit.valid.preregister(...)`. A weight chosen after seeing results is fitting noise.
-2. **Paired control:** the same pipeline and seed with the change off.
+2. **Decide on the metric that decides the offer: the PAIRED CHOSEN RATE with a SEED BAG, not AUC** (9 Nov, scorer v2:
+   AUC rose while the chosen rate didn't move). Average ≥ 3 model seeds per arm (`n_seeds=3`), compare the same
+   users/requests, and include the between-fit variance in the SE. A single refit changes 23–42 % of picks.
+   **Paired control:** the same pipeline and seeds with the change off.
 3. **Select / confirm halves**, split by group. P(better) ≥ 0.85 on **both**. `toolkit.valid.gate(...)`
 4. **Noise cost:** a new column at weight g costs ≈ k·g² even when useless. Require Δ ≥ 2× that cost. `noise_cost(...)`
 5. **Transfer** (Phase 1 priors; re-fit from the first on-site scores):
@@ -118,4 +121,7 @@ Adarsh). The jobs below are what has to happen; if teammates are present, they t
   - Inference for 100k users × 20 candidates: model load ≤ 0.03 s. `import torch` alone costs 1–3 s in a fresh
     process, so keep a numpy + GBDT path when the limit is tight.
   If something still fails, use CPU (`gbdt.fit` falls back automatically). Don't debug builds mid-round.
+- **`check.sh` network cut:** `unshare -n` needs user namespaces, which Ubuntu 24.04 restricts for non-root users. If
+  it's blocked, `check.sh` prints a WARN and runs the dry run **with** the network. That's fine: just make sure the
+  agent never fetches anything (the bundle audit already refuses URLs in configs).
 - **The inference VM may differ from the training VM.** Use the fewest dependencies possible; numpy + lightgbm is safest.
