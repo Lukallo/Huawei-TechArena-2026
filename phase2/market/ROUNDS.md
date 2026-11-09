@@ -47,9 +47,14 @@ Post the round-1 targets (baseline, compete(mnl), learner) to the operator's she
 **A3. After the block.**
 ```bash
 $PY tk/phase2/market/run_round.py status --market mk > mk_results.tsv
+# our best automated agent (lane A GBDT) through all 4 rounds in a shadow market with the same seed: reference only
+export TK_REPO=$PWD/tk
+$PY tk/phase2/market/run_round.py init --market mkA --seed 1110 --users 2000 --items 1000 --n-req 1000 --limit 60 --release own
+for r in 1 2 3 4; do $PY tk/phase2/market/run_round.py round --market mkA --round $r --sub us=tk/phase2/market/agents/laneA --cores 4; done
+$PY tk/phase2/market/run_round.py status --market mkA > mkA_results.tsv
 $PY tk/phase2/market/eval_policies.py --out refmk --seeds 1110 > ref_targets.txt   # cached: instant
 ```
-**Post in the project channel:** `mk_results.tsv` (all lines), `ref_targets.txt`, the operator's stopwatch log, and **every
+**Post in the project channel:** `mk_results.tsv` and `mkA_results.tsv` (all lines), `ref_targets.txt`, the operator's stopwatch log, and **every
 failure verbatim** (statuses that are not `ok`, NO_VALID_OFFERS, KILL@limit). Then release muthur.
 
 ---

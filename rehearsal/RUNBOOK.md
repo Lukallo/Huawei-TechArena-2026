@@ -1,3 +1,23 @@
+# Rehearsal v2 (supersedes the 4-click-round plan below): muthur, 10 Nov 18:00–24:00 UTC
+
+**Why v2:** the organisers' webinar (slides 6 and 8) defines Phase 2 as one offer per agent to a simulated listener,
+with 4 develop → submit → evaluate → release rounds. The rehearsal now practises that format, and keeps two click
+rounds for human speed and the time limit.
+
+| UTC | Block | Who | Where |
+|---|---|---|---|
+| ≤ 17:30 | Setup: click rounds (A1, A2 below) and offer market (ROUNDS.md A1, A2) | muthur agent | this file §A, `phase2/market/ROUNDS.md` §A |
+| 18:00–19:15 | Click round 1 (limit 300 s) | Luka | this file §B, Round 1 |
+| 19:15–20:30 | Click round 2 (limit 120 s) | Luka | this file §B, Round 2 |
+| 20:30–23:00 | **Offer block, rounds 0–4** | Luka | `phase2/market/ROUNDS.md` §B |
+| 23:00–24:00 | Measurements: runtime curve, distill kill test (this file A3); lane A shadow market (ROUNDS.md A3) | muthur agent | |
+
+**Dropped:** click rounds 3 and 4 (the offer block covers format changes and tight limits). **Code:** branch `phase2-lead`
+at the commit given in the ops #4 job post. **Python:** `PY=~/work/nesto/huawei/venv312/bin/python` throughout
+(replace `python3` below with `$PY`). Release muthur in ops #2 when done.
+
+---
+
 # Rehearsal runbook: muthur, 10 Nov 18:00–24:00 UTC (≤ 32 cores; claimed in ops #2)
 
 Two parts with a hard line between them:
