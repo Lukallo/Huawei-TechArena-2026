@@ -2,7 +2,7 @@
 
 Rules check first: `coord/notes/2026-11-09_marsellus-to-team_outside-data-rules.md` (verdict: **unaddressed**; offline
 design use only, nothing fitted on these data goes to the venue). Code: `phase2/data/adapters.py` (branch
-`marsellus/datasets`), tests `python phase2/data/test_adapters.py` (113 checks; 75 s alone on a 4-core box, 6 min when sharing it).
+`marsellus/datasets`), tests `python phase2/data/test_adapters.py` (125 checks; ~2 min alone on a 4-core box, 6 min when sharing it).
 
 **Why:** every result so far is on our own generator. These runs ask: on real logs of different shapes, does any
 rung collapse (lane A GBDT vs raw taste vs popularity; SASRec vs popularity / recent), and which market policy is
@@ -53,7 +53,7 @@ wall on ≤ 36 cores, dominated by SASRec.
 cd ~/work/nesto/huawei
 git -C tk fetch origin marsellus/datasets && git -C tk worktree add ../tkd origin/marsellus/datasets
 PY=${PY:-python3}; R=$PWD/public_raw; O=$PWD/public_conv; mkdir -p $R $O
-$PY tkd/phase2/data/test_adapters.py | tail -1                      # must end "113 passed, 0 failed" (~1-2 min)
+$PY tkd/phase2/data/test_adapters.py | tail -1                      # must end "125 passed, 0 failed" (~2 min)
 
 # ---- 1. downloads (≈ 1.3 GB; check every size / checksum below before converting)
 mkdir -p $R/lastfm $R/ml1m $R/kuairand $R/yambda $R/retailrocket $R/amazon
