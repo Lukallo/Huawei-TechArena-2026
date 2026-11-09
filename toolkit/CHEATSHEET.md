@@ -116,8 +116,10 @@ works even if the venue passes no feedback at run time. Build without `--feedbac
 `ME` = **our label in the released agent column** (set it once from `head` of the file; no agent column → `--own-only`
 instead of `--self`). The build must print `mask: baked N pairs for M users from K of our rows`, with N > 0. It refuses an
 unknown label or event word and lists them: add `--map event:WORD=accept|reject` (or `--map THEIRCOL=agent`).
-**Round-1 diagnostic (`run.sh diagnose`):** act on a DEFAULT line; a SWITCH line needs a human check of the raw rows
-until PR #46's re-review is green.
+**Round-1 diagnostic (`run.sh diagnose`):** act on a DEFAULT line. A SWITCH line needs a 30-second human check of the
+raw rows first. `mnlclone`: (1) the twin rival is not us under another label, (2) the reward is 0 on the collided rows,
+(3) there are no negative item ids. `--value-col`: the values are ≥ 0 and cover most items. `r0`: the speed order really
+flips between agents. Any doubt → keep `mask`.
 
 ### B. Round 1 (11:30–13:00 + 14:00–15:30; freeze 15:00)
 ```bash
