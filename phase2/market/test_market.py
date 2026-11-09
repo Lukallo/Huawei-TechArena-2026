@@ -289,6 +289,14 @@ def v3_tests(tmp):
     pb = wb.respond(us, O, 2, 1, np.zeros(len(rq), np.int64))["p_item"][0, :, 0].mean()
     check("crowding: an item pushed to everyone loses appeal", pa < pb, f"{pa:.3f} < {pb:.3f}")
 
+    for hd in (2, 14):          # review 9 Nov: requests used to start at T0 + 7 d whatever the history length
+        wh, hh = sim.World.generate(300, 120, 2, hist_days=hd)
+        rq = sim.make_requests(wh, 1, 100, 2, sim.t_end_of(wh))
+        last_hist = int(hh["timestamp"].max())
+        ok = all(max(q["history_timestamps"], default=0) < q["timestamp"] for q in rq)
+        check(f"hist_days={hd}: round 1 starts at the end of the history; no future clicks in request histories",
+              ok and sim.t_end_of(wh) - last_hist < sim.DAY and sim.t_end_of(wh) == sim.T0 + hd * sim.DAY)
+
     # 9. clone rivals: an exact twin of lane A collides with our lane A agent on every offer
     m6 = os.path.join(tmp, "m6")
     sim.init_market(m6, seed=8, users=600, items=300, n_req=200, limit_s=120, rivals=("clone0", "clone1", "topscore"))
