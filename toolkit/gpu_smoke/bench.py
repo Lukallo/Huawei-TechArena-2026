@@ -135,7 +135,7 @@ def cmd_gbdt(a):
                     return gbdt._fit_xgb(Xtr, ytr, Xva, yva, "binary", dev, dict(gbdt.PARAMS), a.rounds, a.rounds + 1,
                                          None, None, 0, None, None)
                 from catboost import CatBoostClassifier
-                m = CatBoostClassifier(iterations=a.rounds, depth=8, learning_rate=0.05, verbose=0,
+                m = CatBoostClassifier(iterations=a.rounds, depth=8, learning_rate=0.05, verbose=0, allow_writing_files=False,
                                        task_type="GPU" if dev == "cuda" else "CPU",
                                        thread_count=int(os.environ.get("N_THREADS", os.cpu_count() or 1)))
                 m.fit(Xtr, ytr)
