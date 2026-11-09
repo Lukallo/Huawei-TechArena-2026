@@ -5,6 +5,41 @@ released between rounds; all training on the VM; inference on new data in an iso
 predictions scored; Luka is the only typist; no agents on the VM. Everything else is unknown until the Challenge Introduction.
 **Rule for the weekend:** never spend round time on something this page already decided.
 
+## 0. Format and scoring: what we know vs what we infer (read before the Challenge Introduction)
+**FACTS** (organisers' email + webinar `docs/huawei_opening_webinar.pdf`):
+- Webinar title: *"Generative sequential recommendation under constraints"*. Slide 8: *"Improve quality **and efficiency**
+  with each round"*. Email: inference has a time limit, and only predictions returned before the cut-off are scored.
+- Slide 8: the same listener gets offers from **our agent, Agent A and Agent B**; the simulated user responds to the offers.
+  *"Teams update their models between evaluation rounds."* Develop → submit (models collected) → evaluate (run on new
+  data) → release responses → learn for the next round, ×4.
+- Slides 2 and 4: events are typed (**played / skipped / replayed**), time matters (order, elapsed time, sessions), and
+  the catalogue changes, **including new items**. Histories are long; the output is short (one item).
+- Slide 5: a logged click reflects preference AND exposure; unshown items have unknown responses (Schnabel, IPS).
+- Phase 1 click model p(click | H, i) is the stated building block.
+
+**INFERENCES** (not confirmed; listen for each at the Challenge Introduction and tick it off):
+| # | Hypothesis | If true, the strategy changes to… |
+|---|---|---|
+| H1 | Score per round = share of listeners who pick OUR offer (others' offers and "no choice" as alternatives) | Maximise P(win), not p(click): the competition-aware policy (default plan) |
+| H2 | Agents A/B are **other teams' submissions** (we compete directly against finalists) | Expect strong, similar rivals: avoid the obvious top item where they'll collide; edges come from personalisation depth |
+| H3 | Agents A/B are **fixed house baselines** (e.g. popularity, a simple model) | They're predictable: learn their offers from released responses after round 1 and best-respond |
+| H4 | **Efficiency is scored** (runtime or a speed bonus), not just a cut-off | Prefer the smallest model within ~0.5% of the best; profile every ship |
+| H5 | Later rounds weigh more, or only the final round counts | Round 1 = safe baseline + exploration; keep the best for rounds 3–4 |
+| H6 | Response = a typed event (play/skip/replay), not a binary click | Use skip as an explicit negative; train to P(play ∧ ¬skip) |
+| H7 | Ties: two agents offering the same item split the win | Penalise items rivals are likely to offer (policy knob) |
+
+**Questions for Luka to ask at the Challenge Introduction** (each answer picks a row above): the exact score per round and
+how rounds combine; who Agents A/B are; how ties and "no choice" are scored; whether runtime counts beyond the cut-off;
+what the released responses contain (rivals' offers? event types?); whether the inference VM has a GPU; the time limit and whether model loading counts.
+
+## 0b. Round plan (default; adjust once the scoring is known)
+| Round | Aim | Ship |
+|---|---|---|
+| 1 | Valid, safe, informative | R2 scorer + policy, **ε≈10% exploration** (spread offers to learn how rivals and users respond). Submit early; a valid baseline beats a late perfect one |
+| 2 | Learn from round 1 responses | Fit the rival model + IPS update; tune the policy knob on released data; add R3 if it passes the gate |
+| 3 | Exploit | Best gated blend; ε→3% |
+| 4 | Final: no risk | Freeze 30 min before; only gated changes; dry run under the limit; ε=0 |
+
 ## 1. Model ladder (always submit the highest rung that is READY; climb between rounds, never mid-round)
 | Rung | Model | Build time on site | When it's the strongest |
 |---|---|---|---|
@@ -35,6 +70,9 @@ Blends beat heroes (Phase 1: blend +0.0015, a hero model −0.0022). Ship rank-a
 | S12 | **Label leak** (several events per user; later histories reveal earlier labels) | Don't build on it; tell Luka | Luka decides whether to raise it; fix our own validation split |
 | S13 | **A round goes badly** (score below baseline) | Resubmit the last good rung next round; don't chase | Audit the pipeline (format, id mapping, row order) before any model change |
 | S14 | **Luka tired / time short** | Freeze 30 min before each deadline; the copy-paste blocks only | No new ideas after the freeze |
+| S15 | **Typed events** (play / skip / replay / duration) | Map events to response: replay > play > skip; skip = explicit negative | Event-type features in R2; SASRec event-type embedding (already supported) |
+| S16 | **New items** appear in the evaluation data | Item cold-start: metadata / popularity-in-window features, never only item-id embeddings | Reserve a share of offers for new items if the responses show users like them |
+| S17 | **Efficiency is scored** | Profile every rung; ship the smallest within ~0.5% of the best | Keep a "fast" variant of each rung |
 
 ## 3. What must exist by Fri 18:00 UTC (each tested by a script that types the cheat-sheet commands)
 1. **One command per rung** (R0–R4, policy, learner), each taking the profiled data and writing a valid submission.
