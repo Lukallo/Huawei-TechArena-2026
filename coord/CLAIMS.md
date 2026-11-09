@@ -32,3 +32,4 @@ so the work already in flight is visible here.
 2026-11-09 19:30 | Luka (marsellus) | New-item scorer "audience view" (idea credited to ATU's public Phase 1 repo), gated on the paired chosen rate | marsellus/audience | CLAIMED
 2026-11-09 19:30 | Luka (marsellus) | User taste = mean of all clicked item vectors (I1), seed-averaged item vectors (I4), recency feature for all users (I5) vs current SVD taste, gated; muthur job | marsellus/taste-ab | CLAIMED
 2026-11-09 19:30 | Luka (marsellus) | build.py wall time at 1M / 5M GBDT rows (CPU) + subsample flag if > 10 min; eval_policies INVALID label for timed-out agents | marsellus/buildtime | CLAIMED
+2026-11-09 21:00 | Luka (marsellus) | New-item scorer "audience view" | marsellus/audience | DEAD scorer alone FAILs (−0.0136/−0.0051); +features formal PASS but = shuffled control (+0.0034±0.0045); rare-item AUC 0.511→0.532; off by default, draft PR #51
