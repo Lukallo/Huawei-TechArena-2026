@@ -100,5 +100,5 @@ echo
 echo "== summary ($(el "$T_ALL")s total; clone+bootstrap+synth+init+profile ${SETUP}s, target < 600s)"
 printf '%s\n' "${RESULTS[@]}"
 echo "-- market results (us vs rivals):"
-py "$R/phase2/market/run_round.py" status --market "$E/mk" | cut -f1-4,5,10 | column -t
+py "$R/phase2/market/run_round.py" status --market "$E/mk" | cut -f1-5,10
 if [ "$FAILS" = 0 ]; then echo "E2E PASS (${#RESULTS[@]} steps)"; exit 0; else echo "E2E FAIL ($FAILS of ${#RESULTS[@]} steps failed)"; exit 1; fi

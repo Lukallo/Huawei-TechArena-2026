@@ -22,3 +22,4 @@ so the work already in flight is visible here.
 2026-11-09 10:05 | Luka (zero) | Phase 2 scenario playbook: format/scoring hypotheses, venue schedule, round plan, model ladder, 17 situations (toolkit/SCENARIOS.md) | zero/scenarios | CLAIMED (written on ccr-fdb26a2e-vre4sq before the claims file existed)
 2026-11-09 11:39 | Luka (zero) | Phase 2 scenario playbook (toolkit/SCENARIOS.md) | zero/scenarios | DONE draft; marsellus owns it from here
 2026-11-09 11:53 | Luka (marsellus builder) | venue/ one-typist scripts: bootstrap, profile, run.sh rungs r0-r4/policy/learn/calibrate, check.sh, test_e2e.sh, tarball | marsellus/venue | CLAIMED
+2026-11-09 12:18 | Luka (marsellus builder) | venue/ one-typist scripts: bootstrap, profile, run.sh rungs r0-r4/policy/learn/calibrate, check.sh, test_e2e.sh, tarball | marsellus/venue | DONE e2e 28/28 PASS on synthetic 3000x2000 (venue/test_e2e.sh), r3/r4 are r2 placeholders; unreviewed
