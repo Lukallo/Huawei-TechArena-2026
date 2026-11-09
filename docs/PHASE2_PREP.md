@@ -113,8 +113,8 @@ Suggested split for four people: rules + packaging (1, 7); agent v0 + round loop
 ## 3. Onsite checklist
 
 - Laptops can run agent v0 and the round loop without the box or the 7 GB CSV (cache the `.npz` files and the item vectors on each laptop).
-- A one-page runbook: commands for "new round data arrived", "rebuild agent", "sanity-check output".
-- Decision rule for each round, written in advance: what we change if we lost share, what we keep if we won.
+- ✅ *Drafted, Tanmai (PR #32): `docs/RUNBOOK_PHASE2.md`; commands fill in once the rules and jobs #2/#4 land.* A one-page runbook: commands for "new round data arrived", "rebuild agent", "sanity-check output".
+- ✅ *Drafted, Tanmai (PR #32): `docs/STRATEGY_PHASE2.md`.* Decision rule for each round, written in advance: what we change if we lost share, what we keep if we won.
 - Everyone has the repo cloned at the same commit and has run the smoke test.
 
 ## 4. Questions for the rules page or the organisers
