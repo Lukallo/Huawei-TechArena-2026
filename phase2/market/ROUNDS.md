@@ -152,6 +152,59 @@ What the simulation shows (the mechanism, not a number to transfer):
 - Avoiding rivals' items barely matters here: only about 5% of our offers coincide with a rival's.
 - Learning from released responses (which rule worked, which user rejected what) is where the late-round gain came from.
 
+### C2. Scenario sweep v3 (marsellus/market-v3, 9 Nov; `sweep.py`, rules pre-registered in `SWEEP_PREREG.md`)
+
+The sweep covers 21 worlds: generator β/γ/c0 at ±50%, popularity-bias, novelty-seeking, short (2 d) and long (14 d)
+histories, cold-start 20/50%, H3 bots (popular/topscore/coclick), H2 clones (lane A copies: clone1+clone2, twin+clone,
+clone+recent+popular, clones in a v3 world), release=all, typed responses, and all v3 dynamics together. Policies:
+13 for the select half, the 9 lane-A/baseline ones for the confirm half. Grid: 1500 users, 600 items, 600 requests per
+round, 4 rounds. Select seeds 0–2, confirm seeds 3–5. Everything is paired. Full tables are in `sweep_results/`.
+
+Share is averaged over 4 rounds. Median and worst are taken over the 21 worlds; the pooled column is post hoc.
+| policy | median (select / confirm / pooled) | worst regret, pooled (world) | worst world | vs baseline, worst |
+|---|---|---|---|---|
+| **learner** (stateless, lane A arms, ε 0.1 in r1–2) | 0.394 / 0.401 / 0.396 | −0.041 (h2_twin) | beta_lo 0.301 | −0.002 |
+| laneA_mask (lane A best, minus items rejected or skipped by the user) | 0.394 / 0.403 / 0.399 | −0.043 (h2_twin) | beta_lo 0.302 | −0.003 |
+| laneA (lane A best) | 0.391 / 0.397 / 0.394 | −0.084 (h2_twin) | beta_lo 0.296 | −0.044 |
+| laneA_pen.5 (heuristic rival penalty) | 0.390 / 0.387 / 0.391 | −0.049 (h2_twin) | beta_lo 0.297 | −0.030 |
+| laneA_mnlclone (keep best unless a clone makes 2nd/3rd worth more) | 0.382 / 0.378 / 0.380 | −0.039 (popbias) | beta_lo 0.296 | −0.008 |
+| laneA_2nd | 0.378 / 0.376 / 0.376 | −0.069 (popbias) | beta_lo 0.296 | −0.009 |
+| compete_mnl / greedy (offerlib, v2) | 0.358 / – / – | −0.29 (c0_hi) | **c0_hi 0.072** | −0.26 |
+| baseline (re-offer last click) | 0.324 / 0.320 / 0.322 | −0.170 (novelty) | novelty 0.228 | 0 |
+
+- **Decision.** The pre-registered rule picked `laneA_mnlclone` on the select seeds and `learner` on the confirm
+  seeds, so **the decision did not replicate**. The flip comes from one cell: laneA_mask/learner vs baseline in h2_twin
+  was −0.021 on seeds 0–2 and +0.015 on seeds 3–5. Pooled over 6 seeds (post hoc), the rule picks `learner`, with
+  `laneA_mask` tied on median regret. **Recommended default: the stateless learner (`agents/stateless`), knobs ε = 0.10
+  in rounds 1–2, z = 1, prior arm = lane A best, rejected/skipped items masked.** If no exploration is wanted, use
+  `laneA_mask`, which costs nothing in these worlds (difference ≤ 0.003).
+- **Clone rivals (red-team item 2).** Our best item collides with a lane A clone 70–77% of the time (different seed or
+  features) and 100% with an exact twin. Confirmed on both halves (6/6 seeds, ≥ 2 SE): masking (learner, laneA_mask)
+  beats laneA in all 4 clone worlds (+0.012..+0.042). 2nd-best and mnlclone beat laneA only against a **twin**
+  (+0.083) and in the v3 clone world (+0.027). Against plain clones they did not confirm (seeds 3–5: −0.005..+0.021).
+  The heuristic penalty only helps against the twin. Without clones, 2nd-best and mnlclone cost 0.015–0.03 in every
+  world.
+- **Switch rule.** If release=all (or any per-offer sign of who won) shows rivals offering our best item for ≥ 90% of
+  users, i.e. a twin, switch to `laneA_mnlclone` (+0.04 over laneA_mask against a twin on 6/6 seeds). With release=own
+  under split credit, collisions are **invisible**: a split choice still comes back as response = 1. So do not switch
+  on own-feedback alone.
+- **Full sweep on muthur** (48 cores, leave 2 free). All 3 grids at 2000 users, 1000 items, 1000 requests, seeds 0–5.
+  Measured here: one full-size job (13 policies × 4 rounds) takes 42 s with bot rivals and 65 s with clones, on 1 thread.
+  Adaptive-clone jobs (grid B) refit every round: estimate ≤ 6 min. Estimate ≈ 4 min (v3, 126 jobs) + 6 min (C, 192)
+  + 7 min (B, 42) ≈ **20 min wall, 30 min budget**, < 1 GB RAM per worker. Finished jobs are cached and re-runs
+  resume. Output: `~/work/nesto/huawei/sweep_full/<grid>/SWEEP.md` + `rows.parquet`.
+  ```bash
+  cd ~/work/nesto/huawei && git -C tk fetch origin && git -C tk checkout marsellus/market-v3 && git -C tk pull --ff-only
+  for g in v3 C B; do N_THREADS=1 $PY tk/phase2/market/sweep.py --out sweep_full/$g --grid $g --seeds 0,1,2,3,4,5 \
+      --workers 46 --threads 1 --users 2000 --items 1000 --n-req 1000 > sweep_full_$g.log 2>&1; done
+  md5sum sweep_full/*/rows.parquet sweep_full/*/SWEEP.md
+  ```
+- **Bugs found.** (1) Lane A (`OfferModel.fit`) crashes on a history of ≤ 3 days. It is patched in `lanea_lib.fit`, but
+  the GBDT then has 1 tree; fix it at the source in `phase2/offer`. (2) offerlib-based agents (greedy/compete, the v2
+  operator templates) collapse in c0_hi (0.07 vs 0.36 for lane A) and beta_lo (0.17 vs 0.30): do not ship them as a
+  default. (3) `offerlib.Model` is slightly nondeterministic (an unstable sort on (user, timestamp) ties: 1 cell in 52
+  differed by 0.0002 on a rerun).
+
 ## D. Design choices made in this simulator (assumptions; change them if the venue says otherwise)
 
 - **Release = own by default.** You get only your offers and whether they were chosen; a split credit and "nothing vs a
