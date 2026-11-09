@@ -26,6 +26,9 @@ sys.path.insert(0, ROOT)
 
 
 def result(**kw):
+    if os.environ.get("EXPECT_GPU") == "1" and not has_cuda():
+        kw["ok"] = False
+        kw["error"] = (kw.get("error") or "") + " | EXPECT_GPU=1 but torch sees no CUDA: GPU numbers are invalid"
     print("RESULT " + json.dumps(kw, default=str), flush=True)
 
 
@@ -122,7 +125,7 @@ def cmd_gbdt(a):
     n = int(len(y) * 0.8); Xtr, ytr, Xva, yva = X[:n], y[:n], X[n:], y[n:]
     devs = ["cuda", "cpu"] if has_cuda() else ["cpu"]
     runs = []
-    for lib in ["lgb", "xgb", "cat"]:
+    for lib in a.libs.split(","):
         for dev in devs:
             def fit_one():
                 if lib == "lgb":
@@ -139,6 +142,13 @@ def cmd_gbdt(a):
                 return ("cat", m, a.rounds)
             m, t_fit, err = try_(fit_one)
             r = dict(lib=lib, dev=dev, fit_s=round(t_fit, 1), error=err)
+            if m is not None and lib == "xgb":
+                try:   # the device xgboost actually used (it can warn and fall back to CPU)
+                    r["xgb_device_used"] = json.loads(m[1].save_config())["learner"]["generic_param"]["device"]
+                except Exception as e:  # noqa: BLE001
+                    r["xgb_device_used"] = f"unknown ({type(e).__name__})"
+                if dev == "cuda" and not str(r["xgb_device_used"]).startswith("cuda"):
+                    r["error"] = f"xgboost ran on {r['xgb_device_used']}, not cuda"
             if m is not None:
                 pred = (lambda X_: m[1].predict_proba(X_)[:, 1]) if lib == "cat" else (lambda X_: gbdt.predict(m, X_))
                 p, t_pred, perr = try_(pred, Xva)
@@ -194,19 +204,26 @@ def cmd_infer(a):
     result(ok=all(r.get("error") is None for r in out["runs"]), **out)
 
 
+def cmd_selftest(a):
+    from phase2.sasrec import sasrec as S
+    ok = S.gpu_selftest(verbose=True)
+    result(step="selftest", ok=ok or not has_cuda(), bf16_selftest=ok, cuda=has_cuda())
+
+
 def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
-    sub.add_parser("env")
+    sub.add_parser("env"); sub.add_parser("selftest")
     f = sub.add_parser("faiss"); f.add_argument("--n", type=int, default=1_000_000); f.add_argument("--d", type=int, default=64)
     g = sub.add_parser("gbdt"); g.add_argument("--rows", type=int, default=2_000_000)
     g.add_argument("--feats", type=int, default=120); g.add_argument("--rounds", type=int, default=500)
+    g.add_argument("--libs", default="lgb,xgb,cat")
     i = sub.add_parser("infer"); i.add_argument("--users", type=int, default=100_000)
     i.add_argument("--cands", type=int, default=20); i.add_argument("--feats", type=int, default=120)
     i.add_argument("--items", type=int, default=20_000); i.add_argument("--rounds", type=int, default=300)
     a = ap.parse_args()
     try:
-        {"env": cmd_env, "faiss": cmd_faiss, "gbdt": cmd_gbdt, "infer": cmd_infer}[a.cmd](a)
+        {"env": cmd_env, "faiss": cmd_faiss, "gbdt": cmd_gbdt, "infer": cmd_infer, "selftest": cmd_selftest}[a.cmd](a)
     except Exception as e:  # noqa: BLE001
         traceback.print_exc()
         result(step=a.cmd, ok=False, error=f"{type(e).__name__}: {str(e)[:500]}")

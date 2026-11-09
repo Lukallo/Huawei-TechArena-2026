@@ -44,6 +44,7 @@ PY_SYS="$(command -v python3)"
 
 # ---------------------------------------------------------------- 0. setup (rented box only)
 if [ "${SETUP:-0}" = 1 ]; then
+  export EXPECT_GPU=1      # on the rented box, "no CUDA" makes every GPU step FAIL instead of passing on CPU
   step apt 900 bash -c 'export DEBIAN_FRONTEND=noninteractive; apt-get update -qq && apt-get install -y -qq python3-venv python3-pip python3-dev cmake build-essential git >/dev/null && python3 --version'
   PY_SYS="$(command -v python3)"
   python3 -m venv /opt/venv; PY=/opt/venv/bin/python
@@ -56,18 +57,19 @@ echo "python: $PY"
 # ---------------------------------------------------------------- 1-5. checks
 step env       300  "$PY" toolkit/gpu_smoke/bench.py env
 step faiss     600  "$PY" toolkit/gpu_smoke/bench.py faiss --n "$FAISS_N"
-step gbdt      1500 "$PY" toolkit/gpu_smoke/bench.py gbdt --rows "$GB_ROWS"
+step gbdt      2400 "$PY" toolkit/gpu_smoke/bench.py gbdt --rows "$GB_ROWS"
+step selftest  300  "$PY" toolkit/gpu_smoke/bench.py selftest
 step sasrec_smoke 300 "$PY" phase2/sasrec/test_sasrec.py --smoke
 step synth     900  "$PY" make_synth.py --out "$OUT/synth" --users "$SYN_USERS" --items "$SYN_ITEMS"
-step sasrec_fp32 1200 "$PY" phase2/sasrec/test_sasrec.py --data "$OUT/synth" --epochs "$EPOCHS" --budget 900 --boot 50 --no-exposure-ablation
-step sasrec_bf16 1200 "$PY" phase2/sasrec/test_sasrec.py --data "$OUT/synth" --epochs "$EPOCHS" --budget 900 --boot 50 --no-exposure-ablation --amp bf16
+step sasrec_fp32 1200 "$PY" phase2/sasrec/test_sasrec.py --data "$OUT/synth" --epochs "$EPOCHS" --budget 900 --boot 50 --no-exposure-ablation --verbose
+step sasrec_bf16 1200 "$PY" phase2/sasrec/test_sasrec.py --data "$OUT/synth" --epochs "$EPOCHS" --budget 900 --boot 50 --no-exposure-ablation --amp bf16 --verbose
 step slatenet  600  "$PY" toolkit/test_slatenet.py
 step infer     900  "$PY" toolkit/gpu_smoke/bench.py infer --users "$INF_USERS"
 
 # ---------------------------------------------------------------- 6. LightGBM CUDA build (rented box only; last, it replaces the wheel)
 if [ "${SETUP:-0}" = 1 ]; then
-  step lgb_cuda_build 1200 "$PY" -m pip install -q --force-reinstall --no-deps --no-binary lightgbm lightgbm==4.7.0 --config-settings=cmake.define.USE_CUDA=ON
-  step gbdt_lgbcuda 900 "$PY" toolkit/gpu_smoke/bench.py gbdt --rows "$GB_ROWS"
+  step lgb_cuda_build 1200 "$PY" -m pip install -q --force-reinstall --no-deps --no-binary lightgbm lightgbm==4.7.0 --config-settings=cmake.define.USE_CUDA=ON --config-settings=cmake.define.CMAKE_CUDA_ARCHITECTURES=90
+  step gbdt_lgbcuda 900 "$PY" toolkit/gpu_smoke/bench.py gbdt --rows "$GB_ROWS" --libs lgb
 fi
 
 echo "gpu_smoke done $(date -u +%FT%TZ) total $(( $(date +%s) - T0 ))s"

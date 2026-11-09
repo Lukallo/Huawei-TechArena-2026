@@ -18,8 +18,15 @@ an independent killer at 2 h 20 min. Expected ~$5–7. Synthetic data only: no c
 ## Order of operations
 1. **CPU dry run** (free): `PY=<venv python> SCALE=small bash toolkit/gpu_smoke/run_all.sh`. GPU parts report
    `gpu_ok: false` / skip; everything else must pass.
-2. `bash toolkit/gpu_smoke/vast.sh --dry-run`: shows the offer and the worst-case cost; creates nothing.
-3. zero gives the go in ops #4 (after Luka's OK) → `bash toolkit/gpu_smoke/vast.sh`. Post `results.jsonl` in ops #4.
+2. `pip install vastai==1.11.0` (syntax checked against its source), then, **inside tmux** so a dropped terminal
+   can't kill the destroy path: `tmux new -s gpusmoke 'bash toolkit/gpu_smoke/vast.sh --dry-run; bash'`. It checks the
+   key, shows the offer and the expected and worst-case cost, and creates nothing.
+3. zero gives the go in ops #4 (after Luka's OK) → `tmux new -s gpusmoke 'bash toolkit/gpu_smoke/vast.sh; bash'`.
+   Post `results.jsonl` in ops #4. After the run, check https://cloud.vast.ai/instances/ shows nothing running; the
+   log line `DESTROYED <id>` confirms it, and a `WARNING ... STILL BE RUNNING` line means destroy it by hand.
+
+On the rented box `EXPECT_GPU=1` is set, so a step that silently ran on CPU is reported as a FAILURE, not a pass.
+xgboost records the device it actually used; SASRec's bf16 self-test is its own step (`selftest`).
 
 ## Pre-registered readout (written before any GPU result)
 | Question | Venue default if… |
