@@ -1,26 +1,30 @@
 #!/usr/bin/env bash
-# venue/run.sh RUNG DATA_DIR OUT_DIR [--limit S] [--fast] [--detach] [--no-check] [--from SUB]
+# venue/run.sh RUNG DATA_DIR OUT_DIR [--limit S] [--fast] [--detach [--restart]] [--no-check] [--from SUB]
 #                                    [--feedback PATH] [--requests PATH]
 # Builds a self-contained submission folder OUT_DIR for RUNG, then runs venue/check.sh on it (unless --no-check).
 #   RUNG: r0 r1 r2 r3 r4 policy learn calibrate   (r3/r4 are not ready: they build r2 and say so)
+#         r0lite = r0 with the python standard library only (Plan C: no polars/numpy at all)
 #   --limit S     the round's time limit (default 60): check.sh gates on it
 #   --fast        smaller/faster variant (r1: baseline; r2: k=20 candidates, 300 boosting rounds)
 #   --detach      run inside tmux (or nohup) with a log and status file; survives an SSH drop.
-#                 Training is checkpointed in $VENUE_WORK/ckpt, so re-running the same command resumes.
+#                 If that job is still running, the same command only prints attach/tail/status (it never
+#                 kills it). Training is checkpointed in $VENUE_WORK/ckpt, so after a crash it resumes.
+#   --restart     with --detach: kill the running job of this OUT_DIR and start again
 #   --from SUB    policy / calibrate: reuse SUB/model.pkl instead of training
 #   --feedback P  calibrate: released responses (parquet file, glob or folder), e.g. mk/released/us
 #   --requests P  calibrate: the requests.jsonl of those rounds (file, glob or a folder searched recursively)
 set -u
 . "$(dirname "$0")/common.sh"
-[ $# -ge 3 ] || { sed -n '2,13p' "$0"; exit 2; }
+[ $# -ge 3 ] || { sed -n '2,16p' "$0"; exit 2; }
 RUNG="$1"; DATA="$2"; OUT="$3"; shift 3
-LIMIT=60; FAST=""; DETACH=0; CHECK=1; EXTRA=()
+LIMIT=60; FAST=""; DETACH=0; RESTART=0; CHECK=1; EXTRA=()
 ORIG=("$RUNG" "$DATA" "$OUT")
 while [ $# -gt 0 ]; do
   case "$1" in
     --limit) LIMIT="$2"; ORIG+=("$1" "$2"); shift 2;;
     --fast) FAST="--fast"; ORIG+=("$1"); shift;;
     --detach) DETACH=1; shift;;
+    --restart) RESTART=1; shift;;
     --no-check) CHECK=0; ORIG+=("$1"); shift;;
     --from|--feedback|--requests) EXTRA+=("$1" "$2"); ORIG+=("$1" "$2"); shift 2;;
     *) echo "unknown option $1"; exit 2;;
@@ -28,29 +32,54 @@ while [ $# -gt 0 ]; do
 done
 mkdir -p "$(dirname "$OUT")"
 OUT="$(cd "$(dirname "$OUT")" && pwd)/$(basename "$OUT")"
-NAME="$(basename "$OUT")"; NAME="${NAME//[^A-Za-z0-9_-]/_}"
+# session / log / status key: readable basename + short hash of the absolute OUT path (a/r0 and b/r0 differ)
+NAME="$(basename "$OUT")"; NAME="${NAME//[^A-Za-z0-9_-]/_}_$(printf %s "$OUT" | md5sum | cut -c1-6)"
 
 if [ $DETACH = 1 ]; then
-  LOG="$WORK/logs/run_$NAME.log"; ST="$WORK/logs/run_$NAME.status"
+  LOG="$WORK/logs/run_$NAME.log"; ST="$WORK/logs/run_$NAME.status"; SES="venue_$NAME"
+  hint() {
+    echo "  attach: tmux attach -t $SES     (leave it again: Ctrl-b d)"
+    echo "  log:    tail -f $LOG"
+    echo "  status: cat $ST      (RUNNING / DONE exit=0 / FAILED exit=N)"
+  }
+  alive=0
+  if command -v tmux >/dev/null 2>&1 && tmux has-session -t "$SES" 2>/dev/null; then alive=1; fi
+  if [ $alive = 0 ] && grep -q '^RUNNING' "$ST" 2>/dev/null; then
+    pid=$(sed -n 's/.* pid \([0-9]*\).*/\1/p' "$ST")
+    if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then alive=1
+    else echo "note: status said RUNNING but no session/process is alive (stale); starting again"; fi
+  fi
+  if [ $alive = 1 ] && [ $RESTART = 0 ]; then
+    echo "already running ($(cat "$ST" 2>/dev/null)): NOT touched. To kill it and start over add --restart."
+    hint; exit 0
+  fi
+  if [ $alive = 1 ]; then
+    echo "--restart: stopping the running job"
+    tmux kill-session -t "$SES" 2>/dev/null
+    pid=$(sed -n 's/.* pid \([0-9]*\).*/\1/p' "$ST" 2>/dev/null)
+    [ -n "$pid" ] && kill -- -"$pid" 2>/dev/null
+  fi
   ENVS="VENUE_WORK=$(printf %q "$WORK") PY=$(printf %q "$PY") VENUE_PY=$(printf %q "${VENUE_PY:-}") N_THREADS=$N_THREADS"
   CMD="cd $(printf %q "$PWD") && env $ENVS bash $(printf %q "$REPO/venue/run.sh")$(printf ' %q' "${ORIG[@]}")"
   CMD="$CMD > $(printf %q "$LOG") 2>&1; rc=\$?; [ \$rc = 0 ] && echo \"DONE exit=0 \$(date -u +%H:%M:%S)\" > $(printf %q "$ST") || echo \"FAILED exit=\$rc \$(date -u +%H:%M:%S)\" > $(printf %q "$ST")"
-  echo "RUNNING since $(date -u +%H:%M:%S)" > "$ST"
   if command -v tmux >/dev/null 2>&1; then
-    tmux kill-session -t "venue_$NAME" 2>/dev/null
-    tmux new-session -d -s "venue_$NAME" "bash -c $(printf %q "$CMD")"
-    echo "detached in tmux session venue_$NAME"
-    echo "  attach: tmux attach -t venue_$NAME     (leave it again: Ctrl-b d)"
+    echo "RUNNING since $(date -u +%H:%M:%S) session $SES" > "$ST"
+    tmux new-session -d -s "$SES" "bash -c $(printf %q "$CMD")"
+    echo "detached in tmux session $SES"
   else
     nohup setsid bash -c "$CMD" > /dev/null 2>&1 < /dev/null &
+    echo "RUNNING since $(date -u +%H:%M:%S) pid $!" > "$ST"
     echo "detached with nohup (pid $!)"
   fi
-  echo "  log:    tail -f $LOG"
-  echo "  status: cat $ST      (RUNNING / DONE exit=0 / FAILED exit=N)"
-  exit 0
+  hint; exit 0
 fi
 
 T0=$(now)
+if [ "$RUNG" = r0lite ]; then   # stdlib-only path: no build.py / check.py (they need polars + numpy)
+  "$PY" "$REPO/venue/r0_stdlib.py" build "$DATA" "$OUT" --limit "$LIMIT" || exit 1
+  [ $CHECK = 1 ] && { "$PY" "$REPO/venue/r0_stdlib.py" check "$OUT" --data "$DATA" --limit "$LIMIT" || exit 1; }
+  echo "== run r0lite: total $(since $T0)s -> $OUT"; exit 0
+fi
 echo "== run $RUNG: data $DATA -> $OUT (limit ${LIMIT}s ${FAST}) PY=$PY N_THREADS=$N_THREADS"
 "$PY" "$REPO/venue/build.py" "$RUNG" "$DATA" "$OUT" --limit "$LIMIT" $FAST "${EXTRA[@]}" || {
   echo "== run $RUNG: BUILD FAILED after $(since $T0)s (the previous $OUT, if any, is unchanged)"; exit 1; }

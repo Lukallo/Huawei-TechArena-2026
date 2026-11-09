@@ -6,7 +6,7 @@
 #   learn) -> tarball (Plan B) build + r0 from the unpacked tarball.
 # E2E_DIR defaults to ~/venue_e2e (deleted and recreated; it must be empty or an earlier e2e dir).
 # Inherits VENUE_PY / VENUE_OFFLINE / VENUE_WHEELHOUSE / N_THREADS (e.g. VENUE_PY=~/venv/bin/python N_THREADS=2).
-# With VENUE_PY set, VENUE_OFFLINE defaults to 1 (never pip-install into someone's existing python).
+# With VENUE_PY set, VENUE_OFFLINE is forced to 1 (never pip-install into someone's existing python).
 # Source of the clone: E2E_SRC (default: the repo holding this script; only COMMITTED work is tested).
 set -u
 SRC="${E2E_SRC:-$(cd "$(dirname "$0")/.." && pwd)}"
@@ -16,8 +16,8 @@ E="$(cd "$E" && pwd)"
 if [ -n "$(ls -A "$E")" ] && [ ! -f "$E/.venue_e2e" ]; then echo "$E is not empty and not an e2e dir: refusing"; exit 2; fi
 rm -rf "${E:?}"/* "$E/.venue_e2e"; touch "$E/.venue_e2e"; mkdir -p "$E/logs"
 export VENUE_WORK="$E/work"
-# with an existing python (VENUE_PY) the test must not install into it unless asked: VENUE_OFFLINE=0 to allow
-[ -n "${VENUE_PY:-}" ] && export VENUE_OFFLINE="${VENUE_OFFLINE:-1}"
+# an externally supplied python (VENUE_PY) is NEVER installed into, wheelhouse or not: bootstrap runs check-only
+[ -n "${VENUE_PY:-}" ] && export VENUE_OFFLINE=1
 export N_THREADS="${N_THREADS:-2}"
 R="$E/repo"
 LIMIT=60
@@ -51,6 +51,43 @@ step profile bash "$R/venue/profile.sh" "$E/mk/public"
 SETUP=$(awk -v a="$T_ALL" -v b="$(date +%s.%N)" 'BEGIN{printf "%.0f", b-a}')
 
 D="$E/mk/public"
+step bootstrap_installed_nothing bash -c "! grep -q 'installed ' '$E/logs/bootstrap.log'"   # VENUE_PY: check-only
+
+# --- detach semantics (run BEFORE r2 trains, so the detached job really trains and is still running) ---
+status_of() { sed -n 's/^  status: cat \(.*\.status\) .*/\1/p' "$1"; }
+wait_done() {  # STATUS_FILE: wait for DONE (0) / FAILED (1), max 10 min
+  for _ in $(seq 1 300); do
+    grep -q "^DONE" "$1" 2>/dev/null && return 0
+    grep -q "^FAILED" "$1" 2>/dev/null && { cat "$1"; return 1; }
+    sleep 2
+  done
+  return 1
+}
+detach_semantics() {
+  local o="$E/subs/r2_detached" st
+  bash "$R/venue/run.sh" r2 "$D" "$o" --limit $LIMIT --detach > "$E/logs/detach_1.out" || return 1
+  st=$(status_of "$E/logs/detach_1.out"); echo "status file $st"; [ -n "$st" ] || return 1
+  # same command while running: must NOT kill it
+  bash "$R/venue/run.sh" r2 "$D" "$o" --limit $LIMIT --detach > "$E/logs/detach_2.out" || return 1
+  cat "$E/logs/detach_2.out"
+  if grep -q "^DONE" "$st"; then echo "note: job finished before the re-run (box too fast); re-run test inconclusive"
+  else grep -q "already running" "$E/logs/detach_2.out" || { echo "re-run did not report 'already running'"; return 1; }; fi
+  # --restart: kills and starts again, must still end DONE
+  bash "$R/venue/run.sh" r2 "$D" "$o" --limit $LIMIT --detach --restart > "$E/logs/detach_3.out" || return 1
+  cat "$E/logs/detach_3.out"
+  wait_done "$st"
+}
+step detach_rerun_restart detach_semantics
+detach_collision() {  # a/r0 and b/r0 must get different sessions / logs / status files
+  bash "$R/venue/run.sh" r0 "$D" "$E/subs/a/r0" --limit $LIMIT --detach > "$E/logs/coll_a.out" || return 1
+  bash "$R/venue/run.sh" r0 "$D" "$E/subs/b/r0" --limit $LIMIT --detach > "$E/logs/coll_b.out" || return 1
+  local sa sb; sa=$(status_of "$E/logs/coll_a.out"); sb=$(status_of "$E/logs/coll_b.out")
+  echo "a: $sa"; echo "b: $sb"
+  [ -n "$sa" ] && [ "$sa" != "$sb" ] || return 1
+  wait_done "$sa" && wait_done "$sb" && [ -f "$E/subs/a/r0/agent.py" ] && [ -f "$E/subs/b/r0/agent.py" ]
+}
+step detach_no_collision detach_collision
+
 for r in r0 r1 r2 r3 r4 policy learn; do
   extra=()
   [ $r = policy ] && extra=(--from "$E/subs/r2")
@@ -60,22 +97,21 @@ done
 for r in r3 r4; do   # placeholders must say so loudly and record the stub
   step "stub_banner_$r" grep_ok "IS NOT READY" "run_$r"
 done
+step ckpt_reused_by_r2 grep_ok "checkpoint hit" run_r2        # the detached job trained the same data + code
 for r in r0 r1 r2 r3 r4 policy learn; do
   step "check_$r" bash "$R/venue/check.sh" "$E/subs/$r" --limit $LIMIT
 done
 step check_gate_tiny_limit bash -c "! bash '$R/venue/check.sh' '$E/subs/r2' --limit 0.3 --no-importtime"   # must FAIL
+step check_tiny_limit_decimals grep_ok "of limit 0.3s" check_gate_tiny_limit
+step check_nreq_5000 bash "$R/venue/check.sh" "$E/subs/r2" --limit $LIMIT --n-req 5000 --no-importtime
+step check_nreq_printed grep_ok "N=5000" check_nreq_5000
+step check_nreq_all_valid grep_ok "valid offers 5000/5000" check_nreq_5000
 
-detach_wait() {
-  bash "$R/venue/run.sh" r2 "$D" "$E/subs/r2_detached" --limit $LIMIT --detach || return 1
-  local st="$VENUE_WORK/logs/run_r2_detached.status"
-  for _ in $(seq 1 300); do
-    grep -q "^DONE" "$st" 2>/dev/null && return 0
-    grep -q "^FAILED" "$st" 2>/dev/null && return 1
-    sleep 2
-  done
-  return 1
-}
-step run_detach detach_wait
+# --- Plan C: stdlib only (python -I -S: no site-packages at all) ---
+SYSPY="$(command -v python3)"
+step r0lite_build "$SYSPY" -I -S "$R/venue/r0_stdlib.py" build "$D" "$E/subs/r0lite" --limit $LIMIT
+step r0lite_check "$SYSPY" -I -S "$R/venue/r0_stdlib.py" check "$E/subs/r0lite" --data "$D" --limit $LIMIT
+step r0lite_via_run_sh bash "$R/venue/run.sh" r0lite "$D" "$E/subs/r0lite2" --limit $LIMIT
 
 round_ok() {   # round N SUB: run a market round and require status ok for us
   py "$R/phase2/market/run_round.py" round --market "$E/mk" --round "$1" --sub "us=$2" --cores "$N_THREADS" || return 1
@@ -86,6 +122,8 @@ step run_calibrate bash "$R/venue/run.sh" calibrate "$D" "$E/subs/calibrate" --l
      --feedback "$E/mk/released/us" --requests "$E/mk"
 step market_round2_calib round_ok 2 "$E/subs/calibrate"
 step market_round3_learn round_ok 3 "$E/subs/learn"
+
+step outdir_guard bash -c "! bash '$R/venue/run.sh' r0 '$E/mk' '$E/mk' --no-check && [ -f '$E/mk/public/history.parquet' ]"
 
 tar_r0() {
   bash "$R/venue/make_tarball.sh" "$E/tk_venue.tgz" || return 1

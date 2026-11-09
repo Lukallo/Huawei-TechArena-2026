@@ -5,7 +5,7 @@ Luka types every command. Every script prints its own timings and a clear verdic
 
 | Script | Does | Verdict line |
 |---|---|---|
-| `bootstrap.sh` | venv (`--system-site-packages`, uses the VM's torch), installs missing packages (wheelhouse first), prints a table | `READY` / `NOT READY` |
+| `bootstrap.sh` | venv (`--system-site-packages`, uses the VM's torch), installs missing packages one by one (wheelhouse first, then PyPI if it answers), prints a table | `READY` / `NOT READY` |
 | `profile.sh DATA` | `python -m toolkit.load DATA`, saved to `~/venue_work/logs/profile.txt` | exit code |
 | `run.sh RUNG DATA OUT [--limit S] [--fast] [--detach]` | builds a self-contained submission folder `OUT`, then runs `check.sh` on it | `CHECK PASS/WARN/FAIL` |
 | `check.sh SUB [--limit S]` | format + timed dry run of a COPY of `SUB` in a fresh process; import-time report | `CHECK PASS/WARN/FAIL` |
@@ -23,6 +23,7 @@ Work files (venv, logs, checkpoints, temp) live in `~/venue_work` (`VENUE_WORK=.
 | Rung | What | Train on VM | Inference (synthetic, 300 req) |
 |---|---|---|---|
 | `r0` | popularity, last 2 days (pop.json fallback); polars only | 0 s | 0.2 s |
+| `r0lite` | popularity with the Python standard library only (Plan C) | 0 s | < 0.1 s |
 | `r1` | `phase2/market/agents/compete` (co-click/CTR conditional logit + MNL rival-aware choice); `--fast` = `baseline` (last click, else popular) | 0 s (fits at run time) | 1.5 s |
 | `r2` | lane A GBDT offer scorer (`phase2/offer`), trained at build time, `model.pkl` shipped; `--fast`: k=20, ≤300 trees | ~4 s on 370k rows | 0.8 s |
 | `r3`, `r4` | **NOT READY**: print a banner and build `r2` (BUILD.json says `requested r3, built r2`) | | |
@@ -30,8 +31,8 @@ Work files (venv, logs, checkpoints, temp) live in `~/venue_work` (`VENUE_WORK=.
 | `learn` | `phase2/market/agents/learner`: IPS bandit over offer rules, reads released feedback at run time | 0 s | 1.4 s |
 | `calibrate` | r2 model + Platt/isotonic map fitted on released responses (2-fold CV picks the method) + MNL policy | < 1 s | 0.9 s |
 
-Training checkpoint: `~/venue_work/ckpt/model_<history md5>-fast<0|1>.pkl`. Re-running a build on the same data skips
-training; `policy` and `calibrate` reuse r2's model automatically (or say `--from SUB`).
+Training checkpoint: `~/venue_work/ckpt/model_<history md5>-<md5 of data + training code>-fast<0|1>.pkl`. Re-running a
+build on the same data and code skips training (any code change retrains); `policy` and `calibrate` reuse r2's model automatically (or say `--from SUB`).
 Each submission holds `BUILD.json` (rung, data md5, git commit, timings, md5 of every file).
 
 ---
@@ -58,11 +59,13 @@ Re-check any folder (e.g. after copying it): `bash venue/check.sh ~/subs/r2 --li
 
 Long training that must survive an SSH drop or lunch:
 ```bash
-bash venue/run.sh r2 ~/data ~/subs/r2 --limit $L --detach     # prints the log and status paths
-tail -f ~/venue_work/logs/run_r2.log                           # Ctrl-C stops only the tail
-cat ~/venue_work/logs/run_r2.status                            # RUNNING / DONE exit=0 / FAILED exit=N
+bash venue/run.sh r2 ~/data ~/subs/r2 --limit $L --detach     # prints attach / tail / status commands
 ```
-Same command again = resume (finished training is reused from the checkpoint).
+It prints the exact commands (names are `run_<out name>_<hash>.log/.status`, tmux session `venue_<out name>_<hash>`):
+`tail -f ...log` (Ctrl-C stops only the tail), `cat ...status` (RUNNING / DONE exit=0 / FAILED exit=N).
+- **Same command again while it runs:** prints the same three commands and leaves the job alone.
+- **After it died** (crash, reboot): the same command starts it again; finished training is reused from the checkpoint.
+- **To kill it and start over:** add `--restart`.
 
 ## 3. After responses are released (round 2+)
 `FB` = the released responses (parquet file, glob or folder), `RQ` = the requests of those rounds (requests.jsonl, or a
@@ -94,13 +97,24 @@ bash venue/bootstrap.sh                                       # finds ~/wheelhou
 ```
 The wheelhouse is for Python 3.12 manylinux; pins come from `toolkit/requirements-venue.txt`.
 
-## Plan C: no venv possible (python3-venv missing) or pip broken
+## Plan C: no venv possible, pip blocked (stock Ubuntu 24.04: PEP 668 "externally-managed"), no polars
+**First, a valid submission with the standard library only** (python3, nothing else):
+```bash
+VENUE_PY=$(command -v python3) bash venue/run.sh r0lite ~/data ~/subs/r0lite --limit $L   # build + check, stdlib only
+```
+`r0lite` counts item popularity from any `*.csv`/`*.tsv` with an `item_id`-like column (only rows with `clicked`=1
+if that column exists) and from the histories in `*.jsonl` request files; parquet needs packages, so it is skipped.
+At run time the agent first writes that item for everyone, then the most frequent recent item in the requests'
+own histories. Its check (`venue/r0_stdlib.py check`) runs it in a fresh process under the limit, like check.sh.
+
+Then try to get packages:
 ```bash
 VENUE_PY=$(command -v python3) bash venue/bootstrap.sh        # use the system python directly; every script follows
 ```
-`bootstrap.sh` writes `~/venue_work/env.sh`, so later scripts pick the same python. If a required package still
-cannot be installed: r0 needs only polars; r1/learn need numpy + polars; r2/policy/calibrate also need scipy +
-lightgbm. Ship the highest rung whose packages import. Ask the organisers once for the missing package, don't wait.
+`bootstrap.sh` writes `~/venue_work/env.sh`, so later scripts pick the same python. On a PEP 668 system pip refuses
+to install into the system python: then only the venv route (`sudo apt install python3.12-venv`, if allowed) or the
+organisers can help. r0 needs polars; r1/learn need numpy + polars; r2/policy/calibrate also need scipy + lightgbm.
+Ship the highest rung whose packages import. Ask the organisers once for the missing package, don't wait.
 
 ## Knobs (environment variables)
 | Variable | Default | Meaning |
@@ -108,8 +122,9 @@ lightgbm. Ship the highest rung whose packages import. Ask the organisers once f
 | `VENUE_WORK` | `~/venue_work` | venv, logs, checkpoints, temp files |
 | `VENUE_PY` | (venv) | use this python, no venv |
 | `VENUE_WHEELHOUSE` | `./wheelhouse`, `~/wheelhouse`, `$VENUE_WORK/wheelhouse` | offline wheels |
-| `VENUE_OFFLINE` | 0 | 1 = never install from PyPI |
-| `VENUE_PIP_TIMEOUT` | 300 | seconds per pip call |
+| `VENUE_OFFLINE` | 0 | 1 = check only: install nothing (neither wheelhouse nor PyPI) |
+| `VENUE_PIP_TIMEOUT` | 300 | seconds per pip call for a required package |
+| `VENUE_OPT_BUDGET` | 120 | seconds in total for all optional packages |
 | `N_THREADS` | all cores | LightGBM / BLAS threads |
 
 ## Testing (laptop / box, not the VM)

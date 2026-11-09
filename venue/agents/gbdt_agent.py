@@ -21,8 +21,17 @@ import venue_offer as vo  # noqa: E402
 
 t0 = time.time()
 a = ol.parse_args()
-req, hist, fb = ol.load(a)
+with open(a.requests) as f:
+    req = [json.loads(x) for x in f if x.strip()]
 users = np.array([q["user_id"] for q in req], np.int64)
+pp = os.path.join(_here, "pop.json")
+if os.path.exists(pp):              # earliest answer: build-time popular item, before the history is even read
+    top = json.load(open(pp))["top"]
+    if top:
+        ol.write_offers(a.out, users, [int(q["history_item_ids"][-1]) if q["history_item_ids"] else int(top[0])
+                                       for q in req])
+        print(f"stage-1 (pop.json) written {time.time() - t0:.2f}s", flush=True)
+req, hist, fb = ol.load(a)
 picks = np.array(ol.recent_or_popular(req, hist), np.int64)
 ol.write_offers(a.out, users, picks)
 print(f"stage0 written {time.time() - t0:.2f}s ({len(users)} users)", flush=True)

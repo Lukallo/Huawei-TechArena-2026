@@ -33,7 +33,9 @@ WORK = os.environ.get("VENUE_WORK", os.path.expanduser("~/venue_work"))
 
 
 def synth_requests(hist_path, n, path):
-    """n requests for distinct users, each with the user's last 20 clicks in the history, 1 h after its end."""
+    """Exactly n requests, 1 h after the history ends, each with a user's last 20 clicks. Up to the number of users
+    in the history they are distinct real users; beyond that, users are sampled WITH replacement and their histories
+    reused under new user ids (one request per user id, as the market requires). Returns (n, n_cloned)."""
     import numpy as np
     import polars as pl
     h = pl.read_parquet(hist_path, columns=["user_id", "item_id", "timestamp", "clicked"])
@@ -42,14 +44,17 @@ def synth_requests(hist_path, n, path):
         .agg(pl.col("item_id").tail(20), pl.col("timestamp").tail(20))
     users = h["user_id"].unique().sort().to_numpy()
     rng = np.random.default_rng(0)
-    users = np.sort(rng.choice(users, min(n, len(users)), replace=False))
+    base = np.sort(rng.choice(users, min(n, len(users)), replace=False))
+    extra = rng.choice(users, max(0, n - len(users)), replace=True)
+    next_id = int(users.max()) + 1
     hh = {u: (i, s) for u, i, s in cl.iter_rows()}
     with open(path, "w") as f:
-        for k, u in enumerate(users):
-            i, s = hh.get(int(u), ([], []))
-            f.write(json.dumps({"request_id": f"chk_{k:07d}", "round": 1, "user_id": int(u), "timestamp": t,
+        for k, src in enumerate(np.r_[base, extra]):
+            uid = int(src) if k < len(base) else next_id + k - len(base)
+            i, s = hh.get(int(src), ([], []))
+            f.write(json.dumps({"request_id": f"chk_{k:07d}", "round": 1, "user_id": uid, "timestamp": t,
                                 "history_item_ids": list(map(int, i)), "history_timestamps": list(map(int, s))}) + "\n")
-    return len(users)
+    return len(base) + len(extra), len(extra)
 
 
 def import_report(log_path, top=8):
@@ -128,8 +133,9 @@ def main():
     req = os.path.join(data, "dev_requests.jsonl")
     if a.n_req or not os.path.exists(req):
         req = os.path.join(cw, "requests.jsonl")
-        n = synth_requests(hist, a.n_req or 1000, req)
-        print(f"requests: {n} built from the history")
+        n, n_clone = synth_requests(hist, a.n_req or 1000, req)
+        print(f"requests: N={n} built from the history ({n - n_clone} distinct users"
+              f"{f', {n_clone} resampled with replacement under new user ids' if n_clone else ''})")
     else:
         print(f"requests: {req}")
     if a.feedback:
@@ -159,7 +165,7 @@ def main():
     el, st = sim.run_agent(run_sub, req, hist, fb, out, limit, a.cores, log)
     got, bad = sim.parse_offers(out, users, n_items)
     cov = len(got) / max(len(users), 1)
-    print(f"dry run: status {st}  wall {el:.2f}s of limit {limit:.0f}s ({el / limit:.0%})  valid offers "
+    print(f"dry run: status {st}  wall {el:.2f}s of limit {limit:g}s ({el / limit:.0%})  valid offers "
           f"{len(got)}/{len(users)}  invalid lines {bad}  distinct items {len({v[0] for v in got.values()})}  "
           f"(python startup {start_s:.2f}s)  log {log}")
     tail = open(log, errors="replace").read().strip().splitlines()[-4:] if os.path.exists(log) else []
@@ -181,7 +187,7 @@ def main():
         why = f"status {st}, {len(got)} valid offers"
     elif el > 0.5 * limit or cov < 1.0:
         verdict = "WARN"
-        why = (f"wall {el:.1f}s > 0.5 x limit ({0.5 * limit:.0f}s)" if el > 0.5 * limit else "") + \
+        why = (f"wall {el:.1f}s > 0.5 x limit ({0.5 * limit:g}s)" if el > 0.5 * limit else "") + \
               (f" coverage {cov:.1%}" if cov < 1.0 else "")
     else:
         verdict, why = "PASS", f"wall {el:.1f}s <= 0.5 x limit, coverage 100%"

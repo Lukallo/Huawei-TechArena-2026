@@ -15,7 +15,7 @@ Rungs (toolkit/SCENARIOS.md §1):
   calibrate  r2 model + Platt/isotonic map fitted on released responses (--feedback, --requests) + MNL policy
 --from SUB reuses SUB/model.pkl (from an r2/policy/calibrate build) instead of training.
 The folder is built as OUT.partial and renamed at the end; an existing OUT is kept as OUT.prev.
-Training checkpoint: $VENUE_WORK/ckpt/model_<history md5>-fast<0|1>.pkl, so a re-run after an SSH drop or a crash
+Training checkpoint: $VENUE_WORK/ckpt/model_<history md5>-<md5 of data + training code>-fast<0|1>.pkl, so a re-run after an SSH drop or a crash
 (and policy / calibrate on the same data) skips the finished training.
 """
 from __future__ import annotations
@@ -97,7 +97,14 @@ def train_or_reuse(a, d, timings):
             raise SystemExit(f"--from {a.from_sub}: no model.pkl there")
         log(f"reusing model from {a.from_sub}")
         return p
-    fp = f"{md5(os.path.join(d, 'history.parquet'))}-fast{int(a.fast)}"
+    # key = data (every input load_data reads) + the training code + settings, so a code fix invalidates the cache
+    data_files = [os.path.join(d, f) for f in ("history.parquet", "dev_requests.jsonl", "catalogue.parquet")]
+    code_files = [os.path.join(REPO, "phase2", "offer", "offer.py"), os.path.join(REPO, "toolkit", "gbdt.py"),
+                  os.path.join(HERE, "build.py")] + sorted(glob.glob(os.path.join(HERE, "agents", "*.py")))
+    h = hashlib.md5()
+    for f in data_files + code_files:
+        h.update(f"{os.path.basename(f)}={md5(f) if os.path.exists(f) else '-'};".encode())
+    fp = f"{md5(os.path.join(d, 'history.parquet'))[:12]}-{h.hexdigest()[:12]}-fast{int(a.fast)}"
     ck = os.path.join(WORK, "ckpt")
     os.makedirs(ck, exist_ok=True)
     pk = os.path.join(ck, f"model_{fp}.pkl")
@@ -182,7 +189,11 @@ def build(a):
     rung = a.rung
     d = data_paths(a.data)
     out = os.path.abspath(a.out.rstrip("/"))
-    name = os.path.basename(out)
+    real_out, real_d = os.path.realpath(out), os.path.realpath(d)
+    for p in (real_d, os.path.realpath(a.data)):
+        if p == real_out or p.startswith(real_out + os.sep):
+            raise SystemExit(f"refusing: OUT_DIR {out} equals or contains the data dir {p} "
+                             f"(the old OUT is moved to OUT.prev, which would move the data). Pick another OUT_DIR.")
     part = out + ".partial"
     shutil.rmtree(part, ignore_errors=True)
     os.makedirs(part)
@@ -195,14 +206,15 @@ def build(a):
         print("=" * 78, flush=True)
         built = "r2"
     agents = os.path.join(REPO, "phase2", "market", "agents")
+    import polars as pl
+    h = pl.read_parquet(os.path.join(d, "history.parquet"), columns=["item_id", "timestamp", "clicked"])
+    h = h.filter(pl.col("clicked") == 1)
+    w = 2.0
+    h = h.filter(pl.col("timestamp") >= h["timestamp"].max() - int(w * 86400))
+    top = h["item_id"].value_counts(sort=True)["item_id"].head(100).to_list()
+    pop = {"top": top, "window_days": w}        # every pop.json-reading agent's earliest fallback answer
     if built == "r0":
-        import polars as pl
-        h = pl.read_parquet(os.path.join(d, "history.parquet"), columns=["item_id", "timestamp", "clicked"])
-        h = h.filter(pl.col("clicked") == 1)
-        w = 2.0
-        h = h.filter(pl.col("timestamp") >= h["timestamp"].max() - int(w * 86400))
-        top = h["item_id"].value_counts(sort=True)["item_id"].head(100).to_list()
-        json.dump({"top": top, "window_days": w}, open(os.path.join(part, "pop.json"), "w"))
+        json.dump(pop, open(os.path.join(part, "pop.json"), "w"))
         copy(os.path.join(HERE, "agents", "pop_agent.py"), part, "agent.py")
         extra["top_item"] = top[0]
     elif built == "r1":
@@ -216,6 +228,7 @@ def build(a):
     elif built in ("r2", "policy", "calibrate"):
         mp = train_or_reuse(a, d, timings)
         shutil.copy2(mp, os.path.join(part, "model.pkl"))
+        json.dump(pop, open(os.path.join(part, "pop.json"), "w"))
         copy(os.path.join(HERE, "agents", "gbdt_agent.py"), part, "agent.py")
         copy(os.path.join(HERE, "agents", "venue_offer.py"), part)
         copy(os.path.join(REPO, "phase2", "offer", "offer.py"), part)

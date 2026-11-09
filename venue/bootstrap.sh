@@ -3,8 +3,9 @@
 #   bash venue/bootstrap.sh
 # Idempotent: re-running reuses the venv and installs only what is missing.
 # - venv at $VENUE_WORK/venv (default ~/venue_work/venv) with --system-site-packages, so the VM's torch/numpy are used.
-# - missing packages: from a wheelhouse if one exists ($VENUE_WHEELHOUSE, ./wheelhouse, ~/wheelhouse, $VENUE_WORK/wheelhouse),
-#   offline (--no-index), pinned by toolkit/requirements-venue.txt; else from PyPI unless VENUE_OFFLINE=1.
+# - missing packages, one per pip call, pinned by toolkit/requirements-venue.txt: from a wheelhouse if one exists
+#   ($VENUE_WHEELHOUSE, ./wheelhouse, ~/wheelhouse, $VENUE_WORK/wheelhouse), else / then from PyPI if it answers.
+#   VENUE_OFFLINE=1 = check only, install nothing.
 # - VENUE_PY=/path/to/python: skip the venv and use that python (Plan C).
 # Exit 0 = READY (all required packages import), 1 = NOT READY.
 set -u
@@ -47,38 +48,54 @@ check() {  # prints "pipname importname kind version-or-MISSING" per package
 MISS_REQ=$(check | awk '$4=="MISSING" && $3=="req"{print $1}')
 MISS_OPT=$(check | awk '$4=="MISSING" && $3=="opt"{print $1}')
 
-# 3) install what is missing: required packages in one pip call, then each optional one on its own,
-#    so one optional package that has no wheel here cannot block the required ones.
+# 3) install what is missing, ONE PACKAGE PER PIP CALL (one missing wheel cannot block the others):
+#    wheelhouse first (offline, --no-index); if that fails and PyPI answers within 5 s, PyPI.
+#    VENUE_OFFLINE=1: install nothing at all (check only). Required: up to VENUE_PIP_TIMEOUT s (300) each.
+#    Optional: all together at most VENUE_OPT_BUDGET s (120), then skipped.
 WH=""
 for d in "${VENUE_WHEELHOUSE:-}" "$REPO/wheelhouse" "$PWD/wheelhouse" "$HOME/wheelhouse" "$WORK/wheelhouse"; do
   if [ -n "$d" ] && [ -d "$d" ] && ls "$d"/*.whl >/dev/null 2>&1; then WH="$d"; break; fi
 done
-specs() {  # pip names -> pinned specs from the requirements file where it pins them
-  for m in "$@"; do
-    s=$(grep -iE "^${m}([=<>!~ ]|$)" "$REQ" 2>/dev/null | sed 's/#.*//; s/ *$//' | head -1)
-    echo "${s:-$m}"
-  done
+spec() {  # pip name -> pinned spec from the requirements file where it pins it
+  local s; s=$(grep -iE "^${1}([=<>!~ ]|$)" "$REQ" 2>/dev/null | sed 's/#.*//; s/ *$//' | head -1)
+  echo "${s:-$1}"
 }
-PIP_TIMEOUT="${VENUE_PIP_TIMEOUT:-300}"   # seconds per pip call: a slow mirror must not eat the 20-min setup slot
-pip_install() {  # $1 = label, rest = specs
-  local label="$1"; shift
-  if [ -n "$WH" ]; then
-    timeout "$PIP_TIMEOUT" "$PY" -m pip install -q --no-index --find-links "$WH" "$@" >> "$WORK/logs/pip.log" 2>&1
-  else
-    timeout "$PIP_TIMEOUT" "$PY" -m pip install -q "$@" >> "$WORK/logs/pip.log" 2>&1
-  fi || { echo "   !! $label: install failed or timed out after ${PIP_TIMEOUT}s ($*): see $WORK/logs/pip.log"; return 1; }
-  echo "   $label: installed $*"
+PIP_TIMEOUT="${VENUE_PIP_TIMEOUT:-300}"
+OPT_BUDGET="${VENUE_OPT_BUDGET:-120}"
+NET=""
+net_up() {  # cached: does PyPI answer within 5 s?
+  if [ -z "$NET" ]; then
+    if timeout 6 "$PY" -c "import urllib.request as u; u.urlopen('https://pypi.org/simple/pip/', timeout=5)" >/dev/null 2>&1
+    then NET=1; else NET=0; fi
+  fi
+  [ "$NET" = 1 ]
+}
+pip_one() {  # $1 = label, $2 = spec, $3 = timeout s
+  local label="$1" s="$2" to="$3"
+  if [ -n "$WH" ] && timeout "$to" "$PY" -m pip install -q --no-index --find-links "$WH" "$s" >> "$WORK/logs/pip.log" 2>&1; then
+    echo "   $label: installed $s (wheelhouse)"; return 0
+  fi
+  if net_up && timeout "$to" "$PY" -m pip install -q "$s" >> "$WORK/logs/pip.log" 2>&1; then
+    echo "   $label: installed $s (PyPI${WH:+, not in the wheelhouse})"; return 0
+  fi
+  echo "   !! $label: $s not installed (wheelhouse: ${WH:-none}; PyPI: $(net_up && echo reachable || echo unreachable); limit ${to}s): see $WORK/logs/pip.log"
+  return 1
 }
 if [ -n "$MISS_REQ$MISS_OPT" ]; then
-  if ! "$PY" -m pip --version >/dev/null 2>&1; then
+  if [ "${VENUE_OFFLINE:-0}" = "1" ]; then
+    echo "VENUE_OFFLINE=1: check only, not installing" $MISS_REQ $MISS_OPT
+  elif ! "$PY" -m pip --version >/dev/null 2>&1; then
     echo "!! no pip in $PY: cannot install $MISS_REQ $MISS_OPT (Plan C in venue/README.md)"
-  elif [ -z "$WH" ] && [ "${VENUE_OFFLINE:-0}" = "1" ]; then
-    echo "VENUE_OFFLINE=1 and no wheelhouse: not installing" $MISS_REQ $MISS_OPT
   else
     : > "$WORK/logs/pip.log"
-    if [ -n "$WH" ]; then echo "installing offline from wheelhouse $WH"; else echo "installing from PyPI (no wheelhouse found)"; fi
-    [ -n "$MISS_REQ" ] && pip_install required $(specs $MISS_REQ)
-    for m in $MISS_OPT; do pip_install optional $(specs "$m"); done
+    echo "installing missing packages (wheelhouse: ${WH:-none})"
+    for m in $MISS_REQ; do pip_one required "$(spec "$m")" "$PIP_TIMEOUT"; done
+    TOPT=$(date +%s)
+    for m in $MISS_OPT; do
+      left=$(( OPT_BUDGET - ($(date +%s) - TOPT) ))
+      if [ "$left" -le 5 ]; then echo "   optional: budget ${OPT_BUDGET}s used up, skipping $m"; continue; fi
+      pip_one optional "$(spec "$m")" "$left"
+    done
   fi
 fi
 
