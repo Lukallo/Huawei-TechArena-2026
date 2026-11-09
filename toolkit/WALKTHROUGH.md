@@ -133,7 +133,7 @@ calibration). Training is cached in `~/venue_work/ckpt` keyed by data + code md5
 
 Rungs: `r0` popularity · `r1` co-click/CTR model + rival-aware MNL (`--fast` = re-offer last click) · `r2` lane A
 best item · **`mask` = the default**: the r2 model, offering lane A's best item after masking the items this user
-rejected or skipped from us (baked into the bundle at build time from `--feedback F`, our released responses; `--value-col COL`
+rejected or skipped from us (baked into the bundle at build time from `--feedback F --self LABEL`, our released responses; `--value-col COL`
 maximises value × p) · `mnlclone` (switch rule: a clone/twin takes our best item, so offer the uncontested 2nd/3rd when
 MNL credit says so) · `policy` r2 + MNL expected credit vs heuristic rivals · `calibrate` r2 + Platt/isotonic map
 fitted on released responses · `learn` IPS bandit over offer rules · `r3`/`r4` NOT built (they build r2 and say so).
@@ -320,9 +320,8 @@ python rehearsal/score.py ~/walk/subs/ref1 --round 1 --data ~/walk/rdata --cores
 2. **`diagnose.py --model` expects `model.pkl`; venue bundles hold native files.** Workaround in the cheat sheet: the
    training checkpoint `~/venue_work/ckpt/model_<history md5>-...-fast0.pkl` (tested). `--refit-out` output cannot be
    shipped with `--from` (needs `model_meta.json`).
-3. `venue/test_diagnose.py --quick` fails 1 check at 0393e3ab (U3 world, own-only feedback, user model wrong).
-4. `mask` needs the venue harness to hand our released feedback to the agent at run time (`--feedback`); if it does
-   not, `mask` = `r2` and masking would need the feedback file shipped in the bundle (check.sh refuses data files today).
-5. `toolkit/test_gbdt.py` fails its last assertion when neither catboost nor xgboost is installed (§9).
+3. Round-1 diagnostic: reworked (f9fb620c); a second review found wrong SWITCH lines, fixes in progress. Act on DEFAULT lines only until it is green.
+4. Fixed (venue 8363e111): the mask is baked at build time (`--feedback F --self LABEL`), so no run-time feedback is needed.
+5. Fixed (scorer-v2 94780f0e): `toolkit/test_gbdt.py` passes without catboost/xgboost.
 6. SCENARIOS §0b still says "ε ≤ 3 % in round 1"; §1 and ROUNDS §C2 say exploration is optional, not default. The
    cheat sheet follows §1 (no exploration by default).
