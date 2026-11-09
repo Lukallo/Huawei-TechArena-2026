@@ -18,7 +18,7 @@ if [ "$1" = "--vm" ]; then
     else line gpu "NO nvidia-smi (no GPU, or driver missing)"; fi
     if command -v tmux >/dev/null 2>&1; then line tmux "$(tmux -V)"
     else line tmux "MISSING: run.sh --detach falls back to nohup; use 'nohup ... &' for long jobs"; fi
-    line cores "$(nproc)"
+    line cores "$(ncores)"
     line ram "$(free -g 2>/dev/null | awk '/^Mem:/{print $2" GB total, "$7" GB available"}')"
     line disk "$(df -h "$HOME" | awk 'NR==2{print $4" free of "$2" on "$6}')  (work dir $WORK: $(df -h "$WORK" | awk 'NR==2{print $4" free"}'))"
     line python "$("$PY" -V 2>&1) at $PY; system python3: $(python3 -V 2>&1)"
