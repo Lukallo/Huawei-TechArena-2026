@@ -94,14 +94,14 @@ def payload_b64(bundle_dir=None):
 
 
 def search(max_dph, gpus=("H100 SXM", "H100 PCIE", "H100 NVL"), num_gpus=1, cuda_min=13.0, prefer_cuda=13.0,
-           disk=80, min_ram_gb=0, min_cores=16, verified=True):
+           disk=80, min_ram_gb=0, min_cores=16, verified=True, min_inet=300):
     # verified single H100 (any form factor), driver >= CUDA 13.0 (the venue runs 13.0). Prefer an exact 13.0 driver
     # (it also tests torch's cu132 build on a 13.0 driver, as at the venue), then price.
     offers = []
     for g in gpus:
         q = {"verified": {"eq": verified}, "rentable": {"eq": True}, "external": {"eq": False},
              "gpu_name": {"eq": g}, "num_gpus": {"eq": num_gpus}, "reliability2": {"gt": 0.98},
-             "cuda_max_good": {"gte": cuda_min}, "disk_space": {"gte": disk}, "inet_down": {"gte": 300},
+             "cuda_max_good": {"gte": cuda_min}, "disk_space": {"gte": disk}, "inet_down": {"gte": min_inet},
              "cpu_cores_effective": {"gte": min_cores}, "cpu_ram": {"gte": min_ram_gb * 1024},
              "order": [["dph_total", "asc"]], "type": "on-demand", "limit": 10}
         code, d = call("POST", "/bundles/", q)
@@ -166,6 +166,8 @@ def main():
     ap.add_argument("--disk", type=int, default=80)
     ap.add_argument("--min-ram-gb", type=int, default=0)
     ap.add_argument("--min-cores", type=int, default=16)
+    ap.add_argument("--min-inet", type=int, default=300, help="min host download Mbps")
+    ap.add_argument("--max-loading-s", type=int, default=1800, help="abort if the image is still loading after this")
     ap.add_argument("--cuda-min", type=float, default=13.0)
     ap.add_argument("--prefer-cuda", type=float, default=13.0, help="exact driver CUDA to prefer; 0 = no preference")
     ap.add_argument("--out", default=os.path.join(ROOT, "gpu_smoke_vast_" + time.strftime("%Y%m%d_%H%M%S")))
@@ -178,12 +180,12 @@ def main():
     log(f"key ok; credit ${u.get('credit', 0):.2f}")
     offers = search(a.max_dph, gpus=tuple(g.strip() for g in a.gpus.split(",")), num_gpus=a.num_gpus,
                     cuda_min=a.cuda_min, prefer_cuda=a.prefer_cuda or None, disk=a.disk,
-                    min_ram_gb=a.min_ram_gb, min_cores=a.min_cores)
+                    min_ram_gb=a.min_ram_gb, min_cores=a.min_cores, min_inet=a.min_inet)
     if not offers:
         raise SystemExit(f"ABORT: no H100 offer <= ${a.max_dph}/h matching the filters")
     o = offers[0]
     dph = float(o["dph_total"])
-    log(f"best offer id={o['id']} {o.get('num_gpus')}x {o.get('gpu_name')} ${dph:.3f}/h cuda_max={o.get('cuda_max_good')} rel={o.get('reliability2', 0):.4f} "
+    log(f"best offer id={o['id']} {o.get('num_gpus')}x {o.get('gpu_name')} inet {o.get('inet_down', 0):.0f} Mbps ${dph:.3f}/h cuda_max={o.get('cuda_max_good')} rel={o.get('reliability2', 0):.4f} "
         f"cores={o.get('cpu_cores_effective')} host={o.get('host_id')} ({len(offers)} offers <= ceiling)")
     log(f"expected ~${dph * (a.run_s + 900) / 3600:.2f}; worst case ${dph * (a.hard_s + 600) / 3600:.2f}")
     pl = payload_b64(a.bundle)
@@ -251,8 +253,13 @@ def main():
             if len(steps) != last_n:
                 log(f"+{time.time() - state['t0']:.0f}s status={st} steps={len(steps)} last={steps[-1] if steps else '-'}")
                 last_n = len(steps)
-            if "GS boot" not in txt and time.time() - state["t0"] > 900:
-                log("ABORT: no sign of life in the instance logs after 15 min (logs API or container start failed)")
+            if st == "loading":
+                state["loading_s"] = time.time() - state["t0"]
+            if "GS boot" not in txt and st == "loading" and time.time() - state["t0"] > a.max_loading_s:
+                log(f"ABORT: image still loading after {a.max_loading_s // 60} min (slow host download)")
+                break
+            if "GS boot" not in txt and st != "loading" and time.time() - state["t0"] - state.get("loading_s", 0) > 900:
+                log("ABORT: no sign of life in the instance logs 15 min after loading (logs API or container start failed)")
                 break
             if "GSDONE" in txt:
                 done = True
