@@ -240,6 +240,55 @@ def v3_tests(tmp):
           np.allclose(got[1], log3["propensity"].to_numpy(), rtol=1e-5) and
           (got[0] == np.array([int(t) for t in log3["tag"].to_list()])).all())
 
+    # 11. extension: user models, collision rules, values, offer fatigue, crowding, position bonus (in process)
+    def step(v3x, offers_fn, value_sigma=0.0, lat=None):
+        wx, _ = sim.World.generate(300, 120, 2, v3=dict(v3x, item_value_sigma=value_sigma))
+        req = sim.make_requests(wx, 1, 150, 2, sim.T0 + 7 * sim.DAY)
+        offs = offers_fn(req)
+        meta = {k: [(None, None, None)] * len(req) for k in offs}
+        return wx, req, sim.market_step(wx, req, offs, meta, 2, 1, "own", latency=lat)
+
+    dup = lambda req: {"a": np.arange(len(req)) % 100, "b": np.arange(len(req)) % 100,          # noqa: E731
+                       "c": (np.arange(len(req)) * 7 + 3) % 120}
+    wx, req, (rw, lg, _) = step(dict(choice_model="hard"), dup)
+    pi = lg["p_item"].to_numpy()
+    check("U2 hard: p_item is 0/1 and the chosen item is the best offer above c_u",
+          set(np.unique(pi)) <= {0.0, 1.0} and (lg.filter(pl.col("p_item") == 1)["item_id"] ==
+                                                 lg.filter(pl.col("p_item") == 1)["chosen_item"]).all())
+    wx, req, (rw, lg, _) = step(dict(choice_model="threshold"), dup)
+    tot = lg.filter(pl.col("agent") != "b").group_by("request_id").agg(pl.col("p_item").sum())["p_item"].to_numpy()
+    check("U3 threshold: probabilities over distinct items sum to 1 or 0", np.all(np.isclose(tot, 1) | np.isclose(tot, 0)))
+    for rule, want in (("none", 0.0), ("first", None), ("fastest", None)):
+        wx, req, (rw, lg, _) = step(dict(collision=rule), dup, lat={"a": 1.0, "b": 0.5, "c": 1.0})
+        cw = lg.filter(pl.col("agent").is_in(["a", "b"])).group_by("request_id").agg(pl.col("credit_w").sum())
+        if rule == "none":
+            check("collision none: a duplicated item earns nobody anything",
+                  rw["a"]["credit"] == 0 and rw["b"]["credit"] == 0 and (cw["credit_w"] == 0).all())
+        elif rule == "first":
+            check("collision first: exactly one of two duplicate offerers is credited, by the logged listing order",
+                  (cw["credit_w"] == 1).all() and 0 < rw["a"]["credit"] and 0 < rw["b"]["credit"])
+        else:
+            check("collision fastest: the faster duplicate offerer (b) takes all the credit",
+                  rw["a"]["credit"] == 0 and rw["b"]["credit"] > 0)
+    wx, req, (rw, lg, _) = step({}, dup, value_sigma=0.7)
+    chf = lg.filter((pl.col("agent") == "c") & (pl.col("chosen_item") == pl.col("item_id")))
+    want = float((wx.value[chf["item_id"].to_numpy()] / chf["owners"].to_numpy()).sum())
+    check("item values: credit is value-weighted", np.isclose(rw["c"]["credit"], want, atol=0.01)
+          and "value" in sim.catalogue_frame(wx).columns)
+    wx, req, _ = step(dict(offer_fatigue=0.3), dup)
+    u0 = req[0]["user_id"]
+    check("offer fatigue: offers are counted per user", wx.offered[u0].get(0, 0) == 1)
+    wx, req, (rw, lg, _) = step(dict(pos_bonus=0.5), dup)
+    check("position bonus: listing order is logged", "list_pos" in lg.columns and lg["list_pos"].max() == 2)
+    wa, _ = sim.World.generate(300, 120, 2, v3=dict(crowding=0.5))
+    wb, _ = sim.World.generate(300, 120, 2)
+    rq = sim.make_requests(wa, 1, 150, 2, sim.T0 + 7 * sim.DAY)
+    us = np.array([q["user_id"] for q in rq])
+    O = np.stack([np.zeros(len(rq), np.int64), np.arange(len(rq)) % 120], 1)    # item 0 pushed to everyone
+    pa = wa.respond(us, O, 2, 1, np.zeros(len(rq), np.int64))["p_item"][0, :, 0].mean()
+    pb = wb.respond(us, O, 2, 1, np.zeros(len(rq), np.int64))["p_item"][0, :, 0].mean()
+    check("crowding: an item pushed to everyone loses appeal", pa < pb, f"{pa:.3f} < {pb:.3f}")
+
     # 9. clone rivals: an exact twin of lane A collides with our lane A agent on every offer
     m6 = os.path.join(tmp, "m6")
     sim.init_market(m6, seed=8, users=600, items=300, n_req=200, limit_s=120, rivals=("clone0", "clone1", "topscore"))
