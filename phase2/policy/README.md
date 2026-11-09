@@ -52,7 +52,10 @@ What this means for the venue:
 - **DR doesn't beat SNIPS here.** Lane A's p barely separates the arms within a user. Calibrating it (DRc/SNDRc)
   helps a little. Use SNIPS or SNDR, and always print the SE.
 - At ε = 0.1, SNIPS/SNDR intervals under-cover slightly (0.89–0.90; ESS ≈ 67); IPS/DR intervals are closer to 95%.
-- n_req 5000: see `OPE_n5000` below, once it finishes.
+- **More data fixes it.** At n_req 5000 (4 worlds × 4 seeds, `results/OPE_n5000.md`), ε = 0.1 gives SNIPS RMSE 0.025
+  and picks the best arm 88% of the time; ε = 0.3 gives RMSE 0.013–0.014 and 94%. Coverage is 0.96–0.99. RMSE
+  scales about as 1/√(n·ε): to tell apart arms 0.03 apart (2 SE) you need about n·ε ≥ 1500 logged rows per round.
+  For example, ε = 0.3 at 5000 requests, or pooling rounds.
 
 Reproduce (CPU, ~4 min, 2 processes):
 ```bash
@@ -66,4 +69,18 @@ python phase2/policy/validate_ope.py --market-repo ../mv3 --worlds h2_clones,h2_
   0.0000%** (mean and worst). Plain greedy by value is 5.95% below the optimum. A first Lagrangian/repair version
   was 0.87% below (2.2% worst); it was replaced by the auction.
 - 100k users × 50 candidates, 20k items, cap 1% of users: **1.5 s**, 40 auction rounds, caps hold, no overflow.
-- When does a cap help the score? That is not tested yet: a market check in the crowding / clone worlds is next.
+- **Does a cap help the score?** (`cap_market_check.py`, `results/CAP.md`, seeds 0–3, 4 rounds, paired; EXPLORATORY,
+  not pre-registered.) Lane A already spreads 1000 users over ~430 items, so caps ≥ 1% barely bind.
+
+  | world | cap 0.2% (2 users/item) − lane A | cap 0.5% − lane A |
+  |---|---|---|
+  | base | −0.006 (4/4 seeds negative) | +0.002 |
+  | B_crowd_bots | +0.019 (4/4 seeds) | +0.011 |
+  | h2_clones | +0.012 (4/4) | +0.003 |
+  | B_crowd_clones | +0.032 (4/4) | +0.009 |
+  | h2_twin | +0.042 (4/4) | +0.012 |
+
+  A tight cap breaks collisions with clone rivals (collisions drop from 1.00 to 0.69 against a twin) and avoids crowded
+  items. It costs a little when rivals are plain bots. This is the same mechanism as `laneA_mask` (market-v3) and of
+  the same size; **whether the two add up hasn't been tested.** Next: a pre-registered confirm on seeds 4–7 of
+  laneA_mask vs laneA_mask + cap 0.2%/0.5%.
