@@ -35,7 +35,7 @@ Work files (venv, logs, checkpoints, temp, `scores.tsv`) live in `~/venue_work` 
 | `learn` | `phase2/market/agents/learner`: IPS bandit over offer rules, reads released feedback at run time | 0 s | 1.4 s |
 | `calibrate` | r2 model + Platt/isotonic map fitted on released responses (2-fold CV picks the method) + MNL policy | < 1 s | 1.3 s |
 
-**Model files are native** (readiness C2): `model_gbdt.txt` (LightGBM text) + `.meta`, `model_state.npz` (numpy,
+**Model files are native** (readiness C2): `model_gbdt_<k>.txt` (LightGBM text; xgb `.json` / CatBoost `.cbm` if used), `model_state.npz` (numpy,
 loaded with `allow_pickle=False`), `model_meta.json`. No pickles in a bundle (`check.sh` refuses them), all paths
 relative to `agent.py`, and at inference an agent reads only its own folder plus the files the harness passes.
 Training checkpoint (internal, never shipped): `~/venue_work/ckpt/model_<history md5>-<md5 of data + code>-fast<0|1>.pkl`;

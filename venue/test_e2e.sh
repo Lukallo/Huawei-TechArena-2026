@@ -130,7 +130,7 @@ concurrent_checks() {  # same bundle twice + a/r0 and b/r0, all at once: no shar
 step check_concurrent_4 concurrent_checks
 step check_isolated grep_ok "no network (unshare" check_r2
 step check_env_i_cpu grep_ok "env -i, other cwd, CPU only" check_r2
-step bundle_native_no_pickle bash -c "[ -f '$E/subs/r2/model_gbdt.txt' ] && [ -f '$E/subs/r2/model_state.npz' ] && ! ls '$E/subs/r2/'*.pkl"
+step bundle_native_no_pickle bash -c "ls '$E/subs/r2/'model_gbdt_0.txt '$E/subs/r2/model_state.npz' '$E/subs/r2/model_meta.json' && ! ls '$E/subs/r2/'*.pkl"
 step manifest_verifies bash -c "cd '$E/subs/r2' && md5sum -c --quiet MANIFEST.md5"
 audit_refuses_data() {
   rm -rf "$E/subs/r0_bad" && cp -r "$E/subs/r0" "$E/subs/r0_bad" && cp "$D/history.parquet" "$E/subs/r0_bad/" || return 1

@@ -12,7 +12,7 @@ Anytime, value-ordered (toolkit/anytime.py, order=):
             item has the LOWEST model probability first (proxy for p_top1 - p_fallback; scoring one item per user
             costs ~1/k of a full pass). A deadline (TIME_LIMIT_S or config limit_s, minus a margin) therefore cuts
             off the users who gain least. Every snapshot is a complete atomic file.
-Model files are native (venue_offer.export_native): model_meta.json, model_state.npz, model_gbdt.txt/.meta.
+Model files are native (venue_offer.export_native): model_meta.json (structure), model_state.npz (arrays), model_gbdt_<k>.txt/.json/.cbm (boosters).
 config.json: k, policy, lam, calib (file or null), value (npy of per-item values or null), chunk, limit_s.
 Policies (venue_policy.py = port of the market-v3 sweep code):
   "mask"      DEFAULT (laneA_mask): lane A's best item after masking the items this user rejected or skipped from us
