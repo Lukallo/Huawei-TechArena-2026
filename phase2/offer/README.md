@@ -242,6 +242,46 @@ The single-offer argmax over 50 candidates is high-variance in the GBDT fit, and
 (it ranks users against each other, which global AUC rewards and a per-user argmax ignores). Gate scorer changes on
 the paired, seed-bagged chosen rate (`gate_policy.py`), not global AUC.
 
+## 7. Audience view (opt-in; gated 9 Nov, NOT the default)
+
+**Credit:** the idea is from team ATU's public Phase 1 write-up (github.com/jancastachova/techarena2026-atu,
+`experiments/RESULTS.md`: AUC 0.68 on items with 1-4 clicks vs 0.81 on 40+). Their code was not used.
+`audience.py` (numpy): an item's vector a_j = mean taste of the users who played it minus mean taste of the users who
+were shown / offered it and did not, each shrunk by `aud_lam` = 5 pseudo-exposures, plus
+lam / (n + lam) x a prior (metadata ridge-mapped into the SVD space when a `meta` hook is given, else 0).
+Tastes are the users' unit mean SVD vectors. It works from our released offers + accept / reject (`observe()`).
+* (a) `OfferModel(new_mode="aud")`: the new-item scorer gets two more inputs, q . a_j and log1p(exposures), with
+  its own logistic weights (fitted in `fit()` next to the base ones, so one fit serves both modes; switch with
+  `m.new.mode`). Default `"base"` = the old scorer, unchanged.
+* (b) `OfferModel(extra=("aud",))`: GBDT group `aud_cos` = cos(user taste, a_j), `aud_n` = log1p(exposures), from
+  the training slates' impressions (leak-free: state before the GBDT window).
+* Cost: observe() +2 ms per round (12 -> 14 ms, 1000 requests); serving with (b) +~200 ms per 1000 requests
+  (544 -> 751 ms, shared 4-core box); fit with (b) slightly longer (one more bincount pass).
+
+**Gate** (`gate_audience.py`; pre-registered and pushed in 69bfcb95 before any seed 0-5 run; dev used seed 9 only).
+Market v3 in process, worlds `nov` (20 new items per round) and `nov_drift` (+ new_boost 0.5, drift 0.2), 2000 users /
+1000 items / 1000 requests / 4 rounds, rivals popular / recent / coclick, release own. Every arm: lane A 3-seed GBDT
+bag, 10% hashed explore users get a hashed new item (identical in every arm: with release=own new items are exposed
+only by our own offers), the rest get argmax over 50 candidates incl. 5 covered new items. Metric = paired expected
+credit per (world, seed, round, user). A = current default; N1 / N2 = paired noise controls (audience vectors swapped
+between new items; for N2 also the GBDT `aud` columns shuffled at training).
+| arm | select (seeds 0-2) Δ, P | confirm (3-5) Δ, P | full Δ | noise | rule |
+|---|---|---|---|---|---|
+| B1 new-item scorer aud | -0.0136, 0.00 | -0.0051, 0.00 | -0.0094 | 0.0033 | **FAIL** |
+| B2 = B1 + GBDT aud group | +0.0014, 0.93 | +0.0110, 1.00 | +0.0062 | 0.0028 | PASS |
+
+**Default NOT flipped (declared deviation from the pre-registered rule; Luka / Adarsh decide).** Post-hoc checks:
+* B1 hurts: its scorer offers new items 7.3% of the time (A 1.0%) and they lose (rounds 2-4 -0.0125).
+* B2's gain is in round 1 (+0.013), where no new item can be offered: it is the GBDT refit on OLD items, not the
+  new-item path. Its control N2 (shuffled `aud` columns) also gains +0.009 in round 1: refit variance.
+* Per world-seed (12 paired runs, between-fit variance included, as `toolkit/valid.py` asks): B2 - A = +0.0062
+  +- 0.0042 (z 1.5, 8/12 positive, one seed gives +0.037/+0.032); **B2 - N2 = +0.0034 +- 0.0045**. The
+  pre-registered P(better) bootstrapped users only, so it overstated the confidence. The gate design was the flaw.
+* Secondary, AUC on explore offers of new items with < 5 recorded plays (2,105 rows, 145 positives): current
+  scorer 0.511, audience mode 0.532 (Δ +0.021 +- 0.024, P 0.82). Neither ranks rare items well at 2-8 exposures.
+Full output: `gates/audience_gate.md`; ledger entries "audience view: ..." in `gates/ledger.jsonl`.
+Re-gate on the real data or once metadata exists (the prior is unit-tested only: `test_audience.py`).
+
 ## Limitations (v2)
 
 * Synthetic only, and the generator has no typed events, time, session or position effects; the typed head, the
@@ -273,6 +313,9 @@ the paired, seed-bagged chosen rate (`gate_policy.py`), not global AUC.
 | `bench_libs.py` | cat / xgb / lgb at equal rounds |
 | `paired_policy.py` | paired listener-simulated chosen rate of two feature sets (single fit, post-hoc) |
 | `gate_policy.py` | the seed-bagged paired chosen-rate gate (`--prereg` first, commit, then run) |
+| `audience.py` | audience-view item vectors with shrinkage and a metadata prior (section 7) |
+| `gate_audience.py` | the audience-view gate in market v3 worlds with new items (section 7) |
+| `test_audience.py` | audience-view unit tests (no data, ~1 s) |
 | `../../toolkit/test_gbdt.py` | all installed GBDT libraries, binary + multiclass, fallback chain, save/load |
 
 Synthetic data: `python make_synth.py --out DIR --users 3000 --items 2000 --seed S` (seed 2 = development only;
