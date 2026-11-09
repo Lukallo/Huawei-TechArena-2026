@@ -44,6 +44,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--tmp", default=None)
     ap.add_argument("--synth", default=None, help="a make_synth.py folder (default: build a small one)")
+    ap.add_argument("--v2-only", action="store_true", help="skip the v3 tests (sections 8-10)")
     a = ap.parse_args()
     tmp = a.tmp or tempfile.mkdtemp(prefix="market_test_")
     shutil.rmtree(tmp, ignore_errors=True)
@@ -166,8 +167,88 @@ def main():
         check("make_synth warm-up clicks reach request histories",
               np.mean([len(q["history_item_ids"]) > 0 for q in req]) > 0.5)
 
+    if not a.v2_only:
+        v3_tests(tmp)
     print(f"\n{len(OK)} passed, {len(FAIL)} failed" + (f": {FAIL}" if FAIL else "") + f"  (files in {tmp})")
     sys.exit(1 if FAIL else 0)
+
+
+def v3_tests(tmp):
+    """8. v3 world options; 9. clone rivals; 10. stateless learner replay from the released file alone."""
+    # 8. v3: typed events, new items, drift, fatigue, sessions, popularity-bias quality, cold users
+    w, _ = sim.World.generate(300, 200, 1)
+    check("v3 default off: generated world is a v2 world", w.is_v2)
+    m = os.path.join(tmp, "m5")
+    v3 = dict(typed=True, new_items=20, new_boost=0.5, drift=0.2, fatigue=0.2, session_len=2)
+    sim.init_market(m, seed=6, users=600, items=300, n_req=200, limit_s=60, rivals=("popular", "recent"),
+                    pop_w=0.8, cold_frac=0.25, v3=v3)
+    subs = {"base": f"{AG}/baseline", "sl": f"{AG}/stateless"}
+    res1 = rows(sim.run_round(m, 1, subs, verbose=False))
+    req = sim.read_requests(os.path.join(m, "round1", "requests.jsonl"))
+    wl = sim.World.load(os.path.join(m, ".hidden", "world_r1.pkl"))
+    cold_share = np.mean([wl.cold[q["user_id"]] for q in req])
+    check("v3 cold users: request share = cold_frac", abs(cold_share - 0.25) < 0.01, f"{cold_share:.3f}")
+    check("v3 new items: catalogue grew and is public", wl.n_items == 320 and
+          pl.read_parquet(os.path.join(m, "public", "catalogue.parquet"))["first_round"].max() == 1)
+    fb = pl.read_parquet(os.path.join(m, "released", "sl", "r1.parquet"))
+    ev = set(fb["event"].to_list())
+    check("v3 typed + sessions: event and step columns, response 1 only for play/replay",
+          {"step", "event"} <= set(fb.columns) and fb["step"].n_unique() == 2 and ev <= {"none", "play", "replay", "skip"}
+          and fb.filter(pl.col("response") == 1)["event"].is_in(["play", "replay"]).all()
+          and fb.filter(pl.col("event") == "skip")["response"].sum() == 0, f"events {sorted(ev)}")
+    lg = pl.read_parquet(os.path.join(m, ".hidden", "log_r1.parquet"))
+    check("v3: some skips happen and earn nothing", (lg["event"] == "skip").sum() > 0)
+    ok = all(res1[k]["status"] == "ok" and res1[k]["n_offers"] == 200 for k in subs)
+    check("v3 round 1: baseline and stateless agents ok", ok, " ".join(f"{k}={res1[k]['exp_share']}" for k in res1))
+    res1b = rows(sim.run_round(m, 1, subs, retry=True, verbose=False))
+    check("v3 retry is paired (same credits for everyone)", all(res1[k]["credit"] == res1b[k]["credit"] for k in res1))
+    wl0 = sim.World.load(os.path.join(m, ".hidden", "world_r0.pkl"))
+    wl0.advance(1, 6)
+    check("v3 drift moves tastes, keeps unit norm", np.allclose(np.linalg.norm(wl0.U, axis=1), 1) and
+          not np.allclose(wl0.U, sim.World.load(os.path.join(m, ".hidden", "world_r0.pkl")).U))
+    res2 = rows(sim.run_round(m, 2, subs, verbose=False))
+    w2 = sim.World.load(os.path.join(m, ".hidden", "world_r2.pkl"))
+    q2 = sim.read_requests(os.path.join(m, "round2", "requests.jsonl"))
+    fn = os.path.join(tmp, "new_items_offers.csv")
+    with open(fn, "w") as f:
+        f.write(f"{q2[0]['user_id']},{w2.n_items - 1}\n{q2[1]['user_id']},{w2.n_items}\n")
+    got, bad = sim.parse_offers(fn, {q["user_id"] for q in q2}, w2.n_items)
+    check("v3 round 2 ok; a round-2 new item is a valid offer, one past the catalogue is not",
+          res2["sl"]["status"] == "ok" and res2["base"]["n_invalid"] == 0 and len(got) == 1 and bad == 1
+          and w2.n_items == 340, f"catalogue {w2.n_items}")
+
+    # 10. stateless learner: round-2/3 code rebuilds round-1/2 arms and propensities from the released file alone
+    sys.path[:0] = [os.path.join(AG, "stateless"), AG]
+    import slearn
+    sim.run_round(m, 3, subs, verbose=False)
+    for upto in (2, 3):
+        rel = pl.concat([pl.read_parquet(os.path.join(m, "released", "sl", f"r{r}.parquet")) for r in range(1, upto)])
+        echoed_arm = np.array([int(t) for t in rel["tag"].to_list()])
+        echoed_p = rel["propensity"].to_numpy()
+        bare = rel.drop("propensity", "tag")                 # what a venue that echoes nothing would give us
+        arm, prop, _, _, probs = slearn.replay(bare)
+        check(f"stateless learner: round-{upto} replay reproduces rounds 1..{upto - 1} arms and propensities exactly",
+              len(arm) == rel.height and (arm == echoed_arm).all() and np.allclose(prop, echoed_p, rtol=1e-5, atol=0),
+              f"{rel.height} rows, arm counts {np.bincount(arm, minlength=5).tolist()}, round-{upto} probs "
+              f"{np.round(probs[upto], 3).tolist()}")
+    log3 = pl.read_parquet(os.path.join(m, ".hidden", "log_r3.parquet")).filter(
+        (pl.col("agent") == "sl") & (pl.col("step") == 0))
+    rel3 = pl.concat([pl.read_parquet(os.path.join(m, "released", "sl", f"r{r}.parquet")) for r in (1, 2)])
+    p3 = slearn.replay(rel3.drop("propensity", "tag"))[4][3]
+    got = slearn.assign(3, log3["user_id"].to_numpy(), p3, slearn.CFG["salt"])
+    check("stateless learner: round-3 offers' propensities = replayed round-3 probabilities",
+          np.allclose(got[1], log3["propensity"].to_numpy(), rtol=1e-5) and
+          (got[0] == np.array([int(t) for t in log3["tag"].to_list()])).all())
+
+    # 9. clone rivals: an exact twin of lane A collides with our lane A agent on every offer
+    m6 = os.path.join(tmp, "m6")
+    sim.init_market(m6, seed=8, users=600, items=300, n_req=200, limit_s=120, rivals=("clone0", "clone1", "topscore"))
+    res = rows(sim.run_round(m6, 1, {"la": f"{AG}/laneA"}, verbose=False))
+    lg = pl.read_parquet(os.path.join(m6, ".hidden", "log_r1.parquet"))
+    off = {a: lg.filter(pl.col("agent") == a)["item_id"].to_numpy() for a in ("la", "rival_A", "rival_B", "rival_C")}
+    check("clone0 rival = exact twin of the laneA agent (100% collision)", res["la"]["status"] == "ok" and
+          (off["la"] == off["rival_A"]).all(), f"clone1 overlap {np.mean(off['la'] == off['rival_B']):.2f}, "
+                                               f"topscore overlap {np.mean(off['la'] == off['rival_C']):.2f}")
 
 
 if __name__ == "__main__":

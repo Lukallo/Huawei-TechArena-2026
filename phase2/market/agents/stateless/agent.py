@@ -30,7 +30,7 @@ a = ol.parse_args()
 req, hist, fb = ol.load(a)
 users = [q["user_id"] for q in req]
 ol.write_offers(a.out, users, ol.recent_or_popular(req, hist))
-m = la.fit(hist, ol.n_items_of(a, hist, req), n_users=max(users) + 1 if users else 0)
+m = la.fit(hist, ol.n_items_of(a, hist, req))
 items, prop, arm, r, probs = slearn.act(m, req, fb, cfg)
 ol.write_offers(a.out, users, items, prop, arm)
 print(f"stateless: round {r} arm probs {np.round(probs, 3)} arm counts {np.bincount(arm, minlength=len(slearn.ARMS))} "

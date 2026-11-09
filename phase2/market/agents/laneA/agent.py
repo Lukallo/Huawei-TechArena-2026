@@ -13,7 +13,7 @@ a = ol.parse_args(); req, hist, fb = ol.load(a)
 users = [q["user_id"] for q in req]
 ol.write_offers(a.out, users, ol.recent_or_popular(req, hist))
 n_items = ol.n_items_of(a, hist, req)
-m = la.fit(hist, n_items, n_users=max(users) + 1 if users else 0)
+m = la.fit(hist, n_items)          # n_users from the history: clone0 rivals are exact twins
 cand, p = la.ranked(m, req, 50)
 pick = la.pick_rank(cand, p, int(os.environ.get("LANEA_RANK", "0")))
 ol.write_offers(a.out, users, pick)

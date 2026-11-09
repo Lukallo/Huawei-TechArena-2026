@@ -121,7 +121,7 @@ def run_job(job):
 
     def lane_a():
         if "m" not in model:
-            model["m"] = la.fit(hist, w0.n_items, n_users=w0.n_users)
+            model["m"] = la.fit(hist, w0.n_items)
         return model["m"]
 
     stats_cache = {}
