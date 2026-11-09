@@ -29,9 +29,11 @@ import urllib.request
 import urllib.error
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-API = os.environ.get("VAST_URL", "https://console.vast.ai") + "/api/v0"
+BASE = os.environ.get("VAST_URL", "https://console.vast.ai")
+API = BASE + "/api/v0"
 AUTH = os.environ.get("VAST_AUTH", "Bearer proxy-injected")
 IMAGE = "nvidia/cuda:13.0.3-cudnn-devel-ubuntu24.04"
+ENV_CHUNK = 28000          # Vast rejects env > 32KB total; the rest of the payload goes inline in the command
 FILES = ["toolkit/__init__.py", "toolkit/gbdt.py", "toolkit/slatenet.py", "toolkit/test_slatenet.py",
          "phase2/sasrec/sasrec.py", "phase2/sasrec/test_sasrec.py", "make_synth.py",
          "toolkit/gpu_smoke/bench.py", "toolkit/gpu_smoke/run_all.sh", "toolkit/gpu_smoke/requirements.txt"]
@@ -43,7 +45,7 @@ apt-get update -qq >/dev/null && apt-get install -y -qq curl ca-certificates >/d
 # self-destruct with the instance's own key, independent of the controller
 ( sleep $GS_HARD_S; curl -s -X DELETE -H "Authorization: Bearer ${CONTAINER_API_KEY:-none}" \
     "https://console.vast.ai/api/v0/instances/${CONTAINER_ID:-0}/" ; echo "GS self-destruct sent" ) &
-mkdir -p /root/w && cd /root/w && echo "$GS_PAYLOAD" | base64 -d | tar xz && echo "GS payload unpacked"
+mkdir -p /root/w && cd /root/w && printf '%s%s' "$GS_PAYLOAD" "__GS_P2__" | base64 -d | tar xz && echo "GS payload unpacked"
 SETUP=1 MAX_S=$GS_RUN_S OUT=/root/w/out bash toolkit/gpu_smoke/run_all.sh
 echo "GSRESULTS_BEGIN"; cat /root/w/out/results.jsonl 2>/dev/null | sed 's/^/GSR /'; echo "GSRESULTS_END"
 echo "GSDONE $(date -u +%T)"
@@ -56,7 +58,7 @@ def log(*a):
 
 
 def call(method, path, body=None, timeout=60, raw_url=None):
-    url = raw_url or (API + path)
+    url = raw_url or (BASE + path if path.startswith("/api/v1/") else API + path)
     data = None if body is None else json.dumps(body).encode()
     req = urllib.request.Request(url, data=data, method=method)
     if raw_url is None:
@@ -169,8 +171,11 @@ def main():
     label = "gpu-smoke-" + time.strftime("%Y%m%d-%H%M%S")
     state = {"iid": None, "t0": time.time()}
 
-    def find_by_label():
-        c, d = call("GET", "/instances/?owner=me")
+    def find_by_label():   # v1 listing (v0 /instances/ returns 410 Gone)
+        import urllib.parse
+        qs = urllib.parse.urlencode({"select_filters": json.dumps({}),
+                                     "order_by": json.dumps([{"col": "id", "dir": "asc"}]), "limit": 25})
+        c, d = call("GET", "/api/v1/instances/?" + qs)
         rows = d.get("instances", []) if isinstance(d, dict) else []
         return [r["id"] for r in rows or [] if r.get("label") == label]
 
@@ -188,8 +193,8 @@ def main():
         signal.signal(s, cleanup)
     try:
         body = {"client_id": "me", "image": IMAGE, "disk": 80, "label": label, "cancel_unavail": True,
-                "runtype": "args", "args": ["bash", "-c", BOOT],
-                "env": {"GS_PAYLOAD": pl, "GS_RUN_S": str(a.run_s), "GS_HARD_S": str(a.hard_s + 600)}}
+                "runtype": "args", "args": ["bash", "-c", BOOT.replace("__GS_P2__", pl[ENV_CHUNK:])],
+                "env": {"GS_PAYLOAD": pl[:ENV_CHUNK], "GS_RUN_S": str(a.run_s), "GS_HARD_S": str(a.hard_s + 600)}}
         code, d = call("PUT", f"/asks/{o['id']}/", body)
         iid = d.get("new_contract") if isinstance(d, dict) and d.get("success") else None
         if not iid:
