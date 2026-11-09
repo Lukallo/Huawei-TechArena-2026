@@ -85,10 +85,14 @@ def load_data(d):
     if os.path.exists(dev):
         req = [json.loads(x) for x in open(dev) if x.strip()]
     cat = os.path.join(d, "catalogue.parquet")
-    n_items = int(pl.read_parquet(cat)["item_id"].max()) + 1 if os.path.exists(cat) else int(hist["item_id"].max()) + 1
-    for q in req:
-        if q["history_item_ids"]:
-            n_items = max(n_items, max(q["history_item_ids"]) + 1)
+    n_items = int(hist["item_id"].max()) + 1
+    if os.path.exists(cat):
+        # the catalogue defines what may be offered: request items outside it stay unknown to the model
+        n_items = max(n_items, int(pl.read_parquet(cat)["item_id"].max()) + 1)
+    else:
+        for q in req:
+            if q["history_item_ids"]:
+                n_items = max(n_items, max(q["history_item_ids"]) + 1)
     return hist, req, n_items
 
 
