@@ -6,6 +6,7 @@ Synthetic data only. They take the venue checkout as an argument, so they run ag
 | Script | Covers | Run |
 |---|---|---|
 | `race_tests.sh VENUE DATA WORKDIR` | C5 races + C1 `check.sh`: same-minute `--round` jobs, same OUT, corrupt checkpoint, same-basename checks, an agent reading data outside its bundle, random SIGKILL mid-write | ~3 min |
+| `feedback_tests.py VENUE DATA RELEASED.parquet WORKDIR` | `run.sh mask --feedback` parsing: relabelled self, no agent column, `--own-only`, `--map`, csv/tsv/folder/list, known and unknown response words, null items, one e2e with check; expected baked-pair counts | ~25 s |
 | `make_quirks.py BASE OUT` | C6 data quirks: 19 variants of a market-format folder (string/float ids, null items, duplicate / cold users, empty histories, unseen items, unsorted, ms / Datetime timestamps, time gap, extra / missing columns, no catalogue, no requests) | 10 s |
 | `run_quirks.sh VENUE QUIRKS [RUNGS]` | `profile.sh` + `run.sh RUNG` (build + isolated check) per quirk; `results.tsv` with PASS / WARN / REFUSED / TRACEBACK / FAIL | ~5 min for r0 r1 r2 |
 
