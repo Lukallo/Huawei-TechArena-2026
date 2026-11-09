@@ -103,5 +103,5 @@ Anything not verified is marked **UNVERIFIED** or listed under open questions.
 | Validation / gate owner (nothing ships without them) | TBD |
 | Inference packaging + time budget | TBD |
 | AI-assistant drivers on laptops | Tanmai (1 of 1–2) |
-| Presenter (learns the whole pipeline) | Anish |
+| Presenter (learns the whole pipeline) | TBD |
 | Phase 2 coordinating agent (laptop / ops, never the VM) | the fresh Marsellus session |
