@@ -353,8 +353,8 @@ def _auc(y, p):
     return float((r[y].sum() - npos * (npos + 1) / 2) / max(npos * nneg, 1))
 
 
-def fit(seq, epochs=20, bs=128, lr=1e-3, wd=1e-4, d=64, heads=2, layers=2, dropout=0.2, n_neg=100,
-        exposure=True, hard_neg=True, w_next=1.0, w_choice=1.0, use_gap=True, use_rep=True, emb_std=0.05, mean_pool=True, seed=0,
+def fit(seq, epochs=20, bs=32, lr=2e-3, wd=1e-4, d=32, heads=2, layers=2, dropout=0.2, n_neg=100,
+        exposure=True, hard_neg=True, w_next=3.0, w_choice=1.0, use_gap=True, use_rep=True, emb_std=0.05, mean_pool=True, seed=0,
         amp=None, time_budget_s=None, val=None, verbose=True, dev=None):
     """Train on build_sequences() output. Returns the model (on `dev`, default cuda if available).
     exposure: train the choice head on shown slates (no-click slates included). hard_neg: shown-not-clicked items of

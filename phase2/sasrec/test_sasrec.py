@@ -150,11 +150,13 @@ def benchmark(a):
 
     # ---- SASRec variants
     variants = [("sasrec", dict(exposure=True))]
-    if a.ablation:
-        variants.append(("sasrec-noexpo", dict(exposure=False)))
+    if a.ablation:                      # one seed each: exposure off (next-click head only); plain SASRec (no mean-pool)
+        variants += [("sasrec-noexpo", dict(exposure=False, seeds=a.seeds[:1])),
+                     ("sasrec-nomeanpool", dict(exposure=True, mean_pool=False, seeds=a.seeds[:1]))]
     timings = {}
     for vname, kw in variants:
-        for sd in a.seeds:
+        kw = dict(kw)
+        for sd in kw.pop("seeds", a.seeds):
             name = f"{vname}/s{sd}"
             t = time.monotonic()
             m = S.fit(seq, epochs=a.epochs, d=a.d, bs=a.bs, lr=a.lr, seed=sd, time_budget_s=a.budget, amp=a.amp, verbose=a.verbose, **kw)
@@ -249,7 +251,7 @@ def smoke(a):
     H = heldout(df, split, T0 + 7 * DAY, lut)
     for amp in ([None, "bf16"] if torch.cuda.is_available() else [None]):
         t = time.monotonic()
-        m = S.fit(seq, epochs=8, d=32, amp=amp, verbose=False)
+        m = S.fit(seq, epochs=a.smoke_epochs, amp=amp, verbose=False)
         P = S.score(m, H["hist"], H["cand"])
         keep = H["cand"] >= 0
         assert P.shape == H["cand"].shape and np.isfinite(P[keep]).all() and (P[keep] > 0).all() and (P[keep] < 1).all()
@@ -285,11 +287,12 @@ def smoke(a):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--smoke", action="store_true")
+    ap.add_argument("--smoke-epochs", type=int, default=12)
     ap.add_argument("--data", default=os.path.join(tempfile.gettempdir(), "sasrec_synth"))
     ap.add_argument("--split-day", type=float, default=5)
     ap.add_argument("--end-day", type=float, default=7)
     ap.add_argument("--epochs", type=int, default=20)
-    ap.add_argument("--d", type=int, default=64)
+    ap.add_argument("--d", type=int, default=32)
     ap.add_argument("--bs", type=int, default=32)
     ap.add_argument("--lr", type=float, default=2e-3)
     ap.add_argument("--maxlen", type=int, default=50)
