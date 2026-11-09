@@ -17,3 +17,7 @@ so the work already in flight is visible here.
 2026-11-09 10:40 | Tanmai | Rival bots and a mini arena (job #6) | tanmai/phase2-rival-bots | DROPPED duplicate of lane C (PR #31 closed)
 2026-11-09 10:40 | Tanmai | Onsite runbook and round strategy draft | tanmai/phase2-runbook | DROPPED duplicate of rehearsal/RUNBOOK.md (PR #32 closed); strategy to be written after the brief
 2026-11-09 10:44 | Luka (marsellus, zero) | Scenario sweep for lane C: market over many worlds, choose the default policy by worst-case/median share (coord/STATE_PHASE2b.md next step 5) | phase2-lead | CLAIMED
+2026-11-09 08:55 | Luka (zero) | GPU smoke test: one-shot H100 run of every GPU path (packages, faiss, GBDT GPU/CPU, SASRec fp32/bf16, slatenet, inference timing, LightGBM CUDA build) + HTTPS-only Vast driver (toolkit/gpu_smoke/) | zero/gpu-smoke | CLAIMED (built on ccr-fdb26a2e-vre4sq before the claims file existed)
+2026-11-09 11:39 | Luka (zero) | GPU smoke test (toolkit/gpu_smoke/) | zero/gpu-smoke | DONE run 1 on H100 SXM with a CUDA 13.0 driver, ~1.15 USD, results in toolkit/gpu_smoke/RESULTS.md
+2026-11-09 10:05 | Luka (zero) | Phase 2 scenario playbook: format/scoring hypotheses, venue schedule, round plan, model ladder, 17 situations (toolkit/SCENARIOS.md) | zero/scenarios | CLAIMED (written on ccr-fdb26a2e-vre4sq before the claims file existed)
+2026-11-09 11:39 | Luka (zero) | Phase 2 scenario playbook (toolkit/SCENARIOS.md) | zero/scenarios | DONE draft; marsellus owns it from here
