@@ -46,6 +46,7 @@ apt-get update -qq >/dev/null && apt-get install -y -qq curl ca-certificates >/d
 ( sleep $GS_HARD_S; curl -s -X DELETE -H "Authorization: Bearer ${CONTAINER_API_KEY:-none}" \
     "https://console.vast.ai/api/v0/instances/${CONTAINER_ID:-0}/" ; echo "GS self-destruct sent" ) &
 mkdir -p /root/w && cd /root/w && printf '%s%s' "$GS_PAYLOAD" "__GS_P2__" | base64 -d | tar xz && echo "GS payload unpacked"
+GS_CMD="$(printf '%s' "$GS_CMD_B64" | base64 -d)"
 timeout $GS_RUN_S bash -c "$GS_CMD"
 echo "GSDONE $(date -u +%T)"
 sleep 7200
@@ -228,7 +229,12 @@ def main():
         body = {"client_id": "me", "image": a.image, "disk": a.disk, "label": label, "cancel_unavail": True,
                 "runtype": "args", "args": ["bash", "-c", BOOT.replace("__GS_P2__", pl[ENV_CHUNK:])],
                 "env": {"GS_PAYLOAD": pl[:ENV_CHUNK], "GS_RUN_S": str(a.run_s), "GS_HARD_S": str(a.hard_s + 600),
-                        "GS_CMD": a.cmd or HUAWEI_CMD}}
+                        "GS_CMD_B64": base64.b64encode((a.cmd or HUAWEI_CMD).encode()).decode()}}
+        # Vast passes env as docker -e options: quotes, spaces or $ in a value can silently drop it (run 2, 9 Nov)
+        bad_env = [k for k, v in body["env"].items() if not re.fullmatch(r"[A-Za-z0-9+/=_.:-]*", v)]
+        if bad_env:
+            log(f"ABORT: unsafe characters in env values {bad_env}")
+            return
         code, d = call("PUT", f"/asks/{o['id']}/", body)
         iid = d.get("new_contract") if isinstance(d, dict) and d.get("success") else None
         if not iid:
@@ -263,6 +269,9 @@ def main():
                 break
             if "GS boot" not in txt and st != "loading" and time.time() - state["t0"] - state.get("loading_s", 0) > 900:
                 log("ABORT: no sign of life in the instance logs 15 min after loading (logs API or container start failed)")
+                break
+            if txt.count("GS boot") > 2:
+                log(f"ABORT: container is crash-looping ({txt.count('GS boot')} boots); see instance.log")
                 break
             if "GSDONE" in txt:
                 done = True
