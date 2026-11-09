@@ -115,6 +115,19 @@ step check_tiny_limit_decimals grep_ok "of limit 0.3s" check_gate_tiny_limit
 step check_nreq_5000 bash "$R/venue/check.sh" "$E/subs/r2" --limit $LIMIT --n-req 5000 --no-importtime
 step check_nreq_printed grep_ok "N=5000" check_nreq_5000
 step check_nreq_all_valid grep_ok "valid offers 5000/5000" check_nreq_5000
+concurrent_checks() {  # same bundle twice + a/r0 and b/r0, all at once: no shared scratch, all PASS
+  local d="$E/logs/conc" pids=() rc=0
+  mkdir -p "$d"
+  bash "$R/venue/check.sh" "$E/subs/r2" --limit $LIMIT --no-importtime > "$d/1.out" 2>&1 & pids+=($!)
+  bash "$R/venue/check.sh" "$E/subs/r2" --limit $LIMIT --no-importtime > "$d/2.out" 2>&1 & pids+=($!)
+  bash "$R/venue/check.sh" "$E/subs/a/r0" --limit $LIMIT --no-importtime > "$d/3.out" 2>&1 & pids+=($!)
+  bash "$R/venue/check.sh" "$E/subs/b/r0" --limit $LIMIT --no-importtime > "$d/4.out" 2>&1 & pids+=($!)
+  for p in "${pids[@]}"; do wait "$p" || rc=1; done
+  grep -h "CHECK\|scratch:" "$d"/*.out
+  [ $rc = 0 ] && [ "$(grep -l '^CHECK PASS' "$d"/*.out | wc -l)" = 4 ] \
+    && [ "$(grep -h '^scratch:' "$d"/*.out | sort -u | wc -l)" = 4 ]
+}
+step check_concurrent_4 concurrent_checks
 step check_isolated grep_ok "no network (unshare" check_r2
 step check_env_i_cpu grep_ok "env -i, other cwd, CPU only" check_r2
 step bundle_native_no_pickle bash -c "[ -f '$E/subs/r2/model_gbdt.txt' ] && [ -f '$E/subs/r2/model_state.npz' ] && ! ls '$E/subs/r2/'*.pkl"

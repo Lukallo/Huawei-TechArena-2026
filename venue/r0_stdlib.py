@@ -125,8 +125,9 @@ def build(a):
 def check(a):
     sub = os.path.abspath(a.sub.rstrip("/"))
     work = os.environ.get("VENUE_WORK", os.path.expanduser("~/venue_work"))
-    cw = os.path.join(work, "check", "lite_" + os.path.basename(sub))
-    shutil.rmtree(cw, ignore_errors=True)
+    tag = __import__("hashlib").md5(sub.encode()).hexdigest()[:6]
+    cw = os.path.join(work, "check", f"lite_{os.path.basename(sub)}_{tag}_{time.strftime('%H%M%S', time.gmtime())}"
+                                     f"_{os.getpid()}")      # per invocation: concurrent checks never collide
     shutil.copytree(sub, os.path.join(cw, "sub"))
     req = a.requests
     if not req:

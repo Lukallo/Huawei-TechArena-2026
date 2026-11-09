@@ -59,6 +59,16 @@ def md5(path):
     return h.hexdigest()
 
 
+def scratch_dir(work, sub, prefix=""):
+    """Per-invocation scratch folder: <basename>_<hash of the absolute bundle path>_<utc time>_<pid>, so checks of
+    a/r0 and b/r0, or two checks of the same bundle running at once, never share files."""
+    tag = hashlib.md5(os.path.abspath(sub).encode()).hexdigest()[:6]
+    d = os.path.join(work, "check", f"{prefix}{os.path.basename(sub)}_{tag}_{time.strftime('%H%M%S', time.gmtime())}"
+                     f"_{os.getpid()}")
+    os.makedirs(d)
+    return d
+
+
 def kind_of(rel):
     ext = os.path.splitext(rel)[1].lower()
     base = os.path.basename(rel)
@@ -97,7 +107,7 @@ def audit(sub, data_dir, allow_pickle):
                                 f"torch state_dict / npz) or pass --allow-pickle")
             if k == "code":
                 try:
-                    py_compile.compile(p, cfile=os.path.join(WORK, "tmp", "pyc_check.pyc"), doraise=True)
+                    py_compile.compile(p, cfile=os.path.join(WORK, "tmp", f"pyc_check_{os.getpid()}.pyc"), doraise=True)
                 except py_compile.PyCompileError as e:
                     problems.append(f"syntax error in {rel}: {e.msg.strip()[:200]}")
             if k in ("code", "config") and rel != "BUILD.json" and os.path.getsize(p) < (5 << 20):
@@ -117,9 +127,10 @@ def audit(sub, data_dir, allow_pickle):
 def write_manifest(sub, rows):
     lines = [f"{md5(os.path.join(sub, rel))}  {rel}" for rel, _, _ in sorted(rows)]
     path = os.path.join(sub, "MANIFEST.md5")
-    with open(path + ".tmp", "w") as f:
+    tmp = f"{path}.tmp{os.getpid()}"            # unique: two checks of the same bundle may run at once
+    with open(tmp, "w") as f:
         f.write("\n".join(lines) + "\n")
-    os.replace(path + ".tmp", path)
+    os.replace(tmp, path)
     return md5(path)
 
 
@@ -295,8 +306,7 @@ def main():
     if not os.path.isfile(os.path.join(data, "history.parquet")) and os.path.isfile(
             os.path.join(data, "public", "history.parquet")):
         data = os.path.join(data, "public")
-    cw = os.path.join(WORK, "check", name)
-    shutil.rmtree(cw, ignore_errors=True)
+    cw = scratch_dir(WORK, sub)
     inp = os.path.join(cw, "inputs")
     os.makedirs(inp)
     hist = os.path.join(inp, "history.parquet")
@@ -348,6 +358,9 @@ def main():
                      {"PYTHONPROFILEIMPORTTIME": "1"})
         tot, top = import_report(log2)
         print(f"imports: {tot:.2f}s in top-level imports; top: " + ", ".join(f"{n} {s:.2f}s" for s, n in top))
+
+    shutil.rmtree(inp, ignore_errors=True)
+    print(f"scratch: {cw}")
 
     # 6) gate
     if not got or not st.startswith("ok"):
