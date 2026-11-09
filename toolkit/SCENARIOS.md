@@ -32,6 +32,26 @@ predictions scored; Luka is the only typist; no agents on the VM. Everything els
 how rounds combine; who Agents A/B are; how ties and "no choice" are scored; whether runtime counts beyond the cut-off;
 what the released responses contain (rivals' offers? event types?); whether the inference VM has a GPU; the time limit and whether model loading counts.
 
+## 0a. The schedule (FACT: organisers' Final Agenda, dated 2026-11-05; times Irish = UTC)
+| When | What | What we do |
+|---|---|---|
+| Sat 10:40–11:10 | Challenge Introduction + Q&A | Luka asks the §0 questions **plus: can we SSH to the VM over lunch, the breaks and overnight? Do jobs keep running?** |
+| Sat 11:10–11:30 | **Laptop setup: 20 min only** | `git clone` + `bash venue/bootstrap.sh` + `bash venue/profile.sh DATA`. Must take <10 min (timed on Fri) |
+| Sat 11:30–13:00 | Round 1, part 1 (90 min) | R0 → valid submission by ~12:00; then R2. **Before lunch, start the long training in tmux** |
+| Sat 13:00–14:00 | Lunch | The GPU keeps training (if allowed): ~1 h free compute |
+| Sat 14:00–15:30 | Round 1, part 2 (90 min) | Gate + ship R2 + policy + exploration. Freeze 15:00 |
+| Sat 16:00–19:00 | Round 2 (3 h) | Round 1 responses (if released by then): rival model + IPS update. Freeze 18:30 |
+| **Sat 19:00 → Sun 10:00** | Dinner + **overnight (15 h)** | Biggest window. On the laptop with AI: analyse round 2 responses, write round 3 code. If the VM stays reachable and jobs keep running: the big overnight training (SASRec / blends / HPO) |
+| Sun 10:00–13:00 | Round 3 (3 h) | Ship the best gated blend. Freeze 12:30 |
+| Sun 14:00–16:00 | **Round 4 (2 h) AND presentation prep, at the same time** | Round 4 = round 3's model + only small gated changes (Luka is also on slides). Freeze 15:30 |
+| Sun 16:30 | **Top 6 announced** → 17:00–18:30 finalist presentations (~15 min each) | Only 30 min between the announcement and the talks: **the deck must be finished before round 4** |
+
+Consequences:
+- **Prize = top 6 by score, then the jury.** The presentation is only for the top 6, so score comes first. But the deck is
+  built from Friday onwards and filled with results on Saturday night, not Sunday afternoon.
+- **Breaks are compute.** Every round boundary and meal break is a chance to run long jobs, if the VM allows it. Ask on Saturday morning.
+- **The 20-min setup slot is tight.** If bootstrap fails, Plan B (scp tarball + wheelhouse) starts at 11:20, not later.
+
 ## 0b. Round plan (default; adjust once the scoring is known)
 | Round | Aim | Ship |
 |---|---|---|
