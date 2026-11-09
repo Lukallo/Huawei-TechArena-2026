@@ -157,7 +157,7 @@ def benchmark(a):
         for sd in a.seeds:
             name = f"{vname}/s{sd}"
             t = time.monotonic()
-            m = S.fit(seq, epochs=a.epochs, d=a.d, seed=sd, time_budget_s=a.budget, amp=a.amp, verbose=a.verbose, **kw)
+            m = S.fit(seq, epochs=a.epochs, d=a.d, bs=a.bs, lr=a.lr, seed=sd, time_budget_s=a.budget, amp=a.amp, verbose=a.verbose, **kw)
             tt = time.monotonic() - t
             timings[name] = dict(train_s=round(tt, 1), epochs=len(m.history), device=str(S.device()),
                                  params=S.n_params(m))
@@ -290,6 +290,8 @@ def main():
     ap.add_argument("--end-day", type=float, default=7)
     ap.add_argument("--epochs", type=int, default=20)
     ap.add_argument("--d", type=int, default=64)
+    ap.add_argument("--bs", type=int, default=32)
+    ap.add_argument("--lr", type=float, default=2e-3)
     ap.add_argument("--maxlen", type=int, default=50)
     ap.add_argument("--seeds", type=lambda s: [int(x) for x in s.split(",")], default=[0])
     ap.add_argument("--budget", type=float, default=None, help="time budget per fit (s)")
