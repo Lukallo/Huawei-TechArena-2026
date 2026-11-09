@@ -1,0 +1,39 @@
+# ======================== R13 item-to-item transition / co-click columns (clicks < C4 only; k3 = (u, i, t) deduped)
+_k = k3.sort_values(["u", "t"]); KU_, KI_, KT_ = _k.u.values.astype(np.int64), _k.i.values.astype(np.int64), _k.t.values.astype(np.int64)
+pi_ = (np.bincount(KI_, minlength=NI) + 1.0) / (len(KI_) + NI)            # click popularity prior
+def pair_counts(lag_max, gap_max, sym):
+    P_ = []
+    for L in range(1, lag_max + 1):
+        s_ = KU_[L:] == KU_[:-L]; gap_ = KT_[L:] - KT_[:-L]; m_ = s_ & (gap_ <= gap_max) & (KI_[L:] != KI_[:-L])
+        a_, b_ = KI_[:-L][m_], KI_[L:][m_]; P_.append(a_ * NI + b_)
+        if sym: P_.append(b_ * NI + a_)
+    k_, c_ = np.unique(np.concatenate(P_), return_counts=True); return k_, c_.astype(float)
+def lift(kc, src, dst, a=5.0):
+    k_, c_ = kc; q_ = src * NI + dst; ix = np.searchsorted(k_, q_); ix = np.minimum(ix, len(k_) - 1)
+    n_ij = np.where(k_[ix] == q_, c_[ix], 0.0)
+    out_ = np.bincount(k_ // NI, weights=c_, minlength=NI)[src]
+    return np.log((n_ij + a * pi_[dst]) / (out_ + a) / pi_[dst])
+TR = pair_counts(1, 10**12, False)                                          # next click after i (directed), any gap
+TR1h = pair_counts(3, 3600, True)                                           # co-clicked within 1 h (any of the next 3)
+say(f"R13 pairs: transitions {len(TR[0]):,} cells, 1h co-click {len(TR1h[0]):,} cells")
+# last 1..3 clicked items per scored event: the event's own history (h_ts < C4), newest first
+hs = [np.arange(h_off[e_], h_off[e_ + 1]) for e_ in ev[::10]]
+LAST = np.full((n // 10, 3), -1, np.int64)
+for r_, ix_ in enumerate(hs):
+    ix_ = ix_[h_ts[ix_] < C4]
+    if len(ix_): ix_ = ix_[np.argsort(-h_ts[ix_], kind="stable")][:3]; LAST[r_, :len(ix_)] = h_item[ix_]
+LR = np.repeat(LAST, 10, axis=0); hasl = LR >= 0
+for nm, kc in (("tr", TR), ("co", TR1h)):
+    Ls = np.stack([np.where(hasl[:, j], lift(kc, np.maximum(LR[:, j], 0), vi), np.nan) for j in range(3)], 1)
+    D[f"r13_{nm}1"] = Ls[:, 0]; D[f"r13_{nm}3max"] = np.nanmax(np.where(np.isnan(Ls), -9, Ls), 1)
+    D[f"r13_{nm}3mean"] = np.nanmean(np.where(hasl, Ls, np.nan), 1) if True else 0
+    D.loc[~hasl[:, 0], [f"r13_{nm}3max"]] = np.nan
+    D[f"r13_{nm}_rk"] = D.groupby("e")[f"r13_{nm}3max"].rank(pct=True)
+R13 = [c for c in D.columns if c.startswith("r13_")]
+print(f"R13 events with >= 1 last click: {hasl[::10, 0].mean():.4f}; cols {R13}")
+for c in ("r13_tr1", "r13_tr3max", "r13_co1", "r13_co3max"):
+    v_ = np.nan_to_num(D[c].values, nan=-9)
+    print(f"R13 standalone within {c:12s} all {wauc(v_):.4f} light {wauc(v_, light_ev):.4f} rare {wauc(v_, rare_ev):.4f} | vs ft_cos {wauc(ftc):.4f}")
+vv = np.nan_to_num(D["r13_co3max"].values, nan=0.0)
+print(f"R13 corr(co3max, ft_cos) {np.corrcoef(vv, ftc)[0, 1]:.3f}")
+

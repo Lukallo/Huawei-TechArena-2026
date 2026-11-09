@@ -1,0 +1,24 @@
+# ======================== R15 #4 SARDINE-style boredom: recent same-group clicks (event's own history, h_ts < C4)
+G20 = GR[20]
+hs_ = [np.arange(h_off[e_], h_off[e_ + 1]) for e_ in ev[::10]]
+LAST10 = np.full((n // 10, 10), -1, np.int64)
+for r_, ix_ in enumerate(hs_):
+    ix_ = ix_[h_ts[ix_] < C4]
+    if len(ix_): ix_ = ix_[np.argsort(-h_ts[ix_], kind="stable")][:10]; LAST10[r_, :len(ix_)] = h_item[ix_]
+LG = np.where(LAST10 >= 0, G20[np.maximum(LAST10, 0)], -1); LGr = np.repeat(LG, 10, axis=0); cg = G20[vi][:, None]
+same = (LGr == cg); hasL = (LGr >= 0)
+for k_ in (1, 3, 5, 10):
+    D[f"r15_same{k_}"] = same[:, :k_].sum(1); D[f"r15_frac{k_}"] = same[:, :k_].sum(1) / np.maximum(hasL[:, :k_].sum(1), 1)
+D["r15_since"] = np.where(same.any(1), same.argmax(1), 10)
+# boredom contrast: recent same-group fraction minus the user's long-run same-group click share (G6-like, pre-C4 log)
+UGc = np.zeros((NU, G20.max() + 1)); np.add.at(UGc, (cu, G20[ci]), 1); UGc = UGc / np.maximum(UGc.sum(1, keepdims=True), 1)
+D["r15_lr"] = UGc[vu, G20[vi]]; D["r15_bore"] = D.r15_frac5 - D.r15_lr
+R15 = ["r15_same1", "r15_same3", "r15_same5", "r15_same10", "r15_frac3", "r15_frac5", "r15_frac10", "r15_since", "r15_lr", "r15_bore"]
+for c in ("r15_same1", "r15_frac5", "r15_since", "r15_bore", "r15_lr"):
+    print(f"R15 standalone within {c:10s} all {wauc(D[c].values.astype(float)):.4f} light {wauc(D[c].values.astype(float), light_ev):.4f}")
+# direct boredom read: click rate of candidates in the LAST click's group, by long-run share bin (does recency hurt or help?)
+cl_ = y.astype(bool); lrb = np.digitize(D.r15_lr.values, [0.05, 0.15, 0.3])
+for b_ in range(4):
+    m_ = (lrb == b_) & hasL[:, 0]
+    print(f"R15 CTR by long-run group share bin {b_}: same-as-last-click {cl_[m_ & same[:, 0]].mean():.4f} (n {int((m_ & same[:, 0]).sum())}) vs other {cl_[m_ & ~same[:, 0]].mean():.4f}")
+

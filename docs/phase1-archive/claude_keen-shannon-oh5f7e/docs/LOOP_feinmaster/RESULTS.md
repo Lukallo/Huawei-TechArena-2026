@@ -1,0 +1,166 @@
+# loop-feinmaster results
+
+Banners (newest first): BOARD lines, `CANDIDATE CSV` lines, `CANDIDATE BOMB` lines. Then one section per tested idea,
+newest last: id, script, standalone AUC, Spearman vs blend / rglgb, held-out delta + folds, cohort breakdown, peak RAM,
+leak argument, verdict.
+
+> **CANDIDATE CSV (2 Nov 00:33, fm-builder, A1 expo_resid):** `submission_feinmaster_exporesid.csv`, fm_gate **+0.00024 [0.00022 0.00022 0.00024 0.00029] 4/4**,
+> **net +0.00020** after the +0.00004 artefact; fmtcheck OK; not uploaded (Nihal uploads). Val 0.81747 -> 0.81767 (full-val Caruana).
+
+> **START (1 Nov 22:40):** base = r6_rg pool, board 0.830878, val full-val 0.81747 (fixed weights). Gap to 15th +0.0006.
+
+## F4 (1 Nov ~23:00, fm-discoverer round 1, `diag/fm_d1_between.py`, `diag/fm_d1_hasclick.py`): pool-level between-event recombination. DEAD by diagnostic
+- Within/between scale of the r6_rg blend: g 0.9 → 0.81711, **1.0 → 0.81747**, 1.1 → 0.81736. The blend is at the optimum.
+- Event-level P(any) estimators (sum p of the MNL nets: has-click AUC 0.67488; rglgb 0.66622; log-sum-exp blend 0.67308;
+  family disagreement) as cross-fit probit(rank) residuals: all −0.00000; fine-grid best +0.00002.
+- Explicit two-component greedy (separate event and within weights): −0.00401.
+- Pair accounting: same-event pairs 0.002% of all pos/neg pairs; pos vs no-click-event negs 39.6% (AUC 0.812); pos vs
+  other click-event negs 60.4% (0.821). Oracles: has-click +0.0746, within +0.1341.
+- Leak: pool scores and val labels only; cross-fit by event. Reading: only better row utilities can move has-click.
+
+## F2 (1 Nov 23:15, fm-executor, `fm_f2_stake.py` + `fm_cohorts.py`, log `logs_feinmaster/fm_f2_stake.log`): cohort stake table. DONE (diagnostic)
+Blend global 0.81747, within-event 0.80516. Cohort counts match the R5 Q0 table (2,860 / 552 / 5,894 / 3,973 events).
+Global deltas when only that cohort is improved (all rows scored, labels from val; nothing fitted):
+
+| cohort | events (%) | pair share | coh AUC | within | (b) within oracle | (c1) no-click ev to bottom | (d1) within -> 0.805 | (d2) coh AUC -> 0.817 | eval ev% (ratio) | d1 eval-wt |
+|---|---|---|---|---|---|---|---|---|---|---|
+| new user | 2,860 (5.97) | 11.65% | 0.7494 | 0.7309 | +0.00834 | +0.00490 | **+0.00233** | +0.00301 | 2.74 (0.46) | +0.00107 |
+| empty | 552 (1.15) | 1.97% | 0.5778 | 0.5592 | +0.00053 | +0.00110 | **+0.00039** | +0.00048 | 1.26 (1.09) | +0.00042 |
+| h 1-4 | 5,894 (12.30) | 22.69% | 0.7487 | 0.7377 | +0.01850 | +0.01012 | **+0.00560** | +0.00640 | 12.21 (0.99) | +0.00556 |
+| delay >= 48 h | 3,973 (8.29) | 15.88% | 0.7919 | 0.7773 | +0.01135 | +0.00658 | **+0.00166** | +0.00189 | 16.82 (2.03) | +0.00337 |
+| cold (new or empty) | 3,087 (6.44) | 12.36% | 0.7456 | 0.7257 | +0.00852 | +0.00533 | +0.00236 | +0.00323 | 3.45 (0.53) | +0.00126 |
+
+(c2) (cohort click events also to the top) is negative everywhere (their negatives jump above everything): -0.01034 new user.
+(d1) = probit(blend) + a(y - 0.1) inside the cohort's click events, a set so the cohort's within AUC reaches 0.80516
+(within-only, event means fixed); (d2) = probit(blend) + a·y on cohort rows until the cohort row AUC is 0.81747.
+Eval differs from val: new users are 2.74% of eval events (vs 5.97%), delay >= 48 h is 16.82% (eval delays run to
+168 h, val to 72 h), so delay-cohort work is worth about 2x on eval and new-user work about 0.5x.
+- **Decision rule:** every cohort's ceiling is >= +0.00010 (none closed). F3 condition (empty/new-user ceiling >= +0.00020):
+  new user d1 +0.00233, empty alone +0.00039 -> **F3 runs**. These are ceilings (closing the whole cohort gap to the
+  population level); a specialist realistically gets a small fraction.
+- Peak RAM 0.39 GB (getrusage wrapper `fm_peak.py`; `/usr/bin/time` is not installed in this container), 10 s.
+- Leak: val labels used only to evaluate oracles; cohort variables are label-free (impressions < cutoff, own history length, event time).
+
+> **GATE ARTEFACT (1 Nov 23:55, fm-executor):** the fixed-weight r6_rg blend itself, gated as a candidate
+> (`data/fm_ctrl_blend_va.npy`, `logs_feinmaster/gate_ctrlblend.log`), scores **+0.00004, folds [3e-5 2e-5 5e-5 7e-5], 4/4**.
+> The fixed weights were fitted on full val, so any candidate of the form "blend + small residual" carries them into the
+> held-out folds. **Subtract +0.00004 from fm_gate deltas of blend-residual candidates**, or rely on the cross-fit residual number.
+
+## F1 (1 Nov 23:10-23:55, fm-executor, `fm_f1_histexpo.py`, `fm_f1_lin.py`, `fm_f1_joint.py`; logs `logs_feinmaster/fm_f1_*.log`, `gate_f1*.log`): history items as exposure evidence. PASS (linear centered residual) -> A1
+Extra evidence = each pool event's warm-up history entries (h_ts < T0): 409,720 pairs for 45,410 users (history in
+[T0, C4) is 100% already base impressions; no pool history entry is >= C4). Mean extra pairs: new users 3.6, h 1-4 1.9,
+empty 0, delay48 5.3. A = extras in the profile sum/count only; B = also in the SVD matrix.
+- **Standalone (within-event AUC of ex_cos, old -> A -> B):** all 0.5696 -> 0.5758 -> 0.5770; **new user 0.5511 -> 0.5839 -> 0.5806**
+  (+0.030, spec needs +0.003); h 1-4 0.5691 -> 0.5860 -> 0.5864; delay48 0.5685 -> 0.5781 -> 0.5801; empty 0.5368 -> 0.5368 -> 0.5524 (B only).
+- **Spec'd GBDT residual** (init probit(rank(blend)), 31 leaves, 200 rounds, new-minus-old + ex_nimp, 4 user folds): A -0.00017 (0/4),
+  B -0.00012 (0/4); but the OLD-column control is -0.00026 and a centered regularised GBDT -0.00019: the GBDT residual itself
+  overfits / re-orders events. fm_gate of those OOFs: -0.00001 (2/4, 1/4). Not the right estimator.
+- **Linear within-event-centred residual** probit(rank(blend)) + g1·cen(old) + g2·cen(new - old), (g1, g2) cross-fit on event halves
+  (2 x 2 folds): old ex_cos level alone **+0.000124 (4/4)** (g1 0.03); old + B diff **+0.000190 [0.00021 0.00018 0.00017 0.00021] (4/4)**;
+  **increment of the history evidence over the old level: +0.000066 [7e-5 7e-5 4e-5 9e-5] (4/4)** (ex_cos, B); ex1_17: +0.000061 (4/4);
+  A variants: +0.000022 (3/4) ex_cos, +0.000038 (4/4) ex1_17. Noise control -0.000023.
+- **fm_gate** (artefact +0.00004 to subtract): f1joint (old + B diff) **+0.00025 [0.00022 0.00022 0.00024 0.00031] 4/4** (net ~ +0.00021);
+  f1oldlvl +0.00018 4/4 (net ~ +0.00014); difference joint - oldlvl +0.00007. Standalone 0.81766, within Spearman vs blend 0.9923, vs rglgb 0.9391.
+- **Cohorts (row AUC / within AUC), blend -> old-level -> joint:** new user 0.7494/0.7309 -> 0.7493/0.7296 -> 0.7499/0.7313; empty
+  0.5778/0.5592 -> 0.5761/0.5592 -> 0.5803/0.5688; h 1-4 0.7487/0.7377 -> 0.7487/0.7363 -> 0.7491/0.7370; delay48 0.7919/0.7773 -> 0.7919/0.7771
+  -> 0.7919/0.7771; all 0.81747/0.80516 -> 0.81760/0.80508 -> 0.81766/0.80541.
+- Peak RAM 1.38 GB each (svds of 54,456 x 50,000; getrusage wrapper `fm_peak.py`), 230-370 s.
+- **Leak:** labels never read for features; base impressions strictly < C4, the event's own slate, and history entries with h_ts < T0
+  (given at prediction time; pool events are each user's first post-C4 event, histories entirely pre-C4, asserted). g1, g2 cross-fit
+  on event halves (the fm_gate OOF reuses fm_gate's halves for a 2-parameter fit: negligible, and the artefact is listed above).
+- **Verdict: PASS** (increment +0.000066 4/4 >= +0.00005; new-user standalone +0.030). Combined residual +0.000190 cross-fit (>= CSV +0.00015). -> **A1**.
+
+## F3 (1 Nov 23:20, fm-executor, `fm_f3_coldappeal.py`, log `logs_feinmaster/fm_f3_coldappeal.log`, `gate_f3.log`): cold-cohort item appeal. DEAD
+- Source data is tiny: pre-C4 rows in h_len <= 2 events 79,590 (4,427 clicks), h <= 4 194,820; no item has >= 50 impressions in the
+  h <= 2 set, so the Beta(50) appeal is mostly prior. Corr with plain item CTR 0.12-0.21.
+- Standalone within AUC on cold rows 0.49 (anti-ordered; g picks negative); plain item CTR 0.52.
+- Residual (probit(rank(blend)) + g·z, centred within event, cohort rows only, 2 x 2 event-half folds): best h_le2 & prior imps <= 10 on
+  new users **+0.000024 [2e-5 3e-5 3e-5 2e-5] 4/4**; empty -0.000009; h <= 4 rows -0.000019; noise -0.000015 / -0.000020.
+  fm_gate of the best OOF +0.00006 4/4, i.e. **+0.00002 net of the +0.00004 artefact**.
+- Cohort (row/within): new user 0.7494/0.7309 -> 0.7501/0.7313; empty 0.5778/0.5592 -> 0.5769/0.5656; h 1-4 0.7487/0.7377 -> 0.7488/0.7374.
+- Peak RAM 0.39 GB, 378 s. Leak: appeal from labels of events < C4 only; val labels only via the cross-fit g.
+- **Verdict: DEAD** (+0.000024 < +0.00005).
+
+## F5 (1 Nov 23:40 - 2 Nov 00:18, fm-executor, `fm_f5_k4sph.py`, log `logs_feinmaster/fm_f5_k4sph.log`, `gate_f5.log`): cohort-matched sphere fit for k <= 4. DEAD (numpy proxy)
+- **Deviation from spec:** `lsphfit.py` needs torch (not installed) and the pipeline FT cache `data/ft_c*.npz` (absent in this fresh
+  container; rebuilding it is the 6.6 GB pipeline). Proxy sphere vectors: unit 8-dim item vectors from svds(k=9, factor 0 dropped) of the
+  pre-C4 click matrix (train clicks < C4 + warm-up history clicks), FIXED. What is tested: per-k (k = 1..4) parameters on cohort-matched
+  pre-C4 events vs the same form fitted on the population, in the Rocchio form of lsphfit and the vMF joint form (`joint_vmf.log_joint`,
+  kappa_u = k * kappa1, kappa_v ~ sqrt(1 + clicks)).
+- Fits: Rocchio pop beta 1.01, alpha 0.13, gamma 1.93; per-k beta 0.86 / 1.86 / 0.74 /2.98, alpha 1.42 / 0.58 / 1.77 / 0.46 (unstable,
+  2.5k-6.3k events per k). vMF Nelder-Mead fits degenerate (beta < 0, clipped to 1e-3: only gamma·repeat and kappa_v act).
+- **Within AUC by exact k (k1 / k2 / k3 / k4):** blend 0.7225 / 0.7184 / 0.7366 / 0.7606; Rocchio pop 0.5902 / 0.5866 / 0.5717 / 0.5616;
+  Rocchio per-k 0.5902 / 0.5869 / 0.5687 / 0.5619; vMF per-k 0.569-0.572. Per-k never beats pop by >= 0.005 (spec needs +0.005 at some k).
+- **Residual** probit(rank(blend)) + g·z on h 1-4 rows (z within-centred, 0 elsewhere), g on 3 user folds, 4th held out: best Rocchio per-k
+  on h 1-4 & u_imp = 0 **+0.000006 (3/4)**; on all h 1-4 +0.000001 (2/4); u_imp 1-20 -0.000013; vMF -0.000004..+0.000000; noise -0.000017.
+  fm_gate of the best OOF **+0.00004 4/4 = the blend artefact exactly (net 0)**.
+- Cohorts (row/within): h 1-4 0.7487/0.7377 -> 0.7488/0.7378; new user 0.7494/0.7309 -> 0.7496/0.7311; delay48 0.7919/0.7773 -> 0.7921/0.7774.
+- Peak RAM 1.60 GB, 2,016 s (vMF fits dominate). Leak: vectors and parameters from pre-C4 events/labels only; training-event skips from the
+  user's earlier events; val histories asserted < C4; val labels only through the cross-fit g.
+- **Verdict: DEAD for the proxy** (+0.000006). Not a test of lsphfit's sphere vectors; with real vectors the open question is only whether
+  per-k parameters differ, and the per-k Rocchio fit here moved within AUC by <= 0.003 at every k.
+
+## A1 expo_resid (2 Nov 00:20-00:33, fm-builder, `fm_a1_exporesid.py`, drivers 6-8, logs `logs_feinmaster/fm_a1_{va,ev}.log`, `gate_exporesid.log`, `csv_exporesid.log`): KEPT, CANDIDATE CSV
+- Score s = probit(rank(pool blend, fixed W0)) + 0.03·cen(ex_cos_old) + 0.02·cen(ex_cos_B - ex_cos_old), fixed g (no refit).
+  Val `data/fm_exporesid_va.npy` (pool order, RVA `data/fm_pool_rva.npy`): corr vs the F1 OOF `fm_f1_joint_va.npy` 0.999998; in-sample 0.81747 -> 0.81766.
+- Eval `data/fm_exporesid_ev.npy` (eval.npz order): cutoff C7, base = all 6,868,240 train rows (asserted < C7), targets 529,390 rows /
+  52,939 events (all first events, all e_ts >= C7). Eval history 708,389 entries: < T0 345,380 (extras, 46,739 users); [T0, C7) 363,009,
+  **CHECK: 100.0000% already base impressions** (no dedup needed); >= C7 0. Residual sd 0.0371 vs offset sd 1.0.
+- Eval mapping sanity: Spearman(eval blend term, `submission_r6_rg.csv`) **0.99999999999998**; final score vs that CSV 0.99928.
+- **fm_gate:** standalone 0.81766, within Spearman vs blend 0.9924 / rglgb 0.9391; **+0.00024 [0.00022 0.00022 0.00024 0.00029] 4/4**, passed.py PASS;
+  **net of the +0.00004 artefact +0.00020** (>= CSV +0.00015). Cohorts: as F1 joint (new user 0.7494/0.7309 -> 0.7499/0.7313; empty
+  0.5778/0.5592 -> 0.5803/0.5688; h 1-4 0.7487/0.7377 -> 0.7491/0.7370; delay48 unchanged 0.7919/0.7771).
+- **CSV:** fm_gate `--csv` re-runs full-val Caruana on pool + exporesid (same procedure the held-out gate measures): weights {rglgb 2, exporesid 46},
+  full-val 0.81767, so the file is rank(46·rk(exporesid) + 2·rk(rglgb)), not exactly the bare blend+residual; Spearman of the written CSV vs
+  the direct blend+residual eval score 0.99996. Written: `submission_feinmaster_exporesid.csv` (the Caruana version = what was gated); fmtcheck OK.
+- Peaks (fm_peak.py getrusage): val 1.31 GB / 39 s, eval 1.75 GB / 64 s, gate 0.58 GB / 197 s, csv 0.58 GB / 262 s.
+- **Leak:** labels never read for features; base impressions < cutoff (C4 val, C7 eval = all train), own slate, history entries h_ts < T0
+  (given at prediction time; [T0, C) entries checked to be base impressions already; none >= C). g1/g2 fixed from F1's cross-fit on val. No eval labels.
+- **Verdict: KEPT** (+0.00024 4/4, net +0.00020).
+
+## F9 (2 Nov 09:36, fm-executor, discoverer OOF `data/fm_d3_geom2_best_va.npy`, log `logs_feinmaster/gate_d3rec.log`): recency-weighted exposure profile as a third term over A1. DEAD
+- The one fm_gate run: d3rec (= A1 + 0.015-0.02 * cen(cos_rec96 - ex_cos_old)) **+0.00029 [0.00027 0.00024 0.00029 0.00035] 4/4**, standalone 0.81770,
+  within Spearman vs blend 0.9921, vs rglgb 0.9394. Peak 0.57 GB, 240 s.
+- That gross includes A1 itself (the gate base is the plain r6_rg pool). A1 on the same folds (`gate_exporesid.log`): +0.00024 [0.00022 0.00022 0.00024 0.00029].
+  **Increment of the recency term over A1: +0.00004, folds [+5e-5 +1e-5 +5e-5 +6e-5] (4/4)** (fold AUCs 0.81669/0.81867/0.81712/0.81813 vs
+  0.81664/0.81866/0.81707/0.81807; the +0.00004 artefact cancels in this difference). The "gross >= +0.00009" bar is met only by
+  counting A1; against A1 it is below the +0.00005 keep bar, and far below the +0.00015 a CSV over the current A1 file needs. So A2 is not
+  opened and no eval was built.
+- Cohorts (discoverer, A1 -> A1 + term): h 1-4 0.74905 -> 0.74917, delay48 0.79189 -> 0.79208, new user / empty unchanged.
+- Leak: label-free (base impressions < C4 with their event times, own slate); g from the discoverer's val cross-fit.
+- **Verdict: DEAD** (+0.00004 over A1, 4/4, < +0.00005). It agrees with the discoverer's diagnostic of +0.000036.
+
+## F5 REAL (2 Nov 08:49-09:55, fm-executor, `fm_f5_real.py`, logs `logs_feinmaster/lft_k24_d4.log`, `lsph_k24_d4.log`, `fm_f5_real.log`, `gate_f5r.log`): per-k sphere fit on lsphfit's vectors. DEAD
+- **Vectors (B6 recipe, docs/R5_LOOP/QUEUE_A.md):** `K_SVD=24 FT_LOGW=0.3 FT_EPOCHS=16 build_ft.py 4` -> `data/ft_c1737676800_k24_r0.4_c0.35_e16_lw0.3.npz`
+  (peak 1.14 GB, 111 s), then `VAL_DAY=4 lsphfit.py` -> `data/sphfit_c1737676800_k24_lw.npy` (10 epochs, early stop; lsphfit within 0.7914 -> 0.7930;
+  beta 7.5, gamma 0.10, alpha 0.70; peak 1.85 GB, 514 s). Scoring/fits as the proxy (`fm_f5_k4sph.py`), vMF beta kept positive.
+- Fits: Rocchio pop beta 9.38 alpha 0.58 gamma -0.27; per-k beta 4.48 / 5.35 / 6.28 / 6.92, alpha 2.07 / 0.82 / 0.59 / 0.93 (k = 1..4): the cohort
+  wants a lower click weight, but this does not change the order. vMF pop lb 1.85, kappa_u = k * e^2.04; per-k fits are noisy (alpha -0.70..0.20).
+- **Within AUC by exact k (k1 / k2 / k3 / k4 / h 1-4):** blend 0.7225 / 0.7184 / 0.7366 / 0.7606 / 0.7377; Rocchio pop 0.7182 / 0.7129 / 0.7188 / 0.7439 /
+  0.7253; **Rocchio per-k 0.7189 / 0.7120 / 0.7188 / 0.7413 / 0.7243**; vMF pop 0.7245; vMF per-k 0.7231. Per-k beats pop by +0.0007 at k = 1 only,
+  and by nothing elsewhere (spec needs +0.005 at some k).
+- **Residual (probit(rank(blend)) + g·z on h 1-4 rows, 0 elsewhere):** 4 user folds: best Rocchio pop on h 1-4 -0.000002 (2/4); per-k -0.000007 (2/4);
+  vMF -0.000004..-0.000009; u_imp = 0 and 1-20 subsets -0.000002..-0.000007; noise -0.000017. F1-style event-half cross-fit: Rocchio pop +0.000004 (4/4),
+  per-k (u_imp 1-20) -0.000003 (0/4), u_imp = 0 -0.000017 (0/4).
+- **fm_gate** of the best OOF: +0.00003 [3e-5 2e-5 4e-5 5e-5] 4/4, i.e. **-0.00001 net of the +0.00004 artefact**. Standalone 0.81747, within Spearman vs blend 0.9998.
+- Cohorts (row/within): h 1-4 0.7487/0.7377 -> 0.7487/0.7383; new user 0.7494/0.7309 -> 0.7494/0.7314; delay48 0.7919/0.7773 -> 0.7920/0.7776; empty unchanged.
+- Peak RAM 1.57 GB, 2,895 s (vMF Nelder-Mead fits ~4-9 min each). Total wall about 66 min including the cache build.
+- **Leak:** FT and sphere vectors from clicks with L_ts < C4 and slate rows with e_ts < C4 (get_ft_log / lsphfit, checked in B6); per-k parameters from
+  pre-C4 events; training-event skips from the user's earlier events only; val histories asserted < C4; val labels only via the cross-fit g.
+- **Verdict: DEAD.** The real sphere vectors read the h 1-4 cohort almost as well as the blend (0.7253 vs 0.7377), but they carry no order the blend
+  lacks, and cohort-matched parameters do not improve that order.
+
+## Round 4 close (2 Nov ~10:25, coordinator): area spent; A1 is the loop result
+- Discoverer round 4 (`diag/fm_d4_*.py`, 46 columns over A1, noise control -0.000016): F14 (delay shift) and F15 (session/activity,
+  new-user history timing) DEAD; F16 (val 2.2x as cold-item-heavy as eval) DEAD as an item, logged as a cross-loop note for the
+  final greedy; F13 (F9 recency term under eval weights +0.000052) DEAD by coordinator decision (standard gate +0.00004 < +0.00005).
+- A1 carries to eval: eval-cohort-weighted +0.000178, cohort x item-evidence weighted +0.000171, all 4/4 (unweighted +0.000193).
+- Loop result: `submission_feinmaster_exporesid.csv` (A1, fm_gate +0.00024 4/4, +0.00020 net), payload on main
+  (agent-exchange 2026-11-02_nihal-to-adarsh_a1-exporesid.zip).
+
+## Round 5 close + box request (2 Nov ~11:20, coordinator)
+- Round 5: F17-F20 DEAD (best F18 taste x re-show +0.000018 4/4); area spent (rounds 1-5: 138 columns, 20 F items, A1 the only pass).
+- Fresh-eyes bomb protocol triggered (rounds 4 and 5 both "spent"): `fm-bomb-1` running.
+- A1 overlap with the box_auto_2 riders can't be measured here (their val/eval files aren't outside the box). Requested via
+  BOX_JOBS `JOB-feinmaster-1` (main 1dfaea8): `pool_box_auto_2.zip` on release `box-results` + house gate of exporesid vs pool + kept.
+  When it lands: point fm_cohorts.POOL / fm_gate.py POOL at it and re-gate A1 (fm_d3_common.Gate with s0 = box blend + A1 terms).
