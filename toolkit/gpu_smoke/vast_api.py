@@ -167,6 +167,7 @@ def main():
     ap.add_argument("--min-ram-gb", type=int, default=0)
     ap.add_argument("--min-cores", type=int, default=16)
     ap.add_argument("--min-inet", type=int, default=300, help="min host download Mbps")
+    ap.add_argument("--exclude-hosts", default="", help="comma-separated host_ids to skip (e.g. hosts that stalled before)")
     ap.add_argument("--max-loading-s", type=int, default=1800, help="abort if the image is still loading after this")
     ap.add_argument("--cuda-min", type=float, default=13.0)
     ap.add_argument("--prefer-cuda", type=float, default=13.0, help="exact driver CUDA to prefer; 0 = no preference")
@@ -181,6 +182,8 @@ def main():
     offers = search(a.max_dph, gpus=tuple(g.strip() for g in a.gpus.split(",")), num_gpus=a.num_gpus,
                     cuda_min=a.cuda_min, prefer_cuda=a.prefer_cuda or None, disk=a.disk,
                     min_ram_gb=a.min_ram_gb, min_cores=a.min_cores, min_inet=a.min_inet)
+    bad = {int(h) for h in a.exclude_hosts.split(",") if h.strip()}
+    offers = [o for o in offers if int(o.get("host_id") or -1) not in bad]
     if not offers:
         raise SystemExit(f"ABORT: no H100 offer <= ${a.max_dph}/h matching the filters")
     o = offers[0]
