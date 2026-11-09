@@ -41,3 +41,30 @@ Driver: `vast_api.py`, launched by zero from its cloud session.
 4. **Inference budget:** with load ≈ 0 and predict at a few seconds, only a very tight limit (≲10 s with model loading counted)
    forces model cuts; keep the fresh-process `python -X importtime` check (red-team item 4).
 5. **Packages:** our six-package request is right as sent. A LightGBM CUDA build is optional (51 s to build ourselves if pip is open).
+
+---
+
+# Run 2 (2026-11-09 12:37–12:57 UTC): full Phase 1 scale
+
+**Why:** marsellus measured real Phase 1 shapes up to **~7M rows × 300 features**; run 1 tested 2M × 120. Raw records:
+`runs/2026-11-09b/results.jsonl`.
+
+| Item | Value |
+|---|---|
+| Machine | Vast instance 59888137, host 638511: 1× H100 SXM, driver CUDA 13.2, 24 CPUs |
+| Time / cost | 20 min, **≈ $0.73** at $2.202/h; destroyed (verified) |
+| Before it | attempt 1 crash-looped 17 min (`GS_CMD: unbound variable`: quotes in a Vast env value), ≈$0.65. Fixed: base64 command, env charset check, crash-loop abort |
+
+| Question | Result (FACTS) | Venue implication |
+|---|---|---|
+| CatBoost GPU at **7M × 300**, 500 it, depth 8 | **fit 27.3 s**, predict 0.27 s, AUC 0.903; no OOM | the worst-case Phase 1 size trains in **<30 s**: room for big feature sets, bags, blends |
+| XGBoost GPU, same data, 500 rounds | fit 47.8 s, predict 2.4 s, AUC 0.897; device `cuda:0` (checked) | second choice; CatBoost wins on speed **and** AUC again |
+| SASRec fp32, default size (`main`'s test_sasrec defaults: 0.70M params), 30k users / 20k items, 5 epochs | **6.5 s/epoch**, slate AUC **0.710** | baseline |
+| SASRec d=128, maxlen 100 (2.89M params) | 6.8 s/epoch, slate AUC 0.706 | no gain from size at 5 epochs |
+| SASRec d=256, maxlen 200 (6.29M params) | 7.4 s/epoch, slate AUC **0.665** (worse) | bigger is worse here (under-trained / over-parameterised at 5 epochs) |
+
+**Inferences:**
+1. The H100 is far from saturated: epoch time barely moves from 0.7M to 6.3M params. Size the model on the **real data** at the venue
+   (a short d × maxlen × epochs sweep in the first round), not by assumption. That is the `sasrec-v2` lane's H100 budget table.
+2. GBDT compute is no longer a constraint at any Phase 1 size. Spend round time on features and validation, not waiting.
+3. All synthetic; the AUC levels say nothing about the venue data, only the relative speed and stability.
