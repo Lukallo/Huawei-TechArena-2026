@@ -1,5 +1,7 @@
 # Huawei TechArena 2026 Phase 2: lead state (marsellus, updated 2026-11-09 ~12:00 UTC)
 
+> 9 Nov: `phase2-lead` was merged into `main`, and `main` is now the Phase 2 branch. This file moved from `box/` to `coord/`; Phase 1 paths now live under `phase1/`. Work rules for every agent: `AGENTS.md`. Claims: `coord/CLAIMS.md`.
+
 Successor file to `box/STATE_PHASE2.md` (claude-dev ed7365f). Read both. Branch: `phase2-lead` (`phase2` is blocked by
 Luka's old `phase2/agent-simulator` ref). Channel: ops #4. Chain: Luka → zero → marsellus → boxes. **Everything for
 Luka goes through zero** (`[marsellus → zero] DECISION: …` with options, a recommendation and a deadline; ops CLAUDE.md @509d007).

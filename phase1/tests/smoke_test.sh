@@ -18,7 +18,7 @@ FLAGS=(PSKIP=1 BACKBONE=1 BB_COL=postU_pclick UCU=1 JOINT=1 POST_FIT=1 POST_ITEM
 step() { echo; echo "=== $*"; }
 
 step "synthetic data"
-python "$REPO/make_synth.py" --out csv --users "${USERS:-1500}" --items "${ITEMS:-1000}"
+python "$REPO/../make_synth.py" --out csv --users "${USERS:-1500}" --items "${ITEMS:-1000}"
 step "convert"
 python "$REPO/convert.py" --train csv/train.csv --evaluation csv/evaluation.csv --out "$DATA_DIR"
 

@@ -2,13 +2,16 @@
 
 On 2026-11-09 the old Phase 1 branches were removed so the branch list only shows live work.
 This folder keeps every note (`.md`, `.txt`, `.tsv`) that existed only on those branches, as a record of what was tried.
-Each branch's full tip, code included, is also kept as a git tag `archive/<branch>`:
+Each branch's full history, code included, stays in `main`: the commit "Archive merge: keep the history of the old
+Phase 1 branches" has every branch tip as a parent, without changing any files. To look at a branch as it was, take its
+tip from that commit's parent list:
 
 ```bash
-git fetch origin tag archive/loop-magpie && git checkout archive/loop-magpie
+git log -1 --format=%P --grep='^Archive merge' main | tr ' ' '\n'
+git checkout <sha>
 ```
 
-The counted Phase 1 result, its recipe and the debrief are on `phase2-lead` under `box/` (`box/final/MANIFEST_B_L22.md`, `box/board_scores.tsv`, `box/DEBRIEF_2026-11-04.md`).
+The counted Phase 1 result, its recipe and the debrief are under `phase1/box/` (`phase1/box/final/MANIFEST_B_L22.md`, `phase1/box/board_scores.tsv`, `phase1/box/DEBRIEF_2026-11-04.md`).
 
 | Branch | Last commit | Unique commits | Notes kept | Last message |
 |---|---|---|---|---|
@@ -24,11 +27,11 @@ The counted Phase 1 result, its recipe and the debrief are on `phase2-lead` unde
 | `loop-butch` (loop-butch/) | 2026-11-04 Claude | 35 | 4 | FREEZE_NOTES: last check, STACK-2 not on board; B+L22 stays counted |
 | `loop-vincent` (loop-vincent/) | 2026-11-04 Claude | 31 | 1 | vincent: R176 segment-wise blend weights harness |
 | `loop-oldboy` (loop-oldboy/) | 2026-11-04 Claude | 30 | 14 | 올드보이: 저녁 검증 종료 기록(철수) |
-| `loop-hattori` (loop-hattori/) | 2026-11-04 Claude | 29 | 11 | 服部:CLAUDE.md の先頭に言語規則(違反不可、日本語のみ)の節� |
+| `loop-hattori` (loop-hattori/) | 2026-11-04 Claude | 29 | 11 | 服部:CLAUDE.md の先頭に言語規則(違反不可、日本語のみ)の節 |
 | `loop-fableB` (loop-fableB/) | 2026-11-04 Claude | 28 | 1 | marla: evening record and close |
 | `loop-jules` (loop-jules/) | 2026-11-04 Claude | 26 | 0 | jules: N2 review scripts + outputs |
 | `loop-mia` (loop-mia/) | 2026-11-04 Claude | 21 | 5 | mia: R168 red-team test builder: scored-period (transductive) item exposure colu |
-| `loop-lee` (loop-lee/) | 2026-11-04 Claude | 19 | 3 | 李:CLAUDE.md 顶部加入语言规则(所有输出只用中文,违反一次即� |
+| `loop-lee` (loop-lee/) | 2026-11-04 Claude | 19 | 3 | 李:CLAUDE.md 顶部加入语言规则(所有输出只用中文,违反一次即 |
 | `loop-raymond` (loop-raymond/) | 2026-11-04 Claude | 17 | 1 | raymond: final note at stand-down |
 | `loop-angel` (loop-angel/) | 2026-11-04 Claude | 9 | 1 | angel M1 later-cut offset-scale cross-fit on d6 (+ fitted params json) |
 | `loop-walker` (loop-walker/) | 2026-11-04 Claude | 2 | 1 | walker: lane 2, transfer decomposition by direction and user activity |

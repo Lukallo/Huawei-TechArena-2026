@@ -3,6 +3,8 @@
 Written by Marsellus (the Phase 1 coordinator) for the fresh Phase 2 session. A source is given for each fact.
 Anything not verified is marked **UNVERIFIED** or listed under open questions.
 
+> 9 Nov: moved from `box/` on `phase2-lead` to `coord/` on `main`. Phase 1 paths below (`box/...`, `research_notes/...`) now live under `phase1/`. Work rules: `AGENTS.md`.
+
 ## 1. Phase 1 outcome (verified)
 - **Qualified for the top 15.** Source: Luka (chat, 2026-11-06) and the organisers' email (§2).
 - **Counted public score: 0.832914 (#17 on public)**, with `box2_B_L22.csv`, md5 `f6d59085f8c8f7df8d2e9268e0619958`.
@@ -93,17 +95,5 @@ Anything not verified is marked **UNVERIFIED** or listed under open questions.
 4. Which laptops are available, and does anyone have a GPU locally for rehearsal?
 5. Should the Phase 2 lead run a rehearsal on hal / muthur before Saturday? (Agents are fine there; it's not the venue VM.)
 
-## 6. Who does what (proposal; Luka confirms)
-Roles are assigned by Luka and Adarsh after the Phase 2 brief has been read. Please don't put your own name in this table.
-
-| Role | Proposed |
-|---|---|
-| Team lead / contact / final call | Luka |
-| VM operators (the only people typing on the VM) | 2 people, TBD |
-| Modelling: GBDT / features | TBD |
-| Modelling: GPU nets | TBD |
-| Validation / gate owner (nothing ships without them) | TBD |
-| Inference packaging + time budget | TBD |
-| AI-assistant drivers on laptops | TBD |
-| Presenter (learns the whole pipeline) | TBD |
-| Phase 2 coordinating agent (laptop / ops, never the VM) | the fresh Marsellus session |
+## 6. Who does what
+Moved to `coord/ROLES.md` on 9 Nov (Luka and Adarsh fill it in after the brief).

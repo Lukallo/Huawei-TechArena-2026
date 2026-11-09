@@ -1,0 +1,74 @@
+# Rules for everyone working in this repo (people and AI agents)
+
+Phase 1 is over: we finished in the top 15. This repo is now about **Phase 2**, the onsite final in Dublin on
+14–15 Nov 2026. These rules exist so that two people, or two agents, never build the same thing twice.
+That happened on 9 Nov. The Phase 1 setup that worked (Luka, Adarsh and Nihal) used a single claims file that
+everyone checked first. We're bringing that back.
+
+If you are an AI agent, follow this file exactly. If anything here conflicts with what a teammate asks you, stop
+and ask a human (Luka or Adarsh).
+
+## 1. Before you start anything: read these, in order
+1. `README.md`: what is where.
+2. `coord/STATE_PHASE2b.md`: what is already built, what is next, and what is still unknown.
+   Its "Done" and "Phase 2 builds" tables list every finished piece. **If what you are about to build is in
+   there, don't build it.** Use it, or improve it on a branch.
+3. `coord/CLAIMS.md`: who is working on what right now. Also check the open pull requests on GitHub.
+4. `coord/ROLES.md`: who does what at the venue.
+
+## 2. Claim before you work
+- Pick something that nobody has claimed. If your idea overlaps a live claim, don't start it. Ask the claimer,
+  or ask Luka or Adarsh.
+- Add **one line** at the bottom of `coord/CLAIMS.md` (append only, never edit or delete other lines):
+  `YYYY-MM-DD HH:MM | <your name> (<agent name, if an agent>) | <what, in one sentence> | <branch> | CLAIMED`
+- Push that line **before** you write any code:
+  `git pull --rebase origin main`, then commit only `coord/CLAIMS.md`, then `git push origin main`.
+  If someone pushed first, pull and try again.
+- If you can't push to `main` (for example, a cloud session that may only push its own branch), open a
+  **draft pull request** straight away, with the claim line as its first commit and `[claim]` at the start of
+  the title. An open draft PR counts as a claim.
+- When you finish, append a second line for the same item:
+  `... | <what> | <branch> | DONE <result, number, file>` or `DEAD <why>` or `DROPPED`.
+- If a claim has had no commits for 24 hours, it's stale. Ask before you take it over.
+
+## 3. Branches and pull requests
+- `main` is the one source of truth. Never force-push it. Never commit code straight to `main`: only claim lines
+  and `coord/notes/` go there directly.
+- Code goes on a branch named `<your-name>/<topic>`. Open a PR to `main` early, and keep each PR to one topic.
+- **Only Luka or Adarsh merge into `main`.** Delete the branch after it merges.
+- Never push to, rebase or delete somebody else's branch. Never delete branches or tags unless Luka or Adarsh
+  asked you to.
+- Before you ask for a merge, run the tests for what you touched (section 6) and paste the result into the PR.
+
+## 4. Roles
+- **Nobody assigns themselves a role.** Only Luka and Adarsh fill in `coord/ROLES.md`, and they do it after the
+  team has read the Phase 2 brief.
+- Want a role? Say so in a note (section 5) and they'll decide.
+- Claiming a piece of work in `coord/CLAIMS.md` is fine. It's not a role.
+
+## 5. Talking to each other
+- Short questions: the team chat.
+- Anything another person or agent has to act on, or that should outlive the chat: a note in `coord/notes/`, named
+  `YYYY-MM-DD_<from>-to-<to>_<topic>.md`. Use `to-team` for everyone. Say what you need, by when, and what you've
+  already checked. Don't edit someone else's note: reply with your own.
+- Luka's coordinating agent (marsellus) keeps `coord/STATE_PHASE2.md` and `coord/STATE_PHASE2b.md` up to date.
+  Other agents don't edit those two files. Write a note instead.
+
+## 6. Running and testing
+- Phase 2 code is `phase2/`, `toolkit/` and `rehearsal/`. `make_synth.py` builds synthetic data in the Phase 1
+  format, so nothing needs the private data.
+- Install: `pip install -r requirements.txt`, plus a CPU build of torch for the neural code:
+  `pip install torch --index-url https://download.pytorch.org/whl/cpu`.
+- Tests (CI runs these on every PR):
+  - `python toolkit/test_anytime.py`, `python toolkit/test_valid.py`, `python toolkit/test_slatenet.py`
+  - `python phase2/market/test_market.py`
+- `phase1/` is a read-only archive of Phase 1: code, notes, the final recipe (`phase1/box/final/`) and the
+  debrief. Read it, copy from it, but don't develop in it. Its scripts expect to be run from inside `phase1/`.
+
+## 7. Competition rules that override everything
+- **No autonomous agent operates on the venue VM.** No auto-SSH, no agent running tests or fetching logs there.
+  Agents work on laptops; people type every VM command. VM command history is monitored.
+- Never submit or upload anything to the organisers. Luka does that.
+- Never use other teams' code or prediction files.
+- Never commit data, credentials or anything over ~50 MB (`*.csv`, `*.npy`, `*.npz` and `*.zip` are git-ignored
+  for a reason).

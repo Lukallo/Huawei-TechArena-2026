@@ -91,7 +91,7 @@ model, batching, float32)? Give the change and the re-profile command.
 
 ```
 Round {N} results: {paste our score/share, rivals if given}. Last round: {paste}.
-Our strategy (docs/STRATEGY_PHASE2.md): play it safe; if we lose, change ONLY the part that lost.
+Our strategy (to be written after the Phase 2 brief): play it safe; if we lose, change ONLY the part that lost.
 Write code that splits our result by user group: empty history, 1-4 clicks, 5-19, 20 (full).
 Which group did we lose most on? Suggest ONE targeted change for that group only.
 ```

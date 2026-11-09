@@ -1,6 +1,6 @@
 # Huawei TechArena 2026 Phase 2: packages requested for the venue VM (Python 3.12, CUDA 13.0).
 # Companion to drafts/2026-11-08_huawei-phase2-accept.md. Already on the VM per the organisers: numpy, scipy,
-# scikit-learn, torch, tensorflow. Pins match our Phase 1 lock where it matters (box/final/requirements-lock.txt).
+# scikit-learn, torch, tensorflow. Pins match our Phase 1 lock where it matters (phase1/box/final/requirements-lock.txt).
 # Also used to build the offline wheelhouse we bring in case the VM has no internet: pip download -r this file.
 polars==2.1.0
 pyarrow

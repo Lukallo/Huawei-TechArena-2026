@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Synthetic stand-in for the competition data, drawn from the reverse-engineered generator (docs/RESEARCH_LOG.md §1).
+"""Synthetic stand-in for the competition data, drawn from the reverse-engineered generator (phase1/docs/RESEARCH_LOG.md §1).
 
 Writes train.csv, evaluation.csv and example_submission.csv in the official format (same columns, JSON history
 fields, opaque ids), plus eval_labels.csv (rowid, clicked, p_true) and truth.npz, so the whole workflow

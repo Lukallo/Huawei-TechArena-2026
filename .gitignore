@@ -15,5 +15,5 @@ data_twin*/
 adx/
 .venv/
 data_v4/
-box/final/up/
-box/final/repro_*.csv
+phase1/box/final/up/
+phase1/box/final/repro_*.csv

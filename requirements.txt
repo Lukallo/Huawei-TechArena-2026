@@ -1,14 +1,12 @@
-# Core pipeline: convert.py, pipeline.py (+ mf.py, softmax_ft.py, joint_vmf.py), blend.py, verify_sub.py,
-# make_synth.py and tests/smoke_test.sh. Last checked with numpy 2.5, scipy 1.18, polars 2.1, lightgbm 4.7,
-# scikit-learn 1.9 on Python 3.13.
+# Phase 2 (phase2/, toolkit/, rehearsal/, make_synth.py) on a laptop or CI. The venue VM install is pinned
+# separately in toolkit/requirements-venue.txt. Phase 1 code under phase1/ needs the same packages.
 numpy>=1.26
 scipy>=1.11
-polars>=1.25          # convert.py streams the 7 GB CSV with collect(engine="streaming")
+pandas>=2.0           # toolkit/load.py
+polars>=1.25
 lightgbm>=4.0
 scikit-learn>=1.3
 
 # Optional, install as needed:
-#   torch>=2.1        slatenet.py, histnet.py, sasrec.py, joint_mnl.py, iterate.py, deepfm.py
-#                     (CPU build: pip install torch --index-url https://download.pytorch.org/whl/cpu)
-#   xgboost>=2.0      xgb_val.py, xgb_final.py
-#   matplotlib>=3.7   plots/make_plots.py
+#   torch>=2.1        phase2/sasrec, toolkit/slatenet.py (CPU build: pip install torch --index-url https://download.pytorch.org/whl/cpu)
+#   xgboost>=2.0      toolkit/gbdt.py with backend="xgb"

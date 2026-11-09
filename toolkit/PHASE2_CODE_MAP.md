@@ -1,6 +1,6 @@
-# Phase 2 code map, in plain English (branch `phase2-lead`)
+# Phase 2 code map, in plain English
 
-Owner: Tanmai. For the AI driver and anyone new: what each folder does, and **which file to point Claude at** when
+Written by Tanmai. For the AI driver and anyone new: what each folder does, and **which file to point Claude at** when
 something comes up. Written 9 Nov; check the files themselves if this falls behind.
 
 ## The big picture
@@ -14,7 +14,7 @@ time limit → results come back**. The code is split the same way:
 | `phase2/offer/`, `phase2/sasrec/` | Two different "brains" that decide what to offer (lanes A and B) | The players |
 | `phase2/market/` | A fake marketplace with fake rivals, to practise in (lane C) | The training pitch |
 | `rehearsal/` | A dress rehearsal of the day, built from Phase 1 data | The friendly match |
-| `box/` | The team's status notes and the roles table | The team noticeboard |
+| `coord/` | Who is working on what, the roles table and the Phase 2 state notes | The team noticeboard |
 
 ---
 
