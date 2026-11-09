@@ -148,6 +148,49 @@ VENUE_PY=$(command -v python3) bash venue/bootstrap.sh        # use the system p
 to install into the system python: then only the venv route (`sudo apt install python3.12-venv`, if allowed) or the
 organisers can help. r0 needs polars; r1/learn need numpy + polars; r2/policy/calibrate also need scipy + lightgbm.
 
+## Build time (lane A GBDT, fitted at BUILD time by `mask` / `r2` / `mnlclone` / `policy` / `calibrate`)
+Measured 9 Nov on a 4-core Xeon @ 2.1 GHz laptop box, 15 GB RAM, **no GPU**, LightGBM 4.7.0 CPU, polars 2.1.0, code
+dfde8042. `run.sh mask DATA OUT --no-check`, fresh `VENUE_WORK` (no checkpoint hit). Wall = the whole build.py;
+RSS = peak of the build process. The box was **shared with other agents' jobs (load 5–9 on 4 cores)**, so these
+are upper bounds for the same CPU. Data: `phase2/market/sim.py` World generator (same distribution as
+`make_synth.py`: about 54 GBDT rows per user), slate draw chunked so it fits in RAM.
+
+**GBDT rows** = history rows in the last 3 days (`train_days=3`), split 2 days train / 1 day early-stop. On the venue
+data: `pl.read_parquet(h).filter(pl.col("timestamp") >= pl.col("timestamp").max() - 3*86400).height`.
+
+| GBDT rows (train / early-stop) | users | items | history rows | N_THREADS | --fast | wall | peak RSS | LightGBM | best_iter |
+|---|---|---|---|---|---|---|---|---|---|
+| 1.03M (687k / 347k) | 19,000 | 10,000 | 2.41M | 1 | yes | 28 s | 1.5 GB | 17 s | 84 |
+| 1.03M | 19,000 | 10,000 | 2.41M | 1 | no | 29 s | 1.5 GB | 18 s | 84 |
+| 1.03M | 19,000 | 10,000 | 2.41M | 2 | yes | 30 s | 1.5 GB | 19 s | 84 |
+| 1.03M | 19,000 | 10,000 | 2.41M | 2 | no | 32 s | 1.5 GB | 19 s | 84 |
+| 5.09M (3.39M / 1.70M) | 95,000 | 40,000 | 11.9M | 1 | yes | 137 s | 6.8 GB | 72 s | 46 |
+| 5.09M | 95,000 | 40,000 | 11.9M | 1 | no | 136 s | 6.8 GB | 71 s | 46 |
+| 5.09M | 95,000 | 40,000 | 11.9M | 2 | yes | 104 s | 6.8 GB | 44 s | 46 |
+| 5.09M | 95,000 | 40,000 | 11.9M | 2 | no | 106 s | 6.8 GB | 45 s | 46 |
+| 1.03M (load 4.0) | 19,000 | 10,000 | 2.41M | 4 | yes | 18 s | 1.6 GB | 7 s | 84 |
+| 1.03M, **oversubscribed** (load 7–11) | 19,000 | 10,000 | 2.41M | 4 | yes | 398 s | 1.5 GB | 385 s | 84 |
+| 1.03M, **oversubscribed** (load 7) | 19,000 | 10,000 | 2.41M | 4 | no | 223 s / 202 s | 1.6 GB | 210 s / 191 s | 84 |
+| 5.09M, **oversubscribed** (load 7) | 95,000 | 40,000 | 11.9M | 4 | yes | 254 s | 6.9 GB | 179 s | 47 |
+| 5.09M, **oversubscribed** (load 7) | 95,000 | 40,000 | 11.9M | 4 | no | 249 s | 6.9 GB | 175 s | 47 |
+
+N_THREADS=16 could not be run (`nproc` = 4). Every 4-thread run shared the box with another agent's job; only the
+first one caught a quiet moment.
+
+- **The default CPU build is inside the 10-min rule**: at most 2.3 min at 5M rows with 1–2 threads, and 4.2 min at
+  worst with 4 oversubscribed threads. So there is no `--max-rows` subsample. `--fast` saves nothing at build time on this data: early stopping ends at 46–84 rounds, well under both
+  caps (300 / 3000). `--fast` only changes k (20 against 50 candidates) at inference.
+- **Never oversubscribe the cores.** When other processes held about 3 of the 4 cores, LightGBM with N_THREADS=4
+  ran 8–28× slower (OpenMP threads spin-waiting): 50 rounds took 82 s at 4 threads and 2.9 s at 1. At the venue, start a
+  build only when nothing else heavy runs, or set `N_THREADS` to the cores that are actually free. `run.sh` already
+  splits the cores when it sees other venue build/check processes, but not when anything else is running.
+- **RAM grows about 1.35 GB per million GBDT rows** (6.8 GB at 5M). Check `free -g` from `profile.sh --vm` against
+  GBDT rows × 1.4 GB before the first build.
+- About half the 5M build is Python/numpy feature building (single-threaded, about 63 s), so extra cores only help the
+  LightGBM half.
+- GPU (CatBoost / XGBoost) is not wired into lane A on this code and could not be measured here (no GPU): measure it
+  at Thursday's drill.
+
 ## Knobs (environment variables)
 | Variable | Default | Meaning |
 |---|---|---|
