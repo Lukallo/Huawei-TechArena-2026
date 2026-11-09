@@ -59,13 +59,14 @@ specs() {  # pip names -> pinned specs from the requirements file where it pins 
     echo "${s:-$m}"
   done
 }
+PIP_TIMEOUT="${VENUE_PIP_TIMEOUT:-300}"   # seconds per pip call: a slow mirror must not eat the 20-min setup slot
 pip_install() {  # $1 = label, rest = specs
   local label="$1"; shift
   if [ -n "$WH" ]; then
-    "$PY" -m pip install -q --no-index --find-links "$WH" "$@" >> "$WORK/logs/pip.log" 2>&1
+    timeout "$PIP_TIMEOUT" "$PY" -m pip install -q --no-index --find-links "$WH" "$@" >> "$WORK/logs/pip.log" 2>&1
   else
-    "$PY" -m pip install -q "$@" >> "$WORK/logs/pip.log" 2>&1
-  fi || { echo "   !! $label: install failed ($*): see $WORK/logs/pip.log"; return 1; }
+    timeout "$PIP_TIMEOUT" "$PY" -m pip install -q "$@" >> "$WORK/logs/pip.log" 2>&1
+  fi || { echo "   !! $label: install failed or timed out after ${PIP_TIMEOUT}s ($*): see $WORK/logs/pip.log"; return 1; }
   echo "   $label: installed $*"
 }
 if [ -n "$MISS_REQ$MISS_OPT" ]; then

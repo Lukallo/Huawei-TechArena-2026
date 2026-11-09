@@ -6,6 +6,7 @@
 #   learn) -> tarball (Plan B) build + r0 from the unpacked tarball.
 # E2E_DIR defaults to ~/venue_e2e (deleted and recreated; it must be empty or an earlier e2e dir).
 # Inherits VENUE_PY / VENUE_OFFLINE / VENUE_WHEELHOUSE / N_THREADS (e.g. VENUE_PY=~/venv/bin/python N_THREADS=2).
+# With VENUE_PY set, VENUE_OFFLINE defaults to 1 (never pip-install into someone's existing python).
 # Source of the clone: E2E_SRC (default: the repo holding this script; only COMMITTED work is tested).
 set -u
 SRC="${E2E_SRC:-$(cd "$(dirname "$0")/.." && pwd)}"
@@ -15,6 +16,8 @@ E="$(cd "$E" && pwd)"
 if [ -n "$(ls -A "$E")" ] && [ ! -f "$E/.venue_e2e" ]; then echo "$E is not empty and not an e2e dir: refusing"; exit 2; fi
 rm -rf "${E:?}"/* "$E/.venue_e2e"; touch "$E/.venue_e2e"; mkdir -p "$E/logs"
 export VENUE_WORK="$E/work"
+# with an existing python (VENUE_PY) the test must not install into it unless asked: VENUE_OFFLINE=0 to allow
+[ -n "${VENUE_PY:-}" ] && export VENUE_OFFLINE="${VENUE_OFFLINE:-1}"
 export N_THREADS="${N_THREADS:-2}"
 R="$E/repo"
 LIMIT=60
