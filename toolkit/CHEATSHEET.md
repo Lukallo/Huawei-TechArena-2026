@@ -82,6 +82,8 @@ cd ~/tk && . ~/venue_work/env.sh                 # PY = the python bootstrap cho
 N=1; L=60                                         # round number; the ANNOUNCED limit in seconds (imports count)
 last() { ls -td ~/subs/R${N}_$1_* | grep -v partial | head -1; }    # B=$(last mask): newest mask bundle of round N
 # export N_THREADS=8                              # only to leave cores free: it caps every thread pool (LightGBM, BLAS, polars)
+# BUILD ALONE: a build sharing cores with another heavy job ran 8-28x slower (measured). One heavy job at a time; N_THREADS = free cores.
+# Expected build (CPU, lane A): ~30 s at 1M GBDT rows, ~2-4 min at 5M rows; RAM ~1.35 GB per 1M rows (venue/README "Build time").
 ```
 
 ### A. First 30 minutes (Sat 11:10–11:40; drilled Thu, target < 10 min to READY)
