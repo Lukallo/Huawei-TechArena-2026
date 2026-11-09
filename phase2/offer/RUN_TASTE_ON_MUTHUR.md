@@ -47,7 +47,7 @@ N_THREADS=2 OMP_NUM_THREADS=2 $PY tkt/phase2/offer/test_taste.py | tail -1      
 **Worlds.** Use the `_A` conversions from `phase2/data/RUN_ON_MUTHUR.md` §2 (`$O/kuairand_A`, `$O/movielens_A`,
 `$O/yambda_A`; ≤ 3,000 users, ≤ 20,000 items). If one is missing, build it with that file's §1 download + §2
 `adapters.py` command for that dataset ONLY (`--max-users 3000 --max-items 20000`, Yambda `--max-real-neg 2`). They
-must have been built AFTER the truth.npz pre-cutoff fix (caveat 1 there): `grep -c pre $O/<d>_A/meta.json`, else rebuild.
+must have been built AFTER the truth.npz pre-cutoff fix (caveat 1 there): `grep -c real_cutoff $O/<d>_A/meta.json` must be ≥ 1 (the key exists only from adapters 41b9ef93 on; the old `grep pre` matched "compress"), else rebuild.
 Read each `meta.json`: train_events ≥ 5,000 and eval_events ≥ 500, else skip that world and say so.
 `synth8big` is a fresh synthetic world, 3× the local size:
 `$PY tkt/make_synth.py --out $R/synth8big --users 9000 --items 4000 --seed 8`.
