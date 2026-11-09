@@ -14,6 +14,11 @@ Typical use (candidate = the change, base = paired control: same pipeline and se
 
 Bootstrap resamples GROUPS (users / sessions / events), not rows: rows inside a group are correlated,
 and row bootstraps overstate confidence.
+
+DECISION RULE FOR PHASE 2 (9 Nov 2026): gate offer-policy / scorer changes on the PAIRED CHOSEN RATE (did the user pick
+our single offer), averaged over a bag of >= 3 model seeds per arm, with between-fit variance in the SE. AUC and other
+ranking metrics are diagnostics only: scorer v2 raised AUC without moving the chosen rate. See
+phase2/offer/gate_policy.py for the reference implementation.
 """
 from __future__ import annotations
 

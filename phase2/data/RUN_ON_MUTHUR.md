@@ -2,7 +2,7 @@
 
 Rules check first: `coord/notes/2026-11-09_marsellus-to-team_outside-data-rules.md` (verdict: **unaddressed**; offline
 design use only, nothing fitted on these data goes to the venue). Code: `phase2/data/adapters.py` (branch
-`marsellus/datasets`), tests `python phase2/data/test_adapters.py` (113 checks; 75 s alone on a 4-core box, 6 min when sharing it).
+`marsellus/datasets`), tests `python phase2/data/test_adapters.py` (125 checks; ~2 min alone on a 4-core box, 6 min when sharing it).
 
 **Why:** every result so far is on our own generator. These runs ask: on real logs of different shapes, does any
 rung collapse (lane A GBDT vs raw taste vs popularity; SASRec vs popularity / recent), and which market policy is
@@ -28,17 +28,19 @@ shipped. Cite them if any result reaches the presentation.
 
 Each output folder has the `make_synth.py` layout (`train.csv`, `evaluation.csv`, `eval_labels.csv`, `truth.npz`), so
 lane A, lane B and the market run on it unchanged, plus `histories.jsonl` (INTERFACE histories with typed events),
-`row_meta.csv` (pos / real_neg / pop row source, random-exposure flag) and `meta.json`.
+`row_meta.csv` (pos / real_neg / pop row source; `uniform_exposure` = uniform random exposure, KuaiRand `is_rand`
+only; `rec_exposure` = recommender-driven, Yambda `is_organic == 0` / KuaiRand `is_rand == 0`) and `meta.json`.
 - Clicks = positive records (play/replay, click/like, view, rating ≥ 4). Slates = the positive + up to
   `--max-real-neg` real negatives near in time (skips, un-clicked exposures, low ratings, dislikes) + popularity
   samples. Left-over real negatives become no-click events.
 - Time is moved onto the Phase 1 calendar (train 2025-01-20..26, eval = each user's first event from 2025-01-27).
 - **Caveat 1: the labels in (a) AUC are REAL; everything that reads `truth.npz` is semi-synthetic.** truth.npz is a
-  rank-8 SVD of ALL positives (incl. held-out ones) put through our Phase 1 MNL, so "Bayes (p_true)" in test_offer and
-  "oracle" in test_sasrec are **leaky references, not ceilings** (fixture: oracle AUC 0.91). The listener-simulation
+  rank-8 SVD of the PRE-CUTOFF positives put through our Phase 1 MNL (it never sees the eval labels). Outputs built
+  before this fix used all positives, so their "Bayes (p_true)" / "oracle" numbers were optimistic: rebuild them. The listener-simulation
   numbers (solo chosen, 3-market) measure "real tastes, our choice rule".
 - **Caveat 2:** shown-not-chosen items are mostly popularity samples, so slate AUC partly measures "real positive vs
-  popular item". KuaiRand is the exception (real exposures); its `rand` rows are the unbiased slice.
+  popular item". KuaiRand is the exception (real exposures); its `uniform_exposure` rows are the unbiased (IPS)
+  slice. Yambda's `rec_exposure` rows are recommender-driven, NOT random: never use them as an IPS slice.
 - **Caveat 3:** with dense skips (music), default `--max-real-neg 9` absorbs nearly all skips into click slates, so
   click share ≈ 1. Use `--max-real-neg 2` on Yambda/Last.fm to get real no-click events (Phase 1 had many).
 
@@ -51,7 +53,7 @@ wall on ≤ 36 cores, dominated by SASRec.
 cd ~/work/nesto/huawei
 git -C tk fetch origin marsellus/datasets && git -C tk worktree add ../tkd origin/marsellus/datasets
 PY=${PY:-python3}; R=$PWD/public_raw; O=$PWD/public_conv; mkdir -p $R $O
-$PY tkd/phase2/data/test_adapters.py | tail -1                      # must end "113 passed, 0 failed" (~1-2 min)
+$PY tkd/phase2/data/test_adapters.py | tail -1                      # must end "125 passed, 0 failed" (~2 min)
 
 # ---- 1. downloads (≈ 1.3 GB; check every size / checksum below before converting)
 mkdir -p $R/lastfm $R/ml1m $R/kuairand $R/yambda $R/retailrocket $R/amazon

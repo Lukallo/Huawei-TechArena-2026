@@ -49,7 +49,10 @@ make our own validation look too good if the validation split has the same struc
 
 1. **Pre-register** the change, its settings, the metric and the pass rule *before* any result is read.
    `toolkit.valid.preregister(...)`. A weight chosen after seeing results is fitting noise.
-2. **Paired control:** the same pipeline and seed with the change off.
+2. **Decide on the metric that decides the offer: the PAIRED CHOSEN RATE with a SEED BAG, not AUC** (9 Nov, scorer v2:
+   AUC rose while the chosen rate didn't move). Average ≥ 3 model seeds per arm (`n_seeds=3`), compare the same
+   users/requests, and include the between-fit variance in the SE. A single refit changes 23–42 % of picks.
+   **Paired control:** the same pipeline and seeds with the change off.
 3. **Select / confirm halves**, split by group. P(better) ≥ 0.85 on **both**. `toolkit.valid.gate(...)`
 4. **Noise cost:** a new column at weight g costs ≈ k·g² even when useless. Require Δ ≥ 2× that cost. `noise_cost(...)`
 5. **Transfer** (Phase 1 priors; re-fit from the first on-site scores):
@@ -81,13 +84,18 @@ python toolkit/test_anytime.py && python toolkit/test_valid.py
 nohup python train.py > train.log 2>&1 &   # or: tmux new -s r1
 ```
 
-| Role | Does | Never does |
+**Plan for ONE person (Luka) doing everything.** Who takes which job is TBD (`coord/ROLES.md`, set by Luka and
+Adarsh). The jobs below are what has to happen; if teammates are present, they take jobs, not decisions.
+
+| Job | Does | Never does |
 |---|---|---|
-| VM operator (2) | types commands, owns tmux sessions, copies code from laptops | lets an agent connect |
-| AI-assistant driver (1–2) | writes code on the laptop with Claude / ChatGPT, hands it to the operator | runs anything on the VM |
-| Gate owner | runs `valid.gate`, keeps the ledger, says GO / NO-GO on each submission | builds the thing being gated |
-| Inference / time budget | profiles every stage, sets `budget_s`, packs the submission | ships without a timed dry run |
-| Presenter | follows the whole pipeline, keeps a notes file per round | |
+| VM typist | types every VM command, owns the tmux sessions | lets an agent connect to the VM |
+| Laptop AI driver | writes or adjusts code on a laptop with an AI chat, hands it to the typist | runs anything on the VM |
+| Gate | runs `valid.gate` / `check.sh` before every submission: GO / NO-GO | approves their own change |
+| Presenter | keeps a notes file per round for the deck | |
+
+**Work dirs, never `/tmp`:** `/tmp` may be mounted noexec (it is on muthur). Put venvs, scratch and test dirs under
+`~/work/`.
 
 ---
 
@@ -104,7 +112,16 @@ nohup python train.py > train.log 2>&1 &   # or: tmux new -s r1
 - [ ] **After scoring:** record predicted vs actual in the scores table and update the transfer factors.
 
 **Risks to watch:**
-- **GPU paths** (GBDT `device="gpu"`, any torch template) were never run on a GPU before the venue: our boxes and
-  laptops have none. If a GPU build fails, use CPU (`gbdt.fit` falls back automatically). Don't debug builds mid-round.
-- **CUDA 13.0 is new:** GPU wheels built for CUDA 12 may not load (UNVERIFIED).
+- **GPU paths: MEASURED on an H100 with the venue's CUDA 13.0 driver** (9 Nov, `toolkit/gpu_smoke/RESULTS.md`):
+  - torch 2.15 cu132 runs, faiss-gpu 1.15.1 works (61× CPU), and slatenet passes.
+  - GBDT: CatBoost GPU is the fastest and has the best AUC; XGBoost GPU is 3.9× faster than CPU. The PyPI LightGBM
+    wheel has **no CUDA** (a source build takes 51 s and makes it 2× faster). **Default: CatBoost GPU → XGBoost GPU →
+    LightGBM CPU.**
+  - SASRec: use **fp32** (bf16 was slower and lost 0.045 AUC); 7 s/epoch at 30k users / 20k items.
+  - Inference for 100k users × 20 candidates: model load ≤ 0.03 s. `import torch` alone costs 1–3 s in a fresh
+    process, so keep a numpy + GBDT path when the limit is tight.
+  If something still fails, use CPU (`gbdt.fit` falls back automatically). Don't debug builds mid-round.
+- **`check.sh` network cut:** `unshare -n` needs user namespaces, which Ubuntu 24.04 restricts for non-root users. If
+  it's blocked, `check.sh` prints a WARN and runs the dry run **with** the network. That's fine: just make sure the
+  agent never fetches anything (the bundle audit already refuses URLs in configs).
 - **The inference VM may differ from the training VM.** Use the fewest dependencies possible; numpy + lightgbm is safest.

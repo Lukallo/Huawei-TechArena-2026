@@ -46,6 +46,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", required=True)
     ap.add_argument("--k", type=int, default=50)
+    ap.add_argument("--lib", default="auto", choices=["auto", "cat", "xgb", "lgb"])
+    ap.add_argument("--device", default="gpu", choices=["gpu", "cpu"])
+    ap.add_argument("--extra", default=",".join(offer.EXTRA_DEFAULT), help="feature groups, comma-separated")
     a = ap.parse_args()
     unit_checks()
     D = a.data
@@ -59,7 +62,7 @@ def main():
     assert tr.ev_ts.max() < cut
 
     t = time.time()
-    m = offer.OfferModel().fit(tr, t_end=cut)
+    m = offer.OfferModel(lib=a.lib, device=a.device, extra=[g for g in a.extra.split(",") if g]).fit(tr, t_end=cut)
     fit_s = time.time() - t
     offer.set_model(m)
     with tempfile.TemporaryDirectory() as td:
@@ -68,11 +71,17 @@ def main():
 
     # ---------------- (a) AUC on held-out slates
     ev = np.arange(len(te.ev_ts))
-    hs = offer.histories_from_rows(te, ev)
+    # v2: whole as-of histories (train clicks + shown-not-clicked impressions + the eval history field; eval labels
+    # unused). Their last 20 clicks equal histories_from_rows(te), so v1 features are unchanged.
+    clicks, negs = offer.logs_from_rows(tr, te)
+    hs = offer.histories_from_logs(clicks, negs, te.ev_user, te.ev_ts)
+    h20 = offer.histories_from_rows(te, ev)
+    assert all([e[0] for e in h if e[2] == 1][-20:] == [e[0] for e in g] for h, g in zip(hs[:300], h20[:300]))
     slate, y = event_matrix(te, ev)
     p = offer.score(hs, slate)
     assert np.allclose(p, m2.score(hs, slate)), "save/load changed scores"
-    f = m._features(m.st, offer.pad_histories(hs)[0], slate)
+    hbe = m._hb(hs)
+    f = m._features(m.st, hbe, slate)
     auc = {"score()": AUC(y.ravel(), p.ravel())(),
            "aff_mean": AUC(y.ravel(), np.nan_to_num(f["aff_mean"], nan=-9))(),
            "popularity": AUC(y.ravel(), m.st["clk"][slate].ravel())()}
@@ -105,7 +114,7 @@ def main():
     serve_s = time.time() - t
     pop_item = m.st["pop_order"][0]
     last = np.where(H[:, -1] >= 0, H[:, -1], pop_item)
-    aff = cand[np.arange(n), np.argmax(np.where(cand >= 0, m._features(m.st, H, cand)["aff_mean"].reshape(cand.shape), -9), 1)]
+    aff = cand[np.arange(n), np.argmax(np.where(cand >= 0, m._features(m.st, hbe, cand)["aff_mean"].reshape(cand.shape), -9), 1)]
     rng = np.random.default_rng(0)
     full = beta * Ut @ Vt.T
     full[np.arange(n)[:, None].repeat(H.shape[1], 1)[H >= 0], H[H >= 0]] += gamma

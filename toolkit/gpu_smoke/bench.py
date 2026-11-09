@@ -124,6 +124,8 @@ def cmd_gbdt(a):
     X, y = synth_tab(a.rows, a.feats)
     n = int(len(y) * 0.8); Xtr, ytr, Xva, yva = X[:n], y[:n], X[n:], y[n:]
     devs = ["cuda", "cpu"] if has_cuda() else ["cpu"]
+    if a.devices:
+        devs = [d for d in a.devices.split(",") if d == "cpu" or has_cuda()] or ["cpu"]
     runs = []
     for lib in a.libs.split(","):
         for dev in devs:
@@ -218,6 +220,7 @@ def main():
     g = sub.add_parser("gbdt"); g.add_argument("--rows", type=int, default=2_000_000)
     g.add_argument("--feats", type=int, default=120); g.add_argument("--rounds", type=int, default=500)
     g.add_argument("--libs", default="lgb,xgb,cat")
+    g.add_argument("--devices", default="", help="comma list of cuda,cpu (default: both when CUDA is present)")
     i = sub.add_parser("infer"); i.add_argument("--users", type=int, default=100_000)
     i.add_argument("--cands", type=int, default=20); i.add_argument("--feats", type=int, default=120)
     i.add_argument("--items", type=int, default=20_000); i.add_argument("--rounds", type=int, default=300)
