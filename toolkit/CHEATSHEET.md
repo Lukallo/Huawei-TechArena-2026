@@ -116,12 +116,13 @@ works even if the venue passes no feedback at run time. Build without `--feedbac
 `ME` = **our label in the released agent column** (set it once from `head` of the file; no agent column → `--own-only`
 instead of `--self`). The build must print `mask: baked N pairs for M users from K of our rows`, with N > 0. It refuses an
 unknown label or event word and lists them: add `--map event:WORD=accept|reject` (or `--map THEIRCOL=agent`).
-**Round-1 diagnostic (`run.sh diagnose`):** act on a DEFAULT line. A SWITCH line (`r0`, `--value-col`) needs its 3 CHECK
-lines confirmed against the raw rows (30 s). `mnlclone` is **never** automatic: a `CANDIDATE mnlclone` line means *decide
-by hand with the laptop AI*. Ship it only if ALL hold in the latest round: (1) one rival, not us under another label, offers
-our best item to ≥ 90 % of ALL our users and ≥ 90 % of our requests; or the response AND the reward are 0 on collided rows;
-(2) no negative item ids; (3) it holds on both select/confirm halves. `--value-col`: the values are ≥ 0 and cover most items. `r0`: the speed order really
-flips between agents. Any doubt → keep `mask`.
+**Round-1 diagnostic (`run.sh diagnose`): advisory only.** Its first line is always `POLICY: mask (DEFAULT)`; ship that.
+A `CANDIDATE … (decide by hand)` line is a question for Luka + the laptop AI, never an instruction. Each needs outside
+knowledge to tick: **`mnlclone`**: one rival (not us relabelled) offers our best item to ≥ 90 % of ALL our users and
+requests, or nobody is credited on collisions (response AND reward 0), on both halves. **`r1 --fast`** (only printed when the
+faster answer wins AND our collision rate ≥ 0.5): the rules sheet says speed decides ties. Never ship `r0` for speed: pure
+popularity scored 0.06–0.10 vs mask 0.41–0.62 in faster-wins worlds (winston, PR #45). **`--value-col`**: the organisers'
+scoring rule says a pick earns the item's value. Any doubt → keep `mask`.
 
 ### B. Round 1 (11:30–13:00 + 14:00–15:30; freeze 15:00)
 ```bash
@@ -135,8 +136,8 @@ any long job goes in with `--detach`. **Switch rules from the Challenge Introduc
 | They said / the data shows | Ship instead of `mask` |
 |---|---|
 | identical offers earn **nobody** anything, or rivals offer our best item to ≥ 90 % of users (a twin) | `mnlclone` (2nd/3rd item if a clone takes our best) |
-| the **fastest** answer wins ties | `r0` first; `mask` only if its wall is tiny (`r1 --fast` = re-offer last click) |
-| items carry **values** (column COL) | `bash venue/run.sh mask ~/data ~/subs --round $N --limit $L --value-col COL` |
+| the **fastest** answer wins ties (rules sheet) | `mask` (it beat re-offer and popularity vs bots); `r1 --fast` only if we also collide on ≥ 50 % of requests (clones: 0.576 vs mask 0.338). **Never `r0`** |
+| the **rules** say a pick earns the item's value (column COL) | `bash venue/run.sh mask ~/data ~/subs --round $N --limit $L --value-col COL` |
 | whole history ≤ 3 days (`profile.sh` WARN short history) | `r1` (S7: lane A near chance) |
 | median < 10 events/user (`profile.sh` NOTE thin history) | stay on `mask`; in round 2, compare r1 vs mask on the round-1 responses (paired, both halves) |
 
@@ -162,7 +163,8 @@ user-model line never decides alone. Read **6 NOISE** (2 SE) first, then **4 COL
 | diagnose shows (beyond 2 SE) | Round 2 ships |
 |---|---|
 | `CANDIDATE mnlclone` (nobody credited, or one rival = a twin) | decide by hand (rules above); default `mask` |
-| collision rule "faster" | `r0` first, then the cheapest valid upgrade |
+| `CANDIDATE r1 --fast` (faster wins + collisions ≥ 50 %) | decide by hand (rules above); default `mask` |
+| `CANDIDATE --value-col` | ship it only if the rules sheet says picks earn item values |
 | anything else, anything with `?` | `mask`. Ignore a `do:` line that says `policy`/`calibrate` |
 
 No responses yet → `mask` on the round-2 data. `--refit-out` cannot ship (writes `model.pkl`; `--from` wants native files).
