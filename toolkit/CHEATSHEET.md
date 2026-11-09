@@ -87,6 +87,8 @@ last() { ls -td ~/subs/R${N}_$1_* | grep -v partial | head -1; }    # B=$(last m
 ### A. First 30 minutes (Sat 11:10–11:40; drilled Thu, target < 10 min to READY)
 ```bash
 # LAPTOP, own terminal, no agent in it (tarball built Fri: bash venue/make_tarball.sh --ref <tag> ~/tk_venue.tgz)
+# wheels (Fri): download ALL assets of the GitHub release venue-wheels-v1 into ~/wheelhouse, then
+#   cd ~/wheelhouse && md5sum -c MD5SUMS      # every line OK (28 wheels + requirements-slim.txt)
 scp ~/tk_venue.tgz ~/tk_venue.tgz.md5 USER@VM:~ ; scp -r ~/wheelhouse USER@VM:~/wheelhouse   # start at 10:30
 # VM
 md5sum -c tk_venue.tgz.md5                        # "tk_venue.tgz: OK"      else: scp again
