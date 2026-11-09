@@ -98,6 +98,17 @@ WORLDS.update(GRID_K)
 RF_POLICIES = ["recentfirst.05", "recentfirst.2", "recentfirst.5"]
 POLICIES = POLICIES + RF_POLICIES
 GRIDS["R"] = (V3_WORLDS + list(GRID_K), V3_POLICIES + RF_POLICIES)
+
+# ---- part 4 (review 9 Nov ~15:30): learner variants where learning can act (SWEEP_PREREG.md part 4)
+LEARNER_CFG = {
+    "learner": {},
+    "learner_n10": dict(min_n=10),                                            # 5 arms, eps 0.10, min_n 10
+    "learner2_mnl": dict(arms=(0, 4), eps={1: 0.2, 2: 0.2}, min_n=10),        # best-masked vs mnlclone
+    "learner2_rec": dict(arms=(0, 3), eps={1: 0.2, 2: 0.2}, min_n=10),        # best-masked vs recent
+}
+L_POLICIES = ["learner_n10", "learner2_mnl", "learner2_rec"]
+POLICIES = POLICIES + L_POLICIES
+GRIDS["L"] = (V3_WORLDS + list(GRID_K), ["laneA_mask", "learner"] + L_POLICIES)
 # nominal answer time (s) of our policies for collision='fastest' (rivals: rivals.RIVAL_LATENCY); the lane A family
 # ties with the clone teams (2.0 s) and the tie is broken by the seeded listing order
 POLICY_LATENCY = {"baseline": 0.1, "greedy": 1.0, "compete.5": 1.0, "compete1": 1.0, "compete_mnl": 1.0}
@@ -129,9 +140,9 @@ def make_policy(name, ctx):
                 return ol.policy_mnl(sc, cand, rp), None, None
             return ol.policy(sc, cand, rp, {"compete.5": 0.5, "compete1": 1.0}[name]), None, None
         m = ctx["laneA"]()
-        if name == "learner":
+        if name in LEARNER_CFG:
             import slearn
-            items, prop, arm, _, _ = slearn.act(m, req, fb)
+            items, prop, arm, _, _ = slearn.act(m, req, fb, dict(slearn.CFG, **LEARNER_CFG[name]))
             return items, prop, arm
         if name == "laneA_mask":                    # the learner's arm 0 without exploration: best item after
             import slearn                           # masking items this user rejected / skipped from us before
@@ -193,7 +204,7 @@ def run_job(job):
         for r in range(1, a["n_rounds"] + 1):
             if not w.is_v2:
                 w.advance(r, seed)
-            req = sim.make_requests(w, r, a["n_req"], seed, sim.T0 + 7 * sim.DAY + (r - 1) * sim.DAY)
+            req = sim.make_requests(w, r, a["n_req"], seed, sim.t_end_of(w) + (r - 1) * sim.DAY)
             n = len(req)
             fb_us = pl.concat(fbs["us"]) if fbs.get("us") else sim.empty_feedback(bool(w.opt("typed")),
                                                                                    w.opt("session_len") > 1)
@@ -220,6 +231,7 @@ def run_job(job):
             out.append(dict(world=world, seed=seed, policy=pol, round=r, exp_share=us["exp_share"], share=us["share"],
                             exp_click_rate=us["exp_click_rate"], collide=us["collide"],
                             best_rival_exp_share=max(rv) if rv else 0.0, policy_s=round(el, 2),
+                            nonprior=float(np.mean(np.asarray(tag) != 0)) if tag is not None else float("nan"),
                             n_req=n, n_items=w.n_items))
     print(f"[sweep] {world} seed {seed}: {len(policies)} policies in {time.time() - t0:.0f}s", file=sys.stderr,
           flush=True)
@@ -417,12 +429,12 @@ def main():
                 p = os.path.join(x.out, "jobs", f"{w}_s{s}_{tag}.parquet")
                 if os.path.exists(p):
                     old = pl.read_parquet(p)
-                    res = pl.concat([old.filter(~pl.col("policy").is_in(pols)), res])
+                    res = pl.concat([old.filter(~pl.col("policy").is_in(pols)), res], how="diagonal_relaxed")
                 res.write_parquet(p)
                 print(f"  done {k + 1}/{len(jobs)} {w} s{s} ({time.time() - t0:.0f}s)", flush=True)
     parts = [pl.read_parquet(os.path.join(x.out, "jobs", f)) for f in sorted(os.listdir(os.path.join(x.out, "jobs")))
              if f.endswith(f"_{tag}.parquet")]
-    rows = pl.concat(parts).filter(pl.col("world").is_in(worlds) & pl.col("policy").is_in(pols)
+    rows = pl.concat(parts, how="diagonal_relaxed").filter(pl.col("world").is_in(worlds) & pl.col("policy").is_in(pols)
                                    & pl.col("seed").is_in(seeds))
     rows.write_parquet(os.path.join(x.out, "rows.parquet"))
     chosen = report(rows, os.path.join(HERE, "SWEEP_PREREG.md"), os.path.join(x.out, "SWEEP.md"),

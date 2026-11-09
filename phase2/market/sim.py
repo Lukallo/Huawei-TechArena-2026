@@ -132,6 +132,7 @@ class World:
         self.value = None              # v3: per-item value weight of a win (item_value_sigma); None = all 1
         self.offered = None            # v3 offer_fatigue: per user {item: times offered by any agent}
         self.v3 = dict(V3_DEFAULTS)
+        self.t_end = T0 + 7 * DAY      # end of the released history = time of round 1 (v3: hist_days)
 
     n_users = property(lambda s: len(s.U))
     n_items = property(lambda s: len(s.V))
@@ -179,6 +180,7 @@ class World:
         r_draw = rng.random(n)
         w = cls(U, V, cu, lam, beta, gamma)
         w.q, w.cold = q, cold
+        w.t_end = T0 + hist_days * DAY
         w.cold_share = float(cold_frac if cold_share is None else cold_share) if cold is not None else 0.0
         w.v3.update(v3 or {})
         bad = set(w.v3) - set(V3_DEFAULTS)
@@ -430,7 +432,7 @@ class World:
         if pb or cr:
             extra = np.zeros((n, A))
             if pb:                                     # the item of the first-listed slot gets the bonus
-                top = offers[np.arange(n), np.argmin(rank, 1)]
+                top = offers[np.arange(n), np.argmin(np.where(valid, rank, A + 1), 1)]
                 extra += pb * ((offers == top[:, None]) & (top[:, None] >= 0))
             if cr:                                     # appeal drops with how many offers push the item this round
                 cnt = np.bincount(offers[valid], minlength=self.n_items)
@@ -518,6 +520,12 @@ def make_requests(world, rnd, n_req, seed, t_round):
         out.append({"request_id": f"r{rnd}_{k:06d}", "round": rnd, "user_id": int(u), "timestamp": int(t),
                     "history_item_ids": [i for i, _ in h], "history_timestamps": [s for _, s in h]})
     return out
+
+
+def t_end_of(w):
+    """End of the released history = start of round 1. v2 and from_synth worlds: T0 + 7 days. Before 9 Nov ~15:30
+    every world used T0 + 7 days, so hist_long requests fell mid-history and hist_short had a 5-day gap (review)."""
+    return int(getattr(w, "t_end", T0 + 7 * DAY))
 
 
 def catalogue_frame(w):
@@ -671,11 +679,11 @@ def init_market(mdir, seed=0, users=2000, items=1000, n_req=1000, rivals=("popul
      pl.DataFrame({"item_id": np.arange(w.n_items, dtype=np.int64)})).write_parquet(
         os.path.join(mdir, "public", "catalogue.parquet"))
     write_requests(os.path.join(mdir, "public", "dev_requests.jsonl"),
-                   make_requests(w, 0, min(300, n_req), seed, T0 + 7 * DAY))  # after all history, like round 1
+                   make_requests(w, 0, min(300, n_req), seed, t_end_of(w)))  # after all history, like round 1
     w.save(os.path.join(mdir, ".hidden", "world_r0.pkl"))
     cfg = dict(seed=seed, n_req=n_req, rivals=list(rivals), release=release, limit_s=limit_s, n_rounds=n_rounds,
                n_users=w.n_users, n_items=w.n_items, beta=w.beta, gamma=w.gamma, from_synth=from_synth,
-               t_first_round=T0 + 7 * DAY, v3=w.v3, world_opts={k: v for k, v in gen.items() if k != "v3"})
+               t_first_round=t_end_of(w), v3=w.v3, world_opts={k: v for k, v in gen.items() if k != "v3"})
     json.dump(cfg, open(os.path.join(mdir, ".hidden", "config.json"), "w"), indent=1)
     pub = dict(n_rounds=n_rounds, limit_s=limit_s, release=release, n_items=w.n_items, requests_per_round=n_req,
                contract="python agent.py --requests REQ.jsonl --history HIST.parquet --feedback FB.parquet "

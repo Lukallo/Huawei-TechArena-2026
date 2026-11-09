@@ -23,7 +23,10 @@ from __future__ import annotations
 import numpy as np
 
 ARMS = ["best", "second", "penalty", "recent", "mnlclone"]
-CFG = dict(prior=0, eps={1: 0.10, 2: 0.10}, z=1.0, min_n=30, salt=20261114)
+CFG = dict(prior=0, eps={1: 0.10, 2: 0.10}, z=1.0, min_n=30, salt=20261114, arms=(0, 1, 2, 3, 4))
+# Review 9 Nov: with these defaults (eps 0.10 over 5 arms, ~12 rows per non-prior arm per round at 600 requests,
+# min_n 30) the learner NEVER switches arms in the sweep: it is laneA_mask + exploration. `arms` restricts the arm
+# set (exploration is split over the allowed arms only), so learning can act with fewer, larger arms.
 
 
 def hash01(salt, rnd, users):
@@ -39,8 +42,11 @@ def hash01(salt, rnd, users):
     return (x >> np.uint64(11)).astype(np.float64) * (1.0 / (1 << 53))
 
 
-def arm_probs(best, eps, k=len(ARMS)):
-    p = np.full(k, eps / k)
+def arm_probs(best, eps, k=len(ARMS), arms=None):
+    """eps spread evenly over the allowed arms (default all), the rest on `best`."""
+    arms = list(range(k)) if arms is None else list(arms)
+    p = np.zeros(k)
+    p[arms] = eps / len(arms)
     p[best] += 1.0 - eps
     return p
 
@@ -66,12 +72,30 @@ def values(arm, prop, y, k=len(ARMS)):
     return v, n, se
 
 
-def decide(arm, prop, y, cfg=CFG):
-    """Best arm from logged rows: the prior unless another arm beats it by > z SE (both with >= min_n rows)."""
+def per_request(arm, prop, y, rr, users):
+    """Session rows (several steps per request) -> one row per (round, user): mean response, so the SE counts
+    requests, not steps (review 9 Nov)."""
+    if len(y) == 0:
+        return arm, prop, y, rr
+    key = rr.astype(np.int64) * (1 << 40) + users.astype(np.int64)
+    _, first, inv = np.unique(key, return_index=True, return_inverse=True)
+    ym = np.bincount(inv, weights=y) / np.bincount(inv)
+    return arm[first], prop[first], ym, rr[first]
+
+
+def decide(arm, prop, y, cfg=CFG, rr=None, probs=None):
+    """Best arm from logged rows: the prior unless another arm beats it by > z SE (both with >= min_n rows).
+    With rr/probs, only rows from rounds where EVERY allowed arm had positive probability are compared, so all arms
+    are judged on the same rounds (review 9 Nov: the prior arm used to get the exploit rounds too)."""
     pr = cfg["prior"]
+    allowed = list(cfg.get("arms", range(len(ARMS))))
+    if rr is not None and probs is not None and len(y):
+        full = np.array([r in probs and (probs[r][allowed] > 0).all() for r in rr])
+        arm, prop, y = arm[full], prop[full], y[full]
     if len(y) == 0:
         return pr
     v, n, se = values(arm, prop, y)
+    n[[a for a in range(len(ARMS)) if a not in allowed]] = 0
     if n[pr] < cfg["min_n"]:
         return pr
     gain = np.where(n >= cfg["min_n"], (v - v[pr]) - cfg["z"] * np.sqrt(se ** 2 + se[pr] ** 2), -np.inf)
@@ -100,7 +124,7 @@ def replay(fb, cfg=CFG):
     r_now = current_round(fb)
     probs = {}
     if f is None or not f.height:
-        probs[1] = arm_probs(cfg["prior"], cfg["eps"].get(1, 0.0))
+        probs[1] = arm_probs(cfg["prior"], cfg["eps"].get(1, 0.0), arms=cfg.get("arms"))
         return np.zeros(0, int), np.zeros(0), np.zeros(0), np.zeros(0, int), probs
     rr = f["round"].to_numpy()
     users = f["user_id"].to_numpy()
@@ -109,8 +133,9 @@ def replay(fb, cfg=CFG):
     prop = np.zeros(len(rr))
     for r in range(1, r_now + 1):
         past = rr < r
-        best = decide(arm[past], prop[past], y[past], cfg)
-        probs[r] = arm_probs(best, cfg["eps"].get(r, 0.0))
+        a_, p_, y_, r_ = per_request(arm[past], prop[past], y[past], rr[past], users[past])
+        best = decide(a_, p_, y_, cfg, r_, probs)
+        probs[r] = arm_probs(best, cfg["eps"].get(r, 0.0), arms=cfg.get("arms"))
         s = rr == r
         if s.any():
             arm[s], prop[s] = assign(r, users[s], probs[r], cfg["salt"])

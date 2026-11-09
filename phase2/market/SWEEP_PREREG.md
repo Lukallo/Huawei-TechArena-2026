@@ -129,3 +129,46 @@ Seen before writing this:
 3. **KuaiRand-like collapse.** "Reproduced" if greedy/compete/compete_mnl are ≥ 0.05 below baseline on all 3 select
    seeds in a kuai world. Otherwise "not reproduced": the real-data collapse then has another cause, and muthur
    checks the compete logs' fitted weights (|w| > 100 means divergence).
+
+---
+
+# Deviation note (2026-11-09 ~15:30 UTC, after the independent review of f53b71df). Earlier parts are left as written.
+1. **Part 2, rule 1 was never applied.** It says that if the C ∪ B result and the part-1 result disagree, the default
+   is the policy eligible in both. Applied as written it picks `baseline`, which is trivially always eligible because
+   it is compared with itself. I did not apply it; I recommended learner/laneA_mask instead. This is a deviation from
+   the pre-registration. Reason: the C-grid cells that disqualify every strong policy are "clones + fastest wins"
+   (baseline's 0.1 s nominal latency wins every tie) and "clones + nobody wins". Both are format rules that we will
+   learn at the Challenge Introduction, so they are **switch-rule conditions, not default gates**. Under every
+   other C cell and every B world, laneA_mask/learner are best or within 0.003.
+2. **The learner never switched arms.** With ε 0.10 over 5 arms (~12 rows per non-prior arm per round at 600
+   requests) and min_n 30 (slearn.py), its arm probabilities were 0.92 → 0.92 → 1.0 → 1.0 on the prior arm. Its
+   results therefore measure laneA_mask plus exploration noise, not learning. **Primary default changed to
+   `laneA_mask`.** The learner is "laneA_mask + exploration, with untested learning".
+3. **The select/confirm flip was noise.** In h2_twin, laneA_mask − baseline per select seed was −0.059 / +0.018 /
+   −0.021 (SE ≈ 0.023). The eligibility threshold (−0.010) sits inside that noise.
+4. **Bug: requests ignored hist_days.** Requests started at T0 + 7 days in every world, so hist_long (14 d)
+   requests fell mid-history (future clicks in the request histories) and hist_short (2 d) had a 5-day gap. Fixed:
+   requests start at T0 + hist_days. hist_short and hist_long are re-run below (all 6 seeds). Other worlds are
+   unchanged (v2 bit-identical, re-verified).
+5. **Smaller fixes, from the review.**
+   - The learner compares arms only on rounds where every allowed arm had positive probability. It used to give the
+     prior arm the exploit rounds too.
+   - Session steps are averaged per request before the SE.
+   - The U4 position bonus goes to the first-listed NON-EMPTY offer.
+   - The "1-tree GBDT in hist_short" note is wrong. I measured best_iter 1 at 800 users / 300 items with 2–3 days;
+     the reviewer measured 14 at sweep size.
+
+# Part 4 (written before running): can learning act? And the hist_* re-run
+- **(a) Re-run hist_short and hist_long** with the timestamp fix. Seeds 0–2 with the 16 part-3 policies; seeds 3–5
+  with the 12 confirm policies. 1500/600/600. The tables in ROUNDS §C2 are updated from these runs.
+- **(b) Learning check.** Seeds 0–2, 1500 users / 600 items / **1000 requests**, the 23 worlds of grid R.
+  Policies:
+  - laneA_mask and learner (current defaults);
+  - learner_n10 (5 arms, ε 0.10, min_n 10);
+  - learner2_mnl (arms best-masked vs mnlclone, ε 0.20 in rounds 1–2, min_n 10);
+  - learner2_rec (best-masked vs recent, ε 0.20, min_n 10).
+  Reported: the per-world paired difference variant − laneA_mask per seed, and the share of rounds 3–4 offers not
+  from the prior arm (did it ever switch).
+- **Rule.** A variant "beats laneA_mask" if its median over the 23 worlds of the mean paired difference is > 0, AND
+  its worst world mean is ≥ −0.010, AND in at least one world it is positive on all 3 seeds with mean ≥ 2 SE.
+  Otherwise laneA_mask stays primary. Even a pass is "select only": adoption needs seeds 3–5.
