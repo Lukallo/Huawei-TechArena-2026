@@ -82,5 +82,13 @@ python phase2/policy/validate_ope.py --market-repo ../mv3 --worlds h2_clones,h2_
 
   A tight cap breaks collisions with clone rivals (collisions drop from 1.00 to 0.69 against a twin) and avoids crowded
   items. It costs a little when rivals are plain bots. This is the same mechanism as `laneA_mask` (market-v3) and of
-  the same size; **whether the two add up hasn't been tested.** Next: a pre-registered confirm on seeds 4–7 of
-  laneA_mask vs laneA_mask + cap 0.2%/0.5%.
+  the same size.
+- **Pre-registered confirm on top of laneA_mask** (`PREREG_cap.md`, seeds 4–7, `results/CAP_confirm.md`): **FAIL at
+  both levels.**
+  - Cap 0.2%: +0.011 to +0.030 in all 4 clone/crowd worlds (16/16 seed differences positive; every world passes).
+    It fails the base guard: −0.0066 against a limit of −0.003 (3/4 seeds negative). v3_full −0.002.
+  - Cap 0.5%: passes only B_crowd_bots (1/4); base +0.0005, v3_full +0.003.
+  - **Reading:** masking already takes part of the clone gain. A tight cap adds +0.01 to +0.03 against clones and
+    crowding, but costs ~0.007 in an ordinary world. So it's **not a default**. As a switch rule it would need a
+    reliable clone detector (release=all showing rivals on our best item), which this test didn't cover. Not
+    adopted; the solver stays available.
