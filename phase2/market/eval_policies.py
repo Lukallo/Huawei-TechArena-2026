@@ -9,11 +9,19 @@ Prints expected choice share per policy x round (mean over seeds, and the per-se
 Expected share = sum of MNL probabilities of our offers (credit split) / expected choices: lower noise than realised.
 """
 import argparse
+import multiprocessing as mp
 import os
 import sys
 from concurrent.futures import ProcessPoolExecutor
 
-import numpy as np
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+from threadcap import cap_threads, early_threads  # noqa: E402  (stdlib only: before numpy / polars)
+
+if __name__ == "__main__":                # parent only; spawned workers inherit the capped os.environ
+    cap_threads(early_threads("1"))       # this process, its workers and every agent subprocess they start
+
+import numpy as np  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -25,16 +33,21 @@ POLICIES = {   # name -> (folder, extra env)
     "compete(lam=0.5)": ("agents/compete", {"OFFER_LAM": "0.5", "OFFER_MODE": "penalty"}),
     "compete(mnl)": ("agents/compete", {"OFFER_MODE": "mnl"}),
     "learner": ("agents/learner", {}),
+    # market-v3 additions (subprocess agents, same contract): lane A GBDT best item, its 2nd-best, stateless learner
+    "laneA": ("agents/laneA", {}),
+    "laneA_2nd": ("agents/laneA", {"LANEA_RANK": "1"}),
+    "stateless": ("agents/stateless", {}),
 }
 
 
 def one(job):
     pol, seed, a = job
     folder, env = POLICIES[pol]
-    for k in [k for k in os.environ if k.startswith("OFFER_")]:
+    for k in [k for k in os.environ if k.startswith("OFFER_") or k == "LANEA_RANK"]:
         del os.environ[k]                       # a worker process runs several jobs: no knob may leak between them
     os.environ.update(env)
     md = os.path.join(a["out"], f"{pol.split('(')[0]}_{env.get('OFFER_MODE', '')}{env.get('OFFER_LAM', '')}"
+                            f"{env.get('LANEA_RANK', '')}"
                             f"_s{seed}_{a['release']}")
     if not os.path.exists(os.path.join(md, ".hidden", "world_r4.pkl")):
         import shutil
@@ -65,13 +78,16 @@ def main():
     ap.add_argument("--workers", type=int, default=3)
     ap.add_argument("--policies", default=",".join(POLICIES))
     ap.add_argument("--from-synth", default=None, help="world + history from this folder (same world for every seed)")
+    ap.add_argument("--threads", type=int, default=1, help="threads per worker AND per agent: N_THREADS, OMP, MKL, "
+                    "OPENBLAS, POLARS_MAX_THREADS, RAYON_NUM_THREADS (set before polars is imported)")
     a = ap.parse_args()
     cfg = dict(out=a.out, users=a.users, items=a.items, n_req=a.n_req, release=a.release, limit=a.limit,
                from_synth=os.path.abspath(a.from_synth) if a.from_synth else None)
     seeds = [int(s) for s in a.seeds.split(",")]
     pols = a.policies.split(",")
     jobs = [(p, s, cfg) for p in pols for s in seeds]
-    with ProcessPoolExecutor(a.workers) as ex:
+    cap_threads(a.threads)
+    with ProcessPoolExecutor(a.workers, mp_context=mp.get_context("spawn")) as ex:   # spawn: fresh, capped imports
         rows = [r for res in ex.map(one, jobs) for r in res]
     bad = [r for r in rows if r[3] == "us" and r[6] != "ok"]
     print(f"release={a.release} seeds={seeds}; non-ok runs of ours: {bad or 'none'}")
