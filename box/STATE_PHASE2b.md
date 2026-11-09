@@ -1,4 +1,4 @@
-# Huawei TechArena 2026 Phase 2: lead state (marsellus, 2026-11-08 19:10 UTC)
+# Huawei TechArena 2026 Phase 2: lead state (marsellus, updated 2026-11-09 ~12:00 UTC)
 
 Successor file to `box/STATE_PHASE2.md` (claude-dev ed7365f). Read both. Branch: `phase2-lead` (`phase2` is blocked by
 Luka's old `phase2/agent-simulator` ref). Channel: ops #4. Chain: Luka → zero → marsellus → boxes. **Everything for
@@ -22,6 +22,27 @@ This supersedes the UNVERIFIED hint in STATE_PHASE2 §2.
 | Rehearsal kit | `rehearsal/` (RUNBOOK, make_rounds, score, example_submission, distill_test) | 7 review defects fixed (7ec5f98). Spec posted to muthur |
 | Presentation skeleton | `toolkit/PRESENTATION.md` | 8 slides plus Q&A prep |
 | Marketplace toy simulator | `rehearsal/marketplace.py` | Phase 1 listener parameters. Toy finding: re-offering own recent clicks beats co-click > random > popular |
+
+
+## Phase 2 builds (9 Nov; shared interface `phase2/INTERFACE.md`)
+| Lane | Path | Status | Key numbers (synthetic only) |
+|---|---|---|---|
+| A: offer scorer (SVD taste + co-click candidates, LightGBM p(click)) | `phase2/offer/` | Reviewed; fixes a93ed51 | Single offer chosen 0.58 vs 0.40 re-offer last vs 0.14 popular (oracle 0.80); AUC 0.75 |
+| C: marketplace v2 + round harness, rivals, baseline/compete/learner agents, ROUNDS.md | `phase2/market/` | Reviewed; fixes a93ed51; 31/31 tests | Learner 0.358 mean share vs baseline 0.327; the rival penalty knob doesn't help |
+| A as market agent | `phase2/market/agents/laneA/` | Works; set `TK_REPO` | Round 1, seed 5: share 0.45 vs 0.29 best rival |
+| B: SASRec (next + choice heads, GPU self-test) | `phase2/sasrec/` | CPU-tested; **review pending** | Slate AUC 0.73 vs 0.51 popularity. Phase 1 real data: sequence-only 0.53, so blend only |
+
+## Next steps (in order)
+1. Watch ops #4 for muthur's rehearsal results (10 Nov 18–24 UTC; spec v2 = `rehearsal/RUNBOOK.md` top + `phase2/market/ROUNDS.md`). Fold them into the cheat sheet (time targets, errors) and the presentation.
+2. Independent review of lane B. Then a blend test A+B on the market (CPU), and the GPU smoke test if Vast is approved (DECISION posted, deadline 11 Nov 12:00).
+3. Lane A on the real Phase 1 data (muthur, 11–12 Nov, 48 cores): calibrate single-offer probabilities; compare with the B+L22 features.
+4. Presentation: add the Phase 2 approach (scorer, competition-aware policy, round learner with IPS), plus one slide on TIGER/HSTU.
+5. Final cheat-sheet pass: the venue round loop for offers (adapter from the on-site format to INTERFACE in the first 30 min).
+
+## Operating rules learned on 8–9 Nov
+- Self-schedule with a background Bash `sleep N; echo CHECK-IN` (≤2 h; ≤1 h while jobs run). **Never** send_later, create_trigger or register_repo_root: they block on a prompt. zero's 3-hourly watchdog is the backstop.
+- Read ops #4 cheaply: `issue_read get_comments perPage 1 page N` (count known comments).
+- The stop hook demands a clean tree: commit WIP snapshots labelled "unreviewed".
 
 ## Scheduled
 - **10 Nov, muthur:** 17:30 setup by the muthur agent, 18:00–23:00 human rounds (Luka alone is fine), 23:00 measurements.
