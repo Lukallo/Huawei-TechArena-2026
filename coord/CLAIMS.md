@@ -21,3 +21,4 @@ so the work already in flight is visible here.
 2026-11-09 11:39 | Luka (zero) | GPU smoke test (toolkit/gpu_smoke/) | zero/gpu-smoke | DONE run 1 on H100 SXM with a CUDA 13.0 driver, ~1.15 USD, results in toolkit/gpu_smoke/RESULTS.md
 2026-11-09 10:05 | Luka (zero) | Phase 2 scenario playbook: format/scoring hypotheses, venue schedule, round plan, model ladder, 17 situations (toolkit/SCENARIOS.md) | zero/scenarios | CLAIMED (written on ccr-fdb26a2e-vre4sq before the claims file existed)
 2026-11-09 11:39 | Luka (zero) | Phase 2 scenario playbook (toolkit/SCENARIOS.md) | zero/scenarios | DONE draft; marsellus owns it from here
+2026-11-09 11:55 | Luka (marsellus builder) | Market v3 sim options, clone/H3 rivals, stateless learner, scenario sweep (phase2/market/; part of the 10:44 sweep claim) | marsellus/market-v3 | CLAIMED
