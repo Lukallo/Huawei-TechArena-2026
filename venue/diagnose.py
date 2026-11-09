@@ -47,10 +47,11 @@ OUTPUT sections (numbered as in the brief):
   5 which model family predicts the simulator's picks (+ lane A refit on them)
   6 noise floor (bootstrap SE per round)    7 WORLD: ... -> POLICY SETTING: ... (run.sh commands)
 Every number is computed from the released rows; nothing is assumed beyond the schema above.
-POLICY: the default is `mask` (laneA_mask), exploration 0 %. Only calibration-free evidence switches it
-(phase2/market/ROUNDS.md §C2): nobody-credited collisions or a twin rival (>= 90% of our offers shared) -> mnlclone;
-fastest-wins -> cheapest valid offer first; item values -> value x p. The user model (section 2) and the best
-model family (section 5) are informational and never change the policy; any '?' or '|' verdict is uncertain.
+POLICY: ADVISORY ONLY. The POLICY line is always `mask` (laneA_mask), exploration 0 %. Possible switches are printed
+as `CANDIDATE ... (decide by hand)` lines with CHECK lines that need outside knowledge (rules sheet, data dictionary):
+mnlclone (nobody-credited collisions or one twin rival), r1 --fast (faster wins AND our collision rate >= 0.5; never r0),
+--value-col (only if the scoring rule pays item values). Five review rounds found wrong automatic switches, hence this.
+The user model (section 2) and the best model family (section 5) are informational and never change the policy.
 """
 from __future__ import annotations
 
