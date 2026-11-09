@@ -137,7 +137,8 @@ any long job goes in with `--detach`. **Switch rules from the Challenge Introduc
 | identical offers earn **nobody** anything, or rivals offer our best item to ≥ 90 % of users (a twin) | `mnlclone` (2nd/3rd item if a clone takes our best) |
 | the **fastest** answer wins ties | `r0` first; `mask` only if its wall is tiny (`r1 --fast` = re-offer last click) |
 | items carry **values** (column COL) | `bash venue/run.sh mask ~/data ~/subs --round $N --limit $L --value-col COL` |
-| whole history ≤ 3 days, or median < 10 events/user (`profile.sh` WARN short history) | `r1` (S7: lane A near chance or worse) |
+| whole history ≤ 3 days (`profile.sh` WARN short history) | `r1` (S7: lane A near chance) |
+| median < 10 events/user (`profile.sh` NOTE thin history) | stay on `mask`; in round 2, compare r1 vs mask on the round-1 responses (paired, both halves) |
 
 Never: the future-value bonus; `policy`/`calibrate`/`learn` as default (none beat laneA_mask in the sweep); a switch on
 a sub-2-SE difference. Freeze (15:00):
