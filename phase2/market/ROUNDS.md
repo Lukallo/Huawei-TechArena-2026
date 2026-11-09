@@ -86,14 +86,14 @@ next round. Each round allows **3 submissions**. `NO_VALID_OFFERS` means nothing
 
 ### Round 2: 35 min. Limit 60 s. Learn from your feedback
 - [ ] Open `mk/released/us/r1.parquet`. Find your response rate per kind of offer, for example whether you re-offered
-      the user's last click or offered something new (hint: the `tag` column).
+      the user's last click or offered something new. If your agent wrote tags, use the `tag` column.
 - [ ] Choose: keep your policy, or switch to `agents/learner` (it explores in rounds 1–2 and logs propensities). Submit by T+20.
 - [ ] Question to answer on paper: your feedback says "not chosen". Was the user's choice "nothing", or "a rival's
       item"? You can't tell with `release=own`. What would you need?
 
 ### Round 3: 30 min. Limit **20 s**. Efficiency round
 - [ ] Time your agent first: run a dry run with `--limit 20`. Ship only what finishes in ≤ 0.7 × 20 s.
-- [ ] The muthur agent sets the limit, so the operator adds `--limit 20` to the round command.
+- [ ] The market was initialised with 60 s, so add `--limit 20` to the round command (and to the dry run).
 - [ ] Submit by T+15. Then make one gated change at most.
 
 ### Round 4: 30 min. Limit **10 s, including imports**. Freeze

@@ -183,6 +183,12 @@ class Model:
         p = 1.0 / (1.0 + np.exp(-(u - self.w[3])))
         return np.where(cand >= 0, p, -np.inf)
 
+    @staticmethod
+    def from_interface(histories):
+        """INTERFACE History lists [(item_id, timestamp, response), ...] -> click item arrays (oldest first)."""
+        return [np.array([i for i, _, r in sorted(h, key=lambda x: x[1]) if r == 1][-HL:], np.int64)
+                for h in histories]
+
     def candidates(self, hists, k):
         allc = np.tile(np.arange(self.n_items), (len(hists), 1))
         if k >= self.n_items:
