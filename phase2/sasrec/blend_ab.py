@@ -111,88 +111,30 @@ def slate_matrix(rows, ev):
 
 
 def fit_b(df, before, vocab, a):
+    """Seed bag of SASRec models (seeds a.seed .. a.seed + a.bag - 1). Returns (list of models, seconds)."""
     seq = S.build_sequences(df, before=before, item_vocab=vocab, maxlen=a.maxlen, skips=a.skips, verbose=False)
     t = time.time()
-    m = S.fit(seq, epochs=a.epochs, loss=a.loss, seed=a.seed, verbose=False, dev=torch.device("cpu"))
-    return m, time.time() - t
+    ms = [S.fit(seq, epochs=a.epochs, loss=a.loss, seed=a.seed + k, verbose=False, dev=torch.device("cpu"),
+                time_budget_s=a.budget) for k in range(a.bag)]
+    return ms, time.time() - t
 
 
-def main():
-    import polars as pl
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--data", required=True)
-    ap.add_argument("--skips", type=int, default=0)
-    ap.add_argument("--loss", default="sampled")
-    ap.add_argument("--maxlen", type=int, default=50)
-    ap.add_argument("--epochs", type=int, default=20)
-    ap.add_argument("--seed", type=int, default=0)
-    ap.add_argument("--k", type=int, default=50)
-    ap.add_argument("--ledger", default=None)
-    ap.add_argument("--name", default="A+B blend")
-    ap.add_argument("--out", default=None)
-    a = ap.parse_args()
-    D = a.data
-    T0 = time.time()
-    L = offer.load_phase1([f"{D}/train.csv", f"{D}/evaluation.csv"], labels={f"{D}/evaluation.csv": f"{D}/eval_labels.csv"})
-    tr, te = L.rows
-    vocab = [str(x) for x in L.item_ids]
-    df = pl.read_csv(f"{D}/train.csv", infer_schema_length=50_000)
-    cut = int(te.ev_ts.min())
-    dev_end = cut - 2 * DAY
-    res = dict(data=D, cfg=vars(a))
+def fit_a(rows, t_end, a):
+    return [offer.OfferModel(seed=a.seed + k).fit(rows, t_end=t_end) for k in range(a.bag)]
 
-    # ------------------------------------------------------------------ dev: choose w
-    trd = tr.subset_events(np.flatnonzero(tr.ev_ts < dev_end))
-    A_dev = offer.OfferModel().fit(trd, t_end=dev_end)
-    B_dev, tb = fit_b(df, dev_end, vocab, a)
-    dev_ev = np.flatnonzero(tr.ev_ts >= dev_end)
-    hs = offer.histories_from_rows(tr, dev_ev)
-    sl, y = slate_matrix(tr, dev_ev)
-    pa = A_dev.score(hs, sl)
-    zb = S.score(B_dev, add_skips(tr, meta(tr, dev_ev), hs, a.skips), sl, out="logit")
-    grid = np.round(np.arange(0, 1.0001, 0.05), 2)
-    dev_auc = {k: [valid.AUC(y.ravel(), blend(k, pa, zb, w).ravel())() for w in grid] for k in ("logit", "rank")}
-    w_star = {k: float(grid[int(np.argmax(v))]) for k, v in dev_auc.items()}
-    res["dev"] = dict(n_slates=len(dev_ev), auc_A=dev_auc["logit"][0], auc_B=dev_auc["logit"][-1],
-                      w=w_star, auc_at_w={k: float(max(v)) for k, v in dev_auc.items()},
-                      curve={k: [round(x, 5) for x in v] for k, v in dev_auc.items()}, b_fit_s=round(tb, 1))
-    print("dev:", json.dumps({k: v for k, v in res["dev"].items() if k != "curve"}), flush=True)
-    if a.ledger:   # the pre-registration names the rule; the weights are recorded before the test read
-        valid.preregister(a.ledger, a.name + " [auc]", settings=dict(w=w_star, **vars(a)), metric="auc",
-                          rule="valid.gate PASS (P>=0.85 select AND confirm halves; delta >= 2x noise) on every dataset seed")
-        valid.preregister(a.ledger, a.name + " [chosen]", settings=dict(w=w_star, **vars(a)), metric="chosen",
-                          rule="valid.gate PASS (P>=0.85 select AND confirm halves; delta >= 2x noise) on every dataset seed")
 
-    # ------------------------------------------------------------------ test: refit on all of train
-    A = offer.OfferModel().fit(tr, t_end=cut)
-    offer.set_model(A)
-    B, tb = fit_b(df, cut, vocab, a)
-    ev = np.arange(len(te.ev_ts))
-    hs = offer.histories_from_rows(te, ev)
-    hsB = add_skips(tr, meta(te, ev), hs, a.skips)
-    sl, y = slate_matrix(te, ev)
-    users = te.ev_user
-    g = np.repeat(users, sl.shape[1])
-    pa = A.score(hs, sl)
-    zb = S.score(B, hsB, sl, out="logit")
-    out = dict(n_users=len(ev), auc_A=valid.AUC(y.ravel(), pa.ravel())(), auc_B=valid.AUC(y.ravel(), zb.ravel())(),
-               b_fit_s=round(tb, 1), corr_logit=float(np.corrcoef(logit(pa).ravel(), zb.ravel())[0, 1]))
-    for k in ("logit", "rank"):
-        w = w_star[k]
-        bl = blend(k, pa, zb, w)
-        base = logit(pa) if k == "logit" else prank(pa)
-        sd, mu = zb.std(), zb.mean()
-        nz = valid.noise_cost(y.ravel(), base.ravel(), zb.ravel(), g, weights=(w,) if w > 0 else (0.05,),
-                              combine=(lambda b_, c_, w_: (1 - w_) * b_ + w_ * (c_ * sd + mu)) if k == "logit"
-                              else (lambda b_, c_, w_: (1 - w_) * b_ + w_ * prank(c_)))
-        noise = float(nz["loss_by_weight"].get(w, 0.0)) if w > 0 else 0.0
-        v = valid.gate(y.ravel(), base.ravel(), bl.ravel(), g, metric="auc", noise=max(noise, 0.0),
-                       ledger=a.ledger, name=a.name + " [auc]", rerun=k == "rank")
-        out[f"{k}_auc"] = dict(w=w, auc=valid.AUC(y.ravel(), bl.ravel())(), noise=noise, verdict=v["verdict"],
-                               summary=v["summary"], ci90=v["full"]["ci90"], delta=v["full"]["delta"])
-        print(f"test {k}: {v['summary']}", flush=True)
+def score_a(As, hs, cand):
+    """Bagged lane A: mean of the members' p(click)."""
+    return np.mean([m.score(hs, cand) for m in As], 0)
 
-    # ------------------------------------------------------------------ listener: single-offer chosen rate
+
+def score_b(Bs, hs, cand):
+    """Bagged SASRec: mean of the members' logits (u - c)."""
+    return np.mean([S.score(m, hs, cand, out="logit") for m in Bs], 0)
+
+
+def _listener(a, D, L, users, hs, hsB, As, B, w_star, out):
+    """Single-offer chosen rate under the world in truth.npz (semi-synthetic on converted data)."""
     Tz = np.load(f"{D}/truth.npz")
     beta, gamma = float(Tz["params"][0]), float(Tz["params"][1])
     uidx = {s: k for k, s in enumerate(Tz["user_id"])}
@@ -209,8 +151,8 @@ def main():
         return 1 / (1 + np.exp(cu - z))
 
     cand = offer.candidates(hs, a.k)
-    ca = offer.score(hs, cand)
-    cb = S.score(B, hsB, cand, out="logit")
+    ca = score_a(As, hs, cand)
+    cb = score_b(B, hsB, cand)
     rows = np.arange(n)
     pick = lambda s: cand[rows, np.argmax(np.where(cand >= 0, s, -np.inf), 1)]  # noqa: E731
     rA = chosen(pick(ca))
@@ -223,7 +165,13 @@ def main():
         losses = []
         for _ in range(5):                       # noise: the same blend with z_B shuffled across all (user, cand)
             f = np.isfinite(cb)
-            sh = cb.copy(); sh[f] = rng.permutation(cb[f])
+            sh = cb.copy()
+            if a.noise == "global":
+                sh[f] = rng.permutation(cb[f])
+            else:                                # within each user's own candidates
+                for r_ in range(n):
+                    fr = f[r_]
+                    sh[r_, fr] = rng.permutation(cb[r_, fr])
             losses.append(rA.mean() - chosen(pick(blend(k, ca, sh, w))).mean())
         noise = max(0.0, float(np.mean(losses))) if w > 0 else 0.0
         v = valid.gate(np.zeros(n), rA, rX, users, metric=Mean, noise=noise, ledger=None, name=a.name + " [chosen]")
@@ -237,6 +185,93 @@ def main():
                 fh.write(json.dumps({"type": "result", "t": time.strftime("%Y-%m-%dT%H:%M:%S"),
                                      "name": a.name + " [chosen]", "verdict": v["verdict"], "summary": v["summary"],
                                      "rerun": k == "rank"}) + "\n")
+
+
+def main():
+    import polars as pl
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--data", required=True)
+    ap.add_argument("--skips", type=int, default=0)
+    ap.add_argument("--loss", default="sampled")
+    ap.add_argument("--maxlen", type=int, default=50)
+    ap.add_argument("--epochs", type=int, default=20)
+    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--k", type=int, default=50)
+    ap.add_argument("--ledger", default=None)
+    ap.add_argument("--name", default="A+B blend")
+    ap.add_argument("--out", default=None)
+    ap.add_argument("--bag", type=int, default=1, help="seed bag size for both A and B (seeds seed..seed+bag-1)")
+    ap.add_argument("--budget", type=float, default=None, help="SASRec time budget per fit (s)")
+    ap.add_argument("--noise", choices=["global", "within-user"], default="global",
+                    help="chosen-rate noise: shuffle z_B across all (user, cand) pairs or within each user's candidates")
+    a = ap.parse_args()
+    D = a.data
+    T0 = time.time()
+    L = offer.load_phase1([f"{D}/train.csv", f"{D}/evaluation.csv"], labels={f"{D}/evaluation.csv": f"{D}/eval_labels.csv"})
+    tr, te = L.rows
+    vocab = [str(x) for x in L.item_ids]
+    df = pl.read_csv(f"{D}/train.csv", infer_schema_length=50_000)
+    cut = int(te.ev_ts.min())
+    dev_end = cut - 2 * DAY
+    res = dict(data=D, cfg=vars(a))
+
+    # ------------------------------------------------------------------ dev: choose w
+    trd = tr.subset_events(np.flatnonzero(tr.ev_ts < dev_end))
+    A_dev = fit_a(trd, dev_end, a)
+    B_dev, tb = fit_b(df, dev_end, vocab, a)
+    dev_ev = np.flatnonzero(tr.ev_ts >= dev_end)
+    hs = offer.histories_from_rows(tr, dev_ev)
+    sl, y = slate_matrix(tr, dev_ev)
+    pa = score_a(A_dev, hs, sl)
+    zb = score_b(B_dev, add_skips(tr, meta(tr, dev_ev), hs, a.skips), sl)
+    grid = np.round(np.arange(0, 1.0001, 0.05), 2)
+    dev_auc = {k: [valid.AUC(y.ravel(), blend(k, pa, zb, w).ravel())() for w in grid] for k in ("logit", "rank")}
+    w_star = {k: float(grid[int(np.argmax(v))]) for k, v in dev_auc.items()}
+    res["dev"] = dict(n_slates=len(dev_ev), auc_A=dev_auc["logit"][0], auc_B=dev_auc["logit"][-1],
+                      w=w_star, auc_at_w={k: float(max(v)) for k, v in dev_auc.items()},
+                      curve={k: [round(x, 5) for x in v] for k, v in dev_auc.items()}, b_fit_s=round(tb, 1))
+    print("dev:", json.dumps({k: v for k, v in res["dev"].items() if k != "curve"}), flush=True)
+    if a.ledger:   # the pre-registration names the rule; the weights are recorded before the test read
+        valid.preregister(a.ledger, a.name + " [auc]", settings=dict(w=w_star, **vars(a)), metric="auc",
+                          rule="valid.gate PASS (P>=0.85 select AND confirm halves; delta >= 2x noise) on every dataset seed")
+        valid.preregister(a.ledger, a.name + " [chosen]", settings=dict(w=w_star, **vars(a)), metric="chosen",
+                          rule="valid.gate PASS (P>=0.85 select AND confirm halves; delta >= 2x noise) on every dataset seed")
+
+    # ------------------------------------------------------------------ test: refit on all of train
+    As = fit_a(tr, cut, a)
+    offer.set_model(As[0])                     # candidates come from bag member 0
+    B, tb = fit_b(df, cut, vocab, a)
+    ev = np.arange(len(te.ev_ts))
+    hs = offer.histories_from_rows(te, ev)
+    hsB = add_skips(tr, meta(te, ev), hs, a.skips)
+    sl, y = slate_matrix(te, ev)
+    users = te.ev_user
+    g = np.repeat(users, sl.shape[1])
+    pa = score_a(As, hs, sl)
+    zb = score_b(B, hsB, sl)
+    out = dict(n_users=len(ev), auc_A=valid.AUC(y.ravel(), pa.ravel())(), auc_B=valid.AUC(y.ravel(), zb.ravel())(),
+               b_fit_s=round(tb, 1), b_epochs=[len(m.history) for m in B], corr_logit=float(np.corrcoef(logit(pa).ravel(), zb.ravel())[0, 1]))
+    for k in ("logit", "rank"):
+        w = w_star[k]
+        bl = blend(k, pa, zb, w)
+        base = logit(pa) if k == "logit" else prank(pa)
+        sd, mu = zb.std(), zb.mean()
+        nz = valid.noise_cost(y.ravel(), base.ravel(), zb.ravel(), g, weights=(w,) if w > 0 else (0.05,),
+                              combine=(lambda b_, c_, w_: (1 - w_) * b_ + w_ * (c_ * sd + mu)) if k == "logit"
+                              else (lambda b_, c_, w_: (1 - w_) * b_ + w_ * prank(c_)))
+        noise = float(nz["loss_by_weight"].get(w, 0.0)) if w > 0 else 0.0
+        v = valid.gate(y.ravel(), base.ravel(), bl.ravel(), g, metric="auc", noise=max(noise, 0.0),
+                       ledger=a.ledger, name=a.name + " [auc]", rerun=k == "rank")
+        out[f"{k}_auc"] = dict(w=w, auc=valid.AUC(y.ravel(), bl.ravel())(), noise=noise, verdict=v["verdict"],
+                               summary=v["summary"], ci90=v["full"]["ci90"], delta=v["full"]["delta"])
+        print(f"test {k}: {v['summary']}", flush=True)
+
+    # ------------------------------------------------------------------ listener: single-offer chosen rate
+    if not os.path.exists(f"{D}/truth.npz"):
+        print("no truth.npz: chosen-rate listener skipped (AUC only)", flush=True)
+        out["chosen"] = None
+    else:
+        _listener(a, D, L, users, hs, hsB, As, B, w_star, out)
     res["test"] = out
     res["total_s"] = round(time.time() - T0, 1)
     print(json.dumps({k: v for k, v in out.items() if not isinstance(v, dict)}), flush=True)
