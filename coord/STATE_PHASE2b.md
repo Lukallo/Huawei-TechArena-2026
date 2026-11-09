@@ -12,7 +12,7 @@ Our agent and rival agents each offer ONE item to the same simulated listener, a
 develop → submit models → evaluate on new data → responses released → learn. Phase 1's p(click | H, i) is the building block.
 This supersedes the UNVERIFIED hint in STATE_PHASE2 §2.
 
-## Done (all on phase2-lead, every piece independently reviewed or self-tested)
+## Done (merged to main via phase2-lead, every piece independently reviewed or self-tested)
 | Piece | Path | Status |
 |---|---|---|
 | Anytime inference wrapper | `toolkit/anytime.py` | 16/16 tests; 8 review defects fixed (5bfcc50) |
@@ -34,23 +34,23 @@ This supersedes the UNVERIFIED hint in STATE_PHASE2 §2.
 | A as market agent | `phase2/market/agents/laneA/` | Works; set `TK_REPO` | Round 1, seed 5: share 0.45 vs 0.29 best rival |
 | B: SASRec (next + choice heads, GPU self-test) | `phase2/sasrec/` | CPU-tested; **review pending** | Slate AUC 0.73 vs 0.51 popularity. Phase 1 real data: sequence-only 0.53, so blend only |
 
-## Next steps (in order)
-1. Watch ops #4 for muthur's rehearsal results (10 Nov 18–24 UTC; spec v2 = `rehearsal/RUNBOOK.md` top + `phase2/market/ROUNDS.md`). Fold them into the cheat sheet (time targets, errors) and the presentation.
-2. Independent review of lane B. Then a blend test A+B on the market (CPU), and the GPU smoke test if Vast is approved (DECISION posted, deadline 11 Nov 12:00).
-3. Lane A on the real Phase 1 data (muthur, 11–12 Nov, 48 cores): calibrate single-offer probabilities; compare with the B+L22 features.
-4. Presentation: add the Phase 2 approach (scorer, competition-aware policy, round learner with IPS), plus one slide on TIGER/HSTU.
-5. **Scenario sweep for lane C** (zero, ops #4, 9 Nov 09:33, at Luka's request). Run the market over many worlds and choose
-   the default policy by its worst-case or median share, not its best in one world. Axes:
-   - user behaviour: generator parameters ±50%, a popularity-bias world, a novelty-seeking world;
-   - rivals: popular, best-score, co-click, a copy of our own policy, an adaptive mix;
-   - data regime: history length, cold-start share 0/20/50%, catalogue size, how much is released per round;
-   - semi-synthetic worlds from public logs (MovieLens-1M, Amazon Beauty, RetailRocket, KuaiRand), used **offline only**
-     to choose the design; nothing trained on them ships.
-   **First check the competition rules on outside data** (docs/huawei_faq.pdf, the organisers' email) and post the
-   finding. Post dataset URLs and sizes before muthur downloads anything. Output: a world × policy table, the chosen
-   default with its knobs, and "if round-1 feedback looks like X, switch to Y" lines for the playbook. Compute: muthur,
-   inside the 48-core allocation. It must not delay the 10 Nov rehearsal.
-6. Final cheat-sheet pass: the venue round loop for offers (adapter from the on-site format to INTERFACE in the first 30 min).
+## Next steps (re-planned 9 Nov 12:10 UTC after zero's 10:14–11:37 posts and the red-team review; deadline Fri 13 Nov 18:00 UTC)
+**Rehearsal: ON HOLD** (Luka). The `rehearsal/` kit stays intact; zero gives ≥2 h notice if a slot is picked.
+**Venue workflow:** clone (or scp a tarball) → run `venue/` scripts by hand. Luka may be alone.
+
+| # | Lane (branch) | Owner | Status |
+|---|---|---|---|
+| 1 | `venue/` scripts: bootstrap (<10 min, offline), profile, run.sh per rung (`--fast`, `--detach`), check (fresh-process ≤ 0.5× the limit), e2e test from a fresh clone, tarball | sub-agent, `marsellus/venue` | running |
+| 2 | Scorer v2: CatBoost/XGBoost GPU switch, objective-agnostic P(play/skip/replay), new-item scorer, time/skip features | sub-agent, `marsellus/scorer-v2` | running |
+| 3 | Market v3: typed events, new items, drift; clone rivals (H2) vs bots (H3); stateless learner; scenario sweep | sub-agent, `marsellus/market-v3` | running |
+| 4 | SASRec v2 (typed events, full-catalogue CE, numpy inference) + A+B blend test | sub-agent, `marsellus/sasrec-v2` | running |
+| 5 | Outside-data rule check → public dataset adapters (Last.fm-1K / MovieLens-1M / KuaiRand / Yambda?) → muthur job | sub-agent, `marsellus/datasets` | running |
+| 6 | Cheat sheet (GPU facts, one person, no /tmp), presentation skeleton + speaker notes | marsellus, `marsellus/docs` | done, PR |
+| 7 | Next, after 1–5: red-team 9 (SNIPS/DR OPE), 12 (per-item cap solver), the overnight pack (laptop analysis of released responses + heaviest training config), laptop kit list, independent reviews of every lane | marsellus | queued |
+
+**GPU facts (H100, CUDA 13.0 driver, 9 Nov):** CatBoost GPU best/fastest → XGBoost GPU → LightGBM CPU (the PyPI wheel
+has no CUDA). SASRec fp32 (bf16 worse). faiss-gpu works. Details in `toolkit/gpu_smoke/RESULTS.md`.
+**Roles:** TBD (`coord/ROLES.md`, Luka and Adarsh).
 
 ## Operating rules learned on 8–9 Nov
 - Self-schedule with a background Bash `sleep N; echo CHECK-IN` (≤2 h; ≤1 h while jobs run). **Never** send_later, create_trigger or register_repo_root: they block on a prompt. zero's 3-hourly watchdog is the backstop.
