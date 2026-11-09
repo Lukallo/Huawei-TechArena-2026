@@ -8,12 +8,13 @@ catalogue.parquet and dev_requests.jsonl; a market folder (with public/) also wo
 Rungs (toolkit/SCENARIOS.md §1):
   r0         popularity (recent window)                        runtime: polars only, < 1 s
   r1         compete: offerlib co-click/CTR model + MNL rival-aware policy (--fast: baseline = last click / popular)
-  r2         lane A GBDT offer scorer, trained HERE, model.pkl shipped; argmax policy (--fast: k=20, 300 rounds)
+  r2         lane A GBDT offer scorer, trained HERE, shipped in native formats (LightGBM .txt, npz arrays, json);
+             argmax policy, value-ordered anytime (--fast: k=20, 300 rounds)
   r3, r4     NOT BUILT YET: build r2 and say so
   policy     r2 model + competition-aware choice (MNL expected credit against heuristic rival offers)
   learn      phase2/market/agents/learner (IPS bandit over offer rules; uses released feedback at run time)
   calibrate  r2 model + Platt/isotonic map fitted on released responses (--feedback, --requests) + MNL policy
---from SUB reuses SUB/model.pkl (from an r2/policy/calibrate build) instead of training.
+--from SUB reuses SUB's native model files (from an r2/policy/calibrate build) instead of training.
 The folder is built as OUT.partial and renamed at the end; an existing OUT is kept as OUT.prev.
 Training checkpoint: $VENUE_WORK/ckpt/model_<history md5>-<md5 of data + training code>-fast<0|1>.pkl, so a re-run after an SSH drop or a crash
 (and policy / calibrate on the same data) skips the finished training.
@@ -62,6 +63,10 @@ def data_paths(d):
 
 
 def git_commit():
+    """Short commit: VERSION (written into the tarball by make_tarball.sh; the VM has no .git), else git."""
+    vf = os.path.join(REPO, "VERSION")
+    if os.path.exists(vf):
+        return open(vf).read().split()[0]
     try:
         return subprocess.run(["git", "-C", REPO, "rev-parse", "--short", "HEAD"], capture_output=True, text=True,
                               timeout=10).stdout.strip() or "unknown"
@@ -90,13 +95,15 @@ def copy(src, dst_dir, name=None):
 
 
 def train_or_reuse(a, d, timings):
-    """model.pkl path: --from SUB, else a checkpoint with the same data fingerprint, else train now."""
+    """The OfferModel: --from SUB (native files), else a checkpoint with the same data + code, else train now.
+    (The checkpoint is a pickle in $VENUE_WORK/ckpt only; it never goes into a bundle.)"""
+    import offer
+    import venue_offer as vo
     if a.from_sub:
-        p = os.path.join(a.from_sub, "model.pkl")
-        if not os.path.exists(p):
-            raise SystemExit(f"--from {a.from_sub}: no model.pkl there")
+        if not os.path.exists(os.path.join(a.from_sub, "model_meta.json")):
+            raise SystemExit(f"--from {a.from_sub}: no native model there (model_meta.json)")
         log(f"reusing model from {a.from_sub}")
-        return p
+        return vo.load_native(a.from_sub)
     # key = data (every input load_data reads) + the training code + settings, so a code fix invalidates the cache
     data_files = [os.path.join(d, f) for f in ("history.parquet", "dev_requests.jsonl", "catalogue.parquet")]
     code_files = [os.path.join(REPO, "phase2", "offer", "offer.py"), os.path.join(REPO, "toolkit", "gbdt.py"),
@@ -111,7 +118,7 @@ def train_or_reuse(a, d, timings):
     if os.path.exists(pk):
         log(f"checkpoint hit (same data, same settings): {pk} (delete it to retrain)")
         timings["train_s"] = 0.0
-        return pk
+        return offer.OfferModel.load(pk)
     import venue_offer as vo
     t = time.time()
     hist, req, n_items = load_data(d)
@@ -123,7 +130,7 @@ def train_or_reuse(a, d, timings):
     m.save(pk + ".tmp")
     os.replace(pk + ".tmp", pk)
     log(f"trained in {timings['train_s']}s; checkpoint {pk}")
-    return pk
+    return m
 
 
 def read_feedback(paths):
@@ -151,7 +158,7 @@ def read_requests(paths):
     return out, files
 
 
-def fit_calibration(a, model_path, sub, timings):
+def fit_calibration(a, m, sub, timings):
     import numpy as np
     import polars as pl
 
@@ -171,7 +178,6 @@ def fit_calibration(a, model_path, sub, timings):
     fb = fb.filter(pl.Series(keep))
     log(f"calibration rows {fb.height} (feedback files {len(ffiles)}, requests files {len(rfiles)}, "
         f"{n_miss} rows without a matching request dropped)")
-    m = offer.OfferModel.load(model_path)
     hs = vo.histories([rq[r] for r in fb["request_id"].to_list()])
     items = fb["item_id"].to_numpy().astype(np.int64)[:, None]
     p = m.score(hs, items)[:, 0]
@@ -226,8 +232,9 @@ def build(a):
         copy(os.path.join(agents, "learner", "agent.py"), part)
         copy(os.path.join(agents, "offerlib.py"), part)
     elif built in ("r2", "policy", "calibrate"):
-        mp = train_or_reuse(a, d, timings)
-        shutil.copy2(mp, os.path.join(part, "model.pkl"))
+        m = train_or_reuse(a, d, timings)
+        import venue_offer as vo
+        vo.export_native(m, part)
         json.dump(pop, open(os.path.join(part, "pop.json"), "w"))
         copy(os.path.join(HERE, "agents", "gbdt_agent.py"), part, "agent.py")
         copy(os.path.join(HERE, "agents", "venue_offer.py"), part)
@@ -235,11 +242,13 @@ def build(a):
         copy(os.path.join(agents, "offerlib.py"), part)
         copy(os.path.join(REPO, "toolkit", "__init__.py"), os.path.join(part, "toolkit"))
         copy(os.path.join(REPO, "toolkit", "gbdt.py"), os.path.join(part, "toolkit"))
-        cfg = {"k": 20 if a.fast else 50, "policy": "argmax", "lam": 0.5, "calib": None, "chunk": 5000}
+        copy(os.path.join(REPO, "toolkit", "anytime.py"), os.path.join(part, "toolkit"))
+        cfg = {"k": 20 if a.fast else 50, "policy": "argmax", "lam": 0.5, "calib": None, "chunk": 2000,
+               "limit_s": a.limit, "margin": 0.15}
         if built in ("policy", "calibrate"):
             cfg["policy"] = "mnl"
         if built == "calibrate":
-            extra["calibration"] = fit_calibration(a, mp, part, timings)
+            extra["calibration"] = fit_calibration(a, m, part, timings)
             cfg["calib"] = "calib.json"
         json.dump(cfg, open(os.path.join(part, "config.json"), "w"), indent=1)
         extra["config"] = cfg

@@ -1,35 +1,186 @@
 #!/usr/bin/env python3
-"""Check a submission folder: format, self-containment, and a timed dry run in a FRESH process under the limit.
+"""Check a submission bundle: audit, md5 manifest, and a timed dry run in an isolated FRESH process under the limit.
 
-  python venue/check.py SUB [--limit S] [--data DIR] [--feedback FB.parquet] [--n-req N] [--cores N] [--no-importtime]
+  python venue/check.py SUB [--limit S] [--data DIR] [--feedback FB.parquet] [--n-req N] [--cores N]
+                            [--no-importtime] [--allow-pickle] [--no-scores]
 
-1. Format: agent.py present, every .py compiles, no symlinks, size; BUILD.json read if present (stub rungs flagged).
-2. The folder is COPIED to $VENUE_WORK/check/<name>/ and run from there with PYTHONPATH unset, so anything that
-   still imports from the repo fails here and not at the venue.
-3. Timed dry run through phase2/market/sim.run_agent (fresh process group, SIGKILL at the limit, the limit includes
-   imports): requests = DATA/dev_requests.jsonl, or N requests built from the history (--n-req).
-   Offers parsed with sim.parse_offers (the market's own rules).
-4. Gate (red-team item 4): PASS iff status ok, every request has a valid offer and wall time <= 0.5 x limit.
-   WARN if it finishes but above 0.5 x limit or with missing offers. FAIL if killed, crashed or no valid offer.
-5. Import costs: a second run with PYTHONPROFILEIMPORTTIME=1 (same as python -X importtime), top modules reported.
+1. Audit (readiness A7/C2): every file listed with its size and kind. FAIL on data files (.parquet .csv .tsv .jsonl
+   .feather .arrow .zip .gz ...: training data never ships), on pickles (.pkl .joblib: native model formats only,
+   --allow-pickle to override), on symlinks, on .py syntax errors, and on absolute paths or the build data path
+   inside code/config (bundles use relative paths only).
+2. MANIFEST.md5 written into the bundle (md5 of every other file); the md5 of MANIFEST.md5 = the bundle md5.
+3. The bundle is COPIED to $VENUE_WORK/check/<name>/sub and run (readiness C1):
+     env -i (PATH=/usr/bin:/bin, HOME=<scratch>, LANG, TIME_LIMIT_S, CUDA_VISIBLE_DEVICES= : CPU only),
+     from a DIFFERENT cwd (python /abs/sub/agent.py), inputs in a scratch dir,
+     without network (`unshare -n`, else `unshare -rn`; if neither works: a WARNING and the run has network),
+     fresh process group, SIGKILL at the limit (the limit includes imports), stray processes killed by token.
+   Requests = DATA/dev_requests.jsonl, or exactly N built from the history (--n-req; users resampled if needed).
+   Offers are parsed with phase2/market/sim.parse_offers (the market's own rules).
+4. Gate (red-team item 4): PASS iff status ok, every request has a valid offer and wall <= 0.5 x limit. WARN if it
+   finishes but above 0.5 x limit, without network isolation, or with missing offers. FAIL otherwise.
+5. Import costs: a second run with PYTHONPROFILEIMPORTTIME=1 (= python -X importtime), top modules reported.
+6. One line appended to $VENUE_WORK/scores.tsv: bundle, md5, rung, limit, check result (score column left empty for
+   the organisers' number).
 Exit 0 = PASS or WARN, 1 = FAIL.
 """
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import py_compile
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import time
+import uuid
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 sys.path[:0] = [REPO, os.path.join(REPO, "phase2", "market")]
 WORK = os.environ.get("VENUE_WORK", os.path.expanduser("~/venue_work"))
+
+DATA_EXT = {".parquet", ".pq", ".csv", ".tsv", ".jsonl", ".ndjson", ".feather", ".arrow", ".zip", ".gz", ".tgz",
+            ".bz2", ".xz", ".h5", ".hdf5", ".db", ".sqlite"}
+PICKLE_EXT = {".pkl", ".pickle", ".joblib"}
+MODEL_EXT = {".cbm", ".ubj", ".pt", ".pth", ".safetensors", ".onnx", ".npz", ".npy", ".meta"}
+CODE_EXT = {".py"}
+ABS_PATH = re.compile(r"""['"](/(home|root|tmp|mnt|data|Users|workspace|scratch|media)/[^'"]*)['"]""")
+
+
+def md5(path):
+    h = hashlib.md5()
+    with open(path, "rb") as f:
+        for b in iter(lambda: f.read(1 << 20), b""):
+            h.update(b)
+    return h.hexdigest()
+
+
+def kind_of(rel):
+    ext = os.path.splitext(rel)[1].lower()
+    base = os.path.basename(rel)
+    if ext in DATA_EXT:
+        return "DATA"
+    if ext in PICKLE_EXT:
+        return "PICKLE"
+    if ext in CODE_EXT:
+        return "code"
+    if ext in MODEL_EXT or base.startswith("model_"):
+        return "model"
+    if ext == ".json":
+        return "config"
+    return "other"
+
+
+def audit(sub, data_dir, allow_pickle):
+    """Returns (rows [(rel, size, kind)], problems, warns)."""
+    rows, problems, warns = [], [], []
+    for root, dirs, fs in os.walk(sub):
+        dirs[:] = [d for d in dirs if d != "__pycache__"]
+        for f in fs:
+            p = os.path.join(root, f)
+            rel = os.path.relpath(p, sub)
+            if rel == "MANIFEST.md5":
+                continue
+            if os.path.islink(p):
+                problems.append(f"symlink {rel} (copy the file instead)")
+                continue
+            k = kind_of(rel)
+            rows.append((rel, os.path.getsize(p), k))
+            if k == "DATA":
+                problems.append(f"data file {rel}: training/eval data must never be in a bundle")
+            if k == "PICKLE" and not allow_pickle:
+                problems.append(f"pickle {rel}: ship native model formats (.cbm / xgb .json / lgb .txt / "
+                                f"torch state_dict / npz) or pass --allow-pickle")
+            if k == "code":
+                try:
+                    py_compile.compile(p, cfile=os.path.join(WORK, "tmp", "pyc_check.pyc"), doraise=True)
+                except py_compile.PyCompileError as e:
+                    problems.append(f"syntax error in {rel}: {e.msg.strip()[:200]}")
+            if k in ("code", "config") and rel != "BUILD.json" and os.path.getsize(p) < (5 << 20):
+                text = open(p, errors="replace").read()
+                m = ABS_PATH.search(text)
+                if m:   # entry point and configs: hard fail; copied libraries: note (e.g. a demo's output path)
+                    msg = f"absolute path {m.group(1)!r} in {rel}: use paths relative to agent.py"
+                    (problems if rel == "agent.py" or k == "config" else warns).append(msg)
+                if data_dir and data_dir in text:
+                    problems.append(f"{rel} refers to the build data dir {data_dir}: no training data at inference")
+    big = [r for r in rows if r[1] > (1 << 30)]
+    for r in big:
+        warns.append(f"large file {r[0]} {r[1] / 1e9:.1f} GB (upload size limit unknown)")
+    return rows, problems, warns
+
+
+def write_manifest(sub, rows):
+    lines = [f"{md5(os.path.join(sub, rel))}  {rel}" for rel, _, _ in sorted(rows)]
+    path = os.path.join(sub, "MANIFEST.md5")
+    with open(path + ".tmp", "w") as f:
+        f.write("\n".join(lines) + "\n")
+    os.replace(path + ".tmp", path)
+    return md5(path)
+
+
+_NETNS = None
+
+
+def netns_prefix():
+    """['unshare','-n'] or ['unshare','-rn'] if this box allows it, else [] (cached)."""
+    global _NETNS
+    if _NETNS is None:
+        _NETNS = []
+        if shutil.which("unshare"):
+            for pre in (["unshare", "-n"], ["unshare", "-rn"]):
+                try:
+                    if subprocess.run(pre + ["true"], capture_output=True, timeout=5).returncode == 0:
+                        _NETNS = pre
+                        break
+                except (OSError, subprocess.TimeoutExpired):
+                    pass
+    return _NETNS
+
+
+def run_isolated(sub, req, hist, fb, out, limit, cores, log, cw, extra_env=None):
+    """Run sub/agent.py like the organisers might: env -i, other cwd, CPU only, no network, SIGKILL at limit."""
+    from rehearsal.score import _kill_token
+    home = os.path.join(cw, "home")
+    elsewhere = os.path.join(cw, "cwd")
+    os.makedirs(home, exist_ok=True)
+    os.makedirs(elsewhere, exist_ok=True)
+    token = uuid.uuid4().hex
+    env = ["PATH=/usr/bin:/bin", f"HOME={home}", "LANG=C.UTF-8", "CUDA_VISIBLE_DEVICES=",
+           f"TIME_LIMIT_S={limit:g}", f"REHEARSAL_RUN={token}", f"TMPDIR={home}"]
+    if cores:
+        env += [f"N_THREADS={cores}", f"OMP_NUM_THREADS={cores}"]
+    env += [f"{k}={v}" for k, v in (extra_env or {}).items()]
+    cmd = netns_prefix() + ["env", "-i"] + env + [sys.executable, os.path.join(sub, "agent.py"),
+                                                  "--requests", req, "--history", hist, "--feedback", fb,
+                                                  "--out", out]
+    if os.path.exists(out):
+        os.remove(out)
+    status = "ok"
+    with open(log, "w") as lf:
+        t = time.monotonic()
+        p = subprocess.Popen(cmd, cwd=elsewhere, start_new_session=True, stdout=lf, stderr=subprocess.STDOUT)
+        try:
+            p.wait(timeout=limit)
+        except subprocess.TimeoutExpired:
+            status = "KILL@limit"
+            os.killpg(p.pid, signal.SIGKILL)
+            p.wait()
+        el = time.monotonic() - t
+    if status == "ok" and p.returncode != 0:
+        status = f"exit{p.returncode}"
+    try:
+        os.killpg(p.pid, signal.SIGKILL)
+    except ProcessLookupError:
+        pass
+    n = _kill_token(token)
+    if n:
+        status += f"+killed{n}stray"
+    return el, status
 
 
 def synth_requests(hist_path, n, path):
@@ -68,133 +219,149 @@ def import_report(log_path, top=8):
     return sum(r[0] for r in rows), rows[:top]
 
 
+def append_scores(row):
+    path = os.path.join(WORK, "scores.tsv")
+    cols = ["utc", "bundle", "bundle_md5", "rung", "limit_s", "check", "wall_s", "coverage", "isolation", "path",
+            "score", "note"]
+    new = not os.path.exists(path)
+    with open(path, "a") as f:
+        if new:
+            f.write("\t".join(cols) + "\n")
+        f.write("\t".join(str(row.get(c, "")) for c in cols) + "\n")
+    return path
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("sub")
     ap.add_argument("--limit", type=float, default=None)
     ap.add_argument("--data", default=None)
     ap.add_argument("--feedback", default=None)
-    ap.add_argument("--n-req", type=int, default=0, help="build N requests from the history instead of dev_requests")
+    ap.add_argument("--n-req", type=int, default=0, help="build exactly N requests from the history")
     ap.add_argument("--cores", type=int, default=0)
     ap.add_argument("--no-importtime", action="store_true")
+    ap.add_argument("--allow-pickle", action="store_true")
+    ap.add_argument("--no-scores", action="store_true", help="do not append to $VENUE_WORK/scores.tsv")
     a = ap.parse_args()
     import sim
     sub = os.path.abspath(a.sub.rstrip("/"))
     name = os.path.basename(sub)
     print(f"== check {sub}")
-    problems, warns = [], []
     os.makedirs(os.path.join(WORK, "tmp"), exist_ok=True)
-
-    # 1) format
     if not os.path.isfile(os.path.join(sub, "agent.py")):
-        print("FAIL: agent.py missing")
+        print(f"CHECK FAIL: {name}: agent.py missing")
         return 1
-    meta = {}
+    meta, warns = {}, []
     if os.path.exists(os.path.join(sub, "BUILD.json")):
         meta = json.load(open(os.path.join(sub, "BUILD.json")))
         if meta.get("stub"):
             warns.append(f"stub: requested {meta['requested_rung']}, built {meta['built_rung']}")
     else:
         warns.append("no BUILD.json (not built by venue/run.sh)")
-    size, nfile = 0, 0
-    for root, _, fs in os.walk(sub):
-        for f in fs:
-            p = os.path.join(root, f)
-            if os.path.islink(p):
-                problems.append(f"symlink {os.path.relpath(p, sub)} (copy the file instead)")
-                continue
-            size += os.path.getsize(p)
-            nfile += 1
-            if f.endswith(".py"):
-                try:
-                    py_compile.compile(p, cfile=os.path.join(WORK, "tmp", "pyc_check.pyc"), doraise=True)
-                except py_compile.PyCompileError as e:
-                    problems.append(f"syntax error in {f}: {e.msg.strip()[:200]}")
-    print(f"format: {nfile} files, {size / 1e6:.1f} MB, rung {meta.get('built_rung', '?')}"
-          f"{' (requested ' + meta['requested_rung'] + ')' if meta.get('stub') else ''}")
-    if problems:
-        for p in problems:
-            print("FAIL:", p)
-        return 1
-
-    # 2) inputs
     limit = float(a.limit or meta.get("limit_s") or 60.0)
     data = a.data or meta.get("data_dir")
+    rung = meta.get("built_rung", "?")
+    score_row = {"utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "bundle": name, "rung": rung,
+                 "limit_s": f"{limit:g}", "path": sub}
+
+    def finish(verdict, why, **kw):
+        for w in warns:
+            print("note:", w)
+        print(f"CHECK {verdict}: {name}: {why.strip()}")
+        if not a.no_scores:
+            score_row.update(check=verdict, note=why.strip()[:120], **kw)
+            print(f"scores: line appended to {append_scores(score_row)}")
+        return 1 if verdict == "FAIL" else 0
+
+    # 1) audit + 2) manifest
+    rows, problems, w2 = audit(sub, os.path.abspath(data) if data else None, a.allow_pickle)
+    warns += w2
+    total = sum(r[1] for r in rows)
+    print(f"audit: {len(rows)} files, {total / 1e6:.2f} MB, rung {rung}"
+          f"{' (requested ' + meta['requested_rung'] + ')' if meta.get('stub') else ''}")
+    for rel, size, k in sorted(rows, key=lambda r: -r[1])[:12]:
+        print(f"   {k:7s} {size / 1e6:9.3f} MB  {rel}")
+    if problems:
+        for p in problems:
+            print("   !!", p)
+        return finish("FAIL", f"audit: {problems[0]}" + (f" (+{len(problems) - 1} more)" if len(problems) > 1 else ""))
+    bmd5 = write_manifest(sub, rows)
+    score_row["bundle_md5"] = bmd5
+    print(f"manifest: {os.path.join(sub, 'MANIFEST.md5')} ({len(rows)} files), bundle md5 {bmd5}")
+
+    # 3) inputs in a scratch dir
     if not data:
-        print("FAIL: no data dir (pass --data DIR with history.parquet)")
-        return 1
+        return finish("FAIL", "no data dir (pass --data DIR with history.parquet)")
     if not os.path.isfile(os.path.join(data, "history.parquet")) and os.path.isfile(
             os.path.join(data, "public", "history.parquet")):
         data = os.path.join(data, "public")
-    hist = os.path.join(data, "history.parquet")
     cw = os.path.join(WORK, "check", name)
     shutil.rmtree(cw, ignore_errors=True)
-    os.makedirs(cw)
-    req = os.path.join(data, "dev_requests.jsonl")
-    if a.n_req or not os.path.exists(req):
-        req = os.path.join(cw, "requests.jsonl")
+    inp = os.path.join(cw, "inputs")
+    os.makedirs(inp)
+    hist = os.path.join(inp, "history.parquet")
+    shutil.copy(os.path.join(data, "history.parquet"), hist)
+    req = os.path.join(inp, "requests.jsonl")
+    dev = os.path.join(data, "dev_requests.jsonl")
+    if a.n_req or not os.path.exists(dev):
         n, n_clone = synth_requests(hist, a.n_req or 1000, req)
         print(f"requests: N={n} built from the history ({n - n_clone} distinct users"
               f"{f', {n_clone} resampled with replacement under new user ids' if n_clone else ''})")
     else:
-        print(f"requests: {req}")
+        shutil.copy(dev, req)
+        print(f"requests: {dev}")
+    fb = os.path.join(inp, "feedback.parquet")
     if a.feedback:
-        fb = os.path.abspath(a.feedback)
+        shutil.copy(a.feedback, fb)
     else:
-        fb = os.path.join(cw, "feedback.parquet")
         sim.empty_feedback().write_parquet(fb)
-    # catalogue next to the history is how agents learn the catalogue size: keep the run's inputs together
-    cat = os.path.join(data, "catalogue.parquet")
     run_sub = os.path.join(cw, "sub")
     shutil.copytree(sub, run_sub)
-    os.environ.pop("PYTHONPATH", None)
     users = {json.loads(x)["user_id"] for x in open(req) if x.strip()}
-    if os.path.exists(cat):
-        import polars as pl
-        n_items = int(pl.read_parquet(cat)["item_id"].max()) + 1
-    else:
-        import polars as pl
-        n_items = int(pl.read_parquet(hist, columns=["item_id"])["item_id"].max()) + 1
+    import polars as pl
+    cat = os.path.join(data, "catalogue.parquet")
+    n_items = int(pl.read_parquet(cat if os.path.exists(cat) else hist, columns=["item_id"])["item_id"].max()) + 1
 
-    # 3) timed dry run (the gate)
-    t = time.monotonic()
-    py0 = subprocess.run([sys.executable, "-c", "pass"], capture_output=True)
-    start_s = time.monotonic() - t
+    # 4) the timed, isolated dry run (the gate)
+    pre = netns_prefix()
+    iso = "env -i, other cwd, CPU only, " + (f"no network ({' '.join(pre)})" if pre else "NETWORK NOT ISOLATED")
+    if not pre:
+        warns.append("unshare not available: the dry run had network access (the organisers' VM may not)")
+    score_row["isolation"] = "netns" if pre else "none"
     out = os.path.join(cw, "offers.csv")
     log = os.path.join(cw, "agent.log")
-    el, st = sim.run_agent(run_sub, req, hist, fb, out, limit, a.cores, log)
+    el, st = run_isolated(run_sub, req, hist, fb, out, limit, a.cores, log, cw)
     got, bad = sim.parse_offers(out, users, n_items)
     cov = len(got) / max(len(users), 1)
-    print(f"dry run: status {st}  wall {el:.2f}s of limit {limit:g}s ({el / limit:.0%})  valid offers "
+    score_row.update(wall_s=f"{el:.2f}", coverage=f"{cov:.4f}")
+    print(f"dry run ({iso}): status {st}  wall {el:.2f}s of limit {limit:g}s ({el / limit:.0%})  valid offers "
           f"{len(got)}/{len(users)}  invalid lines {bad}  distinct items {len({v[0] for v in got.values()})}  "
-          f"(python startup {start_s:.2f}s)  log {log}")
+          f"log {log}")
     tail = open(log, errors="replace").read().strip().splitlines()[-4:] if os.path.exists(log) else []
     for ln in tail:
         print("   agent| " + ln[:200])
 
-    # 4) import costs
+    # 5) import costs
     if not a.no_importtime and st == "ok":
-        os.environ["PYTHONPROFILEIMPORTTIME"] = "1"
         log2 = os.path.join(cw, "agent_importtime.log")
-        sim.run_agent(run_sub, req, hist, fb, os.path.join(cw, "offers_importtime.csv"), limit, a.cores, log2)
-        os.environ.pop("PYTHONPROFILEIMPORTTIME")
+        run_isolated(run_sub, req, hist, fb, os.path.join(cw, "offers_importtime.csv"), limit, a.cores, log2, cw,
+                     {"PYTHONPROFILEIMPORTTIME": "1"})
         tot, top = import_report(log2)
         print(f"imports: {tot:.2f}s in top-level imports; top: " + ", ".join(f"{n} {s:.2f}s" for s, n in top))
 
-    # 5) gate
+    # 6) gate
     if not got or not st.startswith("ok"):
-        verdict = "FAIL"
-        why = f"status {st}, {len(got)} valid offers"
-    elif el > 0.5 * limit or cov < 1.0:
-        verdict = "WARN"
-        why = (f"wall {el:.1f}s > 0.5 x limit ({0.5 * limit:g}s)" if el > 0.5 * limit else "") + \
-              (f" coverage {cov:.1%}" if cov < 1.0 else "")
-    else:
-        verdict, why = "PASS", f"wall {el:.1f}s <= 0.5 x limit, coverage 100%"
-    for w in warns:
-        print("note:", w)
-    print(f"CHECK {verdict}: {name}: {why.strip()}")
-    return 1 if verdict == "FAIL" else 0
+        return finish("FAIL", f"status {st}, {len(got)} valid offers")
+    why = []
+    if el > 0.5 * limit:
+        why.append(f"wall {el:.2f}s > 0.5 x limit ({0.5 * limit:g}s)")
+    if cov < 1.0:
+        why.append(f"coverage {cov:.1%}")
+    if not pre:
+        why.append("network not isolated")
+    if why:
+        return finish("WARN", "; ".join(why))
+    return finish("PASS", f"wall {el:.2f}s <= 0.5 x limit {limit:g}s, coverage 100%, isolated")
 
 
 if __name__ == "__main__":

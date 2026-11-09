@@ -48,6 +48,43 @@ def fit_model(hist, req, n_items, max_rounds=3000, device="cpu", seed=0):
     return offer.OfferModel(max_rounds=max_rounds, device=device, seed=seed).fit(rows)
 
 
+NATIVE_FILES = ("model_meta.json", "model_state.npz", "model_gbdt.txt", "model_gbdt.meta")
+
+
+def export_native(m, d):
+    """OfferModel -> native files in folder d (no pickle): LightGBM text model (toolkit.gbdt.save), numpy arrays in
+    an npz (allow_pickle=False on load), and a JSON of the settings. Paths are relative to d."""
+    import json
+    import os
+
+    from toolkit import gbdt
+    st = {k: v for k, v in m.st.items() if isinstance(v, np.ndarray) and not k.startswith("_")}
+    np.savez(os.path.join(d, "model_state.npz"), **st)
+    gbdt.save(m.gbdt, os.path.join(d, "model_gbdt"))
+    meta = {"cfg": m.cfg, "gbdt_params": m.gbdt_params, "device": m.device, "max_rounds": m.max_rounds,
+            "features": m.features, "n_items": int(m.n_items), "st_n_items": int(m.st["n_items"]),
+            "best_iter": int(m.gbdt[2]), "lib": m.gbdt[0]}
+    with open(os.path.join(d, "model_meta.json"), "w") as f:
+        json.dump(meta, f, indent=1)
+
+
+def load_native(d):
+    import json
+    import os
+
+    import offer
+    from toolkit import gbdt
+    meta = json.load(open(os.path.join(d, "model_meta.json")))
+    m = offer.OfferModel.__new__(offer.OfferModel)
+    m.cfg, m.gbdt_params, m.device = meta["cfg"], meta["gbdt_params"], meta["device"]
+    m.max_rounds, m.features, m.n_items = meta["max_rounds"], meta["features"], meta["n_items"]
+    with np.load(os.path.join(d, "model_state.npz"), allow_pickle=False) as z:
+        m.st = {k: z[k] for k in z.files}
+    m.st["n_items"] = meta["st_n_items"]
+    m.gbdt = gbdt.load(os.path.join(d, "model_gbdt"))
+    return m
+
+
 def rival_prob(model, hs, cand, rates=None):
     rates = rates or HEUR
     r = np.array([rates[k] for k in HEUR])

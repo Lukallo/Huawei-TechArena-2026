@@ -2,10 +2,18 @@
 """Venue rung r2 / policy / calibrate: lane A GBDT offer scorer (phase2/offer) as a self-contained market agent.
 
 Contract (phase2/market/ROUNDS.md): python agent.py --requests REQ.jsonl --history HIST.parquet --feedback FB.parquet
---out OFFERS.csv ; one line user_id,item_id per request. Anytime: stage 0 (last click, else popular) is written at
-once; then users are upgraded chunk by chunk with atomic rewrites, so a SIGKILL at the limit keeps the best so far.
-config.json (written by venue/build.py): k (candidates), policy ("argmax" | "mnl" | "penalty"), lam, calib (file or
-null), chunk. model.pkl = the OfferModel trained at build time; if it is missing the model is fitted here (slow).
+--out OFFERS.csv ; one line user_id,item_id per request. Works from any cwd; reads only files in its own folder
+(relative to agent.py) plus the inputs the harness passes.
+
+Anytime, value-ordered (toolkit/anytime.py, order=):
+  stage -1  pop.json answer (build-time popular item / last click) written before the history is even read
+  stage 0   last click, else most clicked item in the run-time history (offerlib.recent_or_popular)
+  stage 1   GBDT candidates + score + policy, users upgraded in order of expected gain: the users whose fallback
+            item has the LOWEST model probability first (proxy for p_top1 - p_fallback; scoring one item per user
+            costs ~1/k of a full pass). A deadline (TIME_LIMIT_S or config limit_s, minus a margin) therefore cuts
+            off the users who gain least. Every snapshot is a complete atomic file.
+Model files are native (venue_offer.export_native): model_meta.json, model_state.npz, model_gbdt.txt/.meta.
+config.json: k, policy ("argmax" | "mnl" | "penalty"), lam, calib (file or null), chunk, limit_s.
 """
 import json
 import os
@@ -17,7 +25,6 @@ sys.path.insert(0, _here)
 import numpy as np  # noqa: E402
 
 import offerlib as ol  # noqa: E402
-import venue_offer as vo  # noqa: E402
 
 t0 = time.time()
 a = ol.parse_args()
@@ -32,29 +39,36 @@ if os.path.exists(pp):              # earliest answer: build-time popular item, 
                                        for q in req])
         print(f"stage-1 (pop.json) written {time.time() - t0:.2f}s", flush=True)
 req, hist, fb = ol.load(a)
-picks = np.array(ol.recent_or_popular(req, hist), np.int64)
-ol.write_offers(a.out, users, picks)
+fallback = np.array(ol.recent_or_popular(req, hist), np.int64)
+ol.write_offers(a.out, users, fallback)
 print(f"stage0 written {time.time() - t0:.2f}s ({len(users)} users)", flush=True)
 
-cfg = {"k": 50, "policy": "argmax", "lam": 0.5, "calib": None, "chunk": 5000}
+cfg = {"k": 50, "policy": "argmax", "lam": 0.5, "calib": None, "chunk": 2000, "limit_s": 60.0, "margin": 0.15}
 cp = os.path.join(_here, "config.json")
 if os.path.exists(cp):
     cfg.update(json.load(open(cp)))
 import offer  # noqa: E402
+import venue_offer as vo  # noqa: E402
+from toolkit.anytime import Stage, run_anytime  # noqa: E402
 
-mp = os.path.join(_here, "model.pkl")
-if os.path.exists(mp):
-    m = offer.OfferModel.load(mp)
-else:
-    print("model.pkl missing: fitting at inference time", flush=True)
-    m = vo.fit_model(hist, req, ol.n_items_of(a, hist, req), max_rounds=cfg.get("max_rounds", 3000))
+m = vo.load_native(_here)
 offer.set_model(m)
 cal = json.load(open(os.path.join(_here, cfg["calib"]))) if cfg.get("calib") else None
-print(f"model ready {time.time() - t0:.2f}s", flush=True)
 hs = vo.histories(req)
-C = int(cfg["chunk"])
-for s in range(0, len(users), C):
-    h = hs[s:s + C]
+print(f"model ready {time.time() - t0:.2f}s", flush=True)
+
+# value order: lowest model probability of the fallback item first (unknown items score -inf -> first)
+try:
+    pf = m.score(hs, fallback[:, None])[:, 0]
+    order = np.argsort(np.where(np.isfinite(pf), pf, -1.0), kind="stable")
+except Exception as e:  # ordering is an optimisation only
+    print(f"value order failed ({type(e).__name__}: {e}); natural order", flush=True)
+    order = None
+
+
+def model_picks(idx):
+    idx = np.asarray(idx, np.int64)
+    h = [hs[i] for i in idx]
     cand = m.candidates(h, int(cfg["k"]))
     p = m.score(h, cand)
     if cal is not None:
@@ -65,9 +79,14 @@ for s in range(0, len(users), C):
         pick = ol.policy(p, cand, vo.rival_prob(m, h, cand), float(cfg["lam"]))
     else:
         pick = offer.policy(p, cand)
-    ok = np.isfinite(p).any(1)
-    picks[s:s + C] = np.where(ok, pick, picks[s:s + C])
-    ol.write_offers(a.out, users, picks)
-print(f"done {time.time() - t0:.2f}s policy={cfg['policy']} calib={cal['method'] if cal else None} "
-      f"k={cfg['k']} picks-in-history {np.mean([p in q['history_item_ids'] for p, q in zip(picks, req)]):.2f}",
-      flush=True)
+    return np.where(np.isfinite(p).any(1), pick, np.nan).astype(float)    # nan = keep the fallback
+
+
+limit = float(os.environ.get("TIME_LIMIT_S", cfg["limit_s"]))
+rep = run_anytime(np.arange(len(users)), [Stage("fallback", lambda idx: fallback[idx].astype(float)),
+                                          Stage("gbdt", model_picks)],
+                  a.out, ids=users, budget_s=limit, safety_s=max(1.0, cfg["margin"] * limit),
+                  chunk_rows=int(cfg["chunk"]), header=("user_id", "item_id"), fmt="csv_int", verbose=False,
+                  order=order)
+print(f"done {time.time() - t0:.2f}s policy={cfg['policy']} calib={cal['method'] if cal else None} k={cfg['k']} "
+      f"rows by stage {rep['rows_by_stage']} value-ordered={order is not None}", flush=True)

@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
-# venue/run.sh RUNG DATA_DIR OUT_DIR [--limit S] [--fast] [--detach [--restart]] [--no-check] [--from SUB]
-#                                    [--feedback PATH] [--requests PATH]
-# Builds a self-contained submission folder OUT_DIR for RUNG, then runs venue/check.sh on it (unless --no-check).
+# venue/run.sh RUNG DATA_DIR OUT_DIR [--round N] [--limit S] [--fast] [--detach [--restart]] [--no-check]
+#                                    [--from SUB] [--feedback PATH] [--requests PATH]
+# Builds a self-contained submission folder (bundle) for RUNG, then runs venue/check.sh on it (unless --no-check).
+#   --round N     OUT_DIR is a PARENT folder; the bundle is OUT_DIR/r{N}_{githash}_{HHMM} (UTC; _2, _3 ... if taken).
+#                 check.sh appends the bundle, its md5, rung, limit and result to $VENUE_WORK/scores.tsv.
 #   RUNG: r0 r1 r2 r3 r4 policy learn calibrate   (r3/r4 are not ready: they build r2 and say so)
 #         r0lite = r0 with the python standard library only (Plan C: no polars/numpy at all)
 #   --limit S     the round's time limit (default 60): check.sh gates on it
@@ -10,18 +12,19 @@
 #                 If that job is still running, the same command only prints attach/tail/status (it never
 #                 kills it). Training is checkpointed in $VENUE_WORK/ckpt, so after a crash it resumes.
 #   --restart     with --detach: kill the running job of this OUT_DIR and start again
-#   --from SUB    policy / calibrate: reuse SUB/model.pkl instead of training
+#   --from SUB    policy / calibrate: reuse SUB's model files instead of training
 #   --feedback P  calibrate: released responses (parquet file, glob or folder), e.g. mk/released/us
 #   --requests P  calibrate: the requests.jsonl of those rounds (file, glob or a folder searched recursively)
 set -u
 . "$(dirname "$0")/common.sh"
-[ $# -ge 3 ] || { sed -n '2,16p' "$0"; exit 2; }
+[ $# -ge 3 ] || { sed -n '2,18p' "$0"; exit 2; }
 RUNG="$1"; DATA="$2"; OUT="$3"; shift 3
-LIMIT=60; FAST=""; DETACH=0; RESTART=0; CHECK=1; EXTRA=()
-ORIG=("$RUNG" "$DATA" "$OUT")
+LIMIT=60; FAST=""; DETACH=0; RESTART=0; CHECK=1; EXTRA=(); ROUND=""
+ORIG=()
 while [ $# -gt 0 ]; do
   case "$1" in
     --limit) LIMIT="$2"; ORIG+=("$1" "$2"); shift 2;;
+    --round) ROUND="$2"; shift 2;;
     --fast) FAST="--fast"; ORIG+=("$1"); shift;;
     --detach) DETACH=1; shift;;
     --restart) RESTART=1; shift;;
@@ -34,6 +37,18 @@ mkdir -p "$(dirname "$OUT")"
 OUT="$(cd "$(dirname "$OUT")" && pwd)/$(basename "$OUT")"
 # session / log / status key: readable basename + short hash of the absolute OUT path (a/r0 and b/r0 differ)
 NAME="$(basename "$OUT")"; NAME="${NAME//[^A-Za-z0-9_-]/_}_$(printf %s "$OUT" | md5sum | cut -c1-6)"
+if [ -n "$ROUND" ]; then
+  case "$ROUND" in ''|*[!0-9]*) echo "--round wants a number, got '$ROUND'"; exit 2;; esac
+  # detach key must not depend on the clock: round + rung + parent folder
+  NAME="r${ROUND}_${RUNG}_$(printf %s "$OUT" | md5sum | cut -c1-6)"
+  GH="$(head -c 64 "$REPO/VERSION" 2>/dev/null | awk '{print $1}')"
+  [ -n "$GH" ] || GH="$(git -C "$REPO" rev-parse --short HEAD 2>/dev/null)"
+  B="$OUT/r${ROUND}_${GH:-nogit}_$(date -u +%H%M)"; OUT="$B"; k=2
+  while [ -e "$OUT" ] || [ -e "$OUT.partial" ]; do OUT="${B}_$k"; k=$((k + 1)); done
+  mkdir -p "$(dirname "$OUT")"
+  echo "bundle name: $(basename "$OUT")  (rung $RUNG)"
+fi
+ORIG=("$RUNG" "$DATA" "$OUT" "${ORIG[@]}")
 
 if [ $DETACH = 1 ]; then
   LOG="$WORK/logs/run_$NAME.log"; ST="$WORK/logs/run_$NAME.status"; SES="venue_$NAME"

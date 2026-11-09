@@ -126,6 +126,17 @@ def _take(X, sl: slice):
     return X[sl]
 
 
+def _reorder(X, perm: np.ndarray):
+    """Rows of X in the order perm (numpy arrays, pandas / polars frames, lists, dicts of those)."""
+    if isinstance(X, dict):
+        return {k: _reorder(v, perm) for k, v in X.items()}
+    if hasattr(X, "iloc"):
+        return X.iloc[perm]
+    if isinstance(X, (list, tuple)):
+        return [X[i] for i in perm]
+    return X[perm]
+
+
 def _nrows(X) -> int:
     if isinstance(X, dict):
         return len(next(iter(X.values())))
@@ -134,8 +145,15 @@ def _nrows(X) -> int:
     return len(X)
 
 
-def _fmt(v) -> str:
-    return v if isinstance(v, str) else repr(float(v))  # strings pass through (e.g. ranked item lists)
+def _fmt(v, as_int: bool = False) -> str:
+    if isinstance(v, str):
+        return v                                     # strings pass through (e.g. ranked item lists)
+    return str(int(v)) if as_int else repr(float(v))
+
+
+def _sep(fmt: str) -> str:
+    """fmt: "csv" / "tsv" (float values) or "csv_int" / "tsv_int" (integer values, e.g. offered item ids)."""
+    return "," if fmt.startswith("csv") else "\t"
 
 
 class _Deadline:
@@ -174,11 +192,11 @@ def write_atomic(path: str, ids, preds: np.ndarray, header=("id", "pred"), fmt: 
                 f.flush()
                 os.fsync(f.fileno())
         else:
-            sep = "," if fmt == "csv" else "\t"
+            sep, as_int = _sep(fmt), fmt.endswith("_int")
             with open(tmp, "w") as f:
                 if header:
                     f.write(sep.join(header) + "\n")
-                f.writelines(f"{i}{sep}{_fmt(p)}\n" for i, p in zip(ids, preds))
+                f.writelines(f"{i}{sep}{_fmt(p, as_int)}\n" for i, p in zip(ids, preds))
                 f.flush()
                 os.fsync(f.fileno())
         os.replace(tmp, path)
@@ -204,14 +222,26 @@ def run_anytime(
     pilot_rows: int = 1000,
     log_path: Optional[str] = None,
     verbose: bool = True,
+    order=None,
 ) -> dict:
     """Run stages cheapest → best under a wall-clock budget. Returns a report dict (also logged as JSON).
-    fill_value: written for any row no stage could predict (stage-0 failure, non-finite stage-0 output)."""
+    fill_value: written for any row no stage could predict (stage-0 failure, non-finite stage-0 output).
+    order: optional permutation of 0..n-1 = the order in which rows are upgraded (value-ordered anytime: put the
+    rows with the largest expected gain from the better stages first, so a deadline cuts off the least valuable
+    rows). Stage fns see rows in this order. mode="replace" still writes the file in the ORIGINAL row order;
+    mode="append" streams rows in processing order (each line carries its id)."""
     assert mode in ("replace", "append")
     assert len(stages) >= 1
     n = _nrows(X)
     ids = np.arange(n) if ids is None else np.asarray(ids)
     assert len(ids) == n, "ids / X length mismatch"
+    perm = None
+    if order is not None:
+        perm = np.asarray(order, dtype=np.int64)
+        if perm.shape != (n,) or not np.array_equal(np.sort(perm), np.arange(n)):
+            raise ValueError("order must be a permutation of 0..n-1")
+        X = _reorder(X, perm)
+    ids_proc = ids if perm is None else ids[perm]     # ids in processing order
     dl = _Deadline(budget_s, safety_s, t0)
     report = {"n_rows": n, "mode": mode, "budget_s": budget_s, "safety_s": safety_s, "stages": {}, "events": [],
               "errors": []}
@@ -236,6 +266,10 @@ def run_anytime(
             log(f"snapshot skipped ({reason}): {dl.left():.2f}s left < write cost {state['snap_s']:.2f}s")
             return
         out = np.where(np.isfinite(best), best, fill_value)
+        if perm is not None:                     # back to the original row order
+            o = np.empty_like(out)
+            o[perm] = out
+            out = o
         t = time.monotonic()
         write_atomic(out_path, ids, out, header, fmt)
         state["snap_s"] = max(state["snap_s"], time.monotonic() - t)
@@ -247,8 +281,8 @@ def run_anytime(
 
     def _write_rows(sl: slice, p: np.ndarray):
         fh = state["fh"]
-        sep = "," if fmt == "csv" else "\t"
-        fh.writelines(f"{i}{sep}{_fmt(v)}\n" for i, v in zip(ids[sl], p))
+        sep = _sep(fmt)
+        fh.writelines(f"{i}{sep}{_fmt(v, fmt.endswith('_int'))}\n" for i, v in zip(ids_proc[sl], p))
         fh.flush()
         if fh is not sys.stdout:
             os.fsync(fh.fileno())
@@ -370,7 +404,7 @@ def run_anytime(
         else:
             fh = sys.stdout if out_path == "-" else open(out_path, "w")
             state["fh"] = fh
-            sep = "," if fmt == "csv" else "\t"
+            sep = _sep(fmt)
             if header:
                 fh.write(sep.join(header) + "\n")
                 fh.flush()
@@ -462,6 +496,6 @@ if __name__ == "__main__":
 
     stages = [Stage("pop", lambda x: np.zeros(len(x))), Stage("gbdt", slow(2e-6)), Stage("big", slow(4e-5))]
     print(budget_table(profile_stages(X, stages, rows=5000, repeats=1), len(X), budget))
-    rep = run_anytime(X, stages, out_path=f"/tmp/anytime_demo_{mode}.csv", budget_s=budget, safety_s=0.5,
+    rep = run_anytime(X, stages, out_path=f"anytime_demo_{mode}.csv", budget_s=budget, safety_s=0.5,
                       mode=mode, chunk_rows=10_000, snapshot_every_s=0.5, t0=time.monotonic())
     print(json.dumps({k: rep[k] for k in ("elapsed_s", "rows_by_stage", "rows_fill", "rows_unpredicted")}))

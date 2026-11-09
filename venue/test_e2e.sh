@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
-# venue/test_e2e.sh [E2E_DIR]: the whole venue workflow on synthetic data, from a FRESH clone, typed exactly as the
-# README says. Prints PASS / FAIL per step and a table; exit 0 iff every step passed.
-#   clone -> bootstrap -> make_synth (3000 users, 2000 items) -> market init -> profile -> run.sh for every rung ->
-#   check.sh on every submission -> --detach build -> market rounds (r2, then calibrate on round-1 responses, then
-#   learn) -> tarball (Plan B) build + r0 from the unpacked tarball.
+# venue/test_e2e.sh [E2E_DIR]: the whole venue workflow on synthetic data, the Plan A way: the code bundle is built by
+# make_tarball.sh (laptop), "copied" and verified (md5 of the tarball + MANIFEST.md5), unpacked WITHOUT .git, and
+# everything after that runs from the unpacked bundle, typed as the README says. PASS / FAIL per step + a table.
+#   bundle -> verify -> bootstrap -> profile --vm -> make_synth (3000 users, 2000 items) -> market init -> profile ->
+#   detach semantics -> run.sh for every rung -> check.sh (isolated) on every bundle -> audit / manifest / naming /
+#   scores.tsv / value-ordered anytime -> stdlib r0lite -> market rounds (r2, calibrate on round-1 responses, learn).
 # E2E_DIR defaults to ~/venue_e2e (deleted and recreated; it must be empty or an earlier e2e dir).
 # Inherits VENUE_PY / VENUE_OFFLINE / VENUE_WHEELHOUSE / N_THREADS (e.g. VENUE_PY=~/venv/bin/python N_THREADS=2).
 # With VENUE_PY set, VENUE_OFFLINE is forced to 1 (never pip-install into someone's existing python).
-# Source of the clone: E2E_SRC (default: the repo holding this script; only COMMITTED work is tested).
+# Source checkout: E2E_SRC (default: the repo holding this script; only COMMITTED work is tested).
 set -u
 SRC="${E2E_SRC:-$(cd "$(dirname "$0")/.." && pwd)}"
 E="${1:-$HOME/venue_e2e}"
@@ -19,7 +20,7 @@ export VENUE_WORK="$E/work"
 # an externally supplied python (VENUE_PY) is NEVER installed into, wheelhouse or not: bootstrap runs check-only
 [ -n "${VENUE_PY:-}" ] && export VENUE_OFFLINE=1
 export N_THREADS="${N_THREADS:-2}"
-R="$E/repo"
+R="$E/vm/tk"
 LIMIT=60
 RESULTS=()
 FAILS=0
@@ -33,8 +34,8 @@ step() {
   "$@" > "$E/logs/$name.log" 2>&1
   local rc=$? s; s=$(el "$t")
   local v=PASS; [ $rc = 0 ] || { v=FAIL; FAILS=$((FAILS + 1)); }
-  RESULTS+=("$(printf '%-22s %-5s %7ss' "$name" "$v" "$s")")
-  printf '%-22s %-5s %7ss   log %s\n' "$name" "$v" "$s" "$E/logs/$name.log"
+  RESULTS+=("$(printf '%-26s %-5s %7ss' "$name" "$v" "$s")")
+  printf '%-26s %-5s %7ss   log %s\n' "$name" "$v" "$s" "$E/logs/$name.log"
   [ $v = FAIL ] && tail -5 "$E/logs/$name.log" | sed 's/^/      | /'
   return $rc
 }
@@ -42,9 +43,17 @@ py() { "${VENUE_PY:-$(. "$VENUE_WORK/env.sh" 2>/dev/null; echo "${PY:-python3}")
 grep_ok() { grep -q "$1" "$E/logs/$2.log"; }       # extra assertion on a step's log
 
 echo "== venue e2e in $E (src $SRC, N_THREADS=$N_THREADS)"
-step clone git clone -q "$SRC" "$R" || { echo "clone failed: nothing else can run"; exit 1; }
-echo "   commit $(git -C "$R" log -1 --format='%h %s')"
+step bundle bash "$SRC/venue/make_tarball.sh" "$E/laptop/tk_venue.tgz" || { echo "no bundle: nothing else can run"; exit 1; }
+vm_unpack() (   # what Luka does after scp: md5 of the tarball, unpack, md5sum -c of every file, no .git
+  mkdir -p "$E/vm" && cp "$E/laptop/tk_venue.tgz" "$E/laptop/tk_venue.tgz.md5" "$E/vm/" && cd "$E/vm" || return 1
+  md5sum -c tk_venue.tgz.md5 && tar -xzf tk_venue.tgz && cd tk && md5sum -c --quiet MANIFEST.md5 && cat VERSION \
+    && [ ! -e .git ] && [ -z "$(find . -name '*.parquet' -o -name '*.csv' -o -name '*.pkl')" ]
+)
+step bundle_verify vm_unpack || { echo "bundle does not verify: nothing else can run"; exit 1; }
+echo "   bundle version $(cat "$R/VERSION")"
 step bootstrap bash "$R/venue/bootstrap.sh"
+step profile_vm bash "$R/venue/profile.sh" --vm
+step profile_vm_fields bash -c "for k in gpu tmux disk ram python torch internet clock; do grep -q \"^\$k \" '$E/logs/profile_vm.log' || { echo missing \$k; exit 1; }; done"
 step make_synth py "$R/make_synth.py" --out "$E/synth" --users 3000 --items 2000
 step market_init py "$R/phase2/market/run_round.py" init --market "$E/mk" --from-synth "$E/synth" --n-req 1000 --limit $LIMIT
 step profile bash "$R/venue/profile.sh" "$E/mk/public"
@@ -106,6 +115,30 @@ step check_tiny_limit_decimals grep_ok "of limit 0.3s" check_gate_tiny_limit
 step check_nreq_5000 bash "$R/venue/check.sh" "$E/subs/r2" --limit $LIMIT --n-req 5000 --no-importtime
 step check_nreq_printed grep_ok "N=5000" check_nreq_5000
 step check_nreq_all_valid grep_ok "valid offers 5000/5000" check_nreq_5000
+step check_isolated grep_ok "no network (unshare" check_r2
+step check_env_i_cpu grep_ok "env -i, other cwd, CPU only" check_r2
+step bundle_native_no_pickle bash -c "[ -f '$E/subs/r2/model_gbdt.txt' ] && [ -f '$E/subs/r2/model_state.npz' ] && ! ls '$E/subs/r2/'*.pkl"
+step manifest_verifies bash -c "cd '$E/subs/r2' && md5sum -c --quiet MANIFEST.md5"
+audit_refuses_data() {
+  rm -rf "$E/subs/r0_bad" && cp -r "$E/subs/r0" "$E/subs/r0_bad" && cp "$D/history.parquet" "$E/subs/r0_bad/" || return 1
+  ! bash "$R/venue/check.sh" "$E/subs/r0_bad" --limit $LIMIT --no-scores && return 0
+  return 1
+}
+step audit_refuses_data audit_refuses_data
+step audit_names_the_file grep_ok "data file history.parquet" audit_refuses_data
+round_named() {   # --round 1: bundle r1_<commit>_<HHMM>, one scores.tsv line with its md5 and PASS
+  bash "$R/venue/run.sh" r0 "$D" "$E/subs/round1" --round 1 --limit $LIMIT || return 1
+  local gh b; gh=$(awk '{print $1}' "$R/VERSION")
+  b=$(ls "$E/subs/round1" | grep -E "^r1_${gh}_[0-9]{4}$" | head -1); echo "bundle $b"
+  [ -n "$b" ] || return 1
+  awk -F'\t' -v b="$b" '$2==b && $6=="PASS" && length($3)==32 && $4=="r0" {ok=1; print} END {exit !ok}' "$VENUE_WORK/scores.tsv"
+}
+step round_naming_scores round_named
+value_ordered() {   # 20000 requests, 6 s limit: every user answered, the deadline only cuts the model stage
+  bash "$R/venue/check.sh" "$E/subs/r2" --n-req 20000 --limit 6 --no-importtime --no-scores || return 1
+}
+step anytime_value_ordered value_ordered
+step anytime_all_answered grep_ok "valid offers 20000/20000" anytime_value_ordered
 
 # --- Plan C: stdlib only (python -I -S: no site-packages at all) ---
 SYSPY="$(command -v python3)"
@@ -125,17 +158,8 @@ step market_round3_learn round_ok 3 "$E/subs/learn"
 
 step outdir_guard bash -c "! bash '$R/venue/run.sh' r0 '$E/mk' '$E/mk' --no-check && [ -f '$E/mk/public/history.parquet' ]"
 
-tar_r0() {
-  bash "$R/venue/make_tarball.sh" "$E/tk_venue.tgz" || return 1
-  local kb; kb=$(du -k "$E/tk_venue.tgz" | cut -f1)
-  [ "$kb" -lt 20000 ] || { echo "tarball too big: ${kb} KB"; return 1; }
-  mkdir -p "$E/planb" && tar -xzf "$E/tk_venue.tgz" -C "$E/planb" || return 1
-  bash "$E/planb/tk/venue/run.sh" r0 "$D" "$E/subs/r0_planb" --limit $LIMIT
-}
-step tarball_planb tar_r0
-
 echo
-echo "== summary ($(el "$T_ALL")s total; clone+bootstrap+synth+init+profile ${SETUP}s, target < 600s)"
+echo "== summary ($(el "$T_ALL")s total; bundle+verify+bootstrap+vm-check+synth+init+profile ${SETUP}s, target < 600s)"
 printf '%s\n' "${RESULTS[@]}"
 echo "-- market results (us vs rivals):"
 py "$R/phase2/market/run_round.py" status --market "$E/mk" | cut -f1-5,10
