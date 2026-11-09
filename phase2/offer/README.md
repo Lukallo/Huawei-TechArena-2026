@@ -251,6 +251,13 @@ the paired, seed-bagged chosen rate (`gate_policy.py`), not global AUC.
 * The new-item scorer is trained by simulating newness on known items; a user's taste in that simulation includes
   the item itself (small optimism). The meta hook is untested on real metadata.
 * The opt-in skip features need histories with exposures / skips at serving time (WARNING logged if absent).
+* Short training histories (labelled span < train_days + 1 = 4 days; market-v3 crashed here): `fit` switches to a
+  user-fold state (rows of user fold f get vectors / co-click from the other fold's clicks; GBDT rows after the first
+  10% of the span, early-stop = last 25%), never crashes (SVD guard), logs the regime and stores it in `m.fit_info`.
+  `test_short_history.py`, dense world (make_synth `--rate 6`, seed 3), 1 / 2 / 3 days: 173k / 347k / 518k train rows,
+  56 / 96 / 94 trees, held-out AUC 0.638 / 0.752 / 0.772. Default-rate world (seed 2): 35k / 68k / 102k rows, 22 / 1 /
+  61 trees, AUC 0.504 / 0.538 / 0.568: ~3 clicks per item carry no usable signal, and more trees lower the AUC, so a
+  1-tree model there is honest early stopping, not a bug. Training vectors come from half the users.
 * Seed bagging stabilises picks only partly (18-23% still differ from a single member); a larger bag was not tested.
 * The catboost GPU path was not run here (no GPU); the H100 smoke test ran catboost GPU directly, not through this code.
 

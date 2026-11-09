@@ -327,7 +327,18 @@ def item_vectors(u, i, n_users, n_items, dim=12, row_pow=0.5, col_pow=0.5, seed=
     cn = np.asarray(X.sum(0)).ravel()
     X = X @ sp.diags(1 / np.power(np.maximum(cn, 1e-9), col_pow))
     k = max(1, min(dim, min(X.shape) - 1))
-    _, s, vt = svds(X, k=k, random_state=seed)
+    if X.nnz <= k:                       # (almost) no clicks in the window: no taste vectors, never crash
+        _log(f"item_vectors: only {X.nnz} clicks; returning zero vectors")
+        return np.zeros((n_items, dim), F32)
+    try:
+        _, s, vt = svds(X, k=k, random_state=seed)
+    except Exception as e:               # ARPACK can fail on degenerate tiny matrices
+        _log(f"item_vectors: svds failed ({type(e).__name__}: {str(e)[:80]}); dense SVD fallback")
+        _, s, vt = np.linalg.svd(X.toarray(), full_matrices=False)
+        s, vt = s[:k], vt[:k]
+    if vt.shape[0] < dim:
+        vt = np.r_[vt, np.zeros((dim - vt.shape[0], vt.shape[1]))]
+        s = np.r_[s, np.zeros(dim - len(s))]
     V = vt.T * np.sqrt(s)
     nrm = np.linalg.norm(V, axis=1, keepdims=True)
     return np.where(nrm > 1e-9, V / np.maximum(nrm, 1e-12), 0).astype(F32)
@@ -756,8 +767,28 @@ class OfferModel:
         return np.concatenate(out) if out else np.zeros((0, len(self.features)), F32)
 
     # ---------------------------------------------------------------- fit
+    def _windows(self, t_min, t_end):
+        """(t_lo, t_va, regime). GBDT rows = labelled events in [t_lo, t_end), early-stop rows = [t_va, t_end), state
+        (vectors, co-click) from clicks before t_lo. The labelled span decides the regime:
+          standard  : span >= train_days + 1 day -> the configured train_days / val_days, state before t_lo;
+          short     : span < that (any length)   -> USER-FOLD state: the GBDT rows are the labelled events after the
+                      first 10% of the span (early-stop rows = the last 25% of the span); rows of users in fold f
+                      (user id % 2) get item vectors / co-click fitted on the OTHER fold's clicks before t_end, so a
+                      row's own label never enters its state. Item counts and histories stay as-of. Cost: training
+                      vectors come from half the users (and may use the other fold's later clicks), inference
+                      vectors from all of them. (A pure time split leaves too few clicks for the state: 1-day test,
+                      AUC 0.49, 7 trees.)"""
+        span = t_end - t_min
+        td, vd = self.cfg["train_days"], self.cfg["val_days"]
+        if span >= (td + 1) * DAY:
+            return t_end - int(td * DAY), t_end - int(vd * DAY), "standard"
+        return (t_min + int(0.10 * span), t_end - int(0.25 * span),
+                f"short (span {span / DAY:.2f} d < {td + 1:g} d): user-fold state, GBDT rows after the first 10%, "
+                f"early-stop = last 25%")
+
     def fit(self, rows: Rows, t_end=None):
-        """Learn everything from Phase 1 slate rows (labels needed). Leak-free scheme in the module docstring."""
+        """Learn everything from Phase 1 slate rows (labels needed). Leak-free scheme in the module docstring.
+        Short histories are handled by _windows (regime logged, stored in self.fit_info)."""
         from toolkit import gbdt
         t = time.time()
         lab = rows.clicked >= 0
@@ -766,12 +797,20 @@ class OfferModel:
         nu_, ni_, nt_, nr_ = neg_log(rows)
         r_ts = rows.ev_ts[rows.event]
         t_end = int(r_ts.max()) + 1 if t_end is None else int(t_end)
-        t_lo = t_end - int(self.cfg["train_days"] * DAY)
-        t_va = t_end - int(self.cfg["val_days"] * DAY)
+        t_lo, t_va, regime = self._windows(int(r_ts[lab].min()) if lab.any() else t_end - DAY, t_end)
         imp_item, imp_ts, imp_clk = rows.item[lab], r_ts[lab], rows.clicked[lab].astype(F32)
         n_users, n_items = rows.n_users, rows.n_items
-        # 1) state from data before the GBDT window
-        st0 = self._state(cu, ci, ct, imp_item, imp_ts, imp_clk, n_users, n_items, t_lo)
+        # 1) state from data before the GBDT window (standard), or per user fold from the other fold (short)
+        fold_mode = regime != "standard"
+        if fold_mode:
+            imp_user = rows.ev_user[rows.event[lab]]
+            sts = [self._state(cu[cu % 2 != f], ci[cu % 2 != f], ct[cu % 2 != f], imp_item[imp_user % 2 != f],
+                               imp_ts[imp_user % 2 != f], imp_clk[imp_user % 2 != f], n_users, n_items, t_end)
+                   for f in (0, 1)]
+            st0 = sts[0]
+        else:
+            st0 = self._state(cu, ci, ct, imp_item, imp_ts, imp_clk, n_users, n_items, t_lo)
+            sts = [st0, st0]
         # 2) GBDT rows: events in [t_lo, t_end) with labels; as-of item counts and as-of histories
         ev = np.flatnonzero((rows.ev_ts >= t_lo) & (rows.ev_ts < t_end))
         sub = rows.subset_events(ev)
@@ -781,21 +820,25 @@ class OfferModel:
         hb_all = HistBatch.from_logs((cu, ci, ct, cr), (nu_, ni_, nt_, nr_), sub.ev_user, sub.ev_ts)
         X_list, y_list, ts_list, it_list, ev_list = [], [], [], [], []
         sizes = np.bincount(sub.event[o], minlength=len(sub.ev_ts))
-        for sz in np.unique(sizes[sizes > 0]):                      # group events by slate size: cand rectangular
-            es = np.flatnonzero(sizes == sz)
+        groups = [(sz, f) for sz in np.unique(sizes[sizes > 0]) for f in ((0, 1) if fold_mode else (None,))]
+        for sz, f in groups:                                        # by slate size (cand rectangular) [and fold]
+            es = np.flatnonzero((sizes == sz) & ((sub.ev_user % 2 == f) if f is not None else True))
+            if len(es) == 0:
+                continue
+            st_g = sts[f] if f is not None else st0
             oo = o[np.isin(sub.event[o], es)]
             cand = sub.item[oo].reshape(-1, sz)
             evs = sub.event[oo].reshape(-1, sz)[:, 0]
             tq = sub.ev_ts[sub.event[oo]]
             its = self._item_stat_feats(
-                st0, sub.item[oo],
+                st_g, sub.item[oo],
                 clk=asof_count(ci, ct, sub.item[oo], tq).astype(F32),
                 imp=asof_count(imp_item, imp_ts, sub.item[oo], tq).astype(F32),
                 iclk=asof_count(imp_item[imp_clk > 0], imp_ts[imp_clk > 0], sub.item[oo], tq).astype(F32),
                 tot_clk=np.searchsorted(np.sort(ct), tq).astype(F32),
                 tot_imp=np.searchsorted(np.sort(imp_ts), tq).astype(F32),
                 tot_iclk=np.searchsorted(np.sort(imp_ts[imp_clk > 0]), tq).astype(F32))
-            X_list.append(self._X(st0, hb_all.take(evs), cand, its))
+            X_list.append(self._X(st_g, hb_all.take(evs), cand, its))
             y_list.append(self._labels(sub, oo, hb_all.C, np.repeat(evs, sz), cand.ravel()))
             ts_list.append(tq); it_list.append(cand.ravel()); ev_list.append(np.repeat(evs, sz))
         X = np.concatenate(X_list); y = np.concatenate(y_list); tq = np.concatenate(ts_list)
@@ -811,6 +854,12 @@ class OfferModel:
             yk = np.searchsorted(self.classes, y)
         else:
             yk = _is_pos(y).astype(F32)
+        if va.all() or not va.any():                                 # degenerate split: last third by time
+            va = tq >= np.quantile(tq, 2 / 3)
+            regime += "; early-stop = last third of the GBDT rows"
+        self.fit_info = dict(regime=regime, train_rows=int((~va).sum()), es_rows=int(va.sum()), t_lo=int(t_lo),
+                             t_va=int(t_va), t_end=int(t_end), state_clicks=int(sum(s["clk"].sum() for s in sts) / 2 if fold_mode else (ct < t_lo).sum()))
+        _log(f"window regime: {regime}; state from {self.fit_info['state_clicks']:,} clicks (mean per fold in the short regime)")
         _log(f"GBDT rows {len(y):,} (train {int((~va).sum()):,} / early-stop {int(va.sum()):,}), "
              f"positive {_is_pos(y).mean():.3f}, classes {[TYPE_NAMES[c] for c in self.classes]}, "
              f"features {len(self.features)} ({time.time() - t:.0f}s)")
