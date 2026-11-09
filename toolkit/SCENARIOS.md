@@ -27,10 +27,18 @@ predictions scored; Luka is the only typist; no agents on the VM. Everything els
 | H5 | Later rounds weigh more, or only the final round counts | Round 1 = safe baseline + exploration; keep the best for rounds 3–4 |
 | H6 | Response = a typed event (play/skip/replay), not a binary click | Use skip as an explicit negative; train to P(play ∧ ¬skip) |
 | H7 | Ties: two agents offering the same item split the win | Penalise items rivals are likely to offer (policy knob) |
+| H8 | **User model** (Luka, 9 Nov). U1: soft choice with a no-click option. U2: hard threshold + argmax (takes the single best offer only if it clears a cut-off). U3: threshold + uniform pick among offers above the cut-off. U4: position bias | The round-1 diagnostic (`venue/run.sh diagnose`) tells them apart: a smooth calibration curve means U1, a step means U2/U3. Under U2 always offer our argmax (no 2nd-best or rival penalty); under U1/U3 the competition-aware knobs can pay |
+| H9 | **Collision rule**: split / first responder wins / nobody wins / faster answer wins | Read it from the released rival offers (diagnostic). Nobody-wins or first-responder → avoid collisions harder. Faster-wins → efficiency becomes part of the score (H4) |
+| H10 | **The simulator is itself a model** (the reading list hints at a generative sequential model) | The diagnostic scores which of our model families best predicts the simulator's actual picks. That family becomes the core: we model the simulator, not people |
+| H11 | **Fatigue / novelty**: repeated offers decay, or new items get a boost | Recognise it: acceptance of re-offered items falls across rounds, or new items over-perform. Move: cap re-offers; raise `reserve_new` |
+| H12 | **Feedback loop**: accepted offers enter the next round's history | Recognise it: next-round histories contain our accepted items. Move: add the future-value term (P(replay later)) for rounds 1–3 |
+| H13 | **Item value weights / supply caps** ("sellers and creators", "under constraints") | Recognise it: weights or caps in the brief or the data. Move: weighted objective; per-item-cap solver (winston, `winston/ope-solver`) |
+| H14 | **Adaptive rivals** (they retrain on released data) | Recognise it: rival offers shift toward round-1 winners. Move: level-1 anticipation (offer where rivals won't move next) |
+| H15 | **Noise floor**: per-round score differences below about 2 SE (the diagnostic prints it) are noise | Never change the plan on a sub-2-SE difference |
 
 **Questions for Luka to ask at the Challenge Introduction** (each answer picks a row above): the exact score per round and
 how rounds combine; who Agents A/B are; how ties and "no choice" are scored; whether runtime counts beyond the cut-off;
-what the released responses contain (rivals' offers? event types?); whether the inference VM has a GPU; the time limit and whether model loading counts.
+what the released responses contain (rivals' offers? event types? positions?); how the user chooses (a threshold, or a probability that rises with fit?), whether offer order matters, how collisions are settled; whether the inference VM has a GPU; the time limit and whether model loading counts.
 
 ## 0a. The schedule (FACT: organisers' Final Agenda, dated 2026-11-05; times Irish = UTC)
 | When | What | What we do |
