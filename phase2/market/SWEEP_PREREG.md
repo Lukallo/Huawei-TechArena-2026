@@ -98,7 +98,7 @@ used below.
 
 ---
 
-# Part 3: recent-first, the offerlib fix, KuaiRand-like worlds (written ~14:45 UTC, before these runs)
+# Part 3: recent-first, the offerlib fix, KuaiRand-like worlds (written ~14:30 UTC, before these runs)
 
 Context: on muthur's converted public data, KuaiRand showed every offerlib policy about 0.11 below baseline and lane A
 losing to the `recent` rival. Grids C and B had already finished when this was written: C's rule picked baseline, B's

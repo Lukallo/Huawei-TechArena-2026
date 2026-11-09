@@ -25,16 +25,21 @@ POLICIES = {   # name -> (folder, extra env)
     "compete(lam=0.5)": ("agents/compete", {"OFFER_LAM": "0.5", "OFFER_MODE": "penalty"}),
     "compete(mnl)": ("agents/compete", {"OFFER_MODE": "mnl"}),
     "learner": ("agents/learner", {}),
+    # market-v3 additions (subprocess agents, same contract): lane A GBDT best item, its 2nd-best, stateless learner
+    "laneA": ("agents/laneA", {}),
+    "laneA_2nd": ("agents/laneA", {"LANEA_RANK": "1"}),
+    "stateless": ("agents/stateless", {}),
 }
 
 
 def one(job):
     pol, seed, a = job
     folder, env = POLICIES[pol]
-    for k in [k for k in os.environ if k.startswith("OFFER_")]:
+    for k in [k for k in os.environ if k.startswith("OFFER_") or k == "LANEA_RANK"]:
         del os.environ[k]                       # a worker process runs several jobs: no knob may leak between them
     os.environ.update(env)
     md = os.path.join(a["out"], f"{pol.split('(')[0]}_{env.get('OFFER_MODE', '')}{env.get('OFFER_LAM', '')}"
+                            f"{env.get('LANEA_RANK', '')}"
                             f"_s{seed}_{a['release']}")
     if not os.path.exists(os.path.join(md, ".hidden", "world_r4.pkl")):
         import shutil

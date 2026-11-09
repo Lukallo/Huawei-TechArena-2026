@@ -170,8 +170,12 @@ def run_job(job):
     if v3.get("new_items") == -1:
         v3["new_items"] = max(1, a["items"] // 20)
     t0 = time.time()
-    w0, hist = sim.World.generate(a["users"], a["items"], seed, **gen, v3=v3)
-    mkey = (repr(sorted(gen.items())), seed, a["users"], a["items"])
+    if a.get("from_synth"):                 # a make_synth / phase2/data/adapters.py folder: same world every seed
+        w0, hist = sim.World.from_synth(a["from_synth"])
+        w0.v3.update(v3)
+    else:
+        w0, hist = sim.World.generate(a["users"], a["items"], seed, **gen, v3=v3)
+    mkey = (repr(sorted(gen.items())), seed, a["users"], a["items"], a.get("from_synth"))
 
     def lane_a():                         # cached per process: worlds that share the generator share the fit
         if mkey not in _MODEL_CACHE:
@@ -377,16 +381,20 @@ def main():
     ap.add_argument("--worlds", default=None)
     ap.add_argument("--policies", default=None)
     ap.add_argument("--report-only", action="store_true")
+    ap.add_argument("--from-synth", default=None, help="world + history from a make_synth.py / phase2/data/adapters.py "
+                    "folder (generator kwargs of the worlds are ignored; rivals, v3 options and seeds still vary)")
     x = ap.parse_args()
     os.makedirs(os.path.join(x.out, "jobs"), exist_ok=True)
-    cfg = dict(users=x.users, items=x.items, n_req=x.n_req, n_rounds=x.rounds, threads=x.threads)
+    cfg = dict(users=x.users, items=x.items, n_req=x.n_req, n_rounds=x.rounds, threads=x.threads,
+               from_synth=os.path.abspath(x.from_synth) if x.from_synth else None)
     worlds = [w for w in (x.worlds or ",".join(GRIDS[x.grid][0])).split(",") if w]
     pols = [p for p in (x.policies or ",".join(GRIDS[x.grid][1])).split(",") if p]
     bad = [w for w in worlds if w not in WORLDS] + [p for p in pols if p not in POLICIES]
     if bad:
         raise SystemExit(f"unknown worlds/policies {bad}")
     seeds = [int(s) for s in x.seeds.split(",")]
-    tag = f"u{x.users}_i{x.items}_n{x.n_req}_r{x.rounds}"
+    tag = f"u{x.users}_i{x.items}_n{x.n_req}_r{x.rounds}" + (
+        "_fs" + os.path.basename(os.path.normpath(x.from_synth)) if x.from_synth else "")
     if not x.report_only:
         jobs = []
         for w in worlds:
