@@ -2,6 +2,8 @@
 *.csv
 *.zip
 data/
+!phase2/data/
+!phase2/data/fixtures/*.csv
 # run artefacts
 *_log.txt
 best_iter*.txt
