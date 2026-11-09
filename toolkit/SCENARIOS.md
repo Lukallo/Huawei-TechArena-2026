@@ -52,13 +52,14 @@ Consequences:
 - **Breaks are compute.** Every round boundary and meal break is a chance to run long jobs, if the VM allows it. Ask on Saturday morning.
 - **The 20-min setup slot is tight.** If bootstrap fails, Plan B (scp tarball + wheelhouse) starts at 11:20, not later.
 
-## 0b. Round plan (default; adjust once the scoring is known)
+## 0b. Round plan (default; adjust once the scoring is known). Revised 9 Nov after the red-team review
 | Round | Aim | Ship |
 |---|---|---|
-| 1 | Valid, safe, informative | R2 scorer + policy, **ε≈10% exploration** (spread offers to learn how rivals and users respond). Submit early; a valid baseline beats a late perfect one |
-| 2 | Learn from round 1 responses | Fit the rival model + IPS update; tune the policy knob on released data; add R3 if it passes the gate |
-| 3 | Exploit | Best gated blend; ε→3% |
-| 4 | Final: no risk | Freeze 30 min before; only gated changes; dry run under the limit; ε=0 |
+| 1 | **Strong AND valid.** Under competition, exploration is expensive (users who get a worse offer pick the rival), and our sim shows the model's biggest lead is in round 1 | Best ready rung + policy, **ε ≤ 3%** with logged propensities. A valid submission early, then upgrade |
+| 2 | **Assume NO round 1 feedback yet** (R1 ends 15:30, R2 starts 16:00) | If the responses arrive: calibrate + rival model. If not: the "no-feedback" path (same model, more training data/time, ε ≤ 5% to collect information for the night) |
+| night | Analyse rounds 1–2 responses on the laptop | Calibration, rival model, SNIPS/DR estimates of the candidate policies, round 3 code |
+| 3 | Exploit | Best gated blend + the policy chosen from the overnight analysis; ε → 0–2% |
+| 4 | Final: no risk (Luka is also on slides) | Round 3 model + small gated changes only; freeze 30 min before; fresh-process timed dry run |
 
 ## 1. Model ladder (always submit the highest rung that is READY; climb between rounds, never mid-round)
 | Rung | Model | Build time on site | When it's the strongest |
