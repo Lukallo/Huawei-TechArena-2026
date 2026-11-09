@@ -22,14 +22,24 @@
 #   --own-only    mask: the feedback has no agent column and holds only our rows (else a missing column refuses)
 #   --map M       mask: SRC=CANON column renames (agent,user_id,item_id,response,event) and event:WORD=accept|reject
 #   --requests P  calibrate: the requests.jsonl of those rounds (file, glob or a folder searched recursively)
+#
+# venue/run.sh diagnose RESPONSES [--offers OURS.csv] [--model SUBDIR] [--requests P] [--data DIR] [--self NAME]
+#                                 [--map venue_col=canonical] [--json OUT] [--refit-out DIR]
+#   Round diagnostic on released responses (venue/diagnose.py): no-pick rate, user model (U1 MNL / U2 argmax /
+#   U3 uniform), position effect, collision rule, best model family, noise floor, and the
+#   POLICY line first (always mask: advisory, decision #46), then CANDIDATE lines. < 60 s at 100k requests. JSON: $VENUE_WORK/logs/diagnose.json
 set -u
 . "$(dirname "$0")/common.sh"
-if [ "${1:-}" = diagnose ]; then   # thin wrapper: the round-1 diagnostic lives on its own branch (venue/diagnose.py)
+if [ "${1:-}" = diagnose ]; then   # the round-1 diagnostic (venue/diagnose.py), always with the read guard
   shift
-  if [ -f "$REPO/venue/diagnose.py" ]; then exec "$PY" "$REPO/venue/diagnose.py" "$@"; fi
-  echo "diagnose not in this bundle (venue/diagnose.py missing)"; exit 2
+  [ -f "$REPO/venue/diagnose.py" ] || { echo "diagnose not in this bundle (venue/diagnose.py missing)"; exit 2; }
+  [ $# -ge 1 ] || { sed -n '26,30p' "$0"; exit 2; }
+  T0=$(now)
+  "$PY" "$REPO/venue/diagnose.py" --guard "$@" || { echo "== diagnose FAILED after $(since $T0)s"; exit 1; }
+  echo "== diagnose: $(since $T0)s"
+  exit 0
 fi
-[ $# -ge 3 ] || { sed -n '2,26p' "$0"; exit 2; }
+[ $# -ge 3 ] || { sed -n '2,30p' "$0"; exit 2; }
 RUNG="$1"; DATA="$2"; OUT="$3"; shift 3
 LIMIT=60; FAST=""; DETACH=0; RESTART=0; CHECK=1; EXTRA=(); ROUND=""
 ORIG=()

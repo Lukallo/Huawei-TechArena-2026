@@ -117,6 +117,58 @@ bash venue/run.sh learn ~/data ~/subs --round $N --limit $L   # reads the feedba
 ```
 `calibrate` prints `cv_logloss` for raw / platt / isotonic and the ECE: ship it only if the CV log loss beats raw.
 
+### Round diagnostic: which world are we in? (R1 ends 15:30, R2 starts 16:00: run this first)
+```bash
+bash venue/run.sh diagnose FB --model ~/subs/r2 --requests RQ --data ~/data     # < 60 s at 100k requests
+```
+`FB` = the released responses: our harness's `released/us/` folder, or the venue file(s) in parquet / csv / jsonl.
+**Only columns named exactly as the canonical names are used** (`user_id item_id response` required;
+`request_id round agent chosen_item reward position latency p segment value` optional); every other column needs
+`--map their_col=canonical` (nothing is guessed: `score`, `rank`, `chosen` are ignored unless mapped). The COLUMNS
+line at the top shows the final mapping. Ours = agent `self` or `--self NAME`. Needs numpy + polars; `--model` also
+lightgbm + scipy. `--offers OURS.csv` with a `p` column replaces `--model` for our own rows. `--no-refit` skips the
+lane A refit (it runs on <= 50k sampled rows).
+One screen, numbered: 1 no-pick rate, 2 user model (informational), 3 position effect, 4 collision rate + rule
+(split / first position / faster / nobody), 5 which model family predicts the simulator's picks (informational),
+6 noise (pick-rate SE; a change between rounds is noise below 2.8 SE), and the `WORLD: ... -> POLICY SETTING: ...`
+line. Full numbers: `$VENUE_WORK/logs/diagnose.json`.
+**The diagnostic is ADVISORY** (decision #46, after review 5): the first line is always `POLICY: mask (DEFAULT)`
+(laneA_mask, exploration 0 %), then its `do:`. Possible switches are `CANDIDATE ... (decide by hand)` lines, each
+with its evidence, its own `do:` and CHECK lines that need OUTSIDE knowledge (rules sheet, data dictionary); then
+WORLD and why, then the detailed sections. Candidates:
+- `mnlclone`: collisions earn nobody anything (reward column, >= 95% of informative collisions, lower 95% >= 0.90,
+  no response/reward disagreement), or ONE rival copies our item in the LATEST round (mean per-user share AND
+  request rate over ALL our users / requests, both lower 95% >= 0.90).
+- `r1 --fast` (never r0: pure popularity scored 0.06-0.10): the faster answer is credited on collisions (+ a
+  correlational flip test) AND our collision rate >= 0.5 (clone-like). With bot rivals mask wins: market table
+  C_U1_bots_fastest mask 0.407 / re-offer 0.404 / popularity 0.088; C_U2_bots_fastest 0.620 / 0.616 / 0.060;
+  C_U1_clones_fastest 0.338 / re-offer 0.576 / 0.104.
+- `mask --value-col value`: a `value` column >= 0, per item, >= 80% covered, not the reward; CHECK: the organisers'
+  scoring rule says a pick earns the item's value (a play count passes every automatic test).
+Blank responses are UNKNOWN (never 0): a collided group
+with a blank, or responses that disagree with `chosen_item` on uncontested offers, make every collision rule '?'.
+Unknown response words stop the run (declare them: `--pos-words listened --neg-words skipped`); a 1/2 coding is
+refused. The user model and the best family never move the policy; '?' or '|' verdicts are uncertain by
+construction. Collisions are invisible with own-only feedback, so those switches need release=all or the
+organisers' answer. Every failure prints "→ KEEP the current policy (`mask`); paste this to the laptop AI."
+The `do:` line is runnable as printed: absolute run.sh path, every argument quoted, the next round number, the
+limit (pass `--limit S` to diagnose, else it prints `"$L"` and tells you to set L), `--data` / `--subs` as given,
+the feedback path(s), `--self` / `--own-only` / `--map` when needed; check the mask build's "baked N pairs" line.
+Every CANDIDATE prints 3 `CHECK [ ]` lines that need outside knowledge (the rules sheet, the data dictionary, what
+the organisers said about rivals): tick them before you act; if one cannot be ticked, KEEP mask.
+Third review rules: credit on collisions = reward > 0 when a reward column exists (a split tie can carry response 0,
+reward 0.5); without a reward column 'nobody' cannot be proven ('?'). The twin rate is computed over ALL our users
+and requests of the latest round. A 'rival' that offers our item on > 99% of
+requests is us under another label (us/ + all/ folders): diagnose stops (`--rival-may-mirror` for a real exact twin).
+Labels compare case- and space-insensitively. item_id < 0 / blank = no offer (dropped, never a collision). Request
+ids are taken per round. Values must be >= 0 and known for >= 80% of offered items.
+Via run.sh it runs with `--guard`: it reads only the paths on its command line (globs expanded first, hidden folders
+skipped, symlinks out refused), the code it imports and Python itself; it writes only the `--json` file and
+`--refit-out`, which it never reads. Our own report json is skipped when it lies among the responses.
+Tests: `python venue/test_diagnose.py` (worlds U1-U4 x collision rules x mis-scaled predictors, adapter and guard
+tests, 100k timing) and `python venue/test_adversarial.py` (100 review cases: POLICY always mask, the right candidates,
+or a clear stop).
+
 ## 4. Before each deadline (freeze 30 min before)
 ```bash
 bash venue/check.sh ~/subs/FINAL --limit $L                   # the exact bundle you will submit: CHECK PASS
