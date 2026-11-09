@@ -25,6 +25,32 @@ Data an agent gets (files, see run_round.py):
                     item chosen (-1 = none).
 Metrics per round and agent: choice share = credit / total choices; click rate = credit / requests; plus the
 expected versions (sum of MNL probabilities, lower noise) that we use for policy comparisons.
+
+v3 OPTIONS (all off by default; off = v2 behaviour bit for bit). World options, set at init (`init_market(..., v3=...)`
+or `World.generate(..., **world_opts)`); every one is OUR ASSUMPTION about what the webinar's words could mean:
+  generation (World.generate kwargs)
+    pop_w       0.0   item quality = pop_w * z(logpop) added to utility (history AND market): a popularity-bias world,
+                      where the exposure sampler's popularity is also true appeal (v2: popularity is exposure only)
+    cold_frac   0.0   share of users with NO warm-up or history clicks (new users); requests then draw exactly
+                      `cold_share` (default = cold_frac) of their users from them
+    hist_days   7     days of released history (short/long-history worlds); warm_days 7 as in v2
+  dynamics (dict `v3`, stored on the world; read by World.respond / World.advance)
+    typed       False responses are typed events: a chosen item is a SKIP with p = skip_base * 2 * sigmoid(-skip_slope *
+                      u.v) (bad matches get skipped), else a REPLAY if it is in the user's last 20 clicks, else a PLAY.
+                      A skip earns no credit and does not enter the click history. Released feedback gets an `event`
+                      column (play / replay / skip / none); response = 1 only for play / replay.
+    skip_base   0.25, skip_slope 3.0
+    new_items   0     items added to the catalogue at the start of every round (random taste vectors, no history);
+                      public/catalogue.parquet gets item_id, first_round and is copied next to the agent's history
+    new_boost   0.0   utility bonus of an item in the round it enters (novelty appeal); negative = distrust of new items
+    drift       0.0   taste drift per round: u <- normalise(u + drift * N(0, I/D))
+    fatigue     0.0   utility -= fatigue * (times the item appears in the user's last 20 clicks): repeats wear out
+                      (with gamma, the net repeat effect is gamma - fatigue * count)
+    session_len 1     each request is a session: the user sees the same offers `session_len` times in a row; after
+                      each step the choice enters the history (re-click bonus / fatigue apply at the next step);
+                      credit is summed over steps, independent noise per step
+All draws of the dynamics (drift, new items, skips) are counter-based or seeded by (seed, round), so paired runs stay
+paired: two submissions see the same drift, the same new items, and the same skip coins for the same (user, item).
 """
 from __future__ import annotations
 
@@ -65,6 +91,16 @@ def gumbel(seed, rnd, user, item):
     return -np.log(-np.log(u))
 
 
+def uniform(seed, rnd, user, item, salt):
+    """Uniform(0,1) that depends only on (seed, round, user, item, salt): v3 coins (skips)."""
+    g = gumbel(np.uint64(seed) ^ np.uint64(salt * 0x51ED27 + 1), rnd, user, item)
+    return np.exp(-np.exp(-g))                       # Gumbel CDF of a Gumbel draw = its uniform
+
+
+V3_DEFAULTS = dict(typed=False, skip_base=0.25, skip_slope=3.0, new_items=0, new_boost=0.0, drift=0.0, fatigue=0.0,
+                   session_len=1)
+
+
 # ------------------------------------------------------------------ world
 
 def _unit(rng, n):
@@ -79,15 +115,28 @@ class World:
         self.U, self.V, self.cu, self.rate = U, V, cu, rate
         self.beta, self.gamma = float(beta), float(gamma)
         self.clicks = clicks if clicks is not None else [[] for _ in range(len(U))]
+        self.q = None                  # v3: item quality (pop_w * z(logpop)); None = v2 (no intrinsic appeal)
+        self.cold = None               # v3: bool mask of users created without clicks; None = v2
+        self.cold_share = 0.0
+        self.first_round = None        # v3: round in which each item entered (0 = initial catalogue)
+        self.v3 = dict(V3_DEFAULTS)
 
     n_users = property(lambda s: len(s.U))
     n_items = property(lambda s: len(s.V))
 
+    def opt(self, k):
+        """v3 option (worlds pickled by v2 have no v3 dict)."""
+        return getattr(self, "v3", V3_DEFAULTS).get(k, V3_DEFAULTS[k])
+
+    @property
+    def is_v2(self):
+        return getattr(self, "q", None) is None and all(self.opt(k) == v for k, v in V3_DEFAULTS.items())
+
     @classmethod
     def generate(cls, n_users=2000, n_items=1000, seed=0, beta=4.7, gamma=0.3, c0=2.8, sigma=0.6, rate=1.2,
-                 warm_days=7, hist_days=7):
+                 warm_days=7, hist_days=7, pop_w=0.0, cold_frac=0.0, cold_share=None, v3=None):
         """Same generator as make_synth.py (popularity slates of 10, MNL with re-click bonus, Poisson users).
-        Returns (world, history DataFrame of the last `hist_days` days)."""
+        Returns (world, history DataFrame of the last `hist_days` days). v3 options: module docstring."""
         rng = np.random.default_rng(seed)
         U, V = _unit(rng, n_users), _unit(rng, n_items)
         cu = c0 + sigma * rng.standard_normal(n_users)
@@ -96,6 +145,14 @@ class World:
         span = (warm_days + hist_days) * DAY
         t_start = T0 - warm_days * DAY
         n_ev = rng.poisson(lam * span / DAY)
+        cold = None
+        if cold_frac > 0:                       # separate stream: the v2 draws above are unchanged
+            cold = np.zeros(n_users, bool)
+            cold[np.random.default_rng([seed, 77]).choice(n_users, int(round(cold_frac * n_users)), replace=False)] = 1
+            n_ev = np.where(cold, 0, n_ev)
+        q = None
+        if pop_w:
+            q = pop_w * (logpop - logpop.mean()) / logpop.std()
         e_user = np.repeat(np.arange(n_users), n_ev)
         e_ts = t_start + (rng.random(len(e_user)) * span).astype(np.int64) // 60 * 60
         o = np.lexsort((e_user, e_ts))
@@ -105,8 +162,18 @@ class World:
         C = np.argpartition(-g, 10, axis=1)[:, :10]
         del g
         zt = beta * np.einsum("ed,ekd->ek", U[e_user], V[C])
+        if q is not None:
+            zt = zt + q[C]
         r_draw = rng.random(n)
         w = cls(U, V, cu, lam, beta, gamma)
+        w.q, w.cold = q, cold
+        w.cold_share = float(cold_frac if cold_share is None else cold_share) if cold is not None else 0.0
+        w.v3.update(v3 or {})
+        bad = set(w.v3) - set(V3_DEFAULTS)
+        if bad:
+            raise ValueError(f"unknown v3 options {sorted(bad)}")
+        if w.opt("new_items"):
+            w.first_round = np.zeros(n_items, np.int64)
         click = np.full(n, -1, np.int64)
         for e in range(n):
             u = e_user[e]
@@ -172,10 +239,11 @@ class World:
 
     # -------------------------------------------------------------- one market step for a batch of requests
 
-    def choose(self, users, offers, seed, rnd):
+    def choose(self, users, offers, seed, rnd, step=0):
         """users (n,), offers (n, A) item ids with -1 = no offer. Returns chosen item (n,) (-1 = none),
         p_item (n, A) MNL probability of each slot's item (0 for invalid / duplicate slots, shared by duplicates)
-        and owners (n, A) = number of agents that offered that slot's item."""
+        and owners (n, A) = number of agents that offered that slot's item. `step` > 0 (v3 sessions) draws fresh
+        noise for a later step of the same session."""
         n, A = offers.shape
         valid = offers >= 0
         util = np.full((n, A), -np.inf)
@@ -191,6 +259,8 @@ class World:
             for a in range(A):
                 if valid[r, a] and offers[r, a] in last:
                     util[r, a] += self.gamma
+        if not self.is_v2:
+            util = util + self._v3_util(users, offers, valid, rnd)
         zu = np.where(first, util, -np.inf)
         c = self.cu[users]
         m = np.maximum(np.max(zu, 1), c)
@@ -201,13 +271,98 @@ class World:
         for a in range(A):            # a duplicate slot carries the probability of its item (its first occurrence)
             same = (offers == offers[:, [a]]) & first & valid[:, [a]]
             p_item[:, a] = (p_first * same).sum(1)
-        g = np.where(first, gumbel(seed, rnd, users[:, None], np.where(valid, offers, 0)), 0.0)
+        key = rnd if step == 0 else rnd * 1000 + step
+        g = np.where(first, gumbel(seed, key, users[:, None], np.where(valid, offers, 0)), 0.0)
         tot = np.where(first, zu + g, -np.inf)
-        g0 = c + gumbel(seed, rnd, users, np.full(n, NONE_ITEM))
+        g0 = c + gumbel(seed, key, users, np.full(n, NONE_ITEM))
         best = np.argmax(tot, 1)
         pick = tot[np.arange(n), best] > g0
         chosen = np.where(pick, offers[np.arange(n), best], -1)
         return chosen, p_item, own
+
+    # -------------------------------------------------------------- v3
+    def _v3_util(self, users, offers, valid, rnd):
+        """Extra utility of v3 worlds: item quality, novelty bonus of items entering this round, fatigue."""
+        o = np.where(valid, offers, 0)
+        x = np.zeros(offers.shape)
+        if getattr(self, "q", None) is not None:
+            x += self.q[o]
+        if self.opt("new_boost") and getattr(self, "first_round", None) is not None:
+            x += self.opt("new_boost") * (self.first_round[o] == rnd)
+        f = self.opt("fatigue")
+        if f:
+            for r in range(len(users)):
+                h = [i for i, _ in self.clicks[users[r]][-HL:]]
+                if h:
+                    cnt = {}
+                    for i in h:
+                        cnt[i] = cnt.get(i, 0) + 1
+                    x[r] -= f * np.array([cnt.get(int(i), 0) for i in o[r]])
+        return np.where(valid, x, 0.0)
+
+    def p_skip(self, users, items):
+        """v3 typed: probability that a chosen item is skipped (0 when typed is off)."""
+        if not self.opt("typed"):
+            return np.zeros(np.broadcast(users, items).shape)
+        uv = np.einsum("...d,...d->...", self.U[users], self.V[np.maximum(items, 0)])
+        return self.opt("skip_base") * 2.0 / (1.0 + np.exp(self.opt("skip_slope") * uv))
+
+    def advance(self, rnd, seed):
+        """Start of round `rnd` (v3): taste drift and new items. No-op in v2 worlds. Same draws for every submission."""
+        rng = np.random.default_rng([seed, rnd, 55])
+        d = self.opt("drift")
+        if d:
+            U = self.U + d * rng.standard_normal(self.U.shape) / np.sqrt(D)
+            self.U = U / np.linalg.norm(U, axis=1, keepdims=True)
+        k = int(self.opt("new_items"))
+        if k:
+            self.V = np.vstack([self.V, _unit(rng, k)])
+            if getattr(self, "q", None) is not None:
+                self.q = np.concatenate([self.q, (self.q.std() or 1.0) * rng.standard_normal(k)])
+            fr = self.first_round if self.first_round is not None else np.zeros(self.n_items - k, np.int64)
+            self.first_round = np.concatenate([fr, np.full(k, rnd, np.int64)])
+
+    def respond(self, users, offers, seed, rnd, ts):
+        """One market step with the v3 dynamics. Updates the click state (choices that are not skips). Returns dict:
+          chosen (S, n) item (-1 none), event (S, n) 0 none / 1 play / 2 replay / 3 skip, p_item (S, n, A), own (n, A),
+          win (S, n, A) bool = the slot's item was chosen and not skipped, exp_win (S, n, A) = p_item * (1 - p_skip),
+          exp_choices (S, n) expected non-skip choices (sum over distinct items).
+        In a v2 world (S = 1, untyped) chosen / p_item are exactly World.choose's and every choice is a play."""
+        S = max(1, int(self.opt("session_len")))
+        n, A = offers.shape
+        valid = offers >= 0
+        first = np.zeros((n, A), bool)
+        for a in range(A):
+            first[:, a] = valid[:, a] & ~((offers[:, :a] == offers[:, [a]]) & valid[:, :a]).any(1)
+        ps = self.p_skip(users[:, None], offers) * valid
+        out = {k: [] for k in ("chosen", "event", "p_item", "win", "exp_win", "exp_choices")}
+        own = None
+        for s in range(S):
+            last = [{i for i, _ in self.clicks[u][-HL:]} for u in users]
+            chosen, p_item, own = self.choose(users, offers, seed, rnd, s)
+            ev = np.where(chosen >= 0, 1, 0)
+            if self.opt("typed"):
+                ci = np.flatnonzero(chosen >= 0)
+                if len(ci):
+                    psk = self.p_skip(users[ci], chosen[ci])
+                    coin = uniform(seed, rnd * 1000 + s, users[ci], chosen[ci], 3)
+                    rep = np.array([chosen[i] in last[i] for i in ci])
+                    ev[ci] = np.where(coin < psk, 3, np.where(rep, 2, 1))
+            elif S == 1:
+                pass                                        # v2: every choice is a play
+            win = valid & (offers == chosen[:, None]) & ((ev == 1) | (ev == 2))[:, None]
+            exp_win = p_item * (1.0 - ps)
+            out["chosen"].append(chosen)
+            out["event"].append(ev)
+            out["p_item"].append(p_item)
+            out["win"].append(win)
+            out["exp_win"].append(exp_win)
+            out["exp_choices"].append((exp_win * first).sum(1))
+            for i in np.flatnonzero((ev == 1) | (ev == 2)):
+                self.clicks[users[i]].append((int(chosen[i]), int(ts[i]) + 60 * s))
+        res = {k: np.stack(v) for k, v in out.items()}
+        res["own"] = own
+        return res
 
 
 # ------------------------------------------------------------------ helpers shared by the round engine
@@ -227,7 +382,16 @@ def make_requests(world, rnd, n_req, seed, t_round):
     """Users needing an offer in round `rnd`: n_req distinct users drawn by activity, one timestamp each."""
     rng = np.random.default_rng([seed, rnd, 7])
     p = world.rate / world.rate.sum()
-    users = np.sort(rng.choice(world.n_users, min(n_req, world.n_users), replace=False, p=p))
+    cold = getattr(world, "cold", None)
+    if cold is not None and cold.any():         # v3: exactly cold_share of the requests come from cold users
+        n = min(n_req, world.n_users)
+        nc = min(int(round(getattr(world, "cold_share", 0.0) * n)), int(cold.sum()))
+        pc, pw = np.where(cold, p, 0), np.where(cold, 0, p)
+        uc = rng.choice(world.n_users, nc, replace=False, p=pc / pc.sum()) if nc else np.zeros(0, np.int64)
+        uw = rng.choice(world.n_users, min(n - nc, int((~cold).sum())), replace=False, p=pw / pw.sum())
+        users = np.sort(np.concatenate([uc, uw]).astype(np.int64))
+    else:
+        users = np.sort(rng.choice(world.n_users, min(n_req, world.n_users), replace=False, p=p))
     ts = t_round + (rng.random(len(users)) * DAY).astype(np.int64) // 60 * 60
     out = []
     for k, (u, t) in enumerate(zip(users, ts)):
@@ -237,8 +401,90 @@ def make_requests(world, rnd, n_req, seed, t_round):
     return out
 
 
-def empty_feedback():
-    return pl.DataFrame(schema=FB_SCHEMA)
+def fb_schema(typed=False, session=False):
+    """Released-feedback schema: v2 columns, plus `event` (v3 typed) and `step` (v3 sessions)."""
+    s = dict(FB_SCHEMA)
+    if typed:
+        s["event"] = pl.Utf8
+    if session:
+        s["step"] = pl.Int32
+    return s
+
+
+def empty_feedback(typed=False, session=False):
+    return pl.DataFrame(schema=fb_schema(typed, session))
+
+
+EVENTS = np.array(["none", "play", "replay", "skip"])
+
+
+def market_step(w, req, offers, meta, seed, r, release="own", tag=""):
+    """Simulate round r on world w (in place: v3 drift / new items must already be applied with w.advance) for the
+    given offers {agent: (n,) item ids, -1 = none} in a fixed agent order. meta {agent: [(item, propensity, tag)]}.
+    Returns (rows {agent: metrics}, log DataFrame, released {agent: feedback DataFrame}). Used by run_round (files)
+    and sweep.py (in memory), so both run exactly the same market."""
+    agents = list(offers)
+    n = len(req)
+    users = np.array([q["user_id"] for q in req], np.int64)
+    ts = np.array([q["timestamp"] for q in req], np.int64)
+    O = np.stack([offers[a] for a in agents], 1)
+    R = w.respond(users, O, seed, r, ts)
+    S = R["chosen"].shape[0]
+    own = R["own"]
+    ev = R["event"]
+    n_choice = int(((ev == 1) | (ev == 2)).sum())
+    exp_choices = float(R["exp_choices"].sum())
+    rows = {}
+    valid = O >= 0
+    for a_idx, a in enumerate(agents):
+        div = np.maximum(own[:, a_idx], 1)
+        credit = float((R["win"][:, :, a_idx] / div).sum())
+        exp_credit = float((R["exp_win"][:, :, a_idx] / div).sum())
+        n_off = int(valid[:, a_idx].sum())
+        rows[a] = dict(round=r, agent=a, n_req=n, credit=round(credit, 2), share=round(credit / max(n_choice, 1), 4),
+                       click_rate=round(credit / n, 4),
+                       exp_share=round(exp_credit / max(exp_choices, 1e-9), 4),
+                       exp_click_rate=round(exp_credit / n, 4), choice_rate=round(n_choice / n, 4), tag=tag,
+                       collide=round(float(((own[:, a_idx] >= 2) & valid[:, a_idx]).sum()) / max(n_off, 1), 4))
+    typed = bool(w.opt("typed"))
+    parts = []
+    for s in range(S):
+        d = {"round": np.full(n * len(agents), r, np.int32),
+             "request_id": [q["request_id"] for q in req] * len(agents),
+             "user_id": np.tile(users, len(agents)),
+             "timestamp": np.tile(ts + 60 * s, len(agents)).astype(np.int64),
+             "agent": np.repeat(agents, n),
+             "item_id": O.T.ravel(), "p_item": R["p_item"][s].T.ravel(), "owners": own.T.ravel(),
+             "chosen_item": np.tile(R["chosen"][s], len(agents)),
+             "propensity": [m[1] for a in agents for m in meta[a]],
+             "tag": [m[2] for a in agents for m in meta[a]]}
+        if typed:
+            d["event"] = np.tile(EVENTS[ev[s]], len(agents))
+            d["win"] = R["win"][s].T.ravel()
+        if S > 1:
+            d["step"] = np.full(n * len(agents), s, np.int32)
+            d["win"] = R["win"][s].T.ravel()
+        parts.append(pl.DataFrame(d, schema_overrides={"propensity": pl.Float64, "tag": pl.Utf8}))
+    log = pl.concat(parts)
+    base = log.filter(pl.col("item_id") >= 0)
+    if "win" in base.columns:
+        base = base.with_columns(response=pl.col("win").cast(pl.Int8),
+                                 **({"event": pl.when(pl.col("item_id") == pl.col("chosen_item")).then(pl.col("event"))
+                                     .otherwise(pl.lit("none"))} if typed else {}))
+    else:
+        base = base.with_columns(response=(pl.col("item_id") == pl.col("chosen_item")).cast(pl.Int8))
+    schema = fb_schema(typed, S > 1)
+    released = {}
+    for a in agents:
+        if release == "all":
+            fb = base.with_columns(agent=pl.when(pl.col("agent") == a).then(pl.lit("self")).otherwise(pl.col("agent")),
+                                   propensity=pl.when(pl.col("agent") == a).then(pl.col("propensity")),
+                                   tag=pl.when(pl.col("agent") == a).then(pl.col("tag")))
+        else:
+            fb = base.filter(pl.col("agent") == a).with_columns(agent=pl.lit("self"),
+                                                               chosen_item=pl.lit(None, pl.Int64))
+        released[a] = fb.select(list(schema)).cast(schema)
+    return rows, log, released
 
 
 # ------------------------------------------------------------------ round engine (state lives in a market folder)
@@ -274,7 +520,11 @@ def init_market(mdir, seed=0, users=2000, items=1000, n_req=1000, rivals=("popul
         raise SystemExit(f"{mdir} already holds a market")
     for d in ("public", ".hidden", "released"):
         os.makedirs(os.path.join(mdir, d), exist_ok=True)
-    w, hist = World.from_synth(from_synth) if from_synth else World.generate(users, items, seed, **gen)
+    if from_synth:
+        w, hist = World.from_synth(from_synth)
+        w.v3.update(gen.get("v3") or {})
+    else:
+        w, hist = World.generate(users, items, seed, **gen)
     hist.write_parquet(os.path.join(mdir, "public", "history.parquet"))
     pl.DataFrame({"item_id": np.arange(w.n_items, dtype=np.int64)}).write_parquet(
         os.path.join(mdir, "public", "catalogue.parquet"))
@@ -283,7 +533,7 @@ def init_market(mdir, seed=0, users=2000, items=1000, n_req=1000, rivals=("popul
     w.save(os.path.join(mdir, ".hidden", "world_r0.pkl"))
     cfg = dict(seed=seed, n_req=n_req, rivals=list(rivals), release=release, limit_s=limit_s, n_rounds=n_rounds,
                n_users=w.n_users, n_items=w.n_items, beta=w.beta, gamma=w.gamma, from_synth=from_synth,
-               t_first_round=T0 + 7 * DAY)
+               t_first_round=T0 + 7 * DAY, v3=w.v3, world_opts={k: v for k, v in gen.items() if k != "v3"})
     json.dump(cfg, open(os.path.join(mdir, ".hidden", "config.json"), "w"), indent=1)
     pub = dict(n_rounds=n_rounds, limit_s=limit_s, release=release, n_items=w.n_items, requests_per_round=n_req,
                contract="python agent.py --requests REQ.jsonl --history HIST.parquet --feedback FB.parquet "
@@ -294,9 +544,10 @@ def init_market(mdir, seed=0, users=2000, items=1000, n_req=1000, rivals=("popul
     return cfg, hist
 
 
-def run_agent(sub_dir, req, hist, fb, out, limit, cores=0, log=None):
+def run_agent(sub_dir, req, hist, fb, out, limit, cores=0, log=None, extra=()):
     """Run SUB_DIR/agent.py in a fresh process group with a hard limit (SIGKILL at the limit, the conservative
-    reading), then kill everything it started, including setsid'd children (rehearsal/score.py logic)."""
+    reading), then kill everything it started, including setsid'd children (rehearsal/score.py logic).
+    `extra`: more files copied next to the history (v3: catalogue.parquet when new items enter)."""
     # inputs are copied to a fresh temp dir, so no path handed to the agent points into the market folder (whose
     # .hidden/ holds the truth). Same-user processes could still search for it: honour system, see ROUNDS.md.
     tmp = tempfile.mkdtemp(prefix="agentrun_")
@@ -304,6 +555,8 @@ def run_agent(sub_dir, req, hist, fb, out, limit, cores=0, log=None):
     for k, src in (("requests", req), ("history", hist), ("feedback", fb)):
         ins[k] = os.path.join(tmp, os.path.basename(src))
         shutil.copy(src, ins[k])
+    for src in extra:
+        shutil.copy(src, os.path.join(tmp, os.path.basename(src)))
     tmp_out = os.path.join(tmp, "offers.csv")
     cmd = [sys.executable, "agent.py", "--requests", ins["requests"], "--history", ins["history"],
            "--feedback", ins["feedback"], "--out", tmp_out]
@@ -376,10 +629,20 @@ def parse_offers(path, users, n_items):
     return got, bad
 
 
-def _feedback_for(mdir, name, upto):
+def _feedback_for(mdir, name, upto, typed=False, session=False):
     parts = [pl.read_parquet(os.path.join(mdir, "released", name, f"r{r}.parquet")) for r in range(1, upto)
              if os.path.exists(os.path.join(mdir, "released", name, f"r{r}.parquet"))]
-    return pl.concat(parts) if parts else empty_feedback()
+    return pl.concat(parts) if parts else empty_feedback(typed, session)
+
+
+def rival_offers(rivals, stats, req, fb_of, seed, r):
+    """Offers of the rivals (list of RIVALS names) in round r: {rival_X: (n,) items}. fb_of(name) -> its feedback."""
+    out = {}
+    for k, pol in enumerate(rivals):
+        rn = f"rival_{chr(65 + k)}"
+        rng = np.random.default_rng([seed, r, 1000 + k])
+        out[rn] = np.array(RIVALS[pol](stats, req, fb_of(rn), rng), np.int64)
+    return out
 
 
 def _clear_round(mdir, r, names):
@@ -418,6 +681,15 @@ def run_round(mdir, r, subs, limit=None, cores=0, retry=False, tag="", verbose=T
         raise SystemExit("submission names must be distinct and not 'self' or rival_*")
     w = World.load(os.path.join(mdir, ".hidden", f"world_r{r - 1}.pkl"))
     seed = cfg["seed"]
+    typed, session = bool(w.opt("typed")), w.opt("session_len") > 1
+    if not w.is_v2:
+        w.advance(r, seed)
+    extra = ()
+    if w.opt("new_items"):
+        cat = os.path.join(mdir, "public", "catalogue.parquet")
+        pl.DataFrame({"item_id": np.arange(w.n_items, dtype=np.int64),
+                      "first_round": w.first_round.astype(np.int64)}).write_parquet(cat)
+        extra = (cat,)
     rd = os.path.join(mdir, f"round{r}")
     os.makedirs(rd, exist_ok=True)
     req = make_requests(w, r, cfg["n_req"], seed, cfg["t_first_round"] + (r - 1) * DAY)
@@ -430,9 +702,10 @@ def run_round(mdir, r, subs, limit=None, cores=0, retry=False, tag="", verbose=T
     offers, meta, rows = {}, {}, {}
     for name in names:
         fb_path = os.path.join(rd, f"feedback_{name}.parquet")
-        _feedback_for(mdir, name, r).write_parquet(fb_path)
+        _feedback_for(mdir, name, r, typed, session).write_parquet(fb_path)
         out = os.path.join(rd, f"offers_{name}.csv")
-        el, st = run_agent(subs[name], rq_path, hist_path, fb_path, out, limit, cores, os.path.join(rd, f"{name}.log"))
+        el, st = run_agent(subs[name], rq_path, hist_path, fb_path, out, limit, cores, os.path.join(rd, f"{name}.log"),
+                           extra)
         got, bad = parse_offers(out, uset, w.n_items)
         if not got:
             st = "NO_VALID_OFFERS:" + st
@@ -440,54 +713,20 @@ def run_round(mdir, r, subs, limit=None, cores=0, retry=False, tag="", verbose=T
         meta[name] = [got.get(u, (None, None, None)) for u in users]
         rows[name] = dict(kind="sub", status=st, elapsed_s=round(el, 2), n_offers=len(got), n_invalid=bad)
     stats = Stats(pl.read_parquet(hist_path), w.n_items)
+    riv = rival_offers(cfg["rivals"], stats, req, lambda rn: _feedback_for(mdir, rn, r, typed, session), seed, r)
     for k, (rn, pol) in enumerate(zip(rival_names, cfg["rivals"])):
-        rng = np.random.default_rng([seed, r, 1000 + k])
-        offers[rn] = np.array(RIVALS[pol](stats, req, _feedback_for(mdir, rn, r), rng), np.int64)
+        offers[rn] = riv[rn]
         meta[rn] = [(None, None, None)] * n
         rows[rn] = dict(kind=f"rival:{pol}", status="ok", elapsed_s=0.0, n_offers=n, n_invalid=0)
     agents = names + rival_names
-    O = np.stack([offers[a] for a in agents], 1)
-    chosen, p_item, own = w.choose(users, O, seed, r)
-    n_choice = int((chosen >= 0).sum())
-    res = []
-    for a_idx, a in enumerate(agents):
-        hit = (O[:, a_idx] >= 0) & (chosen == O[:, a_idx])
-        credit = float((hit / np.maximum(own[:, a_idx], 1)).sum())
-        exp_credit = float((p_item[:, a_idx] / np.maximum(own[:, a_idx], 1)).sum())
-        exp_choices = float(sum(p_item[i][[j for j in range(len(agents)) if O[i, j] >= 0 and
-                                           O[i, j] not in O[i, :j]]].sum() for i in range(n)))
-        row = dict(round=r, agent=a, n_req=n, credit=round(credit, 2),
-                   share=round(credit / max(n_choice, 1), 4), click_rate=round(credit / n, 4),
-                   exp_share=round(exp_credit / max(exp_choices, 1e-9), 4), exp_click_rate=round(exp_credit / n, 4),
-                   choice_rate=round(n_choice / n, 4), tag=tag, **rows[a])
-        res.append(row)
-    # log everything (hidden), update the world, release feedback
-    log = pl.DataFrame({"round": np.full(n * len(agents), r, np.int32),
-                        "request_id": [q["request_id"] for q in req] * len(agents),
-                        "user_id": np.tile(users, len(agents)),
-                        "timestamp": np.tile([q["timestamp"] for q in req], len(agents)).astype(np.int64),
-                        "agent": np.repeat(agents, n),
-                        "item_id": O.T.ravel(), "p_item": p_item.T.ravel(), "owners": own.T.ravel(),
-                        "chosen_item": np.tile(chosen, len(agents)),
-                        "propensity": [m[1] for a in agents for m in meta[a]],
-                        "tag": [m[2] for a in agents for m in meta[a]]},
-                       schema_overrides={"propensity": pl.Float64, "tag": pl.Utf8})
+    m_rows, log, released = market_step(w, req, {a: offers[a] for a in agents}, meta, seed, r, cfg["release"], tag)
+    res = [dict(m_rows[a], **rows[a]) for a in agents]
+    # log everything (hidden), save the updated world, release feedback
     log.write_parquet(os.path.join(mdir, ".hidden", f"log_r{r}.parquet"))
-    for i in np.flatnonzero(chosen >= 0):
-        w.clicks[users[i]].append((int(chosen[i]), int(req[i]["timestamp"])))
     w.save(os.path.join(mdir, ".hidden", f"world_r{r}.pkl"))
-    base = log.filter(pl.col("item_id") >= 0).with_columns(
-        response=(pl.col("item_id") == pl.col("chosen_item")).cast(pl.Int8))
     for a in agents:
-        if cfg["release"] == "all":
-            fb = base.with_columns(agent=pl.when(pl.col("agent") == a).then(pl.lit("self")).otherwise(pl.col("agent")),
-                                   propensity=pl.when(pl.col("agent") == a).then(pl.col("propensity")),
-                                   tag=pl.when(pl.col("agent") == a).then(pl.col("tag")))
-        else:
-            fb = base.filter(pl.col("agent") == a).with_columns(agent=pl.lit("self"),
-                                                               chosen_item=pl.lit(None, pl.Int64))
         os.makedirs(os.path.join(mdir, "released", a), exist_ok=True)
-        fb.select(list(FB_SCHEMA)).cast(FB_SCHEMA).write_parquet(os.path.join(mdir, "released", a, f"r{r}.parquet"))
+        released[a].write_parquet(os.path.join(mdir, "released", a, f"r{r}.parquet"))
     with open(os.path.join(mdir, "results.tsv"), "a") as f:
         for row in res:
             f.write("\t".join(str(row[c]) for c in RES_COLS) + "\n")
@@ -513,7 +752,8 @@ def dry_run(mdir, sub_dir, limit=None, cores=0, name="dry"):
     os.makedirs(dd, exist_ok=True)
     req_path = os.path.join(mdir, "public", "dev_requests.jsonl")
     fb_path = os.path.join(dd, "feedback.parquet")
-    empty_feedback().write_parquet(fb_path)
+    v3 = cfg.get("v3") or {}
+    empty_feedback(bool(v3.get("typed")), int(v3.get("session_len", 1)) > 1).write_parquet(fb_path)
     out = os.path.join(dd, "offers.csv")
     if os.path.exists(out):
         os.remove(out)

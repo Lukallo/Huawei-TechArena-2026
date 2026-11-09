@@ -1,0 +1,121 @@
+"""Lane A (phase2/offer GBDT offer scorer) as a library for the market: fit from HIST.parquet, rank candidates, and
+the offer rules the sweep compares (best, k-th best, rival penalty, MNL against a clone of ourselves).
+
+Used by agents/laneA/agent.py, agents/stateless/agent.py, rivals.py (clone rivals = lane A with another seed and
+feature subset) and sweep.py. Imports phase2/offer from the repo: set TK_REPO if this file is copied elsewhere.
+"""
+from __future__ import annotations
+
+import os
+import sys
+
+import numpy as np
+import polars as pl
+
+_HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.environ.get("TK_REPO", os.path.abspath(os.path.join(_HERE, "..", "..", "..")))
+for _p in (REPO, os.path.join(REPO, "phase2", "offer"), _HERE):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
+import offer  # noqa: E402
+import offerlib as ol  # noqa: E402
+
+# clone variants for H2 rivals: (seed, dropped features, svd dim). Each is "another team with a strong lane-A-like
+# model": same family, different seed, a different feature subset.
+CLONES = {
+    0: dict(seed=0, drop=(), dim=12),            # exact twin of our lane A (a team running the same public recipe)
+    1: dict(seed=1, drop=(), dim=12),
+    2: dict(seed=2, drop=("cooc_sum", "cooc_norm", "aff_rank"), dim=16),
+    3: dict(seed=3, drop=("item_clk_share", "item_imp_share", "item_ctr", "clicks_ago"), dim=10),
+}
+
+
+def rows_from_hist(hist: pl.DataFrame, n_items: int, n_users: int):
+    """HIST.parquet (event_id, user_id, item_id, timestamp, clicked) -> offer.Rows with as-of click histories rebuilt
+    from the history's own clicks (warm-up clicks are not visible here). Same code as the v2 laneA agent."""
+    hist = hist.sort(["timestamp", "event_id", "item_id"])
+    ev = hist.group_by("event_id", maintain_order=True).agg(pl.col("user_id").first(), pl.col("timestamp").first())
+    emap = {e: k for k, e in enumerate(ev["event_id"].to_list())}
+    ev_user = ev["user_id"].to_numpy()
+    ev_ts = ev["timestamp"].to_numpy()
+    clk = {}
+    cl = hist.filter(pl.col("clicked") == 1)
+    cmap = dict(zip(cl["event_id"].to_list(), cl["item_id"].to_list()))
+    hi, ht, ptr = [], [], [0]
+    for e, u, t in zip(ev["event_id"].to_list(), ev_user, ev_ts):
+        h = clk.get(u, [])[-20:]
+        hi += [x[0] for x in h]
+        ht += [x[1] for x in h]
+        ptr.append(len(hi))
+        if e in cmap:
+            clk.setdefault(u, []).append((cmap[e], int(t)))
+    return offer.Rows(np.array([emap[e] for e in hist["event_id"].to_list()]), hist["item_id"].to_numpy(),
+                      hist["clicked"].to_numpy().astype(np.int8), ev_user, ev_ts, np.array(ptr),
+                      np.array(hi, np.int64), np.array(ht, np.int64), int(max(ev_user.max() + 1, n_users)), n_items)
+
+
+def fit(hist, n_items, n_users=0, seed=0, drop=(), dim=12):
+    m = offer.OfferModel(dim=dim, seed=seed)
+    if drop:
+        m.features = [f for f in m.features if f not in set(drop)]
+    return m.fit(rows_from_hist(hist, n_items, n_users))
+
+
+def fit_clone(hist, n_items, k):
+    return fit(hist, n_items, **CLONES[k])
+
+
+def interface_hists(req):
+    return [[(i, t, 1) for i, t in zip(q["history_item_ids"], q["history_timestamps"])] for q in req]
+
+
+def ranked(m, req, k=50):
+    """(cand, p) with each row sorted by p descending (padding -inf last)."""
+    hs = interface_hists(req)
+    cand = m.candidates(hs, k)
+    p = m.score(hs, cand)
+    o = np.argsort(-p, 1, kind="stable")
+    return np.take_along_axis(cand, o, 1), np.take_along_axis(p, o, 1)
+
+
+def pick_rank(cand, p, j):
+    """The j-th best item (0 = best); the best one where the j-th is padding."""
+    jj = np.where(np.isfinite(p[:, j]), j, 0) if j < p.shape[1] else np.zeros(len(p), int)
+    return cand[np.arange(len(cand)), jj]
+
+
+def rival_p_heur(m, req, cand):
+    """offerlib's heuristic rival model (last click 0.6, another of the last 5 0.15, top-10 by clicks 0.25, co-click
+    neighbour of the last 3 clicks 0.15) on lane A's own statistics."""
+    pop10 = m.st["pop_order"][:10]
+    nb = m.st["nb"]
+    r = np.array([ol.HEUR[k] for k in ol.HEUR])
+    out = np.zeros(cand.shape)
+    for i, q in enumerate(req):
+        h = np.array([x for x in q["history_item_ids"] if 0 <= x < m.n_items], np.int64)
+        c = cand[i]
+        C = np.zeros((len(c), 4), bool)
+        if len(h):
+            C[:, 0] = c == h[-1]
+            C[:, 1] = np.isin(c, h[-5:]) & ~C[:, 0]
+            C[:, 3] = np.isin(c, nb[h[-3:], :5].ravel())
+        C[:, 2] = np.isin(c, pop10)
+        out[i] = 1.0 - np.prod(np.where(C, 1.0 - r[None, :], 1.0), 1)
+    return out
+
+
+def pick_penalty(cand, p, rp, lam):
+    return ol.policy(p, cand, rp, lam)
+
+
+def pick_mnl_clone(cand, p, c=1.0):
+    """MNL expected credit if a rival offers OUR best item with probability c (a clone of us): keep the best item
+    and split it, or take the 2nd/3rd item uncontested, whichever has the larger expected credit."""
+    rp = np.zeros(p.shape)
+    rp[:, 0] = c
+    return ol.policy_mnl(p, cand, rp)
+
+
+def recent_or(req, fallback):
+    return np.array([q["history_item_ids"][-1] if q["history_item_ids"] else f for q, f in zip(req, fallback)],
+                    np.int64)
