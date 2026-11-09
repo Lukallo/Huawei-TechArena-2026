@@ -156,7 +156,16 @@ class Model:
         Xa = np.concatenate([np.concatenate([X, np.zeros((n, 10, 1))], 2),
                              np.concatenate([np.zeros((n, 1, 3)), np.ones((n, 1, 1))], 2)], 1)   # (n, 11, 4)
         ya = np.concatenate([y, (y.sum(1) == 0)[:, None].astype(float)], 1)
+        def loglik(w):
+            z = Xa @ w
+            z = z - z.max(1, keepdims=True)
+            return float((ya * (z - np.log(np.exp(z).sum(1, keepdims=True)))).sum() - 0.5e-3 * w @ w)
+
+        # Newton with step halving. Plain Newton diverged (weights ~1e6, every user offered the same 2-4 items) in
+        # low-click / weak-taste worlds: found by the v3 sweep in c0_hi and beta_lo, 9 Nov. Where a full step already
+        # improves the likelihood, the iterates are unchanged.
         w = np.zeros(4)
+        ll = loglik(w)
         for _ in range(25):
             z = Xa @ w
             z -= z.max(1, keepdims=True)
@@ -166,8 +175,17 @@ class Model:
             g = ((ya - p)[:, :, None] * Xa).sum((0, 1)) - 1e-3 * w
             H = -(np.einsum("nk,nki,nkj->ij", p, Xa, Xa) - ex.T @ ex) - 1e-3 * np.eye(4)
             step = np.linalg.solve(H, g)
-            w -= step
-            if np.abs(step).max() < 1e-6:
+            t = 1.0
+            while t > 1e-4:
+                ll_new = loglik(w - t * step)
+                if np.isfinite(ll_new) and ll_new >= ll - 1e-9:
+                    break
+                t *= 0.5
+            if t <= 1e-4:
+                break
+            w = w - t * step
+            ll = ll_new
+            if np.abs(t * step).max() < 1e-6:
                 break
         self.S, self.ctr = S0, c0
         return w

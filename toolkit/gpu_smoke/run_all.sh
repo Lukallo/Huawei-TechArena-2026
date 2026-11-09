@@ -17,6 +17,10 @@ if [ "$SCALE" = small ]; then
 else
   GB_ROWS=2000000; FAISS_N=1000000; INF_USERS=100000; SYN_USERS=30000; SYN_ITEMS=20000; EPOCHS=5
 fi
+# Run-2 overrides (defaults = run 1): sizes, GBDT libs, SASRec sizes, and STEPS (space-separated list; empty = all)
+GB_ROWS="${GB_ROWS_OVERRIDE:-$GB_ROWS}"; GB_FEATS="${GB_FEATS:-120}"; GB_LIBS="${GB_LIBS:-lgb,xgb,cat}"; GB_DEVICES="${GB_DEVICES:-}"
+SR_SIZES="${SR_SIZES:-}"   # e.g. "128:50 256:100" = d:maxlen extra fp32 SASRec runs
+STEPS="${STEPS:-}"
 export PYTHONPATH="$ROOT${PYTHONPATH:+:$PYTHONPATH}" PYTHONUNBUFFERED=1
 exec > >(tee -a "$OUT/run.log") 2>&1
 echo "gpu_smoke start $(date -u +%FT%TZ) root=$ROOT scale=$SCALE max_s=$MAX_S commit=$(git rev-parse --short HEAD 2>/dev/null || echo none)"
@@ -24,6 +28,7 @@ echo "gpu_smoke start $(date -u +%FT%TZ) root=$ROOT scale=$SCALE max_s=$MAX_S co
 # step NAME TIMEOUT_S CMD...: runs CMD with a timeout, appends one JSON record to results.jsonl.
 step() {
   local name="$1" tmo="$2"; shift 2
+  if [ -n "$STEPS" ] && ! [[ " $STEPS " == *" ${name%%_[0-9]*} "* || " $STEPS " == *" $name "* ]]; then return; fi
   local left=$(( MAX_S - ($(date +%s) - T0) ))
   if [ "$left" -le 30 ]; then
     echo "{\"step\":\"$name\",\"status\":\"skipped_deadline\"}" >> "$OUT/results.jsonl"; echo "== $name: SKIPPED (deadline)"; return
@@ -57,12 +62,16 @@ echo "python: $PY"
 # ---------------------------------------------------------------- 1-5. checks
 step env       300  "$PY" toolkit/gpu_smoke/bench.py env
 step faiss     600  "$PY" toolkit/gpu_smoke/bench.py faiss --n "$FAISS_N"
-step gbdt      2400 "$PY" toolkit/gpu_smoke/bench.py gbdt --rows "$GB_ROWS"
+step gbdt      2400 "$PY" toolkit/gpu_smoke/bench.py gbdt --rows "$GB_ROWS" --feats "$GB_FEATS" --libs "$GB_LIBS" --devices "$GB_DEVICES"
 step selftest  300  "$PY" toolkit/gpu_smoke/bench.py selftest
 step sasrec_smoke 300 "$PY" phase2/sasrec/test_sasrec.py --smoke
 step synth     900  "$PY" make_synth.py --out "$OUT/synth" --users "$SYN_USERS" --items "$SYN_ITEMS"
 step sasrec_fp32 1200 "$PY" phase2/sasrec/test_sasrec.py --data "$OUT/synth" --epochs "$EPOCHS" --budget 900 --boot 50 --no-exposure-ablation --verbose
 step sasrec_bf16 1200 "$PY" phase2/sasrec/test_sasrec.py --data "$OUT/synth" --epochs "$EPOCHS" --budget 900 --boot 50 --no-exposure-ablation --amp bf16 --verbose
+for sz in $SR_SIZES; do
+  step "sasrec_d${sz%%:*}" 1500 "$PY" phase2/sasrec/test_sasrec.py --data "$OUT/synth" --epochs "$EPOCHS" --budget 1200 --boot 50 \
+    --no-exposure-ablation --verbose --d "${sz%%:*}" --maxlen "${sz##*:}"
+done
 step slatenet  600  "$PY" toolkit/test_slatenet.py
 step infer     900  "$PY" toolkit/gpu_smoke/bench.py infer --users "$INF_USERS"
 
