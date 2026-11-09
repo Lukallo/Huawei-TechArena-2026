@@ -1,8 +1,9 @@
 # GPU smoke test results (run 1, 2026-11-09): FINAL
 
 Readout rules were written before the run (README.md, "Pre-registered readout"). Raw records:
-`runs/2026-11-09/instance.log` (container stdout via the Vast log API) and `runs/2026-11-09/results.jsonl` (one record
-per step). Both were checked for secrets (none). Driver: `vast_api.py` @ ee0e472, launched by zero from its cloud session.
+`runs/2026-11-09/results.jsonl` (one record per step, from the container stdout via the Vast log API; checked for
+secrets, none). The full container log isn't in git (`*.log` is git-ignored); zero keeps a copy (md5 a0d9d065).
+Driver: `vast_api.py`, launched by zero from its cloud session.
 
 ## Run
 | Item | Value |
