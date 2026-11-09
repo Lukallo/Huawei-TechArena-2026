@@ -133,9 +133,13 @@ def warn_lines(f):
         out.append("WARN timestamp is a Datetime: converted to epoch seconds")
     if f.get("ts_ms"):
         out.append("WARN timestamps look like milliseconds (> 1e11): spans below are in days after / 1000")
-    if "events_per_user_median" in f and (f["events_per_user_median"] < 10 or f.get("span_days", 99) <= 3):
-        out.append(f"WARN short history: ship r1 (SCENARIOS S7)  [median {f['events_per_user_median']:g} events per "
-                   f"user, span {f.get('span_days')} days]")
+    if "events_per_user_median" in f:
+        dep = f"[median {f['events_per_user_median']:g} events per user, span {f.get('span_days')} days]"
+        if f.get("span_days", 99) <= 3:
+            out.append(f"WARN short history: ship r1 (SCENARIOS S7)  {dep}")
+        elif f["events_per_user_median"] < 10:
+            # not a switch: our synthetic data (median 8) favours lane A; real KuaiRand (6.5) favoured r1 by ~0.04
+            out.append(f"NOTE thin history: lane A may lose to r1; compare them on round-1 responses (SCENARIOS S7)  {dep}")
     return out
 
 

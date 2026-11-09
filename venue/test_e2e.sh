@@ -300,9 +300,9 @@ step q_words_mapped bash "$R/venue/run.sh" mask "$E/qd/words" "$E/subs/q_w2" --l
 step profile_warns_null bash -c "bash '$R/venue/profile.sh' '$E/qd/null' | grep -q 'WARN .* null item_id'"
 step profile_warns_str bash -c "bash '$R/venue/profile.sh' '$E/qd/str' | grep -q 'WARN item_id values are strings'"
 step profile_warns_noclicked bash -c "bash '$R/venue/profile.sh' '$E/qd/noclicked' | grep -q 'WARN no clicked / response / event column'"
-step profile_short_history bash -c "bash '$R/venue/profile.sh' '$D' | grep -q 'WARN short history: ship r1 (SCENARIOS S7)'"
+step profile_short_history bash -c "bash '$R/venue/profile.sh' '$D' | grep -q 'NOTE thin history'"
 step profile_depth_line bash -c "bash '$R/venue/profile.sh' '$D' | grep -qE 'events per user median [0-9.]+ / p10 [0-9.]+, span [0-9.]+ days'"
-step profile_deep_no_short_warn bash -c "out=\$(bash '$R/venue/profile.sh' '$E/qd/deep'); echo \"\$out\" | grep 'history depth'; ! echo \"\$out\" | grep -q 'WARN short history'"
+step profile_deep_no_short_warn bash -c "out=\$(bash '$R/venue/profile.sh' '$E/qd/deep'); echo \"\$out\" | grep 'history depth'; ! echo \"\$out\" | grep -qE 'WARN short history|NOTE thin history'"
 diag() { local o rc; o=$(bash "$R/venue/run.sh" diagnose 2>&1); rc=$?; echo "$o"
   if [ -f "$R/venue/diagnose.py" ]; then return $rc; fi
   [ $rc = 2 ] && echo "$o" | grep -q "diagnose not in this bundle"; }
