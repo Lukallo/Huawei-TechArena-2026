@@ -46,8 +46,7 @@ apt-get update -qq >/dev/null && apt-get install -y -qq curl ca-certificates >/d
 ( sleep $GS_HARD_S; curl -s -X DELETE -H "Authorization: Bearer ${CONTAINER_API_KEY:-none}" \
     "https://console.vast.ai/api/v0/instances/${CONTAINER_ID:-0}/" ; echo "GS self-destruct sent" ) &
 mkdir -p /root/w && cd /root/w && printf '%s%s' "$GS_PAYLOAD" "__GS_P2__" | base64 -d | tar xz && echo "GS payload unpacked"
-SETUP=1 MAX_S=$GS_RUN_S OUT=/root/w/out bash toolkit/gpu_smoke/run_all.sh
-echo "GSRESULTS_BEGIN"; cat /root/w/out/results.jsonl 2>/dev/null | sed 's/^/GSR /'; echo "GSRESULTS_END"
+timeout $GS_RUN_S bash -c "$GS_CMD"
 echo "GSDONE $(date -u +%T)"
 sleep 7200
 """
@@ -77,28 +76,43 @@ def call(method, path, body=None, timeout=60, raw_url=None):
         return code, txt
 
 
-def payload_b64():
+HUAWEI_CMD = ("SETUP=1 MAX_S=$GS_RUN_S OUT=/root/w/out bash toolkit/gpu_smoke/run_all.sh; "
+              "cat /root/w/out/results.jsonl 2>/dev/null | sed 's/^/GSR /'")
+
+
+def payload_b64(bundle_dir=None):
+    """Huawei default: FILES from this repo. --bundle DIR: that directory, packed under its own name."""
     buf = io.BytesIO()
     with tarfile.open(fileobj=buf, mode="w:gz") as t:
-        for f in FILES:
-            t.add(os.path.join(ROOT, f), arcname=f)
+        if bundle_dir:
+            t.add(bundle_dir, arcname=os.path.basename(os.path.normpath(bundle_dir)),
+                  filter=lambda ti: None if "__pycache__" in ti.name else ti)
+        else:
+            for f in FILES:
+                t.add(os.path.join(ROOT, f), arcname=f)
     return base64.b64encode(buf.getvalue()).decode()
 
 
-def search(max_dph):
+def search(max_dph, gpus=("H100 SXM", "H100 PCIE", "H100 NVL"), num_gpus=1, cuda_min=13.0, prefer_cuda=13.0,
+           disk=80, min_ram_gb=0, min_cores=16, verified=True):
     # verified single H100 (any form factor), driver >= CUDA 13.0 (the venue runs 13.0). Prefer an exact 13.0 driver
     # (it also tests torch's cu132 build on a 13.0 driver, as at the venue), then price.
     offers = []
-    for g in ("H100 SXM", "H100 PCIE", "H100 NVL"):
-        q = {"verified": {"eq": True}, "rentable": {"eq": True}, "external": {"eq": False},
-             "gpu_name": {"eq": g}, "num_gpus": {"eq": 1}, "reliability2": {"gt": 0.98},
-             "cuda_max_good": {"gte": 13.0}, "disk_space": {"gte": 80}, "inet_down": {"gte": 300},
-             "cpu_cores_effective": {"gte": 16}, "order": [["dph_total", "asc"]], "type": "on-demand", "limit": 10}
+    for g in gpus:
+        q = {"verified": {"eq": verified}, "rentable": {"eq": True}, "external": {"eq": False},
+             "gpu_name": {"eq": g}, "num_gpus": {"eq": num_gpus}, "reliability2": {"gt": 0.98},
+             "cuda_max_good": {"gte": cuda_min}, "disk_space": {"gte": disk}, "inet_down": {"gte": 300},
+             "cpu_cores_effective": {"gte": min_cores}, "cpu_ram": {"gte": min_ram_gb * 1024},
+             "order": [["dph_total", "asc"]], "type": "on-demand", "limit": 10}
         code, d = call("POST", "/bundles/", q)
         if code != 200 or not isinstance(d, dict):
             raise SystemExit(f"ABORT: search failed HTTP {code}: {str(d)[:300]}")
         offers += [o for o in d.get("offers", []) if o.get("dph_total", 99) <= max_dph]
-    offers.sort(key=lambda o: (round(float(o.get("cuda_max_good") or 0), 1) != 13.0, o["dph_total"]))
+    # earlier entries of `gpus` are preferred; then (optionally) an exact driver version; then price
+    rank = {g: i for i, g in enumerate(gpus)}
+    offers.sort(key=lambda o: (rank.get(o.get("gpu_name"), 99),
+                               prefer_cuda is not None and round(float(o.get("cuda_max_good") or 0), 1) != prefer_cuda,
+                               o["dph_total"]))
     return offers
 
 
@@ -144,6 +158,16 @@ def main():
     ap.add_argument("--run-s", type=int, default=7200)
     ap.add_argument("--hard-s", type=int, default=8400)
     ap.add_argument("--poll-s", type=int, default=60)
+    ap.add_argument("--bundle", default=None, help="directory to ship (default: the Huawei smoke-test files)")
+    ap.add_argument("--cmd", default=None, help="command run in /root/w after unpacking (default: Huawei run_all.sh)")
+    ap.add_argument("--gpus", default="H100 SXM,H100 PCIE,H100 NVL", help="GPU names in preference order")
+    ap.add_argument("--num-gpus", type=int, default=1)
+    ap.add_argument("--image", default=IMAGE)
+    ap.add_argument("--disk", type=int, default=80)
+    ap.add_argument("--min-ram-gb", type=int, default=0)
+    ap.add_argument("--min-cores", type=int, default=16)
+    ap.add_argument("--cuda-min", type=float, default=13.0)
+    ap.add_argument("--prefer-cuda", type=float, default=13.0, help="exact driver CUDA to prefer; 0 = no preference")
     ap.add_argument("--out", default=os.path.join(ROOT, "gpu_smoke_vast_" + time.strftime("%Y%m%d_%H%M%S")))
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
@@ -152,16 +176,20 @@ def main():
     if code != 200 or not isinstance(u, dict) or not u.get("id"):
         raise SystemExit(f"ABORT: API key rejected (HTTP {code})")
     log(f"key ok; credit ${u.get('credit', 0):.2f}")
-    offers = search(a.max_dph)
+    offers = search(a.max_dph, gpus=tuple(g.strip() for g in a.gpus.split(",")), num_gpus=a.num_gpus,
+                    cuda_min=a.cuda_min, prefer_cuda=a.prefer_cuda or None, disk=a.disk,
+                    min_ram_gb=a.min_ram_gb, min_cores=a.min_cores)
     if not offers:
         raise SystemExit(f"ABORT: no H100 offer <= ${a.max_dph}/h matching the filters")
     o = offers[0]
     dph = float(o["dph_total"])
-    log(f"best offer id={o['id']} {o.get('gpu_name')} ${dph:.3f}/h cuda_max={o.get('cuda_max_good')} rel={o.get('reliability2', 0):.4f} "
+    log(f"best offer id={o['id']} {o.get('num_gpus')}x {o.get('gpu_name')} ${dph:.3f}/h cuda_max={o.get('cuda_max_good')} rel={o.get('reliability2', 0):.4f} "
         f"cores={o.get('cpu_cores_effective')} host={o.get('host_id')} ({len(offers)} offers <= ceiling)")
     log(f"expected ~${dph * (a.run_s + 900) / 3600:.2f}; worst case ${dph * (a.hard_s + 600) / 3600:.2f}")
-    pl = payload_b64()
-    log(f"payload {len(pl):,} base64 chars ({len(FILES)} files)")
+    pl = payload_b64(a.bundle)
+    log(f"payload {len(pl):,} base64 chars ({a.bundle or f'{len(FILES)} Huawei files'})")
+    if len(pl) - ENV_CHUNK > 60000:
+        raise SystemExit("ABORT: payload too large for env (32 KB) + inline command")
     if dph * (a.hard_s + 600) / 3600 > float(u.get("credit", 0)) + 0.01:
         raise SystemExit("ABORT: worst case exceeds the account credit")
     if a.dry_run:
@@ -192,9 +220,10 @@ def main():
     for s in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
         signal.signal(s, cleanup)
     try:
-        body = {"client_id": "me", "image": IMAGE, "disk": 80, "label": label, "cancel_unavail": True,
+        body = {"client_id": "me", "image": a.image, "disk": a.disk, "label": label, "cancel_unavail": True,
                 "runtype": "args", "args": ["bash", "-c", BOOT.replace("__GS_P2__", pl[ENV_CHUNK:])],
-                "env": {"GS_PAYLOAD": pl[:ENV_CHUNK], "GS_RUN_S": str(a.run_s), "GS_HARD_S": str(a.hard_s + 600)}}
+                "env": {"GS_PAYLOAD": pl[:ENV_CHUNK], "GS_RUN_S": str(a.run_s), "GS_HARD_S": str(a.hard_s + 600),
+                        "GS_CMD": a.cmd or HUAWEI_CMD}}
         code, d = call("PUT", f"/asks/{o['id']}/", body)
         iid = d.get("new_contract") if isinstance(d, dict) and d.get("success") else None
         if not iid:
