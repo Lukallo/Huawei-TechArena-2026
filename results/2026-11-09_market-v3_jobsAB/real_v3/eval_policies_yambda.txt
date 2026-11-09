@@ -1,0 +1,27 @@
+release=own seeds=[0, 1, 2]; non-ok runs of ours: none
+expected choice share of OUR agent (mean over seeds [min..max]); realised share in ()
+policy                             round 1                 round 2                 round 3                 round 4      mean
+baseline            0.2565 [0.255..0.258] (0.251)  0.2690 [0.268..0.270] (0.261)  0.2802 [0.276..0.283] (0.279)  0.2817 [0.278..0.284] (0.293)    0.2718
+greedy(lam=0)       0.3358 [0.331..0.339] (0.332)  0.3210 [0.316..0.329] (0.327)  0.3117 [0.309..0.315] (0.301)  0.3094 [0.307..0.314] (0.302)    0.3195
+compete(lam=0.5)    0.3318 [0.328..0.334] (0.327)  0.3163 [0.312..0.322] (0.305)  0.3105 [0.304..0.318] (0.317)  0.3051 [0.301..0.309] (0.304)    0.3159
+compete(mnl)        0.3351 [0.330..0.339] (0.329)  0.3211 [0.315..0.329] (0.326)  0.3122 [0.310..0.316] (0.303)  0.3093 [0.307..0.312] (0.301)    0.3194
+learner             0.3271 [0.325..0.331] (0.317)  0.3141 [0.310..0.319] (0.312)  0.2983 [0.285..0.323] (0.307)  0.2988 [0.285..0.318] (0.299)    0.3096
+laneA               0.3189 [0.318..0.321] (0.308)  0.3037 [0.298..0.313] (0.292)  0.3029 [0.301..0.305] (0.291)  0.3028 [0.299..0.308] (0.285)    0.3071
+laneA_2nd           0.3195 [0.316..0.322] (0.301)  0.3078 [0.303..0.312] (0.316)  0.3037 [0.298..0.308] (0.298)  0.3024 [0.295..0.307] (0.308)    0.3083
+stateless           0.3183 [0.317..0.321] (0.306)  0.3073 [0.302..0.316] (0.304)  0.3074 [0.304..0.310] (0.292)  0.3079 [0.305..0.312] (0.311)    0.3102
+paired diff greedy(lam=0) - baseline: per seed [0.0475 0.0464 0.049 ] mean +0.0476
+paired diff compete(lam=0.5) - baseline: per seed [0.0446 0.0406 0.047 ] mean +0.0441
+paired diff compete(mnl) - baseline: per seed [0.0474 0.0465 0.0489] mean +0.0476
+paired diff learner - baseline: per seed [0.0342 0.0297 0.0493] mean +0.0377
+paired diff laneA - baseline: per seed [0.0397 0.0332 0.0327] mean +0.0352
+paired diff laneA_2nd - baseline: per seed [0.0384 0.0324 0.0386] mean +0.0365
+paired diff stateless - baseline: per seed [0.042  0.0354 0.0376] mean +0.0383
+rival expected shares when facing each policy (mean over seeds and rounds):
+  baseline          rival_A 0.1490  rival_B 0.2711  rival_C 0.3081
+  greedy(lam=0)     rival_A 0.1162  rival_B 0.3294  rival_C 0.2349
+  compete(lam=0.5)  rival_A 0.1139  rival_B 0.3320  rival_C 0.2382
+  compete(mnl)      rival_A 0.1162  rival_B 0.3297  rival_C 0.2346
+  learner           rival_A 0.1240  rival_B 0.3074  rival_C 0.2590
+  laneA             rival_A 0.1220  rival_B 0.3224  rival_C 0.2485
+  laneA_2nd         rival_A 0.1189  rival_B 0.3287  rival_C 0.2441
+  stateless         rival_A 0.1197  rival_B 0.3253  rival_C 0.2448

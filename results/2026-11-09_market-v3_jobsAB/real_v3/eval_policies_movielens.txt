@@ -1,0 +1,27 @@
+release=own seeds=[0, 1, 2]; non-ok runs of ours: [('laneA', 0, 1, 'us', 0.2393, 0.2547, 'KILL@limit'), ('laneA', 0, 2, 'us', 0.2669, 0.2714, 'KILL@limit'), ('laneA', 0, 3, 'us', 0.2744, 0.2635, 'KILL@limit'), ('laneA', 0, 4, 'us', 0.2726, 0.265, 'KILL@limit'), ('laneA', 1, 1, 'us', 0.2436, 0.2489, 'KILL@limit'), ('laneA', 1, 2, 'us', 0.2673, 0.2812, 'KILL@limit'), ('laneA', 1, 3, 'us', 0.2704, 0.2573, 'KILL@limit'), ('laneA', 1, 4, 'us', 0.2838, 0.2851, 'KILL@limit'), ('laneA', 2, 1, 'us', 0.2434, 0.2363, 'KILL@limit'), ('laneA', 2, 2, 'us', 0.2616, 0.2504, 'KILL@limit'), ('laneA', 2, 3, 'us', 0.269, 0.2714, 'KILL@limit'), ('laneA', 2, 4, 'us', 0.2791, 0.2621, 'KILL@limit'), ('laneA_2nd', 0, 1, 'us', 0.2393, 0.2547, 'KILL@limit'), ('laneA_2nd', 0, 2, 'us', 0.2669, 0.2714, 'KILL@limit'), ('laneA_2nd', 0, 3, 'us', 0.2744, 0.2635, 'KILL@limit'), ('laneA_2nd', 0, 4, 'us', 0.2726, 0.265, 'KILL@limit'), ('laneA_2nd', 1, 1, 'us', 0.2436, 0.2489, 'KILL@limit'), ('laneA_2nd', 1, 2, 'us', 0.2673, 0.2812, 'KILL@limit'), ('laneA_2nd', 1, 3, 'us', 0.2704, 0.2573, 'KILL@limit'), ('laneA_2nd', 1, 4, 'us', 0.2838, 0.2851, 'KILL@limit'), ('laneA_2nd', 2, 1, 'us', 0.2434, 0.2363, 'KILL@limit'), ('laneA_2nd', 2, 2, 'us', 0.2616, 0.2504, 'KILL@limit'), ('laneA_2nd', 2, 3, 'us', 0.269, 0.2714, 'KILL@limit'), ('laneA_2nd', 2, 4, 'us', 0.2791, 0.2621, 'KILL@limit'), ('stateless', 0, 1, 'us', 0.2393, 0.2547, 'KILL@limit'), ('stateless', 0, 2, 'us', 0.2669, 0.2714, 'KILL@limit'), ('stateless', 0, 3, 'us', 0.2744, 0.2635, 'KILL@limit'), ('stateless', 0, 4, 'us', 0.2726, 0.265, 'KILL@limit'), ('stateless', 1, 1, 'us', 0.2436, 0.2489, 'KILL@limit'), ('stateless', 1, 2, 'us', 0.2673, 0.2812, 'KILL@limit'), ('stateless', 1, 3, 'us', 0.2704, 0.2573, 'KILL@limit'), ('stateless', 1, 4, 'us', 0.2838, 0.2851, 'KILL@limit'), ('stateless', 2, 1, 'us', 0.2434, 0.2363, 'KILL@limit'), ('stateless', 2, 2, 'us', 0.2616, 0.2504, 'KILL@limit'), ('stateless', 2, 3, 'us', 0.269, 0.2714, 'KILL@limit'), ('stateless', 2, 4, 'us', 0.2791, 0.2621, 'KILL@limit')]
+expected choice share of OUR agent (mean over seeds [min..max]); realised share in ()
+policy                             round 1                 round 2                 round 3                 round 4      mean
+baseline            0.2421 [0.239..0.244] (0.247)  0.2653 [0.262..0.267] (0.268)  0.2713 [0.269..0.274] (0.264)  0.2785 [0.273..0.284] (0.271)    0.2643
+greedy(lam=0)       0.2784 [0.276..0.282] (0.278)  0.2632 [0.259..0.266] (0.259)  0.2468 [0.242..0.254] (0.262)  0.2423 [0.238..0.244] (0.243)    0.2577
+compete(lam=0.5)    0.2935 [0.290..0.296] (0.307)  0.2661 [0.262..0.271] (0.264)  0.2551 [0.252..0.258] (0.257)  0.2497 [0.246..0.254] (0.251)    0.2661
+compete(mnl)        0.2903 [0.288..0.294] (0.300)  0.2700 [0.269..0.271] (0.268)  0.2566 [0.253..0.260] (0.264)  0.2523 [0.250..0.255] (0.247)    0.2673
+learner             0.2907 [0.287..0.293] (0.298)  0.2679 [0.266..0.272] (0.267)  0.2632 [0.255..0.275] (0.259)  0.2603 [0.249..0.276] (0.259)    0.2705
+laneA               0.2421 [0.239..0.244] (0.247)  0.2653 [0.262..0.267] (0.268)  0.2713 [0.269..0.274] (0.264)  0.2785 [0.273..0.284] (0.271)    0.2643
+laneA_2nd           0.2421 [0.239..0.244] (0.247)  0.2653 [0.262..0.267] (0.268)  0.2713 [0.269..0.274] (0.264)  0.2785 [0.273..0.284] (0.271)    0.2643
+stateless           0.2421 [0.239..0.244] (0.247)  0.2653 [0.262..0.267] (0.268)  0.2713 [0.269..0.274] (0.264)  0.2785 [0.273..0.284] (0.271)    0.2643
+paired diff greedy(lam=0) - baseline: per seed [-0.0046 -0.0093 -0.0059] mean -0.0066
+paired diff compete(lam=0.5) - baseline: per seed [0.0039 0.0009 0.0007] mean +0.0018
+paired diff compete(mnl) - baseline: per seed [0.0051 0.0009 0.003 ] mean +0.0030
+paired diff learner - baseline: per seed [0.0048 0.001  0.0129] mean +0.0062
+paired diff laneA - baseline: per seed [0. 0. 0.] mean +0.0000
+paired diff laneA_2nd - baseline: per seed [0. 0. 0.] mean +0.0000
+paired diff stateless - baseline: per seed [0. 0. 0.] mean +0.0000
+rival expected shares when facing each policy (mean over seeds and rounds):
+  baseline          rival_A 0.1837  rival_B 0.2597  rival_C 0.2923
+  greedy(lam=0)     rival_A 0.1532  rival_B 0.3533  rival_C 0.2358
+  compete(lam=0.5)  rival_A 0.1496  rival_B 0.3439  rival_C 0.2404
+  compete(mnl)      rival_A 0.1514  rival_B 0.3477  rival_C 0.2336
+  learner           rival_A 0.1536  rival_B 0.3265  rival_C 0.2494
+  laneA             rival_A 0.1837  rival_B 0.2597  rival_C 0.2923
+  laneA_2nd         rival_A 0.1837  rival_B 0.2597  rival_C 0.2923
+  stateless         rival_A 0.1837  rival_B 0.2597  rival_C 0.2923
