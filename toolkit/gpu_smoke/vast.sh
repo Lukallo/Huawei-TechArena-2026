@@ -26,7 +26,15 @@ fi
 [ -n "$KEY" ] || { echo "ABORT: VAST_API_KEY not found in ~/.config/ops/.env"; exit 2; }
 ( umask 077; mkdir -p "$HOME/.config/vastai"; printf '%s' "$KEY" > "$HOME/.config/vastai/vast_api_key" )
 unset KEY VAST_API_KEY
-vastai show user --raw > /dev/null 2>&1 || { echo "ABORT: Vast API key rejected (vastai show user failed)"; exit 2; }
+# vastai exits 0 even on HTTP errors, so check the payload: a valid key returns the user record with an id.
+vastai show user --raw 2>/dev/null | python3 -c "
+import json,sys
+try: d=json.load(sys.stdin)
+except Exception: sys.exit(1)
+sys.exit(0 if isinstance(d, dict) and d.get('id') and not d.get('error') else 1)" \
+  || { echo "ABORT: Vast API key rejected (vastai show user)"; exit 2; }
+CREDIT="$(vastai show user --raw 2>/dev/null | python3 -c "import json,sys; print(round(json.load(sys.stdin).get('credit') or 0,2))" 2>/dev/null || echo '?')"
+echo "Vast credit: \$$CREDIT"
 
 # ---- 1. pick the offer
 Q="gpu_name=H100_SXM num_gpus=1 verified=true rentable=true reliability>0.98 cuda_vers>=13.0 disk_space>=80 inet_down>=300 cpu_cores_effective>=16"
