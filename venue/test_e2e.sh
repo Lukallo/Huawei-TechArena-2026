@@ -320,13 +320,18 @@ value_col() {   # --value-col: maximise value x p, values from a catalogue colum
   [ -f "$E/subs/mask_value/item_value.npy" ] && grep -q '"value": "item_value.npy"' "$E/subs/mask_value/config.json"
 }
 step mask_value_col value_col
-parity() {   # port vs the market-v3 sweep code (if that commit is reachable from the source checkout)
-  local ref="$E/mv3"
-  if ! git -C "$SRC" cat-file -e 6b5496a2^{commit} 2>/dev/null; then echo "SKIP: market-v3 commit not in $SRC"; return 0; fi
-  mkdir -p "$ref" && git -C "$SRC" archive 6b5496a2 phase2 toolkit rehearsal | tar -x -C "$ref" || return 1
+parity() {   # port vs the market-v3 sweep code: this tree's own copy (main has it since #47), else commit 6b5496a2
+  local ref="$R"
+  if [ ! -f "$R/phase2/market/agents/lanea_lib.py" ]; then
+    ref="$E/mv3"
+    if ! git -C "$SRC" cat-file -e 6b5496a2^{commit} 2>/dev/null; then echo "SKIP: no market-v3 code"; return 0; fi
+    mkdir -p "$ref" && git -C "$SRC" archive 6b5496a2 phase2 toolkit rehearsal | tar -x -C "$ref" || return 1
+  fi
+  echo "reference sweep code: $ref"
   py "$R/venue/test_parity.py" --ref "$ref" --work "$E/parity"
 }
 step parity_mask_mnlclone_value parity
+step native_roundtrip_fresh_process py "$R/venue/test_native.py" --tmp "$E/native"
 
 step outdir_guard bash -c "! bash '$R/venue/run.sh' r0 '$E/mk' '$E/mk' --no-check && [ -f '$E/mk/public/history.parquet' ]"
 

@@ -48,41 +48,117 @@ def fit_model(hist, req, n_items, max_rounds=3000, device="cpu", seed=0):
     return offer.OfferModel(max_rounds=max_rounds, device=device, seed=seed).fit(rows)
 
 
-NATIVE_FILES = ("model_meta.json", "model_state.npz", "model_gbdt.txt", "model_gbdt.meta")
+NATIVE_FILES = ("model_meta.json", "model_state.npz")      # plus model_gbdt_<k>.txt / .json / .cbm per booster
+_NATIVE_CLASSES = {"offer.OfferModel", "offer.NewItemScorer"}   # the only objects load_native will rebuild
+
+
+def _encode(o, arrays, boosters, path):
+    """Python object -> JSON-able spec; numpy arrays go to `arrays`, GBDT boosters to `boosters` (native files)."""
+    if o is None or isinstance(o, (bool, int, float, str)):
+        return {"v": o}
+    if isinstance(o, np.generic):
+        return {"v": o.item()}
+    if isinstance(o, np.ndarray):
+        if o.dtype == object:
+            raise TypeError(f"export_native: object array at {path} (not native)")
+        k = f"a{len(arrays)}"
+        arrays[k] = o
+        return {"nd": k}
+    if isinstance(o, tuple):
+        return {"tuple": [_encode(x, arrays, boosters, f"{path}[{i}]") for i, x in enumerate(o)]}
+    if isinstance(o, list):
+        return {"list": [_encode(x, arrays, boosters, f"{path}[{i}]") for i, x in enumerate(o)]}
+    if isinstance(o, dict):
+        items = []
+        for k, v in o.items():
+            if not isinstance(k, (str, int)):
+                raise TypeError(f"export_native: dict key {k!r} at {path}")
+            items.append([k, _encode(v, arrays, boosters, f"{path}.{k}")])
+        return {"dict": items}
+    mod = type(o).__module__
+    name = f"{mod.split('.')[-1]}.{type(o).__name__}"
+    for prefix, lib, ext in (("lightgbm", "lgb", "txt"), ("xgboost", "xgb", "json"), ("catboost", "cat", "cbm")):
+        if mod.startswith(prefix):
+            k = f"model_gbdt_{len(boosters)}.{ext}"
+            boosters.append((k, lib, o))
+            return {"booster": k, "lib": lib}
+    if name in _NATIVE_CLASSES:
+        d = o.__getstate__() if type(o).__dict__.get("__getstate__") else dict(vars(o))
+        return {"obj": name, "attrs": _encode(d, arrays, boosters, path)}
+    if callable(o):
+        raise TypeError(f"export_native: a function at {path} cannot be stored natively (set it to None)")
+    raise TypeError(f"export_native: cannot store {type(o).__module__}.{type(o).__name__} at {path} natively")
 
 
 def export_native(m, d):
-    """OfferModel -> native files in folder d (no pickle): LightGBM text model (toolkit.gbdt.save), numpy arrays in
-    an npz (allow_pickle=False on load), and a JSON of the settings. Paths are relative to d."""
+    """Any lane A OfferModel (scorer v1 or v2, incl. the new-item scorer, typed heads and seed bags) -> native files
+    in folder d: model_meta.json (structure, settings, scalars), model_state.npz (every numpy array; loaded with
+    allow_pickle=False) and one native file per GBDT booster (LightGBM .txt, XGBoost .json, CatBoost .cbm).
+    No pickle anywhere; load_native rebuilds only whitelisted classes. Raises TypeError on anything not native."""
     import json
     import os
-
-    from toolkit import gbdt
-    st = {k: v for k, v in m.st.items() if isinstance(v, np.ndarray) and not k.startswith("_")}
-    np.savez(os.path.join(d, "model_state.npz"), **st)
-    gbdt.save(m.gbdt, os.path.join(d, "model_gbdt"))
-    meta = {"cfg": m.cfg, "gbdt_params": m.gbdt_params, "device": m.device, "max_rounds": m.max_rounds,
-            "features": m.features, "n_items": int(m.n_items), "st_n_items": int(m.st["n_items"]),
-            "best_iter": int(m.gbdt[2]), "lib": m.gbdt[0]}
+    arrays, boosters = {}, []
+    spec = _encode(m, arrays, boosters, "model")
+    np.savez(os.path.join(d, "model_state.npz"), **arrays)
+    for k, lib, b in boosters:
+        p = os.path.join(d, k)
+        if lib == "cat":
+            b.save_model(p, format="cbm")
+        else:
+            b.save_model(p)
     with open(os.path.join(d, "model_meta.json"), "w") as f:
-        json.dump(meta, f, indent=1)
+        json.dump({"format": "venue-native-2", "spec": spec}, f)
+
+
+def _decode(s, arrays, d):
+    import importlib
+    import os
+    if "v" in s:
+        return s["v"]
+    if "nd" in s:
+        return arrays[s["nd"]]
+    if "tuple" in s:
+        return tuple(_decode(x, arrays, d) for x in s["tuple"])
+    if "list" in s:
+        return [_decode(x, arrays, d) for x in s["list"]]
+    if "dict" in s:
+        return {k: _decode(v, arrays, d) for k, v in s["dict"]}
+    if "booster" in s:
+        p = os.path.join(d, s["booster"])
+        if s["lib"] == "lgb":
+            import lightgbm as lgb
+            return lgb.Booster(model_file=p)
+        if s["lib"] == "xgb":
+            import xgboost as xgb
+            b = xgb.Booster()
+            b.load_model(p)
+            return b
+        from catboost import CatBoost
+        return CatBoost().load_model(p, format="cbm")
+    if "obj" in s:
+        if s["obj"] not in _NATIVE_CLASSES:
+            raise ValueError(f"load_native: class {s['obj']} is not whitelisted")
+        mod, cls = s["obj"].split(".")
+        C = getattr(importlib.import_module(mod), cls)
+        o = C.__new__(C)
+        attrs = _decode(s["attrs"], arrays, d)
+        if C.__dict__.get("__setstate__"):
+            o.__setstate__(attrs)
+        else:
+            o.__dict__.update(attrs)
+        return o
+    raise ValueError(f"load_native: unknown spec {list(s)}")
 
 
 def load_native(d):
     import json
     import os
-
-    import offer
-    from toolkit import gbdt
     meta = json.load(open(os.path.join(d, "model_meta.json")))
-    m = offer.OfferModel.__new__(offer.OfferModel)
-    m.cfg, m.gbdt_params, m.device = meta["cfg"], meta["gbdt_params"], meta["device"]
-    m.max_rounds, m.features, m.n_items = meta["max_rounds"], meta["features"], meta["n_items"]
+    if meta.get("format") != "venue-native-2":
+        raise ValueError(f"{d}/model_meta.json: unknown format {meta.get('format')!r} (rebuild the bundle)")
     with np.load(os.path.join(d, "model_state.npz"), allow_pickle=False) as z:
-        m.st = {k: z[k] for k in z.files}
-    m.st["n_items"] = meta["st_n_items"]
-    m.gbdt = gbdt.load(os.path.join(d, "model_gbdt"))
-    return m
+        arrays = {k: z[k] for k in z.files}
+    return _decode(meta["spec"], arrays, d)
 
 
 def rival_prob(model, hs, cand, rates=None):
