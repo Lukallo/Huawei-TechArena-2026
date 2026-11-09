@@ -29,3 +29,4 @@ so the work already in flight is visible here.
 2026-11-09 15:41 | Luka (marsellus builder) | venue/ race fixes from winston (lock, naming, ckpt, guard, model_share, cores) | marsellus/venue | DONE e2e 57/57 PASS at 1d35c378; race_tests 6/6 SAFE (was 2/6)
 2026-11-09 15:57 | Luka (marsellus builder) | venue/ thread caps for polars/rayon/BLAS/jemalloc | marsellus/venue | DONE e2e 59/59 PASS at 8afabe5e; N_THREADS=1 r2 build max 7 OS threads (20 with OMP-only cap on 4 cores)
 2026-11-09 16:14 | Luka (marsellus builder) | venue/ mask (default), mnlclone, --value-col rungs + parity test vs market-v3 | marsellus/venue | DONE e2e 69/69 PASS at f27f41f8; parity 100% identical (mask/mnlclone 4 rounds x 2 worlds, value r1)
+2026-11-09 16:23 | Luka (marsellus builder) | venue/ mask baked at build time + diagnose wrapper | marsellus/venue | DONE e2e 74/74 PASS at 24a7861c; parity baked mode 100% (8/8 rounds)
