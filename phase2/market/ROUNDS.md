@@ -188,14 +188,70 @@ Share is averaged over 4 rounds. Median and worst are taken over the 21 worlds; 
   users, i.e. a twin, switch to `laneA_mnlclone` (+0.04 over laneA_mask against a twin on 6/6 seeds). With release=own
   under split credit, collisions are **invisible**: a split choice still comes back as response = 1. So do not switch
   on own-feedback alone.
+- **Extension grids** (seeds 0–2, 1000/400/400; `sweep_results/ext_C_s012.md`, `ext_B_s012.md`).
+  *Grid C: user model U1–U4 × {bots, clones} × collision rule {split, first-listed, nobody, fastest}.*
+  - Against bots, laneA_mask/learner are best in every user model and every rule (U1 0.36, U2 0.49, U3 0.43, U4 0.36).
+  - Against clones under split or first-listed, laneA_mask/learner are also best.
+  - Against clones under **nobody-wins**, a model that is NOT a clone wins: compete_mnl 0.20–0.31, L1/2nd 0.17–0.27,
+    laneA_mask 0.16–0.18. compete_mnl collapses under nobody-wins with bots (0.07) because it is a near-twin of the
+    `topscore` bot (87% collision).
+  - Against clones under **fastest-wins**, the 0.1 s re-offer baseline takes the ties from the 2 s clones (0.56–0.69).
+    That result is set entirely by our nominal latencies.
+  - The rule over C picks baseline. Every strong policy loses more than 0.010 to baseline in a clone + fastest cell.
+  - Deterministic users (U2/U3) punish not-best offers: 2nd-best, L1 and penalty lose 0.1–0.2.
+  *Grid B mechanics (paired, 3/3 seeds).*
+  - Re-offering the recent favourite loses to lane A by 0.026–0.042 under offer fatigue, click fatigue, novelty and
+    crowding.
+  - The future-value term HURTS: fv 1.0 costs −0.08..−0.17, fv 0.3 costs −0.03..−0.07.
+  - The value-weighted objective gains +0.176 when items carry values.
+  - Against adaptive clones, L1 and 2nd-best ≈ 0 and the learner gains +0.008.
+  - The rule over B picks laneA_mask.
+- **Part 3** (`SWEEP_PREREG.md` part 3; `sweep_results/part3_*`).
+  - *Offerlib fix.* `offerlib.Model._fit` (plain Newton) diverged to weights of ~1e6 in c0_hi and beta_lo. Every user
+    got the same 2–4 items, and greedy's solo choice fell to 0.05 vs 0.20 for re-offer-last. With step halving, base
+    weights are unchanged, and c0_hi / beta_lo compete reaches 0.347 / 0.311 (laneA 0.357 / 0.299): **fixed**.
+  - *KuaiRand-like worlds* (β 2, c0 2.5, γ 0.3 or 1.5; 50% of events clicked). Offerlib policies sit +0.02..+0.04
+    ABOVE baseline: the real-KuaiRand collapse is **not reproduced**. Check on muthur whether the real run's fit
+    diverged: `grep -h "compete: mode" .../us.log` (|w| > 100 means the bug). Otherwise the cause is in the fitted
+    world or the data, not in this bug.
+  - *Recent-first* (offer the best of the last 3 clicks unless lane A's top beats it by a relative margin
+    m ∈ {0.05, 0.2, 0.5}). The rule picked recentfirst.2 on select, again only through the h2_twin eligibility cell,
+    and learner on confirm, so it is **not adopted** (pre-registered: it must win both halves). Its median regret is
+    −0.015 / −0.024, and it is worst in novelty (−0.07..−0.10).
+- **Final recommendation.** Default = **stateless learner** (lane A arms, ε 0.10 in r1–2, z 1, prior = best, rejected
+  and skipped items masked), or `laneA_mask` if no exploration is wanted. Switch rules:
+  1. If the organisers say identical offers earn **nobody** anything, or (release=all) rivals offer our best item for
+     ≥ 70% of users, switch to a differentiated pick: laneA_mnlclone (+0.04 against a twin) or a non-lane-A model.
+  2. If the **fastest** answer wins ties, ship the cheapest valid offer first and upgrade only if time allows.
+  3. If items carry values, use the value-weighted objective (`pick_weighted`).
+  4. Never add the future-value bonus.
+  With release=own and split credit, a collision is invisible, so rules 1–2 need the format answer from the Challenge
+  Introduction.
+- **Re-run on the real converted worlds (muthur).** Wall time is not measured here: muthur's earlier eval_policies run
+  ×2 is a fair guess (more policies, plus lane A fits on up to 20k items). Use ≤ 16 workers: the offerlib item-item
+  matrix is dense, ~1.6 GB at 20k items.
+  ```bash
+  cd ~/work/nesto/huawei && git -C tk fetch origin && git -C tk checkout marsellus/market-v3 && git -C tk pull --ff-only
+  export TK_REPO=$PWD/tk
+  for d in movielens kuairand yambda; do
+    N_THREADS=1 $PY tk/phase2/market/eval_policies.py --out real_eval/$d --from-synth public_conv/$d --seeds 0,1,2 \
+      --workers 16 --n-req 1000 --policies "baseline,greedy(lam=0),compete(lam=0.5),compete(mnl),learner,laneA,laneA_2nd,stateless" \
+      > real_eval_$d.txt 2>&1
+    N_THREADS=1 $PY tk/phase2/market/sweep.py --out real_sweep/$d --from-synth public_conv/$d --grid R --seeds 0,1,2 \
+      --worlds base,h3_bots,h2_clones,h2_twin,release_all,v3_typed --workers 16 --threads 1 --n-req 1000 \
+      > real_sweep_$d.log 2>&1
+  done
+  grep -h "compete: mode" real_eval/kuairand/*/round*/us.log | head   # fitted weights; |w| > 100 = old divergence
+  md5sum real_eval_*.txt real_sweep/*/SWEEP.md real_sweep/*/rows.parquet
+  ```
 - **Full sweep on muthur** (48 cores, leave 2 free). All 3 grids at 2000 users, 1000 items, 1000 requests, seeds 0–5.
   Measured here: one full-size job (13 policies × 4 rounds) takes 42 s with bot rivals and 65 s with clones, on 1 thread.
   Adaptive-clone jobs (grid B) refit every round: estimate ≤ 6 min. Estimate ≈ 4 min (v3, 126 jobs) + 6 min (C, 192)
-  + 7 min (B, 42) ≈ **20 min wall, 30 min budget**, < 1 GB RAM per worker. Finished jobs are cached and re-runs
+  + 7 min (B, 42) + 2 min (R adds 2 kuai worlds and 3 policies to v3) ≈ **20 min wall, 30 min budget**, < 1 GB RAM per worker. Finished jobs are cached and re-runs
   resume. Output: `~/work/nesto/huawei/sweep_full/<grid>/SWEEP.md` + `rows.parquet`.
   ```bash
   cd ~/work/nesto/huawei && git -C tk fetch origin && git -C tk checkout marsellus/market-v3 && git -C tk pull --ff-only
-  for g in v3 C B; do N_THREADS=1 $PY tk/phase2/market/sweep.py --out sweep_full/$g --grid $g --seeds 0,1,2,3,4,5 \
+  for g in R C B; do N_THREADS=1 $PY tk/phase2/market/sweep.py --out sweep_full/$g --grid $g --seeds 0,1,2,3,4,5 \
       --workers 46 --threads 1 --users 2000 --items 1000 --n-req 1000 > sweep_full_$g.log 2>&1; done
   md5sum sweep_full/*/rows.parquet sweep_full/*/SWEEP.md
   ```
