@@ -242,6 +242,49 @@ The single-offer argmax over 50 candidates is high-variance in the GBDT fit, and
 (it ranks users against each other, which global AUC rewards and a per-user argmax ignores). Gate scorer changes on
 the paired, seed-bagged chosen rate (`gate_policy.py`), not global AUC.
 
+## 7. Taste A/B: I1 / I4 / I5 (all default OFF; gate FAILED locally)
+
+Three ideas from team ATU's public Phase 1 write-up (`github.com/jancastachova/techarena2026-atu`,
+`experiments/RESULTS.md`; ideas credited, our own code), each an `OfferModel` switch:
+* **I1** `taste="all"`: user taste = normalised mean vector of every known click (up to `LONG` = 256) instead of
+  the last 20 (aff_mean, aff_rank, taste-kNN candidates). Note: lane A never had per-user SVD factors: its
+  taste was already a mean over the last 20 clicks, so I1 is only "all clicks vs the last 20" (ATU's +0.007).
+* **I4** `vec_seeds=3`: our SVD has no seed randomness (svds' `random_state` only flips component signs: the
+  item Gram matrix is identical, `test_taste.py`), so plain seed averaging is a no-op and naive coordinate
+  averaging scrambles the vectors. The analog we tested: user-bootstrap SVD members, Procrustes-aligned to the
+  full-data SVD, averaged (`item_vectors_bag`). A single bootstrap member has mean cos 0.75 to the full SVD (rank 12
+  on sparse clicks is unstable), the 3-bag 0.85: it adds noise.
+* **I5** `extra=("repeat",)`: **lane A already has a repeat/recency feature for every user**: `in_hist` (count in
+  the last 20 clicks) and `clicks_ago` (recency position), and the last clicks lead the candidate list. Only the
+  delta was tested: count, clicks-ago, hours-since and share over the whole history (`rep_*`).
+
+Gate (`gate_taste.py`, pre-registered and pushed in b5ba2fa8 before any run; rule = its RULE string): one fit per
+seed (GBDT and I4 bootstrap seed), select seeds 0-2 / confirm 3-5; d = per-user world-MNL chosen probability of
+the single offer, idea minus control (control = base for I1 / I4; base + the same columns PERMUTED for I5 and any
+combination containing it); P = two-level bootstrap (fits x users); noise = A-vs-A |base(0-2) - base(3-5)|.
+PASS iff P >= 0.85 on both halves and D >= 2 x noise. combo = ideas with D > 0, or all three if fewer than two.
+World: `make_synth.py --seed 7` (3,000 users, 2,000 items; never used before), 4 threads on a shared 4-core box,
+46 min total (fits 4-160 s each depending on load).
+| idea | control | D (sel / conf) | P sel / conf | noise | SD per-fit D | dAUC (secondary) | verdict |
+|---|---|---|---|---|---|---|---|
+| I1 all-click taste | base | **+0.0028** (+0.0041 / +0.0015) | 0.97 / 0.79 | 0.0025 | 0.0022 | +0.0036 | FAIL |
+| I4 bagged vectors | base | -0.0248 (-0.0252 / -0.0244) | 0.00 / 0.00 | 0.0025 | 0.0027 | -0.0097 | FAIL |
+| I5 whole-history repeat | base + shuffled rep_* | -0.0107 (-0.0103 / -0.0111) | 0.00 / 0.00 | 0.0025 | 0.0017 | +0.0001 | FAIL |
+| combo = I1+I4+I5 (only I1 had D > 0) | base + shuffled rep_* | -0.0292 (-0.0318 / -0.0266) | 0.00 / 0.00 | 0.0025 | 0.0114 | -0.0071 | FAIL |
+Base chosen 0.5888 / 0.5913 (sel / conf), AUC 0.754. Ledger: `gates/ledger.jsonl`; numbers: `gates/taste_synth7.json`.
+Declared before the prereg: the design was debugged on the development world (seed 2, scratch ledger, one seed per
+half), where I4 was already ~-0.025 (alignment verified exact; I4 registered unchanged). An earlier draft of the
+gate (user-only bootstrap, no shuffled control) was replaced before the prereg after a coordinator note; it never
+produced a gate number.
+Reading (inference, not tested): I1 is the only positive (+0.003, the same order as the A-vs-A noise; AUC +0.004).
+I5 is AUC-neutral but costs 0.011 chosen rate: in this generator the repeat bonus applies only to the last 20 clicks,
+and whole-history repeat columns plausibly steer the argmax to older clicks that carry no bonus. The adapter worlds'
+listener uses the same last-20 rule, so on muthur I5 can only show its value through the real-label AUC.
+Next: the bigger seed bag and the real-data worlds on muthur (`RUN_TASTE_ON_MUTHUR.md`, pre-registered as tags
+kuairand / movielens / yambda / synth8big). Ship rule there: PASS on synth7 AND on 2 of 3 real worlds: since every
+idea FAILED on synth7, **no default flips** whatever muthur shows. A positive real-world I1 result would need a new,
+separately registered gate.
+
 ## Limitations (v2)
 
 * Synthetic only, and the generator has no typed events, time, session or position effects; the typed head, the
@@ -273,6 +316,8 @@ the paired, seed-bagged chosen rate (`gate_policy.py`), not global AUC.
 | `bench_libs.py` | cat / xgb / lgb at equal rounds |
 | `paired_policy.py` | paired listener-simulated chosen rate of two feature sets (single fit, post-hoc) |
 | `gate_policy.py` | the seed-bagged paired chosen-rate gate (`--prereg` first, commit, then run) |
+| `gate_taste.py` | taste A/B gate I1 / I4 / I5 / combo (section 7; job for muthur: `RUN_TASTE_ON_MUTHUR.md`) |
+| `test_taste.py` | unit checks for the taste switches (seconds, no data) |
 | `../../toolkit/test_gbdt.py` | all installed GBDT libraries, binary + multiclass, fallback chain, save/load |
 
 Synthetic data: `python make_synth.py --out DIR --users 3000 --items 2000 --seed S` (seed 2 = development only;
