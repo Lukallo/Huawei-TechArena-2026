@@ -116,9 +116,11 @@ works even if the venue passes no feedback at run time. Build without `--feedbac
 `ME` = **our label in the released agent column** (set it once from `head` of the file; no agent column → `--own-only`
 instead of `--self`). The build must print `mask: baked N pairs for M users from K of our rows`, with N > 0. It refuses an
 unknown label or event word and lists them: add `--map event:WORD=accept|reject` (or `--map THEIRCOL=agent`).
-**Round-1 diagnostic (`run.sh diagnose`):** act on a DEFAULT line. A SWITCH line needs a 30-second human check of the
-raw rows first. `mnlclone`: (1) the twin rival is not us under another label, (2) the reward is 0 on the collided rows,
-(3) there are no negative item ids. `--value-col`: the values are ≥ 0 and cover most items. `r0`: the speed order really
+**Round-1 diagnostic (`run.sh diagnose`):** act on a DEFAULT line. A SWITCH line (`r0`, `--value-col`) needs its 3 CHECK
+lines confirmed against the raw rows (30 s). `mnlclone` is **never** automatic: a `CANDIDATE mnlclone` line means *decide
+by hand with the laptop AI*. Ship it only if ALL hold in the latest round: (1) one rival, not us under another label, offers
+our best item to ≥ 90 % of ALL our users and ≥ 90 % of our requests; or the response AND the reward are 0 on collided rows;
+(2) no negative item ids; (3) it holds on both select/confirm halves. `--value-col`: the values are ≥ 0 and cover most items. `r0`: the speed order really
 flips between agents. Any doubt → keep `mask`.
 
 ### B. Round 1 (11:30–13:00 + 14:00–15:30; freeze 15:00)
@@ -158,9 +160,8 @@ user-model line never decides alone. Read **6 NOISE** (2 SE) first, then **4 COL
 
 | diagnose shows (beyond 2 SE) | Round 2 ships |
 |---|---|
-| collisions "nobody credited", or (release=all) rivals offer our best item to ≥ 90 % of users | `mnlclone` |
+| `CANDIDATE mnlclone` (nobody credited, or one rival = a twin) | decide by hand (rules above); default `mask` |
 | collision rule "faster" | `r0` first, then the cheapest valid upgrade |
-| best family `reoffer_last` clearly beats `laneA` | `r1 --fast` (re-offer last click, else popular) |
 | anything else, anything with `?` | `mask`. Ignore a `do:` line that says `policy`/`calibrate` |
 
 No responses yet → `mask` on the round-2 data. `--refit-out` cannot ship (writes `model.pkl`; `--from` wants native files).
