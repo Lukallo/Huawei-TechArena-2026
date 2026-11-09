@@ -211,8 +211,8 @@ def install_guard(a, out_json):
 
 
 def load_model(path):
-    """Lane A model: a venue bundle folder with native files (model_meta.json, model_state.npz, model_gbdt.txt),
-    or a .pkl (training checkpoint / older bundles)."""
+    """Lane A model: a venue bundle folder with native files (venue_offer.load_native, format venue-native-2:
+    model_meta.json, model_state.npz, model_gbdt_<k>.txt/.json/.cbm per booster), or a .pkl (training checkpoint)."""
     sys.path[:0] = [REPO, os.path.join(REPO, "phase2", "offer"), os.path.join(HERE, "agents")]
     import offer
     if path.endswith(".pkl") or (os.path.isdir(path) and not os.path.exists(os.path.join(path, "model_meta.json"))
@@ -221,11 +221,15 @@ def load_model(path):
         check_path(mp)
         return offer.OfferModel.load(mp)
     import venue_offer as vo
-    for f in vo.NATIVE_FILES:
-        check_path(os.path.join(path, f))
     if not os.path.exists(os.path.join(path, "model_meta.json")):
         raise SystemExit(f"--model {path}: no model_meta.json (native bundle) and no model.pkl")
-    return vo.load_native(path)
+    # booster files are read by native code (LightGBM / XGBoost / CatBoost): checked explicitly under --guard
+    for f in list(vo.NATIVE_FILES) + sorted(x for x in os.listdir(path) if x.startswith("model_gbdt")):
+        check_path(os.path.join(path, f))
+    try:
+        return vo.load_native(path)
+    except ValueError as e:      # e.g. an older bundle format: say so instead of a traceback
+        raise SystemExit(f"--model {path}: {e}")
 
 
 def _read_table(path):
@@ -1870,9 +1874,12 @@ def refit(model, F, hist_rows, item, label, users, out_dir):
     from toolkit import gbdt
     import offer
     hs = [[(i, t, 1) for i, t in zip(*hist_rows[k])] if hist_rows[k] is not None else [] for k in F]
-    H, N = offer.pad_histories(model._known(hs), offer.HL, model.cfg["use_neg"])
     cand = np.where(item[F] < model.n_items, item[F], -1)[:, None]
-    X = model._matrix(model._features(model.st, H, cand, N))
+    if hasattr(model, "_hb") and hasattr(model, "_X"):       # scorer v2: HistBatch + typed feature matrix
+        X = model._X(model.st, model._hb(hs), cand)
+    else:                                                     # scorer v1 (older checkpoints)
+        H, N = offer.pad_histories(model._known(hs), offer.HL, model.cfg["use_neg"])
+        X = model._matrix(model._features(model.st, H, cand, N))
     y = label[F].astype(np.float32)
     fold = (np.unique(users[F], return_inverse=True)[1] * 2654435761 % 2**32) % 2
     prm = dict(num_leaves=15, min_data_in_leaf=100, learning_rate=0.05, feature_fraction=0.8)
@@ -1891,9 +1898,16 @@ def refit(model, F, hist_rows, item, label, users, out_dir):
     out = {"n": int(len(y)), "cv_auc_refit": r4(auc(pred, y)), "auc_laneA_asis": r4(auc(np.nan_to_num(base_p, nan=-1), y)),
            "trees": its}
     if out_dir:
+        if getattr(model, "task", "binary") != "binary":
+            # a typed (multiclass) scorer cannot take a binary 'picked' booster in place: report only
+            out["saved"] = None
+            out["note"] = f"--refit-out skipped: the model is a {model.task} typed scorer (refit is informational)"
+            return out
         full = gbdt.fit(X, y, None, None, device="cpu", params=dict(prm, n=max(int(np.mean(its)), 20)), rounds=600)
         m2 = copy.copy(model)
         m2.gbdt = full
+        if getattr(model, "gbdt_bag", None) is not None:
+            m2.gbdt_bag = [full]
         os.makedirs(out_dir, exist_ok=True)
         import venue_offer as vo
         vo.export_native(m2, out_dir)               # native files: `run.sh policy|calibrate ... --from out_dir`
