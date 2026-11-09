@@ -3,4 +3,4 @@ import os
 
 print(" ".join(f"{k}={os.environ.get(k)}" for k in ("N_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS",
                                                       "OPENBLAS_NUM_THREADS", "POLARS_MAX_THREADS",
-                                                      "RAYON_NUM_THREADS")), flush=True)
+                                                      "RAYON_NUM_THREADS", "_RJEM_MALLOC_CONF")), flush=True)

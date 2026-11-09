@@ -6,13 +6,19 @@ import sys
 
 THREAD_VARS = ("N_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS", "POLARS_MAX_THREADS",
                "RAYON_NUM_THREADS")
+# polars' jemalloc starts one background thread per CPU unless told not to (venue finding, 9 Nov)
+JEMALLOC = ("_RJEM_MALLOC_CONF", "background_thread:false")
+
+
+def cap_env(n):
+    """The env entries that cap a process at n threads (for subprocess env dicts)."""
+    return {**{k: str(int(n)) for k in THREAD_VARS}, JEMALLOC[0]: JEMALLOC[1]}
 
 
 def cap_threads(n):
     """Cap every pool (LightGBM via N_THREADS/OMP, BLAS, polars/rayon) at n for this process's later imports and for
     every child it starts (spawned workers and agent subprocesses inherit os.environ)."""
-    for k in THREAD_VARS:
-        os.environ[k] = str(int(n))
+    os.environ.update(cap_env(n))
 
 
 def early_threads(default=None):

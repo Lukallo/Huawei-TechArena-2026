@@ -304,12 +304,12 @@ def v3_tests(tmp):
     from concurrent.futures import ProcessPoolExecutor
     import threadcap
     import sweep
-    saved = {k: os.environ.get(k) for k in threadcap.THREAD_VARS}
+    saved = {k: os.environ.get(k) for k in threadcap.THREAD_VARS + (threadcap.JEMALLOC[0],)}
     try:
         res_t = {}
         for n in (None, 1):
             if n is None:
-                for k in threadcap.THREAD_VARS:
+                for k in threadcap.THREAD_VARS + (threadcap.JEMALLOC[0],):
                     os.environ.pop(k, None)
             else:
                 threadcap.cap_threads(n)
@@ -321,16 +321,17 @@ def v3_tests(tmp):
                 os.environ.pop(k, None)
             else:
                 os.environ[k] = v
-    check("thread caps: a spawned sweep worker capped at 1 has a polars pool of 1 and <= 8 OS threads",
-          res_t[1][0] == 1 and res_t[1][1] <= 8 and (res_t[None][0] == 1 or res_t[1][1] < res_t[None][1]),
+    check("thread caps: a spawned sweep worker capped at 1 has a polars pool of 1 and <= 5 OS threads (jemalloc off)",
+          res_t[1][0] == 1 and res_t[1][1] <= 5 and (res_t[None][0] == 1 or res_t[1][1] < res_t[None][1]),
           f"capped (pool, threads) {res_t[1]}, uncapped {res_t[None]}")
     lg_path = os.path.join(tmp, "envprobe.log")
     sim.run_agent(f"{TS}/envprobe", os.path.join(m, "round1", "requests.jsonl"),
                   os.path.join(m, "public", "history.parquet"), os.path.join(m, "round1", "feedback_sl.parquet"),
                   os.path.join(tmp, "envprobe.csv"), 30, cores=1, log=lg_path)
     got_env = open(lg_path).read().split()
-    check("run_round agents with --cores 1 get every thread cap (polars / rayon / BLAS / OMP)",
-          all(f"{k}=1" in got_env for k in threadcap.THREAD_VARS), " ".join(got_env))
+    check("run_round agents with --cores 1 get every thread cap (polars / rayon / BLAS / OMP / jemalloc)",
+          all(f"{k}=1" in got_env for k in threadcap.THREAD_VARS)
+          and "_RJEM_MALLOC_CONF=background_thread:false" in got_env, " ".join(got_env))
 
     # 9. clone rivals: an exact twin of lane A collides with our lane A agent on every offer
     m6 = os.path.join(tmp, "m6")

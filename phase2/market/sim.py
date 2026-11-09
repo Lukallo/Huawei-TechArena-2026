@@ -715,8 +715,8 @@ def run_agent(sub_dir, req, hist, fb, out, limit, cores=0, log=None, extra=()):
     token = uuid.uuid4().hex
     env = dict(os.environ, TIME_LIMIT_S=str(limit), REHEARSAL_RUN=token)
     if cores and cores > 0:  # never set an empty N_THREADS: int("") crashes toolkit.gbdt
-        env.update({k: str(cores) for k in ("N_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS",
-                                            "OPENBLAS_NUM_THREADS", "POLARS_MAX_THREADS", "RAYON_NUM_THREADS")})
+        from threadcap import cap_env
+        env.update(cap_env(cores))      # OMP/MKL/OPENBLAS/polars/rayon caps + no jemalloc background threads
     lf = open(log, "w") if log else subprocess.DEVNULL
     t = time.monotonic()
     status = "ok"

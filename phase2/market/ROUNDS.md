@@ -265,7 +265,8 @@ Share is averaged over 4 rounds. Median and worst are taken over the 21 worlds; 
   Adaptive-clone jobs (grid B) refit every round: estimate ≤ 6 min. Estimate ≈ 4 min (v3, 126 jobs) + 6 min (C, 192)
   + 7 min (B, 42) + 2 min (R adds 2 kuai worlds and 3 policies to v3) ≈ **20 min wall, 30 min budget**, < 1 GB RAM per worker. Finished jobs are cached and re-runs
   resume. Output: `~/work/nesto/huawei/sweep_full/<grid>/SWEEP.md` + `rows.parquet`. `--threads N` now sets N_THREADS, OMP,
-  MKL, OPENBLAS, POLARS_MAX_THREADS and RAYON_NUM_THREADS before polars is imported (`threadcap.py`; muthur 9 Nov saw
+  MKL, OPENBLAS, POLARS_MAX_THREADS, RAYON_NUM_THREADS and _RJEM_MALLOC_CONF=background_thread:false before polars is
+  imported (`threadcap.py`; muthur 9 Nov saw
   134 threads per worker without the polars/rayon caps). No manual exports are needed.
   ```bash
   cd ~/work/nesto/huawei && git -C tk fetch origin && git -C tk checkout marsellus/market-v3 && git -C tk pull --ff-only
