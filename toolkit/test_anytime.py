@@ -213,6 +213,58 @@ def test_t0_defaults_to_process_start():
     assert age >= 0
 
 
+def test_order_value_first_partial_upgrade():
+    # value-ordered anytime: under a deadline the rows listed FIRST in `order` get the better stage; the file keeps
+    # the original row order and every row is present
+    X = _X()
+    order = np.argsort(-X[:, 0])                         # "most valuable" = largest first column
+    with tempfile.TemporaryDirectory() as d:
+        p = os.path.join(d, "o.csv")
+        seen = []
+
+        def b(x):
+            seen.append(x[:, 0].copy())
+            time.sleep(5e-5 * len(x))
+            return np.ones(len(x))
+        rep = run_anytime(X, [Stage("a", _slow(0, 0.0)), Stage("b", b)], p, budget_s=1.5, safety_s=0.1,
+                          chunk_rows=5_000, t0=time.monotonic(), verbose=False, order=order)
+        ids, v = _read(p)
+        assert ids == list(range(N))
+        up = v == 1.0
+        assert 0 < up.sum() < N, rep
+        # every upgraded row is more valuable than every row left at stage a
+        assert X[up, 0].min() >= X[~up, 0].max()
+        # stage b saw rows in the given order (the pilot slice re-runs the first rows, so check per call)
+        assert all(np.all(np.diff(s) <= 0) for s in seen) and seen[0][0] == X[:, 0].max()
+
+
+def test_order_full_run_matches_unordered_and_rejects_bad_order():
+    X = _X()
+    f = lambda x: x[:, 1] * 2  # noqa: E731
+    with tempfile.TemporaryDirectory() as d:
+        p1, p2 = os.path.join(d, "a.csv"), os.path.join(d, "b.csv")
+        run_anytime(X, [Stage("a", _slow(0, 0.0)), Stage("b", f)], p1, budget_s=30, safety_s=1,
+                    t0=time.monotonic(), verbose=False)
+        run_anytime(X, [Stage("a", _slow(0, 0.0)), Stage("b", f)], p2, budget_s=30, safety_s=1,
+                    t0=time.monotonic(), verbose=False, order=np.random.default_rng(0).permutation(N))
+        assert open(p1).read() == open(p2).read()
+        try:
+            run_anytime(X, [Stage("a", f)], p1, budget_s=5, order=np.zeros(N, int), verbose=False)
+            raise AssertionError("bad order accepted")
+        except ValueError:
+            pass
+
+
+def test_csv_int_format():
+    with tempfile.TemporaryDirectory() as d:
+        p = os.path.join(d, "o.csv")
+        run_anytime(np.arange(10), [Stage("a", lambda x: x * 1000 + 7.0)], p, budget_s=10, safety_s=1,
+                    ids=np.arange(10) + 5, header=("user_id", "item_id"), fmt="csv_int", verbose=False,
+                    t0=time.monotonic())
+        rows = open(p).read().splitlines()
+        assert rows[0] == "user_id,item_id" and rows[1] == "5,7" and rows[-1] == "14,9007"
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):
