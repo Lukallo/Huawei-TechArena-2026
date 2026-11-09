@@ -4,7 +4,8 @@
 # everything after that runs from the unpacked bundle, typed as the README says. PASS / FAIL per step + a table.
 #   bundle -> verify -> bootstrap -> profile --vm -> make_synth (3000 users, 2000 items) -> market init -> profile ->
 #   detach semantics -> run.sh for every rung -> check.sh (isolated) on every bundle -> audit / manifest / naming /
-#   scores.tsv / value-ordered anytime -> stdlib r0lite -> market rounds (r2, calibrate on round-1 responses, learn).
+#   scores.tsv / value-ordered anytime -> stdlib r0lite -> market rounds (r2, run.sh diagnose on the round-1
+#   responses, calibrate on round-1 responses, learn).
 # E2E_DIR defaults to ~/venue_e2e (deleted and recreated; it must be empty or an earlier e2e dir).
 # Inherits VENUE_PY / VENUE_OFFLINE / VENUE_WHEELHOUSE / N_THREADS (e.g. VENUE_PY=~/venv/bin/python N_THREADS=2).
 # With VENUE_PY set, VENUE_OFFLINE is forced to 1 (never pip-install into someone's existing python).
@@ -210,6 +211,20 @@ round_ok() {   # round N SUB: run a market round and require status ok for us
 step market_round1_r2 round_ok 1 "$E/subs/r2"
 step run_calibrate bash "$R/venue/run.sh" calibrate "$D" "$E/subs/calibrate" --limit $LIMIT --from "$E/subs/r2" \
      --feedback "$E/mk/released/us" --requests "$E/mk"
+step diagnose_r1 bash "$R/venue/run.sh" diagnose "$E/mk/released/us" --model "$E/subs/r2" --requests "$E/mk/round1" \
+     --data "$D" --json "$E/logs/diagnose_r1.json" --limit $LIMIT --subs "$E/subs/diag_do"
+# decision #46: the summary's first line is the POLICY word alone, and it is always mask
+step diagnose_policy_line bash -c "grep -A1 '^=====' '$E/logs/diagnose_r1.log' | grep -m1 -v '^=====' | grep -qx 'POLICY: mask (DEFAULT)'"
+step diagnose_adversarial py "$R/venue/test_adversarial.py" --out "$E/diag_adversarial"   # 100 review cases, ~2 min
+diag_do() {   # the printed `do:` command runs VERBATIM (absolute paths, quoted, real round + limit) and bakes a mask
+  local c
+  c=$(py -c 'import json,sys; print(json.load(open(sys.argv[1]))["7_policy"]["policy"]["command"])' \
+      "$E/logs/diagnose_r1.json") || return 1
+  echo "command: $c --no-check"
+  eval "$c --no-check"
+}
+step diagnose_do_line_runs diag_do
+step diagnose_do_line_bakes grep_ok "baked [1-9][0-9]* pairs" diagnose_do_line_runs
 step market_round2_calib round_ok 2 "$E/subs/calibrate"
 step market_round3_learn round_ok 3 "$E/subs/learn"
 round_retry_ok() {   # re-run round N (same users, rivals, noise) with another bundle
@@ -304,7 +319,8 @@ step profile_short_history bash -c "bash '$R/venue/profile.sh' '$D' | grep -q 'N
 step profile_depth_line bash -c "bash '$R/venue/profile.sh' '$D' | grep -qE 'events per user median [0-9.]+ / p10 [0-9.]+, span [0-9.]+ days'"
 step profile_deep_no_short_warn bash -c "out=\$(bash '$R/venue/profile.sh' '$E/qd/deep'); echo \"\$out\" | grep 'history depth'; ! echo \"\$out\" | grep -qE 'WARN short history|NOTE thin history'"
 diag() { local o rc; o=$(bash "$R/venue/run.sh" diagnose 2>&1); rc=$?; echo "$o"
-  if [ -f "$R/venue/diagnose.py" ]; then return $rc; fi
+  # with diagnose.py: no arguments = usage (exit 2, prints the diagnose RESPONSES line); without: a clear refusal
+  if [ -f "$R/venue/diagnose.py" ]; then [ $rc = 2 ] && echo "$o" | grep -q "diagnose RESPONSES"; return; fi
   [ $rc = 2 ] && echo "$o" | grep -q "diagnose not in this bundle"; }
 step run_sh_diagnose_wrapper diag
 step mask_used_feedback bash -c "grep -h 'mask: ' '$E/mk/round4/us.log' | grep -vq 'mask: 0 rejected'"
