@@ -357,6 +357,23 @@ def coclick(u, i, n_users, n_items, top=20):
     return keys, C.data.astype(F32), nb
 
 
+DENSE_PAIRS = 25_000_000     # co-click lookups use a dense n_items^2 float32 table up to this size (100 MB)
+
+
+def _cooc_lookup(st, q):
+    """Co-click count for pair keys q = a * n_items + b. Dense table (built lazily, not pickled) for small
+    catalogues, binary search otherwise."""
+    ni = st["n_items"]
+    if ni * ni <= DENSE_PAIRS:
+        D = st.get("_cooc_dense")
+        if D is None:
+            D = np.zeros(ni * ni, F32)
+            D[st["cooc_keys"]] = st["cooc_val"]
+            st["_cooc_dense"] = D
+        return D[q]
+    return _pair_lookup(st["cooc_keys"], st["cooc_val"], q)
+
+
 def _pair_lookup(keys, vals, q):
     """vals[keys == q] (0 where absent); keys sorted int64."""
     if len(keys) == 0:
@@ -536,6 +553,12 @@ class OfferModel:
         self.new = NewItemScorer(new_window_days, meta) if new_items else None
         self.classes = [SKIP, PLAY]          # typed head: response codes in class order (binary: skip / play)
 
+    def __getstate__(self):                  # the dense co-click table is a cache: rebuilt on first use
+        d = dict(self.__dict__)
+        if isinstance(d.get("st"), dict) and "_cooc_dense" in d["st"]:
+            d["st"] = {k: v for k, v in d["st"].items() if k != "_cooc_dense"}
+        return d
+
     def __setstate__(self, d):               # v1 pickles: fill the new fields
         self.__dict__.update(d)
         self.cfg.setdefault("extra", ())
@@ -612,7 +635,7 @@ class OfferModel:
         f["hist_uniq"] = np.repeat(hu[:, None], k, 1)
         ni = st["n_items"]
         pk = (np.maximum(H, 0)[:, None, :].astype(np.int64) * ni + cs[:, :, None])  # (n, k, HL)
-        cv_ = _pair_lookup(st["cooc_keys"], st["cooc_val"], pk) * ok[:, None, :]
+        cv_ = _cooc_lookup(st, pk) * ok[:, None, :]
         f["cooc_sum"] = cv_.sum(2)
         f["cooc_norm"] = f["cooc_sum"] / np.sqrt(st["clk"][cs] + 1.0) / np.sqrt(hl[:, None] + 1.0)
         its = item_stats if item_stats is not None else self._item_stat_feats(st, cs.ravel())
@@ -657,7 +680,7 @@ class OfferModel:
             f["n_clk_all"] = rep(np.log1p(nclk))
             f["in_hist_all"] = eqc.sum(2).astype(F32)
             pk = np.maximum(C, 0)[:, None, :].astype(np.int64) * ni + cs[:, :, None]
-            co = (_pair_lookup(st["cooc_keys"], st["cooc_val"], pk) * okc[:, None, :]).sum(2)
+            co = (_cooc_lookup(st, pk) * okc[:, None, :]).sum(2)
             f["cooc_all"] = co / np.sqrt(st["clk"][cs] + 1.0) / np.sqrt(nclk[:, None] + 1.0)
         # distinct event times (clicks and negatives), ascending, -1 padded first
         Tall = np.sort(np.concatenate([np.where(okc, CT, -1), np.where(okn, NT, -1)], 1), axis=1)
