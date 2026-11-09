@@ -27,3 +27,4 @@ so the work already in flight is visible here.
 2026-11-09 13:48 | Luka (marsellus builder) | venue/ readiness batch A6 A7 B5 C1 C2 C3 + value-ordered anytime (toolkit/anytime order=) | marsellus/venue | DONE e2e 50/50 PASS at 116c11d1; anytime 19/19, market 31/31; unreviewed
 2026-11-09 14:25 | Luka (marsellus builder) | venue/ check scratch-folder collision fix | marsellus/venue | DONE e2e 51/51 PASS at f1b5a9cf (4 concurrent checks)
 2026-11-09 15:41 | Luka (marsellus builder) | venue/ race fixes from winston (lock, naming, ckpt, guard, model_share, cores) | marsellus/venue | DONE e2e 57/57 PASS at 1d35c378; race_tests 6/6 SAFE (was 2/6)
+2026-11-09 15:57 | Luka (marsellus builder) | venue/ thread caps for polars/rayon/BLAS/jemalloc | marsellus/venue | DONE e2e 59/59 PASS at 8afabe5e; N_THREADS=1 r2 build max 7 OS threads (20 with OMP-only cap on 4 cores)
