@@ -108,8 +108,9 @@ bash venue/run.sh r0 ~/data ~/subs --round $N --limit $L        # CHECK PASS →
 **Plan C** (no venv, pip blocked): `VENUE_PY=$(command -v python3) bash venue/run.sh r0lite ~/raw ~/subs/r0lite --limit $L`
 (stdlib only; reads csv/tsv/jsonl, not parquet) → submit; then `VENUE_PY=$(command -v python3) bash venue/bootstrap.sh`.
 Our agents follow our contract (`agent.py --requests --history --feedback --out` → `user_id,item_id` lines). If the
-venue's differs, the AI writes a thin wrapper; `check.sh` only proves our contract. **`mask` reads our released feedback
-from the `--feedback` file the harness passes at run time**: if the venue passes none, `mask` = plain lane A (r2).
+venue's differs, the AI writes a thin wrapper; `check.sh` only proves our contract. **`mask` bakes our released rejections
+into the bundle at BUILD time** (`--feedback F` = the released-responses file(s), comma-separated; `masked.npz`), so it
+works even if the venue passes no feedback at run time. Build without `--feedback` → `WARN: mask == r2`: fine in round 1 only.
 
 ### B. Round 1 (11:30–13:00 + 14:00–15:30; freeze 15:00)
 ```bash
@@ -159,13 +160,14 @@ No responses yet → `mask` on the round-2 data. `--refit-out` cannot ship (writ
 ```bash
 N=2; $PY ~/adapt.py ~/raw2 ~/data && bash venue/profile.sh ~/data   # only if new data came; else skip
 bash venue/run.sh r0 ~/data ~/subs --round $N --limit $L        # safety net first, every round → SUBMIT
-bash venue/run.sh mask ~/data ~/subs --round $N --limit $L      # or the rung table C chose
+F=<released responses, rounds 1..N-1, comma-separated>        # wherever the organisers put them
+bash venue/run.sh mask ~/data ~/subs --round $N --limit $L --feedback $F   # or the rung table C chose; must NOT print WARN mask == r2
 B=$(last mask); bash venue/check.sh $B --limit $L && head -20 $B/BUILD.json   # freeze → box E → SUBMIT
 ```
 
 ### E. Overnight (Sat 19:00 → Sun 10:00; launch by 20:30, hard stop 01:00)
-VM, only if jobs may run overnight: `bash venue/run.sh mask ~/data ~/subs --round 3 --limit $L --detach` on the data with
-the released rounds appended (nothing heavier is wired into run.sh: `r3`/`r4` build r2). Before bed `cat` the status
+VM, only if jobs may run overnight: `bash venue/run.sh mask ~/data ~/subs --round 3 --limit $L --feedback $F --detach` on the data
+with the released rounds appended and `F` = the round 1–2 responses (nothing heavier is wired into run.sh: `r3`/`r4` build r2). Before bed `cat` the status
 file it printed: RUNNING. Laptop (data stays on the VM unless A1 allows): paste `diag_r1.txt` + `diag_r2.txt` to the AI
 and answer in writing: does a switch rule hold on BOTH rounds (> 2 SE)? Did our share move with the rung or within
 noise? Which single change for round 3, with its pre-registered gate? Round-3 code only if a rule holds; it comes as a
@@ -173,10 +175,12 @@ new tarball (`make_tarball.sh`, scp, `md5sum -c`, unpack into a fresh `~/v2/`). 
 
 ### F. Round 3 (Sun 10:00–13:00; freeze 12:30) and Round 4 (14:00–16:00; freeze 15:30)
 R3: status file says `DONE exit=0` → `N=3; B=$(last mask); bash venue/check.sh $B --limit $L` → box E → SUBMIT.
-**R4 = the R3 bundle, frozen** (`mask` reads the newest feedback at run time, so nothing to rebuild), plus small gated
-changes only (the deck is finished first):
+**R4 = the R3 recipe, frozen**, rebuilt only to bake in the round-3 responses (the mask is fixed at build time), plus
+small gated changes only (the deck is finished first). No round-3 responses yet → submit the R3 bundle as it is:
 ```bash
-N=4; L=<round-4 limit>; bash venue/check.sh <R3 bundle> --limit $L --n-req 50000   # PASS at the real size? → SUBMIT
+N=4; L=<round-4 limit>; F=<responses rounds 1-3>
+bash venue/run.sh mask ~/data ~/subs --round 4 --limit $L --feedback $F    # same rung as R3
+B=$(last mask); bash venue/check.sh $B --limit $L --n-req 50000             # PASS at the real size? → SUBMIT
 ```
 WARN at the new limit → `bash venue/run.sh mask ~/data ~/subs --round 4 --limit $L --fast`. No new rung in round 4.
 

@@ -133,7 +133,7 @@ calibration). Training is cached in `~/venue_work/ckpt` keyed by data + code md5
 
 Rungs: `r0` popularity · `r1` co-click/CTR model + rival-aware MNL (`--fast` = re-offer last click) · `r2` lane A
 best item · **`mask` = the default**: the r2 model, offering lane A's best item after masking the items this user
-rejected or skipped from us (read from the released feedback file the harness passes at run time; `--value-col COL`
+rejected or skipped from us (baked into the bundle at build time from `--feedback F`, our released responses; `--value-col COL`
 maximises value × p) · `mnlclone` (switch rule: a clone/twin takes our best item, so offer the uncontested 2nd/3rd when
 MNL credit says so) · `policy` r2 + MNL expected credit vs heuristic rivals · `calibrate` r2 + Platt/isotonic map
 fitted on released responses · `learn` IPS bandit over offer rules · `r3`/`r4` NOT built (they build r2 and say so).
@@ -147,8 +147,10 @@ bash venue/run.sh mask ~/walk/mk/public ~/walk/subs --round 1 --limit 60 --detac
 cat ~/walk/vw/scores.tsv                                                      # one line per check
 ```
 **On the day.** `BUILD FAILED` leaves the previous bundle untouched: ship r0, paste the error to the AI. Two builds at
-once split the cores (it warns). Data with ≤ 3 days of history: lane A is near chance (AUC 0.50–0.57), ship r1. If the venue harness passes no
-feedback file at run time, `mask` behaves exactly like `r2`. `N_THREADS` caps every thread pool (LightGBM, BLAS, polars).
+once split the cores (it warns). Data with ≤ 3 days of history: lane A is near chance (AUC 0.50–0.57), ship r1. A `mask` build without
+`--feedback` prints `WARN: mask == r2 (no feedback baked in)`: expected in round 1, a mistake from round 2 on. The mask is
+baked at build time, so it works even if the venue passes no feedback at run time; rebuild each round (≈ 7 s, it reuses
+the r2 checkpoint) to bake in the newest responses. `N_THREADS` caps every thread pool (LightGBM, BLAS, polars).
 `--fast` retrains (different checkpoint), so it is not faster to build, only to run.
 
 ## 8. Lane A, the scorer inside r2: `phase2/offer/offer.py`, `serve.py` (6 min) — `marsellus/scorer-v2` 6984256a
