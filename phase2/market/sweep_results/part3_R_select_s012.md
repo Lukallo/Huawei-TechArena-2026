@@ -15,7 +15,7 @@ Seeds [0, 1, 2]. Cell = our expected choice share (sum of MNL probabilities with
 | popbias | 0.277 | 0.328 | 0.309 | 0.288 | 0.328 | 0.431 | **0.440** | 0.434 | 0.366 | 0.336 | 0.406 | 0.369 | 0.402 | 0.436 | 0.425 | 0.406 |
 | novelty | 0.231 | 0.330 | 0.331 | 0.334 | 0.330 | 0.390 | 0.381 | 0.393 | 0.378 | 0.376 | 0.393 | **0.396** | 0.378 | 0.373 | 0.331 | 0.299 |
 | hist_short | 0.336 | **0.358** | 0.354 | 0.356 | 0.356 | 0.357 | 0.343 | 0.356 | 0.329 | 0.323 | 0.320 | 0.316 | 0.330 | 0.344 | 0.342 | 0.343 |
-| hist_long | 0.322 | 0.390 | 0.400 | 0.393 | 0.394 | 0.475 | 0.481 | 0.481 | 0.454 | 0.434 | 0.460 | 0.450 | 0.454 | **0.483** | 0.468 | 0.444 |
+| hist_long | 0.322 | 0.389 | 0.400 | 0.394 | 0.393 | 0.474 | 0.478 | 0.476 | 0.451 | 0.432 | 0.460 | 0.449 | 0.451 | **0.481** | 0.467 | 0.443 |
 | cold20 | 0.315 | 0.350 | 0.350 | 0.348 | 0.348 | 0.394 | 0.383 | **0.394** | 0.370 | 0.354 | 0.372 | 0.363 | 0.370 | 0.383 | 0.375 | 0.369 |
 | cold50 | 0.294 | 0.311 | 0.308 | 0.307 | 0.310 | 0.341 | 0.338 | **0.349** | 0.312 | 0.309 | 0.323 | 0.318 | 0.312 | 0.339 | 0.338 | 0.337 |
 | h3_bots | 0.391 | 0.301 | 0.326 | 0.333 | 0.314 | 0.427 | 0.424 | **0.429** | 0.402 | 0.375 | 0.398 | 0.386 | 0.403 | 0.427 | 0.428 | 0.418 |
@@ -39,7 +39,7 @@ Seeds [0, 1, 2]. Cell = our expected choice share (sum of MNL probabilities with
 | recentfirst.05 | 0.383 | 0.284 (kuai_weak) | -0.010 | -0.072 (h2_twin) | -0.043 | 0.404 |
 | recentfirst.2 | 0.375 | 0.288 (kuai_weak) | -0.015 | -0.066 (novelty) | -0.006 | 0.386 |
 | laneA_mnlclone | 0.378 | 0.286 (kuai_weak) | -0.021 | -0.038 (popbias) | -0.006 | 0.398 |
-| laneA_pen.5 | 0.383 | 0.280 (kuai_weak) | -0.022 | -0.064 (h2_twin) | -0.034 | 0.419 |
+| laneA_pen.5 | 0.383 | 0.280 (kuai_weak) | -0.021 | -0.064 (h2_twin) | -0.034 | 0.419 |
 | laneA_2nd | 0.372 | 0.286 (kuai_weak) | -0.022 | -0.074 (popbias) | -0.008 | 0.398 |
 | recentfirst.5 | 0.369 | 0.288 (kuai_weak) | -0.025 | -0.097 (novelty) | +0.001 | 0.376 |
 | laneA_pen1 | 0.369 | 0.277 (kuai_weak) | -0.027 | -0.071 (popbias) | -0.027 | 0.411 |
@@ -81,7 +81,7 @@ Collision rate of each policy (share of our offers that some rival also offered)
 | popbias | 0.74 | 0.38 | 0.09 | 0.02 | 0.36 | 0.47 | 0.49 | 0.47 | 0.28 | 0.21 | 0.22 | 0.09 | 0.37 | 0.50 | 0.52 | 0.53 |
 | novelty | 0.71 | 0.12 | 0.07 | 0.04 | 0.09 | 0.08 | 0.07 | 0.07 | 0.06 | 0.06 | 0.02 | 0.02 | 0.06 | 0.10 | 0.19 | 0.28 |
 | hist_short | 0.72 | 0.09 | 0.05 | 0.04 | 0.07 | 0.46 | 0.46 | 0.42 | 0.23 | 0.18 | 0.08 | 0.06 | 0.24 | 0.49 | 0.51 | 0.52 |
-| hist_long | 0.70 | 0.15 | 0.08 | 0.04 | 0.13 | 0.24 | 0.26 | 0.26 | 0.18 | 0.14 | 0.04 | 0.02 | 0.18 | 0.30 | 0.36 | 0.39 |
+| hist_long | 0.70 | 0.15 | 0.08 | 0.04 | 0.13 | 0.23 | 0.21 | 0.22 | 0.17 | 0.14 | 0.04 | 0.03 | 0.17 | 0.27 | 0.35 | 0.38 |
 | cold20 | 0.72 | 0.09 | 0.06 | 0.04 | 0.08 | 0.33 | 0.37 | 0.33 | 0.17 | 0.14 | 0.07 | 0.04 | 0.18 | 0.38 | 0.41 | 0.43 |
 | cold50 | 0.75 | 0.06 | 0.05 | 0.03 | 0.06 | 0.26 | 0.29 | 0.30 | 0.25 | 0.16 | 0.10 | 0.04 | 0.25 | 0.31 | 0.33 | 0.33 |
 | h3_bots | 0.04 | 1.00 | 0.66 | 0.45 | 0.88 | 0.14 | 0.14 | 0.14 | 0.15 | 0.15 | 0.16 | 0.14 | 0.15 | 0.12 | 0.09 | 0.08 |
@@ -107,7 +107,7 @@ Collision rate of each policy (share of our offers that some rival also offered)
 - popbias: laneA 0.440, recentfirst.05 0.436, laneA_mask 0.434; chosen default recentfirst.2 0.425
 - novelty: laneA_pen1 0.396, laneA_pen.5 0.393, laneA_mask 0.393; chosen default recentfirst.2 0.331
 - hist_short: greedy 0.358, learner 0.357, compete_mnl 0.356; chosen default recentfirst.2 0.342
-- hist_long: recentfirst.05 0.483, laneA 0.481, laneA_mask 0.481; chosen default recentfirst.2 0.468
+- hist_long: recentfirst.05 0.481, laneA 0.478, laneA_mask 0.476; chosen default recentfirst.2 0.467
 - cold20: laneA_mask 0.394, learner 0.394, recentfirst.05 0.383; chosen default recentfirst.2 0.375
 - cold50: laneA_mask 0.349, learner 0.341, recentfirst.05 0.339; chosen default recentfirst.2 0.338
 - h3_bots: laneA_mask 0.429, recentfirst.2 0.428, learner 0.427; chosen default recentfirst.2 0.428

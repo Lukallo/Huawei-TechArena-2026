@@ -15,7 +15,7 @@ Seeds [3, 4, 5]. Cell = our expected choice share (sum of MNL probabilities with
 | popbias | 0.284 | 0.429 | **0.434** | 0.431 | 0.370 | 0.334 | 0.387 | 0.356 | 0.394 | 0.433 | 0.421 | 0.399 |
 | novelty | 0.226 | 0.374 | 0.357 | 0.376 | 0.375 | 0.385 | 0.401 | **0.401** | 0.375 | 0.345 | 0.310 | 0.296 |
 | hist_short | 0.338 | 0.353 | 0.343 | **0.354** | 0.327 | 0.310 | 0.294 | 0.293 | 0.327 | 0.347 | 0.348 | 0.348 |
-| hist_long | 0.322 | 0.477 | **0.480** | 0.477 | 0.452 | 0.436 | 0.459 | 0.450 | 0.452 | 0.479 | 0.467 | 0.445 |
+| hist_long | 0.322 | 0.474 | 0.479 | 0.475 | 0.451 | 0.436 | 0.460 | 0.449 | 0.451 | **0.479** | 0.467 | 0.445 |
 | cold20 | 0.315 | 0.396 | 0.386 | **0.397** | 0.376 | 0.357 | 0.373 | 0.367 | 0.377 | 0.382 | 0.373 | 0.368 |
 | cold50 | 0.293 | 0.343 | 0.334 | **0.343** | 0.314 | 0.306 | 0.324 | 0.313 | 0.317 | 0.334 | 0.328 | 0.329 |
 | h3_bots | 0.387 | 0.438 | **0.440** | 0.440 | 0.400 | 0.380 | 0.404 | 0.394 | 0.402 | 0.434 | 0.424 | 0.418 |
@@ -77,7 +77,7 @@ Collision rate of each policy (share of our offers that some rival also offered)
 | popbias | 0.74 | 0.44 | 0.45 | 0.44 | 0.27 | 0.19 | 0.14 | 0.06 | 0.32 | 0.47 | 0.47 | 0.48 |
 | novelty | 0.71 | 0.19 | 0.22 | 0.18 | 0.09 | 0.08 | 0.02 | 0.02 | 0.09 | 0.28 | 0.37 | 0.40 |
 | hist_short | 0.72 | 0.42 | 0.48 | 0.43 | 0.20 | 0.18 | 0.03 | 0.03 | 0.20 | 0.54 | 0.54 | 0.54 |
-| hist_long | 0.71 | 0.26 | 0.26 | 0.26 | 0.20 | 0.15 | 0.04 | 0.02 | 0.19 | 0.31 | 0.36 | 0.39 |
+| hist_long | 0.71 | 0.23 | 0.23 | 0.23 | 0.17 | 0.13 | 0.04 | 0.03 | 0.17 | 0.30 | 0.36 | 0.39 |
 | cold20 | 0.73 | 0.25 | 0.27 | 0.25 | 0.14 | 0.14 | 0.07 | 0.04 | 0.14 | 0.31 | 0.35 | 0.36 |
 | cold50 | 0.73 | 0.25 | 0.26 | 0.25 | 0.14 | 0.11 | 0.10 | 0.03 | 0.16 | 0.29 | 0.31 | 0.31 |
 | h3_bots | 0.04 | 0.13 | 0.14 | 0.13 | 0.14 | 0.14 | 0.16 | 0.14 | 0.14 | 0.11 | 0.08 | 0.07 |
@@ -103,7 +103,7 @@ Collision rate of each policy (share of our offers that some rival also offered)
 - popbias: laneA 0.434, recentfirst.05 0.433, laneA_mask 0.431; chosen default learner 0.429
 - novelty: laneA_pen1 0.401, laneA_pen.5 0.401, laneA_3rd 0.385; chosen default learner 0.374
 - hist_short: laneA_mask 0.354, learner 0.353, recentfirst.5 0.348; chosen default learner 0.353
-- hist_long: laneA 0.480, recentfirst.05 0.479, laneA_mask 0.477; chosen default learner 0.477
+- hist_long: recentfirst.05 0.479, laneA 0.479, laneA_mask 0.475; chosen default learner 0.474
 - cold20: laneA_mask 0.397, learner 0.396, laneA 0.386; chosen default learner 0.396
 - cold50: laneA_mask 0.343, learner 0.343, recentfirst.05 0.334; chosen default learner 0.343
 - h3_bots: laneA 0.440, laneA_mask 0.440, learner 0.438; chosen default learner 0.438

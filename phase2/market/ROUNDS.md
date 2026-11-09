@@ -173,11 +173,21 @@ Share is averaged over 4 rounds. Median and worst are taken over the 21 worlds; 
 | baseline (re-offer last click) | 0.324 / 0.320 / 0.322 | −0.170 (novelty) | novelty 0.228 | 0 |
 
 - **Decision.** The pre-registered rule picked `laneA_mnlclone` on the select seeds and `learner` on the confirm
-  seeds, so **the decision did not replicate**. The flip comes from one cell: laneA_mask/learner vs baseline in h2_twin
-  was −0.021 on seeds 0–2 and +0.015 on seeds 3–5. Pooled over 6 seeds (post hoc), the rule picks `learner`, with
-  `laneA_mask` tied on median regret. **Recommended default: the stateless learner (`agents/stateless`), knobs ε = 0.10
-  in rounds 1–2, z = 1, prior arm = lane A best, rejected/skipped items masked.** If no exploration is wanted, use
-  `laneA_mask`, which costs nothing in these worlds (difference ≤ 0.003).
+  seeds. **That flip is noise.** It comes from one eligibility cell, laneA_mask − baseline in h2_twin, which was
+  −0.059 / +0.018 / −0.021 per select seed (SE ≈ 0.023). The −0.010 threshold sits inside that noise. Pooled over 6
+  seeds (post hoc), the rule picks `learner`, with `laneA_mask` tied.
+  **Primary default: `laneA_mask`** (lane A's best item, after masking items this user rejected or skipped from us
+  before). This changed after the 9 Nov review. In every sweep the learner **never switched arms**: ε 0.10 over 5 arms
+  gives ~12 rows per arm per round, below its min_n 30, so its arm probabilities stay 0.92 → 0.92 → 1.0 → 1.0 on the
+  prior. Its results are laneA_mask plus exploration noise. **The learner = laneA_mask + exploration, with untested
+  learning.**
+  *Learning check* (pre-registered, part 4; `sweep_results/part4_learning_check.md`). At 1000 requests, over 23 worlds
+  and 3 seeds, four learner variants were tried: as is, min_n 10, 2 arms best-vs-mnlclone with ε 0.2, and 2 arms
+  best-vs-recent with ε 0.2. None beats laneA_mask: median difference −0.0006 to −0.0026, worst −0.007 to −0.014. The
+  only significant wins are +0.001 / +0.003 (best-vs-mnlclone in h2_clones / h2_twin). The plain learner now does
+  switch in 14 of 69 runs (rounds 3–4), but the switches do not pay.
+  The table above predates the hist_days fix (review item 4). Re-run: hist_long moves by ≤ 0.005 (laneA_mask 0.481 →
+  0.476) and hist_short is unchanged. The re-run numbers are in `sweep_results/part3_*`.
 - **Clone rivals (red-team item 2).** Our best item collides with a lane A clone 70–77% of the time (different seed or
   features) and 100% with an exact twin. Confirmed on both halves (6/6 seeds, ≥ 2 SE): masking (learner, laneA_mask)
   beats laneA in all 4 clone worlds (+0.012..+0.042). 2nd-best and mnlclone beat laneA only against a **twin**
@@ -218,10 +228,16 @@ Share is averaged over 4 rounds. Median and worst are taken over the 21 worlds; 
     m ∈ {0.05, 0.2, 0.5}). The rule picked recentfirst.2 on select, again only through the h2_twin eligibility cell,
     and learner on confirm, so it is **not adopted** (pre-registered: it must win both halves). Its median regret is
     −0.015 / −0.024, and it is worst in novelty (−0.07..−0.10).
-- **Final recommendation.** Default = **stateless learner** (lane A arms, ε 0.10 in r1–2, z 1, prior = best, rejected
-  and skipped items masked), or `laneA_mask` if no exploration is wanted. Switch rules:
+- **Deviation from the pre-registration** (declared in `SWEEP_PREREG.md`, deviation note of 9 Nov ~15:30). Part 2
+  rule 1 (C ∪ B vs part 1 disagree → the policy eligible in both) was never applied. As written it picks `baseline`,
+  which is always eligible because it is compared with itself. Instead, the C-grid cells "clones + fastest wins" and
+  "clones + nobody wins" are treated as **switch-rule conditions** (format rules, learnt at the Challenge
+  Introduction), **not default gates**.
+- **Final recommendation.** Default = **`laneA_mask`**. The stateless learner (`agents/stateless`: laneA_mask + ε 0.10
+  exploration in rounds 1–2 + a hashed, rebuildable log) is an option only if we want exploration data. Its learning is
+  untested and did not help in the part-4 check. Switch rules:
   1. If the organisers say identical offers earn **nobody** anything, or (release=all) rivals offer our best item for
-     ≥ 70% of users, switch to a differentiated pick: laneA_mnlclone (+0.04 against a twin) or a non-lane-A model.
+     ≥ 90% of users (a twin), switch to a differentiated pick: laneA_mnlclone (+0.04 against a twin) or a non-lane-A model.
   2. If the **fastest** answer wins ties, ship the cheapest valid offer first and upgrade only if time allows.
   3. If items carry values, use the value-weighted objective (`pick_weighted`).
   4. Never add the future-value bonus.
@@ -256,8 +272,8 @@ Share is averaged over 4 rounds. Median and worst are taken over the 21 worlds; 
   md5sum sweep_full/*/rows.parquet sweep_full/*/SWEEP.md
   ```
 - **Bugs found.** (1) Lane A (`OfferModel.fit`) crashes on a history of ≤ 3 days. It is patched in `lanea_lib.fit`, but
-  the GBDT then has 1 tree; fix it at the source in `phase2/offer`. (2) offerlib-based agents (greedy/compete, the v2
-  operator templates) collapse in c0_hi (0.07 vs 0.36 for lane A) and beta_lo (0.17 vs 0.30): do not ship them as a
+  the GBDT then early-stops very early (best_iter 1 in my 800-user check, 14 at sweep size per the review); fix it at the source in `phase2/offer`. (2) offerlib-based agents (greedy/compete, the v2
+  operator templates) collapsed in c0_hi (0.07 vs 0.36 for lane A) and beta_lo (0.17 vs 0.30) [FIXED in part 3: Newton step halving]; still not a
   default. (3) `offerlib.Model` is slightly nondeterministic (an unstable sort on (user, timestamp) ties: 1 cell in 52
   differed by 0.0002 on a rerun).
 
