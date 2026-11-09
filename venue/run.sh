@@ -5,7 +5,8 @@
 #   --round N     OUT_DIR is a PARENT folder; the bundle is OUT_DIR/R{N}_{rung}_{githash}_{HHMM} (UTC; _2, _3 ...
 #                 if taken; the name is reserved atomically with mkdir, so two jobs never share one).
 #                 check.sh appends the bundle, its md5, rung, limit and result to $VENUE_WORK/scores.tsv.
-#   RUNG: r0 r1 r2 r3 r4 policy learn calibrate   (r3/r4 are not ready: they build r2 and say so)
+#   RUNG: mask (DEFAULT) mnlclone r0 r1 r2 r3 r4 policy learn calibrate   (r3/r4: not ready, build r2)
+#   --value-col COL  mask / r2: maximise value x p, values from column COL of catalogue.parquet (or history)
 #         r0lite = r0 with the python standard library only (Plan C: no polars/numpy at all)
 #   --limit S     the round's time limit (default 60): check.sh gates on it
 #   --fast        smaller/faster variant (r1: baseline; r2: k=20 candidates, 300 boosting rounds)
@@ -18,7 +19,7 @@
 #   --requests P  calibrate: the requests.jsonl of those rounds (file, glob or a folder searched recursively)
 set -u
 . "$(dirname "$0")/common.sh"
-[ $# -ge 3 ] || { sed -n '2,19p' "$0"; exit 2; }
+[ $# -ge 3 ] || { sed -n '2,20p' "$0"; exit 2; }
 RUNG="$1"; DATA="$2"; OUT="$3"; shift 3
 LIMIT=60; FAST=""; DETACH=0; RESTART=0; CHECK=1; EXTRA=(); ROUND=""
 ORIG=()
@@ -30,7 +31,7 @@ while [ $# -gt 0 ]; do
     --detach) DETACH=1; shift;;
     --restart) RESTART=1; shift;;
     --no-check) CHECK=0; ORIG+=("$1"); shift;;
-    --from|--feedback|--requests) EXTRA+=("$1" "$2"); ORIG+=("$1" "$2"); shift 2;;
+    --from|--feedback|--requests|--value-col) EXTRA+=("$1" "$2"); ORIG+=("$1" "$2"); shift 2;;
     *) echo "unknown option $1"; exit 2;;
   esac
 done

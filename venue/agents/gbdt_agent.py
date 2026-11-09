@@ -13,7 +13,13 @@ Anytime, value-ordered (toolkit/anytime.py, order=):
             costs ~1/k of a full pass). A deadline (TIME_LIMIT_S or config limit_s, minus a margin) therefore cuts
             off the users who gain least. Every snapshot is a complete atomic file.
 Model files are native (venue_offer.export_native): model_meta.json, model_state.npz, model_gbdt.txt/.meta.
-config.json: k, policy ("argmax" | "mnl" | "penalty"), lam, calib (file or null), chunk, limit_s.
+config.json: k, policy, lam, calib (file or null), value (npy of per-item values or null), chunk, limit_s.
+Policies (venue_policy.py = port of the market-v3 sweep code):
+  "mask"      DEFAULT (laneA_mask): lane A's best item after masking the items this user rejected or skipped from us
+              before, read from the released feedback file passed at run time (our own rows, response 0)
+  "mnlclone"  switch rule (laneA_mnlclone): keep the best unless a likely clone makes the 2nd/3rd worth more
+  "argmax"    plain lane A best (r2); "mnl" / "penalty": heuristic rival model (policy, calibrate rungs)
+  value       with "mask"/"argmax": maximise value * p (laneA_w) instead of p
 """
 import json
 import os
@@ -49,12 +55,17 @@ if os.path.exists(cp):
     cfg.update(json.load(open(cp)))
 import offer  # noqa: E402
 import venue_offer as vo  # noqa: E402
+import venue_policy as vp  # noqa: E402
 from toolkit.anytime import Stage, run_anytime  # noqa: E402
 
 m = vo.load_native(_here)
 offer.set_model(m)
 cal = json.load(open(os.path.join(_here, cfg["calib"]))) if cfg.get("calib") else None
 hs = vo.histories(req)
+rej = vp.rejections(fb) if cfg["policy"] == "mask" else {}
+value = np.load(os.path.join(_here, cfg["value"]), allow_pickle=False) if cfg.get("value") else None
+print(f"mask: {sum(len(v) for v in rej.values())} rejected (user, item) pairs from {len(rej)} users"
+      if cfg["policy"] == "mask" else f"policy {cfg['policy']}", flush=True)
 print(f"model ready {time.time() - t0:.2f}s", flush=True)
 
 # value order: lowest model probability of the fallback item first (unknown items score -inf -> first)
@@ -73,10 +84,20 @@ def model_picks(idx):
     p = m.score(h, cand)
     if cal is not None:
         p = vo.calib_apply(cal, p)
-    if cfg["policy"] == "mnl":
+    if cfg["policy"] in ("mask", "mnlclone"):
+        o = np.argsort(-p, 1, kind="stable")
+        cand, p = np.take_along_axis(cand, o, 1), np.take_along_axis(p, o, 1)
+        if cfg["policy"] == "mask":
+            cand, p = vp.mask_rejected(cand, p, users[idx], rej)
+            pick = vp.pick_weighted(cand, p, value)
+        else:
+            pick = vp.pick_mnl_clone(cand, p, float(cfg.get("clone_p", 1.0)))
+    elif cfg["policy"] == "mnl":
         pick = ol.policy_mnl(p, cand, vo.rival_prob(m, h, cand))
     elif cfg["policy"] == "penalty":
         pick = ol.policy(p, cand, vo.rival_prob(m, h, cand), float(cfg["lam"]))
+    elif value is not None:
+        pick = vp.pick_weighted(cand, p, value)
     else:
         pick = offer.policy(p, cand)
     return np.where(np.isfinite(p).any(1), pick, np.nan).astype(float)    # nan = keep the fallback

@@ -11,6 +11,9 @@ Rungs (toolkit/SCENARIOS.md §1):
   r2         lane A GBDT offer scorer, trained HERE, shipped in native formats (LightGBM .txt, npz arrays, json);
              argmax policy, value-ordered anytime (--fast: k=20, 300 rounds)
   r3, r4     NOT BUILT YET: build r2 and say so
+  mask       DEFAULT: r2 model; lane A best after masking items this user rejected or skipped from us (released
+             feedback read at run time; port of market-v3 laneA_mask). --value-col COL: maximise value x p
+  mnlclone   r2 model; keep the best unless a likely clone makes the uncontested 2nd/3rd worth more (switch rule)
   policy     r2 model + competition-aware choice (MNL expected credit against heuristic rival offers)
   learn      phase2/market/agents/learner (IPS bandit over offer rules; uses released feedback at run time)
   calibrate  r2 model + Platt/isotonic map fitted on released responses (--feedback, --requests) + MNL policy
@@ -35,7 +38,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 sys.path[:0] = [REPO, os.path.join(REPO, "phase2", "offer"), os.path.join(REPO, "phase2", "market", "agents"),
                 os.path.join(HERE, "agents")]
-RUNGS = ["r0", "r1", "r2", "r3", "r4", "policy", "learn", "calibrate"]
+RUNGS = ["r0", "r1", "r2", "r3", "r4", "mask", "mnlclone", "policy", "learn", "calibrate"]
 WORK = os.environ.get("VENUE_WORK", os.path.expanduser("~/venue_work"))
 T0 = time.time()
 
@@ -200,6 +203,50 @@ def fit_calibration(a, m, sub, timings):
     return diag
 
 
+GBDT_RUNGS = {"r2": "argmax", "mask": "mask", "mnlclone": "mnlclone", "policy": "mnl", "calibrate": "mnl"}
+
+
+def assemble_gbdt(part, m, pop, cfg, value=None):
+    """Write a GBDT-agent bundle into `part`: native model files, the agent and its copied modules, config.json."""
+    import venue_offer as vo
+    agents = os.path.join(REPO, "phase2", "market", "agents")
+    vo.export_native(m, part)
+    json.dump(pop, open(os.path.join(part, "pop.json"), "w"))
+    if value is not None:
+        import numpy as np
+        np.save(os.path.join(part, "item_value.npy"), np.asarray(value, np.float32))
+    copy(os.path.join(HERE, "agents", "gbdt_agent.py"), part, "agent.py")
+    copy(os.path.join(HERE, "agents", "venue_offer.py"), part)
+    copy(os.path.join(HERE, "agents", "venue_policy.py"), part)
+    copy(os.path.join(REPO, "phase2", "offer", "offer.py"), part)
+    copy(os.path.join(agents, "offerlib.py"), part)
+    for f in ("__init__.py", "gbdt.py", "anytime.py"):
+        copy(os.path.join(REPO, "toolkit", f), os.path.join(part, "toolkit"))
+    json.dump(cfg, open(os.path.join(part, "config.json"), "w"), indent=1)
+
+
+def load_values(d, col, n_items):
+    """Per-item values for value x p: column `col` of DATA/catalogue.parquet (item_id + col), else of the history
+    (first value per item). Items without a value get the median. Returns (array of n_items, info dict)."""
+    import numpy as np
+    import polars as pl
+    src = None
+    for f in ("catalogue.parquet", "history.parquet"):
+        p = os.path.join(d, f)
+        if os.path.exists(p) and col in pl.read_parquet_schema(p):
+            src = p
+            break
+    if src is None:
+        raise SystemExit(f"--value-col {col}: no such column in {d}/catalogue.parquet or history.parquet")
+    t = pl.read_parquet(src, columns=["item_id", col]).group_by("item_id").agg(pl.col(col).first()).drop_nulls()
+    ids, vals = t["item_id"].to_numpy(), t[col].to_numpy().astype(float)
+    ok = (ids >= 0) & (ids < n_items) & np.isfinite(vals)
+    v = np.full(n_items, float(np.median(vals[ok])) if ok.any() else 1.0)
+    v[ids[ok]] = vals[ok]
+    return v, {"source": os.path.basename(src), "column": col, "items_with_value": int(ok.sum()),
+               "min": float(v.min()), "median": float(np.median(v)), "max": float(v.max())}
+
+
 def build(a):
     rung = a.rung
     d = data_paths(a.data)
@@ -240,26 +287,22 @@ def build(a):
     elif built == "learn":
         copy(os.path.join(agents, "learner", "agent.py"), part)
         copy(os.path.join(agents, "offerlib.py"), part)
-    elif built in ("r2", "policy", "calibrate"):
+    elif built in GBDT_RUNGS:
         m = train_or_reuse(a, d, timings)
-        import venue_offer as vo
-        vo.export_native(m, part)
-        json.dump(pop, open(os.path.join(part, "pop.json"), "w"))
-        copy(os.path.join(HERE, "agents", "gbdt_agent.py"), part, "agent.py")
-        copy(os.path.join(HERE, "agents", "venue_offer.py"), part)
-        copy(os.path.join(REPO, "phase2", "offer", "offer.py"), part)
-        copy(os.path.join(agents, "offerlib.py"), part)
-        copy(os.path.join(REPO, "toolkit", "__init__.py"), os.path.join(part, "toolkit"))
-        copy(os.path.join(REPO, "toolkit", "gbdt.py"), os.path.join(part, "toolkit"))
-        copy(os.path.join(REPO, "toolkit", "anytime.py"), os.path.join(part, "toolkit"))
-        cfg = {"k": 20 if a.fast else 50, "policy": "argmax", "lam": 0.5, "calib": None, "chunk": 2000,
-               "limit_s": a.limit, "margin": 0.15}
-        if built in ("policy", "calibrate"):
-            cfg["policy"] = "mnl"
+        cfg = {"k": 20 if a.fast else 50, "policy": GBDT_RUNGS[built], "lam": 0.5, "calib": None, "value": None,
+               "chunk": 2000, "limit_s": a.limit, "margin": 0.15}
+        value = None
+        if a.value_col:
+            if built not in ("mask", "r2"):
+                raise SystemExit(f"--value-col works with the mask and r2 rungs, not {built}")
+            value, vinfo = load_values(d, a.value_col, m.n_items)
+            cfg["value"] = "item_value.npy"
+            extra["value"] = vinfo
+            log(f"value-weighted (value x p) from column {a.value_col!r}: {vinfo}")
         if built == "calibrate":
             extra["calibration"] = fit_calibration(a, m, part, timings)
             cfg["calib"] = "calib.json"
-        json.dump(cfg, open(os.path.join(part, "config.json"), "w"), indent=1)
+        assemble_gbdt(part, m, pop, cfg, value)
         extra["config"] = cfg
     else:
         raise SystemExit(f"unknown rung {rung}; have {RUNGS}")
@@ -296,6 +339,7 @@ def main():
     ap.add_argument("--from", dest="from_sub", default=None)
     ap.add_argument("--feedback", action="append", default=[])
     ap.add_argument("--requests", action="append", default=[])
+    ap.add_argument("--value-col", default=None, help="mask / r2: maximise value x p with this item column")
     a = ap.parse_args()
     out = os.path.abspath(a.out.rstrip("/"))
     # one writer per OUT: an exclusive non-blocking lock (outside the parent folder, so it never looks like a bundle)

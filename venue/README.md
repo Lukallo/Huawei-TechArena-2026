@@ -28,6 +28,8 @@ Work files (venv, logs, checkpoints, temp, `scores.tsv`) live in `~/venue_work` 
 | `r0lite` | popularity with the Python standard library only (Plan C) | 0 s | < 0.1 s |
 | `r1` | `phase2/market/agents/compete` (co-click/CTR conditional logit + MNL rival-aware choice); `--fast` = `baseline` (last click, else popular) | 0 s (fits at run time) | 1.5 s |
 | `r2` | lane A GBDT offer scorer (`phase2/offer`), trained at build time; **value-ordered anytime** (users whose fallback item the model rates lowest are upgraded first; a deadline cuts the least valuable users); `--fast`: k=20, ≤300 trees | ~4 s on 370k rows | 1.3 s |
+| **`mask`** | **THE DEFAULT** (`laneA_mask`, market-v3 sweep, `phase2/market/ROUNDS.md` §C2): r2 model; lane A's best item after masking the items this user rejected or skipped from us, read from the released feedback file passed at run time. `--value-col COL`: maximise value × p (items with values) | reuses r2 (checkpoint) | 1 s |
+| `mnlclone` | switch rule (`laneA_mnlclone`): keep the best unless a likely clone of us makes the uncontested 2nd/3rd worth more under MNL expected credit. **Switch to it only** if release=all (or any sign of who won) shows rivals offering our best item to ≥ 90% of users (a twin); without clones it costs 0.015–0.03 | reuses r2 | 1 s |
 | `r3`, `r4` | **NOT READY**: print a banner and build `r2` (BUILD.json says `requested r3, built r2`) | | |
 | `policy` | r2 model + MNL expected-credit choice against heuristic rival offers | reuses r2 (checkpoint) | 1.3 s |
 | `learn` | `phase2/market/agents/learner`: IPS bandit over offer rules, reads released feedback at run time | 0 s | 1.4 s |
@@ -64,8 +66,10 @@ If `bootstrap.sh` says NOT READY: Plan C at once (11:20 at the latest).
 Set the round number and limit once: `N=1; L=60` (seconds, as announced; imports count).
 ```bash
 bash venue/run.sh r0 ~/data ~/subs --round $N --limit $L      # safety net: SUBMIT THIS FIRST
-bash venue/run.sh r2 ~/data ~/subs --round $N --limit $L      # default core
-bash venue/run.sh policy ~/data ~/subs --round $N --limit $L  # competition-aware choice on the r2 model
+bash venue/run.sh mask ~/data ~/subs --round $N --limit $L    # THE DEFAULT (laneA_mask): submit this
+# round 2+: the harness passes the released feedback to the agent at run time; mask reads it (nothing to rebuild)
+# twin rivals seen (switch rule above)?  bash venue/run.sh mnlclone ~/data ~/subs --round $N --limit $L
+# items carry values?                   bash venue/run.sh mask ~/data ~/subs --round $N --limit $L --value-col value
 cat ~/venue_work/scores.tsv                                   # one line per check: bundle, md5, rung, limit, result
 ```
 With `--round N` each bundle is `~/subs/R{N}_{rung}_{commit}_{HHMM}` (UTC; the name is reserved atomically, `_2`
@@ -84,12 +88,12 @@ the bundle (its md5 = the bundle md5); runs a copy with `env -i` (PATH, HOME, LA
 WARN), SIGKILL at the limit, and an **audit hook** that FAILs the check if the agent opens or lists anything outside
 its copy, its inputs, the python installation and /usr /proc /dev /etc /sys (e.g. the training data via a path built
 at run time; subprocesses of the agent are not covered); then reports import costs and the model share.
-Re-check any bundle: `bash venue/check.sh ~/subs/R1_r2_abc1234_1142 --limit $L` (`--n-req 50000` to time the real size).
+Re-check any bundle: `bash venue/check.sh ~/subs/R1_mask_abc1234_1142 --limit $L` (`--n-req 50000` to time the real size).
 A corrupt training checkpoint is detected, deleted and retrained automatically.
 
 Long training that must survive an SSH drop or lunch:
 ```bash
-bash venue/run.sh r2 ~/data ~/subs --round $N --limit $L --detach   # prints attach / tail / status commands
+bash venue/run.sh mask ~/data ~/subs --round $N --limit $L --detach   # prints attach / tail / status commands
 ```
 - **Same command again while it runs:** prints the same three commands and leaves the job alone.
 - **After it died** (crash, reboot): the same command starts it again; finished training is reused from the checkpoint.
@@ -153,7 +157,10 @@ VENUE_PY=~/venv/bin/python N_THREADS=2 bash venue/test_e2e.sh ~/venue_e2e
 Builds the bundle with `make_tarball.sh`, verifies and unpacks it (no `.git`), and from the unpacked copy runs
 bootstrap, `profile.sh --vm`, every rung, isolated checks, the audit (must refuse a data file), `--round` naming +
 `scores.tsv`, value-ordered anytime under a 6 s limit with 20000 requests, the detach semantics, the stdlib r0lite,
-and market rounds 1–3 (r2, calibrate on round-1 responses, learn). Must end `E2E PASS`.
+market rounds 1–4 (r2, calibrate on round-1 responses, learn, mnlclone, then mask as the counting re-run of round
+4), a mask check with released feedback as input, `--value-col`, and the parity test against the market-v3 sweep
+code (`venue/test_parity.py`: mask / mnlclone / value offers identical on ≥ 99% of requests; it runs when commit
+6b5496a2 is reachable from the source checkout). Must end `E2E PASS`.
 
 ## Known gaps
 - r3 (SASRec feature) and r4 (MNL slatenet blend) are placeholders that build r2.

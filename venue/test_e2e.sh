@@ -97,7 +97,7 @@ detach_collision() {  # a/r0 and b/r0 must get different sessions / logs / statu
 }
 step detach_no_collision detach_collision
 
-for r in r0 r1 r2 r3 r4 policy learn; do
+for r in r0 r1 r2 r3 r4 mask mnlclone policy learn; do
   extra=()
   [ $r = policy ] && extra=(--from "$E/subs/r2")
   [ $r = r4 ] && extra=(--fast)
@@ -107,7 +107,7 @@ for r in r3 r4; do   # placeholders must say so loudly and record the stub
   step "stub_banner_$r" grep_ok "IS NOT READY" "run_$r"
 done
 step ckpt_reused_by_r2 grep_ok "checkpoint hit" run_r2        # the detached job trained the same data + code
-for r in r0 r1 r2 r3 r4 policy learn; do
+for r in r0 r1 r2 r3 r4 mask mnlclone policy learn; do
   step "check_$r" bash "$R/venue/check.sh" "$E/subs/$r" --limit $LIMIT
 done
 step check_gate_tiny_limit bash -c "! bash '$R/venue/check.sh' '$E/subs/r2' --limit 0.3 --no-importtime"   # must FAIL
@@ -212,6 +212,32 @@ step run_calibrate bash "$R/venue/run.sh" calibrate "$D" "$E/subs/calibrate" --l
      --feedback "$E/mk/released/us" --requests "$E/mk"
 step market_round2_calib round_ok 2 "$E/subs/calibrate"
 step market_round3_learn round_ok 3 "$E/subs/learn"
+round_retry_ok() {   # re-run round N (same users, rivals, noise) with another bundle
+  py "$R/phase2/market/run_round.py" round --market "$E/mk" --round "$1" --sub "us=$2" --cores "$N_THREADS" --retry || return 1
+  awk -F'\t' -v r="$1" '$1==r && $2=="us" {print; if ($4=="ok") ok=1} END {exit !ok}' "$E/mk/results.tsv"
+}
+step market_round4_mnlclone round_ok 4 "$E/subs/mnlclone"
+step market_round4_mask_retry round_retry_ok 4 "$E/subs/mask"     # the default; it is the run that counts
+step mask_used_feedback bash -c "grep -h 'mask: ' '$E/mk/round4/us.log' | grep -vq 'mask: 0 rejected'"
+check_with_fb() {   # the default rung checked WITH released feedback as input (mask reads it; audit hook must pass)
+  py -c "import polars as pl, glob; pl.concat([pl.read_parquet(f) for f in sorted(glob.glob('$E/mk/released/us/r*.parquet'))], how='diagonal_relaxed').write_parquet('$E/fb_all.parquet')" || return 1
+  bash "$R/venue/check.sh" "$E/subs/mask" --limit $LIMIT --feedback "$E/fb_all.parquet" --no-importtime
+}
+step check_mask_with_feedback check_with_fb
+value_col() {   # --value-col: maximise value x p, values from a catalogue column
+  rm -rf "$E/data_val" && cp -r "$D" "$E/data_val" || return 1
+  py -c "import polars as pl, numpy as np; p='$E/data_val/catalogue.parquet'; c=pl.read_parquet(p); c.with_columns(value=np.random.default_rng(0).lognormal(0,0.7,c.height)).write_parquet(p)" || return 1
+  bash "$R/venue/run.sh" mask "$E/data_val" "$E/subs/mask_value" --limit $LIMIT --value-col value || return 1
+  [ -f "$E/subs/mask_value/item_value.npy" ] && grep -q '"value": "item_value.npy"' "$E/subs/mask_value/config.json"
+}
+step mask_value_col value_col
+parity() {   # port vs the market-v3 sweep code (if that commit is reachable from the source checkout)
+  local ref="$E/mv3"
+  if ! git -C "$SRC" cat-file -e 6b5496a2^{commit} 2>/dev/null; then echo "SKIP: market-v3 commit not in $SRC"; return 0; fi
+  mkdir -p "$ref" && git -C "$SRC" archive 6b5496a2 phase2 toolkit rehearsal | tar -x -C "$ref" || return 1
+  py "$R/venue/test_parity.py" --ref "$ref" --work "$E/parity"
+}
+step parity_mask_mnlclone_value parity
 
 step outdir_guard bash -c "! bash '$R/venue/run.sh' r0 '$E/mk' '$E/mk' --no-check && [ -f '$E/mk/public/history.parquet' ]"
 
