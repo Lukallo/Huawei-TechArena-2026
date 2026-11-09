@@ -1,0 +1,2 @@
+train_rows	repeat_rows	repeat_rate	warm_source	window_source	items_ge50	max_repeat_per_item	p99_nonzero	kill
+3928310	11603	0.003	0.0027	0.0002	0	9	3.0	<20 estimable items

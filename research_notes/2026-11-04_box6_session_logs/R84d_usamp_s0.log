@@ -1,0 +1,30 @@
+/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/box/box6_r84d_dena.py:52: DeprecationWarning: `is_in` with a collection of the same datatype is ambiguous and deprecated.
+Please use `implode` to return to previous behavior.
+
+See https://github.com/pola-rs/polars/issues/22149 for more information.
+  cnt = d.group_by("event").len(); d = d.filter(pl.col("event").is_in(cnt.filter(pl.col("len") == 10)["event"])).sort("event", "rowid")
+[   35s] train frames 6: 421,040 events, 329 cols; val 47,928 events
+[  135s] features 368 (+39 missing flags)
+/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/.venv/lib64/python3.9/site-packages/torch/nn/modules/transformer.py:392: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  warnings.warn(
+[  137s] USAMP=3: 140,925 of 421,040 events per epoch (33.5%)
+[  179s] epoch 1/16 loss 1.82882 (42s)  frame-val AUC 0.81307
+[  218s] epoch 2/16 loss 1.75006 (38s)  frame-val AUC 0.81310
+[  256s] epoch 3/16 loss 1.74094 (39s)  frame-val AUC 0.81339
+[  297s] epoch 4/16 loss 1.73940 (40s)  frame-val AUC 0.81320
+[  338s] epoch 5/16 loss 1.73622 (41s)  frame-val AUC 0.81346
+[  378s] epoch 6/16 loss 1.73286 (39s)  frame-val AUC 0.81297
+[  417s] epoch 7/16 loss 1.73131 (39s)  frame-val AUC 0.81284
+[  459s] epoch 8/16 loss 1.73052 (42s)  frame-val AUC 0.81107
+[  498s] epoch 9/16 loss 1.72462 (38s)  frame-val AUC 0.81194
+[  539s] epoch 10/16 loss 1.71836 (41s)  frame-val AUC 0.81104
+[  579s] epoch 11/16 loss 1.70751 (40s)  frame-val AUC 0.80844
+[  618s] epoch 12/16 loss 1.70285 (39s)  frame-val AUC 0.80852
+[  656s] epoch 13/16 loss 1.69084 (38s)  frame-val AUC 0.80627
+[  693s] epoch 14/16 loss 1.68605 (37s)  frame-val AUC 0.80489
+[  732s] epoch 15/16 loss 1.67970 (38s)  frame-val AUC 0.80425
+[  771s] epoch 16/16 loss 1.67463 (39s)  frame-val AUC 0.80403
+[  772s] pool val rows matched 0.9999
+[  772s] filled 70 missing pool rows (same-minute tie-breaks, as box5) with the median
+[  772s] pool-order val AUC 0.80403 -> box/work/r84d/r84_val_seed0.npy
+R84_DONE

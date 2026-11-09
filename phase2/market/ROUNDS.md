@@ -1,0 +1,186 @@
+# Offer rounds: rehearsal block, 10 Nov 2026 (marketplace v2, `phase2/market/`)
+
+What we know (FACT, organisers' webinar slides): in Phase 2, our agent and rival agents each make **one offer** to the same
+listener, and the simulated user responds. There are 4 rounds: develop → submit → evaluate on new data → responses released
+→ learn. "Start with a baseline. Improve quality and efficiency with each round."
+What we don't know: the scoring rule, the number of rivals, the time limit and the data format. Everything in this
+simulator beyond the facts above is **our assumption** (listed at the end).
+
+Same split as `rehearsal/RUNBOOK.md`: **the muthur agent prepares and evaluates; Luka types the develop and submit steps.**
+No agent types into the rehearsal shell during the block.
+
+Paths as in the RUNBOOK: repo checkout at `~/work/nesto/huawei/tk` (branch `phase2-lead`), work dir `~/work/nesto/huawei`.
+
+---
+
+**Python:** every command below uses `$PY`, the venv with polars and lightgbm. Set it first, e.g.
+`PY=~/work/nesto/huawei/venv312/bin/python; $PY -c "import polars, lightgbm, numpy"` (the system `python3` may lack polars).
+Run agents with `--cores N` (N > 0) on `dry` and `round` if they use LightGBM.
+
+**Lane A model as an agent:** `tk/phase2/market/agents/laneA/` (GBDT offer scorer, about 3 s per round). It imports
+from the repo, so set `export TK_REPO=$PWD/tk` before copying it to `subs/`. Round 1 on synthetic seed 5: share 0.45,
+against 0.29 for the best rival (recent).
+
+**Fair play:** agents run as the same Unix user as the market, so `.hidden/` (true listener vectors, all logs) is
+protected only by convention. Inputs are copied to a temp dir, so no path an agent receives points into the market folder.
+Don't write agents that look for it.
+
+## A. muthur agent
+
+**A1. Before the block (≈15 min, ≤ 4 cores).**
+```bash
+cd ~/work/nesto/huawei && git -C tk pull --ff-only && git -C tk log -1 --format=%h
+$PY tk/phase2/market/test_market.py --tmp /tmp/market_test        # must end "31 passed, 0 failed" (~40 s)
+$PY tk/phase2/market/run_round.py init --market mk --seed 1110 --users 2000 --items 1000 --n-req 1000 \
+        --limit 60 --release own                                          # the operator's market
+chmod 700 mk/.hidden                                                      # the operator never opens it
+md5sum mk/public/* tk/phase2/market/*.py tk/phase2/market/agents/*.py tk/phase2/market/agents/*/agent.py
+```
+**A2. Reference targets, before the block (≈2 min).** These are shadow markets with the **same seed**. Round 1 is exactly
+paired with the operator's round 1: same users, rivals and noise. Later rounds are only roughly paired, because the
+world then depends on which offers were chosen.
+```bash
+$PY tk/phase2/market/eval_policies.py --out refmk --seeds 1110 --workers 4 > ref_targets.txt; cat ref_targets.txt
+```
+Post the round-1 targets (baseline, compete(mnl), learner) to the operator's sheet. Do **not** post later rounds.
+
+**A3. After the block.**
+```bash
+$PY tk/phase2/market/run_round.py status --market mk > mk_results.tsv
+# our best automated agent (lane A GBDT) through all 4 rounds in a shadow market with the same seed: reference only
+export TK_REPO=$PWD/tk
+$PY tk/phase2/market/run_round.py init --market mkA --seed 1110 --users 2000 --items 1000 --n-req 1000 --limit 60 --release own
+for r in 1 2 3 4; do $PY tk/phase2/market/run_round.py round --market mkA --round $r --sub us=tk/phase2/market/agents/laneA --cores 4; done
+$PY tk/phase2/market/run_round.py status --market mkA > mkA_results.tsv
+$PY tk/phase2/market/eval_policies.py --out refmk --seeds 1110 > ref_targets.txt   # cached: instant
+```
+**Post in the project channel:** `mk_results.tsv` and `mkA_results.tsv` (all lines), `ref_targets.txt`, the operator's stopwatch log, and **every
+failure verbatim** (statuses that are not `ok`, NO_VALID_OFFERS, KILL@limit). Then release muthur.
+
+---
+
+## B. Operator (Luka): 2 h 30 min, one terminal (`tmux new -s offers`) plus a laptop with an AI chat
+
+Only these may be opened: `tk/phase2/market/agents/` (templates), `tk/phase2/market/ROUNDS.md` (this sheet), `mk/public/`,
+`mk/roundN/` and `mk/released/us/`. **Not** `mk/.hidden/`, and no other team's folders.
+
+**The task, as the operator sees it.** Each round, about 1000 users each need **one** offer from you. Three rivals (count
+and behaviour unknown to you) also make one offer each. Each user picks one of the offered items, or nothing. A shared
+item splits the credit. Your score per round is your **share of choices**. After a round, you get back only
+**your own** offers and whether the user took them.
+
+**Contract.** `cd SUB && python agent.py --requests REQ.jsonl --history HIST.parquet --feedback FB.parquet --out OFFERS.csv`
+- Output: one line `user_id,item_id` per request; a header is optional.
+- Optionally add `,propensity,tag` to the line. The harness hands these back in your feedback.
+- The time limit includes imports. At the limit the process is SIGKILLed, and only complete lines written before then count.
+- Missing or invalid lines mean no offer for that user.
+
+Inputs:
+- `history.parquet` holds the initial data: `event_id, user_id, item_id, timestamp, clicked`, with 10 items shown per event.
+- `requests.jsonl` holds the users who need an offer, each with their last 20 clicks.
+- `feedback.parquet` holds your released responses: `round, request_id, user_id, item_id, response, propensity, tag`.
+
+Commands, typed by the operator:
+```bash
+mkdir -p subs && cp -r tk/phase2/market/agents/baseline subs/r1 && cp tk/phase2/market/agents/offerlib.py subs/r1/   # template
+$PY tk/phase2/market/run_round.py dry   --market mk --sub subs/r1                 # timed dry run on dev requests
+$PY tk/phase2/market/run_round.py round --market mk --round N --sub us=subs/rN    # SUBMIT (evaluates + releases)
+$PY tk/phase2/market/run_round.py round --market mk --round N --sub us=subs/rN --retry   # resubmit (max 3 per round)
+```
+A resubmission re-runs the **same** round against the same users, rivals and noise. The **last** run counts and feeds the
+next round. Each round allows **3 submissions**. `NO_VALID_OFFERS` means nothing parsed, so fix that first.
+
+### Round 0: 10 min. Orientation
+- [ ] Look at `mk/public/market.json`, `history.parquet` (polars: `pl.read_parquet(...).describe()`) and one line of
+      `mk/public/dev_requests.jsonl`.
+- [ ] Copy the template to `subs/r1` and run the dry run. **Record the clock time.**
+
+### Round 1: 35 min. Limit 60 s. "Start with a baseline"
+- [ ] T+10: submit the baseline unchanged (`--sub us=subs/r1`). Write down your share and click rate.
+- [ ] Then make one improvement: for example `cp -r tk/phase2/market/agents/compete subs/r1b` (plus `offerlib.py`). Pre-register
+      before running: "keep iff share > baseline share". Dry run, then `--retry`.
+- [ ] Before you leave the round, decide which submission counts (the last one does).
+
+### Round 2: 35 min. Limit 60 s. Learn from your feedback
+- [ ] Open `mk/released/us/r1.parquet`. Find your response rate per kind of offer, for example whether you re-offered
+      the user's last click or offered something new. If your agent wrote tags, use the `tag` column.
+- [ ] Choose: keep your policy, or switch to `agents/learner` (it explores in rounds 1–2 and logs propensities). Submit by T+20.
+- [ ] Question to answer on paper: your feedback says "not chosen". Was the user's choice "nothing", or "a rival's
+      item"? You can't tell with `release=own`. What would you need?
+
+### Round 3: 30 min. Limit **20 s**. Efficiency round
+- [ ] Time your agent first: run a dry run with `--limit 20`. Ship only what finishes in ≤ 0.7 × 20 s.
+- [ ] The market was initialised with 60 s, so add `--limit 20` to the round command (and to the dry run).
+- [ ] Submit by T+15. Then make one gated change at most.
+
+### Round 4: 30 min. Limit **10 s, including imports**. Freeze
+- [ ] Freeze at T+15: after that, only a timed dry run and the final submission.
+- [ ] The round command carries `--limit 10`.
+
+**Debrief, 10 min.** For each round, note the time to first valid submission, your share against the round-1 targets,
+the errors you hit, and what the feedback taught you. Post this to the project channel for the CHEATSHEET.
+
+---
+
+## C. Local results, for orientation and not as targets (eval_policies.py, verified 9 Nov 2026)
+
+Settings: 2000 users, 1000 items, 1000 requests per round, rivals popular, recent and coclick, `release=own`, limit 60 s,
+everything through the subprocess contract. The table shows our expected choice share per round (the sum of MNL
+probabilities with split credit, divided by expected choices), averaged over seeds 0–5 with [min..max]. Each policy plays
+alone against the 3 rivals.
+
+| policy | round 1 | round 2 | round 3 | round 4 | mean |
+|---|---|---|---|---|---|
+| (a) baseline: last click, else popular | 0.297 | 0.321 | 0.340 | 0.350 | 0.327 |
+| greedy (model score, λ=0) | 0.386 | 0.351 | 0.335 | 0.326 | 0.350 |
+| (b) compete: penalty λ=0.5 | 0.387 | 0.351 | 0.336 | 0.329 | 0.351 |
+| (b') compete: MNL expected credit | 0.388 | 0.352 | 0.336 | 0.326 | 0.350 |
+| (c) learner: IPS bandit over rules | 0.379 | 0.356 | 0.349 | 0.347 | **0.358** |
+
+Pre-registered tests (scratch `prereg.txt`):
+- **H1: the penalty helps, λ=0.5 vs λ=0 (3/3 seeds).** FAIL on select seeds 0–2 (+0.0015, +0.0022, −0.0014). On seeds 3–5 it
+  is +0.002 to +0.003. Read this as at most ≈ +0.2 points, inside the noise.
+- **H4: MNL expected credit beats the penalty, confirm seeds 3–5.** FAIL (+0.0007, −0.0006, −0.0025).
+- **H5: learner beats compete in rounds 3–4 (≥ 2/3 confirm seeds).** PASS (+0.041, +0.014, 0.000). Against the
+  baseline in rounds 3–4 it is mixed (+0.013, −0.005, −0.014). Over all 4 rounds the learner beats the baseline on 6/6 seeds
+  (+0.021 to +0.039).
+
+What the simulation shows (the mechanism, not a number to transfer):
+- The model wins round 1 by about 9 points. It then decays, because a user's last choice comes back as a strong item
+  that the "recent" rival re-offers.
+- The re-offer baseline rises instead.
+- Avoiding rivals' items barely matters here: only about 5% of our offers coincide with a rival's.
+- Learning from released responses (which rule worked, which user rejected what) is where the late-round gain came from.
+
+## D. Design choices made in this simulator (assumptions; change them if the venue says otherwise)
+
+- **Release = own by default.** You get only your offers and whether they were chosen; a split credit and "nothing vs a
+  rival" are not visible. `--release all` at init reveals every agent's offers (labelled) and the chosen item.
+- **One request per user per round.** Each request carries the user's last 20 clicks, including market choices made
+  by any agent, as Phase 1 events did. The batch is offline: the agent answers every request in one run.
+- **Choice set = the distinct offered items.** The listener is the Phase 1 MNL (β 4.7, γ 0.3 re-click bonus over the
+  last 20 clicks, no-choice c ~ N(2.8, 0.6²)). There is no position effect. Duplicate offers split the credit equally.
+- **Common random numbers.** Gumbel noise is a hash of (seed, round, user, item). Retries and the shadow markets are
+  paired comparisons.
+- **Rivals** (`rivals.py`) are stochastic and seeded:
+  - popular: raw click counts, so exposure-confounded;
+  - recent: re-offers the user's last click;
+  - coclick: item-item neighbours of the user's clicks.
+  Rivals see the same files as we do.
+- **Exposure correction.** History events are popularity-sampled slates of 10. Our scorer uses clicks / impressions per
+  item, which is the IPS estimate under the logged exposure. In this generator, items have no intrinsic quality, so the
+  fitted CTR weight is about 0, which is correct.
+- **Harness guarantees.**
+  - SIGKILL at the limit; the limit includes imports.
+  - Complete lines only.
+  - Unknown users, off-catalogue items, duplicates and unparsable lines count as invalid, and invalid means no offer.
+  - Processes the agent started, including setsid'd children, are killed by their environment token (`rehearsal/score.py`
+    logic).
+  - Rounds run strictly in order, and only the latest round can be retried.
+
+Limitations:
+- This is not the venue's listener. The numbers in section C will not transfer; only the mechanisms might.
+- The scorer is a cheap co-click model. Lane A's GBDT plugs in through `offerlib.Model.score` (INTERFACE signature).
+- The dense item-item matrix limits the scorer to about 20k items.
+- The submission runs as the same Unix user, so `chmod` on `.hidden/` is a convention, not isolation.
+- Propensity/tag echo-back is our harness feature. At the venue, persist logs inside the submission (if allowed) or recompute.

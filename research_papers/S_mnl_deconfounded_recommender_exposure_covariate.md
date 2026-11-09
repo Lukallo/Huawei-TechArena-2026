@@ -1,0 +1,20 @@
+# The Deconfounded Recommender: A Causal Inference Approach to Recommendation (Causal Inference for Recommender Systems)
+
+- **Authors / venue / year:** Yixin Wang, Dawen Liang, Laurent Charlin, David M. Blei / RecSys 2020 (arXiv 1808.06581, 2018)
+- **URL:** https://arxiv.org/abs/1808.06581
+- **Found via:** simulator-inversion thread (ML / bandit / causal), level 1 (seed list item 2: "logging policy's exposure distribution as a per-user feature"; ALREADY_TRIED lists "ExpoMF / deconfounded rec" as *scanned*, so this is the method-level note the queued impression-share-prior job needs, not a new lane)
+- **Topic lane:** 2 slate/exposure
+
+## 3-line takeaway
+1. Two-stage model. Stage 1 fits the *exposure* matrix alone (a_ui = 1 if item i was shown to / seen by u) with Poisson factorisation a_ui ~ Poisson(π_uᵀλ_i) and takes the reconstruction â_ui = E[π_uᵀλ_i | a] as a **substitute confounder**: it summarises every unobserved user trait that drives *what the user gets exposed to*.
+2. Stage 2 fits the outcome on the observed (exposed) pairs with the substitute as an extra per-user-weighted covariate: y_ui = θ_uᵀβ_i + γ_u·â_ui + ε_ui (γ_u is a per-user coefficient); prediction for a new pair uses the same equation, so items the policy over-shows to this user are credited/debited by γ_u·â_ui rather than absorbed into the taste vector. Identification rests on the exposure being *multi-cause* (one latent π_u influences many a_ui) so the factor model recovers it (Wang & Blei deconfounder).
+3. Validation protocol: (a) on datasets with a *random-exposure* test set (Yahoo! R3, Coat) the deconfounded model beats MF/ExpoMF/IPW on NDCG/recall; (b) on ordinary held-out data they stress-test with a "weak-exposure" / "strong-exposure" split (users whose test items had low vs high â_ui) — the gain is concentrated where exposure and preference disagree.
+
+## Relevance to our problem
+This is the literature form of the house idea "use the user's pre-cutoff IMPRESSION share over exposure groups as the prior" (QUEUE ~line 510): â_ui restricted to K20 exposure groups *is* imp_share_ug (normalised impression counts of u in group g), and γ_u·â_ui is a user-specific lift on items from groups the sampler shows this user often. Two lessons for the queued job: (i) the covariate must be *user-specific in weight* (γ_u learned per user or via a GBDT interaction with n_clk_u / n_imp_u), not a global lift_g; with 1–4 clicks γ_u is itself unidentifiable, so the shrinkage should be toward γ=0 (no effect), which is why the queue's prior_ug = imp_share × lift_g (a global γ) is the right first arm; (ii) the only clean read-out is on rows where the two disagree — split the val cold slice into "candidate's group over-shown to this user" vs "under-shown" (imp_share_ug vs global share) and check that the column moves AUC in the over-shown cell; a global-only read hides it. House evidence that the sampler is nearly taste-independent (A2; R65 user-exposure k-means z≈3.5 only) predicts a small γ: the literature does not contradict this, it just says that whatever dependence exists is captured by the exposure factorisation, not by a hand picked histogram — a K20 histogram with 94 % coverage is the sufficient statistic only if the sampler is group-conditioned.
+
+## Testable in ≤3 h on GBDT + posterior-taste features?
+**yes** — it is the already-queued G6-with-impression-prior job; the additions from this paper are (1) the per-user γ_u arm: a column imp_share_ug × n_imp_u and the GBDT is left to learn the interaction, and (2) the over-shown/under-shown split read-out (cells by sign of log(imp_share_ug / global_share_g)) on half A / half B, cold slice and global. If the over-shown cell does not move by ≥ +0.0005 cold-slice AUC, close the exposure-as-prior idea for good.
+
+## Expected effect on global AUC and risk
++0.00000 to +0.00008 global (R65 z≈3.5 says the dependence is weak; only 1–4-click rows can benefit). Risk: low (feature-only, cross-event, defined for 94 % of users including 0-click). Overlaps the queued impression-prior job; no new work beyond the two read-out arms.

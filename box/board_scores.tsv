@@ -1,0 +1,25 @@
+name	board	recorded_utc	note
+box_auto_1.csv	0.831055	2026-11-02 07:20	v103
+box_auto_2.csv	0.831295	2026-11-02 09:15	
+box_r7joint_refit.csv	0.831780	2026-11-02 11:10	v104
+box_best_2nov.csv	0.831782	2026-11-02 16:00	
+box2_r7joint_a2.csv	0.832010	2026-11-02 17:40	v105
+box2_a2_combo2b.csv	0.832088	2026-11-02 22:40	v106
+box2_a2_combo6.csv	0.832191	2026-11-03 00:00	v107
+box2_a2_combo8.csv	0.832342	2026-11-03 01:07	
+box2_a2_combo9.csv	0.832334	2026-11-03 01:37	
+box2_a2_combo10bag4	0.832311	2026-11-03 06:53	06:45 upload; honest +0.00049 vs a2, -0.000031 vs combo8 (noise)
+box2_a2_combo13s.csv	0.832545	2026-11-03 21:01	Luka upload; new best public, +0.000203 vs combo8 (0.832342); md5 7ef8506e
+box2_a2_combo14a.csv	0.832621	2026-11-03 21:54	Luka upload; new best public, +0.000076 vs combo13s (honest +0.00010); md5 87a3fe53
+box2_a2_combo14b.csv	0.832620	2026-11-03 22:33	Luka upload; = combo14a (0.832621) within noise (honest +0.00002 over 14a); md5 e2b8669a
+box2_PROBE_P1.csv	0.832615	2026-11-03 22:48	Luka probe; = 14a with delay-tempered f24 (tau48 c4.5) instead of fm_f24; -0.000006 vs 14a = no-info band; md5 c2a8e4dd
+box2_PROBE_P2_r102.csv	0.832664	2026-11-03 22:48	Luka probe; NEW BEST public; = 14a + 0.02 R102 user has-click offset; +0.000043 vs 14a (honest +0.00003); md5 e1ba85f7
+box2_PROBE_P3.csv	0.832655	2026-11-03 22:51	Luka probe; = P2 with tempered f24 instead of fm_f24; -0.000009 vs P2, additive with P1 (P3-14a +0.000034 vs P1+P2 sum +0.000037); md5 11fbd53e
+box2_PROBE_P4.csv	0.832747	2026-11-03 23:24	Luka upload; NEW BEST public; = P2 + r95clogit split offset (0.147 m + 0.059 (z-m)); +0.000083 vs P2 (honest ~+0.00003-0.00005); md5 424dcae1
+box2_PROBE_P5.csv	0.832783	2026-11-04 01:00	Luka upload; NEW BEST public; = P4 + 0.034 wolf_w6b; +0.000036 vs P4 (honest +0.00002); md5 c38dfb6f
+box2_PROBE_P6.csv	0.832767	2026-11-04 01:30	Luka upload; = P5 + 0.024 box4_s2pt (within-event pop x taste); -0.000016 vs P5 (honest +0.000042); md5 34724c85
+box2_PROBE_P9.csv	0.832744	2026-11-04 07:5x	Luka upload; = P7 + 0.4 L1; -0.000039 vs P5 (val +0.00025, d6 +0.000067 predicted); md5 1d6b0bf8
+box2_PROBE_P10.csv	0.832735	2026-11-04 12:3x	Luka upload; = P5 + 0.025 J6-n16; -0.000048 vs P5 (val +0.000022, d6 +0.000047); md5 ba8dc2e5
+box2_RAY_P5P9w04.csv	0.832820	2026-11-04 16:4x	Luka upload; = rank-uniform(0.6 P5 + 0.4 P9); +0.000037 vs P5 (butch +45 / raymond +32 predicted); NEW BEST public; md5 6e57e54a
+2026-11-04	box2_B_L22.csv	f6d59085f8c8f7df8d2e9268e0619958	0.832914	B(P11c x1.25 + antiJ6 0.5) + L22B30 g0.010; new best (+94e-6 vs RAY, +131e-6 vs P5)
+box2_BL22_C2.csv	0.832913	2026-11-04 20:1x	Luka upload; = B+L22 + C2@-0.010; -0.000001 vs B+L22 (pred +15 +/- 15); C2 null on public; md5 f7b9d39c

@@ -1,0 +1,9 @@
+ADD fableB_np11prelim4: AUC 0.80609; max |corr| to a P5 member 0.9535
+new member's Caruana count per half: [1.0, 0.0, 0.0, 1.0] | on all C4: 0.0
+ADDGATE fableB_np11prelim4 STANDARD seed 0: select [-13.7 +0.0] confirm [+0.0 -19.8]e-6 confirm mean -0.0000099; P 0.051 p10 -0.0000178  FAIL
+ADDGATE fableB_np11prelim4 DELAY-WEIGHTED seed 0: select [-15.1 +0.0] confirm [+0.0 -16.0]e-6 confirm mean -0.0000080; P 0.144 p10 -0.0000163  FAIL
+ADDGATE fableB_np11prelim4 ACTIVITY seed 0: select [-15.7 +0.0] confirm [+0.0 -21.4]e-6 confirm mean -0.0000107; P 0.048 p10 -0.0000186  FAIL
+ADDGATE fableB_np11prelim4 per-delay-day (confirm halves): d0 -8.7 d1 -8.6 d2 -16.5e-6
+d6: 18 / 29 P5 members at C6; dropped weight share control 0.083 arm 0.083
+ADDGATE fableB_np11prelim4 D6 fresh: delta +0.0000000 P 0.000 p10 +0.0000000  FAIL
+ADDGATE fableB_np11prelim4 seed 0 VERDICT: standard False delay-weighted False activity False d6 False -> FAIL

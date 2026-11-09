@@ -1,0 +1,22 @@
+{
+  "name": "v88_v39_ta7_mnl7",
+  "note": "v85 with its GBDT half split between v39 and the 7 v39 configs rebuilt with TARGETS=all + PIPE_SEED=1 (run_ta7.sh).",
+  "out": "submission_v88_v39_ta7_mnl7.csv",
+  "components": [
+    {
+      "name": "v39",
+      "final": "submission_v39_grand.csv",
+      "weight": 0.275
+    },
+    {
+      "name": "ta7",
+      "final": "$DATA_DIR/l1/ta_*_ev.npy",
+      "weight": 0.275
+    },
+    {
+      "name": "mnl7",
+      "final": "$DATA_DIR/mnl*_ev_seed*.npy",
+      "weight": 0.45
+    }
+  ]
+}

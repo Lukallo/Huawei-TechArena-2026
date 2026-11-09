@@ -1,0 +1,28 @@
+--- /tmp/claude-1640962601/-home-dcvetkovic-work-perftest-Huawei-TechArena-2026/fc0163bf-f78f-467d-a08d-969499abd3c1/scratchpad/mg_b11_driver.sh.ref	2026-11-04 09:00:09.845331035 -0600
++++ mg_b11_driver.sh	2026-11-02 12:16:30.150766613 -0600
+@@ -40,14 +40,14 @@
+ 
+ pretest() {   # pretest [SMOKE]
+   local sm=${1:-0} lg=$W/pretest$([ "${1:-0}" = 1 ] && echo _smoke || true).log
+-  MODE=pretest SMOKE=$sm NT=$NT /usr/bin/time -v python -u mg_b11_slope.py > $lg 2>&1 || { echo "pretest FAILED ($lg)"; tail -20 $lg; exit 1; }
++  MODE=pretest SMOKE=$sm NT=$NT python /home/dcvetkovic/work/perftest/Huawei-TechArena-2026/box/drivers/box4_peak.py python -u mg_b11_slope.py > $lg 2>&1 || { echo "pretest FAILED ($lg)"; tail -20 $lg; exit 1; }
+   grep -E "^(GATE0|EXCOS_MATCH|base|calib|X |P |PX|X - |P - |PX - |VERDICT)|Maximum resident" $lg
+ }
+ 
+ xnpz() {      # xnpz val|final [SMOKE] -> $W/b11x_<mode>.npz
+   local m=$1 sm=${2:-0} o=$W/b11x_$1.npz lg=$W/xnpz_$1$([ "${2:-0}" = 1 ] && echo _smoke || true).log
+   [ "$sm" = 0 ] && [ -s $o ] && { echo "  $o exists"; return 0; }
+-  MODE=$m SMOKE=$sm CACHE=$DIR PRE=$PRE OUT=$o /usr/bin/time -v python -u mg_b11_slope.py > $lg 2>&1 \
++  MODE=$m SMOKE=$sm CACHE=$DIR PRE=$PRE OUT=$o python /home/dcvetkovic/work/perftest/Huawei-TechArena-2026/box/drivers/box4_peak.py python -u mg_b11_slope.py > $lg 2>&1 \
+     || { echo "xnpz $m FAILED ($lg)"; tail -20 $lg; exit 1; }
+   grep -E "LEAKTEST|B11X_OK|block|Maximum resident" $lg
+   if [ "$sm" = 0 ] && [ -n "$MERGE" ]; then     # prepend the MERGE columns (rows asserted equal)
+@@ -59,7 +59,7 @@
+ fam() {       # fam val|final NAME FEXTRA
+   local m=$1 n=$2 x=$3 tag; tag=$([ $1 = val ] && echo VAL || echo FINAL)
+   [ -f $DIR/fam_${n}_${tag}_DONE ] && { echo "  $n $m: done"; return 0; }
+-  FEXTRA=$x MODE=$m DIR=$DIR NAME=$n SEEDS=$SEEDS N_THREADS=$NT /usr/bin/time -v python box/box3_famx.py > $L/b11_fam_${n}_$m.log 2>&1 \
++  FEXTRA=$x MODE=$m DIR=$DIR NAME=$n SEEDS=$SEEDS N_THREADS=$NT python /home/dcvetkovic/work/perftest/Huawei-TechArena-2026/box/drivers/box4_peak.py python box/box3_famx.py > $L/b11_fam_${n}_$m.log 2>&1 \
+     || { echo "family $n $m FAILED ($L/b11_fam_${n}_$m.log)"; tail -20 $L/b11_fam_${n}_$m.log; exit 1; }
+   [ $m = val ] && touch $DIR/fam_${n}_VAL_DONE
+   grep -E "FEXTRA|Maximum resident" $L/b11_fam_${n}_$m.log || true

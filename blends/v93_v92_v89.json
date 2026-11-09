@@ -1,0 +1,17 @@
+{
+  "name": "v93_v92_v89",
+  "note": "v92 plus the v89 families (old item vectors, 7 configs) for diversity.",
+  "out": "submission_v93_v92_v89.csv",
+  "components": [
+    {
+      "name": "v92",
+      "final": "submission_v92_sfk20_lwk14_mnl.csv",
+      "weight": 0.65
+    },
+    {
+      "name": "v89",
+      "final": "submission_v89_ta7_mnl7.csv",
+      "weight": 0.35
+    }
+  ]
+}

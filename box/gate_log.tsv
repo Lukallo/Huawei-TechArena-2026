@@ -1,0 +1,268 @@
+time	name	val	alone	rho_within	pool_val	verdict
+11-01 17:30	d64	box/work/dnet/fam_d64_pva_bag.npy	0.54031	0.036	0.81747	FAIL
+11-01 18:03	mg_l1b	../jobs/m1/data/mg_l1b_va.npy	0.79559	0.854	0.81747	PASS house +0.00006 (4/4), fixed-weight w=2
+11-01 18:31	riaz_e3	data/box/riaz_e3_va.npy	0.55492	0.118	0.81747	FAIL house +0.00000 (0/4)
+11-01 18:35	mg_l1k32	../jobs/m1/data/mg_l1k32_va.npy	0.79021	0.833	0.81747	FAIL house +0.00004 (4/4)
+11-01 18:41	h1di_mf	data/box/h1di_mf_va.npy	0.52756	0.027	0.81747	FAIL house +0.00000 (0/4)
+11-01 18:43	riaz_bag1	data/box/riaz_bag1_va.npy	0.76102	0.737	0.81747	FAIL house +0.00000 (0/4)
+11-01 18:50	riaz_c1	data/box/riaz_c1_va.npy	0.74843	0.670	0.81752	FAIL house -0.00000 (2/4)
+11-01 18:55	mg_l1_k16w0.25l3rand	../jobs/m2/data/mg_l1_k16w0.25l3rand_va.npy	0.78463	0.817	0.81752	FAIL house -0.00002 (1/4)
+11-01 18:56	k20r5lw6g	box/work/k20r5lw6/fam_k20r5lw6g_pva_bag.npy	0.81496	0.960	0.81752	PASS house +0.00008 (4/4), fixed-weight w=8
+11-01 18:57	k16r5c35g	box/work/k16r5c35/fam_k16r5c35g_pva_bag.npy	0.81441	0.962	0.81752	FAIL house -0.00000 (2/4)
+11-01 18:57	riaz_c2uv	data/box/riaz_c2uv_va.npy	0.74237	0.749	0.81752	FAIL house -0.00000 (2/4)
+11-01 19:01	k14r5g	box/work/k14r5/fam_k14r5g_pva_bag.npy	0.81405	0.957	0.81752	FAIL house +0.00002 (3/4)
+11-01 19:01	k24g	box/work/k24/fam_k24g_pva_bag.npy	0.81437	0.960	0.81752	FAIL house +0.00001 (4/4)
+11-01 19:01	k14lw6g	box/work/k14lw6/fam_k14lw6g_pva_bag.npy	0.81514	0.967	0.81752	FAIL house +0.00000 (2/4)
+11-01 19:02	k20lw6g	box/work/k20lw6/fam_k20lw6g_pva_bag.npy	0.81522	0.965	0.81752	FAIL house +0.00003 (4/4)
+11-01 19:02	mg_l1k32_vsK16	../jobs/m1/data/mg_l1k32_va.npy	0.79021	0.840	0.81752	FAIL house -0.00000 (1/4)
+11-01 19:02	mg_l1_k16w0.25l3rand_vsK16	../jobs/m2/data/mg_l1_k16w0.25l3rand_va.npy	0.78463	0.817	0.81752	FAIL house -0.00002 (1/4)
+11-01 19:04	mg_l1_k16w0.1l10svd	../jobs/m2/data/mg_l1_k16w0.1l10svd_va.npy	0.66485	0.370	0.81752	FAIL house -0.00000 (2/4)
+11-01 19:12	B_noexpo	box/work/k24/fam_B_noexpo_pva_bag.npy	0.81272	0.956	0.81752	FAIL house -0.00000 (2/4)
+11-01 19:13	h1di_mf	data/box/h1di_mf_va.npy	0.52756	0.027	0.81752	FAIL house -0.00000 (2/4)
+11-01 19:17	mg_l1_k24w0.1l3svd	../jobs/m2/data/mg_l1_k24w0.1l3svd_va.npy	0.79178	0.847	0.81752	FAIL house -0.00000 (1/4)
+11-01 19:18	B_post	box/work/k24/fam_B_post_pva_bag.npy	0.81435	0.960	0.81752	FAIL house +0.00001 (4/4)
+11-01 19:18	B_rawtaste	box/work/k24/fam_B_rawtaste_pva_bag.npy	0.81404	0.957	0.81752	FAIL house +0.00000 (3/4)
+11-01 19:18	B_fttaste	box/work/k24/fam_B_fttaste_pva_bag.npy	0.81437	0.959	0.81752	FAIL house +0.00002 (4/4)
+11-01 19:18	B_rates	box/work/k24/fam_B_rates_pva_bag.npy	0.81432	0.959	0.81752	FAIL house +0.00001 (4/4)
+11-01 19:21	k14r5c35g	box/work/k14r5c35/fam_k14r5c35g_pva_bag.npy	0.81421	0.962	0.81752	FAIL house -0.00000 (2/4)
+11-01 19:22	h1di_item2vec	data/box/h1di_item2vec_va.npy	0.71826	0.628	0.81752	FAIL house -0.00000 (2/4)
+11-01 19:26	mg_l1_k32w0.25l3svd	../jobs/m2/data/mg_l1_k32w0.25l3svd_va.npy	0.77002	0.761	0.81752	FAIL house -0.00000 (2/4)
+11-01 19:32	k24r5g	box/work/k24r5/fam_k24r5g_pva_bag.npy	0.81423	0.956	0.81752	FAIL house +0.00001 (3/4)
+11-01 19:33	k18r5g	box/work/k18r5/fam_k18r5g_pva_bag.npy	0.81431	0.957	0.81752	FAIL house +0.00001 (3/4)
+11-01 19:33	k16r5g	box/work/k16r5/fam_k16r5g_pva_bag.npy	0.81407	0.957	0.81752	FAIL house +0.00001 (3/4)
+11-01 19:33	k20r5g	box/work/k20r5/fam_k20r5g_pva_bag.npy	0.81418	0.957	0.81752	FAIL house +0.00000 (3/4)
+11-01 19:33	k24c_d48	box/work/k24/fam_k24c_d48_pva_bag.npy	0.81178	0.949	0.81752	FAIL house -0.00000 (2/4)
+11-01 19:34	B_noinit	box/work/k24/fam_B_noinit_pva_bag.npy	0.81425	0.960	0.81752	FAIL house +0.00001 (4/4)
+11-01 19:36	B_hist	box/work/k24/fam_B_hist_pva_bag.npy	0.81430	0.959	0.81752	FAIL house +0.00001 (4/4)
+11-01 19:42	k24c_evw	box/work/k24/fam_k24c_evw_pva_bag.npy	0.81402	0.959	0.81752	FAIL house +0.00000 (3/4)
+11-01 19:43	k20r5c35g	box/work/k20r5c35/fam_k20r5c35g_pva_bag.npy	0.81434	0.960	0.81752	FAIL house +0.00000 (3/4)
+11-01 19:53	mg_l1_k48w0.1l3svd	../jobs/m2/data/mg_l1_k48w0.1l3svd_va.npy	0.78972	0.835	0.81752	FAIL house +0.00000 (2/4)
+11-01 19:58	mg_l1_k48w0.1l10svd	../jobs/m2/data/mg_l1_k48w0.1l10svd_va.npy	0.66068	0.353	0.81752	FAIL house -0.00000 (2/4)
+11-01 20:00	k20r5lw6g_re	box/work/k20r5lw6/fam_k20r5lw6g_pva_bag.npy	0.81496	0.960	0.81752	PASS house +0.00008 (4/4), fixed-weight w=8
+11-01 20:04	mg_l1_k16w0.05l3svd	../jobs/m2/data/mg_l1_k16w0.05l3svd_va.npy	0.79444	0.854	0.81752	FAIL house +0.00000 (2/4)
+11-01 20:20	mg_l1_k64w0.1l10svd	../jobs/m2/data/mg_l1_k64w0.1l10svd_va.npy	0.65945	0.350	0.81759	FAIL house +0.00000 (0/4)
+11-01 21:30	atu13	data/box/atu13_va.npy	0.79849	0.893	0.81759	FAIL house +0.00000 (0/4)
+11-01 21:37	atu15avg	data/box/atu15avg_va.npy	0.79929	0.896	0.81759	FAIL house +0.00000 (0/4)
+11-01 21:44	atu_mf	data/box/atu_mf_va.npy	0.78224	0.876	0.81759	FAIL house +0.00000 (0/4)
+11-01 21:45	mg_l13u	../jobs/m9/data/mg_l13u_va.npy	0.80580	0.921	0.81759	FAIL house +0.00000 (0/4)
+11-01 21:52	mg_l13_U_rawcos	../jobs/m9/data/mg_l13_U_rawcos_va.npy	0.79328	0.913	0.81759	FAIL house -0.00002 (0/4)
+11-01 21:55	mg_l14_a0	../jobs/m13/data/mg_l14_a0_va.npy	0.80587	0.910	0.81759	FAIL house +0.00004 (4/4)
+11-01 21:55	mg_l14_a3	../jobs/m13/data/mg_l14_a3_va.npy	0.80538	0.911	0.81759	FAIL house -0.00002 (0/4)
+11-01 22:04	mg_l14_b0	../jobs/m13/data/mg_l14_b0_va.npy	0.80614	0.910	0.81759	PASS house +0.00005 (4/4), fixed-weight w=4
+11-01 22:05	mg_l2a	../jobs/m4/data/mg_l2a_va.npy	0.79032	0.844	0.81759	FAIL house +0.00000 (0/4)
+11-01 22:05	mg_l14_b3	../jobs/m13/data/mg_l14_b3_va.npy	0.80533	0.912	0.81759	FAIL house -0.00002 (0/4)
+11-01 22:13	mg_l2a_raw	../jobs/m4/data/mg_l2a_raw_va.npy	0.77278	0.779	0.81759	FAIL house +0.00000 (0/4)
+11-01 22:19	mg_l14_c0	../jobs/m13/data/mg_l14_c0_va.npy	0.80138	0.889	0.81759	FAIL house +0.00000 (2/4)
+11-01 22:20	mg_l14_c3	../jobs/m13/data/mg_l14_c3_va.npy	0.78291	0.816	0.81759	FAIL house +0.00000 (0/4)
+11-01 22:26	mg_l6k16	../jobs/m5/data/mg_l6k16_va.npy	0.79914	0.875	0.81759	FAIL house -0.00002 (0/4)
+11-01 22:27	mg_l14_d	../jobs/m13/data/mg_l14_d_va.npy	0.80410	0.905	0.81759	FAIL house -0.00001 (1/4)
+11-01 22:34	mg_l2c	../jobs/m4/data/mg_l2c_va.npy	0.79100	0.845	0.81759	FAIL house +0.00000 (0/4)
+11-01 22:35	mg_l6k16mnl	../jobs/m5/data/mg_l6k16mnl_va.npy	0.79978	0.880	0.81759	FAIL house -0.00002 (0/4)
+11-01 22:36	mg_l2c_raw	../jobs/m4/data/mg_l2c_raw_va.npy	0.77316	0.788	0.81759	FAIL house +0.00000 (0/4)
+11-01 22:43	mg_l2b	../jobs/m4/data/mg_l2b_va.npy	0.79636	0.859	0.81759	FAIL house +0.00000 (0/4)
+11-01 22:45	k24r5lw6g	box/work/k24r5lw6/fam_k24r5lw6g_pva_bag.npy	0.81492	0.966	0.81759	FAIL house -0.00001 (1/4)
+11-01 22:46	mg_l6k16mnl	../jobs/m5/data/mg_l6k16mnl_va.npy	0.79978	0.880	0.81759	FAIL house -0.00002 (0/4)
+11-01 22:46	mg_l3_k32a20l1b0	../jobs/m3/data/mg_l3_k32a20l1b0_va.npy	0.73629	0.643	0.81759	FAIL house +0.00000 (0/4)
+11-01 22:47	k14r5lw6g	box/work/k14r5lw6/fam_k14r5lw6g_pva_bag.npy	0.81459	0.964	0.81759	FAIL house -0.00001 (0/4)
+11-01 22:49	k16r5lw6g	box/work/k16r5lw6/fam_k16r5lw6g_pva_bag.npy	0.81477	0.965	0.81759	FAIL house -0.00000 (0/4)
+11-01 22:53	k20r5lw10g	box/work/k20r5lw10/fam_k20r5lw10g_pva_bag.npy	0.81516	0.966	0.81759	FAIL house +0.00003 (4/4)
+11-01 22:55	mg_l2k32_raw	../jobs/m4/data/mg_l2k32_raw_va.npy	0.75691	0.721	0.81759	FAIL house +0.00000 (0/4)
+11-01 22:55	mg_l3_k32a20l1b1	../jobs/m3/data/mg_l3_k32a20l1b1_va.npy	0.73755	0.648	0.81759	FAIL house +0.00000 (0/4)
+11-01 22:56	mg_l2k32	../jobs/m4/data/mg_l2k32_va.npy	0.77609	0.783	0.81759	FAIL house +0.00000 (0/4)
+11-01 22:59	l15_l1_noxxm	/home/dcvetkovic/work/nesto/jobs/m15/box/work/l15/l15_l1_noxxm_va.npy	0.79703	0.866	0.81759	FAIL house -0.00000 (2/4)
+11-01 23:03	mg_l2b_raw	../jobs/m4/data/mg_l2b_raw_va.npy	0.77278	0.779	0.81759	FAIL house +0.00000 (0/4)
+11-01 23:03	mg_l3_k32a5l1b1	../jobs/m3/data/mg_l3_k32a5l1b1_va.npy	0.74289	0.668	0.81759	FAIL house +0.00000 (0/4)
+11-01 23:03	mg_l3_k32a50l1b1	../jobs/m3/data/mg_l3_k32a50l1b1_va.npy	0.73246	0.624	0.81759	FAIL house +0.00000 (0/4)
+11-01 23:06	l15_l1_noxx	/home/dcvetkovic/work/nesto/jobs/m15/box/work/l15/l15_l1_noxx_va.npy	0.79593	0.861	0.81759	FAIL house -0.00000 (2/4)
+11-01 23:07	l15_l1xm	/home/dcvetkovic/work/nesto/jobs/m15/box/work/l15/l15_l1xm_va.npy	0.80160	0.878	0.81759	PASS house +0.00015 (4/4), fixed-weight w=4
+11-01 23:12	mg_l14_a0_re	../jobs/m13/data/mg_l14_a0_va.npy	0.80587	0.917	0.81765	FAIL house -0.00000 (3/4)
+11-01 23:12	l11_bb	/home/dcvetkovic/work/nesto/jobs/m11/box/work/l11/fam_l11_bb_pva_bag.npy	0.81559	0.968	0.81765	PASS house +0.00006 (4/4), fixed-weight w=8
+11-01 23:13	l11_nobb	/home/dcvetkovic/work/nesto/jobs/m11/box/work/l11/fam_l11_nobb_pva_bag.npy	0.81557	0.968	0.81765	PASS house +0.00007 (4/4), fixed-weight w=4
+11-01 23:13	mg_l6mnl	../jobs/m5/data/mg_l6mnl_va.npy	0.80227	0.895	0.81765	FAIL house -0.00001 (2/4)
+11-01 23:14	mg_l6	../jobs/m5/data/mg_l6_va.npy	0.80194	0.892	0.81765	FAIL house -0.00001 (2/4)
+11-01 23:14	l15_l1x	/home/dcvetkovic/work/nesto/jobs/m15/box/work/l15/l15_l1x_va.npy	0.80023	0.875	0.81765	PASS house +0.00013 (4/4), fixed-weight w=4
+11-01 23:20	l15_l1xm_re	../jobs/m15/box/work/l15/l15_l1xm_va.npy	0.80160	0.880	0.81765	PASS house +0.00016 (4/4), fixed-weight w=4
+11-01 23:27	mg_l8_k16l3h0.5n0l1	../jobs/m6/data/mg_l8_k16l3h0.5n0l1_va.npy	0.72616	0.597	0.81765	FAIL house +0.00000 (2/4)
+11-01 23:39	l11_ref	/home/dcvetkovic/work/nesto/jobs/m11/box/work/l11/fam_l11_ref_pva_bag.npy	0.81437	0.962	0.81765	FAIL house +0.00001 (3/4)
+11-01 23:40	l11_bb_re	../jobs/m11/box/work/l11/fam_l11_bb_pva_bag.npy	0.81559	0.968	0.81765	PASS house +0.00006 (4/4), fixed-weight w=8
+11-01 23:41	l11_nobb_re	../jobs/m11/box/work/l11/fam_l11_nobb_pva_bag.npy	0.81557	0.968	0.81765	PASS house +0.00007 (4/4), fixed-weight w=4
+11-02 00:00	mg_l8_k16l10h0.5n0l1	../jobs/m6/data/mg_l8_k16l10h0.5n0l1_va.npy	0.72660	0.597	0.81765	FAIL house +0.00000 (2/4)
+11-02 00:16	mg_l8_k32l3h0.5n0l1	../jobs/m6/data/mg_l8_k32l3h0.5n0l1_va.npy	0.71539	0.557	0.81765	FAIL house +0.00000 (2/4)
+11-02 00:18	l11_nobb_re2	../jobs/m11/box/work/l11/fam_l11_nobb_pva_bag.npy	0.81557	0.969	0.81773	FAIL house -0.00001 (1/4)
+11-02 00:18	l11_bb_re2	../jobs/m11/box/work/l11/fam_l11_bb_pva_bag.npy	0.81559	0.969	0.81773	FAIL house -0.00001 (2/4)
+11-02 00:34	wasabi_tsfx24g_ctl	/home/dcvetkovic/work/nesto/jobs/wasabi-1/box_out/wasabi_job1/va_wasabi_tsfx24g_ctl.npy	0.81501	0.961	0.81773	PASS house +0.00006 (4/4), fixed-weight w=8
+11-02 00:46	wasabi_tsfx24g_q30	/home/dcvetkovic/work/nesto/jobs/wasabi-1/box_out/wasabi_job1/va_wasabi_tsfx24g_q30.npy	0.81476	0.960	0.81773	FAIL house +0.00002 (4/4)
+11-02 01:04	l15_l14_noxxm	/home/dcvetkovic/work/nesto/jobs/m22/box/work/l15/l15_l14_noxxm_va.npy	0.80665	0.923	0.81773	FAIL house -0.00000 (0/4)
+11-02 01:12	l15_l14_noxx	/home/dcvetkovic/work/nesto/jobs/m22/box/work/l15/l15_l14_noxx_va.npy	0.80639	0.921	0.81773	FAIL house -0.00000 (0/4)
+11-02 01:13	l15_l14xm	/home/dcvetkovic/work/nesto/jobs/m22/box/work/l15/l15_l14xm_va.npy	0.81336	0.940	0.81773	PASS house +0.00035 (4/4), fixed-weight w=8
+11-02 01:22	l15_l14x	/home/dcvetkovic/work/nesto/jobs/m22/box/work/l15/l15_l14x_va.npy	0.81245	0.941	0.81773	PASS house +0.00024 (4/4), fixed-weight w=8
+11-02 01:55	l15_l1l14xm	/home/dcvetkovic/work/nesto/jobs/m22/box/work/l15/l15_l1l14xm_va.npy	0.81339	0.942	0.81773	PASS house +0.00030 (4/4), fixed-weight w=8
+11-02 02:01	l11_bb	/home/dcvetkovic/work/nesto/jobs/m11/box/work/l11/fam_l11_bb_pva_bag.npy	0.81559	0.969	0.81773	NESTED single +0.00000 SE 0.00000 (19/40), selP 0/20, joint w 1.4
+11-02 02:01	mg_l1k32	/home/dcvetkovic/work/nesto/jobs/m1/data/mg_l1k32_va.npy	0.79021	0.848	0.81773	NESTED single +0.00000 SE 0.00000 (0/40), selP 0/20, joint w 0.0
+11-02 02:01	mg_l1_k24w0.1l3svd	/home/dcvetkovic/work/nesto/jobs/m2/data/mg_l1_k24w0.1l3svd_va.npy	0.79178	0.856	0.81773	NESTED single +0.00000 SE 0.00000 (0/40), selP 0/20, joint w 0.0
+11-02 02:01	mg_l1_k16w0.05l3svd	/home/dcvetkovic/work/nesto/jobs/m2/data/mg_l1_k16w0.05l3svd_va.npy	0.79444	0.862	0.81773	NESTED single +0.00000 SE 0.00000 (0/40), selP 0/20, joint w 0.0
+11-02 02:01	mg_l1_k16w0.25l3rand	/home/dcvetkovic/work/nesto/jobs/m2/data/mg_l1_k16w0.25l3rand_va.npy	0.78463	0.822	0.81773	NESTED single +0.00000 SE 0.00000 (0/40), selP 0/20, joint w 0.0
+11-02 02:01	mg_l13u	/home/dcvetkovic/work/nesto/jobs/m9/data/mg_l13u_va.npy	0.80580	0.923	0.81773	NESTED single +0.00000 SE 0.00000 (0/40), selP 0/20, joint w 0.0
+11-02 02:01	mg_l14_d	/home/dcvetkovic/work/nesto/jobs/m13/data/mg_l14_d_va.npy	0.80410	0.914	0.81773	NESTED single +0.00000 SE 0.00000 (0/40), selP 0/20, joint w 0.0
+11-02 02:01	mg_l1_k48w0.1l3svd	/home/dcvetkovic/work/nesto/jobs/m2/data/mg_l1_k48w0.1l3svd_va.npy	0.78972	0.842	0.81773	NESTED single +0.00000 SE 0.00000 (0/40), selP 0/20, joint w 0.0
+11-02 02:01	mg_l6	/home/dcvetkovic/work/nesto/jobs/m5/data/mg_l6_va.npy	0.80194	0.896	0.81773	NESTED single +0.00000 SE 0.00000 (0/40), selP 0/20, joint w 0.0
+11-02 02:01	mg_l6mnl	/home/dcvetkovic/work/nesto/jobs/m5/data/mg_l6mnl_va.npy	0.80227	0.900	0.81773	NESTED single +0.00000 SE 0.00000 (0/40), selP 0/20, joint w 0.0
+11-02 02:01	mg_l2c	/home/dcvetkovic/work/nesto/jobs/m4/data/mg_l2c_va.npy	0.79100	0.855	0.81773	NESTED single +0.00000 SE 0.00000 (0/40), selP 0/20, joint w 0.0
+11-02 02:01	mg_l2b	/home/dcvetkovic/work/nesto/jobs/m4/data/mg_l2b_va.npy	0.79636	0.872	0.81773	NESTED single +0.00000 SE 0.00000 (0/40), selP 0/20, joint w 0.0
+11-02 02:01	mg_l6k16mnl	/home/dcvetkovic/work/nesto/jobs/m5/data/mg_l6k16mnl_va.npy	0.79978	0.889	0.81773	NESTED single +0.00000 SE 0.00000 (0/40), selP 0/20, joint w 0.0
+11-02 02:01	mg_l3_k32a5l1b1	/home/dcvetkovic/work/nesto/jobs/m3/data/mg_l3_k32a5l1b1_va.npy	0.74289	0.665	0.81773	NESTED single +0.00000 SE 0.00000 (0/40), selP 0/20, joint w 0.0
+11-02 02:01	mg_l6k16	/home/dcvetkovic/work/nesto/jobs/m5/data/mg_l6k16_va.npy	0.79914	0.885	0.81773	NESTED single +0.00000 SE 0.00000 (0/40), selP 0/20, joint w 0.0
+11-02 02:01	mg_l2a	/home/dcvetkovic/work/nesto/jobs/m4/data/mg_l2a_va.npy	0.79032	0.853	0.81773	NESTED single +0.00000 SE 0.00000 (0/40), selP 0/20, joint w 0.0
+11-02 02:01	mg_l8_k16l3h0.5n0l1	/home/dcvetkovic/work/nesto/jobs/m6/data/mg_l8_k16l3h0.5n0l1_va.npy	0.72616	0.599	0.81773	NESTED single +0.00000 SE 0.00000 (0/40), selP 0/20, joint w 0.0
+11-02 02:01	l15_l1_noxxm	/home/dcvetkovic/work/nesto/jobs/m15/box/work/l15/l15_l1_noxxm_va.npy	0.79703	0.880	0.81773	NESTED single +0.00000 SE 0.00000 (0/40), selP 0/20, joint w 0.0
+11-02 02:01	mg_l8_k16l10h0.5n0l1	/home/dcvetkovic/work/nesto/jobs/m6/data/mg_l8_k16l10h0.5n0l1_va.npy	0.72660	0.599	0.81773	NESTED single +0.00000 SE 0.00000 (0/40), selP 0/20, joint w 0.0
+11-02 02:01	l11_nobb	/home/dcvetkovic/work/nesto/jobs/m11/box/work/l11/fam_l11_nobb_pva_bag.npy	0.81557	0.969	0.81773	NESTED single -0.00000 SE 0.00000 (18/40), selP 0/20, joint w 1.8
+11-02 02:01	mg_l14_b3	/home/dcvetkovic/work/nesto/jobs/m13/data/mg_l14_b3_va.npy	0.80533	0.917	0.81773	NESTED single -0.00000 SE 0.00000 (0/40), selP 0/20, joint w 0.1
+11-02 02:01	mg_l14_a3	/home/dcvetkovic/work/nesto/jobs/m13/data/mg_l14_a3_va.npy	0.80538	0.917	0.81773	NESTED single -0.00000 SE 0.00000 (0/40), selP 0/20, joint w 0.0
+11-02 02:01	l11_ref	/home/dcvetkovic/work/nesto/jobs/m11/box/work/l11/fam_l11_ref_pva_bag.npy	0.81437	0.960	0.81773	NESTED single -0.00000 SE 0.00000 (5/40), selP 0/20, joint w 0.0
+11-02 02:01	l15_l1x	/home/dcvetkovic/work/nesto/jobs/m15/box/work/l15/l15_l1x_va.npy	0.80023	0.886	0.81773	NESTED single -0.00000 SE 0.00000 (0/40), selP 0/20, joint w 0.2
+11-02 02:01	mg_l14_a0	/home/dcvetkovic/work/nesto/jobs/m13/data/mg_l14_a0_va.npy	0.80587	0.919	0.81773	NESTED single -0.00000 SE 0.00000 (2/40), selP 0/20, joint w 0.6
+11-02 02:01	l15_l1m	/home/dcvetkovic/work/nesto/jobs/m15/box/work/l15/l15_l1m_va.npy	0.80085	0.887	0.81773	NESTED single -0.00001 SE 0.00000 (11/40), selP 0/20, joint w 2.1
+11-02 02:01	mg_l14_c0	/home/dcvetkovic/work/nesto/jobs/m13/data/mg_l14_c0_va.npy	0.80138	0.895	0.81773	NESTED single -0.00001 SE 0.00000 (4/40), selP 0/20, joint w 0.5
+11-02 02:02	l15_l1l14x	/home/dcvetkovic/work/nesto/jobs/m22/box/work/l15/l15_l1l14x_va.npy	0.81277	0.943	0.81773	PASS house +0.00026 (4/4), fixed-weight w=8
+11-02 03:00	l9_packxm	/home/dcvetkovic/work/nesto/jobs/m16/box/work/l9/l9_packxm_va.npy	0.81370	0.946	0.81773	PASS house +0.00017 (4/4), fixed-weight w=8
+11-02 03:07	l15_l1l14xm_re	../jobs/m22/box/work/l15/l15_l1l14xm_va.npy	0.81339	0.950	0.81795	FAIL house -0.00000 (2/4)
+11-02 03:09	rggen	../jobs/j8/out_j8/va_rggen.npy	0.79711	0.880	0.81795	PASS house +0.00006 (4/4), fixed-weight w=2
+11-02 03:09	l9_packx	/home/dcvetkovic/work/nesto/jobs/m16/box/work/l9/l9_packx_va.npy	0.81312	0.951	0.81795	FAIL house -0.00001 (0/4)
+11-02 03:21	l9_packxm_re	../jobs/m16/box/work/l9/l9_packxm_va.npy	0.81370	0.952	0.81797	FAIL house -0.00001 (2/4)
+11-02 03:26	rgxe	../jobs/j8/out_j8/va_rgxe.npy	0.81349	0.952	0.81797	PASS house +0.00006 (4/4), fixed-weight w=4
+11-02 03:48	mg_l23_l8	../jobs/m21/data/mg_l23_l8_va.npy	0.75611	0.708	0.81797	FAIL house +0.00000 (0/4)
+11-02 04:36	l5k16e0	/home/dcvetkovic/work/nesto/jobs/m20/box/work/l5k16e0/fam_l5k16e0_pva_bag.npy	0.81542	0.966	0.81797	FAIL house -0.00001 (0/4)
+11-02 04:36	l5k16e4	/home/dcvetkovic/work/nesto/jobs/m20/box/work/l5k16e4/fam_l5k16e4_pva_bag.npy	0.81556	0.968	0.81797	FAIL house -0.00001 (0/4)
+11-02 04:41	l5k16e0_sf	/home/dcvetkovic/work/nesto/jobs/m20/box/work/l5k16e0/v_pva_bag.npy	0.81330	0.957	0.81797	FAIL house +0.00000 (0/4)
+11-02 04:42	l5k16e4_sf	/home/dcvetkovic/work/nesto/jobs/m20/box/work/l5k16e4/v_pva_bag.npy	0.81353	0.958	0.81797	FAIL house +0.00000 (0/4)
+11-02 04:48	mg_basin	box/work/l20/mg_basin_va.npy	0.80566	0.922	0.81797	FAIL house +0.00000 (0/4)
+11-02 04:56	mg_basin_w	box/work/l20/mg_basin_w_va.npy	0.80752	0.931	0.81797	FAIL house +0.00000 (0/4)
+11-02 05:06	mg_basin_k	box/work/l20/mg_basin_k_va.npy	0.79777	0.884	0.81797	FAIL house +0.00000 (0/4)
+11-02 05:14	mg_basin_est	box/work/l20/mg_basin_est_va.npy	0.80868	0.937	0.81798	FAIL house -0.00000 (0/4)
+11-02 05:15	fm_exporesid	box/work/fm1/data/fm_exporesid_va.npy	0.81766	0.984	0.81798	FAIL house +0.00005 (4/4)
+11-02 05:27	r6blend_control	/home/dcvetkovic/work/nesto/gtmp/r6blend_va.npy	0.81747	0.987	0.81798	FAIL house +0.00001 (3/4)
+11-02 05:29	atu40_choice	data/box/atu40_choice_va.npy	0.81129	0.943	0.81798	FAIL house +0.00000 (2/4)
+11-02 05:29	l15_l14c0xm	/home/dcvetkovic/work/nesto/jobs/m25/box/work/l15/l15_l14c0xm_va.npy	0.80720	0.916	0.81798	FAIL house +0.00001 (4/4)
+11-02 05:38	l15_l14c0x	/home/dcvetkovic/work/nesto/jobs/m25/box/work/l15/l15_l14c0x_va.npy	0.80610	0.914	0.81798	FAIL house -0.00000 (0/4)
+11-02 05:40	atu40_xgb	data/box/atu40_xgb_va.npy	0.81105	0.936	0.81798	FAIL house +0.00001 (3/4)
+11-02 05:48	atu_seq	data/box/atu_seq_va.npy	0.77191	0.815	0.81798	FAIL house -0.00000 (0/4)
+11-02 05:48	atu40_lgb	data/box/atu40_lgb_va.npy	0.81125	0.938	0.81798	FAIL house +0.00001 (4/4)
+11-02 05:54	l15_l14hxm	/home/dcvetkovic/work/nesto/jobs/m25/box/work/l15/l15_l14hxm_va.npy	0.81396	0.953	0.81798	PASS house +0.00005 (4/4), fixed-weight w=8
+11-02 05:56	atu_softaud	data/box/atu_softaud_va.npy	0.79443	0.916	0.81798	FAIL house -0.00001 (1/4)
+11-02 05:56	atu40	data/box/atu40_va.npy	0.81187	0.943	0.81798	FAIL house +0.00000 (2/4)
+11-02 06:01	l15_l14hx	/home/dcvetkovic/work/nesto/jobs/m25/box/work/l15/l15_l14hx_va.npy	0.81280	0.950	0.81798	FAIL house -0.00000 (1/4)
+11-02 06:02	l15_l1xpxm	/home/dcvetkovic/work/nesto/jobs/m23/box/work/l15/l15_l1xpxm_va.npy	0.80140	0.893	0.81798	FAIL house +0.00000 (2/4)
+11-02 06:09	l15_l1xpx	/home/dcvetkovic/work/nesto/jobs/m23/box/work/l15/l15_l1xpx_va.npy	0.80040	0.889	0.81798	FAIL house -0.00001 (1/4)
+11-02 06:49	l15_l14xm	/home/dcvetkovic/work/nesto/jobs/m27a0/box/work/l15/l15_l14xm_va.npy	0.81304	0.948	0.81798	FAIL house -0.00000 (0/4)
+11-02 07:27	l15_l14xm	/home/dcvetkovic/work/nesto/jobs/m27d/box/work/l15/l15_l14xm_va.npy	0.81160	0.945	0.81802	FAIL house +0.00000 (0/4)
+11-02 07:28	l15_l14xm	/home/dcvetkovic/work/nesto/jobs/m27b3/box/work/l15/l15_l14xm_va.npy	0.81287	0.944	0.81802	FAIL house +0.00002 (4/4)
+11-02 07:33	l15_l14x	/home/dcvetkovic/work/nesto/jobs/m27d/box/work/l15/l15_l14x_va.npy	0.81043	0.945	0.81802	FAIL house +0.00000 (0/4)
+11-02 07:34	l15_l14x	/home/dcvetkovic/work/nesto/jobs/m27b3/box/work/l15/l15_l14x_va.npy	0.81185	0.945	0.81802	FAIL house -0.00001 (1/4)
+11-02 07:38	l15_l14xm	/home/dcvetkovic/work/nesto/jobs/m29/box/work/l15/l15_l14xm_va.npy	0.81373	0.957	0.81802	FAIL house -0.00000 (0/4)
+11-02 07:44	l15_l14x	/home/dcvetkovic/work/nesto/jobs/m29/box/work/l15/l15_l14x_va.npy	0.81264	0.954	0.81802	FAIL house +0.00000 (0/4)
+11-02 08:03	rgch	../jobs/adarsh-r7-1/out_rgch/va_rgch.npy	0.81256	0.950	0.81802	FAIL house +0.00001 (4/4)
+11-02 10:14	box2_l15_l14hxm	/home/dcvetkovic/work/perftest/job_j18/box/work/l15/l15_l14hxm_va.npy	0.81363	0.954	0.81802	FAIL house +0.00000 (2/4)
+11-02 10:15	box2_l15_l1l14xm	/home/dcvetkovic/work/perftest/job_j18/box/work/l15/l15_l1l14xm_va.npy	0.81335	0.953	0.81802	FAIL house -0.00000 (0/4)
+11-02 10:15	box2_l15_l14hgxm	../job_j18/box/work/l15/l15_l14hgxm_va.npy	0.81405	0.954	0.81802	PASS house +0.00006 (4/4), fixed-weight w=8
+11-02 08:47	rgl1	../jobs/j8/out_j12val/va_rgl1.npy	0.81299	0.956	0.81802	FAIL house -0.00000 (0/4)
+11-02 08:48	rgxl1	../jobs/j8/out_j12val/va_rgxl1.npy	0.81513	0.965	0.81802	FAIL house -0.00001 (2/4)
+11-02 10:22	J19a_lt1	box/work/k24/fam_J19a_lt1_pva_bag.npy	0.81445	0.954	0.81802	FAIL house -0.00000 (0/4)
+11-02 10:23	J19a_lt01	box/work/k24/fam_J19a_lt01_pva_bag.npy	0.81447	0.954	0.81802	FAIL house -0.00000 (1/4)
+11-02 10:23	J19a_lt10	box/work/k24/fam_J19a_lt10_pva_bag.npy	0.81441	0.954	0.81802	FAIL house +0.00000 (1/4)
+11-02 10:25	box5_k24lin10	box/work/k24/fam_box5_k24lin10_pva_bag.npy	0.81448	0.954	0.81802	FAIL house -0.00000 (0/4)
+11-02 10:26	box5_k24g	box/work/k24/fam_box5_k24g_pva_bag.npy	0.81448	0.954	0.81802	FAIL house -0.00000 (1/4)
+11-02 10:26	box5_k24lin1	box/work/k24/fam_box5_k24lin1_pva_bag.npy	0.81452	0.954	0.81802	FAIL house -0.00000 (0/4)
+11-02 10:26	box5_k24lin01	box/work/k24/fam_box5_k24lin01_pva_bag.npy	0.81450	0.954	0.81802	FAIL house -0.00000 (0/4)
+11-02 10:25	box2_l15_l14hx	/home/dcvetkovic/work/perftest/job_j18/box/work/l15/l15_l14hx_va.npy	0.81276	0.952	0.81802	FAIL house +0.00000 (0/4)
+11-02 10:26	box2_l15_l1l14x	/home/dcvetkovic/work/perftest/job_j18/box/work/l15/l15_l1l14x_va.npy	0.81267	0.954	0.81802	FAIL house +0.00000 (0/4)
+11-02 10:38	box2_j18n6x	/home/dcvetkovic/work/perftest/job_j18/box/work/l15/box2_j18n6x_va.npy	0.81682	0.968	0.81802	PASS house +0.00010 (4/4), fixed-weight w=8
+11-02 10:45	box5_k24cat	box/work/k24/fam_box5_k24cat_pva_bag.npy	0.81432	0.953	0.81802	FAIL house -0.00000 (0/4)
+11-02 10:53	J13_rgx	box/work/k24/fam_J13_rgx_pva_bag.npy	0.81661	0.969	0.81802	FAIL house +0.00002 (3/4)
+11-02 11:23	box2_l15_l14hg6xm	/home/dcvetkovic/work/perftest/job_j18/box/work/l15/l15_l14hg6xm_va.npy	0.81426	0.954	0.81802	PASS house +0.00009 (4/4), fixed-weight w=8
+11-02 11:30	J13_rgx15	box/work/k24/fam_J13_rgx15_pva_bag.npy	0.81664	0.969	0.81802	FAIL house +0.00002 (3/4)
+11-02 11:29	box3_k24ctl	box/work/k24/fam_box3_k24ctl_pva_bag.npy	0.81439	0.954	0.81802	FAIL house -0.00000 (0/4)
+11-02 11:34	box3_k24g6	box/work/k24/fam_box3_k24g6_pva_bag.npy	0.81474	0.953	0.81802	PASS house +0.00007 (4/4), fixed-weight w=8
+11-02 11:55	box5_k24g6	box/work/k24/fam_box5_k24g6_pva_bag.npy	0.81466	0.953	0.81802	FAIL house +0.00004 (4/4)
+11-02 12:21	box6_j18k24g6x	/home/dcvetkovic/work/perftest/box6_jobs/j18k24/box/work/l15/box6_j18k24g6x_va.npy	0.81682	0.968	0.81802	PASS house +0.00009 (4/4), fixed-weight w=8
+11-02 12:23	box5_k16g6	box/work/k16/fam_box5_k16g6_pva_bag.npy	0.81504	0.956	0.81802	FAIL house +0.00002 (4/4)
+11-02 12:26	box5_k20g6	box/work/k20/fam_box5_k20g6_pva_bag.npy	0.81478	0.955	0.81802	FAIL house +0.00001 (4/4)
+11-02 13:18	mg_b17_m03	/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/box/work/k24/fam_mg_b17_m03_pva_bag.npy	0.81416	0.954	0.81802	FAIL house -0.00001 (1/4)
+11-02 13:35	box6_j18k20g6x	/home/dcvetkovic/work/perftest/box6_jobs/j18k20/box/work/l15/box6_j18k20g6x_va.npy	0.81679	0.969	0.81802	PASS house +0.00006 (4/4), fixed-weight w=8
+11-02 15:11	box3_mnlx_ctl	box/work/k24/v_box3_mnlx_ctl_va_seed0.npy	0.81449	0.952	0.81802	FAIL house +0.00002 (3/4)
+11-02 15:15	box3_mnlx_g6	box/work/k24/v_box3_mnlx_g6_va_seed0.npy	0.81484	0.950	0.81802	PASS house +0.00012 (4/4), fixed-weight w=8
+11-02 15:40	box3_mnlx_g6_s1	box/work/k24/v_box3_mnlx_g6_va_seed1.npy	0.81476	0.949	0.81802	PASS house +0.00012 (4/4), fixed-weight w=8
+11-02 15:44	box3_mnlx_g6s01	box/work/k24/v_box3_mnlx_g6s01_va.npy	0.81491	0.950	0.81802	PASS house +0.00012 (4/4), fixed-weight w=8
+11-02 16:20	box6_mnlx_g6k20_s2	box/work/k20/v_box6_mnlx_g6k20_va_seed2.npy	0.81504	0.952	0.81802	PASS house +0.00009 (4/4), fixed-weight w=8
+11-02 16:25	box6_mnlx_g6k20_s3	box/work/k20/v_box6_mnlx_g6k20_va_seed3.npy	0.81499	0.952	0.81802	PASS house +0.00010 (4/4), fixed-weight w=8
+11-02 16:30	box6_mnlx_g6k20s23	box/work/k20/v_box6_mnlx_g6k20s23_va.npy	0.81512	0.953	0.81802	PASS house +0.00010 (4/4), fixed-weight w=8
+11-02 16:16	box5_mnlx_g6_k16_s0	box/work/k16/v_box5_mnlx_g6_k16_va_seed0.npy	0.81530	0.952	0.81802	PASS house +0.00016 (4/4), fixed-weight w=8
+11-02 16:25	box5_mnlx_g6_k16_s1	box/work/k16/v_box5_mnlx_g6_k16_va_seed1.npy	0.81518	0.952	0.81802	PASS house +0.00011 (4/4), fixed-weight w=8
+11-02 16:33	box5_mnlx_g6s01_k16	box/work/k16/v_box5_mnlx_g6s01_k16_va.npy	0.81535	0.953	0.81802	PASS house +0.00015 (4/4), fixed-weight w=8
+11-02 16:42	box5_mnlx_g6_k20_s0	box/work/k20/v_box5_mnlx_g6_k20_va_seed0.npy	0.81503	0.951	0.81802	PASS house +0.00012 (4/4), fixed-weight w=8
+11-02 16:51	box5_mnlx_g6_k20_s1	box/work/k20/v_box5_mnlx_g6_k20_va_seed1.npy	0.81490	0.951	0.81802	PASS house +0.00010 (4/4), fixed-weight w=8
+11-02 16:59	box5_mnlx_g6s01_k20	box/work/k20/v_box5_mnlx_g6s01_k20_va.npy	0.81509	0.952	0.81802	PASS house +0.00011 (4/4), fixed-weight w=8
+11-02 17:09	box3_mnlx_g6b_va_seed0	box/work/k24/v_box3_mnlx_g6b_va_seed0.npy	0.81483	0.950	0.81802	PASS house +0.00011 (4/4), fixed-weight w=8
+11-02 17:14	box3_mnlx_g6b_va_seed1	box/work/k24/v_box3_mnlx_g6b_va_seed1.npy	0.81486	0.950	0.81802	PASS house +0.00012 (4/4), fixed-weight w=8
+11-02 17:19	box3_mnlx_g6bs01_va	box/work/k24/v_box3_mnlx_g6bs01_va.npy	0.81494	0.950	0.81802	PASS house +0.00012 (4/4), fixed-weight w=8
+11-02 18:48	box5_j26k16a_vs_live8	/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/box/work/k16/v_box5_j26k16a_va.npy	0.81720	0.966	0.81802	PASS house +0.00024 (4/4), fixed-weight w=8
+11-02 18:36	rgxg6	/home/dcvetkovic/work/nesto/jobs/j8/out_j8/va_rgxg6.npy	0.81423	0.955	0.81802	PASS house +0.00014 (4/4), fixed-weight w=8
+11-02 18:57	box5_j26k16a_vs_live8_plus_mnlg6	/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/box/work/k16/v_box5_j26k16a_va.npy	0.81720	0.970	0.81816	PASS house +0.00010 (4/4), fixed-weight w=8
+11-02 19:05	box5_j26k16b_vs_live8	/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/box/work/k16/v_box5_j26k16b_va.npy	0.81720	0.966	0.81802	PASS house +0.00025 (4/4), fixed-weight w=8
+11-02 19:14	box5_j26k16b_vs_live8_plus_mnlg6	/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/box/work/k16/v_box5_j26k16b_va.npy	0.81720	0.969	0.81816	PASS house +0.00011 (4/4), fixed-weight w=8
+11-02 19:43	box5_j26k16a4_vs_live8	/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/box/work/k16/v_box5_j26k16a4_va.npy	0.81726	0.967	0.81802	PASS house +0.00025 (4/4), fixed-weight w=8
+11-02 19:52	box5_j26k16a4_vs_live8_plus_mnlg6	/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/box/work/k16/v_box5_j26k16a4_va.npy	0.81726	0.970	0.81816	PASS house +0.00010 (4/4), fixed-weight w=8
+11-02 20:02	box5_j26k16a4_vs_live8_plus_j26a2	/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/box/work/k16/v_box5_j26k16a4_va.npy	0.81726	0.970	0.81819	FAIL house -0.00001 (0/4)
+11-02 20:03	box3_k24g6_delay48	box/work/k24/fam_box3_k24g6_delay48_pva_bag.npy	0.81195	0.942	0.81802	FAIL house -0.00000 (0/4)
+11-02 20:05	box3_k24g6_evalw	box/work/k24/fam_box3_k24g6_evalw_pva_bag.npy	0.81427	0.951	0.81802	FAIL house +0.00004 (4/4)
+11-02 19:23	rggeng6	/home/dcvetkovic/work/nesto/jobs/j8/out_j8/va_rggeng6.npy	0.80617	0.892	0.81802	PASS house +0.00009 (4/4), fixed-weight w=8
+11-02 19:37	rggeng6_7	/home/dcvetkovic/work/nesto/jobs/j8/out_j8/va_rggeng6_7.npy	0.80627	0.893	0.81802	PASS house +0.00009 (4/4), fixed-weight w=8
+11-02 20:41	box1_yas	data/box/box1_yasv_va.npy	0.80921	0.930	0.81802	FAIL house +0.00000 (0/4)
+11-02 20:43	box5_j40dk16_vs_live8	/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/box/work/k16/v_box5_j40dk16_va.npy	0.81749	0.964	0.81802	PASS house +0.00039 (4/4), fixed-weight w=8
+11-02 20:52	box5_j40dk16_vs_live8_plus_j26a2	/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/box/work/k16/v_box5_j40dk16_va.npy	0.81749	0.968	0.81819	PASS house +0.00014 (4/4), fixed-weight w=8
+11-02 20:55	box1_yas	data/box/box1_yas_va.npy	0.80921	0.930	0.81802	FAIL house +0.00000 (0/4)
+11-02 22:15	box3_k24avg_g6	box/work/k24avg/fam_box3_k24avg_g6_pva_bag.npy	0.81614	0.964	0.81802	PASS house +0.00005 (4/4), fixed-weight w=8
+11-02 22:07	box5_j26k20a_vs_live8	/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/box/work/k20/v_box5_j26k20a_va.npy	0.81709	0.965	0.81802	PASS house +0.00023 (4/4), fixed-weight w=8
+11-02 22:17	box5_j26k20a_vs_live8_plus_mnlg6k20	/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/box/work/k20/v_box5_j26k20a_va.npy	0.81709	0.969	0.81815	PASS house +0.00011 (4/4), fixed-weight w=8
+11-02 22:21	box5_j40dk20_vs_live8	/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/box/work/k20/v_box5_j40dk20_va.npy	0.81739	0.964	0.81802	PASS house +0.00036 (4/4), fixed-weight w=8
+11-02 22:26	box5_j26k20b_vs_live8	/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/box/work/k20/v_box5_j26k20b_va.npy	0.81705	0.965	0.81802	PASS house +0.00022 (4/4), fixed-weight w=8
+11-02 22:30	box5_j40dk20_vs_live8_plus_j26k20a2	/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/box/work/k20/v_box5_j40dk20_va.npy	0.81739	0.967	0.81818	PASS house +0.00013 (4/4), fixed-weight w=8
+11-02 22:35	box5_j26k20b_vs_live8_plus_mnlg6k20	/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/box/work/k20/v_box5_j26k20b_va.npy	0.81705	0.969	0.81815	PASS house +0.00010 (4/4), fixed-weight w=8
+11-02 23:08	box5_j40dk164_vs_live8	/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/box/work/k16/v_box5_j40dk164_va.npy	0.81753	0.965	0.81802	PASS house +0.00038 (4/4), fixed-weight w=8
+11-02 23:17	box5_j40dk164_vs_live8_plus_j40dk16	/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/box/work/k16/v_box5_j40dk164_va.npy	0.81753	0.969	0.81822	FAIL house -0.00000 (2/4)
+11-03 01:36	i2c_lw_g6	box/work/i2c_lw/fam_i2c_lw_g6_pva_bag.npy	0.81474	0.953	0.81802	PASS house +0.00007 (4/4), fixed-weight w=8
+11-03 02:07	i2c_r10_g6	box/work/i2c_r10/fam_i2c_r10_g6_pva_bag.npy	0.81527	0.955	0.81802	PASS house +0.00013 (4/4), fixed-weight w=8
+11-03 02:13	i2c_r10w15_g6	box/work/i2c_r10w15/fam_i2c_r10w15_g6_pva_bag.npy	0.81537	0.954	0.81802	PASS house +0.00016 (4/4), fixed-weight w=8
+11-03 02:18	i2c_lw_r10umix_nc_w1_g6	box/work/i2c_lw_r10umix_nc_w1/fam_i2c_lw_r10umix_nc_w1_g6_pva_bag.npy	0.81518	0.955	0.81802	PASS house +0.00010 (4/4), fixed-weight w=8
+11-03 02:19	i2c_lw_g6	box/work/i2c_lw/fam_i2c_lw_g6_pva_bag.npy	0.81469	0.953	0.81802	PASS house +0.00005 (4/4), fixed-weight w=8
+11-03 02:21	box5_r10_k16_g6	/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/box/work/i2c_r10_k16/fam_box5_r10_k16_g6_pva_bag.npy	0.81559	0.959	0.81802	PASS house +0.00007 (4/4), fixed-weight w=8
+11-03 02:22	box5_r10_k20_g6	/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/box/work/i2c_r10_k20/fam_box5_r10_k20_g6_pva_bag.npy	0.81536	0.957	0.81802	PASS house +0.00005 (4/4), fixed-weight w=8
+11-03 02:28	box5_r10w1.5_k16_g6	/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/box/work/i2c_r10w1.5_k16/fam_box5_r10w1.5_k16_g6_pva_bag.npy	0.81569	0.958	0.81802	PASS house +0.00011 (4/4), fixed-weight w=8
+11-03 02:28	box5_r10w1.5_k20_g6	/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/box/work/i2c_r10w1.5_k20/fam_box5_r10w1.5_k20_g6_pva_bag.npy	0.81550	0.956	0.81802	PASS house +0.00009 (4/4), fixed-weight w=8
+11-03 02:36	box5_r10j40dk16_vs_live8_plus_j40dk16	/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/box/work/i2c_r10w1.5_k16/v_box5_r10j40dk16_va.npy	0.81764	0.968	0.81822	FAIL house +0.00005 (3/4)
+11-03 03:56	i2c_r18_g6	box/work/i2c_r18/fam_i2c_r18_g6_pva_bag.npy	0.81612	0.957	0.81802	PASS house +0.00029 (4/4), fixed-weight w=8
+11-03 03:55	i2c_r18_g6	box/work/i2c_r18/fam_i2c_r18_g6_pva_bag.npy	0.81606	0.957	0.81802	PASS house +0.00026 (4/4), fixed-weight w=8
+11-03 04:02	i2c_r18g_g6	box/work/i2c_r18g/fam_i2c_r18g_g6_pva_bag.npy	0.81609	0.957	0.81802	PASS house +0.00028 (4/4), fixed-weight w=8
+11-03 04:12	i2c_r18gb1_g6	box/work/i2c_r18gb1/fam_i2c_r18gb1_g6_pva_bag.npy	0.81610	0.957	0.81802	PASS house +0.00028 (4/4), fixed-weight w=8
+11-03 04:03	box5_r18_k20g6	/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/box/work/i2c_r18_k20/fam_box5_r18_k20g6_pva_bag.npy	0.81612	0.958	0.81802	PASS house +0.00023 (4/4), fixed-weight w=8
+11-03 04:04	box5_r18_k16g6	/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/box/work/i2c_r18_k16/fam_box5_r18_k16g6_pva_bag.npy	0.81619	0.959	0.81802	PASS house +0.00023 (4/4), fixed-weight w=8
+11-03 04:23	box5_r18j40dk16_vs_live8_plus_j40dk16	/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/box/work/i2c_r18_k16/v_box5_r18j40dk16_va.npy	0.81782	0.969	0.81822	PASS house +0.00012 (4/4), fixed-weight w=8
+11-03 04:40	i2c_r18msb1_g6	box/work/i2c_r18msb1/fam_i2c_r18msb1_g6_pva_bag.npy	0.81621	0.958	0.81802	PASS house +0.00030 (4/4), fixed-weight w=8
+11-03 04:45	box1_k24g6r18	box/work/i2c_r18tw/fam_box1_k24g6r18_pva_bag.npy	0.81605	0.957	0.81802	PASS house +0.00026 (4/4), fixed-weight w=8
+11-03 04:51	box1_k24g6r25	box/work/i2c_r25gb1/fam_box1_k24g6r25_pva_bag.npy	0.81702	0.968	0.81802	PASS house +0.00017 (4/4), fixed-weight w=8
+11-03 05:15	i2c_r25gb1_g6	box/work/i2c_r25gb1/fam_i2c_r25gb1_g6_pva_bag.npy	0.81703	0.968	0.81802	PASS house +0.00018 (4/4), fixed-weight w=8
+11-03 05:21	l15_l1r25xm	/home/dcvetkovic/work/nesto/jobs/m15/box/work/l15r25/l15_l1r25xm_va.npy	0.80155	0.896	0.81802	FAIL house +0.00000 (0/4)
+11-03 05:22	l15_l14r25xm	/home/dcvetkovic/work/nesto/jobs/m22/box/work/l15r25/l15_l14r25xm_va.npy	0.81335	0.953	0.81802	FAIL house -0.00000 (0/4)
+11-03 05:22	box3_mnlx_g6r25s01_early	box/work/box3/v_box3_mnlx_g6r25s01_va_early.npy	0.81729	0.965	0.81802	PASS house +0.00032 (4/4), fixed-weight w=8
+11-03 06:04	box3_mnlx_g6r25s01	box/work/i2c_r25gb1/v_box3_mnlx_g6r25s01_va.npy	0.81729	0.965	0.81802	PASS house +0.00032 (4/4), fixed-weight w=8
+11-03 05:47	box5_r25_k16g6	/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/box/work/i2c_r25_k16/fam_box5_r25_k16g6_pva_bag.npy	0.81710	0.969	0.81802	PASS house +0.00015 (4/4), fixed-weight w=8
+11-03 06:18	box5_r25j40dk16b_vs_live8_plus_r18j40dk16	/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/box/work/i2c_r25_k16/v_box5_r25j40dk16b_va.npy	0.81793	0.970	0.81825	FAIL house +0.00001 (3/4)
+11-03 06:20	box1_j26k24r25	box/work/i2c_r25gb1/v_box1_j26k24r25_va.npy	0.81791	0.968	0.81802	PASS house +0.00045 (4/4), fixed-weight w=8
+11-03 06:25	box5_r25j40dk16b4_vs_live8_plus_r18j40dk16	/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/box/work/i2c_r25_k16/v_box5_r25j40dk16b4_va.npy	0.81797	0.971	0.81825	FAIL house +0.00002 (4/4)
+11-03 06:29	box5_r25mnlx_g6_k16_vs_live8_plus_mnlg6	/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/box/work/i2c_r25_k16/v_box5_r25mnlx_g6_k16_va.npy	0.81737	0.969	0.81816	PASS house +0.00018 (4/4), fixed-weight w=8
+11-03 05:28	i2c_r18g_g6	box/work/i2c_r18g/fam_i2c_r18g_g6_pva_bag.npy	0.81606	0.957	0.81802	PASS house +0.00026 (4/4), fixed-weight w=8
+11-03 07:01	box5_r25j26k16a_vs_live8	/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/box/work/i2c_r25_k16/v_box5_r25j26k16a_va.npy	0.81801	0.970	0.81802	PASS house +0.00046 (4/4), fixed-weight w=8
+11-03 07:23	box1_j26k24r25mv	box/work/i2c_r25gb1/v_box1_j26k24r25mv_va.npy	0.81781	0.967	0.81802	PASS house +0.00042 (4/4), fixed-weight w=8
+11-03 07:31	box1_j26k24r25ev	box/work/i2c_r25gb1/v_box1_j26k24r25ev_va.npy	0.81791	0.968	0.81802	PASS house +0.00045 (4/4), fixed-weight w=8
+11-03 07:35	box1_j26k24r25ed	box/work/i2c_r25gb1/v_box1_j26k24r25ed_va.npy	0.81784	0.967	0.81802	PASS house +0.00045 (4/4), fixed-weight w=8
+11-03 07:57	box1_j26k24r25cold	box/work/i2c_r25gb1/v_box1_j26k24r25cold_va.npy	0.81785	0.967	0.81802	PASS house +0.00043 (4/4), fixed-weight w=8

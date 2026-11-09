@@ -1,0 +1,8 @@
+VAL: P5 AUC 0.81935
+VAL STANDARD (nested iso): [+12 +37 -15 +38]e-6 sel +0.000024 conf +0.000012 4-half +0.000018 g [0.0225, 0.0125, 0.0275, 0.01] per-half-boot P 0.776 p10 -0.000009
+   DELAY-weighted: [+14 +40 -21 +46]e-6 conf +0.000013
+   ACTIVITY-weighted: [+7 +35 -20 +37]e-6 conf +0.000009
+D6: shared C4-pool / d6 events 3,973; iso fit on 43,936 val events; fresh d6 events 31,165
+D6: base AUC 0.84144
+D6 FRESH (iso fit on val minus shared events): [+142 +160 +123 +176]e-6 sel +0.000151 conf +0.000149 4-half +0.000150 g [0.04, 0.0375, 0.04, 0.035] per-half-boot P 1.000 p10 +0.000097
+H33_GATE_DONE

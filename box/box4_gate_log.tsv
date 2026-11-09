@@ -1,0 +1,17 @@
+11-02 07:53	box4_ref_l15_l14xm	/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/box4_kept/r7jr_l15_l14xm_val.npy	0.81336	0.942	0.81779	PASS house +0.00021 (4/4), fixed-weight w=8
+11-02 09:47	b3ctl24	/home/dcvetkovic/work/perftest/job_b3/box/work/b3ctl24/fam_b3ctl24_pva_bag.npy	0.81439	0.954	0.81802	FAIL house +0.00000 (1/4)
+11-02 09:48	b3oo24	/home/dcvetkovic/work/perftest/job_b3/box/work/b3oo24/fam_b3oo24_pva_bag.npy	0.81449	0.951	0.81802	FAIL house +0.00004 (4/4)
+11-02 11:56	box4_k24g6	/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/box/work/k24/fam_box4_k24g6_pva_bag.npy	0.81465	0.953	0.81802	FAIL house +0.00005 (4/4)
+11-02 16:11	box4_mnlx_g6s23	/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/box/work/k24/v_box4_mnlx_g6s23_va.npy	0.81499	0.950	0.81802	PASS house +0.00013 (4/4), fixed-weight w=8
+11-02 18:24	box4_j26a_vs_live8	/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/box/work/k24/v_box4_j26a_va.npy	0.81708	0.965	0.81802	PASS house +0.00026 (4/4), fixed-weight w=8
+11-02 18:30	box4_j26a_vs_live8_plus_mnlg6	/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/box/work/k24/v_box4_j26a_va.npy	0.81708	0.968	0.81816	PASS house +0.00012 (4/4), fixed-weight w=8
+11-02 18:34	box4_j26b_vs_live8	/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/box/work/k24/v_box4_j26b_va.npy	0.81705	0.964	0.81802	PASS house +0.00026 (4/4), fixed-weight w=8
+11-02 18:39	box4_j26b_vs_live8_plus_mnlg6	/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/box/work/k24/v_box4_j26b_va.npy	0.81705	0.968	0.81816	PASS house +0.00011 (4/4), fixed-weight w=8
+11-02 19:09	box4_j26c_vs_live8_plus_j26a	/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/box/work/k24/v_box4_j26c_va.npy	0.81760	0.971	0.81819	FAIL house +0.00003 (3/4)
+11-02 19:09	box4_j26c_vs_live8	/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/box/work/k24/v_box4_j26c_va.npy	0.81760	0.968	0.81802	PASS house +0.00028 (4/4), fixed-weight w=8
+11-02 19:41	box4_j26a4s_vs_live8	/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/box/work/k24/v_box4_j26a4s_va.npy	0.81710	0.965	0.81802	PASS house +0.00025 (4/4), fixed-weight w=8
+11-02 19:46	box4_j26a4s_vs_live8_plus_j26a	/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/box/work/k24/v_box4_j26a4s_va.npy	0.81710	0.969	0.81819	FAIL house -0.00001 (1/4)
+11-02 21:29	box4_j40dk24_vs_live8	/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/box/work/k24/v_box4_j40dk24_va.npy	0.81734	0.963	0.81802	PASS house +0.00038 (4/4), fixed-weight w=8
+11-02 21:34	box4_j40dk24_vs_live8_plus_j26a	/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/box/work/k24/v_box4_j40dk24_va.npy	0.81734	0.966	0.81819	PASS house +0.00012 (4/4), fixed-weight w=8
+11-02 22:46	box4_j47_vs_live8	/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/box/work/k24avg/v_box4_j47_va.npy	0.81717	0.966	0.81802	PASS house +0.00024 (4/4), fixed-weight w=8
+11-02 22:51	box4_j47_vs_live8_plus_j26a4s	/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/box/work/k24avg/v_box4_j47_va.npy	0.81717	0.969	0.81819	FAIL house +0.00001 (4/4)

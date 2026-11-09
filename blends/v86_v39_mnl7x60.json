@@ -1,0 +1,17 @@
+{
+  "name": "v86_v39_mnl7x60",
+  "note": "Next point on the MNL weight curve: v84 (0.30) 0.825327, v85 (0.45) 0.825365.",
+  "out": "submission_v86_v39_mnl7x60.csv",
+  "components": [
+    {
+      "name": "v39",
+      "final": "submission_v39_grand.csv",
+      "weight": 0.4
+    },
+    {
+      "name": "mnl7",
+      "final": "$DATA_DIR/mnl*_ev_seed*.npy",
+      "weight": 0.6
+    }
+  ]
+}

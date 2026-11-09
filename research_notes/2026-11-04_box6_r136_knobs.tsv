@@ -1,0 +1,9 @@
+variant	has	empty	repeat	item_excess	corr_imp	persist	note
+real	0.629016	0.429144	0.293104	0.00015766	0.1445	0.085241	full twin
+v3	0.628221	0.541809	0.292467	7.7e-05	0.1099	0.071836	full twin
+v4	0.629224	0.544617	0.293095	0.00024686	0.0936	0.072262	full twin
+v5	0.629583	0.542704	0.291798	0.00026102	0.0891	0.074003	full twin
+v3+empty_outside+0.7	0.628215	0.408313	0.293466	5.4e-05		0.074767	resample fixed v3 slates
+v3+cu+.1*max(z)	0.555902	0.470416	0.26303	4.5e-05		0.081742	uncalibrated outside
+v3+cu+.1*lse(z)	0.544304	0.459169	0.259768	4.5e-05		0.081439	uncalibrated outside
+proportional choice							rejected: R139 NLL 2.030 vs softmax 1.764; R144 taste linear in cos

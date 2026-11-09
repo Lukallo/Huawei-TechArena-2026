@@ -1,0 +1,15 @@
+# Empirical Bayes Ranking Methods
+- **Authors / venue / year:** Nan M. Laird, Thomas A. Louis / Journal of Educational Statistics 14(1):29-46 / 1989 (DOI 10.3102/10769986014001029)
+- **URL:** https://faculty.washington.edu/heagerty/Courses/b571/handouts/LairdLouis-EBRankingMethods.pdf (also https://econpapers.repec.org/RePEc:sae:jedbes:v:14:y:1989:i:1:p:29-46)
+- **Topic lane:** 4 global-AUC calibration
+- **Licence / PDF stored:** link only
+## 3-line takeaway
+1. When units (users) are measured with heteroscedastic noise, ranking by the raw estimate is wrong; the Bayes-optimal rank under squared-error-on-ranks is the posterior expected rank R_i = sum_j P(theta_i > theta_j | data), which both shrinks posterior means toward the common mean (factor n_i/(n_i + kappa) in the Normal-Normal model) and pulls high-variance units toward the *middle* rank.
+2. Ranking by posterior mean and by posterior expected rank coincide only when posteriors are stochastically ordered (Shen & Louis 1998); with unequal variances they differ, and the expected-rank solution is the one that is optimal for pairwise-comparison losses (AUC is a pairwise-comparison loss).
+3. Closed form for Normal-Normal: P(theta_i > theta_j) = Phi((m_i - m_j) / sqrt(v_i + v_j)), i.e. a pairwise probit whose scale grows with the sum of the two posterior variances.
+## Relevance to our problem
+Cold users have high posterior variance on their taste vector, so every within-event score deviation (s_row - event mean) is a noisy estimate. The global AUC compares each cold row against ~530k other rows; the AUC-optimal statistic is the pairwise win probability averaged over the population, which for a Normal posterior is Phi((m_i - M)/sqrt(v_i + V)): a deviation from the global mean divided by a *user-specific* scale that is larger for cold users. This is the formal justification (and the formula for the shrink factor) for the colleague's evidence-dependent temperature, and it says the shrink should apply to the global score (toward the population mean), with v_i ~ sigma^2/(n_i + kappa) estimated from validation residual variance per history bin.
+## Testable in ≤3 h on our features?
+**yes.** How: (1) On validation, per history bin h compute the residual variance of each member's score around the event mean on clicked vs unclicked rows (or simply the bag-to-bag variance of LGBM/MNL seeds as v_h). (2) Define s' = M + (s - M) / sqrt(1 + c * v_h) for a global constant c swept over {0, 0.25, 0.5, 1, 2, 4}; pick c on half A, verify on half B. (3) Variant that matches the metric structure exactly: compute expected rank R_i = mean_j Phi((s_i - s_j)/sqrt(v_i + v_j)) via a 2000-point quantile grid of (s_j, v_j) - O(N x 2000) is trivial. ~1 h.
+## Expected effect on global AUC and risk
++0.0001 to +0.0005; this is the most principled version of the cold-temperature idea and, because it operates on the global score, cannot hurt within-event ordering. Risk: low; one hyperparameter; if the colleague's within-event temperature already captures the effect, the gain will be smaller.

@@ -1,0 +1,11 @@
+md5 ba8dc2e588aa3c6565e26385ad966501 == posted ba8dc2e588aa3c6565e26385ad966501
+header ['rowid', 'predicted_probability'] OK
+rows 529,390 vs eval 529,390 OK
+rowid set == eval.npz: True; duplicates 0
+finite True; range [1.9e-06, 0.9999981] in [0, 1]: True
+order == submission_r6_rg.csv: True
+Spearman vs box2_PROBE_P5.csv: 0.999957
+Spearman vs PREV >= 0.995: True
+  component J6: ev rows 529,390 finite True; KS(std va, std ev) 0.0103 OK
+val side AUC 0.81938
+PRECHECK PASS

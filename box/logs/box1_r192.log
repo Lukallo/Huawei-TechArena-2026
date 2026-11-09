@@ -1,0 +1,6 @@
+va A: n 479,090 mean +0.298 sd 0.478 | n_win median 6 | md5 f3fdc8bb
+va B: n 479,090 mean -0.000 sd 0.393 | n_win median 6 | md5 e633f379
+d6 A: n 351,380 mean +0.185 sd 0.383 | n_win median 7 | md5 3625ba75
+d6 B: n 351,380 mean +0.000 sd 0.362 | n_win median 7 | md5 6174b5f2
+ev A: n 529,390 mean +0.426 sd 0.650 | n_win median 5 | md5 615385eb eval-order 4ff286b3
+ev B: n 529,390 mean +0.000 sd 0.414 | n_win median 5 | md5 32092e94 eval-order 3539a41d

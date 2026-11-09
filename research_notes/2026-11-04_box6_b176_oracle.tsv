@@ -1,0 +1,6 @@
+component	kind	auc_true	auc_est	oracle_gain	note
+t_b14_max	event	0.698269	0.612161	0.086108	true U,V vs Rocchio/Vhat
+gA5	row	0.857049	0.766297	0.090752	5 interactions, true vs est taste
+ixnact	row	0.546724	0.558086	-0.011362	activity x taste; est fine
+pt3s2	event				vincent formula not local; pending
+bu03	event				R146 per-user beta; pending

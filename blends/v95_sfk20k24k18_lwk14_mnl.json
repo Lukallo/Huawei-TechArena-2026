@@ -1,0 +1,15 @@
+{
+  "name": "v95_sfk20k24k18_lwk14_mnl",
+  "note": "v94 plus the K18 full-recipe family (GBDT .55 / MNL .45; sf K20/K24/K18 split evenly).",
+  "out": "submission_v95_sfk20k24k18_lwk14_mnl.csv",
+  "components": [
+    {"name": "sf_k20", "final": "$DATA_DIR/l1/sf_k20_ev.npy", "weight": 0.1333},
+    {"name": "sf_k24", "final": "$DATA_DIR/l1/sf_k24_ev.npy", "weight": 0.1333},
+    {"name": "sf_k18", "final": "$DATA_DIR/l1/sf_k18_ev.npy", "weight": 0.1334},
+    {"name": "lw_k14", "final": "$DATA_DIR/l1/lw_k14_ev.npy", "weight": 0.15},
+    {"name": "mnlsf_k20", "final": "$DATA_DIR/mnlsf_k20_ev_seed*.npy", "weight": 0.1},
+    {"name": "mnlsf_k24", "final": "$DATA_DIR/mnlsf_k24_ev_seed*.npy", "weight": 0.1},
+    {"name": "mnlsf_k18", "final": "$DATA_DIR/mnlsf_k18_ev_seed*.npy", "weight": 0.1},
+    {"name": "mnllw_k14", "final": "$DATA_DIR/mnllw_k14_ev_seed*.npy", "weight": 0.15}
+  ]
+}

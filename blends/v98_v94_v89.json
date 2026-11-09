@@ -1,0 +1,9 @@
+{
+  "name": "v98_v94_v89",
+  "note": "Board: v96h (more K's of the same recipe) 0.826968 and v97 (drop the lw K14 families) 0.826943 both < v94 0.827113 -> recipe diversity helps, more K's of one recipe doesn't. v98 = v94 + the v89 families (no FT_LOGW/SPHFIT, 7 configs) at 0.25.",
+  "out": "submission_v98_v94_v89.csv",
+  "components": [
+    {"name": "v94", "final": "submission_v94_sfk20k24_lwk14_mnl.csv", "weight": 0.75},
+    {"name": "v89", "final": "submission_v89_ta7_mnl7.csv", "weight": 0.25}
+  ]
+}

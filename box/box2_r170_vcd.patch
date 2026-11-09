@@ -1,0 +1,48 @@
+--- a/mg_head.py
++++ b/mg_head.py
+@@ -68,8 +68,9 @@
+ SMOKE = int(os.environ.get("SMOKE", 0))
+ D = os.environ.get("DATA_DIR", "data")
+ DAY, T0 = 86400, 1737331200
+-C4, C7 = T0 + 4 * DAY, T0 + 7 * DAY
+-NTR_DAYS = 3 if HMODE == "val" else 6
++VCD = int(os.environ.get("VCD", 4)); assert VCD in (3, 4, 6), VCD   # box2 R170: val test cutoff day (4 = shipped; 3 = the C3 origin)
++C4, C7 = T0 + VCD * DAY, T0 + 7 * DAY   # C4 = the val test cutoff (C3 when VCD=3)
++NTR_DAYS = VCD - 1 if HMODE == "val" else 6
+ TEST_DAY = NTR_DAYS + 1
+ END_TR = C4 if HMODE == "val" else C7          # no training target at or after the val cutoff (val) / 27 Jan (final)
+ NU, NI, NEV_ROWS = 54456, 50000, 529390
+--- a/mg_l28_expoB.py
++++ b/mg_l28_expoB.py
+@@ -40,8 +40,9 @@
+ CACHE = os.environ["CACHE"]; PRE = os.environ.get("PRE", "v_") if MODE == "val" else "final_"
+ OUT = os.environ["OUT"]; EXPO = os.environ.get("EXPO", ""); D = os.environ.get("DATA_DIR", "data")
+ LEAKTEST = int(os.environ.get("LEAKTEST", 0))
+-NTR_DAYS = 3 if MODE == "val" else 6; TEST_DAY = NTR_DAYS + 1
+-END_TR = T0 + (4 if MODE == "val" else 7) * DAY
++VCD = int(os.environ.get("VCD", 4)); assert VCD in (3, 4, 6), VCD   # box2 R170: val test cutoff day (4 = shipped)
++NTR_DAYS = VCD - 1 if MODE == "val" else 6; TEST_DAY = NTR_DAYS + 1
++END_TR = T0 + (VCD if MODE == "val" else 7) * DAY
+ NAMES = ["exB_cos", "exB_dot", "exB_nimp", "exB_gap", "cen_ex_cos", "cen_exB_cos", "cen_exB_gap"]
+ KEEP = ("r_ev", "r_user", "r_item", "r_click", "e_user", "e_ts", "h_off", "h_item", "h_ts")
+ _z = np.load(f"{D}/train.npz"); T = {k: _z[k] for k in KEEP if k in _z.files}
+--- a/mg_l9_adapters.py
++++ b/mg_l9_adapters.py
+@@ -250,7 +250,7 @@
+     out = os.environ["PACK_OUT"]; name = os.environ.get("PACK_NAME", "l9pack"); smoke_env = int(os.environ.get("SMOKE", 0))
+     srcs = [s.split("=", 1) for s in os.environ["PACK_SRC"].split()]
+     assert srcs and all(len(s) == 2 for s in srcs), "PACK_SRC = 'lin=dir lin=dir ...'"
+-    days = list(range(1, 5 if mode == "val" else 8))
++    days = list(range(1, int(os.environ.get("VCD", 4)) + 1 if mode == "val" else 8))   # box2 R170: VCD = val test cutoff day
+     path = lambda lin, dd, d: f"{dd}/mg_head_{lin}_{mode}_c{d}.npz"
+     for lin, dd in srcs:
+         for d in days:
+@@ -327,7 +327,7 @@
+         tag0 = str(M.TAG); checked = False
+         for hm, lm in LMODE.items():
+             tag = tag0.replace("_lib", "_" + lm)
+-            for d in range(1, 5 if hm == "val" else 8):
++            for d in range(1, int(os.environ.get("VCD", 4)) + 1 if hm == "val" else 8):
+                 cut = T0 + d * DAY
+                 pat = f"{cdir}/c{cut}_{tag}" + ("_n*.npz" if lin == "l7" else ".npz")
+                 fs = sorted(glob.glob(pat))

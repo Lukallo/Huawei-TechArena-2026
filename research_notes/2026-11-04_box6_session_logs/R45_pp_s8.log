@@ -1,0 +1,23 @@
+[    4s] CUT 1737676800: val events 35,040 (has-click 0.6302); click cells 793,669
+[   32s] exposure block done
+[   43s] POINT Vhat.npy               MNL global 0.81460 within 0.80279 | +GBDT global 0.81450 within 0.80334
+[   48s] PP: 100 samples, beta 4.923; corr(pp_ts, pp_lme) 0.9756
+[   62s] PP only                      MNL global 0.80917 within 0.79652 | +GBDT global 0.80933 within 0.79644
+[   79s] POINT + PP                   MNL global 0.84025 within 0.82855 | +GBDT global 0.84052 within 0.82881
+[   92s] PMEAN (sample-mean dirs)     MNL global 0.81740 within 0.80597 | +GBDT global 0.81745 within 0.80578
+
+arm, +GBDT global, within, gain global vs POINT (fold gains), gain within
+POINT Vhat.npy               0.81450 0.80334 +0.00000 (+0 +0 +0 +0) +0.00000
+PP only                      0.80933 0.79644 -0.00517 (-505 -409 -596 -580) -0.00691
+POINT + PP                   0.84052 0.82881 +0.02602 (+2610 +2573 +2597 +2603) +0.02547
+PMEAN (sample-mean dirs)     0.81745 0.80578 +0.00295 (+373 +453 +223 +104) +0.00244
+
+within-AUC delta vs POINT by bucket (x1e5; n events)
+user clk 0-10  n   6254 PP only -1296 | POINT + PP +2327 | PMEAN (sample-mean -165
+user 11-20     n   6019 PP only -450 | POINT + PP +2747 | PMEAN (sample-mean +816
+user 21-40     n   9103 PP only -565 | POINT + PP +2527 | PMEAN (sample-mean +72
+user 41+       n    706 PP only +1007 | POINT + PP +3069 | PMEAN (sample-mean +1212
+item clk 0-3   n    318 PP only -12159 | POINT + PP -1502 | PMEAN (sample-mean -11216
+item 4-15      n   8299 PP only -3699 | POINT + PP +1434 | PMEAN (sample-mean -2204
+item 16-60     n  11352 PP only +1127 | POINT + PP +3242 | PMEAN (sample-mean +1775
+item 61+       n   2113 PP only +3089 | POINT + PP +3799 | PMEAN (sample-mean +3360

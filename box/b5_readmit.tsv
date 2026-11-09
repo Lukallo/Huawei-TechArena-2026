@@ -1,0 +1,107 @@
+name	gate_verdict	readmit	greedy_sel	nest_folds	sel_frac	full_w48	joint_steps	single_d	single_se	single_pos	n_folds	null_d	va	ev
+wasabi_tsfx24g_ctl	PASS house +0.00006 (4/4), fixed-weight w=8	False	10	20	0.5	0	6.375	6.08878e-05	5.54334e-06	39	40	0	/home/dcvetkovic/work/nesto/jobs/wasabi-1/box_out/wasabi_job1/va_wasabi_tsfx24g_ctl.npy	missing
+k20r5lw10g	FAIL house +0.00003 (4/4)	False	1	20	0.05	0	5.225	2.91254e-05	3.19973e-06	38	40	0	box/work/k20r5lw10/fam_k20r5lw10g_pva_bag.npy	missing
+wasabi_tsfx24g_q30	FAIL house +0.00002 (4/4)	False	0	20	0	0	0.35	3.30364e-05	5.90881e-06	37	40	0	/home/dcvetkovic/work/nesto/jobs/wasabi-1/box_out/wasabi_job1/va_wasabi_tsfx24g_q30.npy	missing
+l15_l14xm_dup4	FAIL house +0.00002 (4/4)	False	0	20	0	0	2.7	1.94824e-05	3.50162e-06	33	40	0	/home/dcvetkovic/work/nesto/jobs/m27b3/box/work/l15/l15_l14xm_va.npy	/home/dcvetkovic/work/nesto/jobs/m22/box/work/l15/l1/l15_l14xm_ev.npy
+l15_l1m	NESTED single -0.00001 SE 0.00000 (11/40), selP 0/20, joint w 2.1	False	0	20	0	0	0.675	1.97656e-06	2.01713e-06	22	40	0	/home/dcvetkovic/work/nesto/jobs/m15/box/work/l15/l15_l1m_va.npy	/home/dcvetkovic/work/nesto/jobs/m15/box/work/l15/l1/l15_l1m_ev.npy
+l15_l1xpxm	FAIL house +0.00000 (2/4)	False	0	20	0	0	0.3	4.23837e-07	1.66844e-06	12	40	0	/home/dcvetkovic/work/nesto/jobs/m23/box/work/l15/l15_l1xpxm_va.npy	missing
+mg_basin_w	FAIL house +0.00000 (0/4)	False	0	20	0	0	0	4.04423e-07	4.04423e-07	1	40	0	box/work/l20/mg_basin_w_va.npy	missing
+k24r5g	FAIL house +0.00001 (3/4)	False	0	20	0	0	0	1.19137e-07	1.19137e-07	1	40	0	box/work/k24r5/fam_k24r5g_pva_bag.npy	missing
+B_rates	FAIL house +0.00001 (4/4)	False	0	20	0	0	0	1.1798e-07	1.13971e-06	13	40	0	box/work/k24/fam_B_rates_pva_bag.npy	missing
+mg_l1_k16w0.1l10svd	FAIL house -0.00000 (2/4)	False	0	20	0	0	0	0	0	0	40	0	../jobs/m2/data/mg_l1_k16w0.1l10svd_va.npy	missing
+mg_l1_k24w0.1l3svd	FAIL house -0.00000 (1/4)	False	0	20	0	0	0	0	0	0	40	0	../jobs/m2/data/mg_l1_k24w0.1l3svd_va.npy	missing
+riaz_e3	FAIL house +0.00000 (0/4)	False	0	20	0	0	0	0	0	0	40	0	data/box/riaz_e3_va.npy	data/box/riaz_e3_ev.npy
+mg_l1_k16w0.25l3rand	FAIL house -0.00002 (1/4)	False	0	20	0	0	0	0	0	0	40	-1.25454e-05	../jobs/m2/data/mg_l1_k16w0.25l3rand_va.npy	missing
+k16r5c35g	FAIL house -0.00000 (2/4)	False	0	20	0	0	0	0	0	0	40	0	box/work/k16r5c35/fam_k16r5c35g_pva_bag.npy	missing
+h1di_mf	FAIL house +0.00000 (0/4)	False	0	20	0	0	0	0	0	0	40	0	data/box/h1di_mf_va.npy	data/box/h1di_mf_ev.npy
+mg_l1k32	FAIL house +0.00004 (4/4)	False	0	20	0	0	0	0	0	0	40	0	../jobs/m1/data/mg_l1k32_va.npy	/home/dcvetkovic/work/nesto/jobs/m2/data/l1/mg_l1k32_ev.npy
+mg_l1_k48w0.1l10svd	FAIL house -0.00000 (2/4)	False	0	20	0	0	0	0	0	0	40	0	../jobs/m2/data/mg_l1_k48w0.1l10svd_va.npy	missing
+k24c_d48	FAIL house -0.00000 (2/4)	False	0	20	0	0	0	0	0	0	40	0	box/work/k24/fam_k24c_d48_pva_bag.npy	missing
+k16r5g	FAIL house +0.00001 (3/4)	False	0	20	0	0	0	0	0	0	40	0	box/work/k16r5/fam_k16r5g_pva_bag.npy	missing
+k20r5g	FAIL house +0.00000 (3/4)	False	0	20	0	0	0	0	0	0	40	0	box/work/k20r5/fam_k20r5g_pva_bag.npy	missing
+mg_l6k16	FAIL house -0.00002 (0/4)	False	0	20	0	0	0	0	0	0	40	0	../jobs/m5/data/mg_l6k16_va.npy	missing
+mg_l14_d	FAIL house -0.00001 (1/4)	False	0	20	0	0	0	0	0	0	40	0	../jobs/m13/data/mg_l14_d_va.npy	missing
+mg_l6k16mnl	FAIL house -0.00002 (0/4)	False	0	20	0	0	0	0	0	0	40	0	../jobs/m5/data/mg_l6k16mnl_va.npy	missing
+mg_l2c	FAIL house +0.00000 (0/4)	False	0	20	0	0	0	0	0	0	40	0	../jobs/m4/data/mg_l2c_va.npy	missing
+atu_mf	FAIL house +0.00000 (0/4)	False	0	20	0	0	0	0	0	0	40	0	data/box/atu_mf_va.npy	data/box/atu_mf_ev.npy
+mg_l14_c3	FAIL house +0.00000 (0/4)	False	0	20	0	0	0	0	0	0	40	0	../jobs/m13/data/mg_l14_c3_va.npy	missing
+mg_l1_k32w0.25l3svd	FAIL house -0.00000 (2/4)	False	0	20	0	0	0	0	0	0	40	0	../jobs/m2/data/mg_l1_k32w0.25l3svd_va.npy	missing
+k18r5g	FAIL house +0.00001 (3/4)	False	0	20	0	0	0	0	0	0	40	0	box/work/k18r5/fam_k18r5g_pva_bag.npy	missing
+k14r5c35g	FAIL house -0.00000 (2/4)	False	0	20	0	0	0	0	0	0	40	0	box/work/k14r5c35/fam_k14r5c35g_pva_bag.npy	missing
+h1di_item2vec	FAIL house -0.00000 (2/4)	False	0	20	0	0	0	0	0	0	40	0	data/box/h1di_item2vec_va.npy	data/box/h1di_item2vec_ev.npy
+riaz_c2uv	FAIL house -0.00000 (2/4)	False	0	20	0	0	0	0	0	0	40	0	data/box/riaz_c2uv_va.npy	data/box/riaz_c2uv_ev.npy
+riaz_bag1	FAIL house +0.00000 (0/4)	False	0	20	0	0	0	0	0	0	40	0	data/box/riaz_bag1_va.npy	data/box/riaz_bag1_ev.npy
+mg_l6	FAIL house -0.00001 (2/4)	False	0	20	0	0	0	0	0	0	40	0	../jobs/m5/data/mg_l6_va.npy	missing
+mg_l6mnl	FAIL house -0.00001 (2/4)	False	0	20	0	0	0	0	0	0	40	0	../jobs/m5/data/mg_l6mnl_va.npy	missing
+l15_l1_noxx	FAIL house -0.00000 (2/4)	False	0	20	0	0	0	0	0	0	40	0	/home/dcvetkovic/work/nesto/jobs/m15/box/work/l15/l15_l1_noxx_va.npy	missing
+l15_l1_noxxm	FAIL house -0.00000 (2/4)	False	0	20	0	0	0	0	0	0	40	0	/home/dcvetkovic/work/nesto/jobs/m15/box/work/l15/l15_l1_noxxm_va.npy	missing
+mg_l2k32	FAIL house +0.00000 (0/4)	False	0	20	0	0	0	0	0	0	40	0	../jobs/m4/data/mg_l2k32_va.npy	missing
+mg_l3_k32a50l1b1	FAIL house +0.00000 (0/4)	False	0	20	0	0	0	0	0	0	40	0	../jobs/m3/data/mg_l3_k32a50l1b1_va.npy	missing
+mg_l3_k32a5l1b1	FAIL house +0.00000 (0/4)	False	0	20	0	0	0	0	0	0	40	0	../jobs/m3/data/mg_l3_k32a5l1b1_va.npy	missing
+mg_l2a	FAIL house +0.00000 (0/4)	False	0	20	0	0	0	0	0	0	40	-6.3402e-06	../jobs/m4/data/mg_l2a_va.npy	missing
+mg_l3_k32a20l1b0	FAIL house +0.00000 (0/4)	False	0	20	0	0	0	0	0	0	40	0	../jobs/m3/data/mg_l3_k32a20l1b0_va.npy	missing
+mg_l3_k32a20l1b1	FAIL house +0.00000 (0/4)	False	0	20	0	0	0	0	0	0	40	0	../jobs/m3/data/mg_l3_k32a20l1b1_va.npy	missing
+mg_l2b	FAIL house +0.00000 (0/4)	False	0	20	0	0	0	0	0	0	40	0	../jobs/m4/data/mg_l2b_va.npy	missing
+l15_l14hx	FAIL house -0.00000 (1/4)	False	0	20	0	0	0	0	0	0	40	0	/home/dcvetkovic/work/nesto/jobs/m25/box/work/l15/l15_l14hx_va.npy	/home/dcvetkovic/work/nesto/jobs/m25/box/work/l15/l1/l15_l14hx_ev.npy
+l15_l14x_dup2	FAIL house +0.00000 (0/4)	False	0	20	0	0	0	0	0	0	40	0	/home/dcvetkovic/work/nesto/jobs/m27d/box/work/l15/l15_l14x_va.npy	/home/dcvetkovic/work/nesto/jobs/m22/box/work/l15/l1/l15_l14x_ev.npy
+l15_l14x_dup4	FAIL house +0.00000 (0/4)	False	0	20	0	0	0	0	0	0	40	0	/home/dcvetkovic/work/nesto/jobs/m29/box/work/l15/l15_l14x_va.npy	/home/dcvetkovic/work/nesto/jobs/m22/box/work/l15/l1/l15_l14x_ev.npy
+mg_basin_est	FAIL house -0.00000 (0/4)	False	0	20	0	0	0	0	0	0	40	0	box/work/l20/mg_basin_est_va.npy	missing
+atu_seq	FAIL house -0.00000 (0/4)	False	0	20	0	0	0	0	0	0	40	0	data/box/atu_seq_va.npy	missing
+l15_l1x	PASS house +0.00013 (4/4), fixed-weight w=4	False	0	20	0	0	0	0	0	0	40	0	/home/dcvetkovic/work/nesto/jobs/m15/box/work/l15/l15_l1x_va.npy	/home/dcvetkovic/work/nesto/jobs/m15/box/work/l15/l1/l15_l1x_ev.npy
+l15_l14_noxxm	FAIL house -0.00000 (0/4)	False	0	20	0	0	0	0	0	0	40	0	/home/dcvetkovic/work/nesto/jobs/m22/box/work/l15/l15_l14_noxxm_va.npy	missing
+mg_basin	FAIL house +0.00000 (0/4)	False	0	20	0	0	0	0	0	0	40	0	box/work/l20/mg_basin_va.npy	missing
+l5k16e0_sf	FAIL house +0.00000 (0/4)	False	0	20	0	0	0	0	0	0	40	0	/home/dcvetkovic/work/nesto/jobs/m20/box/work/l5k16e0/v_pva_bag.npy	missing
+mg_basin_k	FAIL house +0.00000 (0/4)	False	0	20	0	0	0	0	0	0	40	0	box/work/l20/mg_basin_k_va.npy	missing
+mg_l23_l8	FAIL house +0.00000 (0/4)	False	0	20	0	0	0	0	0	0	40	0	../jobs/m21/data/mg_l23_l8_va.npy	missing
+l15_l14_noxx	FAIL house -0.00000 (0/4)	False	0	20	0	0	0	0	0	0	40	0	/home/dcvetkovic/work/nesto/jobs/m22/box/work/l15/l15_l14_noxx_va.npy	missing
+l15_l14x	PASS house +0.00024 (4/4), fixed-weight w=8	False	0	20	0	0	0	0	0	0	40	0	/home/dcvetkovic/work/nesto/jobs/m22/box/work/l15/l15_l14x_va.npy	/home/dcvetkovic/work/nesto/jobs/m22/box/work/l15/l1/l15_l14x_ev.npy
+mg_l8_k16l10h0.5n0l1	FAIL house +0.00000 (2/4)	False	0	20	0	0	0	0	0	0	40	0	../jobs/m6/data/mg_l8_k16l10h0.5n0l1_va.npy	missing
+mg_l8_k32l3h0.5n0l1	FAIL house +0.00000 (2/4)	False	0	20	0	0	0	0	0	0	40	0	../jobs/m6/data/mg_l8_k32l3h0.5n0l1_va.npy	missing
+mg_l13u	FAIL house +0.00000 (0/4)	False	0	20	0	0	0	0	0	0	40	0	../jobs/m9/data/mg_l13u_va.npy	missing
+mg_l14_a0	FAIL house +0.00004 (4/4)	False	0	20	0	0	0	0	0	0	40	0	../jobs/m13/data/mg_l14_a0_va.npy	missing
+atu13	FAIL house +0.00000 (0/4)	False	0	20	0	0	0	0	0	0	40	0	data/box/atu13_va.npy	data/box/atu13_ev.npy
+atu15avg	FAIL house +0.00000 (0/4)	False	0	20	0	0	0	0	0	0	40	0	data/box/atu15avg_va.npy	data/box/atu15avg_ev.npy
+mg_l1_k64w0.1l10svd	FAIL house +0.00000 (0/4)	False	0	20	0	0	0	0	0	0	40	0	../jobs/m2/data/mg_l1_k64w0.1l10svd_va.npy	missing
+k14r5g	FAIL house +0.00002 (3/4)	False	0	20	0	0	0	0	0	0	40	0	box/work/k14r5/fam_k14r5g_pva_bag.npy	missing
+l5k16e4_sf	FAIL house +0.00000 (0/4)	False	0	20	0	0	0	0	0	0	40	0	/home/dcvetkovic/work/nesto/jobs/m20/box/work/l5k16e4/v_pva_bag.npy	missing
+l15_l14xm_dup3	FAIL house +0.00000 (0/4)	False	0	20	0	0	0	0	0	0	40	0	/home/dcvetkovic/work/nesto/jobs/m27d/box/work/l15/l15_l14xm_va.npy	/home/dcvetkovic/work/nesto/jobs/m22/box/work/l15/l1/l15_l14xm_ev.npy
+mg_l8_k16l3h0.5n0l1	FAIL house +0.00000 (2/4)	False	0	20	0	0	0	0	0	0	40	0	../jobs/m6/data/mg_l8_k16l3h0.5n0l1_va.npy	missing
+B_noinit	FAIL house +0.00001 (4/4)	False	0	20	0	0	0	-1.06799e-07	5.74621e-07	3	40	0	box/work/k24/fam_B_noinit_pva_bag.npy	missing
+mg_l1_k48w0.1l3svd	FAIL house +0.00000 (2/4)	False	0	20	0	0	0.025	-2.60036e-07	5.88201e-07	1	40	0	../jobs/m2/data/mg_l1_k48w0.1l3svd_va.npy	missing
+k20r5c35g	FAIL house +0.00000 (3/4)	False	0	20	0	0	0	-2.91682e-07	2.91682e-07	0	40	0	box/work/k20r5c35/fam_k20r5c35g_pva_bag.npy	missing
+l15_l1l14x	PASS house +0.00026 (4/4), fixed-weight w=8	False	0	20	0	0	0	-3.99744e-07	3.99744e-07	0	40	0	/home/dcvetkovic/work/nesto/jobs/m22/box/work/l15/l15_l1l14x_va.npy	/home/dcvetkovic/work/nesto/jobs/m22/box/work/l15/l1/l15_l1l14x_ev.npy
+l15_l14xm_dup5	FAIL house -0.00000 (0/4)	False	0	20	0	0	0.025	-7.89506e-07	7.30802e-07	0	40	0	/home/dcvetkovic/work/nesto/jobs/m29/box/work/l15/l15_l14xm_va.npy	/home/dcvetkovic/work/nesto/jobs/m22/box/work/l15/l1/l15_l14xm_ev.npy
+k16r5lw6g	FAIL house -0.00000 (0/4)	False	0	20	0	0	0	-8.66744e-07	7.27301e-07	1	40	0	box/work/k16r5lw6/fam_k16r5lw6g_pva_bag.npy	missing
+mg_l14_b3	FAIL house -0.00002 (0/4)	False	0	20	0	0	0	-1.02052e-06	7.11707e-07	0	40	0	../jobs/m13/data/mg_l14_b3_va.npy	missing
+atu_softaud	FAIL house -0.00001 (1/4)	False	0	20	0	0	0	-1.05827e-06	1.05827e-06	0	40	0	data/box/atu_softaud_va.npy	missing
+B_post	FAIL house +0.00001 (4/4)	False	0	20	0	0	0	-1.12162e-06	1.23146e-06	5	40	0	box/work/k24/fam_B_post_pva_bag.npy	missing
+k24c_evw	FAIL house +0.00000 (3/4)	False	0	20	0	0	0	-1.14466e-06	1.09871e-06	0	40	0	box/work/k24/fam_k24c_evw_pva_bag.npy	missing
+k24g	FAIL house +0.00001 (4/4)	False	0	20	0	0	0	-1.15366e-06	1.09945e-06	6	40	0	box/work/k24/fam_k24g_pva_bag.npy	missing
+l11_ref	FAIL house +0.00001 (3/4)	False	0	20	0	0	0	-1.15366e-06	1.09945e-06	6	40	0	/home/dcvetkovic/work/nesto/jobs/m11/box/work/l11/fam_l11_ref_pva_bag.npy	missing
+k14r5lw6g	FAIL house -0.00001 (0/4)	False	0	20	0	0	0	-1.19019e-06	6.46833e-07	2	40	0	box/work/k14r5lw6/fam_k14r5lw6g_pva_bag.npy	missing
+k20lw6g	FAIL house +0.00003 (4/4)	False	0	20	0	0	0.1	-1.19162e-06	1.54128e-06	12	40	0	box/work/k20lw6/fam_k20lw6g_pva_bag.npy	missing
+mg_l1_k16w0.05l3svd	FAIL house +0.00000 (2/4)	False	0	20	0	0	0.025	-1.19909e-06	1.00503e-06	0	40	0	../jobs/m2/data/mg_l1_k16w0.05l3svd_va.npy	missing
+l15_l1xpx	FAIL house -0.00001 (1/4)	False	0	20	0	0	0.1	-1.77593e-06	1.40422e-06	6	40	0	/home/dcvetkovic/work/nesto/jobs/m23/box/work/l15/l15_l1xpx_va.npy	missing
+mg_l14_c0	FAIL house +0.00000 (2/4)	False	0	20	0	0	0	-1.78072e-06	1.04866e-06	0	40	0	../jobs/m13/data/mg_l14_c0_va.npy	missing
+k14lw6g	FAIL house +0.00000 (2/4)	False	0	20	0	0	0.025	-2.05132e-06	1.34326e-06	3	40	0	box/work/k14lw6/fam_k14lw6g_pva_bag.npy	missing
+l11_nobb	PASS house +0.00007 (4/4), fixed-weight w=4	False	0	20	0	0	0.275	-2.20289e-06	2.85083e-06	22	40	0	/home/dcvetkovic/work/nesto/jobs/m11/box/work/l11/fam_l11_nobb_pva_bag.npy	/home/dcvetkovic/work/nesto/jobs/m11/box/work/l11/l1/fam_l11_nobb_ev.npy
+l11_bb	PASS house +0.00006 (4/4), fixed-weight w=8	False	0	20	0	0	0.3	-2.26603e-06	2.58162e-06	19	40	0	/home/dcvetkovic/work/nesto/jobs/m11/box/work/l11/fam_l11_bb_pva_bag.npy	/home/dcvetkovic/work/nesto/jobs/m11/box/work/l11/l1/fam_l11_bb_ev.npy
+B_noexpo	FAIL house -0.00000 (2/4)	False	0	20	0	0	0.05	-2.28328e-06	1.59064e-06	1	40	0	box/work/k24/fam_B_noexpo_pva_bag.npy	missing
+B_fttaste	FAIL house +0.00002 (4/4)	False	0	20	0	0	0.025	-2.33688e-06	2.04779e-06	10	40	0	box/work/k24/fam_B_fttaste_pva_bag.npy	missing
+B_hist	FAIL house +0.00001 (4/4)	False	0	20	0	0	0	-2.43654e-06	1.00562e-06	4	40	0	box/work/k24/fam_B_hist_pva_bag.npy	missing
+mg_l14_a3	FAIL house -0.00002 (0/4)	False	0	20	0	0	0	-2.89928e-06	1.50065e-06	0	40	0	../jobs/m13/data/mg_l14_a3_va.npy	missing
+k24r5lw6g	FAIL house -0.00001 (1/4)	False	0	20	0	0	0.35	-3.15196e-06	2.01054e-06	13	40	0	box/work/k24r5lw6/fam_k24r5lw6g_pva_bag.npy	missing
+l15_l14c0xm	FAIL house +0.00001 (4/4)	False	0	20	0	0	0.6	-4.11254e-06	2.46681e-06	13	40	0	/home/dcvetkovic/work/nesto/jobs/m25/box/work/l15/l15_l14c0xm_va.npy	missing
+l9_packx	FAIL house -0.00001 (0/4)	False	0	20	0	0	0	-4.45072e-06	2.46568e-06	2	40	0	/home/dcvetkovic/work/nesto/jobs/m16/box/work/l9/l9_packx_va.npy	missing
+riaz_c1	FAIL house -0.00000 (2/4)	False	0	20	0	0	0	-5.32471e-06	3.68861e-06	0	40	0	data/box/riaz_c1_va.npy	data/box/riaz_c1_ev.npy
+l5k16e0	FAIL house -0.00001 (0/4)	False	0	20	0	0	0	-6.03748e-06	1.78493e-06	6	40	0	/home/dcvetkovic/work/nesto/jobs/m20/box/work/l5k16e0/fam_l5k16e0_pva_bag.npy	missing
+l15_l1l14xm	PASS house +0.00030 (4/4), fixed-weight w=8	False	0	20	0	0	0.225	-6.24316e-06	2.00738e-06	2	40	0	/home/dcvetkovic/work/nesto/jobs/m22/box/work/l15/l15_l1l14xm_va.npy	/home/dcvetkovic/work/nesto/jobs/m22/box/work/l15/l1/l15_l1l14xm_ev.npy
+l15_l14xm_dup2	FAIL house -0.00000 (0/4)	False	0	20	0	0	0.15	-6.30172e-06	2.65036e-06	0	40	0	/home/dcvetkovic/work/nesto/jobs/m27a0/box/work/l15/l15_l14xm_va.npy	/home/dcvetkovic/work/nesto/jobs/m22/box/work/l15/l1/l15_l14xm_ev.npy
+l15_l14c0x	FAIL house -0.00000 (0/4)	False	0	20	0	0	0	-6.3645e-06	2.27998e-06	3	40	0	/home/dcvetkovic/work/nesto/jobs/m25/box/work/l15/l15_l14c0x_va.npy	missing
+atu40_lgb	FAIL house +0.00001 (4/4)	False	0	20	0	0	0.125	-6.89774e-06	2.98318e-06	11	40	0	data/box/atu40_lgb_va.npy	missing
+l5k16e4	FAIL house -0.00001 (0/4)	False	0	20	0	0	0.425	-7.0176e-06	1.9723e-06	8	40	0	/home/dcvetkovic/work/nesto/jobs/m20/box/work/l5k16e4/fam_l5k16e4_pva_bag.npy	missing
+atu40	FAIL house +0.00000 (2/4)	False	0	20	0	0	0.075	-7.23975e-06	3.02727e-06	7	40	0	data/box/atu40_va.npy	missing
+atu40_choice	FAIL house +0.00000 (2/4)	False	0	20	0	0	0.05	-7.42272e-06	2.28674e-06	1	40	0	data/box/atu40_choice_va.npy	missing
+atu40_xgb	FAIL house +0.00001 (3/4)	False	0	20	0	0	0.45	-7.76943e-06	3.47329e-06	12	40	0	data/box/atu40_xgb_va.npy	missing
+l15_l14x_dup3	FAIL house -0.00001 (1/4)	False	0	20	0	0	0	-8.15293e-06	3.09217e-06	6	40	0	/home/dcvetkovic/work/nesto/jobs/m27b3/box/work/l15/l15_l14x_va.npy	/home/dcvetkovic/work/nesto/jobs/m22/box/work/l15/l1/l15_l14x_ev.npy
+l9_packxm	PASS house +0.00017 (4/4), fixed-weight w=8	False	0	20	0	0	0.45	-9.64929e-06	3.21334e-06	6	40	0	/home/dcvetkovic/work/nesto/jobs/m16/box/work/l9/l9_packxm_va.npy	missing

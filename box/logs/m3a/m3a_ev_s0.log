@@ -1,0 +1,5 @@
+[    2s] ev s0 pre rows 6,868,240 (hold 0.100), targets 529,390, click rate 0.0629
+[   22s] ev s0 lambda 1e-06: held-out logloss 0.234399 (3 epochs)
+[   22s] ev s0 lambda 1e-05: held-out logloss 0.234399 (3 epochs)
+[   22s] ev s0 lambda 0.0001: held-out logloss 0.234398 (3 epochs)
+[   22s] ev s0 chosen lambda 0.0001; saved; int sd 0.0375, full sd 0.1048

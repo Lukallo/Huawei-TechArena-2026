@@ -1,0 +1,3 @@
+arm	cols	auc_s0	auc_s1	nstar	partial	corr_r95	eventmean_sd	prefilter
+F1	29	0.60611	0.60663	200	-0.0499	0.1589	0.6699	FAIL
+F2	51	0.5915	0.59136	200	-0.0124	0.1917	0.1144	FAIL

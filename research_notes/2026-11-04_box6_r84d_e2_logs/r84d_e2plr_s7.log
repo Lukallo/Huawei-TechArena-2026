@@ -1,0 +1,15 @@
+/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/box/box6_r84d_dena.py:52: DeprecationWarning: `is_in` with a collection of the same datatype is ambiguous and deprecated.
+Please use `implode` to return to previous behavior.
+
+See https://github.com/pola-rs/polars/issues/22149 for more information.
+  cnt = d.group_by("event").len(); d = d.filter(pl.col("event").is_in(cnt.filter(pl.col("len") == 10)["event"])).sort("event", "rowid")
+[   13s] train frames 6: 421,040 events, 329 cols; val 47,928 events
+[   52s] features 368 (+39 missing flags)
+/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/.venv/lib64/python3.9/site-packages/torch/nn/modules/transformer.py:392: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  warnings.warn(
+[  265s] epoch 1/2 loss 1.71948 (212s)  frame-val AUC 0.81454
+[  473s] epoch 2/2 loss 1.68729 (208s)  frame-val AUC 0.81469
+[  474s] pool val rows matched 0.9999
+[  474s] filled 70 missing pool rows (same-minute tie-breaks, as box5) with the median
+[  474s] pool-order val AUC 0.81468 -> box/work/r84d_e2/r84_val_seed7.npy
+R84_DONE

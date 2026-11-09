@@ -1,0 +1,27 @@
+{
+  "name": "v92_sfk20_lwk14_mnl",
+  "note": "First board check of the full recipe (FT_LOGW + SPHFIT + TARGETS=all, K20) with the lw K14 family; v89 weights (GBDT .55 / MNL .45).",
+  "out": "submission_v92_sfk20_lwk14_mnl.csv",
+  "components": [
+    {
+      "name": "sf_k20",
+      "final": "$DATA_DIR/l1/sf_k20_ev.npy",
+      "weight": 0.35
+    },
+    {
+      "name": "lw_k14",
+      "final": "$DATA_DIR/l1/lw_k14_ev.npy",
+      "weight": 0.2
+    },
+    {
+      "name": "mnlsf_k20",
+      "final": "$DATA_DIR/mnlsf_k20_ev_seed*.npy",
+      "weight": 0.25
+    },
+    {
+      "name": "mnllw_k14",
+      "final": "$DATA_DIR/mnllw_k14_ev_seed*.npy",
+      "weight": 0.2
+    }
+  ]
+}

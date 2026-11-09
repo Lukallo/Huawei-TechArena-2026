@@ -1,0 +1,15 @@
+/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/.venv/lib64/python3.9/site-packages/torch/nn/modules/transformer.py:392: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  warnings.warn(
+epoch 1/8 loss 1.76365 (41s)  val AUC 0.80860
+epoch 2/8 loss 1.68830 (40s)  val AUC 0.80903
+epoch 3/8 loss 1.68511 (38s)  val AUC 0.80907
+epoch 4/8 loss 1.68307 (37s)  val AUC 0.80909
+epoch 5/8 loss 1.68021 (36s)  val AUC 0.80934
+epoch 6/8 loss 1.67802 (37s)  val AUC 0.80942
+epoch 7/8 loss 1.67604 (38s)  val AUC 0.80948
+epoch 8/8 loss 1.67470 (40s)  val AUC 0.80945
+LightGBM 0.80581 | SlateNet 0.80945
+  blend w_nn=0.3: 0.80790
+  blend w_nn=0.5: 0.80882
+  blend w_nn=0.7: 0.80936
+[box6_peak] exit 0  wall 341s  peak RSS 3.5 GB  cmd .venv/bin/python box/box3_mnlx.py val

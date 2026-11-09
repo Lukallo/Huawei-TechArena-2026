@@ -1,0 +1,5 @@
+[    2s] ev s4 pre rows 6,868,240 (hold 0.100), targets 529,390, click rate 0.0629
+[   22s] ev s4 lambda 1e-06: held-out logloss 0.234384 (3 epochs)
+[   22s] ev s4 lambda 1e-05: held-out logloss 0.234384 (3 epochs)
+[   22s] ev s4 lambda 0.0001: held-out logloss 0.234384 (3 epochs)
+[   22s] ev s4 chosen lambda 0.0001; saved; int sd 0.0334, full sd 0.1011

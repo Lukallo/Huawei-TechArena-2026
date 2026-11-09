@@ -1,0 +1,20 @@
+[     1s] real V files: sphfit_c1737590400_k24_r25gb1.npy, sphfit_c1737676800_k24_r25gb1.npy, sphfit_c1737763200_k24_r25gb1.npy, sphfit_c1737849600_k24_r25gb1.npy
+[     1s] [real] cut 0 = day 3: events < cut 295,114
+[     1s] [real] cut 1 = day 4: events < cut 392,831
+[     2s] [real] cut 2 = day 5: events < cut 490,420
+[     2s] [real] cut 3 = day 6: events < cut 588,873
+[     8s] [real] train frame cut day 3: 47,923 events, no-click share 0.371
+[    15s] [real] train frame cut day 4: 43,955 events, no-click share 0.371
+[    20s] [real] train frame cut day 5: 35,230 events, no-click share 0.366
+[    25s] train events 127,108 (tokens/event 101), score events 35,138, score rows 351,380
+[    25s] NP11 params 127,810; D 64, MAXEV 8, NTOK 101, BS 256, EPOCHS 4, lr 0.002, threads 8
+[   253s] REAL ep 0 batch 200/497 loss 1.9583
+[   475s] REAL ep 0 batch 400/497 loss 1.8516
+[   608s] REAL EPOCH 0: train loss 1.8281; real score-frame global AUC 0.82367 (information only; LAST epoch is the member)
+[   878s] REAL ep 1 batch 200/497 loss 1.7269
+[  1130s] REAL ep 1 batch 400/497 loss 1.7256
+[  1284s] REAL EPOCH 1: train loss 1.7243; real score-frame global AUC 0.82464 (information only; LAST epoch is the member)
+[  1532s] REAL ep 2 batch 200/497 loss 1.7180
+[  1753s] REAL ep 2 batch 400/497 loss 1.7220
+[  1874s] REAL EPOCH 2: train loss 1.7198; real score-frame global AUC 0.82480 (information only; LAST epoch is the member)
+[  2104s] REAL ep 3 batch 200/497 loss 1.7161

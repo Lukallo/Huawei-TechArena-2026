@@ -1,0 +1,17 @@
+{
+  "name": "v90_lw7_mnllw7",
+  "note": "v89 recipe (0.825518) on the run_lw7.sh rebuild: click-log item fine-tune (FT_LOGW=0.3) + TARGETS=all, GBDT and MNL.",
+  "out": "submission_v90_lw7_mnllw7.csv",
+  "components": [
+    {
+      "name": "lw7",
+      "final": "$DATA_DIR/l1/lw_*_ev.npy",
+      "weight": 0.55
+    },
+    {
+      "name": "mnllw7",
+      "final": "$DATA_DIR/mnllw_*_ev_seed*.npy",
+      "weight": 0.45
+    }
+  ]
+}
