@@ -49,3 +49,49 @@ The select run crashed at job 27/63 in `hist_short`: lane A's `OfferModel.fit` f
 `agents/lanea_lib.fit`: when the history spans < 6 days, the windows shrink to train = span/2 and early-stop = span/6.
 Nothing changes for spans of 6 days or more. That covers all worlds except hist_short, so the 26 cached jobs stand.
 The rules above are unchanged. Effect: in hist_short every lane-A-based policy and clone runs with a 1-tree GBDT.
+
+---
+
+# Part 2: scope extension (Luka via zero, ops #4, 9 Nov 13:25). Written ~14:10 UTC, before grids C and B were run
+
+Disclosure: a smoke run of the new code was seen before writing this. It used seed 99, 400 users, 200 items, 8 worlds
+and the 11 policies. It showed that `laneA_fv.3` makes exactly lane A's picks: lane A scores items in the history far
+above novel items, so a 30% bonus never flips the pick. That is why `laneA_fv1` (fv = 1.0) was added. Seed 99 is not
+used below.
+
+## What is run (sweep.py `--grid C` and `--grid B`, at the commit that adds this part)
+- **Grid C**: user model {U1 soft MNL + no-click, U2 hard threshold + argmax, U3 threshold + uniform pick, U4 MNL +
+  position bonus 0.5 for the first-listed offer} × rivals {bots: popular, topscore, coclick; clones: clone1, clone2} ×
+  collision rule {split, first-listed wins, nobody wins, fastest wins} = 32 worlds. Policies: baseline (= re-offer the
+  recent favourite), compete_mnl, learner, laneA, laneA_mask, laneA_2nd, laneA_pen.5, laneA_mnlclone, laneA_L1,
+  laneA_fv.3, laneA_fv1.
+- **Grid B** (bot rivals unless named): offer fatigue 0.3, click fatigue 0.3, novelty (5% new items per round, boost
+  1.0), crowding 0.5 with bots, crowding 0.5 with clones, item values (lognormal σ 0.7, public in the catalogue),
+  adaptive clones (aclone1 and aclone2 retrain each round on their released responses). Policies: the grid C list
+  plus laneA_w (maximise value × p).
+- Reduced local grid: seeds 0, 1, 2; 1000 users, 400 items, 400 requests per round; 4 rounds; --workers 2 --threads 2.
+  Metric and pairing are as in part 1. Under item values the share is value-weighted.
+
+## Decision rules (fixed now)
+1. **Most robust policy (default):** part-1 rules 1–3 (never > 0.010 below baseline in any world; best median regret
+   within 0.005; then best worst-case regret), applied to the 39 worlds of grids C ∪ B. The part-1 result (21 v3
+   worlds) is reported next to it. If the two disagree, the playbook default is the one that is eligible in BOTH
+   world sets, with the better summed rank. If none is eligible in both, report that and recommend by median regret
+   over all 60 worlds.
+2. **Each policy's worst world:** reported (minimum share and worst regret, with the world).
+3. **Mechanics questions (grid B), each a paired difference per seed:**
+   - "re-offer the recent favourite" (baseline) vs laneA under offer fatigue / click fatigue / novelty;
+   - laneA_fv.3 and laneA_fv1 vs laneA (future value vs myopic);
+   - laneA_w vs laneA in B_values;
+   - laneA_L1 vs laneA under adaptive clones (and grid C clone worlds).
+   A difference counts when it is positive (or negative) on all 3 seeds with |mean| ≥ 2 SE (SE over seeds). Otherwise
+   it is "no detectable difference".
+4. **Switch rules:** as in part 1. The better policy must beat the default by ≥ 0.010 on every seed in the world group,
+   and the rule must name the round-1 observable.
+
+## Assumptions to state with the results
+- In grid C the history is always the v2 generator. Only the market listener's rule changes.
+- 'fastest' uses nominal latencies: baseline 0.1 s, offerlib policies 1.0 s, lane A family 2.0 s; rivals popular and
+  recent 0.1 s, coclick 0.3 s, topscore 1.0 s, clones 2.0 s, adaptive clones 2.5 s. Ties go by the seeded random
+  listing order, which is logged (`list_pos`, `credit_w`).
+- Policies do not know the collision rule or the user model.

@@ -20,6 +20,7 @@ import copy
 import os
 import sys
 import time
+import multiprocessing as mp
 from concurrent.futures import ProcessPoolExecutor, as_completed
 
 import numpy as np
@@ -58,6 +59,38 @@ WORLDS = {
 
 POLICIES = ["baseline", "greedy", "compete.5", "compete1", "compete_mnl", "learner", "laneA", "laneA_mask",
             "laneA_2nd", "laneA_3rd", "laneA_pen.5", "laneA_pen1", "laneA_mnlclone"]
+
+# ---- extension grid (9 Nov 13:25 scope extension; pre-registered in SWEEP_PREREG.md part 2)
+# C: user model x rivals x collision rule. U1 = soft MNL + no-click (v2), U2 = hard threshold + argmax,
+# U3 = threshold + uniform pick among offers above the user's c_u, U4 = MNL + position bonus 0.5 for the first-listed
+# offer (listing order seeded random per request). The history is always the v2 generator: only the market's
+# listener changes (assumption: the logged data come from the same users before the market).
+BOTS, CLONES = ["popular", "topscore", "coclick"], ["clone1", "clone2"]
+U_MODELS = {"U1": {}, "U2": dict(choice_model="hard"), "U3": dict(choice_model="threshold"), "U4": dict(pos_bonus=0.5)}
+GRID_C = {f"C_{u}_{rn}_{col}": ({}, dict(uv, collision=col), riv, "own")
+          for u, uv in U_MODELS.items() for rn, riv in (("bots", BOTS), ("clones", CLONES))
+          for col in ("split", "first", "none", "fastest")}
+# B: mechanics (bot rivals unless named)
+GRID_B = {
+    "B_offer_fatigue": ({}, dict(offer_fatigue=0.3), BOTS, "own"),
+    "B_click_fatigue": ({}, dict(fatigue=0.3), BOTS, "own"),
+    "B_novelty":       ({}, dict(new_items=-1, new_boost=1.0), BOTS, "own"),
+    "B_crowd_bots":    ({}, dict(crowding=0.5), BOTS, "own"),
+    "B_crowd_clones":  ({}, dict(crowding=0.5), CLONES, "own"),
+    "B_values":        ({}, dict(item_value_sigma=0.7), BOTS, "own"),
+    "B_aclones":       ({}, {}, ["aclone1", "aclone2"], "own"),
+}
+V3_WORLDS = list(WORLDS)
+WORLDS.update(GRID_C)
+WORLDS.update(GRID_B)
+EXT_POLICIES = ["baseline", "compete_mnl", "learner", "laneA", "laneA_mask", "laneA_2nd", "laneA_pen.5",
+                "laneA_mnlclone", "laneA_L1", "laneA_fv.3", "laneA_fv1", "laneA_w"]
+V3_POLICIES = list(POLICIES)
+POLICIES = POLICIES + [p for p in EXT_POLICIES if p not in POLICIES]
+GRIDS = {"v3": (V3_WORLDS, V3_POLICIES), "C": (list(GRID_C), EXT_POLICIES[:-1]), "B": (list(GRID_B), EXT_POLICIES)}
+# nominal answer time (s) of our policies for collision='fastest' (rivals: rivals.RIVAL_LATENCY); the lane A family
+# ties with the clone teams (2.0 s) and the tie is broken by the seeded listing order
+POLICY_LATENCY = {"baseline": 0.1, "greedy": 1.0, "compete.5": 1.0, "compete1": 1.0, "compete_mnl": 1.0}
 
 
 # ------------------------------------------------------------------ policies (in process; same code as the agents)
@@ -98,11 +131,20 @@ def make_policy(name, ctx):
             return la.pick_penalty(cand, p, la.rival_p_heur(m, req, cand), float(name[len("laneA_pen"):])), None, None
         if name == "laneA_mnlclone":
             return la.pick_mnl_clone(cand, p, 1.0), None, None
+        if name == "laneA_L1":
+            return la.pick_level1(m, req, cand, p), None, None
+        if name.startswith("laneA_fv"):
+            return la.pick_future(req, cand, p, float(name[len("laneA_fv"):])), None, None
+        if name == "laneA_w":
+            return la.pick_weighted(cand, p, ctx["value"]()), None, None
         return la.pick_rank(cand, p, {"laneA": 0, "laneA_2nd": 1, "laneA_3rd": 2}[name]), None, None
     return f
 
 
 # ------------------------------------------------------------------ one job = one (world, seed), all policies
+
+_MODEL_CACHE = {}
+
 
 def run_job(job):
     world, seed, policies, a = job
@@ -117,18 +159,19 @@ def run_job(job):
         v3["new_items"] = max(1, a["items"] // 20)
     t0 = time.time()
     w0, hist = sim.World.generate(a["users"], a["items"], seed, **gen, v3=v3)
-    model = {}
+    mkey = (repr(sorted(gen.items())), seed, a["users"], a["items"])
 
-    def lane_a():
-        if "m" not in model:
-            model["m"] = la.fit(hist, w0.n_items)
-        return model["m"]
+    def lane_a():                         # cached per process: worlds that share the generator share the fit
+        if mkey not in _MODEL_CACHE:
+            _MODEL_CACHE.clear()
+            _MODEL_CACHE[mkey] = la.fit(hist, w0.n_items)
+        return _MODEL_CACHE[mkey]
 
     stats_cache = {}
     out = []
     for pol in policies:
         w = copy.deepcopy(w0)
-        ctx = dict(hist=hist, n_items=lambda: w.n_items, laneA=lane_a)
+        ctx = dict(hist=hist, n_items=lambda: w.n_items, laneA=lane_a, value=lambda: getattr(w, "value", None))
         f = make_policy(pol, ctx)
         fbs = {}
         for r in range(1, a["n_rounds"] + 1):
@@ -150,7 +193,10 @@ def run_job(job):
             meta = {k: [(None, None, None)] * n for k in offers}
             if prop is not None:
                 meta["us"] = [(int(i), float(p), str(int(g))) for i, p, g in zip(items, prop, tag)]
-            rows, _, released = sim.market_step(w, req, offers, meta, seed, r, release)
+            from rivals import RIVAL_LATENCY
+            lat = {"us": POLICY_LATENCY.get(pol, 2.0), **{f"rival_{chr(65 + k)}": RIVAL_LATENCY.get(rv_, 1.0)
+                                                         for k, rv_ in enumerate(rivals)}}
+            rows, _, released = sim.market_step(w, req, offers, meta, seed, r, release, latency=lat)
             for k, v in released.items():
                 fbs.setdefault(k, []).append(v)
             us = rows["us"]
@@ -223,7 +269,7 @@ def report(rows: pl.DataFrame, prereg_path, out_md, cfg_line=""):
     L.append(f"- **Chosen default: `{chosen}`** (best worst-case regret among those).")
     # clone question
     L.append("\n## Clone rivals (H2): collision rate and 2nd-best / penalty vs lane A best\n")
-    cw = [w for w in worlds if w.startswith("h2_")]
+    cw = [w for w in worlds if w.startswith("h2_") or "_clones" in w or w == "B_aclones"]
     if cw and "laneA" in pols:
         L.append("| world | laneA collision rate | " + " | ".join(
             f"{p} - laneA (per seed; mean)" for p in pols if p.startswith("laneA_") or p == "learner") + " |")
@@ -250,8 +296,56 @@ def report(rows: pl.DataFrame, prereg_path, out_md, cfg_line=""):
         b = sorted(pols, key=lambda p: -V.get((w, p), -1))[:3]
         L.append(f"- {w}: " + ", ".join(f"{p} {V[(w, p)]:.3f}" for p in b) +
                  (f"; chosen default {chosen} {V[(w, chosen)]:.3f}" if chosen and (w, chosen) in V else ""))
+    L += report_ext(V, PS, seeds, worlds, pols)
     open(out_md, "w").write("\n".join(L) + "\n")
     return chosen
+
+
+def _paired(PS, seeds, w, p, q):
+    d = [PS[(w, s, p)] - PS[(w, s, q)] for s in seeds if (w, s, p) in PS and (w, s, q) in PS]
+    return d
+
+
+def report_ext(V, PS, seeds, worlds, pols):
+    """Extra sections for the extension grids: marginals over user model / rivals / collision rule (grid C), each
+    policy's worst world, and the paired mechanics comparisons (grid B)."""
+    L = []
+    cw = [w for w in worlds if w.startswith("C_")]
+    if cw:
+        L.append("\n## Grid C marginals: mean share over the other two axes and the seeds\n")
+        for axis, pos, labels in (("user model", 1, list(U_MODELS)), ("rivals", 2, ["bots", "clones"]),
+                                  ("collision rule", 3, ["split", "first", "none", "fastest"])):
+            L.append(f"\n**By {axis}**\n")
+            L.append("| policy | " + " | ".join(labels) + " | worst cell (world) |")
+            L.append("|---|" + "---|" * (len(labels) + 1))
+            for p in pols:
+                cells = []
+                for lab in labels:
+                    v = [V[(w, p)] for w in cw if w.split("_")[pos] == lab and (w, p) in V]
+                    cells.append(f"{np.mean(v):.3f}" if v else "-")
+                vv = [(V[(w, p)], w) for w in cw if (w, p) in V]
+                mn = min(vv) if vv else (float("nan"), "-")
+                L.append(f"| {p} | " + " | ".join(cells) + f" | {mn[0]:.3f} ({mn[1]}) |")
+    bw = [w for w in worlds if w.startswith("B_")]
+    if bw:
+        L.append("\n## Grid B mechanics: paired differences (per seed; mean)\n")
+        pairs = [("baseline", "laneA", "re-offer recent favourite vs lane A best"),
+                 ("laneA_fv1", "laneA", "future value (fv 1.0) vs myopic lane A"),
+                 ("laneA_fv.3", "laneA", "future value (fv 0.3) vs myopic lane A"),
+                 ("laneA_w", "laneA", "value-weighted objective vs unweighted"),
+                 ("laneA_L1", "laneA", "level-1 best response vs lane A best"),
+                 ("laneA_2nd", "laneA", "2nd-best vs best"),
+                 ("learner", "laneA", "stateless learner vs lane A best")]
+        L.append("| world | " + " | ".join(f"{a} - {b}" for a, b, _ in pairs) + " |")
+        L.append("|---|" + "---|" * len(pairs))
+        for w in bw + [x for x in worlds if x in ("C_U1_bots_split", "C_U1_clones_split")]:
+            cells = []
+            for a, b, _ in pairs:
+                d = _paired(PS, seeds, w, a, b)
+                cells.append((" ".join(f"{x:+.3f}" for x in d) + f"; {np.mean(d):+.3f}") if d else "-")
+            L.append(f"| {w} | " + " | ".join(cells) + " |")
+        L.append("\n" + "; ".join(f"`{a} - {b}`: {t}" for a, b, t in pairs) + ".")
+    return L
 
 
 def main():
@@ -264,14 +358,17 @@ def main():
     ap.add_argument("--items", type=int, default=600)
     ap.add_argument("--n-req", type=int, default=600)
     ap.add_argument("--rounds", type=int, default=4)
-    ap.add_argument("--worlds", default=",".join(WORLDS))
-    ap.add_argument("--policies", default=",".join(POLICIES))
+    ap.add_argument("--grid", default="v3", choices=list(GRIDS),
+                    help="v3 = the 21 v3 worlds x 13 policies; C = user model x rivals x collision (32 worlds); "
+                         "B = mechanics (7 worlds); --worlds / --policies override")
+    ap.add_argument("--worlds", default=None)
+    ap.add_argument("--policies", default=None)
     ap.add_argument("--report-only", action="store_true")
     x = ap.parse_args()
     os.makedirs(os.path.join(x.out, "jobs"), exist_ok=True)
     cfg = dict(users=x.users, items=x.items, n_req=x.n_req, n_rounds=x.rounds, threads=x.threads)
-    worlds = [w for w in x.worlds.split(",") if w]
-    pols = [p for p in x.policies.split(",") if p]
+    worlds = [w for w in (x.worlds or ",".join(GRIDS[x.grid][0])).split(",") if w]
+    pols = [p for p in (x.policies or ",".join(GRIDS[x.grid][1])).split(",") if p]
     bad = [w for w in worlds if w not in WORLDS] + [p for p in pols if p not in POLICIES]
     if bad:
         raise SystemExit(f"unknown worlds/policies {bad}")
@@ -290,7 +387,8 @@ def main():
         print(f"{len(jobs)} jobs ({len(worlds)} worlds x {len(seeds)} seeds, {len(pols)} policies), "
               f"{x.workers} workers", flush=True)
         t0 = time.time()
-        with ProcessPoolExecutor(x.workers) as ex:
+        # spawn, not fork: the parent has used polars (cached jobs), whose thread pool deadlocks in a fork
+        with ProcessPoolExecutor(x.workers, mp_context=mp.get_context("spawn")) as ex:
             futs = {ex.submit(run_job, j): j for j in jobs}
             for k, fu in enumerate(as_completed(futs)):
                 w, s = futs[fu][:2]

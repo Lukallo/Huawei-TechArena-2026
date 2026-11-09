@@ -98,10 +98,20 @@ def uniform(seed, rnd, user, item, salt):
 
 
 V3_DEFAULTS = dict(typed=False, skip_base=0.25, skip_slope=3.0, new_items=0, new_boost=0.0, drift=0.0, fatigue=0.0,
-                   session_len=1)
+                   session_len=1,
+                   # scope extension (9 Nov 13:25): user models, collision rules, more mechanics
+                   choice_model="mnl", pos_bonus=0.0, collision="split", offer_fatigue=0.0, crowding=0.0,
+                   item_value_sigma=0.0)
+CHOICE_MODELS = ("mnl", "hard", "threshold")
+COLLISIONS = ("split", "first", "none", "fastest")
 
 
 # ------------------------------------------------------------------ world
+
+def _values(rng, n, sigma):
+    """Item value weights: lognormal(0, sigma) scaled to mean 1 in expectation (exp(-sigma^2/2) factor)."""
+    return np.exp(sigma * rng.standard_normal(n) - sigma ** 2 / 2)
+
 
 def _unit(rng, n):
     x = rng.standard_normal((n, D))
@@ -119,6 +129,8 @@ class World:
         self.cold = None               # v3: bool mask of users created without clicks; None = v2
         self.cold_share = 0.0
         self.first_round = None        # v3: round in which each item entered (0 = initial catalogue)
+        self.value = None              # v3: per-item value weight of a win (item_value_sigma); None = all 1
+        self.offered = None            # v3 offer_fatigue: per user {item: times offered by any agent}
         self.v3 = dict(V3_DEFAULTS)
 
     n_users = property(lambda s: len(s.U))
@@ -174,6 +186,10 @@ class World:
             raise ValueError(f"unknown v3 options {sorted(bad)}")
         if w.opt("new_items"):
             w.first_round = np.zeros(n_items, np.int64)
+        if w.opt("choice_model") not in CHOICE_MODELS or w.opt("collision") not in COLLISIONS:
+            raise ValueError(f"choice_model in {CHOICE_MODELS}, collision in {COLLISIONS}")
+        if w.opt("item_value_sigma"):
+            w.value = _values(np.random.default_rng([seed, 88]), n_items, w.opt("item_value_sigma"))
         click = np.full(n, -1, np.int64)
         for e in range(n):
             u = e_user[e]
@@ -239,7 +255,7 @@ class World:
 
     # -------------------------------------------------------------- one market step for a batch of requests
 
-    def choose(self, users, offers, seed, rnd, step=0):
+    def choose(self, users, offers, seed, rnd, step=0, extra=None):
         """users (n,), offers (n, A) item ids with -1 = no offer. Returns chosen item (n,) (-1 = none),
         p_item (n, A) MNL probability of each slot's item (0 for invalid / duplicate slots, shared by duplicates)
         and owners (n, A) = number of agents that offered that slot's item. `step` > 0 (v3 sessions) draws fresh
@@ -261,7 +277,12 @@ class World:
                     util[r, a] += self.gamma
         if not self.is_v2:
             util = util + self._v3_util(users, offers, valid, rnd)
+        if extra is not None:
+            util = util + np.where(valid, extra, 0.0)
         zu = np.where(first, util, -np.inf)
+        cm = self.opt("choice_model")
+        if cm != "mnl":
+            return self._choose_det(users, offers, valid, first, zu, seed, rnd, step, cm)
         c = self.cu[users]
         m = np.maximum(np.max(zu, 1), c)
         ez = np.exp(zu - m[:, None])
@@ -281,6 +302,62 @@ class World:
         return chosen, p_item, own
 
     # -------------------------------------------------------------- v3
+    def _choose_det(self, users, offers, valid, first, zu, seed, rnd, step, cm):
+        """U2 'hard': the single best offer if its (noise-free) utility beats the user's no-choice level c_u, else
+        nothing. U3 'threshold': uniform pick among the offers whose utility beats c_u. Ties (U2) and the U3 pick use
+        a seeded coin per (seed, round, user, item): no item-id bias."""
+        n, A = offers.shape
+        key = rnd if step == 0 else rnd * 1000 + step
+        coin = np.where(first, uniform(seed, key, users[:, None], np.where(valid, offers, 0), 5), -1.0)
+        c = self.cu[users]
+        if cm == "hard":
+            tot = np.where(first, zu + 1e-9 * coin, -np.inf)
+            best = np.argmax(tot, 1)
+            ok = zu[np.arange(n), best] > c
+            sel = np.zeros((n, A), bool)
+            sel[np.arange(n), best] = ok
+        else:
+            above = first & (zu > c[:, None])
+            pick = np.argmax(np.where(above, coin, -2.0), 1)
+            ok = above.any(1)
+            sel = np.zeros((n, A), bool)
+            sel[np.arange(n), pick] = ok
+            k = np.maximum(above.sum(1), 1)
+        chosen = np.where(ok, offers[np.arange(n), np.argmax(sel, 1)], -1)
+        own = np.zeros((n, A), np.int64)
+        p_item = np.zeros((n, A))
+        for a in range(A):
+            own[:, a] = ((offers == offers[:, [a]]) & valid).sum(1) * valid[:, a]
+            same = (offers == offers[:, [a]]) & first & valid[:, [a]]
+            if cm == "hard":
+                p_item[:, a] = (same & sel).any(1)
+            else:
+                p_item[:, a] = (same & above).any(1) / k
+        return chosen, p_item, own
+
+    def listing(self, users, A, seed, rnd):
+        """Seeded random listing order of the A offer slots per request: rank (n, A), 0 = listed first."""
+        h = uniform(seed, rnd, users[:, None], np.arange(A)[None, :], 7)
+        return np.argsort(np.argsort(h, 1), 1)
+
+    def credit_weights(self, offers, own, rank, latency):
+        """(n, A) share of the credit a slot gets when its item is chosen. split: 1/owners (v2). first: the slot
+        listed first among the item's offerers. fastest: the offerer with the lowest latency (ties: listing order,
+        which is seeded random). none: a duplicated item earns nobody anything."""
+        rule = self.opt("collision")
+        valid = offers >= 0
+        if rule == "split":
+            return valid / np.maximum(own, 1)
+        if rule == "none":
+            return (valid & (own == 1)).astype(float)
+        lat = np.zeros(offers.shape[1]) if latency is None else np.asarray(latency, float)
+        key = rank.astype(float) if rule == "first" else lat[None, :] * 1e6 + rank
+        w = np.zeros(offers.shape)
+        for a in range(offers.shape[1]):
+            same = (offers == offers[:, [a]]) & valid
+            w[:, a] = valid[:, a] & (np.where(same, key, np.inf).min(1) == key[:, a])
+        return w
+
     def _v3_util(self, users, offers, valid, rnd):
         """Extra utility of v3 worlds: item quality, novelty bonus of items entering this round, fatigue."""
         o = np.where(valid, offers, 0)
@@ -289,6 +366,12 @@ class World:
             x += self.q[o]
         if self.opt("new_boost") and getattr(self, "first_round", None) is not None:
             x += self.opt("new_boost") * (self.first_round[o] == rnd)
+        of = self.opt("offer_fatigue")
+        if of and getattr(self, "offered", None):
+            for r in range(len(users)):
+                cnt = self.offered.get(int(users[r]))
+                if cnt:
+                    x[r] -= of * np.array([cnt.get(int(i), 0) for i in o[r]])
         f = self.opt("fatigue")
         if f:
             for r in range(len(users)):
@@ -319,15 +402,21 @@ class World:
             self.V = np.vstack([self.V, _unit(rng, k)])
             if getattr(self, "q", None) is not None:
                 self.q = np.concatenate([self.q, (self.q.std() or 1.0) * rng.standard_normal(k)])
+            if getattr(self, "value", None) is not None:
+                self.value = np.concatenate([self.value, _values(rng, k, self.opt("item_value_sigma"))])
             fr = self.first_round if self.first_round is not None else np.zeros(self.n_items - k, np.int64)
             self.first_round = np.concatenate([fr, np.full(k, rnd, np.int64)])
 
-    def respond(self, users, offers, seed, rnd, ts):
-        """One market step with the v3 dynamics. Updates the click state (choices that are not skips). Returns dict:
+    def respond(self, users, offers, seed, rnd, ts, latency=None):
+        """One market step with the v3 dynamics. Updates the click state (choices that are not skips) and the offer
+        counts (offer_fatigue). Returns dict:
           chosen (S, n) item (-1 none), event (S, n) 0 none / 1 play / 2 replay / 3 skip, p_item (S, n, A), own (n, A),
-          win (S, n, A) bool = the slot's item was chosen and not skipped, exp_win (S, n, A) = p_item * (1 - p_skip),
-          exp_choices (S, n) expected non-skip choices (sum over distinct items).
-        In a v2 world (S = 1, untyped) chosen / p_item are exactly World.choose's and every choice is a play."""
+          win (S, n, A) bool = the slot's item was chosen and not skipped, exp_win (S, n, A) = p_item * (1 - p_skip)
+          * item value, exp_choices (S, n) expected value of non-skip choices (sum over distinct items),
+          choice_value (S, n) value of the realised non-skip choice, weight (n, A) credit share of a slot when its
+          item wins (collision rule), rank (n, A) listing order (0 = first), value (S, n, A) win value per slot.
+        latency: (A,) seconds per slot's agent for collision='fastest'.
+        In a v2 world (S = 1, untyped, mnl, split) chosen / p_item are exactly World.choose's."""
         S = max(1, int(self.opt("session_len")))
         n, A = offers.shape
         valid = offers >= 0
@@ -335,11 +424,27 @@ class World:
         for a in range(A):
             first[:, a] = valid[:, a] & ~((offers[:, :a] == offers[:, [a]]) & valid[:, :a]).any(1)
         ps = self.p_skip(users[:, None], offers) * valid
-        out = {k: [] for k in ("chosen", "event", "p_item", "win", "exp_win", "exp_choices")}
+        rank = self.listing(users, A, seed, rnd)
+        extra = None
+        pb, cr = self.opt("pos_bonus"), self.opt("crowding")
+        if pb or cr:
+            extra = np.zeros((n, A))
+            if pb:                                     # the item of the first-listed slot gets the bonus
+                top = offers[np.arange(n), np.argmin(rank, 1)]
+                extra += pb * ((offers == top[:, None]) & (top[:, None] >= 0))
+            if cr:                                     # appeal drops with how many offers push the item this round
+                cnt = np.bincount(offers[valid], minlength=self.n_items)
+                extra -= cr * np.log1p(cnt[np.where(valid, offers, 0)] / 10.0)
+        own_all = np.zeros((n, A), np.int64)
+        for a in range(A):
+            own_all[:, a] = ((offers == offers[:, [a]]) & valid).sum(1) * valid[:, a]
+        weight = self.credit_weights(offers, own_all, rank, latency)
+        val = self.value[np.where(valid, offers, 0)] if getattr(self, "value", None) is not None else None
+        out = {k: [] for k in ("chosen", "event", "p_item", "win", "exp_win", "exp_choices", "choice_value")}
         own = None
         for s in range(S):
             last = [{i for i, _ in self.clicks[u][-HL:]} for u in users]
-            chosen, p_item, own = self.choose(users, offers, seed, rnd, s)
+            chosen, p_item, own = self.choose(users, offers, seed, rnd, s, extra)
             ev = np.where(chosen >= 0, 1, 0)
             if self.opt("typed"):
                 ci = np.flatnonzero(chosen >= 0)
@@ -348,20 +453,34 @@ class World:
                     coin = uniform(seed, rnd * 1000 + s, users[ci], chosen[ci], 3)
                     rep = np.array([chosen[i] in last[i] for i in ci])
                     ev[ci] = np.where(coin < psk, 3, np.where(rep, 2, 1))
-            elif S == 1:
-                pass                                        # v2: every choice is a play
-            win = valid & (offers == chosen[:, None]) & ((ev == 1) | (ev == 2))[:, None]
+            ok = (ev == 1) | (ev == 2)
+            win = valid & (offers == chosen[:, None]) & ok[:, None]
             exp_win = p_item * (1.0 - ps)
+            cv = ok.astype(float)
+            if val is not None:
+                exp_win = exp_win * val
+                cv = np.where(ok, self.value[np.maximum(chosen, 0)], 0.0)
             out["chosen"].append(chosen)
             out["event"].append(ev)
             out["p_item"].append(p_item)
             out["win"].append(win)
             out["exp_win"].append(exp_win)
             out["exp_choices"].append((exp_win * first).sum(1))
-            for i in np.flatnonzero((ev == 1) | (ev == 2)):
+            out["choice_value"].append(cv)
+            for i in np.flatnonzero(ok):
                 self.clicks[users[i]].append((int(chosen[i]), int(ts[i]) + 60 * s))
+        if self.opt("offer_fatigue"):
+            if getattr(self, "offered", None) is None:
+                self.offered = {}
+            for r in range(n):
+                d = self.offered.setdefault(int(users[r]), {})
+                for i in set(offers[r][valid[r]].tolist()):
+                    d[i] = d.get(i, 0) + 1
         res = {k: np.stack(v) for k, v in out.items()}
         res["own"] = own
+        res["weight"] = weight
+        res["rank"] = rank
+        res["value"] = (np.ones((S, n, A)) if val is None else np.broadcast_to(val, (S, n, A)))
         return res
 
 
@@ -401,6 +520,16 @@ def make_requests(world, rnd, n_req, seed, t_round):
     return out
 
 
+def catalogue_frame(w):
+    """Public catalogue of a v3 world: item_id, first_round (new items), value (item_value_sigma; win weight)."""
+    d = {"item_id": np.arange(w.n_items, dtype=np.int64),
+         "first_round": (w.first_round if getattr(w, "first_round", None) is not None
+                         else np.zeros(w.n_items)).astype(np.int64)}
+    if getattr(w, "value", None) is not None:
+        d["value"] = w.value.astype(np.float64)
+    return pl.DataFrame(d)
+
+
 def fb_schema(typed=False, session=False):
     """Released-feedback schema: v2 columns, plus `event` (v3 typed) and `step` (v3 sessions)."""
     s = dict(FB_SCHEMA)
@@ -418,7 +547,7 @@ def empty_feedback(typed=False, session=False):
 EVENTS = np.array(["none", "play", "replay", "skip"])
 
 
-def market_step(w, req, offers, meta, seed, r, release="own", tag=""):
+def market_step(w, req, offers, meta, seed, r, release="own", tag="", latency=None):
     """Simulate round r on world w (in place: v3 drift / new items must already be applied with w.advance) for the
     given offers {agent: (n,) item ids, -1 = none} in a fixed agent order. meta {agent: [(item, propensity, tag)]}.
     Returns (rows {agent: metrics}, log DataFrame, released {agent: feedback DataFrame}). Used by run_round (files)
@@ -428,18 +557,27 @@ def market_step(w, req, offers, meta, seed, r, release="own", tag=""):
     users = np.array([q["user_id"] for q in req], np.int64)
     ts = np.array([q["timestamp"] for q in req], np.int64)
     O = np.stack([offers[a] for a in agents], 1)
-    R = w.respond(users, O, seed, r, ts)
+    lat = None if latency is None else np.array([latency.get(a, 0.0) for a in agents], float)
+    R = w.respond(users, O, seed, r, ts, lat)
     S = R["chosen"].shape[0]
     own = R["own"]
     ev = R["event"]
-    n_choice = int(((ev == 1) | (ev == 2)).sum())
+    split = w.opt("collision") == "split"
+    n_choice = float(R["choice_value"].sum())
+    if getattr(w, "value", None) is None:
+        n_choice = int(round(n_choice))
     exp_choices = float(R["exp_choices"].sum())
     rows = {}
     valid = O >= 0
     for a_idx, a in enumerate(agents):
         div = np.maximum(own[:, a_idx], 1)
-        credit = float((R["win"][:, :, a_idx] / div).sum())
-        exp_credit = float((R["exp_win"][:, :, a_idx] / div).sum())
+        wv = R["win"][:, :, a_idx] * R["value"][:, :, a_idx]
+        if split:                                   # v2 arithmetic, bit for bit
+            credit = float((wv / div).sum())
+            exp_credit = float((R["exp_win"][:, :, a_idx] / div).sum())
+        else:
+            credit = float((wv * R["weight"][:, a_idx]).sum())
+            exp_credit = float((R["exp_win"][:, :, a_idx] * R["weight"][:, a_idx]).sum())
         n_off = int(valid[:, a_idx].sum())
         rows[a] = dict(round=r, agent=a, n_req=n, credit=round(credit, 2), share=round(credit / max(n_choice, 1), 4),
                        click_rate=round(credit / n, 4),
@@ -464,6 +602,9 @@ def market_step(w, req, offers, meta, seed, r, release="own", tag=""):
         if S > 1:
             d["step"] = np.full(n * len(agents), s, np.int32)
             d["win"] = R["win"][s].T.ravel()
+        if not split or w.opt("pos_bonus"):          # logged: listing order and the credit share (tie-breaks)
+            d["list_pos"] = R["rank"].T.ravel()
+            d["credit_w"] = R["weight"].T.ravel()
         parts.append(pl.DataFrame(d, schema_overrides={"propensity": pl.Float64, "tag": pl.Utf8}))
     log = pl.concat(parts)
     base = log.filter(pl.col("item_id") >= 0)
@@ -526,7 +667,8 @@ def init_market(mdir, seed=0, users=2000, items=1000, n_req=1000, rivals=("popul
     else:
         w, hist = World.generate(users, items, seed, **gen)
     hist.write_parquet(os.path.join(mdir, "public", "history.parquet"))
-    pl.DataFrame({"item_id": np.arange(w.n_items, dtype=np.int64)}).write_parquet(
+    (catalogue_frame(w) if getattr(w, "value", None) is not None else
+     pl.DataFrame({"item_id": np.arange(w.n_items, dtype=np.int64)})).write_parquet(
         os.path.join(mdir, "public", "catalogue.parquet"))
     write_requests(os.path.join(mdir, "public", "dev_requests.jsonl"),
                    make_requests(w, 0, min(300, n_req), seed, T0 + 7 * DAY))  # after all history, like round 1
@@ -685,10 +827,9 @@ def run_round(mdir, r, subs, limit=None, cores=0, retry=False, tag="", verbose=T
     if not w.is_v2:
         w.advance(r, seed)
     extra = ()
-    if w.opt("new_items"):
+    if w.opt("new_items") or getattr(w, "value", None) is not None:
         cat = os.path.join(mdir, "public", "catalogue.parquet")
-        pl.DataFrame({"item_id": np.arange(w.n_items, dtype=np.int64),
-                      "first_round": w.first_round.astype(np.int64)}).write_parquet(cat)
+        catalogue_frame(w).write_parquet(cat)
         extra = (cat,)
     rd = os.path.join(mdir, f"round{r}")
     os.makedirs(rd, exist_ok=True)
@@ -719,7 +860,11 @@ def run_round(mdir, r, subs, limit=None, cores=0, retry=False, tag="", verbose=T
         meta[rn] = [(None, None, None)] * n
         rows[rn] = dict(kind=f"rival:{pol}", status="ok", elapsed_s=0.0, n_offers=n, n_invalid=0)
     agents = names + rival_names
-    m_rows, log, released = market_step(w, req, {a: offers[a] for a in agents}, meta, seed, r, cfg["release"], tag)
+    from rivals import RIVAL_LATENCY
+    lat = {a: (rows[a]["elapsed_s"] if rows[a]["kind"] == "sub" else RIVAL_LATENCY.get(rows[a]["kind"][6:], 1.0))
+           for a in agents}
+    m_rows, log, released = market_step(w, req, {a: offers[a] for a in agents}, meta, seed, r, cfg["release"], tag,
+                                        lat)
     res = [dict(m_rows[a], **rows[a]) for a in agents]
     # log everything (hidden), save the updated world, release feedback
     log.write_parquet(os.path.join(mdir, ".hidden", f"log_r{r}.parquet"))

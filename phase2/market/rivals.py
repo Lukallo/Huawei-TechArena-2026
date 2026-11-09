@@ -13,6 +13,7 @@ v3 additions (H3 = fixed house bots, H2 = other teams with strong models):
   clone0-3  H2 clone teams: lane A's GBDT scorer (phase2/offer) with another seed and feature subset
             (agents/lanea_lib.py CLONES), offering their best item. They collide with OUR lane A best item.
             clone0 is an exact twin of our lane A (worst case: 100% collision with laneA's best item).
+  aclone1-2 adaptive clones: retrain every round on the history + their own released responses.
 """
 from __future__ import annotations
 
@@ -128,5 +129,35 @@ def _clone(k):
     return f
 
 
+def _aclone(k):
+    def f(stats, req, fb, rng):
+        """Adaptive H2 clone team k: like clone k, but RETRAINS every round on the history plus its own released
+        responses (each released offer becomes a 1-item slate event: clicked = response), so it learns from the market
+        as "teams update their models between rounds"."""
+        import os, sys
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "agents"))
+        import lanea_lib as la
+        h = stats.hist
+        own = fb.filter(pl.col("agent") == "self") if fb is not None and fb.height else None
+        if own is not None and own.height:
+            e0 = int(h["event_id"].max()) + 1
+            add = own.select(pl.lit(0).alias("event_id"), "user_id", "item_id", "timestamp",
+                             pl.col("response").alias("clicked")).with_columns(
+                event_id=pl.int_range(e0, e0 + own.height, dtype=pl.Int64))
+            h = pl.concat([h, add.cast(h.schema)])
+        key = _key(stats, f"aclone{k}") + (0 if own is None else own.height,)
+        if key not in _CACHE:
+            _CACHE[key] = la.fit_clone(h, stats.n_items, k)
+        cand, p = la.ranked(_CACHE[key], req, 50)
+        return la.pick_rank(cand, p, 0).tolist()
+    f.__name__ = f"aclone{k}"
+    return f
+
+
+# nominal answer time (s) of each rival, for collision='fastest' (submissions use their measured time)
+RIVAL_LATENCY = {"popular": 0.1, "recent": 0.1, "coclick": 0.3, "topscore": 1.0, "clone0": 2.0, "clone1": 2.0,
+                 "clone2": 2.0, "clone3": 2.0, "aclone1": 2.5, "aclone2": 2.5}
+
 RIVALS = {"popular": popular, "recent": recent, "coclick": coclick, "topscore": topscore,
-          "clone0": _clone(0), "clone1": _clone(1), "clone2": _clone(2), "clone3": _clone(3)}
+          "clone0": _clone(0), "clone1": _clone(1), "clone2": _clone(2), "clone3": _clone(3),
+          "aclone1": _aclone(1), "aclone2": _aclone(2)}

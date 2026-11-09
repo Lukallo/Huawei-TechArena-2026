@@ -122,6 +122,38 @@ def pick_mnl_clone(cand, p, c=1.0):
     return ol.policy_mnl(p, cand, rp)
 
 
+def pick_level1(m, req, cand, p):
+    """Level-1 'offer where rivals won't move': assume the level-0 rivals offer our best item (a clone), the user's
+    last click (a re-offer bot) and the most clicked item (a popularity bot), each for sure; best-respond with MNL
+    expected credit (offerlib.policy_mnl: join a rival item at half credit, or take an uncontested one)."""
+    rp = np.zeros(p.shape)
+    rp[:, 0] = 1.0
+    top = int(m.st["pop_order"][0])
+    for i, q in enumerate(req):
+        if q["history_item_ids"]:
+            rp[i] = np.maximum(rp[i], cand[i] == q["history_item_ids"][-1])
+        rp[i] = np.maximum(rp[i], cand[i] == top)
+    return ol.policy_mnl(p, cand, rp)
+
+
+def pick_future(req, cand, p, fv):
+    """Feedback-loop aware: an accepted NEW item (not in the user's last 20 clicks) enters the history and becomes a
+    re-offer candidate with the re-click bonus in later rounds; re-offering a known item adds no new option.
+    value = p * (1 + fv * 1[item not in history]). fv = 0 is myopic lane A."""
+    novel = np.array([~np.isin(c, q["history_item_ids"]) for c, q in zip(cand, req)])
+    v = np.where(np.isfinite(p), p * (1.0 + fv * novel), -np.inf)
+    return cand[np.arange(len(cand)), np.argmax(v, 1)]
+
+
+def pick_weighted(cand, p, value):
+    """Per-item value weights (catalogue `value`): maximise value * p. value None = plain best."""
+    if value is None:
+        return pick_rank(cand, p, 0)
+    w = value[np.clip(cand, 0, len(value) - 1)]
+    v = np.where(np.isfinite(p) & (cand >= 0) & (cand < len(value)), p * w, -np.inf)
+    return cand[np.arange(len(cand)), np.argmax(v, 1)]
+
+
 def recent_or(req, fallback):
     return np.array([q["history_item_ids"][-1] if q["history_item_ids"] else f for q, f in zip(req, fallback)],
                     np.int64)
