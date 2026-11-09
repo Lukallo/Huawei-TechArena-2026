@@ -23,17 +23,112 @@ def ranked(m, hs, k=50):
     return np.take_along_axis(cand, o, 1), np.take_along_axis(p, o, 1)
 
 
-def rejections(fb):
-    """{user_id: set(item_id)} of our own released offers with response 0 (rejected, or skipped under typed events:
-    a skip comes back as response 0). Works with release='own' and release='all' (rows of agent 'self')."""
+ACCEPT_EVENTS = {"play", "replay", "click", "clicked", "accept", "accepted", "chosen", "choose", "pick", "picked",
+                 "like", "liked", "1", "true", "yes"}
+REJECT_EVENTS = {"skip", "skipped", "none", "reject", "rejected", "ignore", "ignored", "not_chosen", "no_choice",
+                 "dislike", "0", "false", "no"}
+MAP_USAGE = ("--map takes comma-separated entries: SRC=CANON renames a column (canonical: agent, user_id, item_id, "
+             "response, event), e.g. --map team=agent,uid=user_id; event:WORD=accept|reject classifies an event "
+             "value, e.g. --map event:fav=accept,event:pass=reject")
+
+
+class FeedbackError(ValueError):
+    pass
+
+
+def parse_map(spec):
+    """'a=agent,event:fav=accept' -> ({'a': 'agent'}, {'fav': 'accept'})."""
+    cols, events = {}, {}
+    for part in [x.strip() for x in (spec or "").split(",") if x.strip()]:
+        if "=" not in part:
+            raise FeedbackError(f"bad --map entry {part!r}. {MAP_USAGE}")
+        k, v = [x.strip() for x in part.split("=", 1)]
+        if k.startswith("event:"):
+            if v not in ("accept", "reject"):
+                raise FeedbackError(f"--map {part!r}: an event word maps to accept or reject. {MAP_USAGE}")
+            events[k[len("event:"):].lower()] = v
+        else:
+            cols[k] = v
+    return cols, events
+
+
+def own_rejections(fb, self_label="self", own_only=False, colmap=None, eventmap=None):
+    """Our rejected / skipped (user, item) pairs from a released-feedback table, refusing every ambiguous case.
+    Returns ({user_id: set(item_id)}, info). Raises FeedbackError with the fix when:
+      - there is an agent column but no row carries `self_label` (we would mask nothing; labels found are listed);
+      - there is no agent column and own_only is False (rivals' unpicked offers would be masked as ours);
+      - own_only is given but the agent column holds several labels (the file is NOT only our rows);
+      - a response / event value is neither accept nor reject (listed, with --map usage).
+    The response is a numeric/bool response column (0 = rejected or skipped), else event words."""
+    import polars as pl
+    info = {"rows": 0, "own_rows": 0, "label": self_label, "pairs": 0, "users": 0}
     if fb is None or not fb.height:
+        return {}, info
+    if colmap:
+        fb = fb.rename({k: v for k, v in colmap.items() if k in fb.columns})
+    for c in ("user_id", "item_id"):
+        if c not in fb.columns:
+            raise FeedbackError(f"feedback has no {c!r} column (columns: {fb.columns}). {MAP_USAGE}")
+    info["rows"] = fb.height
+    if "agent" in fb.columns:
+        labels = fb["agent"].cast(pl.Utf8).value_counts(sort=True)
+        lab = {str(a): int(n) for a, n in labels.iter_rows()}
+        info["labels"] = lab
+        if own_only and len(lab) > 1:
+            raise FeedbackError(f"--own-only, but the agent column holds {len(lab)} labels {lab}: this file is not "
+                                f"only our rows. Pass --self LABEL instead.")
+        if not own_only:
+            f = fb.filter(fb["agent"].cast(pl.Utf8) == str(self_label))
+            if not f.height:
+                raise FeedbackError(f"no row has agent == {self_label!r}; labels in the file: {lab}. "
+                                    f"Pass --self LABEL with OUR label.")
+            fb = f
+    elif not own_only:
+        raise FeedbackError(f"feedback has no agent column (columns: {fb.columns}), so our rows cannot be told from "
+                            f"rivals'. If this file holds ONLY our offers, pass --own-only; if the agent column has "
+                            f"another name, --map NAME=agent.")
+    info["own_rows"] = fb.height
+    resp = None
+    if "response" in fb.columns and (fb["response"].dtype == pl.Boolean or fb["response"].dtype.is_numeric()):
+        r = fb["response"].cast(pl.Float64)
+        bad = sorted(set(r.drop_nulls().unique().to_list()) - {0.0, 1.0})
+        if bad:
+            raise FeedbackError(f"response values other than 0/1: {bad[:10]}. {MAP_USAGE}")
+        resp = (r == 0).fill_null(False)
+    else:
+        col = "event" if "event" in fb.columns else ("response" if "response" in fb.columns else None)
+        if col is None:
+            raise FeedbackError(f"feedback has neither a numeric response nor an event column (columns: "
+                                f"{fb.columns}). {MAP_USAGE}")
+        words = fb[col].cast(pl.Utf8).str.strip_chars().str.to_lowercase()
+        em = dict(eventmap or {})
+        known = {w: "accept" for w in ACCEPT_EVENTS} | {w: "reject" for w in REJECT_EVENTS} | em
+        unknown = sorted(set(words.drop_nulls().unique().to_list()) - set(known))
+        if unknown:
+            raise FeedbackError(f"unknown {col} values {unknown[:20]} in our rows: classify them, e.g. "
+                                f"--map " + ",".join(f"event:{u}=reject" for u in unknown[:3]) + f". {MAP_USAGE}")
+        resp = words.replace_strict(known, default=None) == "reject"
+        resp = resp.fill_null(False)
+    f = fb.filter(resp).select(pl.col("user_id").cast(pl.Int64, strict=True), pl.col("item_id").cast(pl.Int64,
+                                                                                                    strict=True))
+    f = f.filter(pl.col("item_id") >= 0)
+    rej = {}
+    for u, i in f.iter_rows():
+        rej.setdefault(int(u), set()).add(int(i))
+    info.update(pairs=sum(len(s) for s in rej.values()), users=len(rej))
+    return rej, info
+
+
+def rejections(fb, self_label="self", own_only=False):
+    """Runtime (agent) use: the same rules, but never fails the run: an unusable file is ignored with a note."""
+    try:
+        return own_rejections(fb, self_label, own_only)[0]
+    except FeedbackError as e:
+        print(f"runtime feedback ignored: {e}", flush=True)
         return {}
-    f = fb.filter(fb["agent"] == "self") if "agent" in fb.columns else fb
-    f = f.filter(f["response"] == 0)
-    if not f.height:
+    except Exception as e:  # noqa: BLE001
+        print(f"runtime feedback ignored ({type(e).__name__}: {e})", flush=True)
         return {}
-    g = f.group_by("user_id").agg("item_id")
-    return {int(u): set(int(x) for x in i) for u, i in g.iter_rows()}
 
 
 def mask_rejected(cand, p, users, rej):

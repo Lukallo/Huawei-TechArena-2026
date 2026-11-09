@@ -68,7 +68,14 @@ Set the round number and limit once: `N=1; L=60` (seconds, as announced; imports
 bash venue/run.sh r0 ~/data ~/subs --round $N --limit $L      # safety net: SUBMIT THIS FIRST
 bash venue/run.sh mask ~/data ~/subs --round $N --limit $L    # THE DEFAULT (laneA_mask), round 1: no feedback yet
 # round 2+: BAKE our released responses (all rounds so far) into the bundle; the venue may pass no feedback at run time
-bash venue/run.sh mask ~/data ~/subs --round $N --limit $L --feedback ~/released    # prints "mask: baked N pairs"
+bash venue/run.sh mask ~/data ~/subs --round $N --limit $L --feedback ~/released --self OUR_LABEL
+#   prints "mask: baked N pairs for M users from K of our rows (label OUR_LABEL)": K must be about our offers so far
+#   OUR_LABEL = how the release names us in its agent column (the sim says "self"; maybe the team name). It REFUSES:
+#   - no row with that label (lists the labels it found)      -> --self <the right one>
+#   - no agent column                                         -> --own-only if the file holds ONLY our offers,
+#                                                                 or --map THEIRNAME=agent if it is just renamed
+#   - event words it does not know (lists them)               -> --map event:WORD=accept,event:OTHER=reject
+#   parquet, csv and tsv are read; folders and comma-separated lists work.
 # "WARN: mask == r2 (no feedback baked in)" in round 2+ = you forgot --feedback: rebuild
 # twin rivals seen (switch rule above)?  bash venue/run.sh mnlclone ~/data ~/subs --round $N --limit $L
 # items carry values?                   bash venue/run.sh mask ~/data ~/subs --round $N --limit $L --value-col value

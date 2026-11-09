@@ -223,6 +223,34 @@ step mask_baked_count grep_ok "mask: baked [1-9][0-9]* rejected/skipped" run_mas
 # check.sh passes an EMPTY feedback file: the baked mask must still be applied (no runtime dependency)
 step mask_baked_no_runtime_fb bash -c "grep -h 'agent| mask: ' '$E/logs/run_mask_baked.log' | grep -vq 'mask: 0 rejected'"
 step market_round4_mask_retry round_retry_ok 4 "$E/subs/mask_baked"     # the default; it is the run that counts
+# feedback label rules (review of 89981030): our label, no agent column, CSV, unknown event words
+step feedback_unit_tests py "$R/venue/test_feedback.py" --tmp "$E/fbtest"
+fb_variants() {
+  py -c "
+import polars as pl, glob
+fb = pl.concat([pl.read_parquet(f) for f in sorted(glob.glob('$E/mk/released/us/r*.parquet'))], how='diagonal_relaxed')
+fb.select('round','user_id','item_id','response').with_columns(agent=pl.lit('team_07')).write_csv('$E/fb_team07.csv')
+fb.select('round','user_id','item_id','response').write_parquet('$E/fb_noagent.parquet')
+fb.select('round','user_id','item_id').with_columns(event=pl.when(fb['response']==1).then(pl.lit('fav')).otherwise(pl.lit('pass')), agent=pl.lit('self')).write_parquet('$E/fb_words.parquet')"
+}
+step feedback_variants fb_variants
+step mask_refuses_wrong_label bash -c "! bash '$R/venue/run.sh' mask '$D' '$E/subs/m_a' --no-check --feedback '$E/fb_team07.csv' && [ ! -e '$E/subs/m_a' ]"
+step mask_refusal_names_labels grep_ok "no row has agent == 'self'.*team_07" mask_refuses_wrong_label
+step mask_self_label_csv bash "$R/venue/run.sh" mask "$D" "$E/subs/m_a2" --limit $LIMIT --feedback "$E/fb_team07.csv" --self team_07
+step mask_prints_baked_line grep_ok "mask: baked [1-9][0-9]* pairs for [1-9][0-9]* users from [1-9][0-9]* of our rows (label team_07)" mask_self_label_csv
+step mask_refuses_no_agent_col bash -c "! bash '$R/venue/run.sh' mask '$D' '$E/subs/m_b' --no-check --feedback '$E/fb_noagent.parquet'"
+step mask_own_only_ok bash "$R/venue/run.sh" mask "$D" "$E/subs/m_b2" --no-check --feedback "$E/fb_noagent.parquet" --own-only
+step mask_refuses_unknown_events bash -c "! bash '$R/venue/run.sh' mask '$D' '$E/subs/m_d' --no-check --feedback '$E/fb_words.parquet'"
+step mask_unknown_events_listed grep_ok "unknown event values.*fav" mask_refuses_unknown_events
+step mask_event_map_ok bash "$R/venue/run.sh" mask "$D" "$E/subs/m_d2" --no-check --feedback "$E/fb_words.parquet" --map "event:fav=accept,event:pass=reject"
+same_pairs() {   # every way of reading the same rejections bakes the same masked.npz
+  py -c "
+import numpy as np
+z = [np.load('$E/subs/' + s + '/masked.npz') for s in ('m_a2', 'm_b2', 'm_d2')]
+k = [set(zip(x['user_id'].tolist(), x['item_id'].tolist())) for x in z]
+print([len(s) for s in k]); assert k[0] == k[1] == k[2] and len(k[0]) > 0"
+}
+step mask_variants_same_pairs same_pairs
 diag() { local o rc; o=$(bash "$R/venue/run.sh" diagnose 2>&1); rc=$?; echo "$o"
   if [ -f "$R/venue/diagnose.py" ]; then return $rc; fi
   [ $rc = 2 ] && echo "$o" | grep -q "diagnose not in this bundle"; }

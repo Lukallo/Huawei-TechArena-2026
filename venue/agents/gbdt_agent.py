@@ -68,7 +68,8 @@ if cfg["policy"] == "mask":
         with np.load(os.path.join(_here, cfg["baked_mask"]), allow_pickle=False) as z:
             for u, i in zip(z["user_id"].tolist(), z["item_id"].tolist()):
                 rej.setdefault(int(u), set()).add(int(i))
-    for u, s in vp.rejections(fb).items():   # plus whatever feedback the harness passes now (union)
+    # plus whatever feedback the harness passes now (union), under the same label rules as the build (never fatal)
+    for u, s in vp.rejections(fb, cfg.get("self_label", "self"), bool(cfg.get("own_only"))).items():
         rej.setdefault(u, set()).update(s)
 value = np.load(os.path.join(_here, cfg["value"]), allow_pickle=False) if cfg.get("value") else None
 print(f"mask: {sum(len(v) for v in rej.values())} rejected (user, item) pairs from {len(rej)} users"

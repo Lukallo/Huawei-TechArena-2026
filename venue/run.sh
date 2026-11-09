@@ -16,8 +16,11 @@
 #                 kills it). Training is checkpointed in $VENUE_WORK/ckpt, so after a crash it resumes.
 #   --restart     with --detach: kill the running job of this OUT_DIR and start again
 #   --from SUB    policy / calibrate: reuse SUB's model files instead of training
-#   --feedback P  mask: our released responses (parquet file, glob, folder; comma-separated or repeated), BAKED
-#                 into the bundle (masked.npz): the venue may not pass feedback at run time. calibrate: same input.
+#   --feedback P  mask: our released responses (parquet/csv/tsv file, glob, folder; comma-separated or repeated),
+#                 BAKED into the bundle (masked.npz): the venue may not pass feedback at run time. calibrate: same.
+#   --self LABEL  mask: OUR label in the feedback's agent column (default self). Refuses if no row carries it.
+#   --own-only    mask: the feedback has no agent column and holds only our rows (else a missing column refuses)
+#   --map M       mask: SRC=CANON column renames (agent,user_id,item_id,response,event) and event:WORD=accept|reject
 #   --requests P  calibrate: the requests.jsonl of those rounds (file, glob or a folder searched recursively)
 set -u
 . "$(dirname "$0")/common.sh"
@@ -26,7 +29,7 @@ if [ "${1:-}" = diagnose ]; then   # thin wrapper: the round-1 diagnostic lives 
   if [ -f "$REPO/venue/diagnose.py" ]; then exec "$PY" "$REPO/venue/diagnose.py" "$@"; fi
   echo "diagnose not in this bundle (venue/diagnose.py missing)"; exit 2
 fi
-[ $# -ge 3 ] || { sed -n '2,23p' "$0"; exit 2; }
+[ $# -ge 3 ] || { sed -n '2,26p' "$0"; exit 2; }
 RUNG="$1"; DATA="$2"; OUT="$3"; shift 3
 LIMIT=60; FAST=""; DETACH=0; RESTART=0; CHECK=1; EXTRA=(); ROUND=""
 ORIG=()
@@ -38,7 +41,8 @@ while [ $# -gt 0 ]; do
     --detach) DETACH=1; shift;;
     --restart) RESTART=1; shift;;
     --no-check) CHECK=0; ORIG+=("$1"); shift;;
-    --from|--feedback|--requests|--value-col) EXTRA+=("$1" "$2"); ORIG+=("$1" "$2"); shift 2;;
+    --from|--feedback|--requests|--value-col|--self|--map) EXTRA+=("$1" "$2"); ORIG+=("$1" "$2"); shift 2;;
+    --own-only) EXTRA+=("$1"); ORIG+=("$1"); shift;;
     *) echo "unknown option $1"; exit 2;;
   esac
 done

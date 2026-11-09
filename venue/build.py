@@ -145,14 +145,35 @@ def train_or_reuse(a, d, timings):
     return m
 
 
+FB_EXT = (".parquet", ".pq", ".csv", ".tsv", ".txt")
+
+
+def read_table(f):
+    import polars as pl
+    ext = os.path.splitext(f)[1].lower()
+    if ext in (".parquet", ".pq"):
+        return pl.read_parquet(f)
+    with open(f, errors="replace") as fh:
+        head = fh.read(4096)
+    sep = "\t" if ext == ".tsv" or head.count("\t") > head.count(",") else ","
+    return pl.read_csv(f, separator=sep, infer_schema_length=100_000)
+
+
 def read_feedback(paths):
+    """Released feedback: parquet / csv / tsv files, globs or folders (repeated and/or comma-separated)."""
     import polars as pl
     files = []
-    for p in [x for q in paths for x in q.split(",") if x]:          # repeated and/or comma-separated
-        files += sorted(glob.glob(os.path.join(p, "*.parquet"))) if os.path.isdir(p) else sorted(glob.glob(p))
+    for p in [x for q in paths for x in q.split(",") if x]:
+        if os.path.isdir(p):
+            files += sorted(f for f in glob.glob(os.path.join(p, "*")) if f.lower().endswith(FB_EXT))
+        else:
+            files += sorted(glob.glob(p))
     if not files:
-        raise SystemExit(f"no feedback parquet found in {paths}")
-    fb = pl.concat([pl.read_parquet(f) for f in files], how="diagonal_relaxed")
+        raise SystemExit(f"no feedback file (.parquet/.csv/.tsv) found in {paths}")
+    try:
+        fb = pl.concat([read_table(f) for f in files], how="diagonal_relaxed")
+    except Exception as e:
+        raise SystemExit(f"cannot read the feedback files {files}: {type(e).__name__}: {e}")
     return fb, files
 
 
@@ -325,8 +346,18 @@ def build(a):
             rej = {}
             if a.feedback:
                 fb, ffiles = read_feedback(a.feedback)
-                rej = vp.rejections(fb)
+                try:
+                    cmap, emap = vp.parse_map(a.map)
+                    rej, info = vp.own_rejections(fb, a.self_label, a.own_only, cmap, emap)
+                except vp.FeedbackError as e:
+                    raise SystemExit(f"!! mask --feedback refused: {e}")
                 extra["baked_feedback_files"] = ffiles
+                extra["baked_feedback_info"] = info
+                lab = "--own-only: every row is ours" if a.own_only else f"label {a.self_label}"
+                print(f"mask: baked {info['pairs']} pairs for {info['users']} users from {info['own_rows']} of our "
+                      f"rows ({lab}); {info['rows']} rows in {len(ffiles)} file(s)"
+                      + (f"; labels {info['labels']}" if "labels" in info else ""), flush=True)
+                cfg["self_label"], cfg["own_only"] = a.self_label, a.own_only   # runtime feedback: same rules
             n_pairs = sum(len(s) for s in rej.values())
             extra["baked_mask"] = {"users": len(rej), "pairs": n_pairs}
             if n_pairs:
@@ -375,6 +406,11 @@ def main():
     ap.add_argument("--feedback", action="append", default=[])
     ap.add_argument("--requests", action="append", default=[])
     ap.add_argument("--value-col", default=None, help="mask / r2: maximise value x p with this item column")
+    ap.add_argument("--self", dest="self_label", default="self",
+                    help="mask --feedback: OUR label in the feedback's agent column (default 'self', as in the sim)")
+    ap.add_argument("--own-only", action="store_true",
+                    help="mask --feedback: the file has no agent column and holds ONLY our rows")
+    ap.add_argument("--map", default="", help="mask --feedback: column renames SRC=CANON and event:WORD=accept|reject")
     a = ap.parse_args()
     out = os.path.abspath(a.out.rstrip("/"))
     # one writer per OUT: an exclusive non-blocking lock (outside the parent folder, so it never looks like a bundle)
