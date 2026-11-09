@@ -102,6 +102,6 @@ Anything not verified is marked **UNVERIFIED** or listed under open questions.
 | Modelling: GPU nets | TBD |
 | Validation / gate owner (nothing ships without them) | TBD |
 | Inference packaging + time budget | TBD |
-| AI-assistant drivers on laptops | 1–2, TBD |
-| Presenter (learns the whole pipeline) | TBD |
+| AI-assistant drivers on laptops | Tanmai (1 of 1–2) |
+| Presenter (learns the whole pipeline) | Anish |
 | Phase 2 coordinating agent (laptop / ops, never the VM) | the fresh Marsellus session |
