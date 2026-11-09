@@ -28,7 +28,7 @@ Work files (venv, logs, checkpoints, temp, `scores.tsv`) live in `~/venue_work` 
 | `r0lite` | popularity with the Python standard library only (Plan C) | 0 s | < 0.1 s |
 | `r1` | `phase2/market/agents/compete` (co-click/CTR conditional logit + MNL rival-aware choice); `--fast` = `baseline` (last click, else popular) | 0 s (fits at run time) | 1.5 s |
 | `r2` | lane A GBDT offer scorer (`phase2/offer`), trained at build time; **value-ordered anytime** (users whose fallback item the model rates lowest are upgraded first; a deadline cuts the least valuable users); `--fast`: k=20, ≤300 trees | ~4 s on 370k rows | 1.3 s |
-| **`mask`** | **THE DEFAULT** (`laneA_mask`, market-v3 sweep, `phase2/market/ROUNDS.md` §C2): r2 model; lane A's best item after masking the items this user rejected or skipped from us, read from the released feedback file passed at run time. `--value-col COL`: maximise value × p (items with values) | reuses r2 (checkpoint) | 1 s |
+| **`mask`** | **THE DEFAULT** (`laneA_mask`, market-v3 sweep, `phase2/market/ROUNDS.md` §C2): r2 model; lane A's best item after masking the items this user rejected or skipped from us, baked into the bundle at build time from `--feedback PATH[,PATH...]` (masked.npz; the agent needs no runtime input), plus any feedback file the harness passes at run time (union). `--value-col COL`: maximise value × p (items with values) | reuses r2 (checkpoint) | 1 s |
 | `mnlclone` | switch rule (`laneA_mnlclone`): keep the best unless a likely clone of us makes the uncontested 2nd/3rd worth more under MNL expected credit. **Switch to it only** if release=all (or any sign of who won) shows rivals offering our best item to ≥ 90% of users (a twin); without clones it costs 0.015–0.03 | reuses r2 | 1 s |
 | `r3`, `r4` | **NOT READY**: print a banner and build `r2` (BUILD.json says `requested r3, built r2`) | | |
 | `policy` | r2 model + MNL expected-credit choice against heuristic rival offers | reuses r2 (checkpoint) | 1.3 s |
@@ -66,8 +66,10 @@ If `bootstrap.sh` says NOT READY: Plan C at once (11:20 at the latest).
 Set the round number and limit once: `N=1; L=60` (seconds, as announced; imports count).
 ```bash
 bash venue/run.sh r0 ~/data ~/subs --round $N --limit $L      # safety net: SUBMIT THIS FIRST
-bash venue/run.sh mask ~/data ~/subs --round $N --limit $L    # THE DEFAULT (laneA_mask): submit this
-# round 2+: the harness passes the released feedback to the agent at run time; mask reads it (nothing to rebuild)
+bash venue/run.sh mask ~/data ~/subs --round $N --limit $L    # THE DEFAULT (laneA_mask), round 1: no feedback yet
+# round 2+: BAKE our released responses (all rounds so far) into the bundle; the venue may pass no feedback at run time
+bash venue/run.sh mask ~/data ~/subs --round $N --limit $L --feedback ~/released    # prints "mask: baked N pairs"
+# "WARN: mask == r2 (no feedback baked in)" in round 2+ = you forgot --feedback: rebuild
 # twin rivals seen (switch rule above)?  bash venue/run.sh mnlclone ~/data ~/subs --round $N --limit $L
 # items carry values?                   bash venue/run.sh mask ~/data ~/subs --round $N --limit $L --value-col value
 cat ~/venue_work/scores.tsv                                   # one line per check: bundle, md5, rung, limit, result

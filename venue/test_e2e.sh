@@ -217,7 +217,16 @@ round_retry_ok() {   # re-run round N (same users, rivals, noise) with another b
   awk -F'\t' -v r="$1" '$1==r && $2=="us" {print; if ($4=="ok") ok=1} END {exit !ok}' "$E/mk/results.tsv"
 }
 step market_round4_mnlclone round_ok 4 "$E/subs/mnlclone"
-step market_round4_mask_retry round_retry_ok 4 "$E/subs/mask"     # the default; it is the run that counts
+step mask_warns_without_feedback grep_ok "mask == r2 (no feedback baked in)" run_mask
+step run_mask_baked bash "$R/venue/run.sh" mask "$D" "$E/subs/mask_baked" --limit $LIMIT --feedback "$E/mk/released/us"
+step mask_baked_count grep_ok "mask: baked [1-9][0-9]* rejected/skipped" run_mask_baked
+# check.sh passes an EMPTY feedback file: the baked mask must still be applied (no runtime dependency)
+step mask_baked_no_runtime_fb bash -c "grep -h 'agent| mask: ' '$E/logs/run_mask_baked.log' | grep -vq 'mask: 0 rejected'"
+step market_round4_mask_retry round_retry_ok 4 "$E/subs/mask_baked"     # the default; it is the run that counts
+diag() { local o rc; o=$(bash "$R/venue/run.sh" diagnose 2>&1); rc=$?; echo "$o"
+  if [ -f "$R/venue/diagnose.py" ]; then return $rc; fi
+  [ $rc = 2 ] && echo "$o" | grep -q "diagnose not in this bundle"; }
+step run_sh_diagnose_wrapper diag
 step mask_used_feedback bash -c "grep -h 'mask: ' '$E/mk/round4/us.log' | grep -vq 'mask: 0 rejected'"
 check_with_fb() {   # the default rung checked WITH released feedback as input (mask reads it; audit hook must pass)
   py -c "import polars as pl, glob; pl.concat([pl.read_parquet(f) for f in sorted(glob.glob('$E/mk/released/us/r*.parquet'))], how='diagonal_relaxed').write_parquet('$E/fb_all.parquet')" || return 1

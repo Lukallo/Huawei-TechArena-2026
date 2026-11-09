@@ -6,6 +6,7 @@
 #                 if taken; the name is reserved atomically with mkdir, so two jobs never share one).
 #                 check.sh appends the bundle, its md5, rung, limit and result to $VENUE_WORK/scores.tsv.
 #   RUNG: mask (DEFAULT) mnlclone r0 r1 r2 r3 r4 policy learn calibrate   (r3/r4: not ready, build r2)
+#         diagnose ARGS...  runs venue/diagnose.py ARGS if this bundle has it
 #   --value-col COL  mask / r2: maximise value x p, values from column COL of catalogue.parquet (or history)
 #         r0lite = r0 with the python standard library only (Plan C: no polars/numpy at all)
 #   --limit S     the round's time limit (default 60): check.sh gates on it
@@ -15,11 +16,17 @@
 #                 kills it). Training is checkpointed in $VENUE_WORK/ckpt, so after a crash it resumes.
 #   --restart     with --detach: kill the running job of this OUT_DIR and start again
 #   --from SUB    policy / calibrate: reuse SUB's model files instead of training
-#   --feedback P  calibrate: released responses (parquet file, glob or folder), e.g. mk/released/us
+#   --feedback P  mask: our released responses (parquet file, glob, folder; comma-separated or repeated), BAKED
+#                 into the bundle (masked.npz): the venue may not pass feedback at run time. calibrate: same input.
 #   --requests P  calibrate: the requests.jsonl of those rounds (file, glob or a folder searched recursively)
 set -u
 . "$(dirname "$0")/common.sh"
-[ $# -ge 3 ] || { sed -n '2,20p' "$0"; exit 2; }
+if [ "${1:-}" = diagnose ]; then   # thin wrapper: the round-1 diagnostic lives on its own branch (venue/diagnose.py)
+  shift
+  if [ -f "$REPO/venue/diagnose.py" ]; then exec "$PY" "$REPO/venue/diagnose.py" "$@"; fi
+  echo "diagnose not in this bundle (venue/diagnose.py missing)"; exit 2
+fi
+[ $# -ge 3 ] || { sed -n '2,23p' "$0"; exit 2; }
 RUNG="$1"; DATA="$2"; OUT="$3"; shift 3
 LIMIT=60; FAST=""; DETACH=0; RESTART=0; CHECK=1; EXTRA=(); ROUND=""
 ORIG=()

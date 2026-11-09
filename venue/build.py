@@ -148,10 +148,10 @@ def train_or_reuse(a, d, timings):
 def read_feedback(paths):
     import polars as pl
     files = []
-    for p in paths:
+    for p in [x for q in paths for x in q.split(",") if x]:          # repeated and/or comma-separated
         files += sorted(glob.glob(os.path.join(p, "*.parquet"))) if os.path.isdir(p) else sorted(glob.glob(p))
     if not files:
-        raise SystemExit(f"calibrate: no feedback parquet found in {paths}")
+        raise SystemExit(f"no feedback parquet found in {paths}")
     fb = pl.concat([pl.read_parquet(f) for f in files], how="diagonal_relaxed")
     return fb, files
 
@@ -206,11 +206,26 @@ def fit_calibration(a, m, sub, timings):
 GBDT_RUNGS = {"r2": "argmax", "mask": "mask", "mnlclone": "mnlclone", "policy": "mnl", "calibrate": "mnl"}
 
 
-def assemble_gbdt(part, m, pop, cfg, value=None):
-    """Write a GBDT-agent bundle into `part`: native model files, the agent and its copied modules, config.json."""
+def bake_rejections(rej):
+    """{user: set(items)} -> (users, items) int64 pair arrays for masked.npz."""
+    import numpy as np
+    pairs = sorted((u, i) for u, s in rej.items() for i in s)
+    u = np.array([x[0] for x in pairs], np.int64)
+    i = np.array([x[1] for x in pairs], np.int64)
+    return u, i
+
+
+def assemble_gbdt(part, m, pop, cfg, value=None, rej=None):
+    """Write a GBDT-agent bundle into `part`: native model files, the agent and its copied modules, config.json.
+    rej {user: set(items)}: rejections baked into masked.npz (applied at inference without any runtime input)."""
     import venue_offer as vo
     agents = os.path.join(REPO, "phase2", "market", "agents")
     vo.export_native(m, part)
+    if rej is not None:
+        import numpy as np
+        u, i = bake_rejections(rej)
+        np.savez(os.path.join(part, "masked.npz"), user_id=u, item_id=i)
+        cfg["baked_mask"] = "masked.npz"
     json.dump(pop, open(os.path.join(part, "pop.json"), "w"))
     if value is not None:
         import numpy as np
@@ -302,7 +317,27 @@ def build(a):
         if built == "calibrate":
             extra["calibration"] = fit_calibration(a, m, part, timings)
             cfg["calib"] = "calib.json"
-        assemble_gbdt(part, m, pop, cfg, value)
+        rej = None
+        if built == "mask":
+            # the venue runs submissions on new data in an isolated VM: our feedback may NOT be passed at inference,
+            # so the rejected / skipped pairs are BAKED into the bundle now (masked.npz); a runtime file is a bonus
+            import venue_policy as vp
+            rej = {}
+            if a.feedback:
+                fb, ffiles = read_feedback(a.feedback)
+                rej = vp.rejections(fb)
+                extra["baked_feedback_files"] = ffiles
+            n_pairs = sum(len(s) for s in rej.values())
+            extra["baked_mask"] = {"users": len(rej), "pairs": n_pairs}
+            if n_pairs:
+                log(f"mask: baked {n_pairs} rejected/skipped (user, item) pairs for {len(rej)} users from "
+                    f"{len(extra['baked_feedback_files'])} feedback file(s) into masked.npz")
+            else:
+                print("=" * 78 + "\n!! WARN: mask == r2 (no feedback baked in): "
+                      + ("the feedback holds no rejected/skipped offers of ours." if a.feedback else
+                         "pass --feedback PATH[,PATH...] with our released responses (round 2+).")
+                      + "\n!! At the venue the agent may NOT see any feedback at run time.\n" + "=" * 78, flush=True)
+        assemble_gbdt(part, m, pop, cfg, value, rej)
         extra["config"] = cfg
     else:
         raise SystemExit(f"unknown rung {rung}; have {RUNGS}")

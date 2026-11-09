@@ -62,7 +62,14 @@ m = vo.load_native(_here)
 offer.set_model(m)
 cal = json.load(open(os.path.join(_here, cfg["calib"]))) if cfg.get("calib") else None
 hs = vo.histories(req)
-rej = vp.rejections(fb) if cfg["policy"] == "mask" else {}
+rej = {}
+if cfg["policy"] == "mask":
+    if cfg.get("baked_mask"):       # baked at build time: works with no runtime feedback at all
+        with np.load(os.path.join(_here, cfg["baked_mask"]), allow_pickle=False) as z:
+            for u, i in zip(z["user_id"].tolist(), z["item_id"].tolist()):
+                rej.setdefault(int(u), set()).add(int(i))
+    for u, s in vp.rejections(fb).items():   # plus whatever feedback the harness passes now (union)
+        rej.setdefault(u, set()).update(s)
 value = np.load(os.path.join(_here, cfg["value"]), allow_pickle=False) if cfg.get("value") else None
 print(f"mask: {sum(len(v) for v in rej.values())} rejected (user, item) pairs from {len(rej)} users"
       if cfg["policy"] == "mask" else f"policy {cfg['policy']}", flush=True)
