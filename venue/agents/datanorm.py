@@ -66,7 +66,8 @@ def inspect(hist_path, req_path=None, colmap=None, depth=False):
     ren = {k: v for k, v in (colmap or {}).items() if k in names}
     need = {ren.get(c, c) for c in names} if depth else {"user_id", "item_id", "timestamp"}
     cols = [c for c in names if ren.get(c, c) in need] or None
-    h = pl.read_parquet(hist_path, columns=cols).rename(ren) if ren else pl.read_parquet(hist_path, columns=cols)
+    h = pl.read_parquet(hist_path, columns=cols)
+    h = h.rename({k: v for k, v in ren.items() if k in h.columns})
     sch = {ren.get(k, k): v for k, v in pl.read_parquet_schema(hist_path).items()}
     f = {"columns": list(sch), "rows": h.height}
     if "timestamp" in sch and h.height:
