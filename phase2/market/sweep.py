@@ -88,6 +88,16 @@ EXT_POLICIES = ["baseline", "compete_mnl", "learner", "laneA", "laneA_mask", "la
 V3_POLICIES = list(POLICIES)
 POLICIES = POLICIES + [p for p in EXT_POLICIES if p not in POLICIES]
 GRIDS = {"v3": (V3_WORLDS, V3_POLICIES), "C": (list(GRID_C), EXT_POLICIES[:-1]), "B": (list(GRID_B), EXT_POLICIES)}
+
+# ---- part 3 (9 Nov ~14:40, after muthur's public-data runs; SWEEP_PREREG.md part 3)
+# KuaiRand-like worlds: weak taste (beta 2.0), event click share ~0.5 (c0 2.5); and the same with strong
+# re-consumption (gamma 1.5). Recent-first policies with a relative margin m.
+GRID_K = {"kuai_weak": (dict(beta=2.0, c0=2.5), {}, V2_RIVALS, "own"),
+          "kuai_repeat": (dict(beta=2.0, gamma=1.5, c0=2.5), {}, V2_RIVALS, "own")}
+WORLDS.update(GRID_K)
+RF_POLICIES = ["recentfirst.05", "recentfirst.2", "recentfirst.5"]
+POLICIES = POLICIES + RF_POLICIES
+GRIDS["R"] = (V3_WORLDS + list(GRID_K), V3_POLICIES + RF_POLICIES)
 # nominal answer time (s) of our policies for collision='fastest' (rivals: rivals.RIVAL_LATENCY); the lane A family
 # ties with the clone teams (2.0 s) and the tie is broken by the seeded listing order
 POLICY_LATENCY = {"baseline": 0.1, "greedy": 1.0, "compete.5": 1.0, "compete1": 1.0, "compete_mnl": 1.0}
@@ -135,6 +145,8 @@ def make_policy(name, ctx):
             return la.pick_level1(m, req, cand, p), None, None
         if name.startswith("laneA_fv"):
             return la.pick_future(req, cand, p, float(name[len("laneA_fv"):])), None, None
+        if name.startswith("recentfirst"):
+            return la.pick_recent_first(req, cand, p, float(name[len("recentfirst"):])), None, None
         if name == "laneA_w":
             return la.pick_weighted(cand, p, ctx["value"]()), None, None
         return la.pick_rank(cand, p, {"laneA": 0, "laneA_2nd": 1, "laneA_3rd": 2}[name]), None, None
@@ -359,7 +371,8 @@ def main():
     ap.add_argument("--n-req", type=int, default=600)
     ap.add_argument("--rounds", type=int, default=4)
     ap.add_argument("--grid", default="v3", choices=list(GRIDS),
-                    help="v3 = the 21 v3 worlds x 13 policies; C = user model x rivals x collision (32 worlds); "
+                    help="v3 = the 21 v3 worlds x 13 policies; C = user model x rivals x collision (32 worlds); R = v3 + "
+                         "KuaiRand-like worlds x v3 + recent-first policies; "
                          "B = mechanics (7 worlds); --worlds / --policies override")
     ap.add_argument("--worlds", default=None)
     ap.add_argument("--policies", default=None)

@@ -154,6 +154,25 @@ def pick_weighted(cand, p, value):
     return cand[np.arange(len(cand)), np.argmax(v, 1)]
 
 
+def pick_recent_first(req, cand, p, m):
+    """'Recent-first': offer the user's best recent item (the one lane A scores highest among the last 3 distinct
+    clicks) unless lane A's top item beats it by a RELATIVE margin m: p_top > (1 + m) * p_recent. Users without
+    history, or whose recent items lane A cannot score, get lane A's top item. m = inf is re-offer-recent;
+    m = 0 is lane A with ties resolved toward the recent item."""
+    out = cand[:, 0].copy()
+    for i, q in enumerate(req):
+        rec = list(dict.fromkeys(reversed(q["history_item_ids"])))[:3]
+        if not rec:
+            continue
+        s = np.isin(cand[i], rec) & np.isfinite(p[i])
+        if not s.any():
+            continue
+        j = int(np.argmax(np.where(s, p[i], -np.inf)))
+        if not p[i, 0] > (1.0 + m) * p[i, j]:
+            out[i] = cand[i, j]
+    return out
+
+
 def recent_or(req, fallback):
     return np.array([q["history_item_ids"][-1] if q["history_item_ids"] else f for q, f in zip(req, fallback)],
                     np.int64)

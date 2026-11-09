@@ -95,3 +95,37 @@ used below.
   recent 0.1 s, coclick 0.3 s, topscore 1.0 s, clones 2.0 s, adaptive clones 2.5 s. Ties go by the seeded random
   listing order, which is logged (`list_pos`, `credit_w`).
 - Policies do not know the collision rule or the user model.
+
+---
+
+# Part 3: recent-first, the offerlib fix, KuaiRand-like worlds (written ~14:45 UTC, before these runs)
+
+Context: on muthur's converted public data, KuaiRand showed every offerlib policy about 0.11 below baseline and lane A
+losing to the `recent` rival. Grids C and B had already finished when this was written: C's rule picked baseline, B's
+picked laneA_mask. Grid C's `compete_mnl` rows ran on the old offerlib; grid B's ran on the fixed one (the fix landed
+while C was running).
+
+Seen before writing this:
+- **The offerlib bug.** `Model._fit` (plain Newton, no step control) diverges, with weights around 1e6, in c0_hi and
+  beta_lo at seed 0. The fix adds step halving and leaves the base world's weights identical.
+- **In-process checks, seed 0.** In two KuaiRand-like worlds (β 2.0, c0 2.2 / 1.8; β 2.0, γ 1.5, c0 2.2), the old and
+  the fixed offerlib both converge, and greedy ≈ re-offer-last ≈ lane A as solo offers. So the collapse is NOT
+  reproduced there.
+
+## Runs
+- **Policies.** New: recent-first with a relative margin m ∈ {0.05, 0.2, 0.5} (`recentfirst.<m>`). Re-run on every
+  world with the fixed offerlib: greedy, compete.5, compete1, compete_mnl.
+- **Worlds.** The 21 v3 worlds plus `kuai_weak` (β 2.0, c0 2.5) and `kuai_repeat` (β 2.0, γ 1.5, c0 2.5). Rivals are
+  popular, recent and coclick.
+- **Select:** seeds 0–2 at 1500/600/600. All 16 policies in the two kuai worlds. In the 21 v3 worlds, the cached
+  (unchanged) lane-A, learner and baseline rows are kept and paired.
+- **Confirm:** seeds 3–5. Recent-first variants plus the 9 confirm policies.
+
+## Rules
+1. **Default.** The part-1 rule over the 23 worlds, on select. Recent-first replaces the current recommendation
+   (learner / laneA_mask) only if the rule picks a recent-first variant on select AND on confirm.
+2. **Offerlib fix.** The fix "removes the collapse" if greedy/compete in c0_hi and beta_lo come within 0.05 of laneA
+   (select means).
+3. **KuaiRand-like collapse.** "Reproduced" if greedy/compete/compete_mnl are ≥ 0.05 below baseline on all 3 select
+   seeds in a kuai world. Otherwise "not reproduced": the real-data collapse then has another cause, and muthur
+   checks the compete logs' fitted weights (|w| > 100 means divergence).
