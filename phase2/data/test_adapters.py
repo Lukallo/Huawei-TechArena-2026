@@ -171,14 +171,13 @@ def regression_checks(tmp):
               (pl.col("ts").diff().over("user").fill_null(0) >= 0).all()).item() for ds in RAW))
 
     # 3. Yambda: a listen with a null played_ratio_pct is dropped (not a skip), and the drop is logged
-    import pyarrow as pa
-    import pyarrow.parquet as pq
-    t = pa.table({"uid": pa.array([1, 1, 1], pa.uint32()), "item_id": pa.array([5, 5, 6], pa.uint32()),
-                  "timestamp": pa.array([100, 200, 300], pa.uint32()), "is_organic": pa.array([1, 0, 0], pa.uint8()),
-                  "event_type": ["listen", "listen", "listen"],
-                  "played_ratio_pct": pa.array([None, 80, 10], pa.uint16()),
-                  "track_length_seconds": pa.array([200, 200, 200], pa.uint32())})
-    pq.write_table(t, os.path.join(tmp, "y.parquet"))
+    # written with polars (no pyarrow needed: muthur's venv312 has none)
+    pl.DataFrame({"uid": [1, 1, 1], "item_id": [5, 5, 6], "timestamp": [100, 200, 300], "is_organic": [1, 0, 0],
+                  "event_type": ["listen", "listen", "listen"], "played_ratio_pct": [None, 80, 10],
+                  "track_length_seconds": [200, 200, 200]},
+                 schema={"uid": pl.UInt32, "item_id": pl.UInt32, "timestamp": pl.UInt32, "is_organic": pl.UInt8,
+                         "event_type": pl.Utf8, "played_ratio_pct": pl.UInt16, "track_length_seconds": pl.UInt32}
+                 ).write_parquet(os.path.join(tmp, "y.parquet"))
     ya, msg = _quiet(A.read_yambda, [os.path.join(tmp, "y.parquet")])
     check("regress 3: yambda null played_ratio_pct dropped, not a skip; drop count logged",
           ya.sort("ts")["etype"].to_list() == ["play", "skip"] and "dropped 1 listens" in msg, msg.strip())
