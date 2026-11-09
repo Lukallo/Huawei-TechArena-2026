@@ -15,6 +15,8 @@ if [ -n "${VENUE_PY:-}" ]; then
 elif [ -z "${PY:-}" ]; then
   if [ -x "$VENV/bin/python" ]; then PY="$VENV/bin/python"; else PY="$(command -v python3)"; fi
 fi
+VENUE_THREADS_SET="${VENUE_THREADS_SET:-${N_THREADS:+1}}"   # 1 = the user chose N_THREADS (run.sh then never changes it)
+export VENUE_THREADS_SET
 export N_THREADS="${N_THREADS:-$(nproc 2>/dev/null || echo 4)}"
 export OMP_NUM_THREADS="${OMP_NUM_THREADS:-$N_THREADS}"
 unset PYTHONPATH                         # submissions must not see the repo through PYTHONPATH

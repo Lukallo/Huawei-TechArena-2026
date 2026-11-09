@@ -16,8 +16,12 @@
      fresh process group, SIGKILL at the limit (the limit includes imports), stray processes killed by token.
    Requests = DATA/dev_requests.jsonl, or exactly N built from the history (--n-req; users resampled if needed).
    Offers are parsed with phase2/market/sim.parse_offers (the market's own rules).
-4. Gate (red-team item 4): PASS iff status ok, every request has a valid offer and wall <= 0.5 x limit. WARN if it
-   finishes but above 0.5 x limit, without network isolation, or with missing offers. FAIL otherwise.
+   An audit hook (sys.addaudithook on open / os.listdir / os.scandir, no root needed) refuses any file access
+   outside the scratch copy, its inputs, the python installation, /usr /proc /dev /etc /sys: FAIL if it fired.
+   (Subprocesses the agent starts are not covered by the hook.)
+4. Gate (red-team item 4): PASS iff status ok, every request has a valid offer, wall <= 0.5 x limit and (for agents
+   that report it) >= 90% of users got the model's offer. WARN if it finishes but misses one of those or runs
+   without network isolation. FAIL otherwise.
 5. Import costs: a second run with PYTHONPROFILEIMPORTTIME=1 (= python -X importtime), top modules reported.
 6. One line appended to $VENUE_WORK/scores.tsv: bundle, md5, rung, limit, check result (score column left empty for
    the organisers' number).
@@ -48,6 +52,43 @@ DATA_EXT = {".parquet", ".pq", ".csv", ".tsv", ".jsonl", ".ndjson", ".feather", 
 PICKLE_EXT = {".pkl", ".pickle", ".joblib"}
 MODEL_EXT = {".cbm", ".ubj", ".pt", ".pth", ".safetensors", ".onnx", ".npz", ".npy", ".meta"}
 CODE_EXT = {".py"}
+GUARD = r"""# venue check guard: run agent.py with an audit hook that refuses file access outside the allowed roots.
+import os, sys
+_allow = [p for p in os.environ.pop("VENUE_GUARD_ALLOW", "").split(os.pathsep) if p]
+_log = os.environ.pop("VENUE_GUARD_LOG", "")
+import sysconfig
+for _k in ("stdlib", "platstdlib", "purelib", "platlib"):
+    _allow.append(sysconfig.get_paths().get(_k, ""))
+_allow += [sys.prefix, sys.base_prefix, sys.exec_prefix, sys.base_exec_prefix, "/usr", "/proc", "/dev", "/etc", "/sys"]
+_allow = sorted({os.path.realpath(p) for p in _allow if p})
+
+
+def _ok(path):
+    if isinstance(path, int):
+        return True
+    if isinstance(path, bytes):
+        path = os.fsdecode(path)
+    p = os.path.realpath(os.path.abspath(path))
+    return any(p == a or p.startswith(a.rstrip(os.sep) + os.sep) for a in _allow)
+
+
+def _hook(event, args):
+    if event in ("open", "os.listdir", "os.scandir") and args and args[0] is not None and not _ok(args[0]):
+        msg = f"{event} {args[0]!r}"
+        if _log:
+            with open(_log, "a") as f:
+                f.write(msg + "\n")
+        raise PermissionError(f"venue check: access outside the bundle and its inputs: {msg}")
+
+
+sys.addaudithook(_hook)
+agent = os.path.abspath(sys.argv[1])
+sys.argv = sys.argv[1:]
+sys.path[0] = os.path.dirname(agent)
+import runpy  # noqa: E402
+runpy.run_path(agent, run_name="__main__")
+"""
+
 ABS_PATH = re.compile(r"""['"](/(home|root|tmp|mnt|data|Users|workspace|scratch|media)/[^'"]*)['"]""")
 
 
@@ -166,7 +207,12 @@ def run_isolated(sub, req, hist, fb, out, limit, cores, log, cw, extra_env=None)
     if cores:
         env += [f"N_THREADS={cores}", f"OMP_NUM_THREADS={cores}"]
     env += [f"{k}={v}" for k, v in (extra_env or {}).items()]
-    cmd = netns_prefix() + ["env", "-i"] + env + [sys.executable, os.path.join(sub, "agent.py"),
+    guard = os.path.join(cw, "guard.py")
+    if not os.path.exists(guard):
+        with open(guard, "w") as f:
+            f.write(GUARD)
+    env += [f"VENUE_GUARD_ALLOW={cw}", f"VENUE_GUARD_LOG={os.path.join(cw, 'guard_violations.txt')}"]
+    cmd = netns_prefix() + ["env", "-i"] + env + [sys.executable, guard, os.path.join(sub, "agent.py"),
                                                   "--requests", req, "--history", hist, "--feedback", fb,
                                                   "--out", out]
     if os.path.exists(out):
@@ -230,10 +276,26 @@ def import_report(log_path, top=8):
     return sum(r[0] for r in rows), rows[:top]
 
 
+def model_share(log_path):
+    """Share of users whose offer came from a stage after the first (fallback) one, from the agent's
+    'rows by stage {...}' line (gbdt_agent.py); None if the agent prints no such line."""
+    import ast
+    try:
+        txt = open(log_path, errors="replace").read()
+    except OSError:
+        return None
+    m = re.findall(r"rows by stage (\{[^}]*\})", txt)
+    if not m:
+        return None
+    d = ast.literal_eval(m[-1])
+    tot = sum(d.values())
+    return (tot - list(d.values())[0]) / tot if tot else None
+
+
 def append_scores(row):
     path = os.path.join(WORK, "scores.tsv")
-    cols = ["utc", "bundle", "bundle_md5", "rung", "limit_s", "check", "wall_s", "coverage", "isolation", "path",
-            "score", "note"]
+    cols = ["utc", "bundle", "bundle_md5", "rung", "limit_s", "check", "wall_s", "coverage", "model_share",
+            "isolation", "path", "score", "note"]
     new = not os.path.exists(path)
     with open(path, "a") as f:
         if new:
@@ -363,9 +425,22 @@ def main():
     print(f"scratch: {cw}")
 
     # 6) gate
+    viol_f = os.path.join(cw, "guard_violations.txt")
+    viol = open(viol_f).read().splitlines() if os.path.exists(viol_f) else []
+    if viol:
+        for v in viol[:5]:
+            print("   !! outside access:", v)
+        return finish("FAIL", f"the agent accessed files outside its bundle and inputs ({len(viol)}x), first: "
+                              f"{viol[0]} (no training data at inference; paths relative to agent.py)")
     if not got or not st.startswith("ok"):
         return finish("FAIL", f"status {st}, {len(got)} valid offers")
+    share = model_share(log)
+    score_row["model_share"] = "n/a" if share is None else f"{share:.3f}"
+    if share is not None:
+        print(f"model share: {share:.1%} of users got the model's offer (the rest the fallback)")
     why = []
+    if share is not None and share < 0.9:
+        why.append(f"model share {share:.1%} < 90% (the deadline cut the model stage: --fast, or a smaller k)")
     if el > 0.5 * limit:
         why.append(f"wall {el:.2f}s > 0.5 x limit ({0.5 * limit:g}s)")
     if cov < 1.0:
@@ -374,7 +449,8 @@ def main():
         why.append("network not isolated")
     if why:
         return finish("WARN", "; ".join(why))
-    return finish("PASS", f"wall {el:.2f}s <= 0.5 x limit {limit:g}s, coverage 100%, isolated")
+    return finish("PASS", f"wall {el:.2f}s <= 0.5 x limit {limit:g}s, coverage 100%, isolated"
+                          + ("" if share is None else f", model share {share:.1%}"))
 
 
 if __name__ == "__main__":

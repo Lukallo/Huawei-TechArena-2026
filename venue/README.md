@@ -68,18 +68,24 @@ bash venue/run.sh r2 ~/data ~/subs --round $N --limit $L      # default core
 bash venue/run.sh policy ~/data ~/subs --round $N --limit $L  # competition-aware choice on the r2 model
 cat ~/venue_work/scores.tsv                                   # one line per check: bundle, md5, rung, limit, result
 ```
-With `--round N` each bundle is `~/subs/r{N}_{commit}_{HHMM}` (UTC; `_2` if the name is taken) and the rung is in
-`scores.tsv` and `BUILD.json`. Without `--round`, the third argument is the bundle folder itself.
+With `--round N` each bundle is `~/subs/R{N}_{rung}_{commit}_{HHMM}` (UTC; the name is reserved atomically, `_2`
+if taken, so jobs started in the same minute never share a bundle). Without `--round`, the third argument is the
+bundle folder itself. Two builds into the same folder: the second one refuses ("another build is writing ...").
+Several builds at once split the cores automatically (with a warning) unless you set `N_THREADS`.
 Submit the bundle whose last line says `CHECK PASS`. `CHECK WARN` = it finished but used > 50% of the limit, some
-users got no offer, or the network could not be isolated: use `--fast` or the rung below. `CHECK FAIL` = never.
+users got no offer, fewer than 90% of users got the model's offer (`model share`: the deadline cut the model), or the
+network could not be isolated: use `--fast` or the rung below. `CHECK FAIL` = never.
 Write the organisers' score into the `score` column of `scores.tsv` when it comes back.
 
 What `check.sh` does (readiness A7, C1): lists every file with size and kind; **refuses** data files (.parquet .csv
 .tsv .jsonl ...), pickles, symlinks, syntax errors and absolute paths in `agent.py`/configs; writes `MANIFEST.md5` into
 the bundle (its md5 = the bundle md5); runs a copy with `env -i` (PATH, HOME, LANG only), `CUDA_VISIBLE_DEVICES=`
 (CPU only), from another cwd, inputs copied to a scratch dir, **no network** (`unshare -n`, else `unshare -rn`, else a
-WARN), SIGKILL at the limit; then reports import costs.
-Re-check any bundle: `bash venue/check.sh ~/subs/r1_abc1234_1142 --limit $L` (`--n-req 50000` to time the real size).
+WARN), SIGKILL at the limit, and an **audit hook** that FAILs the check if the agent opens or lists anything outside
+its copy, its inputs, the python installation and /usr /proc /dev /etc /sys (e.g. the training data via a path built
+at run time; subprocesses of the agent are not covered); then reports import costs and the model share.
+Re-check any bundle: `bash venue/check.sh ~/subs/R1_r2_abc1234_1142 --limit $L` (`--n-req 50000` to time the real size).
+A corrupt training checkpoint is detected, deleted and retrained automatically.
 
 Long training that must survive an SSH drop or lunch:
 ```bash

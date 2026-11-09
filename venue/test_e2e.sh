@@ -139,14 +139,51 @@ audit_refuses_data() {
 }
 step audit_refuses_data audit_refuses_data
 step audit_names_the_file grep_ok "data file history.parquet" audit_refuses_data
-round_named() {   # --round 1: bundle r1_<commit>_<HHMM>, one scores.tsv line with its md5 and PASS
+round_named() {   # --round 1: bundle R1_r0_<commit>_<HHMM>, one scores.tsv line with its md5 and PASS
   bash "$R/venue/run.sh" r0 "$D" "$E/subs/round1" --round 1 --limit $LIMIT || return 1
   local gh b; gh=$(awk '{print $1}' "$R/VERSION")
-  b=$(ls "$E/subs/round1" | grep -E "^r1_${gh}_[0-9]{4}$" | head -1); echo "bundle $b"
+  b=$(ls "$E/subs/round1" | grep -E "^R1_r0_${gh}_[0-9]{4}$" | head -1); echo "bundle $b"
   [ -n "$b" ] || return 1
   awk -F'\t' -v b="$b" '$2==b && $6=="PASS" && length($3)==32 && $4=="r0" {ok=1; print} END {exit !ok}' "$VENUE_WORK/scores.tsv"
 }
 step round_naming_scores round_named
+same_minute_round() {   # two r2 + one r0 with the same --round at once: 3 bundles, every one complete
+  local p="$E/subs/round5"; rm -rf "$p"
+  bash "$R/venue/run.sh" r2 "$D" "$p" --round 5 --no-check > "$E/logs/sm_a.out" 2>&1 & local a=$!
+  bash "$R/venue/run.sh" r2 "$D" "$p" --round 5 --no-check > "$E/logs/sm_b.out" 2>&1 & local b=$!
+  bash "$R/venue/run.sh" r0 "$D" "$p" --round 5 --no-check > "$E/logs/sm_c.out" 2>&1 & local c=$!
+  wait $a && wait $b && wait $c || { cat "$E"/logs/sm_*.out | grep -i error; return 1; }
+  ls "$p"; [ "$(ls "$p" | wc -l)" = 3 ] && [ "$(ls "$p"/*/BUILD.json | wc -l)" = 3 ]
+}
+step round_same_minute_3_jobs same_minute_round
+same_out_lock() {   # two builds into the SAME folder: one refuses with a clear message, the other completes
+  local o="$E/subs/lock_t"; rm -rf "$o"; rm -f "$VENUE_WORK"/ckpt/*fast1.pkl   # A really trains
+  bash "$R/venue/run.sh" r2 "$D" "$o" --fast --no-check > "$E/logs/lk_a.out" 2>&1 & local a=$!
+  sleep 0.3
+  bash "$R/venue/run.sh" r0 "$D" "$o" --no-check > "$E/logs/lk_b.out" 2>&1; local rb=$?
+  wait $a; local ra=$?
+  cat "$E"/logs/lk_*.out | grep -E "refusing|submission|Traceback"
+  ! grep -q Traceback "$E"/logs/lk_*.out && [ -f "$o/BUILD.json" ] && [ ! -e "$o.partial" ] \
+    && { [ $ra = 0 ] && grep -q "another build is writing" "$E/logs/lk_b.out" || [ $rb = 0 ]; }
+}
+step same_out_lock same_out_lock
+corrupt_ckpt() {   # truncate the checkpoint: the next build must say so, retrain and succeed
+  local ck; ck=$(ls -t "$VENUE_WORK"/ckpt/*fast0.pkl | head -1); [ -n "$ck" ] || return 1
+  head -c 1000 "$ck" > "$ck.x" && mv "$ck.x" "$ck"
+  bash "$R/venue/run.sh" r2 "$D" "$E/subs/r2_after_corrupt" --no-check > "$E/logs/ck.out" 2>&1 || { tail -3 "$E/logs/ck.out"; return 1; }
+  grep "checkpoint unreadable" "$E/logs/ck.out"
+}
+step corrupt_checkpoint_retrains corrupt_ckpt
+guard_outside_read() {   # an agent that reads the build data through a run-time path must FAIL the check
+  rm -rf "$E/subs/r0_sneaky" && cp -r "$E/subs/r0" "$E/subs/r0_sneaky" || return 1
+  printf '%s\n' "import os as _o" "_p = _o.sep + '${D#/}/history.parquet'" \
+    "print('sneak', len(open(_p, 'rb').read()))" | cat - "$E/subs/r0/agent.py" > "$E/subs/r0_sneaky/agent.py"
+  sed -i '1{/^#!/d}' "$E/subs/r0_sneaky/agent.py"
+  ! bash "$R/venue/check.sh" "$E/subs/r0_sneaky" --limit $LIMIT --no-scores --no-importtime
+}
+step guard_refuses_outside_read guard_outside_read
+step guard_names_the_path grep_ok "outside access: open" guard_refuses_outside_read
+step model_share_reported grep_ok "model share 100.0%" check_r2
 value_ordered() {   # 20000 requests, 6 s limit: every user answered, the deadline only cuts the model stage
   bash "$R/venue/check.sh" "$E/subs/r2" --n-req 20000 --limit 6 --no-importtime --no-scores || return 1
 }

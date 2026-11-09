@@ -114,6 +114,8 @@ def build(a):
     json.dump({"requested_rung": "r0lite", "built_rung": "r0lite", "stub": False, "data_dir": d, "limit_s": a.limit,
                "built_at_utc": time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime()), "sources": used},
               open(os.path.join(part, "BUILD.json"), "w"), indent=1)
+    if os.path.isdir(out) and not os.listdir(out):
+        os.rmdir(out)                            # the name run.sh --round reserved
     if os.path.exists(out):
         shutil.rmtree(out + ".prev", ignore_errors=True)
         os.replace(out, out + ".prev")

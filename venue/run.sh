@@ -2,7 +2,8 @@
 # venue/run.sh RUNG DATA_DIR OUT_DIR [--round N] [--limit S] [--fast] [--detach [--restart]] [--no-check]
 #                                    [--from SUB] [--feedback PATH] [--requests PATH]
 # Builds a self-contained submission folder (bundle) for RUNG, then runs venue/check.sh on it (unless --no-check).
-#   --round N     OUT_DIR is a PARENT folder; the bundle is OUT_DIR/r{N}_{githash}_{HHMM} (UTC; _2, _3 ... if taken).
+#   --round N     OUT_DIR is a PARENT folder; the bundle is OUT_DIR/R{N}_{rung}_{githash}_{HHMM} (UTC; _2, _3 ...
+#                 if taken; the name is reserved atomically with mkdir, so two jobs never share one).
 #                 check.sh appends the bundle, its md5, rung, limit and result to $VENUE_WORK/scores.tsv.
 #   RUNG: r0 r1 r2 r3 r4 policy learn calibrate   (r3/r4 are not ready: they build r2 and say so)
 #         r0lite = r0 with the python standard library only (Plan C: no polars/numpy at all)
@@ -17,7 +18,7 @@
 #   --requests P  calibrate: the requests.jsonl of those rounds (file, glob or a folder searched recursively)
 set -u
 . "$(dirname "$0")/common.sh"
-[ $# -ge 3 ] || { sed -n '2,18p' "$0"; exit 2; }
+[ $# -ge 3 ] || { sed -n '2,19p' "$0"; exit 2; }
 RUNG="$1"; DATA="$2"; OUT="$3"; shift 3
 LIMIT=60; FAST=""; DETACH=0; RESTART=0; CHECK=1; EXTRA=(); ROUND=""
 ORIG=()
@@ -43,17 +44,32 @@ if [ -n "$ROUND" ]; then
   NAME="r${ROUND}_${RUNG}_$(printf %s "$OUT" | md5sum | cut -c1-6)"
   GH="$(head -c 64 "$REPO/VERSION" 2>/dev/null | awk '{print $1}')"
   [ -n "$GH" ] || GH="$(git -C "$REPO" rev-parse --short HEAD 2>/dev/null)"
-  B="$OUT/r${ROUND}_${GH:-nogit}_$(date -u +%H%M)"; OUT="$B"; k=2
-  while [ -e "$OUT" ] || [ -e "$OUT.partial" ]; do OUT="${B}_$k"; k=$((k + 1)); done
-  mkdir -p "$(dirname "$OUT")"
-  echo "bundle name: $(basename "$OUT")  (rung $RUNG)"
+  PARENT="$OUT"; mkdir -p "$PARENT"
+  BASE="$PARENT/R${ROUND}_${RUNG}_${GH:-nogit}_$(date -u +%H%M)"
 fi
-ORIG=("$RUNG" "$DATA" "$OUT" "${ORIG[@]}")
+reserve_name() {   # atomic: mkdir succeeds for exactly one job; build.py replaces the empty folder
+  local k=2 cand="$BASE"
+  until [ ! -e "$cand.partial" ] && mkdir "$cand" 2>/dev/null; do cand="${BASE}_$k"; k=$((k + 1)); done
+  OUT="$cand"; echo "bundle name: $(basename "$OUT")  (rung $RUNG)"
+}
+
+# CPU sharing: other venue builds/checks running now -> split the cores (unless N_THREADS was given)
+OTHERS=$(pgrep -f "venue/(build|check)\.py" 2>/dev/null | wc -l)
+if [ "${OTHERS:-0}" -gt 0 ]; then
+  if [ -z "${VENUE_THREADS_SET:-}" ]; then
+    N_THREADS=$(( $(nproc) / (OTHERS + 1) )); [ "$N_THREADS" -ge 1 ] || N_THREADS=1
+    export N_THREADS OMP_NUM_THREADS=$N_THREADS
+    echo "!! $OTHERS other venue build/check process(es) running: using N_THREADS=$N_THREADS of $(nproc) cores (set N_THREADS to override)"
+  else
+    echo "!! $OTHERS other venue build/check process(es) running and N_THREADS=$N_THREADS was set by you: cores may be oversubscribed"
+  fi
+fi
 
 if [ $DETACH = 1 ]; then
   LOG="$WORK/logs/run_$NAME.log"; ST="$WORK/logs/run_$NAME.status"; SES="venue_$NAME"
   hint() {
-    echo "  attach: tmux attach -t $SES     (leave it again: Ctrl-b d)"
+    if command -v tmux >/dev/null 2>&1; then echo "  attach: tmux attach -t $SES     (leave it again: Ctrl-b d)"
+    else echo "  (no tmux: running under nohup; follow it with the log below)"; fi
     echo "  log:    tail -f $LOG"
     echo "  status: cat $ST      (RUNNING / DONE exit=0 / FAILED exit=N)"
   }
@@ -74,6 +90,8 @@ if [ $DETACH = 1 ]; then
     pid=$(sed -n 's/.* pid \([0-9]*\).*/\1/p' "$ST" 2>/dev/null)
     [ -n "$pid" ] && kill -- -"$pid" 2>/dev/null
   fi
+  [ -n "$ROUND" ] && reserve_name
+  ORIG=("$RUNG" "$DATA" "$OUT" "${ORIG[@]}")
   ENVS="VENUE_WORK=$(printf %q "$WORK") PY=$(printf %q "$PY") VENUE_PY=$(printf %q "${VENUE_PY:-}") N_THREADS=$N_THREADS"
   CMD="cd $(printf %q "$PWD") && env $ENVS bash $(printf %q "$REPO/venue/run.sh")$(printf ' %q' "${ORIG[@]}")"
   CMD="$CMD > $(printf %q "$LOG") 2>&1; rc=\$?; [ \$rc = 0 ] && echo \"DONE exit=0 \$(date -u +%H:%M:%S)\" > $(printf %q "$ST") || echo \"FAILED exit=\$rc \$(date -u +%H:%M:%S)\" > $(printf %q "$ST")"
@@ -89,6 +107,7 @@ if [ $DETACH = 1 ]; then
   hint; exit 0
 fi
 
+[ -n "$ROUND" ] && [ -n "${BASE:-}" ] && reserve_name
 T0=$(now)
 if [ "$RUNG" = r0lite ]; then   # stdlib-only path: no build.py / check.py (they need polars + numpy)
   "$PY" "$REPO/venue/r0_stdlib.py" build "$DATA" "$OUT" --limit "$LIMIT" || exit 1
@@ -97,6 +116,7 @@ if [ "$RUNG" = r0lite ]; then   # stdlib-only path: no build.py / check.py (they
 fi
 echo "== run $RUNG: data $DATA -> $OUT (limit ${LIMIT}s ${FAST}) PY=$PY N_THREADS=$N_THREADS"
 "$PY" "$REPO/venue/build.py" "$RUNG" "$DATA" "$OUT" --limit "$LIMIT" $FAST "${EXTRA[@]}" || {
+  rmdir "$OUT" 2>/dev/null   # an empty reserved name
   echo "== run $RUNG: BUILD FAILED after $(since $T0)s (the previous $OUT, if any, is unchanged)"; exit 1; }
 echo "== run $RUNG: built in $(since $T0)s"
 if [ $CHECK = 1 ]; then

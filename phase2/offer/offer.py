@@ -39,8 +39,8 @@ from scipy.sparse.linalg import svds
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _ROOT = os.path.dirname(os.path.dirname(_HERE))
-if _ROOT not in sys.path:
-    sys.path.insert(0, _ROOT)
+if _ROOT not in sys.path and not os.path.isdir(os.path.join(_HERE, "toolkit")):
+    sys.path.insert(0, _ROOT)       # in the repo only; a venue bundle carries toolkit/ next to this file
 
 F32 = np.float32
 HL = 20          # Phase 1 histories hold the last 20 clicks

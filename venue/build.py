@@ -116,9 +116,17 @@ def train_or_reuse(a, d, timings):
     os.makedirs(ck, exist_ok=True)
     pk = os.path.join(ck, f"model_{fp}.pkl")
     if os.path.exists(pk):
-        log(f"checkpoint hit (same data, same settings): {pk} (delete it to retrain)")
-        timings["train_s"] = 0.0
-        return offer.OfferModel.load(pk)
+        try:
+            m = offer.OfferModel.load(pk)
+            log(f"checkpoint hit (same data, same settings): {pk} (delete it to retrain)")
+            timings["train_s"] = 0.0
+            return m
+        except Exception as e:  # truncated / corrupt: never let it block every later build
+            log(f"checkpoint unreadable ({type(e).__name__}: {str(e)[:80]}), deleting it and retraining")
+            try:
+                os.remove(pk)
+            except OSError:
+                pass
     import venue_offer as vo
     t = time.time()
     hist, req, n_items = load_data(d)
@@ -127,8 +135,9 @@ def train_or_reuse(a, d, timings):
     t = time.time()
     m = vo.fit_model(hist, req, n_items, max_rounds=300 if a.fast else 3000)
     timings["train_s"] = round(time.time() - t, 2)
-    m.save(pk + ".tmp")
-    os.replace(pk + ".tmp", pk)
+    tmp = f"{pk}.{os.getpid()}.tmp"           # unique per process; atomic replace (concurrent builds are safe)
+    m.save(tmp)
+    os.replace(tmp, pk)
     log(f"trained in {timings['train_s']}s; checkpoint {pk}")
     return m
 
@@ -265,6 +274,8 @@ def build(a):
             "from": a.from_sub, "git": git_commit(), "built_at_utc": time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime()),
             "timings": timings, "files_md5": files, **extra}
     json.dump(meta, open(os.path.join(part, "BUILD.json"), "w"), indent=1, default=str)
+    if os.path.isdir(out) and not os.listdir(out):
+        os.rmdir(out)                            # an empty folder = the name run.sh --round reserved for us
     if os.path.exists(out):
         shutil.rmtree(out + ".prev", ignore_errors=True)
         os.replace(out, out + ".prev")
@@ -285,7 +296,27 @@ def main():
     ap.add_argument("--from", dest="from_sub", default=None)
     ap.add_argument("--feedback", action="append", default=[])
     ap.add_argument("--requests", action="append", default=[])
-    build(ap.parse_args())
+    a = ap.parse_args()
+    out = os.path.abspath(a.out.rstrip("/"))
+    # one writer per OUT: an exclusive non-blocking lock (outside the parent folder, so it never looks like a bundle)
+    import fcntl
+    ld = os.path.join(WORK, "locks")
+    os.makedirs(ld, exist_ok=True)
+    lockf = os.path.join(ld, hashlib.md5(out.encode()).hexdigest()[:16] + ".lock")
+    fd = open(lockf, "w")
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        raise SystemExit(f"refusing: another build is writing {out} right now (lock {lockf}). Wait for it to finish "
+                         f"or pick another OUT_DIR; nothing was changed.")
+    fd.write(f"{os.getpid()} {out}\n")
+    fd.flush()
+    try:
+        build(a)
+    finally:                                     # a failed build never leaves OUT.partial behind
+        shutil.rmtree(out + ".partial", ignore_errors=True)
+        fcntl.flock(fd, fcntl.LOCK_UN)
+        fd.close()
 
 
 if __name__ == "__main__":
