@@ -52,7 +52,7 @@ The rules above are unchanged. Effect: in hist_short every lane-A-based policy a
 
 ---
 
-# Part 2: scope extension (Luka via zero, ops #4, 9 Nov 13:25). Written ~14:10 UTC, before grids C and B were run
+# Part 2: scope extension (Luka via zero, ops #4, 9 Nov 13:25). Written ~13:45 UTC, before grids C and B were run
 
 Disclosure: a smoke run of the new code was seen before writing this. It used seed 99, 400 users, 200 items, 8 worlds
 and the 11 policies. It showed that `laneA_fv.3` makes exactly lane A's picks: lane A scores items in the history far
