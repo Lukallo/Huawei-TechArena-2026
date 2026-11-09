@@ -3,6 +3,7 @@
 contract (subprocess + time limit). Same seed = same world, requests' users, rival rng and user noise (paired).
 
   python phase2/market/eval_policies.py --out DIR [--seeds 0,1,2] [--release own] [--users 2000 --items 1000]
+                                        [--from-synth DIR]   # a make_synth.py or phase2/data/adapters.py folder
 
 Prints expected choice share per policy x round (mean over seeds, and the per-seed spread), plus realised shares.
 Expected share = sum of MNL probabilities of our offers (credit split) / expected choices: lower noise than realised.
@@ -38,7 +39,8 @@ def one(job):
     if not os.path.exists(os.path.join(md, ".hidden", "world_r4.pkl")):
         import shutil
         shutil.rmtree(md, ignore_errors=True)
-        sim.init_market(md, seed, a["users"], a["items"], a["n_req"], release=a["release"], limit_s=a["limit"])
+        sim.init_market(md, seed, a["users"], a["items"], a["n_req"], release=a["release"], limit_s=a["limit"],
+                        from_synth=a.get("from_synth"))
         for r in range(1, 5):
             sim.run_round(md, r, {"us": os.path.join(HERE, folder)}, verbose=False)
     out = []
@@ -62,8 +64,10 @@ def main():
     ap.add_argument("--limit", type=float, default=60.0)
     ap.add_argument("--workers", type=int, default=3)
     ap.add_argument("--policies", default=",".join(POLICIES))
+    ap.add_argument("--from-synth", default=None, help="world + history from this folder (same world for every seed)")
     a = ap.parse_args()
-    cfg = dict(out=a.out, users=a.users, items=a.items, n_req=a.n_req, release=a.release, limit=a.limit)
+    cfg = dict(out=a.out, users=a.users, items=a.items, n_req=a.n_req, release=a.release, limit=a.limit,
+               from_synth=os.path.abspath(a.from_synth) if a.from_synth else None)
     seeds = [int(s) for s in a.seeds.split(",")]
     pols = a.policies.split(",")
     jobs = [(p, s, cfg) for p in pols for s in seeds]
