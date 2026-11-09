@@ -16,8 +16,11 @@ Two heads share one sequence encoder and one (tied) item-embedding table:
     p = score(m, histories, cand)                         # (n_users, k) P(click), -inf on padding (cand == -1)
     top = candidates(m, histories, k=50)                  # (n_users, k) item ids from the choice head
 
-Histories follow phase2/INTERFACE.md: list of (item_id, timestamp, response) per user; response 1 = click, 0 =
-shown-not-chosen (ignored by the encoder). Item ids are dense ints 0..n_items-1; if the training rows had string
+Histories follow phase2/INTERFACE.md: list of (item_id, timestamp, response) per user; response 1 = click / play,
+0 = shown-not-chosen / skip, 2 = replay, 3 = shown. A v1 model ignores non-clicks; a typed model (v2:
+build_sequences(skips=n) + fit(typed=True), automatic when skips > 0) feeds every entry with an event-type embedding.
+fit(loss="full") trains the next-click head with a full-catalogue softmax. export_numpy() + sasrec_np.py score
+without torch. Item ids are dense ints 0..n_items-1; if the training rows had string
 ids, encode_items(m, ids) maps them with the vocabulary stored in the model (unknown -> -1, scored as an OOV item).
 
 **Risk:** developed on CPU only. On the H100 run `python phase2/sasrec/test_sasrec.py --smoke` FIRST (< 60 s); it
