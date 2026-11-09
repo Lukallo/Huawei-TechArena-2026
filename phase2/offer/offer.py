@@ -19,7 +19,7 @@ Model (numpy/scipy + LightGBM via toolkit.gbdt):
   * scorer: LightGBM binary on Phase 1 slate rows. Leak-free: GBDT rows come from the last `train_days` of the
     fit window; their item vectors are fitted on clicks BEFORE that window, and every count feature is an as-of
     count (strictly earlier timestamps). After training, vectors and counts are refitted on the whole window for
-    inference (documented drift: the inference vectors see ~40% more clicks than the training-row vectors).
+    inference (known drift: inference vectors / co-click counts are fitted on more clicks than the ones the GBDT rows saw).
   * policy: argmax of p * (1 - rival_w * rival_p) (rival_p None -> plain argmax).
 
 History = list[(item_id, timestamp, response)], response 1 = click/choice, 0 = shown-not-chosen.
@@ -109,7 +109,6 @@ def load_phase1(paths, labels: dict | None = None) -> Loaded:
                 df = df.with_columns(pl.lit("-1").alias("clicked"))
         dfs.append(df.select("event_id", "user_id", "item_id", "timestamp", "history_item_ids", "history_timestamps",
                              "clicked"))
-    item_re = r"[A-Za-z0-9_\-]+"
     ev_tabs = [d.group_by("event_id", maintain_order=True).first().with_columns(
         pl.col("history_item_ids").str.extract_all(r'"([^"]*)"').list.eval(pl.element().str.strip_chars('"')).alias("_hi"),
         pl.col("history_timestamps").str.extract_all(r"\d+").cast(pl.List(pl.Int64)).alias("_ht")) for d in dfs]

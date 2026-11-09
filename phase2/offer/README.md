@@ -57,6 +57,50 @@ frozen. k = 50 candidates.
     items, rival_w = 0.5) in the 3-market.
 (c) Timing: users/s for candidates + score + policy, k = 50, 4 CPU threads.
 
-## Results
+## Results (verified: `test_offer.py` output, 2026-11-09, N_THREADS=2 on a shared 4-core box)
 
-(filled in after the run; see below)
+Development and debugging used a separate dataset (seed 2) only: a test-script bug (inverted truth-vector mapping) was
+found and fixed there, and k = 20 / 50 / 100 was checked there (100 gave picks identical to 50). Settings were frozen
+before seeds 0 and 1 were run once each.
+
+| | seed 0 | seed 1 |
+|---|---|---|
+| AUC `score()` | **0.7467** | **0.7507** |
+| AUC aff_mean (raw taste) | 0.7437 | 0.7447 |
+| AUC popularity | 0.5085 | 0.5011 |
+| AUC Bayes (true p, reference) | 0.8535 | 0.8589 |
+| solo chosen: **ours** | **0.589 +- 0.004** | **0.572 +- 0.004** |
+| solo: aff-argmax | 0.569 | 0.565 |
+| solo: re-offer-last-click | 0.403 | 0.407 |
+| solo: popular | 0.136 | 0.141 |
+| solo: random | 0.133 | 0.134 |
+| solo: oracle (bound) | 0.802 | 0.802 |
+| ours - re-offer-last (paired) | +0.186 +- 0.005 | +0.165 +- 0.005 |
+| ours - aff-argmax (paired) | +0.019 +- 0.003 | +0.007 +- 0.003 |
+| 3-market share ours / popular / re-offer-last | 0.431 / 0.051 / 0.211 | 0.416 / 0.054 / 0.216 |
+| 3-market with rival penalty (w 0.5) | 0.434 | 0.417 |
+| oracle in 3-market (bound) | 0.671 | 0.670 |
+| oracle item inside our 50 candidates | 0.476 | 0.457 |
+| our pick is a past click | 0.72 | 0.51 |
+| fit time (370k rows) | 5.8 s | 5.4 s |
+| serve (candidates+score+policy, k=50) | 3,650 users/s | 3,810 users/s |
+
+Verdict: rules A, B and C pass on both seeds. GBDT over raw affinity: +0.003 / +0.006 AUC and +0.019 / +0.007 chosen
+rate (small but positive both times).
+
+## Limitations
+
+* Synthetic only. The generator has no position, time or popularity effect on choice; real data will differ.
+* Gap to the oracle is large (0.58 vs 0.80): it comes from item-vector quality (true vectors give raw-affinity AUC 0.806
+  vs 0.761 for ours on the dev split) and the 20-click user estimate. More clicks per item or a better vector fit is
+  the main lever; MNL fine-tuning did not help here.
+* The scorer is trained on popularity-sampled 10-item slates, then used to rank single offers. Its p(click) is a
+  slate-context probability, not a calibrated single-offer acceptance rate; rival-aware policies that need calibrated
+  p should recalibrate on Phase 2 responses once released.
+* The share of picks that are past clicks swings between seeds (0.88 / 0.72 / 0.51 on seeds 2 / 0 / 1); the GBDT's
+  early-stopped size varies (30-76 trees). A bag of seeds (toolkit.gbdt.bag) would stabilise it; not done.
+* Inference refits vectors on the whole window while the GBDT saw vectors from an earlier, smaller window (drift).
+* `use_neg=True` builds negative histories in pure Python (slow, O(rows) per user); fine for 3k users, not millions.
+* Candidate kNN is a dense matrix product over all items (fine to ~1e5 items; use faiss / chunking beyond).
+* Rival penalty is evaluated only against known, fixed rivals (popular, last click); real rival_p is an estimate.
+* LightGBM slowed to ~180 s when 4 threads competed with another job on the 4-core box; set N_THREADS=2 when sharing.

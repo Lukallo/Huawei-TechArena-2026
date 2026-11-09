@@ -89,8 +89,8 @@ def main():
     iidx = {s: k for k, s in enumerate(T["item_id"])}
     Ut = T["U"][[uidx[s] for s in L.user_ids[te.ev_user]]]               # (n, d) per eval event
     cu = T["cu"][[uidx[s] for s in L.user_ids[te.ev_user]]]
-    Vt = np.zeros((tr.n_items, T["V"].shape[1]))
-    Vt[[iidx[s] for s in L.item_ids]] = T["V"]
+    Vt = T["V"][[iidx[s] for s in L.item_ids]]                            # dense item id -> true vector
+    assert (T["item_id"][[iidx[s] for s in L.item_ids]] == L.item_ids).all()
     H, _ = offer.pad_histories(hs)
     n = len(hs)
 
