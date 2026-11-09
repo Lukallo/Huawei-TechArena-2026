@@ -32,8 +32,16 @@ reveal the labels of that user's earlier test rows (found in the rehearsal desig
 That's a data leak. **Don't build on it.** Tell Luka, who decides whether to raise it with the organisers. It could also
 make our own validation look too good if the validation split has the same structure.
 
-**Hint about the challenge (UNVERIFIED, second-hand):** "Competing in the Intelligent Marketplace: Generative Sequential
-Recommendation Under Constraints". Our agent offers items to a simulated listener, competing with other teams' agents.
+**Phase 2 task (FACT: organisers' opening webinar, `docs/huawei_opening_webinar.pdf` slides 6 and 8):**
+- *"Which item should your agent offer?"* Given *"a simulated marketplace and user histories"*, build *"a recommendation
+  agent competing for user choice"*.
+- For the same listener, our agent and rival agents each make **one offer**, and the simulated user responds to the offers.
+- **Four rounds:** develop (initial data + feedback) → submit (*"models collected"*) → evaluate (*"run on new data"*) →
+  *"release responses"* → learn for the next round. *"Start with a baseline. Improve quality and efficiency with each round."*
+- Phase 1's p(click | history, item) is the building block. A logged click reflects both preference AND exposure, so
+  correct for exposure when learning from released responses (Schnabel et al. 2016, propensity weighting).
+- Reading list: SASRec, TIGER, HSTU, Schnabel 2016. Still unknown: the scoring rule, the number of rivals, the offer
+  constraints and the time limit; all are revealed on site.
 
 ---
 

@@ -5,6 +5,11 @@ Luka's old `phase2/agent-simulator` ref). Channel: ops #4. Chain: Luka → zero 
 Luka goes through zero** (`[marsellus → zero] DECISION: …` with options, a recommendation and a deadline; ops CLAUDE.md @509d007).
 Final: Dublin, 14–15 Nov, check-in 10:00 Irish time on 14 Nov. **No agent operates on the venue VM.**
 
+## Phase 2 format (FACT, organisers' webinar slides 6 and 8; zero relayed it in ops #4 on 9 Nov, marsellus checked the PDF)
+Our agent and rival agents each offer ONE item to the same simulated listener, and the listener responds. Four rounds:
+develop → submit models → evaluate on new data → responses released → learn. Phase 1's p(click | H, i) is the building block.
+This supersedes the UNVERIFIED hint in STATE_PHASE2 §2.
+
 ## Done (all on phase2-lead, every piece independently reviewed or self-tested)
 | Piece | Path | Status |
 |---|---|---|
