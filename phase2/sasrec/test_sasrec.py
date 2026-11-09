@@ -33,8 +33,40 @@ DAY, T0 = 86400, 1737331200
 
 
 # --------------------------------------------------------------------------------------------- held-out structures
-def heldout(df, lo, hi, vocab_enc):
-    """Rows with lo <= ts < hi -> per-slate (user, histories, cand, y) and per-click (histories, target)."""
+def add_skips(df, users, ts, hist, vocab_enc, n_skip, seed=0, max_slates=60):
+    """Typed histories for v2: append (item, t, 0) for up to n_skip random shown-not-clicked items of each of the
+    user's slates in df strictly before ts (at most the last max_slates slates). Same sampling as
+    build_sequences(skips=n_skip), with its own RNG."""
+    import polars as pl
+    if not n_skip:
+        return hist
+    rng = np.random.default_rng(seed + 7919)
+    ev = (df.group_by("event_id", maintain_order=True)
+            .agg(pl.col("user_id").first(), pl.col("timestamp").first(), pl.col("item_id"), pl.col("clicked"))
+            .sort(["user_id", "timestamp"]))
+    by_u = {}
+    for u, t, its, cl in zip(ev["user_id"].to_list(), ev["timestamp"].to_list(), ev["item_id"].to_list(),
+                             ev["clicked"].to_list()):
+        by_u.setdefault(u, []).append((t, its, cl))
+    tcache = {}
+    out = []
+    for u, t, h in zip(users, ts, hist):
+        sl = by_u.get(u, [])
+        tl = tcache.setdefault(u, np.array([x[0] for x in sl], np.int64))
+        j = int(np.searchsorted(tl, t, side="left"))
+        extra = []
+        for t_, its, cl in sl[max(0, j - max_slates):j]:
+            neg = [i for i, c in zip(its, cl) if c == 0]
+            if neg:
+                pick = rng.choice(len(neg), min(n_skip, len(neg)), replace=False)
+                extra += [(int(i), int(t_), 0) for i in vocab_enc([neg[k] for k in pick])]
+        out.append(h + extra)
+    return out
+
+
+def heldout(df, lo, hi, vocab_enc, skips=0):
+    """Rows with lo <= ts < hi -> per-slate (user, histories, cand, y) and per-click (histories, target).
+    skips > 0: histories also carry shown-not-clicked entries (response 0) from the user's earlier slates in df."""
     import polars as pl
     d = df.filter((pl.col("timestamp") >= lo) & (pl.col("timestamp") < hi))
     ev = (d.group_by("event_id", maintain_order=True)
@@ -49,7 +81,9 @@ def heldout(df, lo, hi, vocab_enc):
     cand = np.full((len(ev), K), -1, np.int64); y = np.zeros((len(ev), K), np.int8)
     for r, (its, cl) in enumerate(zip(ev["item_id"].to_list(), ev["clicked"].to_list())):
         cand[r, :len(its)] = vocab_enc(its); y[r, :len(cl)] = cl
-    return dict(users=np.array(users), hist=hist, cand=cand, y=y)
+    if skips:
+        hist = add_skips(df, users, ev["timestamp"].to_list(), hist, vocab_enc, skips)
+    return dict(users=np.array(users), hist=hist, cand=cand, y=y, ts=ev["timestamp"].to_list())
 
 
 def auc(y, p):
@@ -148,31 +182,56 @@ def benchmark(a):
         ez = np.exp(ut - m_[:, None])
         res["oracle"] = dict(P=ez / (ez.sum(1) + np.exp(cu[uu] - m_))[:, None])
 
-    # ---- SASRec variants
-    variants = [("sasrec", dict(exposure=True))]
-    if a.ablation:                      # one seed each: exposure off (next-click head only); plain SASRec (no mean-pool)
+    # ---- SASRec variants: "name:key=val,key=val;..." (keys: skips, loss, d, layers, maxlen, epochs, bs, lr)
+    variants = []
+    for spec in a.variants.split(";"):
+        nm, _, kv = spec.partition(":")
+        kw = dict(exposure=True)
+        for x in filter(None, kv.split(",")):
+            k_, v_ = x.split("=")
+            kw[k_] = v_ if k_ == "loss" else (float(v_) if k_ == "lr" else int(v_))
+        variants.append((nm, kw))
+    if a.ablation:                      # one seed each: exposure off (next head only); plain SASRec (no mean-pool)
         variants += [("sasrec-noexpo", dict(exposure=False, seeds=a.seeds[:1])),
                      ("sasrec-nomeanpool", dict(exposure=True, mean_pool=False, seeds=a.seeds[:1]))]
     timings = {}
+    seqs, helds = {(0, a.maxlen): seq}, {0: H}
     for vname, kw in variants:
         kw = dict(kw)
+        sk, ml = kw.pop("skips", 0), kw.pop("maxlen", a.maxlen)
+        if (sk, ml) not in seqs:
+            seqs[(sk, ml)] = S.build_sequences(df, before=split, maxlen=ml, skips=sk, verbose=a.verbose)
+        if sk not in helds:
+            helds[sk] = dict(H, hist=add_skips(df, H["users"], H["ts"], H["hist"], enc, sk))
+        sq, Hv = seqs[(sk, ml)], helds[sk]
+        hist_cv = [Hv["hist"][i] for i in ci]
+        fk = dict(epochs=a.epochs, d=a.d, bs=a.bs, lr=a.lr, layers=a.layers, loss=a.loss)
+        fk.update({k_: kw.pop(k_) for k_ in list(kw) if k_ in fk})
         for sd in kw.pop("seeds", a.seeds):
             name = f"{vname}/s{sd}"
             t = time.monotonic()
-            m = S.fit(seq, epochs=a.epochs, d=a.d, bs=a.bs, lr=a.lr, seed=sd, time_budget_s=a.budget, amp=a.amp, verbose=a.verbose, **kw)
+            m = S.fit(sq, seed=sd, time_budget_s=a.budget, amp=a.amp, verbose=a.verbose, **fk, **kw)
             tt = time.monotonic() - t
             timings[name] = dict(train_s=round(tt, 1), epochs=len(m.history), device=str(S.device()),
-                                 params=S.n_params(m))
-            top = S.candidates(m, hist_c, 10, head="next")
-            P = S.score(m, H["hist"], H["cand"])
+                                 params=S.n_params(m), s_per_epoch=round(tt / max(len(m.history), 1), 2),
+                                 skips=sk, maxlen=ml, **{k_: v_ for k_, v_ in fk.items() if k_ != "epochs"})
+            top = S.candidates(m, hist_cv, 10, head="next")
+            P = S.score(m, Hv["hist"], Hv["cand"])
             res[name] = dict(zip(("hit", "ndcg"), topk_metrics(top, tgt)))
             res[name]["P"] = P
+            res[name]["Z"] = S.score(m, Hv["hist"], Hv["cand"], out="logit")
             if kw["exposure"]:
-                topc = S.candidates(m, hist_c, 10, head="choice")
+                topc = S.candidates(m, hist_cv, 10, head="choice")
                 res[name + " (choice-head top10)"] = dict(zip(("hit", "ndcg"), topk_metrics(topc, tgt)))
             print(f"  {name}: {tt:.0f}s, {len(m.history)} epochs, {S.n_params(m):,} params", flush=True)
             if a.save:
-                S.save(m, a.save)
+                S.save(m, a.save.replace("{name}", vname).replace("{seed}", str(sd)))
+    if a.dump:
+        np.savez(a.dump, y=Yf, cand=H["cand"], users=H["users"], tgt=tgt, click_users=H["users"][ci],
+                 **{f"P__{k}": v["P"] for k, v in res.items() if "P" in v},
+                 **{f"Z__{k}": v["Z"] for k, v in res.items() if "Z" in v},
+                 **{f"hit__{k}": v["hit"] for k, v in res.items() if "hit" in v},
+                 **{f"ndcg__{k}": v["ndcg"] for k, v in res.items() if "ndcg" in v})
 
     # ---- report
     g_click = H["users"][ci]
@@ -183,7 +242,7 @@ def benchmark(a):
         if "hit" not in v:
             continue
         extra = ""
-        if k.startswith("sasrec"):
+        if k not in ("pop", "recent+pop"):
             c1 = boot_ci(g_click, res["pop"]["hit"], v["hit"], mean_fn)
             c2 = boot_ci(g_click, res["recent+pop"]["hit"], v["hit"], mean_fn)
             extra = (f"   {v['hit'].mean() - res['pop']['hit'].mean():+.4f} [{c1[0]:+.4f},{c1[1]:+.4f}]"
@@ -201,7 +260,7 @@ def benchmark(a):
             continue
         Pk = v["P"][keep]
         extra = ""
-        if k.startswith("sasrec"):
+        if k not in ("pop", "recent+pop", "oracle"):
             c = boot_ci(rows_u, res["pop"]["P"][keep], Pk, g_auc, n=a.boot)
             extra = f"   {auc(yk, Pk) - auc(yk, res['pop']['P'][keep]):+.4f} [{c[0]:+.4f},{c[1]:+.4f}]"
         print(f"{k:34s} {auc(yk, Pk):10.4f} {within_auc(Yf, v['P']):10.4f}{extra}")
@@ -279,6 +338,30 @@ def smoke(a):
         assert np.allclose(S.score(m3, H["hist"][:50], H["cand"][:50]), S.score(m, H["hist"][:50], H["cand"][:50]),
                            atol=1e-3)
     print("PASS save/load (incl. GPU -> CPU)")
+    # v2: typed events (skip tokens) + full-catalogue CE + numpy export
+    import sasrec_np as SN
+    seq2 = S.build_sequences(df, before=split, maxlen=20, skips=1, verbose=False)
+    m2 = S.fit(seq2, epochs=a.smoke_epochs, loss="full", verbose=False)
+    assert m2.typed
+    H2 = heldout(df, split, T0 + 7 * DAY, lut, skips=1)
+    P2 = S.score(m2, H2["hist"], H2["cand"])
+    assert np.isfinite(P2[keep]).all()
+    a2 = auc(H2["y"][keep], P2[keep])
+    print(f"  typed (skips=1) + full CE: held-out AUC {a2:.4f} vs popularity {a_p:.4f}")
+    assert a2 > a_p + 0.03, "typed model did not learn"
+    clicks_only = [[x for x in h if x[2] == 1] for h in H2["hist"][:100]]
+    assert not np.allclose(S.score(m2, H2["hist"][:100], H2["cand"][:100]), S.score(m2, clicks_only, H2["cand"][:100])), \
+        "typed model must use response-0 entries"
+    with tempfile.TemporaryDirectory() as d:
+        for mm, hh in ((m, hist), (m2, H2["hist"][:200])):
+            cc = H2["cand"][:len(hh)].copy(); cc[0, -2:] = -1; cc[-1, 0] = 10 ** 6
+            S.export_numpy(mm, d + "/m.npz")
+            nm = SN.load(d + "/m.npz")
+            za, zb = S.score(mm, hh, cc, out="logit"), SN.score(nm, hh, cc, out="logit")
+            f = np.isfinite(za)
+            assert (np.isfinite(zb) == f).all() and np.abs(za[f] - zb[f]).max() < 1e-4, np.abs(za[f] - zb[f]).max()
+            assert (S.candidates(mm, hh, 10) == SN.candidates(nm, hh, 10)).mean() > 0.99
+    print("PASS typed events / full CE / numpy export (max |logit diff| < 1e-4)")
     if not torch.cuda.is_available():
         print("SKIP bf16 (no CUDA here): run this smoke test on the venue GPU before using amp='bf16'")
     print(f"SMOKE OK ({time.monotonic() - t0:.0f}s)")
@@ -296,6 +379,11 @@ def main():
     ap.add_argument("--bs", type=int, default=32)
     ap.add_argument("--lr", type=float, default=2e-3)
     ap.add_argument("--maxlen", type=int, default=50)
+    ap.add_argument("--layers", type=int, default=2)
+    ap.add_argument("--loss", default="sampled", choices=["sampled", "full"])
+    ap.add_argument("--variants", default="sasrec:", help='e.g. "v1:;v2:skips=1,loss=full" (default: one v1 run)')
+    ap.add_argument("--dump", default=None, help="npz with labels and every model's predictions (for toolkit/valid.py)")
+    ap.add_argument("--threads", type=int, default=0, help="torch.set_num_threads (0 = torch default)")
     ap.add_argument("--seeds", type=lambda s: [int(x) for x in s.split(",")], default=[0])
     ap.add_argument("--budget", type=float, default=None, help="time budget per fit (s)")
     ap.add_argument("--amp", default=None, choices=[None, "bf16"])
@@ -305,6 +393,8 @@ def main():
     ap.add_argument("--save", default=None)
     ap.add_argument("--verbose", action="store_true")
     a = ap.parse_args()
+    if a.threads:
+        torch.set_num_threads(a.threads)
     smoke(a) if a.smoke else benchmark(a)
 
 

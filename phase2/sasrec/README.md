@@ -1,11 +1,25 @@
 # Lane B: SASRec template (`phase2/sasrec/`)
 
 Causal self-attention over a user's click history (Kang & McAuley 2018), packaged for the Phase 2 offer task
-(`phase2/INTERFACE.md`). Torch only, device-agnostic, CPU-tested. **It has never run on a GPU.**
+(`phase2/INTERFACE.md`). Torch for training, device-agnostic; fp32 ran on an H100 in the GPU smoke test
+(`toolkit/gpu_smoke/RESULTS.md`). Inference can run with numpy only (`sasrec_np.py`).
+
+**v2 (9 Nov, branch `marsellus/sasrec-v2`), summary.** Added typed event input (play / skip / replay / shown),
+full-catalogue CE, numpy-only inference, an H100 budget table and the A+B blend test. On synthetic data:
+typed events and full CE do **not** beat v1 (the frozen default stays v1). The A+B blend gives a small, consistent gain
+over lane A alone that **fails the pre-registered gate** (gain < 2x measured noise cost). In the market it is a wash.
+The numpy path cuts cold start from ~1.5 s to ~0.2 s. Details in "v2" below.
 
 ## Files
-- `sasrec.py`: `build_sequences`, `fit`, `score`, `utility`, `candidates`, `save`/`load`, `gpu_selftest`, `encode_items`.
-- `test_sasrec.py`: `--smoke` self-test (about 6 s on CPU) and the synthetic benchmark.
+- `sasrec.py`: `build_sequences`, `fit`, `score`, `utility`, `candidates`, `save`/`load`, `export_numpy`,
+  `gpu_selftest`, `encode_items`.
+- `sasrec_np.py`: torch-free inference (`load`, `score`, `utility`, `candidates`) and the history -> token helpers.
+- `test_sasrec.py`: `--smoke` self-test (about 20 s on CPU, now including typed / full CE / numpy checks) and the
+  synthetic benchmark (`--variants "v1:;v2:skips=1,loss=full"`, `--dump` for toolkit/valid.py).
+- `blend_ab.py`: the A+B blend test (dev weight, held-out AUC and single-offer chosen rate, valid.py gates).
+- `budget.py`: the `--d/--layers/--maxlen` timing table; `coldstart.py`: fresh-process torch vs numpy timing.
+- `PREREG_v2.md`, `ledger_v2.jsonl`: the v2 pre-registration and the valid.py ledger.
+- `../market/agents/laneAB/`: lane A + SASRec blend as a market agent (stages: recent/popular, A, A+B).
 
 ## Usage
 ```python
@@ -18,9 +32,16 @@ z = S.score(m, histories, cand, out="logit")        # u - c, for blending with l
 u, c = S.utility(m, histories, cand)                # item utilities + no-click logit, for lane C's multi-offer MNL
 top = S.candidates(m, histories, k=50)              # top-k item ids from the choice head (exclude_history=True option)
 S.save(m, "sasrec.pt"); m = S.load("sasrec.pt")     # load(path, dev=torch.device("cpu")) moves a GPU model to CPU
+# v2 options
+seq = S.build_sequences(train_rows, skips=1)        # + 1 shown-not-clicked item per slate as a typed "skip" token
+m = S.fit(seq, loss="full")                          # typed=True follows from skips; loss="full" = whole-catalogue CE
+S.export_numpy(m, "sasrec_np.npz")                   # then, in a fresh process without torch:
+import sasrec_np as SN; mn = SN.load("sasrec_np.npz"); p = SN.score(mn, histories, cand)   # = S.score to ~1e-6
 ```
-- `histories`: `list[list[(item_id, timestamp, response)]]`. Only `response == 1` entries enter the encoder. The
-  last `maxlen` (50) clicks are used. Item ids are dense ints. If the training rows had string ids, the vocabulary is
+- `histories`: `list[list[(item_id, timestamp, response)]]`. Response codes: 1 = click / play, 0 = shown-not-chosen /
+  skip, 2 = replay, 3 = shown (no interaction). A v1 model uses only clicks (1, 2); a typed model (v2, trained with
+  `skips > 0`) uses every entry with its type. Within one timestamp clicks come first. The last `maxlen` (50) tokens
+  are used. Item ids are dense ints. If the training rows had string ids, the vocabulary is
   stored in the model: `S.encode_items(m, raw_ids)` maps them (unknown → -1 → an OOV token with zero embedding).
   Pass `item_vocab=` to `build_sequences` to share lane A's factorisation.
 - `build_sequences` columns: `user_id, item_id, timestamp, clicked` (required); `event_id` (else a slate is
