@@ -59,6 +59,11 @@ Consequences:
   built from Friday onwards and filled with results on Saturday night, not Sunday afternoon.
 - **Breaks are compute.** Every round boundary and meal break is a chance to run long jobs, if the VM allows it. Ask on Saturday morning.
 - **The 20-min setup slot is tight.** If bootstrap fails, Plan B (scp tarball + wheelhouse) starts at 11:20, not later.
+- **Field scan (zero, ops `projects/huawei/2026-11-09_field-scan.md` @ ec2d473; public sources):** the 2025 final winners
+  switched CPU → GPU *during* the final, so keep the GPU rung (CatBoost/XGBoost GPU) ready, not just documented. Huawei says
+  it values "efficient over sophisticated": a strong baseline, then measured iteration, tested assumptions, clear trade-offs.
+  The 2024 jury praised clear communication. 2022's Irish edition was also a recommender task (ads CTR, AUC + GAUC).
+  **Unconfirmed:** the public page says "Top 8" before the talks; the organiser email says top 6 (asked in Luka's rules email).
 
 ## 0b. Round plan (default; adjust once the scoring is known). Revised 9 Nov after the red-team review
 | Round | Aim | Ship |
@@ -92,7 +97,7 @@ Blends beat heroes (Phase 1: blend +0.0015, a hero model −0.0022). Ship rank-a
 | S4 | **Slate (top-k) instead of a single offer** | Policy → top-k by expected wins; MNL handles the set | Diversity penalty within the slate |
 | S5 | **Plain click/AUC prediction** (Phase 1-like) | R2 directly, Phase 1 recipe | Blend R2 + R3 |
 | S6 | **Real-world-like data** ("listener" → music/streaming: skips, play time, artist/genre) | `python -m toolkit.load DATA` profile; map to (user, item, time, response); metadata = item-group features | Item metadata replaces the Phase 1 taxonomy features; SASRec helps more on sessions |
-| S7 | **Many cold users/items** in the new data | Popularity by segment + metadata kNN | Weight R0 higher for users with <3 events. **If the whole history spans ≤3 days at normal density, R2 is near chance (AUC 0.50–0.57, scorer-v2 test): ship R1 (re-offer recent + co-click), not R2** |
+| S7 | **Many cold users/items** in the new data | Popularity by segment + metadata kNN | Weight R0 higher for users with <3 events. **If the whole history spans ≤3 days at normal density, or users have fewer than ~10 events each, R2 is near chance or worse: ship R1 (re-offer recent + co-click), not R2.** Evidence: scorer-v2 test (≤3 days: AUC 0.50–0.57); real KuaiRand, 6.5 train events/user, leak-fixed adapters: recent-first beats lane A by ~0.04 share (muthur B2, 9 Nov). `profile.sh` prints events/user and WARNs (venue C6 commit) |
 | S8 | **Data too big for RAM / slow** | polars lazy + sample users for development; train on full only at the end | GPU GBDT if the smoke test says it's ≥2× faster |
 | S9 | **Very tight time limit**, or model loading counts | Ship order: R0 for everyone first, then upgrade users in order (anytime) | Smaller bag; precompute nothing heavy at load; CPU-safe path |
 | S10 | **Inference VM has no GPU** | Every shipped model must predict on CPU in time (tested Fri) | Never ship a GPU-only path |
