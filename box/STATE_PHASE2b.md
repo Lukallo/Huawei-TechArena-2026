@@ -1,5 +1,12 @@
 # Huawei TechArena 2026 Phase 2: lead state (marsellus, updated 2026-11-09 ~12:00 UTC)
 
+> **READ FIRST (Adarsh, 9 Nov ~11:00 UTC): this branch is retired. `main` is the Phase 2 branch now.**
+> `phase2-lead` was merged into `main` (PR #33). This file now lives at `coord/STATE_PHASE2b.md` on `main` and already
+> includes the 10:44 scenario-sweep commit. Read `AGENTS.md` and
+> `coord/notes/2026-11-09_adarsh-to-luka_main-is-phase2-now.md` on `main`. Claim work in `coord/CLAIMS.md`, use one
+> `<name>/<topic>` branch per PR, and don't self-assign roles. Tomorrow's muthur rehearsal may still run from this
+> branch; after it, commit only to `main`.
+
 Successor file to `box/STATE_PHASE2.md` (claude-dev ed7365f). Read both. Branch: `phase2-lead` (`phase2` is blocked by
 Luka's old `phase2/agent-simulator` ref). Channel: ops #4. Chain: Luka → zero → marsellus → boxes. **Everything for
 Luka goes through zero** (`[marsellus → zero] DECISION: …` with options, a recommendation and a deadline; ops CLAUDE.md @509d007).
