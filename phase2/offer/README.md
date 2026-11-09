@@ -18,9 +18,10 @@ python phase2/offer/serve.py fit --train DATA/train.csv --model offer.pkl --lib 
 python phase2/offer/serve.py serve --model offer.pkl --requests requests.jsonl --out offers.csv \
        [--objective accept_rate|play_value|choice_share] [--released released.csv --reserve-new 0.05]
 ```
-* Responses in histories: 0 shown-not-chosen, 1 play, 2 replay, 3 skip. **Pass the exposures / skips too**: the
-  kept `skip` features need them (the scorer logs a WARNING if every history lacks them; then refit with
-  `extra=("whole",)`).
+* Default features = the v1 set (`extra=()`). `--extra whole,skip` is opt-in: it raised AUC but did not pass the
+  seed-bagged chosen-rate gate (section 4). `--n-seeds 3` averages a GBDT seed bag (+0.5 s cold start here).
+* Responses in histories: 0 shown-not-chosen, 1 play, 2 replay, 3 skip. Pass the exposures / skips too if you opt in
+  to `skip` (the scorer logs a WARNING if every history lacks them).
 * Once round responses are released, give them to `--released` (`user,item,ts,response`, dense ids): items the GBDT
   has never seen get scores from the new-item scorer, and 5 of them enter every candidate list.
 * The objective switch only matters once the scoring rule is known (SCENARIOS.md H1 / H6 / H7). Default
@@ -32,7 +33,7 @@ python phase2/offer/serve.py serve --model offer.pkl --requests requests.jsonl -
 import sys; sys.path.insert(0, "phase2/offer")
 import offer
 L = offer.load_phase1(["train.csv"])                 # Phase 1 slate CSVs -> dense int ids (L.item_ids maps back)
-m = offer.OfferModel(lib="auto", device="gpu").fit(L.rows[0])   # extra=("whole","skip") by default (gated)
+m = offer.OfferModel(lib="auto", device="gpu", n_seeds=3).fit(L.rows[0])   # extra=() default; ("whole","skip") opt-in
 offer.set_model(m); m.save("offer.pkl")              # OfferModel.load("offer.pkl") later (v1 pickles load too)
 cand = offer.candidates(hs, k=50)                    # hs = [[(item, ts, response), ...], ...]
 p = offer.score(hs, cand)                            # (n, 50) p(accept) = P(play) + P(replay), -inf on padding
@@ -50,6 +51,9 @@ for all three libraries, and `lib="auto"`: catboost-gpu -> xgboost-gpu -> lightg
 catboost-cpu), skipping any library that is not installed. Fixed libraries still fall back GPU -> CPU. An xgboost
 wheel without CUDA silently trains on the CPU when asked for `cuda`; `fit` now treats that as a failure (checks
 `xgb.build_info()["USE_CUDA"]`) so the chain moves on. Save / load / importance handle CatBoost (`.cbm`).
+CatBoost early-stops on Logloss on both CPU and GPU (its AUC metric is CPU-only), so the shipped size does not depend
+on the device. `OfferModel(n_seeds=k)` trains a seed bag (GBDT seeds seed..seed+k-1 on the same rows) and averages
+the raw margins.
 On this box (no GPU): catboost-gpu fails in 0.4 s (CUDA error 35), xgboost-gpu is refused (no CUDA build), lightgbm-cpu
 trains. `OfferModel(lib=, device=)` and `test_offer.py --lib --device` pass the choice through.
 
@@ -77,7 +81,7 @@ smoke test (CatBoost GPU fastest and best). The auto order stands. (A LightGBM c
 * `heads="typed"`: one multiclass GBDT over the response codes present in the training labels (`Rows.etype` when the
   data is typed; otherwise the Phase 1 mapping, and with `replay_mode="history"` a click on an item already in the
   user's history becomes a replay). On seed 0 the typed head (play / replay / skip) gives held-out AUC 0.7543 for
-  P(play)+P(replay), equal to the binary head's 0.7543 (0.7464 vs 0.7467 with v1 features): no loss from splitting.
+  P(play)+P(replay), equal to the binary head's 0.7543 with whole+skip features (0.7464 vs 0.7467 with the default v1 features): no loss from splitting.
 
 `policy(scores, cand, rival_p, objective=...)` (scores = the dict or a p(accept) array):
 | objective | value of offering item j | when |
@@ -97,7 +101,7 @@ objective picks a different item.
 
 On real candidates (seed 0, typed head, toy rival contesting our first candidate with q = 0.8 and 5% of the others),
 the argmax differs between accept_rate and play_value for 17.2% of users, accept_rate vs choice_share 11.7%,
-play_value vs choice_share 28.1% (v2 default features). Without rival_p, choice_share is monotone in p(accept) and equals accept_rate.
+play_value vs choice_share 28.1% (whole+skip features). Without rival_p, choice_share is monotone in p(accept) and equals accept_rate.
 
 ## 3. New-item scorer (red-team item 6)
 
@@ -110,9 +114,13 @@ between the candidate and the user's mean history vector; fitted when given at f
 = the 2 days before the GBDT window). `observe()` builds the state from released responses; `candidates()` then
 appends the top `k_new`=5 new items per user, `score()` returns their probabilities (they compete with old items on
 the same scale), and `policy(reserve_new=s)` gives share s of users their best new item (users whose best new item
-is closest to their best overall item first). Before `observe()`, unknown ids stay -inf (v1 behaviour).
+is closest to their best overall item first). Routing: an item goes to the new-item scorer only if it is new to the
+GBDT AND the released responses cover it (shown or played); every other id < n_items is scored by the GBDT (so cold
+known items, and every item of a loaded v1 pickle, get GBDT scores); ids >= n_items that no release covers stay -inf
+(v1 behaviour). New items the user has played (ids >= n_items in the history) are kept for the new-item scorer's
+co-play and are re-offered first among the k_new; `observe([])` / a header-only `--released` file is a no-op.
 
-Test (`test_offer_v2.py --data`, seed 0): 100 items played in the last 2 days of train are removed from training
+Test (`test_offer_v2.py --data`, seed 0, measured with the whole+skip model): 100 items played in the last 2 days of train are removed from training
 (rows and history entries) and renumbered beyond n_items; the last 2 days of train responses (all items) are passed
 to `observe()`.
 | | seed 0 |
@@ -156,7 +164,22 @@ settings); P = P(better) on the select / confirm halves; noise from the shuffled
 
 The combined check was pre-registered before it ran (ship whole + skip together iff the gate PASSes on seed 0 and the
 seed 1 delta > 0): **whole + skip: seed 0 +0.0076 (P 1.00 / 1.00, noise 0.0007) PASS; seed 1 +0.0043 (P 0.86 / 0.99,
-noise 0.0010) PASS** (it also passes the full gate on seed 1). So `EXTRA_DEFAULT = ("whole", "skip")`.
+noise 0.0010) PASS** (it also passes the full gate on seed 1).
+
+**Record-keeping note:** these AUC pre-registrations were written to the ledger before the runs, but they were first
+committed together with their results in b874f54f, so git does not prove their order. From now on each
+pre-registration is committed and pushed before its run (the policy gate below: prereg commit eda29db6).
+
+**Decision-metric gate (review fix; pre-registered and committed in eda29db6 before running, `gate_policy.py`).**
+AUC is not the decision: the policy offers one item per user. Rule: flip the default to whole + skip iff on BOTH
+seeds the paired, seed-bagged chosen-rate difference D > 2 x SE_total, SE_total = sqrt(SE_users^2 + Var(member
+differences)/3) (between-fit variance included); each arm is a 3-seed GBDT bag (margins averaged).
+| | arm A extra=() bag (members) | arm B whole+skip bag (members) | D = B - A | SE_total | z | verdict |
+|---|---|---|---|---|---|---|
+| seed 0 | 0.5901 (0.5887 / 0.5898 / 0.5906) | 0.5891 (0.5836 / 0.5898 / 0.5914) | -0.0010 | 0.0030 | -0.33 | FAIL |
+| seed 1 | 0.5731 (0.5723 / 0.5767 / 0.5665) | 0.5830 (0.5817 / 0.5735 / 0.5848) | +0.0099 | 0.0067 | +1.48 | FAIL |
+**So `EXTRA_DEFAULT = ()` (the v1 features); `whole` and `skip` are opt-in flags.** The independent reviewer also
+reports (not re-run here) that, fed click-only histories, the whole+skip model scores AUC 0.7452 < v1 0.7467.
 Read with care: on seed 1 neither group passes the gate alone (the seed-1 condition was only delta > 0); the skip
 gain is plausibly the generator's per-user no-choice utility c_u, which the user's no-click rate estimates, and the
 whole-history gain comes from a better taste estimate for heavy users. Neither group is known to carry over to the
@@ -168,8 +191,13 @@ be re-gated on the real (typed) data. Per-group json: `gates/seed{0,1}.json`, `g
 `serve.py serve` imports numpy + `offer.py` (numpy only at import; scipy and polars are only imported by the fit path)
 and unpickles the model, which imports exactly one GBDT library. torch is never imported. The GBDT libraries
 themselves pull in scipy / pandas (lightgbm.compat, catboost.core), which we cannot avoid short of uninstalling them.
-Measured with `python -X importtime phase2/offer/serve.py serve` (fresh process, 2,934 held-out users of seed 0,
-k = 50, v2 default model fitted by `serve.py fit`, N_THREADS=2, shared 4-core CPU box, no GPU):
+**Default model (extra=(), after the review fixes)**, lightgbm, same setup: single model total **1.62 s** (import
+0.17, load 0.41, read 0.20, candidates 0.31, score 0.53 s; 3,494 users/s after load); 3-seed bag (`--n-seeds 3`)
+total **2.07 s** (score 1.12 s; 2,190 users/s). Fit 7.1 s / 10.8 s.
+
+With the opt-in whole + skip features (measured before the default was reverted) — `python -X importtime
+phase2/offer/serve.py serve` (fresh process, 2,934 held-out users of seed 0, k = 50, N_THREADS=2, shared 4-core CPU
+box, no GPU):
 | GBDT lib | import numpy + offer | GBDT lib import (during unpickle) | load | read requests | candidates | score | total wall | users/s after load |
 |---|---|---|---|---|---|---|---|---|
 | lightgbm | 0.25 s | 0.48 s | 0.36 s | 0.19 s | 0.65 s | 2.31 s | **3.85 s** | 991 |
@@ -178,15 +206,19 @@ k = 50, v2 default model fitted by `serve.py fit`, N_THREADS=2, shared 4-core CP
 Model pickle 12.6-13.0 MB. Modules loaded: torch never; scipy / pandas (and polars for catboost) only through the GBDT
 library's own imports. The whole + skip features cost serving speed: v1 features alone serve ~3,300 users/s
 (test_offer, 17.6k users); v2 ~1,000-1,300. A dense co-click lookup table (lazily built, not pickled; catalogues up
-to 5,000 items) halved the v2 score time with byte-identical offers. At ~1,000 users/s, 100k users take ~100 s on 2
-CPU threads; if the inference limit is tight, `extra=()` restores the v1 speed (one refit).
+to 5,000 items) halved the whole + skip score time with byte-identical offers.
 
 ## 6. v2 vs v1 on the pre-registered lane A protocol
 
-`test_offer.py` (unchanged protocol below, now fed the whole as-of histories) with the v2 defaults (`extra = whole +
-skip`, lib auto = lightgbm-cpu on this box), and with `--lib cat`. v1 = origin/main lane A re-run on the same files
-(it reproduces the v1 table exactly; v2 with `extra=()` also reproduces it).
-| | v1 seed 0 | **v2 seed 0** | v2-cat seed 0 | v1 seed 1 | **v2 seed 1** | v2-cat seed 1 |
+**Shipped default after the review: extra=() = the v1 features, so v2 reproduces v1 exactly** (seed 0 / 1: AUC 0.7467
+/ 0.7507, solo chosen 0.5887 / 0.5723, single seed). With the 3-seed bag: solo chosen 0.5901 / 0.5731; the member
+spread (SD over 3 GBDT seeds) is 0.0010 / 0.0051, so quote **0.590 +- 0.002 (users) +- 0.001 (fits)** on seed 0 and
+**0.573 +- 0.002 +- 0.005** on seed 1. Between-fit variance is comparable to or larger than the user-sampling SE.
+
+The table below is the opt-in whole + skip model (columns "v2"), from `test_offer.py --extra whole,skip` (the
+protocol below, fed the whole as-of histories; lib auto = lightgbm-cpu here), and with `--lib cat`. v1 = origin/main
+lane A re-run on the same files (it reproduces the v1 table exactly).
+| | v1 seed 0 | **v2 w+s seed 0** | v2-cat w+s seed 0 | v1 seed 1 | **v2 w+s seed 1** | v2-cat w+s seed 1 |
 |---|---|---|---|---|---|---|
 | held-out AUC `score()` | 0.7467 | **0.7543** | 0.7570 | 0.7507 | **0.7550** | 0.7540 |
 | baselines: aff_mean / popularity / Bayes | 0.7437 / 0.5085 / 0.8535 | | | 0.7447 / 0.5011 / 0.8589 | | |
@@ -200,12 +232,15 @@ skip`, lib auto = lightgbm-cpu on this box), and with `--lib cat`. v1 = origin/m
 
 Rules A, B, C of the v1 pre-registration still pass on both seeds for v2 (score AUC > popularity + 0.1 and >= aff_mean;
 ours > re-offer-last by > 2 SE; our 3-market share > each rival's). **The decision metric does not confirm the AUC
-gain**: the paired solo chosen-rate change is -0.005 (z -2.0) on seed 0 and +0.009 (z +3.7) on seed 1; about 45% of
-users get a different pick between the two fits, so the single-offer argmax over 50 candidates is high-variance in
-the GBDT fit. The skip group is mostly user-level (it ranks users against each other, which global AUC rewards and
-a per-user argmax ignores). Recommendation: gate the next scorer changes on the paired chosen rate or within-event AUC,
-not global AUC, and stabilise picks with a seed bag (toolkit.gbdt.bag) before comparing. The `paired_policy.py`
-check was run after the gates (post-hoc, not pre-registered); the shipped default follows the pre-registered rule.
+gain**: the single-fit paired solo chosen-rate change is -0.005 (z -2.0, user SE only) on seed 0 and +0.009 (z +3.7)
+on seed 1, and the seed-bagged gate above fails on both seeds once between-fit variance is counted. (Correction: an
+earlier version said "about 45% of users get a different pick between refits"; that 42.7% / 47.5% compared the two
+FEATURE SETS. Same-feature refits with another GBDT seed change 23-32% (seed 0) / 35-42% (seed 1) of picks for the
+v1 features and 35-47% with whole + skip; the bag changes 18-23% of picks vs its first member. Per-member chosen rates
+move by up to 0.010 (seed 1), and the reviewer measured shifts up to +0.0078 (z 3.3) between same-feature refits.)
+The single-offer argmax over 50 candidates is high-variance in the GBDT fit, and the skip group is mostly user-level
+(it ranks users against each other, which global AUC rewards and a per-user argmax ignores). Gate scorer changes on
+the paired, seed-bagged chosen rate (`gate_policy.py`), not global AUC.
 
 ## Limitations (v2)
 
@@ -215,7 +250,8 @@ check was run after the gates (post-hoc, not pre-registered); the shipped defaul
   p is not a calibrated single-offer probability (see v1 limitations). Calibrate on the round-1 responses.
 * The new-item scorer is trained by simulating newness on known items; a user's taste in that simulation includes
   the item itself (small optimism). The meta hook is untested on real metadata.
-* Kept features need histories with exposures / skips at serving time (WARNING logged if absent).
+* The opt-in skip features need histories with exposures / skips at serving time (WARNING logged if absent).
+* Seed bagging stabilises picks only partly (18-23% still differ from a single member); a larger bag was not tested.
 * The catboost GPU path was not run here (no GPU); the H100 smoke test ran catboost GPU directly, not through this code.
 
 ## Files and tests
@@ -228,7 +264,8 @@ check was run after the gates (post-hoc, not pre-registered); the shipped defaul
 | `test_offer_v2.py [--data DIR]` | objectives toy example, policy back-compat, HistBatch consistency, new-item and typed-head tests |
 | `gate_features.py` | the feature-group gates (pre-register first: `--prereg`); ledger and results in `gates/` |
 | `bench_libs.py` | cat / xgb / lgb at equal rounds |
-| `paired_policy.py` | paired listener-simulated chosen rate of two feature sets |
+| `paired_policy.py` | paired listener-simulated chosen rate of two feature sets (single fit, post-hoc) |
+| `gate_policy.py` | the seed-bagged paired chosen-rate gate (`--prereg` first, commit, then run) |
 | `../../toolkit/test_gbdt.py` | all installed GBDT libraries, binary + multiclass, fallback chain, save/load |
 
 Synthetic data: `python make_synth.py --out DIR --users 3000 --items 2000 --seed S` (seed 2 = development only;

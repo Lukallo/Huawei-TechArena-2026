@@ -48,6 +48,10 @@ def unit_checks():
     rp = np.array([[0, 1.0, 0], [1.0, 0, 0]])
     assert offer.policy(s, c, rp, rival_w=0.9).tolist() == [5, 9]
     assert offer.OfferModel.policy(s, c, rp, rival_w=0.9).tolist() == [5, 9]
+    # no model set: an all-padding row falls back to the most frequent valid candidate, not -1 (review fix 5c)
+    if offer._MODEL is None:
+        s2 = np.array([[-np.inf, -np.inf], [0.3, 0.1], [0.2, 0.4]])
+        assert offer.policy(s2, np.array([[-1, -1], [7, 8], [7, 9]])).tolist() == [7, 7, 9]
     # reserve_new: exactly round(share * n) users get their best new item, the closest calls first
     s = np.array([[0.5, 0.45], [0.5, 0.1], [0.5, 0.3], [0.5, -np.inf]])
     c = np.array([[1, 900], [2, 901], [3, 902], [4, 903]])
@@ -119,6 +123,15 @@ def new_item_test(D, lib):
     p0 = offer.score(hs_probe, cnd)
     assert np.isneginf(p0[:, 0]).all() and np.isfinite(p0[:, 1]).all()
     assert offer.candidates(hs_probe, 10).max() < n_old
+    # an empty release is a no-op (review fix 4)
+    m.observe([], [], [], [])
+    assert m.new.state is None and np.allclose(offer.score(hs_probe, cnd)[:, 1], p0[:, 1])
+    # a KNOWN item with no training clicks / impressions is scored by the GBDT, not -inf/NaN (review fix 3)
+    x = int(m.st["pop_order"][-1])
+    keep = m.st["clk"][x], m.st["imp"][x]
+    m.st["clk"][x] = 0; m.st["imp"][x] = 0
+    assert m.is_new(np.array([x]))[0] and np.isfinite(offer.score(hs_probe, np.array([[x, 5], [x, 6]]))).all()
+    m.st["clk"][x], m.st["imp"][x] = keep
     # released responses: the last 2 days of train.csv, every item (new ids included)
     rel = trR.ev_ts[trR.event] >= cut - 2 * offer.DAY
     rel &= trR.clicked >= 0
@@ -126,6 +139,9 @@ def new_item_test(D, lib):
     st = m.new.state
     assert st["n_all"] == NI and (st["imp"][n_old:] > 0).all()
     assert m.is_new(np.arange(NI))[n_old:].all() and not m.is_new(np.arange(n_old)).any()
+    # a new item the user played is kept in the new-item history and re-offered first (review fix 5a)
+    assert n_old + 3 in offer.candidates(hs_probe, 50)[0], "played new item must be a candidate"
+    assert np.isfinite(offer.score(hs_probe, np.array([[n_old + 3, 5], [n_old + 4, 6]]))).all()
     # held-out eval events, histories leak-free (train + eval history field); new ids appear in them
     clicks, negs = offer.logs_from_rows(trR, teR)
     hs = offer.histories_from_logs(clicks, negs, teR.ev_user, teR.ev_ts)
@@ -192,7 +208,12 @@ def typed_test(D, lib):
     assert [offer.TYPE_NAMES[c] for c in mt.classes] == ["play", "replay", "skip"], mt.classes
     P = mt.score_types(hs, slate)
     assert np.allclose(P["play"] + P["replay"] + P["skip"], 1)
-    mb = offer.OfferModel(lib=lib, device="cpu", new_items=False).fit(tr, t_end=cut)
+    mb = offer.OfferModel(lib=lib, device="cpu", new_items=False, n_seeds=2).fit(tr, t_end=cut)
+    assert len(mb.gbdt_bag) == 2
+    from toolkit import gbdt as G
+    Xs = mb._X(mb.st, mb._hb(hs[:50]), slate[:50])
+    zb = np.mean([G.predict(g, Xs) for g in mb.gbdt_bag], 0).reshape(50, -1)
+    assert np.allclose(mb.score(hs[:50], slate[:50]), 1 / (1 + np.exp(-zb))), "bag = mean of member margins"
     a_t = AUC(y.ravel(), (P["play"] + P["replay"]).ravel())()
     a_b = AUC(y.ravel(), mb.score(hs, slate).ravel())()
     Pb = mb.score_types(hs, slate)

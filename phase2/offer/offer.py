@@ -531,16 +531,19 @@ GROUPS = {
     "session": ["sess_len", "cand_in_sess"],
     "replay": ["user_replay_share", "item_replay_share"],
 }
-EXTRA_DEFAULT = ("whole", "skip")   # kept by the pre-registered gates (README section 4, gates/ledger.jsonl)
+# Default = the v1 feature set. "whole" and "skip" passed the AUC gates but not a decision-metric check (README
+# section 4/6); they are opt-in (extra=("whole", "skip")) until a seed-bagged paired chosen-rate gate passes.
+EXTRA_DEFAULT = ()
 
 
 class OfferModel:
     def __init__(self, dim=12, row_pow=0.5, col_pow=0.5, train_days=3.0, val_days=1.0, use_neg=False,
                  gbdt_params=None, k_recent=10, k_cooc=10, prior_n=20.0, seed=0, device="gpu", max_rounds=3000,
                  lib="auto", extra=EXTRA_DEFAULT, heads="binary", replay_mode="strict", new_items=True,
-                 new_window_days=2.0, k_new=5, meta=None, early_stop=100, shuffle_groups=()):
+                 new_window_days=2.0, k_new=5, meta=None, early_stop=100, shuffle_groups=(), n_seeds=1):
+        """n_seeds: seed bag of the GBDT (seeds seed .. seed+n_seeds-1, same rows); scores average the raw margins."""
         self.cfg = dict(dim=dim, row_pow=row_pow, col_pow=col_pow, train_days=train_days, val_days=val_days,
-                        use_neg=use_neg, k_recent=k_recent, k_cooc=k_cooc, prior_n=prior_n, seed=seed,
+                        use_neg=use_neg, k_recent=k_recent, k_cooc=k_cooc, prior_n=prior_n, seed=seed, n_seeds=n_seeds,
                         extra=tuple(extra), heads=heads, replay_mode=replay_mode, new_items=new_items,
                         new_window_days=new_window_days, k_new=k_new, early_stop=early_stop,
                         shuffle_groups=tuple(shuffle_groups))
@@ -815,9 +818,11 @@ class OfferModel:
         if typed and len(self.classes) == 2:
             yk = (yk == 1).astype(F32)                               # binary on the second class
         self.task = task
-        self.gbdt = gbdt.fit(X[~va], yk[~va], X[va], yk[va], task=task, lib=self.lib, device=self.device,
-                             params=self.gbdt_params, rounds=self.max_rounds, early_stop=self.cfg["early_stop"],
-                             seed=self.cfg["seed"], num_class=len(self.classes) if task == "multiclass" else None)
+        self.gbdt_bag = [gbdt.fit(X[~va], yk[~va], X[va], yk[va], task=task, lib=self.lib, device=self.device,
+                                  params=self.gbdt_params, rounds=self.max_rounds, early_stop=self.cfg["early_stop"],
+                                  seed=self.cfg["seed"] + j, num_class=len(self.classes) if task == "multiclass" else None)
+                         for j in range(max(1, int(self.cfg.get("n_seeds", 1))))]
+        self.gbdt = self.gbdt_bag[0]
         # 3) new-item scorer weights: every GBDT row's item treated as new, recent window before t_lo
         if self.new is not None:
             self._fit_new(st0, cu, ci, ct, cr, rows, t_lo, np.concatenate(ev_list), sub, hb_all,
@@ -892,6 +897,8 @@ class OfferModel:
             raise RuntimeError("model was built with new_items=False")
         add = [np.asarray(x, np.int64).ravel() for x in (users, items, ts, responses)]
         self.recent = tuple(np.r_[a, b] for a, b in zip(self.recent, add))
+        if len(self.recent[2]) == 0:                                 # nothing released yet: no new-item state
+            return self
         t_now = int(self.recent[2].max())
         taste = np.zeros((self.n_users, self.st["V"].shape[1]), F32)
         cnt = np.diff(self.u_ptr)
@@ -908,11 +915,28 @@ class OfferModel:
         cold = known & (self.st["clk"][cs] == 0) & (self.st["imp"][cs] == 0)
         return (cand >= self.n_items) | cold
 
-    def _new_logit(self, histories, cand, hb=None):
+    def _covered(self, cand):
+        """True where the new-item state has seen the item in the released responses (shown or played)."""
+        cand = np.asarray(cand, np.int64)
+        st = None if self.new is None else self.new.state
+        if st is None:
+            return np.zeros(cand.shape, bool)
+        ok = (cand >= 0) & (cand < st["n_all"])
+        cs = np.clip(cand, 0, st["n_all"] - 1)
+        return ok & ((st["imp"][cs] > 0) | (st["pop"][cs] > 0))
+
+    def _new_hist(self, histories):
+        """Last HL clicks with ids up to the new-item state's range (plays of new items kept: they feed co-play and
+        re-offers), plus the taste vector from the known items among them."""
+        n_all = self.new.state["n_all"]
+        Cr = HistBatch.from_histories(histories, n_all, HL, 0).H
+        kn = (Cr >= 0) & (Cr < self.n_items)
+        q = _unit((self.st["V"][np.clip(Cr, 0, self.n_items - 1)] * kn[..., None]).sum(1))
+        return Cr, q
+
+    def _new_logit(self, histories, cand, nh=None):
         st = self.new.state
-        hb = hb if hb is not None else self._hb(histories)
-        Cr = hb.H                                                    # last HL clicks, as in _fit_new
-        q = _unit((self.st["V"][np.maximum(Cr, 0)] * (Cr >= 0)[..., None]).sum(1))
+        Cr, q = nh if nh is not None else self._new_hist(histories)
         c2 = np.where(cand < st["n_all"], cand, 0)
         return self.new.logit(self.new.features(st, q, Cr, c2)).reshape(cand.shape)
 
@@ -979,22 +1003,31 @@ class OfferModel:
         if self.new is None or self.new.state is None or kn <= 0:
             return None
         st = self.new.state
-        pool = np.flatnonzero(self.is_new(np.arange(st["n_all"])) & (st["imp"] > 0))
+        pool = np.flatnonzero(self.is_new(np.arange(st["n_all"])) & self._covered(np.arange(st["n_all"])))
         if len(pool) == 0:
             return None
         kn = min(kn, len(pool), k)
-        z = self._new_logit(histories, np.broadcast_to(pool, (len(hb), len(pool))).copy(), hb)
+        nh = self._new_hist(histories)
+        z = self._new_logit(histories, np.broadcast_to(pool, (len(hb), len(pool))).copy(), nh)
+        # new items the user already played come first (re-offer), then the scorer's ranking
+        Cr = nh[0]
+        p = np.clip(np.searchsorted(pool, Cr), 0, len(pool) - 1)
+        hit = (Cr >= 0) & (pool[p] == Cr)
+        rr = np.broadcast_to(np.arange(len(Cr))[:, None], Cr.shape)
+        z[rr[hit], p[hit]] += 1e3
         idx = np.argsort(-z, axis=1, kind="stable")[:, :kn]
         return pool[idx]
 
     def score_raw(self, histories, cand):
-        """(n, k, n_classes) class probabilities (columns follow self.classes); new items scored by the new-item
-        scorer (accept probability split play / skip); unknown ids NaN."""
+        """(n, k, n_classes) class probabilities (columns follow self.classes). Items the GBDT cannot score
+        (is_new) AND that the released responses cover go to the new-item scorer (accept probability split play /
+        skip); every other id < n_items goes to the GBDT (cold known items included); ids >= n_items that no
+        released response covers are NaN (padding). The GBDT seed bag averages raw margins."""
         from toolkit import gbdt
         cand = np.asarray(cand, np.int64)
         n, k = cand.shape
-        new = self.is_new(cand) & (cand >= 0)
-        known = (cand >= 0) & ~new
+        new = self.is_new(cand) & (cand >= 0) & self._covered(cand)
+        known = (cand >= 0) & (cand < self.n_items) & ~new
         cs = np.where(known, cand, -1)
         hb = self._hb(histories)
         if hb.N.shape[1] and len(hb) >= 50 and not (hb.N >= 0).any() and not getattr(self, "_warned_neg", False):
@@ -1003,17 +1036,20 @@ class OfferModel:
                  "response 0 or 3 entry; those features are NaN. Pass exposures/skips, or refit with extra=('whole',).")
         X = self._X(self.st, hb, cs)
         K = len(self.classes)
+        bag = getattr(self, "gbdt_bag", None) or [self.gbdt]
+        z = np.mean([gbdt.predict(m, X, raw=True) for m in bag], axis=0)
         if self.task == "multiclass":
-            P = gbdt.predict(self.gbdt, X, raw=False).reshape(n, k, K)
+            z = z.reshape(n, k, K)
+            e = np.exp(z - z.max(-1, keepdims=True))
+            P = e / e.sum(-1, keepdims=True)
         else:
-            z = gbdt.predict(self.gbdt, X, raw=True)
             p1 = 1.0 / (1.0 + np.exp(-z)).reshape(n, k)
             P = np.stack([1 - p1, p1], -1)
         P = np.where(known[..., None], P, np.nan)
-        if new.any() and self.new is not None and self.new.state is not None:
-            obs = new & (cand < self.new.state["n_all"])
+        if new.any():
+            obs = new
             if obs.any():
-                pn = 1.0 / (1.0 + np.exp(-self._new_logit(histories, cand, hb)))
+                pn = 1.0 / (1.0 + np.exp(-self._new_logit(histories, cand)))
                 pos = [j for j, c in enumerate(self.classes) if c in (PLAY, REPLAY)]
                 neg = [j for j, c in enumerate(self.classes) if c not in (PLAY, REPLAY)]
                 Pn = np.zeros((n, k, K))
@@ -1124,8 +1160,13 @@ def policy(scores, cand, rival_p=None, rival_w=1.0, objective=None, reserve_new=
             out = out.copy()
             out[pick] = cand[pick, jn[pick]]
     dead = ~np.isfinite(s).any(axis=1)                            # all padding: no valid candidate in the row
-    if dead.any() and _MODEL is not None:
-        out = np.where(dead, int(_MODEL.st["pop_order"][0]), out)  # fall back to the most popular item
+    if dead.any():                                                # fall back to the most popular item: the model's,
+        if _MODEL is not None:                                    # else the most frequent valid candidate here
+            fb = int(_MODEL.st["pop_order"][0])
+        else:
+            ok = cand[np.isfinite(s) & (cand >= 0)]
+            fb = int(np.bincount(ok).argmax()) if len(ok) else -1
+        out = np.where(dead, fb, out)
     return out
 
 

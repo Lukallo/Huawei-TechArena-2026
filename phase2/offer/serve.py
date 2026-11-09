@@ -35,7 +35,8 @@ def cmd_fit(a):
     else:
         tr = offer.load_phase1([a.train]).rows[0]
         rq = None
-    m = offer.OfferModel(lib=a.lib, device=a.device).fit(tr)
+    m = offer.OfferModel(lib=a.lib, device=a.device, n_seeds=a.n_seeds,
+                         extra=[g for g in a.extra.split(",") if g]).fit(tr)
     m.save(a.model)
     print(f"fit {time.time() - t:.1f}s -> {a.model} ({os.path.getsize(a.model) / 1e6:.1f} MB, {m.gbdt[0]})", file=sys.stderr)
     if rq is not None and a.requests:
@@ -60,7 +61,11 @@ def cmd_serve(a):
             q = json.loads(line)
             users.append(q["user"]); hs.append([tuple(e) for e in q["history"]])
     if a.released:
-        r = np.loadtxt(a.released, delimiter=",", skiprows=1, dtype=np.int64, ndmin=2)
+        import warnings
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")                          # header-only file: "input contained no data"
+            r = np.loadtxt(a.released, delimiter=",", skiprows=1, dtype=np.int64, ndmin=2)
+        r = r.reshape(-1, 4) if r.size else np.zeros((0, 4), np.int64)
         m.observe(r[:, 0], r[:, 1], r[:, 2], r[:, 3])
     t_read = time.perf_counter() - t
     t = time.perf_counter()
@@ -92,6 +97,8 @@ def main():
     f.add_argument("--model", required=True)
     f.add_argument("--lib", default="auto", choices=["auto", "cat", "xgb", "lgb"])
     f.add_argument("--device", default="gpu", choices=["gpu", "cpu"])
+    f.add_argument("--extra", default=",".join(offer.EXTRA_DEFAULT), help="opt-in feature groups, e.g. whole,skip")
+    f.add_argument("--n-seeds", type=int, default=1, help="GBDT seed bag size (margins averaged)")
     f.add_argument("--requests-from")
     f.add_argument("--requests")
     s = sp.add_parser("serve")

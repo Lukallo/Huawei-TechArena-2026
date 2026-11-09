@@ -161,7 +161,9 @@ def cat_params(p, task, dev, seed):
     """Map the LightGBM-style parameter dict to CatBoost parameters."""
     depth = int(p.get("depth", min(10, max(4, round(float(np.log2(max(p["num_leaves"], 2))))))))
     loss = {"binary": "Logloss", "multiclass": "MultiClass", "regression": "RMSE"}[task]
-    metric = {"binary": "AUC" if dev == "cpu" else "Logloss", "multiclass": "MultiClass", "regression": "RMSE"}[task]
+    # same early-stopping metric on CPU and GPU (CatBoost's AUC metric is CPU-only), so the shipped size does not
+    # depend on which device trained it
+    metric = {"binary": "Logloss", "multiclass": "MultiClass", "regression": "RMSE"}[task]
     prm = dict(loss_function=loss, eval_metric=metric, learning_rate=p["learning_rate"], depth=depth,
                l2_leaf_reg=p.get("lambda_l2", 3.0), random_seed=seed, thread_count=_threads(),
                task_type="GPU" if dev != "cpu" else "CPU", allow_writing_files=False, verbose=False)
