@@ -94,14 +94,16 @@ Anything not verified is marked **UNVERIFIED** or listed under open questions.
 5. Should the Phase 2 lead run a rehearsal on hal / muthur before Saturday? (Agents are fine there; it's not the venue VM.)
 
 ## 6. Who does what (proposal; Luka confirms)
+Roles are assigned by Luka and Adarsh after the Phase 2 brief has been read. Please don't put your own name in this table.
+
 | Role | Proposed |
 |---|---|
 | Team lead / contact / final call | Luka |
 | VM operators (the only people typing on the VM) | 2 people, TBD |
-| Modelling: GBDT / features | Adarsh (built L22 / SRS and the r6 lineage) |
+| Modelling: GBDT / features | TBD |
 | Modelling: GPU nets | TBD |
 | Validation / gate owner (nothing ships without them) | TBD |
 | Inference packaging + time budget | TBD |
-| AI-assistant drivers on laptops | Tanmai (1 of 1–2) |
+| AI-assistant drivers on laptops | TBD |
 | Presenter (learns the whole pipeline) | TBD |
 | Phase 2 coordinating agent (laptop / ops, never the VM) | the fresh Marsellus session |
