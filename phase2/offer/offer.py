@@ -315,15 +315,19 @@ def asof_count(key_ev, t_ev, key_q, t_q):
     return np.searchsorted(ke, key_q * scale + (t_q - tmin), side="left") - lo
 
 
-def item_vectors(u, i, n_users, n_items, dim=12, row_pow=0.5, col_pow=0.5, seed=0):
+def item_vectors(u, i, n_users, n_items, dim=12, row_pow=0.5, col_pow=0.5, seed=0, user_w=None):
     """Truncated SVD of the binary user x item click matrix, rows damped by n_u^-row_pow and columns by
-    n_i^-col_pow -> (n_items, dim) unit vectors (zero rows for items without clicks)."""
+    n_i^-col_pow -> (n_items, dim) unit vectors (zero rows for items without clicks).
+    user_w (n_users,): optional row multiplicities (bootstrap weights, see item_vectors_bag)."""
     import scipy.sparse as sp
     from scipy.sparse.linalg import svds
     X = sp.csr_matrix((np.ones(len(u), np.float64), (u, i)), shape=(n_users, n_items))
     X.data[:] = 1.0                      # binary (the constructor summed duplicates)
     rn = np.asarray(X.sum(1)).ravel()
-    X = sp.diags(1 / np.power(np.maximum(rn, 1), row_pow)) @ X
+    rw = 1 / np.power(np.maximum(rn, 1), row_pow)
+    if user_w is not None:               # a user drawn w times counts w times in X^T X: scale the row by sqrt(w)
+        rw = rw * np.sqrt(np.asarray(user_w, np.float64))
+    X = sp.diags(rw) @ X
     cn = np.asarray(X.sum(0)).ravel()
     X = X @ sp.diags(1 / np.power(np.maximum(cn, 1e-9), col_pow))
     k = max(1, min(dim, min(X.shape) - 1))
@@ -342,6 +346,26 @@ def item_vectors(u, i, n_users, n_items, dim=12, row_pow=0.5, col_pow=0.5, seed=
     V = vt.T * np.sqrt(s)
     nrm = np.linalg.norm(V, axis=1, keepdims=True)
     return np.where(nrm > 1e-9, V / np.maximum(nrm, 1e-12), 0).astype(F32)
+
+
+def item_vectors_bag(u, i, n_users, n_items, n_bag, dim=12, row_pow=0.5, col_pow=0.5, seed=0):
+    """Seed-averaged item vectors (taste A/B idea I4; idea credited to team ATU's public Phase 1 write-up, which
+    averaged an SGD-trained MF over seeds). Our SVD has no seed randomness: svds' random_state only flips component
+    signs (the item-item Gram matrix is identical), so plain coordinate averaging is a no-op at best and scrambles the
+    vectors at worst. The randomness here is a USER BOOTSTRAP instead: member s refits the SVD with Poisson(1) user
+    weights (rng seed + s), is rotated onto the full-data SVD by orthogonal Procrustes (fitted on items with clicks),
+    and the aligned members are averaged and re-normalised."""
+    ref = item_vectors(u, i, n_users, n_items, dim, row_pow, col_pow, seed)
+    has = np.abs(ref).sum(1) > 0
+    if n_bag <= 1 or has.sum() < dim:
+        return ref
+    acc = np.zeros(ref.shape, np.float64)
+    for s in range(n_bag):
+        w = np.random.default_rng(seed + 1000 * (s + 1)).poisson(1.0, n_users).astype(np.float64)
+        Vs = item_vectors(u, i, n_users, n_items, dim, row_pow, col_pow, seed, user_w=w).astype(np.float64)
+        a, _, b = np.linalg.svd(Vs[has].T @ ref[has])     # R = argmin ||Vs R - ref||_F over orthogonal R
+        acc += Vs @ (a @ b)
+    return np.where(has[:, None], _unit(acc), 0).astype(F32)
 
 
 def coclick(u, i, n_users, n_items, top=20):
@@ -541,6 +565,9 @@ GROUPS = {
     "skip": ["user_skip_rate", "user_noclick_rate", "cand_neg_cnt", "aff_neg_all"],
     "session": ["sess_len", "cand_in_sess"],
     "replay": ["user_replay_share", "item_replay_share"],
+    # taste A/B idea I5 (repeat / recency over the WHOLE click history; the base already has in_hist / clicks_ago
+    # over the last HL clicks for every user, so this group is only the delta beyond them)
+    "repeat": ["rep_cnt_all", "rep_ago_all", "rep_age_h", "rep_share"],
 }
 # Default = the v1 feature set. "whole" and "skip" passed the AUC gates but not a decision-metric check (README
 # section 4/6); they are opt-in (extra=("whole", "skip")) until a seed-bagged paired chosen-rate gate passes.
@@ -551,13 +578,18 @@ class OfferModel:
     def __init__(self, dim=12, row_pow=0.5, col_pow=0.5, train_days=3.0, val_days=1.0, use_neg=False,
                  gbdt_params=None, k_recent=10, k_cooc=10, prior_n=20.0, seed=0, device="gpu", max_rounds=3000,
                  lib="auto", extra=EXTRA_DEFAULT, heads="binary", replay_mode="strict", new_items=True,
-                 new_window_days=2.0, k_new=5, meta=None, early_stop=100, shuffle_groups=(), n_seeds=1):
-        """n_seeds: seed bag of the GBDT (seeds seed .. seed+n_seeds-1, same rows); scores average the raw margins."""
+                 new_window_days=2.0, k_new=5, meta=None, early_stop=100, shuffle_groups=(), n_seeds=1,
+                 taste="last20", vec_seeds=1):
+        """n_seeds: seed bag of the GBDT (seeds seed .. seed+n_seeds-1, same rows); scores average the raw margins.
+        taste: "last20" (default) = user taste from the last HL clicks; "all" = from every known click (up to LONG)
+        (taste A/B idea I1). vec_seeds: > 1 = bootstrap-bagged, Procrustes-aligned item vectors (idea I4,
+        item_vectors_bag). Both default OFF; see README section 7."""
         self.cfg = dict(dim=dim, row_pow=row_pow, col_pow=col_pow, train_days=train_days, val_days=val_days,
                         use_neg=use_neg, k_recent=k_recent, k_cooc=k_cooc, prior_n=prior_n, seed=seed, n_seeds=n_seeds,
                         extra=tuple(extra), heads=heads, replay_mode=replay_mode, new_items=new_items,
                         new_window_days=new_window_days, k_new=k_new, early_stop=early_stop,
-                        shuffle_groups=tuple(shuffle_groups))
+                        shuffle_groups=tuple(shuffle_groups), taste=taste, vec_seeds=int(vec_seeds))
+        assert taste in ("last20", "all"), taste
         assert heads in ("binary", "typed") and replay_mode in ("strict", "history")
         assert all(g in GROUPS for g in extra), f"unknown feature group in {extra}"
         self.gbdt_params = gbdt_params or dict(num_leaves=31, min_data_in_leaf=200, learning_rate=0.05,
@@ -578,6 +610,8 @@ class OfferModel:
         self.cfg.setdefault("extra", ())
         self.cfg.setdefault("heads", "binary")
         self.cfg.setdefault("k_new", 0)
+        self.cfg.setdefault("taste", "last20")
+        self.cfg.setdefault("vec_seeds", 1)
         self.__dict__.setdefault("new", None)
         self.__dict__.setdefault("classes", [SKIP, PLAY])
         self.__dict__.setdefault("lib", "lgb")
@@ -589,8 +623,12 @@ class OfferModel:
         c = ct < t_end
         m = imp_ts < t_end
         st = {}
-        st["V"] = item_vectors(cu[c], ci[c], n_users, n_items, self.cfg["dim"], self.cfg["row_pow"],
-                               self.cfg["col_pow"], self.cfg["seed"])
+        if self.cfg.get("vec_seeds", 1) > 1:
+            st["V"] = item_vectors_bag(cu[c], ci[c], n_users, n_items, self.cfg["vec_seeds"], self.cfg["dim"],
+                                       self.cfg["row_pow"], self.cfg["col_pow"], self.cfg["seed"])
+        else:
+            st["V"] = item_vectors(cu[c], ci[c], n_users, n_items, self.cfg["dim"], self.cfg["row_pow"],
+                                   self.cfg["col_pow"], self.cfg["seed"])
         st["cooc_keys"], st["cooc_val"], st["nb"] = coclick(cu[c], ci[c], n_users, n_items)
         st["clk"] = np.bincount(ci[c], minlength=n_items).astype(F32)
         st["imp"] = np.bincount(imp_item[m], minlength=n_items).astype(F32)
@@ -625,8 +663,7 @@ class OfferModel:
         V = st["V"]
         ok = H >= 0
         hv = V[np.maximum(H, 0)] * ok[..., None]                     # (n, HL, d)
-        q = hv.sum(1)
-        q /= np.maximum(np.linalg.norm(q, axis=1, keepdims=True), 1e-9)
+        q = self._taste(st, hb, hv)
         q3 = hv[:, -3:].sum(1)
         q3 /= np.maximum(np.linalg.norm(q3, axis=1, keepdims=True), 1e-9)
         cs = np.maximum(cand, 0)
@@ -735,11 +772,31 @@ class OfferModel:
             f["sess_len"] = rep(run)
             s_start = np.where(run > 0, Ts[np.arange(n), np.maximum(run - 1, 0)], big)
             f["cand_in_sess"] = (eqc & (CT[:, None, :] >= s_start[:, None, None])).any(2).astype(F32)
+        if "repeat" in g:
+            cnt = eqc.sum(2).astype(F32)
+            f["rep_cnt_all"] = cnt
+            pos_new = np.where(eqc, np.arange(lc)[None, None, :], -1).max(2)    # newest matching position
+            nvalid = okc.sum(1)[:, None]
+            # clicks ago over the whole history: 0 = the newest click (base clicks_ago is the same within the last HL)
+            f["rep_ago_all"] = np.where(pos_new >= 0, (lc - 1 - pos_new).astype(F32), nanv)
+            last = np.where(eqc, CT[:, None, :], -1).max(2)
+            f["rep_age_h"] = np.where(last >= 0, np.log1p(np.maximum(t_new[:, None] - last, 0) / 3600.0), nanv)
+            f["rep_share"] = np.where(nvalid > 0, cnt / np.maximum(nvalid, 1), nanv).astype(F32)
         if "replay" in g:
             Cs = np.sort(np.where(okc, C, -1), axis=1)
             uniq = ((Cs >= 0) & np.r_['1', np.ones((n, 1), bool), Cs[:, 1:] != Cs[:, :-1]]).sum(1)
             f["user_replay_share"] = rep(np.where(nclk > 0, (nclk - uniq) / np.maximum(nclk, 1), np.nan))
             f["item_replay_share"] = (st["rep"][cs] + 5 * st["rep_g"]) / (st["clk"][cs] + 5)
+
+    def _taste(self, st, hb, hv=None):
+        """Unit user taste: mean vector of the last HL clicks (default) or of every known click (taste="all")."""
+        if self.cfg.get("taste", "last20") == "all":
+            C = hb.C
+            return _unit((st["V"][np.maximum(C, 0)] * (C >= 0)[..., None]).sum(1))
+        if hv is None:
+            H = hb.H
+            hv = st["V"][np.maximum(H, 0)] * (H >= 0)[..., None]
+        return _unit(hv.sum(1))
 
     def _aff_rank(self, st, q, aff):
         """Fraction of a fixed item sample (top-500 by clicks) with higher affinity than the candidate."""
@@ -994,7 +1051,7 @@ class OfferModel:
         """HistBatch sized for the enabled features: long clicks only with extra groups, negatives only when a
         feature reads them (use_neg, time, skip, session)."""
         ex = set(self.cfg.get("extra", ()))
-        cap = LONG if ex else HL
+        cap = LONG if (ex or self.cfg.get("taste", "last20") == "all") else HL
         cap_neg = LONG_NEG if (self.cfg.get("use_neg") or ex & {"time", "skip", "session"}) else 0
         return HistBatch.from_histories(histories, self.n_items, cap, cap_neg)
 
@@ -1009,9 +1066,7 @@ class OfferModel:
         hb = self._hb(histories)
         H = hb.H
         V = st["V"]
-        ok = H >= 0
-        q = (V[np.maximum(H, 0)] * ok[..., None]).sum(1)
-        q /= np.maximum(np.linalg.norm(q, axis=1, keepdims=True), 1e-9)
+        q = self._taste(st, hb)
         k_knn = min(k + HL + self.cfg["k_cooc"], self.n_items)
         out = np.full((n, k), -1, np.int64)
         new_top = self._new_candidates(histories, hb, k)
