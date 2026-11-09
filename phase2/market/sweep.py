@@ -23,6 +23,12 @@ import time
 import multiprocessing as mp
 from concurrent.futures import ProcessPoolExecutor, as_completed
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from threadcap import cap_threads, early_threads  # noqa: E402  (stdlib only: before numpy / polars)
+
+if __name__ == "__main__":                 # parent: cap now, before numpy / polars below are imported
+    cap_threads(early_threads("2"))
+
 import numpy as np
 import polars as pl
 
@@ -169,10 +175,17 @@ def make_policy(name, ctx):
 _MODEL_CACHE = {}
 
 
+def thread_probe(_=None):
+    """(polars pool size, OS threads of this process) after a polars and a numpy call: used by the thread test."""
+    import polars as pl_
+    pl_.DataFrame({"a": np.arange(100000)}).select(pl_.col("a").sum())
+    np.linalg.svd(np.random.default_rng(0).standard_normal((300, 300)))
+    return pl_.thread_pool_size(), len(os.listdir("/proc/self/task"))
+
+
 def run_job(job):
     world, seed, policies, a = job
-    os.environ["N_THREADS"] = str(a["threads"])
-    os.environ["OMP_NUM_THREADS"] = str(a["threads"])
+    cap_threads(a["threads"])         # LightGBM / OpenMP read these at use; polars was capped at import (inherited)
     import sim
     import lanea_lib as la
     from rivals import Stats
@@ -420,7 +433,9 @@ def main():
         print(f"{len(jobs)} jobs ({len(worlds)} worlds x {len(seeds)} seeds, {len(pols)} policies), "
               f"{x.workers} workers", flush=True)
         t0 = time.time()
-        # spawn, not fork: the parent has used polars (cached jobs), whose thread pool deadlocks in a fork
+        # spawn, not fork: the parent has used polars (cached jobs), whose thread pool deadlocks in a fork.
+        # Spawned workers inherit os.environ (capped above) and import polars only after it is set.
+        cap_threads(x.threads)
         with ProcessPoolExecutor(x.workers, mp_context=mp.get_context("spawn")) as ex:
             futs = {ex.submit(run_job, j): j for j in jobs}
             for k, fu in enumerate(as_completed(futs)):

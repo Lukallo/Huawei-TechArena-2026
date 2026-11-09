@@ -46,6 +46,8 @@ def main():
     ap.add_argument("--synth", default=None, help="a make_synth.py folder (default: build a small one)")
     ap.add_argument("--v2-only", action="store_true", help="skip the v3 tests (sections 8-10)")
     a = ap.parse_args()
+    import threadcap                   # agents started by the tests inherit these caps (shared boxes / CI)
+    threadcap.cap_threads(os.environ.get("N_THREADS") or 2)
     tmp = a.tmp or tempfile.mkdtemp(prefix="market_test_")
     shutil.rmtree(tmp, ignore_errors=True)
     os.makedirs(tmp)
@@ -296,6 +298,39 @@ def v3_tests(tmp):
         ok = all(max(q["history_timestamps"], default=0) < q["timestamp"] for q in rq)
         check(f"hist_days={hd}: round 1 starts at the end of the history; no future clicks in request histories",
               ok and sim.t_end_of(wh) - last_hist < sim.DAY and sim.t_end_of(wh) == sim.T0 + hd * sim.DAY)
+
+    # 12. thread caps (muthur 9 Nov: 134 threads per sweep worker): a spawned worker obeys threadcap.cap_threads
+    import multiprocessing as mp
+    from concurrent.futures import ProcessPoolExecutor
+    import threadcap
+    import sweep
+    saved = {k: os.environ.get(k) for k in threadcap.THREAD_VARS}
+    try:
+        res_t = {}
+        for n in (None, 1):
+            if n is None:
+                for k in threadcap.THREAD_VARS:
+                    os.environ.pop(k, None)
+            else:
+                threadcap.cap_threads(n)
+            with ProcessPoolExecutor(1, mp_context=mp.get_context("spawn")) as ex:
+                res_t[n] = ex.submit(sweep.thread_probe).result()
+    finally:
+        for k, v in saved.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
+    check("thread caps: a spawned sweep worker capped at 1 has a polars pool of 1 and <= 8 OS threads",
+          res_t[1][0] == 1 and res_t[1][1] <= 8 and (res_t[None][0] == 1 or res_t[1][1] < res_t[None][1]),
+          f"capped (pool, threads) {res_t[1]}, uncapped {res_t[None]}")
+    lg_path = os.path.join(tmp, "envprobe.log")
+    sim.run_agent(f"{TS}/envprobe", os.path.join(m, "round1", "requests.jsonl"),
+                  os.path.join(m, "public", "history.parquet"), os.path.join(m, "round1", "feedback_sl.parquet"),
+                  os.path.join(tmp, "envprobe.csv"), 30, cores=1, log=lg_path)
+    got_env = open(lg_path).read().split()
+    check("run_round agents with --cores 1 get every thread cap (polars / rayon / BLAS / OMP)",
+          all(f"{k}=1" in got_env for k in threadcap.THREAD_VARS), " ".join(got_env))
 
     # 9. clone rivals: an exact twin of lane A collides with our lane A agent on every offer
     m6 = os.path.join(tmp, "m6")

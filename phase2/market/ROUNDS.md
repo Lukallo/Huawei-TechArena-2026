@@ -251,7 +251,7 @@ Share is averaged over 4 rounds. Median and worst are taken over the 21 worlds; 
   export TK_REPO=$PWD/tk
   for d in movielens kuairand yambda; do
     N_THREADS=1 $PY tk/phase2/market/eval_policies.py --out real_eval/$d --from-synth public_conv/$d --seeds 0,1,2 \
-      --workers 16 --n-req 1000 --policies "baseline,greedy(lam=0),compete(lam=0.5),compete(mnl),learner,laneA,laneA_2nd,stateless" \
+      --workers 16 --threads 1 --n-req 1000 --policies "baseline,greedy(lam=0),compete(lam=0.5),compete(mnl),learner,laneA,laneA_2nd,stateless" \
       > real_eval_$d.txt 2>&1
     N_THREADS=1 $PY tk/phase2/market/sweep.py --out real_sweep/$d --from-synth public_conv/$d --grid R --seeds 0,1,2 \
       --worlds base,h3_bots,h2_clones,h2_twin,release_all,v3_typed --workers 16 --threads 1 --n-req 1000 \
@@ -264,7 +264,9 @@ Share is averaged over 4 rounds. Median and worst are taken over the 21 worlds; 
   Measured here: one full-size job (13 policies × 4 rounds) takes 42 s with bot rivals and 65 s with clones, on 1 thread.
   Adaptive-clone jobs (grid B) refit every round: estimate ≤ 6 min. Estimate ≈ 4 min (v3, 126 jobs) + 6 min (C, 192)
   + 7 min (B, 42) + 2 min (R adds 2 kuai worlds and 3 policies to v3) ≈ **20 min wall, 30 min budget**, < 1 GB RAM per worker. Finished jobs are cached and re-runs
-  resume. Output: `~/work/nesto/huawei/sweep_full/<grid>/SWEEP.md` + `rows.parquet`.
+  resume. Output: `~/work/nesto/huawei/sweep_full/<grid>/SWEEP.md` + `rows.parquet`. `--threads N` now sets N_THREADS, OMP,
+  MKL, OPENBLAS, POLARS_MAX_THREADS and RAYON_NUM_THREADS before polars is imported (`threadcap.py`; muthur 9 Nov saw
+  134 threads per worker without the polars/rayon caps). No manual exports are needed.
   ```bash
   cd ~/work/nesto/huawei && git -C tk fetch origin && git -C tk checkout marsellus/market-v3 && git -C tk pull --ff-only
   for g in R C B; do N_THREADS=1 $PY tk/phase2/market/sweep.py --out sweep_full/$g --grid $g --seeds 0,1,2,3,4,5 \
