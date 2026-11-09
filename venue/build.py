@@ -236,7 +236,17 @@ def bake_rejections(rej):
     return u, i
 
 
-def assemble_gbdt(part, m, pop, cfg, value=None, rej=None):
+def wrap_front(part, inner_src, front_cfg=None):
+    """Every bundle's agent.py is the front (agents/front.py: normalises odd inputs, maps string ids and back); the
+    rung's own agent becomes inner_agent.py."""
+    copy(inner_src, part, "inner_agent.py")
+    copy(os.path.join(HERE, "agents", "front.py"), part, "agent.py")
+    copy(os.path.join(HERE, "agents", "datanorm.py"), part)
+    copy(os.path.join(HERE, "agents", "venue_policy.py"), part)
+    json.dump(front_cfg or {}, open(os.path.join(part, "front.json"), "w"), indent=1)
+
+
+def assemble_gbdt(part, m, pop, cfg, value=None, rej=None, front_cfg=None):
     """Write a GBDT-agent bundle into `part`: native model files, the agent and its copied modules, config.json.
     rej {user: set(items)}: rejections baked into masked.npz (applied at inference without any runtime input)."""
     import venue_offer as vo
@@ -251,7 +261,7 @@ def assemble_gbdt(part, m, pop, cfg, value=None, rej=None):
     if value is not None:
         import numpy as np
         np.save(os.path.join(part, "item_value.npy"), np.asarray(value, np.float32))
-    copy(os.path.join(HERE, "agents", "gbdt_agent.py"), part, "agent.py")
+    wrap_front(part, os.path.join(HERE, "agents", "gbdt_agent.py"), front_cfg)
     copy(os.path.join(HERE, "agents", "venue_offer.py"), part)
     copy(os.path.join(HERE, "agents", "venue_policy.py"), part)
     copy(os.path.join(REPO, "phase2", "offer", "offer.py"), part)
@@ -286,6 +296,7 @@ def load_values(d, col, n_items):
 def build(a):
     rung = a.rung
     d = data_paths(a.data)
+    d_raw = d
     out = os.path.abspath(a.out.rstrip("/"))
     real_out, real_d = os.path.realpath(out), os.path.realpath(d)
     for p in (real_d, os.path.realpath(a.data)):
@@ -305,24 +316,59 @@ def build(a):
         built = "r2"
     agents = os.path.join(REPO, "phase2", "market", "agents")
     import polars as pl
+    import datanorm as dn
+    import venue_policy as vp
+    # odd data (null / float / string ids, no clicked, no event_id, Datetime or ms timestamps): normalise a copy
+    try:
+        cmap0, emap0 = vp.parse_map(a.map)
+    except vp.FeedbackError as e:
+        raise SystemExit(f"!! {e}")
+    dev = os.path.join(d, "dev_requests.jsonl")
+    finds = dn.inspect(os.path.join(d, "history.parquet"), dev, cmap0)
+    for ln in dn.warn_lines(finds):
+        print(ln, flush=True)
+    imap, ukind = None, "int"
+    if dn.needs_norm(finds) or cmap0:
+        key = hashlib.md5(f"{md5(os.path.join(d, 'history.parquet'))}|{a.map}|{built == 'r0'}".encode()).hexdigest()
+        nd = os.path.join(WORK, "norm", key[:16])
+        try:
+            paths, ninfo, umap, imap = dn.normalize(
+                {"history": os.path.join(d, "history.parquet"), "requests": dev,
+                 "catalogue": os.path.join(d, "catalogue.parquet")}, nd, None, cmap0, emap0,
+                all_positive_ok=built == "r0")
+        except dn.DataError as e:
+            raise SystemExit(f"!! data refused: {e}")
+        if "requests" in paths:
+            os.replace(paths["requests"], os.path.join(nd, "dev_requests.jsonl"))
+        ukind = ninfo.get("user_kind", "int")
+        log(f"normalised the data into {nd}: {ninfo}")
+        extra["normalized"] = ninfo
+        d = nd
+    front_cfg = {"colmap": cmap0, "eventmap": emap0, "all_positive_ok": built == "r0", "limit_s": a.limit}
+    if imap is not None:
+        json.dump(imap.ids, open(os.path.join(part, "item_ids.json"), "w"))
+        front_cfg["items"] = "item_ids.json"
     h = pl.read_parquet(os.path.join(d, "history.parquet"), columns=["item_id", "timestamp", "clicked"])
-    h = h.filter(pl.col("clicked") == 1)
+    h = h.filter((pl.col("clicked") == 1) & pl.col("item_id").is_not_null())
     w = 2.0
     h = h.filter(pl.col("timestamp") >= h["timestamp"].max() - int(w * 86400))
     top = h["item_id"].value_counts(sort=True)["item_id"].head(100).to_list()
-    pop = {"top": top, "window_days": w}        # every pop.json-reading agent's earliest fallback answer
+    pop = {"top": top, "window_days": w,          # every pop.json-reading agent's earliest fallback answer
+           "top_orig": [imap.ids[i] for i in top] if imap is not None else top}
     if built == "r0":
         json.dump(pop, open(os.path.join(part, "pop.json"), "w"))
-        copy(os.path.join(HERE, "agents", "pop_agent.py"), part, "agent.py")
+        wrap_front(part, os.path.join(HERE, "agents", "pop_agent.py"), front_cfg)
         extra["top_item"] = top[0]
     elif built == "r1":
         variant = "baseline" if a.fast else "compete"
-        copy(os.path.join(agents, variant, "agent.py"), part)
+        wrap_front(part, os.path.join(agents, variant, "agent.py"), front_cfg)
         copy(os.path.join(agents, "offerlib.py"), part)
+        json.dump(pop, open(os.path.join(part, "pop.json"), "w"))
         extra["variant"] = variant
     elif built == "learn":
-        copy(os.path.join(agents, "learner", "agent.py"), part)
+        wrap_front(part, os.path.join(agents, "learner", "agent.py"), front_cfg)
         copy(os.path.join(agents, "offerlib.py"), part)
+        json.dump(pop, open(os.path.join(part, "pop.json"), "w"))
     elif built in GBDT_RUNGS:
         m = train_or_reuse(a, d, timings)
         cfg = {"k": 20 if a.fast else 50, "policy": GBDT_RUNGS[built], "lam": 0.5, "calib": None, "value": None,
@@ -358,17 +404,43 @@ def build(a):
                       f"rows ({lab}); {info['rows']} rows in {len(ffiles)} file(s)"
                       + (f"; labels {info['labels']}" if "labels" in info else ""), flush=True)
                 cfg["self_label"], cfg["own_only"] = a.self_label, a.own_only   # runtime feedback: same rules
-            n_pairs = sum(len(s) for s in rej.values())
-            extra["baked_mask"] = {"users": len(rej), "pairs": n_pairs}
+            if rej and (imap is not None or ukind != "int"):
+                # string ids: items through the build-time item map; string users stay ORIGINAL ids (masked_orig.npz),
+                # the front maps them to each run's ints
+                import numpy as np
+                pairs, miss = [], 0
+                for u, s in rej.items():
+                    for i in s:
+                        ii = imap.idx.get(str(i)) if imap is not None else int(i)
+                        if ii is None:
+                            miss += 1
+                            continue
+                        pairs.append((u if ukind == "str" else int(u), ii))
+                if miss:
+                    print(f"mask: {miss} rejected items are not in the build data's item map (skipped)")
+                if ukind == "str":
+                    np.savez(os.path.join(part, "masked_orig.npz"), user_id=np.array([str(u) for u, _ in pairs]),
+                             item_id=np.array([i for _, i in pairs], np.int64))
+                    front_cfg["baked_mask_orig"] = "masked_orig.npz"
+                    rej = None
+                else:
+                    rej = {}
+                    for u, i in pairs:
+                        rej.setdefault(u, set()).add(i)
+                n_pairs = len(pairs)
+                extra["baked_mask"] = {"users": len({u for u, _ in pairs}), "pairs": n_pairs}
+            else:
+                n_pairs = sum(len(s) for s in rej.values())
+                extra["baked_mask"] = {"users": len(rej), "pairs": n_pairs}
             if n_pairs:
-                log(f"mask: baked {n_pairs} rejected/skipped (user, item) pairs for {len(rej)} users from "
-                    f"{len(extra['baked_feedback_files'])} feedback file(s) into masked.npz")
+                log(f"mask: baked {n_pairs} rejected/skipped (user, item) pairs for {extra['baked_mask']['users']} "
+                    f"users from {len(extra['baked_feedback_files'])} feedback file(s) into the bundle")
             else:
                 print("=" * 78 + "\n!! WARN: mask == r2 (no feedback baked in): "
                       + ("the feedback holds no rejected/skipped offers of ours." if a.feedback else
                          "pass --feedback PATH[,PATH...] with our released responses (round 2+).")
                       + "\n!! At the venue the agent may NOT see any feedback at run time.\n" + "=" * 78, flush=True)
-        assemble_gbdt(part, m, pop, cfg, value, rej)
+        assemble_gbdt(part, m, pop, cfg, value, rej, front_cfg)
         extra["config"] = cfg
     else:
         raise SystemExit(f"unknown rung {rung}; have {RUNGS}")
@@ -378,8 +450,8 @@ def build(a):
             p = os.path.join(root, f)
             files[os.path.relpath(p, part)] = md5(p)
     timings["build_total_s"] = round(time.time() - T0, 2)
-    meta = {"requested_rung": rung, "built_rung": built, "stub": rung != built, "data_dir": d,
-            "history_md5": md5(os.path.join(d, "history.parquet")), "limit_s": a.limit, "fast": a.fast,
+    meta = {"requested_rung": rung, "built_rung": built, "stub": rung != built, "data_dir": d_raw,
+            "data_dir_used": d, "history_md5": md5(os.path.join(d_raw, "history.parquet")), "limit_s": a.limit, "fast": a.fast,
             "from": a.from_sub, "git": git_commit(), "built_at_utc": time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime()),
             "timings": timings, "files_md5": files, **extra}
     json.dump(meta, open(os.path.join(part, "BUILD.json"), "w"), indent=1, default=str)

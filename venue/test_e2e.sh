@@ -251,6 +251,58 @@ k = [set(zip(x['user_id'].tolist(), x['item_id'].tolist())) for x in z]
 print([len(s) for s in k]); assert k[0] == k[1] == k[2] and len(k[0]) > 0"
 }
 step mask_variants_same_pairs same_pairs
+# --- data quirks (C6, winston): null ids, string ids, no clicked, event words, history depth ---
+quirk_data() {
+  py - "$D" "$E/qd" <<'PYEOF'
+import json, os, shutil, sys
+import numpy as np, polars as pl
+base, out = sys.argv[1], sys.argv[2]
+h = pl.read_parquet(f"{base}/history.parquet"); c = pl.read_parquet(f"{base}/catalogue.parquet")
+r = [json.loads(x) for x in open(f"{base}/dev_requests.jsonl")]
+def w(name, h, c, r):
+    d = f"{out}/{name}"; os.makedirs(d, exist_ok=True)
+    h.write_parquet(f"{d}/history.parquet"); c.write_parquet(f"{d}/catalogue.parquet")
+    open(f"{d}/dev_requests.jsonl", "w").write("".join(json.dumps(q) + "\n" for q in r))
+m = np.random.default_rng(0).random(h.height) < 0.01
+w("null", h.with_columns(pl.when(pl.Series(m)).then(None).otherwise(pl.col("item_id")).alias("item_id")), c, r)
+rs = [dict(q, user_id=f"u{q['user_id']}", history_item_ids=[f"i{i}" for i in q["history_item_ids"]]) for q in r]
+w("str", h.with_columns(("u" + pl.col("user_id").cast(pl.Utf8)).alias("user_id"),
+                        ("i" + pl.col("item_id").cast(pl.Utf8)).alias("item_id")),
+  c.with_columns(("i" + pl.col("item_id").cast(pl.Utf8)).alias("item_id")), rs)
+w("noclicked", h.filter(pl.col("clicked") == 1).drop("clicked"), c, r)
+w("words", h.with_columns(pl.when(pl.col("clicked") == 1).then(pl.lit("fav")).otherwise(pl.lit("pass"))
+                          .alias("verdict")).drop("clicked"), c, r)
+deep = pl.concat([h.with_columns(pl.col("event_id") + k * 10_000_000, pl.col("timestamp") + k) for k in range(3)])
+w("deep", deep, c, r)
+PYEOF
+}
+step quirk_data quirk_data
+step q_null_r0_full bash "$R/venue/run.sh" r0 "$E/qd/null" "$E/subs/q_null_r0" --limit $LIMIT
+step q_null_r0_all_valid grep_ok "valid offers 300/300" q_null_r0_full
+step q_null_mask bash "$R/venue/run.sh" mask "$E/qd/null" "$E/subs/q_null_mask" --limit $LIMIT
+step q_str_r0 bash "$R/venue/run.sh" r0 "$E/qd/str" "$E/subs/q_str_r0" --limit $LIMIT
+step q_str_mask bash "$R/venue/run.sh" mask "$E/qd/str" "$E/subs/q_str_mask" --limit $LIMIT
+step q_str_original_ids bash -c "head -3 '$E/work/check/'q_str_mask_*/offers.csv | tail -2 | grep -qE '^u[0-9]+,i[0-9]+$'"
+str_fb() {   # string ids + baked mask: our released rows in the ORIGINAL id space
+  py -c "
+import polars as pl, glob
+fb = pl.concat([pl.read_parquet(f) for f in sorted(glob.glob('$E/mk/released/us/r*.parquet'))], how='diagonal_relaxed')
+fb.select(('u' + pl.col('user_id').cast(pl.Utf8)).alias('user_id'), ('i' + pl.col('item_id').cast(pl.Utf8)).alias('item_id'), 'response', 'agent').write_parquet('$E/fb_str.parquet')" || return 1
+  bash "$R/venue/run.sh" mask "$E/qd/str" "$E/subs/q_str_mask_fb" --limit $LIMIT --feedback "$E/fb_str.parquet" || return 1
+  grep -h "front: baked mask [1-9]" "$E/work/check/"q_str_mask_fb_*/agent.log
+}
+step q_str_mask_baked_feedback str_fb
+step q_noclicked_r2_refuses bash -c "! bash '$R/venue/run.sh' r2 '$E/qd/noclicked' '$E/subs/q_nc_r2' --no-check"
+step q_noclicked_one_line bash -c "grep -q '^!! data refused: history has no clicked / response / event column' '$E/logs/q_noclicked_r2_refuses.log' && ! grep -q Traceback '$E/logs/q_noclicked_r2_refuses.log'"
+step q_noclicked_r0_ok bash "$R/venue/run.sh" r0 "$E/qd/noclicked" "$E/subs/q_nc_r0" --limit $LIMIT
+step q_words_refuse_unmapped bash -c "! bash '$R/venue/run.sh' r2 '$E/qd/words' '$E/subs/q_w' --no-check"
+step q_words_mapped bash "$R/venue/run.sh" mask "$E/qd/words" "$E/subs/q_w2" --limit $LIMIT --map "verdict=event,event:fav=accept,event:pass=reject"
+step profile_warns_null bash -c "bash '$R/venue/profile.sh' '$E/qd/null' | grep -q 'WARN .* null item_id'"
+step profile_warns_str bash -c "bash '$R/venue/profile.sh' '$E/qd/str' | grep -q 'WARN item_id values are strings'"
+step profile_warns_noclicked bash -c "bash '$R/venue/profile.sh' '$E/qd/noclicked' | grep -q 'WARN no clicked / response / event column'"
+step profile_short_history bash -c "bash '$R/venue/profile.sh' '$D' | grep -q 'WARN short history: ship r1 (SCENARIOS S7)'"
+step profile_depth_line bash -c "bash '$R/venue/profile.sh' '$D' | grep -qE 'events per user median [0-9.]+ / p10 [0-9.]+, span [0-9.]+ days'"
+step profile_deep_no_short_warn bash -c "out=\$(bash '$R/venue/profile.sh' '$E/qd/deep'); echo \"\$out\" | grep 'history depth'; ! echo \"\$out\" | grep -q 'WARN short history'"
 diag() { local o rc; o=$(bash "$R/venue/run.sh" diagnose 2>&1); rc=$?; echo "$o"
   if [ -f "$R/venue/diagnose.py" ]; then return $rc; fi
   [ $rc = 2 ] && echo "$o" | grep -q "diagnose not in this bundle"; }

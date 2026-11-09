@@ -109,12 +109,20 @@ def own_rejections(fb, self_label="self", own_only=False, colmap=None, eventmap=
                                 f"--map " + ",".join(f"event:{u}=reject" for u in unknown[:3]) + f". {MAP_USAGE}")
         resp = words.replace_strict(known, default=None) == "reject"
         resp = resp.fill_null(False)
-    f = fb.filter(resp).select(pl.col("user_id").cast(pl.Int64, strict=True), pl.col("item_id").cast(pl.Int64,
-                                                                                                    strict=True))
-    f = f.filter(pl.col("item_id") >= 0)
+    f = fb.filter(resp).select("user_id", "item_id").drop_nulls()
+    info["null_rows_dropped"] = int(fb.filter(resp).height - f.height)
+
+    def as_id(s):                     # ints stay ints (whole floats too); anything else keeps its string form
+        if s.dtype.is_integer() or (s.dtype.is_float() and bool(((s % 1) == 0).all())):
+            return s.cast(pl.Int64)
+        return s.cast(pl.Utf8)
+    f = f.with_columns(as_id(f["user_id"]), as_id(f["item_id"]))
+    if f["item_id"].dtype.is_integer():
+        f = f.filter(pl.col("item_id") >= 0)
+    info["string_ids"] = not (f["user_id"].dtype.is_integer() and f["item_id"].dtype.is_integer())
     rej = {}
     for u, i in f.iter_rows():
-        rej.setdefault(int(u), set()).add(int(i))
+        rej.setdefault(u, set()).add(i)
     info.update(pairs=sum(len(s) for s in rej.values()), users=len(rej))
     return rej, info
 

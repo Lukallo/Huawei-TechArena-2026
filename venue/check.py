@@ -249,23 +249,34 @@ def synth_requests(hist_path, n, path):
     reused under new user ids (one request per user id, as the market requires). Returns (n, n_cloned)."""
     import numpy as np
     import polars as pl
-    h = pl.read_parquet(hist_path, columns=["user_id", "item_id", "timestamp", "clicked"])
+    h = pl.read_parquet(hist_path)
+    h = h.filter(pl.col("user_id").is_not_null() & pl.col("item_id").is_not_null())
+    if h["timestamp"].dtype.is_temporal():
+        h = h.with_columns(pl.col("timestamp").dt.epoch("s"))
+    if "clicked" in h.columns:
+        h = h.filter(pl.col("clicked").cast(pl.Int8) == 1)
     t = int(h["timestamp"].max()) + 3600
-    cl = h.filter(pl.col("clicked") == 1).sort(["user_id", "timestamp"]).group_by("user_id", maintain_order=True) \
+    cl = h.sort(["user_id", "timestamp"]).group_by("user_id", maintain_order=True) \
         .agg(pl.col("item_id").tail(20), pl.col("timestamp").tail(20))
-    users = h["user_id"].unique().sort().to_numpy()
+    users = sorted(pl.read_parquet(hist_path, columns=["user_id"])["user_id"].drop_nulls().unique().to_list())
+    numeric = all(isinstance(u, (int, float)) and float(u).is_integer() for u in users)
     rng = np.random.default_rng(0)
-    base = np.sort(rng.choice(users, min(n, len(users)), replace=False))
-    extra = rng.choice(users, max(0, n - len(users)), replace=True)
-    next_id = int(users.max()) + 1
+    pick = rng.choice(len(users), min(n, len(users)), replace=False)
+    extra = rng.choice(len(users), max(0, n - len(users)), replace=True)
+    next_id = int(max(users)) + 1 if numeric else 0
     hh = {u: (i, s) for u, i, s in cl.iter_rows()}
     with open(path, "w") as f:
-        for k, src in enumerate(np.r_[base, extra]):
-            uid = int(src) if k < len(base) else next_id + k - len(base)
-            i, s = hh.get(int(src), ([], []))
+        for k, j in enumerate(np.r_[np.sort(pick), extra]):
+            src = users[int(j)]
+            if k < len(pick):
+                uid = int(src) if numeric else src
+            else:
+                uid = next_id + k - len(pick) if numeric else f"{src}~{k}"
+            i, s = hh.get(src, ([], []))
+            i = [int(x) if isinstance(x, float) and x.is_integer() else x for x in i]
             f.write(json.dumps({"request_id": f"chk_{k:07d}", "round": 1, "user_id": uid, "timestamp": t,
-                                "history_item_ids": list(map(int, i)), "history_timestamps": list(map(int, s))}) + "\n")
-    return len(base) + len(extra), len(extra)
+                                "history_item_ids": i, "history_timestamps": [int(x) for x in s]}) + "\n")
+    return len(pick) + len(extra), len(extra)
 
 
 def import_report(log_path, top=8):
@@ -277,6 +288,46 @@ def import_report(log_path, top=8):
             rows.append((int(m.group(2)) / 1e6, m.group(4)))
     rows.sort(reverse=True)
     return sum(r[0] for r in rows), rows[:top]
+
+
+def _key(v):
+    """Id in its original form, as a string key (whole floats as ints): ints and strings both work."""
+    if v is None:
+        return None
+    if isinstance(v, float) and v.is_integer():
+        v = int(v)
+    return str(v)
+
+
+def parse_offers_any(path, users, item_keys, n_items):
+    """sim.parse_offers rules in the ORIGINAL id space (string ids allowed): complete lines only, an optional header,
+    first valid line per user counts; an item is valid if the catalogue (else the history) has it, or it is an int in
+    0..n_items-1. Returns ({user: (item, None, None)}, n_invalid)."""
+    import csv
+    got, bad = {}, 0
+    if not os.path.exists(path):
+        return got, bad
+    text = open(path, newline="", errors="replace").read()
+    if text and not text.endswith("\n"):
+        text = text[: text.rfind("\n") + 1]
+    for k, row in enumerate(csv.reader(text.splitlines())):
+        if not row or (k == 0 and row[0].strip().lower() == "user_id"):
+            continue
+        if len(row) < 2:
+            bad += 1
+            continue
+        u, i = row[0].strip(), row[1].strip()
+        try:
+            u = _key(float(u)) if u.replace(".", "", 1).lstrip("-").isdigit() else u
+            i = _key(float(i)) if i.replace(".", "", 1).lstrip("-").isdigit() else i
+        except ValueError:
+            pass
+        ok_item = i in item_keys or (i.lstrip("-").isdigit() and 0 <= int(i) < n_items)
+        if u not in users or not ok_item or u in got:
+            bad += 1
+            continue
+        got[u] = (i, None, None)
+    return got, bad
 
 
 def model_share(log_path):
@@ -393,10 +444,13 @@ def main():
         sim.empty_feedback().write_parquet(fb)
     run_sub = os.path.join(cw, "sub")
     shutil.copytree(sub, run_sub)
-    users = {json.loads(x)["user_id"] for x in open(req) if x.strip()}
+    users = {_key(json.loads(x).get("user_id")) for x in open(req) if x.strip()} - {None}
     import polars as pl
     cat = os.path.join(data, "catalogue.parquet")
-    n_items = int(pl.read_parquet(cat if os.path.exists(cat) else hist, columns=["item_id"])["item_id"].max()) + 1
+    items = pl.read_parquet(cat if os.path.exists(cat) else hist, columns=["item_id"])["item_id"].drop_nulls()
+    item_keys = {_key(v) for v in items.unique().to_list()}
+    num = [int(k) for k in item_keys if k.lstrip("-").isdigit()]
+    n_items = max(num) + 1 if num else 0
 
     # 4) the timed, isolated dry run (the gate)
     pre = netns_prefix()
@@ -407,7 +461,7 @@ def main():
     out = os.path.join(cw, "offers.csv")
     log = os.path.join(cw, "agent.log")
     el, st = run_isolated(run_sub, req, hist, fb, out, limit, a.cores, log, cw)
-    got, bad = sim.parse_offers(out, users, n_items)
+    got, bad = parse_offers_any(out, users, item_keys, n_items)
     cov = len(got) / max(len(users), 1)
     score_row.update(wall_s=f"{el:.2f}", coverage=f"{cov:.4f}")
     print(f"dry run ({iso}): status {st}  wall {el:.2f}s of limit {limit:g}s ({el / limit:.0%})  valid offers "

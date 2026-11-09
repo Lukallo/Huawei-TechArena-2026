@@ -60,12 +60,20 @@ from toolkit.anytime import Stage, run_anytime  # noqa: E402
 
 m = vo.load_native(_here)
 offer.set_model(m)
+bad = (fallback < 0) | (fallback >= m.n_items)      # a last click on an item outside the catalogue we know
+if bad.any():
+    fallback[bad] = int(m.st["pop_order"][0])
+    ol.write_offers(a.out, users, fallback)
+    print(f"stage0: {int(bad.sum())} fallback items outside the known catalogue replaced by the top item", flush=True)
 cal = json.load(open(os.path.join(_here, cfg["calib"]))) if cfg.get("calib") else None
 hs = vo.histories(req)
 rej = {}
 if cfg["policy"] == "mask":
-    if cfg.get("baked_mask"):       # baked at build time: works with no runtime feedback at all
-        with np.load(os.path.join(_here, cfg["baked_mask"]), allow_pickle=False) as z:
+    # baked at build time: works with no runtime feedback at all (string user ids: the front translated it)
+    bm = os.environ.get("VENUE_BAKED_MASK") or (os.path.join(_here, cfg["baked_mask"]) if cfg.get("baked_mask")
+                                                else None)
+    if bm and os.path.exists(bm):
+        with np.load(bm, allow_pickle=False) as z:
             for u, i in zip(z["user_id"].tolist(), z["item_id"].tolist()):
                 rej.setdefault(int(u), set()).add(int(i))
     # plus whatever feedback the harness passes now (union), under the same label rules as the build (never fatal)

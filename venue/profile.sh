@@ -43,5 +43,25 @@ D="$(cd "$1" && pwd)" || exit 2
 T0=$(now)
 cd "$REPO" && "$PY" -m toolkit.load "$D" 2>&1 | tee "$WORK/logs/profile.txt"
 rc=${PIPESTATUS[0]}
+# market-format checks: history depth (events per user, span) and the data quirks the rungs handle or refuse
+H="$D/history.parquet"; [ -f "$H" ] || H="$D/public/history.parquet"
+if [ -f "$H" ]; then
+  "$PY" - "$H" "$(dirname "$H")/dev_requests.jsonl" <<'EOF' 2>&1 | tee -a "$WORK/logs/profile.txt"
+import sys, os
+sys.path.insert(0, os.path.join(os.environ.get("REPO_DIR", "."), "venue", "agents"))
+import datanorm as dn
+try:
+    f = dn.inspect(sys.argv[1], sys.argv[2], depth=True)
+except Exception as e:  # profiling must never crash the setup slot
+    print(f"WARN cannot inspect {sys.argv[1]}: {type(e).__name__}: {e}")
+    sys.exit(0)
+print("== market-format checks (" + sys.argv[1] + ")")
+print(dn.depth_line(f))
+for ln in dn.warn_lines(f):
+    print(ln)
+print("label column: " + str(f.get("clicked_source")) + "; ids: user " + str(f.get("user_id_kind")) + ", item "
+      + str(f.get("item_id_kind")))
+EOF
+fi
 echo "== profile: exit $rc in $(since $T0)s; saved $WORK/logs/profile.txt"
 exit $rc
