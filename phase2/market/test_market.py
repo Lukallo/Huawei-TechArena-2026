@@ -40,6 +40,34 @@ def cli(*args):
     return subprocess.run([sys.executable, os.path.join(HERE, "run_round.py"), *args], capture_output=True, text=True)
 
 
+def harness_kill_tests(kill):
+    """eval_policies.report: a policy killed at --limit scores its fallback offers, so every table / paired-diff /
+    rival row of it says INVALID and it is never ranked. The status string is the one sim wrote for the slow agent."""
+    import eval_policies as ep
+    seeds, pols = [0, 1], ["baseline", "fast", "killed"]
+    rows = []
+    for p, s, r in [(p, s, r) for p in pols for s in seeds for r in range(1, 5)]:
+        es = {"baseline": 0.30, "fast": 0.35, "killed": 0.60}[p] + 0.01 * s    # the fallback would top the table
+        status = kill if (p == "killed" and s == 1 and r == 3) else "ok"         # one killed run is enough
+        rows += [(p, s, r, "us", es, es, status), (p, s, r, "rival_A", 0.2, 0.2, "ok")]
+    out = ep.report(rows, pols, seeds)
+    txt = "\n".join(out)
+    kl = [ln for ln in out if "killed" in ln]
+    check("eval_policies: killed run detected from sim's own status", ep.killed_policies(rows) == {"killed"}, kill)
+    check("eval_policies: every row of a killed policy says INVALID, no share printed",
+          len(kl) == 4 and all(ep.INVALID in ln for ln in kl) and "0.60" not in txt and "0.61" not in txt,
+          " | ".join(kl))
+    rank = next(ln for ln in out if ln.startswith("ranking"))
+    check("eval_policies: killed policy excluded from the ranking", rank.split(";")[0].count("killed") == 0
+          and rank.index("fast") < rank.index("baseline") and "excluded" in rank, rank)
+    check("eval_policies: valid rows unchanged", any(ln.startswith("paired diff fast - baseline: per seed")
+                                                     and "+0.0500" in ln for ln in out))
+    out2 = ep.report(rows, ["killed", "baseline", "fast"], seeds)   # killed policy as the paired baseline
+    pd = [ln for ln in out2 if ln.startswith("paired diff")]
+    check("eval_policies: killed baseline -> every paired diff INVALID", len(pd) == 2 and
+          all(ep.INVALID in ln for ln in pd), " | ".join(pd))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--tmp", default=None)
@@ -92,6 +120,7 @@ def main():
     t = time.time()
     res = rows(sim.run_round(m2, 1, bad, verbose=False))
     el = time.time() - t
+    slow_status = res["slow"]["status"]          # the KILL@limit string sim writes (eval_policies tests reuse it)
     check("slow agent killed at the limit; its complete rows count, the cut line does not",
           res["slow"]["status"].startswith("KILL@limit") and res["slow"]["n_offers"] == 100
           and 3.9 <= res["slow"]["elapsed_s"] <= 6, f"{res['slow']['status']} {res['slow']['elapsed_s']}s "
@@ -152,6 +181,7 @@ def main():
     check("dry run reports a timeout", "KILL@limit" in p.stdout, p.stdout.strip())
     p = cli("status", "--market", m3)
     check("status prints results", p.returncode == 0 and len(p.stdout.splitlines()) == 1 + 2 * 5)
+    harness_kill_tests(slow_status)
 
     # 7. --from-synth (a make_synth.py folder)
     sd = a.synth
