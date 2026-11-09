@@ -4,6 +4,9 @@
 overlaps prep, so **the deck must be complete before Round 4**. Plan for ~15 min of talk plus Q&A, **delivered by
 Luka alone if needed.** Fill every `[SAT NIGHT]` slot from the logs on Saturday night; nothing is typed from memory.
 Every number on a slide needs a source: a round log, a feedback file, or `ledger.jsonl`.
+**Jury framing (field scan, 9 Nov):** Huawei values "efficient over sophisticated" and clear trade-off reasoning, so the
+deck leads with the **baseline → gain ladder** (r0 → r1 → r2 → mask, each with its measured gain) and the **runtime budget**
+(fresh-process seconds vs the limit), not the model zoo. "Top 6" vs "Top 8" finalists is unconfirmed: plan for either.
 
 | # | Slide (≈1.5 min each) | Content | Fill from |
 |---|---|---|---|

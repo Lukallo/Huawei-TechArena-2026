@@ -59,6 +59,11 @@ Consequences:
   built from Friday onwards and filled with results on Saturday night, not Sunday afternoon.
 - **Breaks are compute.** Every round boundary and meal break is a chance to run long jobs, if the VM allows it. Ask on Saturday morning.
 - **The 20-min setup slot is tight.** If bootstrap fails, Plan B (scp tarball + wheelhouse) starts at 11:20, not later.
+- **Field scan (zero, ops `projects/huawei/2026-11-09_field-scan.md` @ ec2d473; public sources):** the 2025 final winners
+  switched CPU → GPU *during* the final, so keep the GPU rung (CatBoost/XGBoost GPU) ready, not just documented. Huawei says
+  it values "efficient over sophisticated": a strong baseline, then measured iteration, tested assumptions, clear trade-offs.
+  The 2024 jury praised clear communication. 2022's Irish edition was also a recommender task (ads CTR, AUC + GAUC).
+  **Unconfirmed:** the public page says "Top 8" before the talks; the organiser email says top 6 (asked in Luka's rules email).
 
 ## 0b. Round plan (default; adjust once the scoring is known). Revised 9 Nov after the red-team review
 | Round | Aim | Ship |
@@ -78,7 +83,7 @@ Consequences:
 | R3 | + SASRec score as a feature / blend member | +30 min | Long ordered histories, strong sequential patterns. **9 Nov: blend FAILED its gate on synthetic data (PR #43). Not in the default ladder until it passes on real sequence data** |
 | R4 | + MNL choice model (slatenet) for P(choose ours \| the set offered) | +30 min | Once round 1 responses show the user choosing between offers (always, by the format) |
 | Policy | **DEFAULT `laneA_mask`** (market-v3 sweep, 9 Nov, PR #47): offer R2's best item, minus items this user already rejected or skipped from us | ready-made | **Every round.** Best median and near-best worst case across 23 simulated worlds. Masking beats plain R2 against copies of our own model on 6/6 seeds |
-| Switch rules | (1) identical offers earn **nobody** anything, or rivals offer our best item to ≥90 % of users → `laneA_mnlclone` (2nd/3rd item if uncontested) or a different model; (2) the **fastest** answer wins ties → ship the cheapest valid offer first; (3) items carry **values** → maximise value × p; (4) **never** add the future-value bonus (it lost −0.03 to −0.17) | — | Decided from the Challenge Introduction answers + the round-1 diagnostic |
+| Switch rules | (1) identical offers earn **nobody** anything, or rivals offer our best item to ≥90 % of users → `laneA_mnlclone` (2nd/3rd item if uncontested) or a different model; (2) the **fastest** answer wins ties → stay on `mask` (it beat re-offer and popularity vs bots); `r1 --fast` only if we also collide on ≥ 50 % of requests (clones); **never** pure popularity (0.06–0.10 vs 0.41–0.62; winston, PR #45); (3) the **rules** say a pick earns the item's value → maximise value × p; (4) **never** add the future-value bonus (it lost −0.03 to −0.17) | — | Decided by hand from the Challenge Introduction answers; the round-1 diagnostic is advisory only (prints CANDIDATE lines, never switches) |
 | Learner | Stateless IPS learner + ε in rounds 1–2 | 20 min | **Optional, not default:** at ~1000 requests per round it never beat `laneA_mask` (median −0.001 to −0.003; pre-registered check). Use it only if the request count is far larger |
 
 Blends beat heroes (Phase 1: blend +0.0015, a hero model −0.0022). Ship rank-averaged blends of rungs that pass the gate.
@@ -92,7 +97,7 @@ Blends beat heroes (Phase 1: blend +0.0015, a hero model −0.0022). Ship rank-a
 | S4 | **Slate (top-k) instead of a single offer** | Policy → top-k by expected wins; MNL handles the set | Diversity penalty within the slate |
 | S5 | **Plain click/AUC prediction** (Phase 1-like) | R2 directly, Phase 1 recipe | Blend R2 + R3 |
 | S6 | **Real-world-like data** ("listener" → music/streaming: skips, play time, artist/genre) | `python -m toolkit.load DATA` profile; map to (user, item, time, response); metadata = item-group features | Item metadata replaces the Phase 1 taxonomy features; SASRec helps more on sessions |
-| S7 | **Many cold users/items** in the new data | Popularity by segment + metadata kNN | Weight R0 higher for users with <3 events. **If the whole history spans ≤3 days at normal density, R2 is near chance (AUC 0.50–0.57, scorer-v2 test): ship R1 (re-offer recent + co-click), not R2** |
+| S7 | **Many cold users/items** in the new data | Popularity by segment + metadata kNN | Weight R0 higher for users with <3 events. **If the whole history spans ≤3 days at normal density, R2 is near chance (AUC 0.50–0.57, scorer-v2 test): ship R1 (re-offer recent + co-click), not R2.** Thin histories (median < 10 events/user) are ambiguous: real KuaiRand (6.5/user, leak-fixed) favoured recent-first by ~0.04 share (muthur B2), but our synthetic data (median 8) favours lane A. So stay on `mask` and compare R1 vs mask on the round-1 responses. `profile.sh` prints WARN (span) / NOTE (thin) |
 | S8 | **Data too big for RAM / slow** | polars lazy + sample users for development; train on full only at the end | GPU GBDT if the smoke test says it's ≥2× faster |
 | S9 | **Very tight time limit**, or model loading counts | Ship order: R0 for everyone first, then upgrade users in order (anytime) | Smaller bag; precompute nothing heavy at load; CPU-safe path |
 | S10 | **Inference VM has no GPU** | Every shipped model must predict on CPU in time (tested Fri) | Never ship a GPU-only path |
