@@ -1,0 +1,16 @@
+# Nuanced metrics for measuring unintended bias with real data for text classification (Subgroup / BPSN / BNSP AUC)
+> **Lane status (17:22 UTC): the EB / posterior-variance rank-transform lane (A2) is CLOSED by the fleet (null on all train halves; cold gap is separability, not scale). Kept as a record of what the reference tree contains; do not spend compute on the recipe below.**
+- **Authors / venue / year:** Daniel Borkan, Lucas Dixon, Jeffrey Sorensen, Nithum Thain, Lucy Vasserman / WWW 2019 Companion / 2019 (arXiv 1903.04561)
+- **URL:** https://arxiv.org/abs/1903.04561 (HTML read)
+- **Found via:** backward ref of Kallus & Zhou 2019 xAUC (level 1 of the AUC-decomposition cluster; Kallus-Zhou itself is already summarised in L4_xauc_cross_group.md)
+- **Topic lane:** 4 AUC calibration
+## 3-line takeaway
+1. For a subgroup g with D_g^+, D_g^- and background D^+, D^-, define Subgroup AUC = AUC(D_g^- + D_g^+), BPSN AUC = AUC(D^+ + D_g^-) (background positives vs subgroup negatives: low when subgroup negatives score too HIGH), BNSP AUC = AUC(D^- + D_g^+) (low when subgroup positives score too LOW).
+2. Average Equality Gaps: AEG_neg = 1/2 - MWU(D_g^-, D^-)/(|D_g^-||D^-|), AEG_pos likewise for positives: a signed Mann-Whitney statistic measuring whether the subgroup's negatives (positives) are shifted up or down relative to background negatives (positives); zero means the two score distributions are interchangeable.
+3. Read together, the three AUCs tell whether a subgroup's errors are false positives (BPSN low) or false negatives (BNSP low), which no single global AUC reveals; they are the off-diagonal blocks of the Sudjianto-Liu decomposition for a 2-cluster split.
+## Relevance to our problem
+Operationalises the two cross blocks we care about with g = cold users: BPSN = warm clicks vs cold non-clicks (is the cold score scale too high / too spread?), BNSP = cold clicks vs warm non-clicks (too low / too compressed?). Any variance-aware shrink (A2, PER, heteroscedastic calibration) moves BPSN and BNSP in OPPOSITE directions by construction (compressing cold rows toward the mean raises BPSN for cold negatives above the mean and lowers BNSP for cold positives above it), so the net global effect is the w-weighted sum and must be read on both. AEG_pos/AEG_neg are the right one-number tests of "no level error" per group: ALREADY_TRIED says per-stratum logistic recal found no level error - AEG on clicked and non-clicked rows separately, by history bin, would confirm that for both label classes (a shift present in one class but not the other is a SLOPE error, which affine recal fixes but which our GBDT may already absorb).
+## Testable in <=3 h on GBDT + posterior-taste features?
+**yes (diagnostic, 30 min).** Recipe: for g in {n_hist=0, 1-2, 3-5, 6+}: compute Subgroup, BPSN, BNSP AUC and AEG_pos, AEG_neg of the blend on half A and half B (sklearn roc_auc_score / scipy mannwhitneyu on <=530k rows). Repeat for every candidate transform (A2, PER-closed-form, heteroscedastic calibration, r-values). Ship only transforms where the weighted sum over blocks is positive on BOTH halves and |AEG| does not grow.
+## Expected effect on global AUC and risk
+0 direct (diagnostic); prevents shipping a cold-fix that wins Subgroup AUC and loses BPSN. Risk: none.

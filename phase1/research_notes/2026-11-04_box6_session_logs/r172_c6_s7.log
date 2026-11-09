@@ -1,0 +1,60 @@
+[     0s] [mem start] free 234.46 GB, rss 0.00 GB, peak 0.00 GB
+[     0s] R172 twin CUT 1737849600: 588,873 real events < cut, 9,952,473 history rows
+[     2s] real: events 588,873; repeat slots 0.0258; repeat CTR 0.2935; has-click 0.6289
+[     2s]   rank law L=5: real [0.28  0.229 0.21  0.164 0.118] vs truncated rho [0.263 0.228 0.193 0.169 0.148]
+[     2s]   rank law L=10: real [0.19  0.141 0.134 0.136 0.091 0.092 0.074 0.054 0.047 0.043] vs truncated rho [0.176 0.153 0.129 0.113 0.099 0.085 0.074 0.064 0.056 0.05 ]
+[     2s]   repeat rate by L: [0.     0.0223 0.0244 0.024  0.0239 0.0243 0.0258 0.0246 0.0259 0.0245
+ 0.0247 0.0266 0.0248 0.0251 0.0259 0.0263 0.0261 0.0262 0.0264 0.0257
+ 0.0262]
+[     2s]   rho(L=20): [0.14  0.122 0.103 0.09  0.079 0.068 0.059 0.051 0.044 0.039 0.034 0.03
+ 0.026 0.024 0.02  0.018 0.016 0.014 0.012 0.01 ]
+[     7s] groups: sizes [2258  542 2811 2916  696  895 1320 4226 1106 1239 4197 5008 1128 1019
+  941 2801  814 6413  831 8839]; impression shares [0.057 0.022 0.056 0.072 0.035 0.025 0.032 0.08  0.022 0.028 0.072 0.091
+ 0.023 0.029 0.048 0.052 0.016 0.094 0.031 0.115]
+[     7s] Dirichlet-multinomial concentration alpha0 32.352 (mean pi entropy check below)
+[     7s]   true pi: mean max share 0.190; real empirical (n>=200) 0.212
+[     8s] warm-up clicks (deduplicated real log, ts < T0): 575,915 for 51,036 users
+[     8s] real targets {'has': 0.6288503633211235, 'rep': 0.2934653856277968, 'xvar': 0.019752178870829536}
+[     8s] [mem after fit] free 231.69 GB, rss 0.00 GB, peak 0.00 GB
+[     9s] real [B] shift: within-group +0.0885, between +0.1658
+[     9s] [mem kappa 0.0] free 231.79 GB, rss 0.00 GB, peak 0.00 GB
+[    34s]   twin kappa 0.0: within-group shift +0.0789, between +0.1582
+[    34s] [mem kappa 4.0] free 232.12 GB, rss 0.00 GB, peak 0.00 GB
+[    66s]   twin kappa 4.0: within-group shift +0.1064, between +0.1449
+[    66s] kappa fitted (linear in shift): 1.40
+[    67s] real [B] AUCs: {'taste': 0.7970735415788176, 'ef': 0.5741581005911035, 'grp': 0.572902563468076, 'win': 0.5142851461598478, 'shift_in': 0.08829414001220531, 'shift_btw': 0.16566122820976892}
+[    67s] Vhat cos with truth 0.8330
+[    67s] [mem before choice calibration] free 231.20 GB, rss 0.00 GB, peak 0.00 GB
+[   123s] slates drawn (kappa 1.40): train (588873, 10), warm (575915, 10)
+[   133s] [mem iter 0] free 232.16 GB, rss 0.00 GB, peak 0.00 GB
+[   144s] iter 0: P {"beta": 5.75, "a": 0.5, "b": 1.0, "gamma": 0.455, "c0": 3.519, "sigma": 0.611}
+[   144s]    twin  has 0.6306 (real 0.6289)  repeat CTR 0.3021 (0.2935)  repeat slots 0.0268 (0.0258)
+[   144s]    [B] twin {"taste": 0.7698, "ef": 0.557, "grp": 0.563, "win": 0.5039, "shift_in": 0.0816, "shift_btw": 0.1567}
+[   144s]    [B] real {"taste": 0.7971, "ef": 0.5742, "grp": 0.5729, "win": 0.5143, "shift_in": 0.0883, "shift_btw": 0.1657}
+[   144s] [mem iter 1] free 231.94 GB, rss 0.00 GB, peak 0.00 GB
+[   155s] iter 1: P {"beta": 6.974, "a": 0.579, "b": 3.706, "gamma": 0.087, "c0": 4.171, "sigma": 0.635}
+[   155s]    twin  has 0.6298 (real 0.6289)  repeat CTR 0.2974 (0.2935)  repeat slots 0.0258 (0.0258)
+[   155s]    [B] twin {"taste": 0.7912, "ef": 0.5677, "grp": 0.5642, "win": 0.5168, "shift_in": 0.0815, "shift_btw": 0.1567}
+[   155s]    [B] real {"taste": 0.7971, "ef": 0.5742, "grp": 0.5729, "win": 0.5143, "shift_in": 0.0883, "shift_btw": 0.1657}
+[   155s] [mem iter 2] free 232.95 GB, rss 0.00 GB, peak 0.00 GB
+[   166s] iter 2: P {"beta": 7.256, "a": 0.657, "b": 3.158, "gamma": -0.009, "c0": 4.297, "sigma": 0.637}
+[   166s]    twin  has 0.6287 (real 0.6289)  repeat CTR 0.2923 (0.2935)  repeat slots 0.0258 (0.0258)
+[   166s]    [B] twin {"taste": 0.7984, "ef": 0.5684, "grp": 0.5691, "win": 0.5096, "shift_in": 0.0815, "shift_btw": 0.1568}
+[   166s]    [B] real {"taste": 0.7971, "ef": 0.5742, "grp": 0.5729, "win": 0.5143, "shift_in": 0.0883, "shift_btw": 0.1657}
+[   166s] [mem iter 3] free 234.16 GB, rss 0.00 GB, peak 0.00 GB
+[   176s] iter 3: P {"beta": 7.191, "a": 0.694, "b": 4.685, "gamma": -0.04, "c0": 4.369, "sigma": 0.637}
+[   176s]    twin  has 0.6289 (real 0.6289)  repeat CTR 0.2933 (0.2935)  repeat slots 0.0259 (0.0258)
+[   176s]    [B] twin {"taste": 0.7925, "ef": 0.5772, "grp": 0.574, "win": 0.5186, "shift_in": 0.0815, "shift_btw": 0.1566}
+[   176s]    [B] real {"taste": 0.7971, "ef": 0.5742, "grp": 0.5729, "win": 0.5143, "shift_in": 0.0883, "shift_btw": 0.1657}
+[   176s] [mem iter 4] free 234.10 GB, rss 0.00 GB, peak 0.00 GB
+[   186s] iter 4: P {"beta": 7.418, "a": 0.683, "b": 3.599, "gamma": -0.056, "c0": 4.399, "sigma": 0.639}
+[   186s]    twin  has 0.6290 (real 0.6289)  repeat CTR 0.2926 (0.2935)  repeat slots 0.0258 (0.0258)
+[   186s]    [B] twin {"taste": 0.8004, "ef": 0.5721, "grp": 0.5716, "win": 0.5135, "shift_in": 0.0815, "shift_btw": 0.1569}
+[   186s]    [B] real {"taste": 0.7971, "ef": 0.5742, "grp": 0.5729, "win": 0.5143, "shift_in": 0.0883, "shift_btw": 0.1657}
+[   186s] [mem iter 5] free 234.13 GB, rss 0.00 GB, peak 0.00 GB
+[   196s] iter 5: P {"beta": 7.256, "a": 0.695, "b": 3.811, "gamma": -0.04, "c0": 4.346, "sigma": 0.636}
+[   196s]    twin  has 0.6291 (real 0.6289)  repeat CTR 0.2932 (0.2935)  repeat slots 0.0258 (0.0258)
+[   196s]    [B] twin {"taste": 0.7962, "ef": 0.5751, "grp": 0.5721, "win": 0.5143, "shift_in": 0.0814, "shift_btw": 0.157}
+[   196s]    [B] real {"taste": 0.7971, "ef": 0.5742, "grp": 0.5729, "win": 0.5143, "shift_in": 0.0883, "shift_btw": 0.1657}
+[   196s] [mem end] free 234.25 GB, rss 0.00 GB, peak 0.00 GB
+[   196s] saved

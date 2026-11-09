@@ -1,0 +1,21 @@
+/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/box/box6_r84d_dena.py:52: DeprecationWarning: `is_in` with a collection of the same datatype is ambiguous and deprecated.
+Please use `implode` to return to previous behavior.
+
+See https://github.com/pola-rs/polars/issues/22149 for more information.
+  cnt = d.group_by("event").len(); d = d.filter(pl.col("event").is_in(cnt.filter(pl.col("len") == 10)["event"])).sort("event", "rowid")
+[   35s] train frames 6: 421,040 events, 329 cols; val 47,928 events
+[  133s] features 368 (+39 missing flags)
+/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/.venv/lib64/python3.9/site-packages/torch/nn/modules/transformer.py:392: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  warnings.warn(
+[  490s] epoch 1/8 loss 1.72853 (356s)  frame-val AUC 0.81398
+[  820s] epoch 2/8 loss 1.69354 (329s)  frame-val AUC 0.81435
+[ 1079s] epoch 3/8 loss 1.68758 (259s)  frame-val AUC 0.81410
+[ 1362s] epoch 4/8 loss 1.67864 (282s)  frame-val AUC 0.81129
+[ 1744s] epoch 5/8 loss 1.65973 (382s)  frame-val AUC 0.80523
+[ 2117s] epoch 6/8 loss 1.61909 (373s)  frame-val AUC 0.79067
+[ 2338s] epoch 7/8 loss 1.56269 (221s)  frame-val AUC 0.77895
+[ 2540s] epoch 8/8 loss 1.52625 (202s)  frame-val AUC 0.77488
+[ 2541s] pool val rows matched 0.9999
+[ 2541s] filled 70 missing pool rows (same-minute tie-breaks, as box5) with the median
+[ 2541s] pool-order val AUC 0.77488 -> box/work/r84d/r84_val_seed0.npy
+R84_DONE

@@ -1,0 +1,1 @@
+R157 box5 SWAP-proxy on P7: corr(M, P7) 0.9937; select [+0.000019 +0.000034] | confirm [+0.000036 +0.000018] | 4-half +0.000027; g [0.0175, 0.0125, 0.0125, 0.0175]; confirm-boot P 0.905 p10 +0.000001 -> PASS (val)

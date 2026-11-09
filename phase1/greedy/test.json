@@ -1,0 +1,7 @@
+{"out": "submission_greedy_test.csv", "steps": 20,
+ "families": [
+  {"name": "bag_old", "val": "$DATA_DIR/s4_pva_bag.npy", "final": "$DATA_DIR/l1/gbdt_ev.npy"},
+  {"name": "bag_lw", "val": "$DATA_DIR/s4lw_pva_bag.npy", "final": "$DATA_DIR/l1/lw_k14_ev.npy", "val_rows": "$DATA_DIR/s4lw_Rva.npy"},
+  {"name": "mnl", "val": "$DATA_DIR/s4_mnl_va_seed*.npy", "final": "$DATA_DIR/mnl_ev_seed*.npy"},
+  {"name": "emb", "val": "$DATA_DIR/s4_emb_va_seed0.npy", "final": "x"}
+ ]}

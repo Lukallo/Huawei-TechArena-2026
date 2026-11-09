@@ -1,0 +1,10 @@
+cut 1737849600: prior events 392,831 (a 1.058 b 0.610, pop rate 0.6342), window events 196,042 over 43,955 users
+d6 h1 k2: nonzero 0.8869 sd 0.1321 mean -0.00132 md5 9c2928ab
+d6 h1 k5: nonzero 0.8869 sd 0.0808 mean -0.00076 md5 54f33ce6
+d6 h3 k2: nonzero 0.8869 sd 0.1490 mean -0.00162 md5 4272f0f9   <- REGISTERED
+d6 h3 k5: nonzero 0.8869 sd 0.0952 mean -0.00095 md5 56a19adf
+cut 1737936000: prior events 490,420 (a 1.238 b 0.718, pop rate 0.6330), window events 196,404 over 43,964 users
+ev h1 k2: nonzero 0.8169 sd 0.1224 mean -0.00014 md5 899d7bb3 | eval-order d16db80c
+ev h1 k5: nonzero 0.8169 sd 0.0723 mean -0.00009 md5 cbcce6de | eval-order 4ce2557f
+ev h3 k2: nonzero 0.8169 sd 0.1404 mean -0.00007 md5 e588f213 | eval-order fa029f53   <- REGISTERED
+ev h3 k5: nonzero 0.8169 sd 0.0865 mean -0.00009 md5 5a0d466f | eval-order 157c791f

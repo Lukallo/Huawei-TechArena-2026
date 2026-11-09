@@ -1,0 +1,18 @@
+/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/.venv/lib64/python3.9/site-packages/torch/nn/modules/transformer.py:392: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  warnings.warn(
+epoch 1/8 loss 1.69931 (94s)  val AUC 0.83528
+epoch 2/8 loss 1.66095 (93s)  val AUC 0.83552
+epoch 3/8 loss 1.65894 (96s)  val AUC 0.83570
+epoch 4/8 loss 1.65699 (99s)  val AUC 0.83592
+epoch 5/8 loss 1.65526 (99s)  val AUC 0.83580
+epoch 6/8 loss 1.65350 (98s)  val AUC 0.83601
+epoch 7/8 loss 1.65177 (95s)  val AUC 0.83607
+epoch 8/8 loss 1.65071 (93s)  val AUC 0.83613
+Traceback (most recent call last):
+  File "/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/box/box3_mnlx.py", line 17, in <module>
+    exec(compile(src, "r5b_slatenet_expo.py+env", "exec"), {"__name__": "__main__", "__file__": sys.argv[0]})
+  File "r5b_slatenet_expo.py+env", line 190, in <module>
+  File "/home/dcvetkovic/work/perftest/Huawei-TechArena-2026/.venv/lib64/python3.9/site-packages/numpy/lib/_npyio_impl.py", line 455, in load
+    fid = stack.enter_context(open(os.fspath(file), "rb"))
+FileNotFoundError: [Errno 2] No such file or directory: 'box/work/i2c_k20_d6/d6_pva_lgb.npy'
+[box6_peak] exit 1  wall 816s  peak RSS 5.3 GB  cmd .venv/bin/python box/box3_mnlx.py val

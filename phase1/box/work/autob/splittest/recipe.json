@@ -1,0 +1,14 @@
+{
+ "variant": "splittest",
+ "g": {
+  "swap": 0.07,
+  "tst.m": 0.01,
+  "tst.w": 0.02
+ },
+ "src": {},
+ "swap": [
+  "fm_f24 (NOSWAP)"
+ ],
+ "winsor": "1",
+ "kept_json": "box/work/box3/repro/kept_combo14a_local.json"
+}

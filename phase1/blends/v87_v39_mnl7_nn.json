@@ -1,0 +1,22 @@
+{
+  "name": "v87_v39_mnl7_nn",
+  "note": "v85 weights with 10% of the BCE SlateNet seeds (v68 used them at 0.25 for +0.00007 over v39).",
+  "out": "submission_v87_v39_mnl7_nn.csv",
+  "components": [
+    {
+      "name": "v39",
+      "final": "submission_v39_grand.csv",
+      "weight": 0.45
+    },
+    {
+      "name": "mnl7",
+      "final": "$DATA_DIR/mnl*_ev_seed*.npy",
+      "weight": 0.45
+    },
+    {
+      "name": "nn",
+      "final": "$DATA_DIR/nn_ev_seed*.npy",
+      "weight": 0.1
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+A	B	type	val_insample	honest	public	pub_noise_sd	z_pub_vs_honest
+box2_combo9	box2_combo8	blend	0.000053		-0.000008	0.000047	-1.297616
+box2_combo10bag4	box2_combo8	blend(bag)	0.000147		-0.000031	0.000092	-1.935116
+box2_combo13s	box2_combo8	blend	0.000249		0.000203	0.000141	-0.324681
+box2_combo14a	box2_combo13s	blend+f24 (user posterior)	0.000102	0.000100	0.000076	0.000089	-0.268525
+box2_combo14b	box2_combo14a	blend	0.000029	0.000020	-0.000001	0.000033	-0.635440
+box2_PROBE_P1	box2_combo14a	user posterior (tempered f24 swap)	0.000031		-0.000006	0.000040	-0.925465
+box2_PROBE_P2	box2_combo14a	event-level rate (R102)	0.000043	0.000030	0.000043	0.000041	0.317343
+box2_PROBE_P3	box2_PROBE_P2	user posterior (tempered f24 swap)	0.000031		-0.000009	0.000040	-0.980825
+box2_PROBE_P4	box2_PROBE_P2	softmax output (r95 split)	0.000050	0.000040	0.000083	0.000050	0.867934
+box2_PROBE_P5	box2_PROBE_P4	user posterior (W6b)	0.000032	0.000020	0.000036	0.000043	0.373803
+box2_PROBE_P6	box2_PROBE_P5	within-slate interaction (s2pt)	0.000045	0.000042	-0.000016	0.000059	-0.975652

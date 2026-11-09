@@ -1,0 +1,11 @@
+ADD noise_smoke3: AUC 0.49728; max |corr| to a P5 member 0.0013
+new member's Caruana count per half: [0.0, 0.0, 0.0, 0.0] | on all C4: 0.0
+ADDGATE noise_smoke3 LEG5 variance cost: PLACEBO (within-event shuffle at the real counts) confirm mean +0.0000000 -> bar 2 x cost = +0.0000000; real confirm mean +0.0000000  PASS | record: implied g 0.0000 bar 2kg^2 +0.0000000, naive share 0.0000 bar +0.0000000
+ADDGATE noise_smoke3 STANDARD seed 0: select [+0.0 +0.0] confirm [+0.0 +0.0]e-6 confirm mean +0.0000000; P 0.000 p10 +0.0000000  FAIL
+ADDGATE noise_smoke3 DELAY-WEIGHTED seed 0: select [+0.0 +0.0] confirm [+0.0 +0.0]e-6 confirm mean +0.0000000; P 0.000 p10 +0.0000000  FAIL
+ADDGATE noise_smoke3 ACTIVITY seed 0: select [+0.0 +0.0] confirm [+0.0 +0.0]e-6 confirm mean +0.0000000; P 0.000 p10 +0.0000000  FAIL
+ADDGATE noise_smoke3 per-delay-day (confirm halves): d0 +0.0 d1 +0.0 d2 +0.0e-6
+d6: 18 / 29 P5 members at C6; member's P5-bag count 0.000 / 48; dropped weight share control 0.121 arm 0.121
+d6 control check: AUC (P5 counts, fresh) 0.844194 (R171's P5-weights fresh AUC was 0.844194)
+ADDGATE noise_smoke3 D6 fresh: delta +0.0000000 P 0.000 p10 +0.0000000  FAIL
+ADDGATE noise_smoke3 seed 0 VERDICT: standard False delay-weighted False activity False d6 False variance-cost True -> FAIL

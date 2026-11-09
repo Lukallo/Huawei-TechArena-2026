@@ -1,0 +1,15 @@
+# RaSeRec: Retrieval-Augmented Sequential Recommendation
+- **Authors / venue / year:** Xinping Zhao, Baotian Hu, Yan Zhong, Shouzheng Huang, Zihao Zheng, Meng Wang, Haofen Wang, Min Zhang / arXiv preprint (v3 Feb 2025) / 2024-2025
+- **URL:** https://arxiv.org/abs/2412.18378
+- **Topic lane:** snowball from ROK / RIM (forward, level 2: retrieval-augmented recommendation line that cites RIM-family / ReLLa work)
+- **Licence / PDF stored:** link only
+## 3-line takeaway
+1. Memory bank = training pairs <user sequence prefix, next item>, encoded by a pre-trained SASRec: key = sequence representation h, value = the NEXT item's embedding; the current input sequence is excluded from the bank.
+2. Query = encoding of the target user's sequence; top-K (K swept 5..55, cosine, Faiss) neighbours; two cross-attention channels (keys=neighbour sequences, values=neighbour next items, and swapped) are mixed with the own representation via fixed alpha, beta; backbone frozen.
+3. Gains over best baseline: Beauty NDCG@5 +6.3 %, Sports +7.7 %, Clothing +7.3 %; gains concentrated on long-tail and head items and are framed as curing "implicit memory" (rare patterns the parametric model cannot store).
+## Relevance to our problem
+For a user whose history is 1-2 clicks, "sequences like mine -> what they clicked next" is a non-parametric next-click distribution. Translated to our data: retrieve training users whose last clicked item (or last two) equals the thin user's, read off what they clicked NEXT, and score the candidate item by that next-click frequency (item level and exposure-group level). This is a directed, time-ordered transition statistic P(next click = j | last click = i), distinct from the symmetric co-occurrence features we already have, and it is between-user so it should transfer.
+## Testable in ≤3 h on our features?
+**yes.** How: (1) From training clicks ordered per user, build transition counts T1[i -> j] (consecutive clicks) and T2[(i,i') -> j] (last two clicks), plus group-level G[g(i) -> g(j)]; (2) features for a row with last clicks (i, i') and candidate j: smoothed P(j | i) = (T1[i,j] + a*P_pop(j)) / (sum_j T1[i,.] + a), same for (i,i') with backoff to i, group-level transition rate, and the rank of j among next-click successors of i within the slate (rank is within-slate: include only as a secondary variant given the within-event history). (3) Guards: counts from training period only; for training rows, exclude the user's own transitions (leave-one-user-out counts) or use strictly-earlier transitions. (4) 4-6 columns, one LightGBM bag, read cold bins on halves A/B.
+## Expected effect on global AUC and risk
++0.0001..+0.0005 global. If the simulator draws clicks i.i.d. per slate from a static taste (likely, ~65 %), next-click transitions reduce to co-occurrence and add little; if there is any session/sequence dependence they add a lot. Cheap to test (<1 h) so a good diagnostic even if neutral. Risk: sparse transitions for rare items -> must back off to group level; avoid the within-slate rank variant unless the item-level columns transfer.

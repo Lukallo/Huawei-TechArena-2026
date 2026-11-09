@@ -1,0 +1,11 @@
+{
+  "name": "v97_sfk20k24_mnl",
+  "note": "v96h (adds K18/K16) scored 0.826968 < v94 0.827113: lower-K families dilute. v97 = v94 without the K14 lw families, only K20/K24 (GBDT .55 / MNL .45).",
+  "out": "submission_v97_sfk20k24_mnl.csv",
+  "components": [
+    {"name": "sf_k20", "final": "$DATA_DIR/l1/sf_k20_ev.npy", "weight": 0.275},
+    {"name": "sf_k24", "final": "$DATA_DIR/l1/sf_k24_ev.npy", "weight": 0.275},
+    {"name": "mnlsf_k20", "final": "$DATA_DIR/mnlsf_k20_ev_seed*.npy", "weight": 0.225},
+    {"name": "mnlsf_k24", "final": "$DATA_DIR/mnlsf_k24_ev_seed*.npy", "weight": 0.225}
+  ]
+}

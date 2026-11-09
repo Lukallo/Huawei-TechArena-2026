@@ -1,0 +1,57 @@
+{
+ "name": "v96h_sfk20-16_lwk14_mnl",
+ "note": "v94 + K18 + K16 full-recipe families, hand weights (GBDT .55 / MNL .45).",
+ "out": "submission_v96h_sfk20-16_lwk14_mnl.csv",
+ "components": [
+  {
+   "name": "sf_k20",
+   "final": "$DATA_DIR/l1/sf_k20_ev.npy",
+   "weight": 0.1
+  },
+  {
+   "name": "sf_k24",
+   "final": "$DATA_DIR/l1/sf_k24_ev.npy",
+   "weight": 0.1
+  },
+  {
+   "name": "sf_k18",
+   "final": "$DATA_DIR/l1/sf_k18_ev.npy",
+   "weight": 0.1
+  },
+  {
+   "name": "sf_k16",
+   "final": "$DATA_DIR/l1/sf_k16_ev.npy",
+   "weight": 0.1
+  },
+  {
+   "name": "lw_k14",
+   "final": "$DATA_DIR/l1/lw_k14_ev.npy",
+   "weight": 0.15
+  },
+  {
+   "name": "mnlsf_k20",
+   "final": "$DATA_DIR/mnlsf_k20_ev_seed*.npy",
+   "weight": 0.075
+  },
+  {
+   "name": "mnlsf_k24",
+   "final": "$DATA_DIR/mnlsf_k24_ev_seed*.npy",
+   "weight": 0.075
+  },
+  {
+   "name": "mnlsf_k18",
+   "final": "$DATA_DIR/mnlsf_k18_ev_seed*.npy",
+   "weight": 0.075
+  },
+  {
+   "name": "mnlsf_k16",
+   "final": "$DATA_DIR/mnlsf_k16_ev_seed*.npy",
+   "weight": 0.075
+  },
+  {
+   "name": "mnllw_k14",
+   "final": "$DATA_DIR/mnllw_k14_ev_seed*.npy",
+   "weight": 0.15
+  }
+ ]
+}

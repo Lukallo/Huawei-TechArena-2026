@@ -1,0 +1,15 @@
+# Similar Users-Augmented Interest Network (SUIN)
+- **Authors / venue / year:** Xiaolong Chen, Haoyi Zhao, Xu Huang, Defu Lian (USTC) / arXiv preprint (cs.IR) / 2026 (submitted 26 Apr 2026)
+- **URL:** https://arxiv.org/abs/2604.23810
+- **Topic lane:** snowball from ROK / RIM (forward, level 1: cites RIM)
+- **Licence / PDF stored:** link only
+## 3-line takeaway
+1. Target user's (sparse) behaviour sequence is augmented with the sequences of the top-K most similar users; similarity = cosine between SASRec user-tower embeddings over a training-user-only retrieval pool; best K is tiny (K=1..4; 2 on Kindle/Taobao, 1 on Alipay).
+2. Neighbour sequences are concatenated in descending similarity with the target's own sequence last; user-specific target-aware position encoding + user-aware target attention down-weight neighbour noise.
+3. AUC gains over backbone without similar users: Electronics 0.8874 -> 0.8911 (+0.0037), Kindle 0.9040 -> 0.9068 (+0.0028); vs best baseline +0.42..0.73 % relative; gains positive in every augmentation-ratio bucket (largest where the user's own sequence is short relative to the augmentation).
+## Relevance to our problem
+This is the "cold-user via similar warm users" backoff, done at the sequence level: a 1-2-click user borrows the full click history of its 1-2 nearest warm users. We already have per-user taste vectors (ALS / MAP posterior / weak SASRec) so the neighbour definition is free; the new object is "augmented history" from which every existing history feature (co-occurrence max over history, exposure-group affinity, recency) can be recomputed for cold users. The finding that K=1-2 is best matters: the neighbour set must be tiny and the target's own history must dominate.
+## Testable in ≤3 h on our features?
+**yes.** How: (1) For every user with >=1 click, compute the cosine-nearest K=2 warm users (>=8 training clicks) by ALS or MAP taste vector; pool restricted to training-period users, self excluded; for training rows, use only neighbour clicks with timestamp < row timestamp. (2) Build an augmented history = own clicks (last 2) + neighbour-1 clicks (last 10) + neighbour-2 clicks (last 10). (3) Recompute 4-6 existing history features on the augmented history (co-occurrence max/mean with the candidate, exposure-group affinity, neighbours' click-rate on the candidate item, similarity of nearest neighbour), add as columns and also "own_len" so LightGBM can gate. (4) One LightGBM bag, read on cold bins. For 0-click users use the slate-composition vector as the query (users exposed to the same 10 items' groups) or skip.
+## Expected effect on global AUC and risk
++0.0002..+0.0005 global; targeted at the 1-2-click slice (~15 % of rows), where own-history features are empty. Risk: if ALS vectors of 1-click users are already a smoothed version of neighbour information (they are fitted jointly), the augmentation is partly redundant; K too large adds noise (paper: K>4 hurts). Leakage: neighbour chosen using taste vectors fitted on training data only; eval users' vectors must be computed from their pre-cutoff clicks.

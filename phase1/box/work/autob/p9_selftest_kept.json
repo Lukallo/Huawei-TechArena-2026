@@ -1,0 +1,154 @@
+[
+ {
+  "name": "mg_l1b",
+  "w": 2.0,
+  "val": "box/work/box3/manifest/r7jr_mg_l1b_val.npy",
+  "val_rows": "box/work/box3/manifest/box1_rgxg6_Rva.npy",
+  "ev": "box/work/box3/manifest/r7jr_mg_l1b_ev.npy",
+  "ev_rows": "box/work/box3/manifest/r7jr_mg_l14_b0_ev_rows.npy"
+ },
+ {
+  "name": "box5_r18_k20g6",
+  "w": 8.0,
+  "val": "box/work/box3/c13in/box5_r18_k20g6_va.npy",
+  "val_rows": "box/work/box3/c13in/box5_r18_k20g6_Rva.npy",
+  "ev": "box/work/box3/c13in/box5_r18_k20g6_ev.npy",
+  "ev_rows": "box/work/box3/c13in/box5_r18_k20g6_Rev.npy"
+ },
+ {
+  "name": "mg_l14_b0",
+  "w": 4.0,
+  "val": "box/work/box3/manifest/r7jr_mg_l14_b0_val.npy",
+  "val_rows": "box/work/box3/manifest/box1_rgxg6_Rva.npy",
+  "ev": "box/work/box3/manifest/r7jr_mg_l14_b0_ev.npy",
+  "ev_rows": "box/work/box3/manifest/r7jr_mg_l14_b0_ev_rows.npy"
+ },
+ {
+  "name": "l15_l1xm",
+  "w": 4.0,
+  "val": "box/work/box3/manifest/r7jr_l15_l1xm_val.npy",
+  "val_rows": "box/work/box3/manifest/box2_j18g6_Rva.npy",
+  "ev": "box/work/box3/manifest/r7jr_l15_l1xm_ev.npy",
+  "ev_rows": "box/work/box3/manifest/box2_j18g6_Rev.npy"
+ },
+ {
+  "name": "l15_l14xm",
+  "w": 8.0,
+  "val": "box/work/box3/manifest/r7jr_l15_l14xm_val.npy",
+  "val_rows": "box/work/box3/manifest/box2_j18g6_Rva.npy",
+  "ev": "box/work/box3/manifest/r7jr_l15_l14xm_ev.npy",
+  "ev_rows": "box/work/box3/manifest/box2_j18g6_Rev.npy"
+ },
+ {
+  "name": "rggen",
+  "w": 2.0,
+  "val": "box/work/box3/manifest/r7jr_rggen_val.npy",
+  "val_rows": "box/work/box3/manifest/box1_rgxg6_Rva.npy",
+  "ev": "box/work/box3/manifest/r7jr_rggen_ev.npy",
+  "ev_rows": "box/work/box3/manifest/box1_rgxg6_Rev.npy"
+ },
+ {
+  "name": "box2_l15_l14hg6",
+  "w": 8.0,
+  "val": "box/work/box3/manifest/box2_l15_l14hg6xm_va.npy",
+  "val_rows": "box/work/box3/manifest/box2_j18g6_Rva.npy",
+  "ev": "box/work/box3/manifest/box2_l15_l14hg6xm_ev.npy",
+  "ev_rows": "box/work/box3/manifest/box2_j18g6_Rev.npy"
+ },
+ {
+  "name": "box2_j18g6x",
+  "w": 8.0,
+  "val": "box/work/box3/manifest/box2_j18g6x_va.npy",
+  "val_rows": "box/work/box3/manifest/box2_j18g6_Rva.npy",
+  "ev": "box/work/box3/manifest/box2_j18g6x_ev.npy",
+  "ev_rows": "box/work/box3/manifest/box2_j18g6_Rev.npy"
+ },
+ {
+  "name": "box3_i2c_r18gb1_g6s4",
+  "w": 8.0,
+  "val": "box/work/i2c_r18gb1/fam_i2c_r18gb1_g6s4_pva_bag.npy",
+  "val_rows": "box/work/i2c_r18gb1/fam_i2c_r18gb1_g6s4_Rva.npy",
+  "ev": "box/work/i2c_r18gb1/l1/fam_i2c_r18gb1_g6s4_ev.npy",
+  "ev_rows": "box/work/i2c_r18gb1/F/final_Rev.npy"
+ },
+ {
+  "name": "box4_k24g6",
+  "w": 8.0,
+  "val": "box/work/box3/manifest/box4_k24g6_va.npy",
+  "val_rows": "box/work/box3/manifest/box2_j18g6_Rva.npy",
+  "ev": "box/work/box3/manifest/box4_k24g6_ev.npy",
+  "ev_rows": "box/work/box3/manifest/box2_j18g6_Rev.npy"
+ },
+ {
+  "name": "box3_mnlx_g6s01",
+  "w": 8.0,
+  "val": "box/work/box3/manifest/box3_mnlx_g6s01_va.npy",
+  "val_rows": "box/work/box3/manifest/box2_j18g6_Rva.npy",
+  "ev": "box/work/box3/manifest/box3_mnlx_g6s01_ev.npy",
+  "ev_rows": "box/work/box3/manifest/box2_j18g6_Rev.npy"
+ },
+ {
+  "name": "box4_mnlx_g6s23s4",
+  "w": 8.0,
+  "val": "box/work/box3/c13in/box4_mnlx_g6s23s4_va.npy",
+  "val_rows": "box/work/box3/c13in/box4_mnlx_g6s23s4_Rva.npy",
+  "ev": "box/work/box3/c13in/box4_mnlx_g6s23s4_ev.npy",
+  "ev_rows": "box/work/box3/c13in/box4_mnlx_g6s23s4_Rev.npy"
+ },
+ {
+  "name": "box6_mnlx_g6k20s23",
+  "w": 8.0,
+  "val": "box/work/box3/manifest/box6_mnlx_g6k20s23_va.npy",
+  "val_rows": "box/work/box3/manifest/box2_j18g6_Rva.npy",
+  "ev": "box/work/box3/manifest/box6_mnlx_g6k20s23_ev.npy",
+  "ev_rows": "box/work/box3/manifest/box2_j18g6_Rev.npy"
+ },
+ {
+  "name": "box5_mnlx_g6s01_k16",
+  "w": 8.0,
+  "val": "box/work/box3/manifest/box5_mnlx_g6s01_k16_va.npy",
+  "val_rows": "box/work/box3/manifest/box2_j18g6_Rva.npy",
+  "ev": "box/work/box3/manifest/box5_mnlx_g6s01_k16_ev.npy",
+  "ev_rows": "box/work/box3/manifest/box2_j18g6_Rev.npy"
+ },
+ {
+  "name": "rgxg6",
+  "w": 4.0,
+  "val": "box/work/box3/manifest/box1_rgxg6_va.npy",
+  "val_rows": "box/work/box3/manifest/box1_rgxg6_Rva.npy",
+  "ev": "box/work/box3/manifest/box1_rgxg6_ev.npy",
+  "ev_rows": "box/work/box3/manifest/box1_rgxg6_Rev.npy"
+ },
+ {
+  "name": "box6_j26k20a",
+  "w": 8.0,
+  "val": "box/work/box3/manifest/box6_j26k20a_va.npy",
+  "val_rows": "box/work/box3/manifest/box2_j18g6_Rva.npy",
+  "ev": "box/work/box3/manifest/box6_j26k20a_ev.npy",
+  "ev_rows": "box/work/box3/manifest/box2_j18g6_Rev.npy"
+ },
+ {
+  "name": "box6_j26k24r18gs4",
+  "w": 8.0,
+  "val": "box/work/box3/c13in/box6_j26k24r18gs4_va.npy",
+  "val_rows": "box/work/box3/c13in/box6_j26k24r18g_Rva.npy",
+  "ev": "box/work/box3/c13in/box6_j26k24r18gs4_ev.npy",
+  "ev_rows": "box/work/box3/c13in/box6_j26k24r18g_Rev.npy"
+ },
+ {
+  "name": "box5_r18j40dk16s4",
+  "w": 8.0,
+  "val": "box/work/box3/c13in/box5_r18j40dk16s4_va.npy",
+  "val_rows": "box/work/box3/c13in/box5_r18j40dk16s4_Rva.npy",
+  "ev": "box/work/box3/c13in/box5_r18j40dk16s4_ev.npy",
+  "ev_rows": "box/work/box3/c13in/box5_r18j40dk16s4_Rev.npy"
+ },
+ {
+  "name": "box6_r84s4",
+  "w": 8.0,
+  "val": "box/work/box3/c13in/box6_r84s4_va.npy",
+  "val_rows": "box/work/box3/c13in/box6_r84s4_Rva.npy",
+  "ev": "box/work/box3/c13in/box6_r84s4_ev.npy",
+  "ev_rows": "box/work/box3/c13in/box6_r84s4_Rev.npy"
+ }
+]

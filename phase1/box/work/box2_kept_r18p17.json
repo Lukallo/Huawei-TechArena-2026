@@ -1,0 +1,152 @@
+[
+ {
+  "name": "mg_l1b",
+  "val": "../jobs/m1/data/mg_l1b_va.npy",
+  "val_rows": "../jobs/m1/data/mg_l1_Rva.npy",
+  "ev": "../jobs/m2/data/l1/mg_l1b_ev.npy",
+  "ev_rows": "../jobs/m2/data/l1/mg_l1_Rev.npy",
+  "w": 2.0
+ },
+ {
+  "name": "box5_r18_k20g6",
+  "val": "/home/dcvetkovic/work/perftest/combo_in/box5_r18_k20g6_va.npy",
+  "val_rows": "/home/dcvetkovic/work/perftest/combo_in/box5_r18_k20g6_Rva.npy",
+  "ev": "box/work/k20r5lw6/l1/fam_k20r5lw6g_ev.npy",
+  "ev_rows": "box/work/k20r5lw6/final_Rev.npy",
+  "w": 8.0,
+  "note": "VAL-ONLY swap for k20r5lw6g"
+ },
+ {
+  "name": "mg_l14_b0",
+  "val": "../jobs/m13/data/mg_l14_b0_va.npy",
+  "val_rows": "../jobs/m13/data/mg_l1_Rva.npy",
+  "ev": "../jobs/m13/data/l1/mg_l14_b0_ev.npy",
+  "ev_rows": "../jobs/m13/data/l1/mg_l1_Rev.npy",
+  "w": 4.0
+ },
+ {
+  "name": "l15_l1xm",
+  "val": "../jobs/m15/box/work/l15/l15_l1xm_va.npy",
+  "val_rows": "../jobs/m15/box/work/l15/l15_l1_Rva.npy",
+  "ev": "../jobs/m15/box/work/l15/l1/l15_l1xm_ev.npy",
+  "ev_rows": "../jobs/m15/box/work/l15/l15_l1_Rev.npy",
+  "w": 4.0
+ },
+ {
+  "name": "l15_l14xm",
+  "val": "../jobs/m22/box/work/l15/l15_l14xm_va.npy",
+  "val_rows": "../jobs/m22/box/work/l15/l15_l14_Rva.npy",
+  "ev": "../jobs/m22/box/work/l15/l1/l15_l14xm_ev.npy",
+  "ev_rows": "../jobs/m22/box/work/l15/l15_l14_Rev.npy",
+  "w": 8.0
+ },
+ {
+  "name": "rggen",
+  "val": "../jobs/j8/out_j8/va_rggen.npy",
+  "val_rows": "../jobs/j8/out_j8/pool_Rva.npy",
+  "ev": "../jobs/j8/out_j8/ev_rggen.npy",
+  "ev_rows": "../jobs/j8/out_j8/pool_Rev.npy",
+  "w": 2.0
+ },
+ {
+  "name": "box2_l15_l14hg6",
+  "val": "/home/dcvetkovic/work/perftest/job_j18/box/work/l15/l15_l14hg6xm_va.npy",
+  "val_rows": "/home/dcvetkovic/work/perftest/job_j18/box/work/l15/l15_l14hg6_Rva.npy",
+  "ev": "/home/dcvetkovic/work/perftest/job_j18/box/work/l15/l1/l15_l14hg6xm_ev.npy",
+  "ev_rows": "/home/dcvetkovic/work/perftest/job_j18/box/work/l15/l15_l14hg6_Rev.npy",
+  "w": 8.0
+ },
+ {
+  "name": "box2_j18g6x",
+  "val": "/home/dcvetkovic/work/perftest/job_j18/box/work/l15/box2_j18g6x_va.npy",
+  "val_rows": "/home/dcvetkovic/work/perftest/job_j18/box/work/l15/box2_j18g6_Rva.npy",
+  "ev": "/home/dcvetkovic/work/perftest/job_j18/box/work/l15/l1/box2_j18g6x_ev.npy",
+  "ev_rows": "/home/dcvetkovic/work/perftest/job_j18/box/work/l15/box2_j18g6_Rev.npy",
+  "w": 8.0
+ },
+ {
+  "name": "box3_i2c_r18gb1_g6",
+  "val": "/home/dcvetkovic/work/perftest/combo_in/box3_i2c_r18gb1_g6_va.npy",
+  "val_rows": "/home/dcvetkovic/work/perftest/combo_in/box3_i2c_r18gb1_g6_Rva.npy",
+  "ev": "/home/dcvetkovic/work/perftest/combo_in/box3_k24g6_ev.npy",
+  "ev_rows": "/home/dcvetkovic/work/perftest/combo_in/box3_k24g6_Rev.npy",
+  "w": 8.0,
+  "note": "VAL-ONLY swap for box3_k24g6"
+ },
+ {
+  "name": "box4_k24g6",
+  "val": "/home/dcvetkovic/work/perftest/combo_in/box4_k24g6_va.npy",
+  "val_rows": "/home/dcvetkovic/work/perftest/combo_in/box4_k24g6_Rva.npy",
+  "ev": "/home/dcvetkovic/work/perftest/combo_in/box4_k24g6_ev.npy",
+  "ev_rows": "/home/dcvetkovic/work/perftest/combo_in/box4_k24g6_Rev.npy",
+  "w": 8.0
+ },
+ {
+  "name": "box3_mnlx_g6r25s01",
+  "val": "/home/dcvetkovic/work/perftest/combo_in/box3_mnlx_g6r25s01_va.npy",
+  "val_rows": "/home/dcvetkovic/work/perftest/combo_in/box3_mnlx_g6r25s01_Rva.npy",
+  "ev": "/home/dcvetkovic/work/perftest/combo_in/box3_mnlx_g6s01_ev.npy",
+  "ev_rows": "/home/dcvetkovic/work/perftest/combo_in/box3_mnlx_g6s01_Rev.npy",
+  "w": 8.0,
+  "note": "VAL-ONLY swap for box3_mnlx_g6s01"
+ },
+ {
+  "name": "box4_mnlx_g6s23r25",
+  "val": "/home/dcvetkovic/work/perftest/combo_in/box4_mnlx_g6s23r25_va.npy",
+  "val_rows": "/home/dcvetkovic/work/perftest/combo_in/box4_mnlx_g6s23r25_Rva.npy",
+  "ev": "/home/dcvetkovic/work/perftest/combo_in/box4_mnlx_g6s23_ev.npy",
+  "ev_rows": "/home/dcvetkovic/work/perftest/combo_in/box4_mnlx_g6s23_Rev.npy",
+  "w": 8.0,
+  "note": "VAL-ONLY swap for box4_mnlx_g6s23"
+ },
+ {
+  "name": "box6_mnlx_g6k20s23",
+  "val": "/home/dcvetkovic/work/perftest/combo_in/box6_mnlx_g6k20s23_va.npy",
+  "val_rows": "/home/dcvetkovic/work/perftest/combo_in/box6_mnlx_g6k20s23_Rva.npy",
+  "ev": "/home/dcvetkovic/work/perftest/combo_in/box6_mnlx_g6k20s23_ev.npy",
+  "ev_rows": "/home/dcvetkovic/work/perftest/combo_in/box6_mnlx_g6k20s23_Rev.npy",
+  "w": 8.0
+ },
+ {
+  "name": "box5_mnlx_g6s01_k16",
+  "val": "/home/dcvetkovic/work/perftest/combo_in/box5_mnlx_g6s01_k16_va.npy",
+  "val_rows": "/home/dcvetkovic/work/perftest/combo_in/box5_mnlx_g6s01_k16_Rva.npy",
+  "ev": "/home/dcvetkovic/work/perftest/combo_in/box5_mnlx_g6s01_k16_ev.npy",
+  "ev_rows": "/home/dcvetkovic/work/perftest/combo_in/box5_mnlx_g6s01_k16_Rev.npy",
+  "w": 8.0
+ },
+ {
+  "name": "rgxg6",
+  "val": "/home/dcvetkovic/work/perftest/combo_in/box1_rgxg6_va.npy",
+  "val_rows": "/home/dcvetkovic/work/perftest/combo_in/box1_rgxg6_Rva.npy",
+  "ev": "/home/dcvetkovic/work/perftest/combo_in/box1_rgxg6_ev.npy",
+  "ev_rows": "/home/dcvetkovic/work/perftest/combo_in/box1_rgxg6_Rev.npy",
+  "w": 4.0
+ },
+ {
+  "name": "box6_j26k20a",
+  "val": "/home/dcvetkovic/work/perftest/combo_in/box6_j26k20a_va.npy",
+  "val_rows": "/home/dcvetkovic/work/perftest/combo_in/box6_j26k20a_Rva.npy",
+  "ev": "/home/dcvetkovic/work/perftest/combo_in/box6_j26k20a_ev.npy",
+  "ev_rows": "/home/dcvetkovic/work/perftest/combo_in/box6_j26k20a_Rev.npy",
+  "w": 8.0
+ },
+ {
+  "name": "box6_j26k24r18gs4",
+  "val": "/home/dcvetkovic/work/perftest/combo_in/box6_j26k24r18gs4_va.npy",
+  "val_rows": "/home/dcvetkovic/work/perftest/combo_in/box6_j26k24r18gs4_Rva.npy",
+  "ev": "/home/dcvetkovic/work/perftest/combo_in/box4_j26a4s_ev.npy",
+  "ev_rows": "/home/dcvetkovic/work/perftest/combo_in/box4_j26a4s_Rev.npy",
+  "w": 8.0,
+  "note": "VAL-ONLY swap for box6_j26k24r18"
+ },
+ {
+  "name": "box5_r18j40dk16",
+  "val": "/home/dcvetkovic/work/perftest/combo_in/box5_r18j40dk16_va.npy",
+  "val_rows": "/home/dcvetkovic/work/perftest/combo_in/box5_r18j40dk16_Rva.npy",
+  "ev": "/home/dcvetkovic/work/perftest/combo_in/box5_j40dk16_4s_ev.npy",
+  "ev_rows": "/home/dcvetkovic/work/perftest/combo_in/box5_j40dk16_4s_Rev.npy",
+  "w": 8.0,
+  "note": "VAL-ONLY swap for box5_j40dk16_4s"
+ }
+]

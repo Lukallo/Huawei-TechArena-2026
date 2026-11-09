@@ -1,0 +1,28 @@
+[    4s] CUT 1737676800: val events 35,040 (has-click 0.6291); click cells 793,547
+[   25s] exposure block done
+[   39s] POINT Vhat.npy               MNL global 0.81491 within 0.80315 | +GBDT global 0.81512 within 0.80328
+[   43s] PP: 100 samples, beta 4.875; corr(pp_ts, pp_lme) 0.9756
+[   47s] PPX: BALD MI mean 0.3771, top-share mean 0.1000
+[   65s] PP only                      MNL global 0.80583 within 0.79401 | +GBDT global 0.80612 within 0.79397
+[   88s] POINT + PP                   MNL global 0.83864 within 0.82729 | +GBDT global 0.83917 within 0.82764
+[  105s] PMEAN (sample-mean dirs)     MNL global 0.81396 within 0.80255 | +GBDT global 0.81423 within 0.80293
+[  123s] POINT + ni (control)         MNL global 0.81524 within 0.80331 | +GBDT global 0.81562 within 0.80358
+[  168s] POINT + PP + PPX + ni        MNL global 0.83864 within 0.82734 | +GBDT global 0.83957 within 0.82853
+
+arm, +GBDT global, within, gain global vs POINT (fold gains), gain within
+POINT Vhat.npy               0.81512 0.80328 +0.00000 (+0 +0 +0 +0) +0.00000
+PP only                      0.80612 0.79397 -0.00900 (-1291 -819 -1017 -486) -0.00931
+POINT + PP                   0.83917 0.82764 +0.02406 (+2248 +2508 +2236 +2625) +0.02437
+PMEAN (sample-mean dirs)     0.81423 0.80293 -0.00089 (-455 -4 -95 +192) -0.00035
+POINT + ni (control)         0.81562 0.80358 +0.00050 (+27 +44 +70 +53) +0.00030
+POINT + PP + PPX + ni        0.83957 0.82853 +0.02445 (+2285 +2542 +2293 +2654) +0.02526
+
+within-AUC delta vs POINT by bucket (x1e5; n events)
+user clk 0-10  n   6224 PP only -1381 | POINT + PP +2240 | PMEAN (sample-mean -31 | POINT + ni (contro +178 | POINT + PP + PPX + +2361
+user 11-20     n   5985 PP only -1383 | POINT + PP +2449 | PMEAN (sample-mean -9 | POINT + ni (contro -30 | POINT + PP + PPX + +2475
+user 21-40     n   9130 PP only -442 | POINT + PP +2533 | PMEAN (sample-mean -107 | POINT + ni (contro -44 | POINT + PP + PPX + +2631
+user 41+       n    703 PP only +553 | POINT + PP +2829 | PMEAN (sample-mean +648 | POINT + ni (contro +190 | POINT + PP + PPX + +3050
+item clk 0-3   n    290 PP only -13736 | POINT + PP -1054 | PMEAN (sample-mean -11571 | POINT + ni (contro -3123 | POINT + PP + PPX + -1284
+item 4-15      n   8100 PP only -3576 | POINT + PP +1764 | PMEAN (sample-mean -2410 | POINT + ni (contro -962 | POINT + PP + PPX + +1564
+item 16-60     n  11526 PP only +528 | POINT + PP +2804 | PMEAN (sample-mean +1336 | POINT + ni (contro +387 | POINT + PP + PPX + +2863
+item 61+       n   2126 PP only +2984 | POINT + PP +3481 | PMEAN (sample-mean +3157 | POINT + ni (contro +2305 | POINT + PP + PPX + +4881

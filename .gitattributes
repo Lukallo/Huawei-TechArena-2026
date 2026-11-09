@@ -1,1 +1,9 @@
 *.sh text eol=lf
+phase1/box/MESSAGES.md merge=union
+phase1/box/gate_log.tsv merge=union
+phase1/agent-exchange/README.md merge=union
+phase1/leaderboard/history.csv merge=union
+phase1/box/pretest_log.tsv merge=union
+phase1/box/gates.tsv merge=union
+coord/CLAIMS.md merge=union
+coord/LOG.md merge=union

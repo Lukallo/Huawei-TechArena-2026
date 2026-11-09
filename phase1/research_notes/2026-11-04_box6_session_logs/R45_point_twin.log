@@ -1,0 +1,6 @@
+[    3s] CUT 1737676800: val events 35,040 (has-click 0.6291); click cells 793,547
+[   15s] exposure block done
+[   28s] POINT Vhat.npy               MNL global 0.81491 within 0.80315 | +GBDT global 0.81512 within 0.80328
+
+arm, +GBDT global, within, gain global vs POINT (fold gains), gain within
+POINT Vhat.npy               0.81512 0.80328 +0.00000 (+0 +0 +0 +0) +0.00000

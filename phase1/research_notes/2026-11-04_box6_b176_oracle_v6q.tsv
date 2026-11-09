@@ -1,0 +1,5 @@
+component	kind	auc_true	auc_est	oracle_gain	note
+t_b14_max	event	0.653105	0.606147	0.046958	v6q calibrated quality twin
+gA5	row	0.830689	0.746597	0.084092	v6q
+ixnact	row	0.561535	0.572804	-0.011269	v6q
+pt3s2/bu03	event				formula pending

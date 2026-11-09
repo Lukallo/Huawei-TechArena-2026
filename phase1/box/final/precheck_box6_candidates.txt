@@ -1,0 +1,10 @@
+box6_BL22_C2m0125.csv md5 b23e965f1e567b0241caa0fe12d45abb rows 529390 uniq 529390 range 0.000002..0.999998 order==BL22 True order==eval.npz False spearman_vs_BL22 0.999946 PASS
+box6_BL22_SRS5p015_C2m0125.csv md5 c474d7ced4b14cb90b5e635f365b133f rows 529390 uniq 529390 range 0.000002..0.999998 order==BL22 True order==eval.npz False spearman_vs_BL22 0.999871 PASS
+box6_B_L22_C2m015.csv md5 8c904dbf5fdd002cf9f8514250160871 rows 529390 uniq 529390 range 0.000002..0.999998 order==BL22 True order==eval.npz False spearman_vs_BL22 0.999923 PASS
+box6_SRS5p015_C2m0125.csv md5 af1489189392b5b82ae4c827a72d3c79 rows 529390 uniq 529390 range 0.000002..0.999998 order==BL22 True order==eval.npz False spearman_vs_BL22 0.999922 PASS
+box6_SRS5p015_C2m015.csv md5 460667ec90eb303b83d15b12a3463c6b rows 529390 uniq 529390 range 0.000002..0.999998 order==BL22 True order==eval.npz False spearman_vs_BL22 0.999898 PASS
+box6_SRS5p020_C2m015.csv md5 023343e7f4497ecf38216852ea9ca65d rows 529390 uniq 529390 range 0.000002..0.999998 order==BL22 True order==eval.npz False spearman_vs_BL22 0.999868 PASS
+box6_BL22_C2le2d_m0125.csv md5 9b9b4c29ae70d47a10ea98785ebfabf1 rows 529390 uniq 529390 range 0.000002..0.999998 order==BL22 True order==eval.npz False spearman_vs_BL22 0.999985 PASS
+box6_BL22_C2le2d_m015.csv md5 04666e60f4f417d19606424efb07c07a rows 529390 uniq 529390 range 0.000002..0.999998 order==BL22 True order==eval.npz False spearman_vs_BL22 0.999978 PASS
+box6_SRS5p015_C2le2d_m0125.csv md5 1458aa69a8f9684df866bb4e2a88f104 rows 529390 uniq 529390 range 0.000002..0.999998 order==BL22 True order==eval.npz False spearman_vs_BL22 0.999960 PASS
+box6_SRS5p015_C2le2d_m015.csv md5 9f106f8d861e552c3eede1be2c63c6db rows 529390 uniq 529390 range 0.000002..0.999998 order==BL22 True order==eval.npz False spearman_vs_BL22 0.999954 PASS

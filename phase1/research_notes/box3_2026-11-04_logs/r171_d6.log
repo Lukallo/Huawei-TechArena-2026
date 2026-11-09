@@ -1,0 +1,9 @@
+d6 members present 18 / 29; dropped from BOTH arms: ['tsfx24g', 'mnlx_lsf_k24_seed0', 'mnlx_tsf_k16_seed0', 'mnlx_tsf_k20_seed0', 'mnlx_warm_k12_seed0', 'tsfxw14g', 'tsfx20g', 'tsfx16g', 'lsfx24g', 'mg_l1b', 'mg_l14_b0']
+dropped weight share: P5 arm 0.121, R170 arm 0.121 (mia 11:30 (3))
+offset f24 g 0.07 (6f3a4afd)
+offset r102 g 0.02 (90894ee8)
+offset w6b g 0.034 (a9416101)
+offset r95 g 1.0 (f7b82c80)
+d6 events 35138; in the C4 pool 3973; fresh 31165 (0.887)
+R171 d6 [PRIMARY fresh]: AUC P5-weights 0.844194  R170-weights 0.844204  delta +0.0000109  boot P 0.706 p10 -0.0000143  FAIL
+R171 d6 [full d6]: AUC P5-weights 0.839552  R170-weights 0.839557  delta +0.0000046  boot P 0.598 p10 -0.0000188  (record only)

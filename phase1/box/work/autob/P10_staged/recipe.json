@@ -1,0 +1,20 @@
+{
+ "variant": "P10_staged",
+ "g": {
+  "swap": 0.07,
+  "J6": 0.025
+ },
+ "src": {
+  "J6": [
+   "box/work/jules/n16/box1_j6n16_va.npy",
+   "box/work/jules/n16/box1_j6n16_ev.npy",
+   "d0c6a162",
+   "bf216ed5"
+  ]
+ },
+ "swap": [
+  "fm_f24 (NOSWAP)"
+ ],
+ "winsor": "1",
+ "kept_json": "box/work/box3/repro/kept_combo14a_local.json"
+}

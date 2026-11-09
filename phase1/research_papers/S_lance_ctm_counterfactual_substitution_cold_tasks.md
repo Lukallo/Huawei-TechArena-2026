@@ -1,0 +1,19 @@
+# Counterfactual Task-augmented Meta-learning for Cold-start Sequential Recommendation (CTM)
+- **Authors / venue / year:** Zhiqiang Wang, Jiayi Pan, Xingwang Zhao, Jianqing Liang, Chenjiao Feng, Kaixuan Yao — AAAI 2025 (vol. 39(12), pp. 12801–12809)
+- **URL:** https://ojs.aaai.org/index.php/AAAI/article/view/33396 (DOI 10.1609/aaai.v39i12.33396)
+- **Topic lane:** forward citation of MetaTL (2107.06427), MeLU (1908.00413) and metaCSR (2110.09083), level 1; 1-2-click users
+- **Licence / PDF stored:** link only (PDF behind a bot wall today; abstract + search snippets read)
+## 3-line takeaway
+1. Diagnosis: meta-tasks built from REGULAR users' truncated histories (MetaTL / metaCSR / Mecos) are biased — the first k items of a user who later became heavy are not distributed like the first k items of a user who stays cold.
+2. Fix: intervene on the history itself — replace items in a user's short sequence with "plausible but unrealized" alternatives (counterfactual sequences, substitutes drawn from latent item relations found by meta-path neighbour aggregation on the interaction graph, i.e. co-click neighbours, no side features) and treat each counterfactual sequence as an additional meta-task; real + counterfactual task losses are combined in the inner (local) and outer (global) MAML updates.
+3. ID-only, sequential, support = the user's few interactions; reported as beating MetaTL and other meta-learning baselines on standard cold-start sequential benchmarks (per-length tables not visible to us).
+## Relevance to our problem
+Our augmentation lanes (A1 crop, S1 per-click drop, S6 pseudo-prior items) all keep the REAL clicked items and only remove or prepend. CTM adds the one operator missing from ALREADY_TRIED: SUBSTITUTION of the surviving 1–2 history items by co-click neighbours, with the label kept. For a GBDT trained on cold-regime rows this is a regulariser that stops the model from memorising "user who clicked item i then clicks j" pairs that are rare for genuine 1-2-click users, and forces it to learn "user whose single click lies in neighbourhood N(i) then clicks j". It also directly addresses the CTM diagnosis: the eval population (each user's FIRST post-cutoff event, cold users mostly staying cold) is not the truncated-warm population that A1/S1 sample from.
+## Testable in ≤3 h on our features?
+**yes, as an arm of the A1/S1 job.** How:
+1. Co-click neighbour table N(i) = top-10 items by time-decayed, degree-normalised co-click count (already built for B6/S6); fallback = 10 random items of the same exposure group.
+2. Build cropped twins as in A1 (k∈{1,2} surviving history items, random position). For a fraction s∈{0.3, 0.5} of those twins, replace each surviving history item by a draw from N(i) (sampling ∝ co-click weight), recompute the history-dependent features (taste posterior, lag-1 transition, co-occurrence, recency) on the substituted history; keep the label and the user-id-level rate features untouched (Pumpkin's rule). Weight 0.5.
+3. Train one cold-regime LightGBM bag with real + cropped + substituted rows; compare to the same bag without substitution on the 1-2-click slice of both house halves (CTM's claim is specifically that substitution beats crop-only).
+4. Kill check (15 min): if the substituted twins' feature distribution (e.g. taste-posterior norm, lag-1 cosine) is not closer to the genuine cold eval rows than the crop-only twins' (two-sample KS on 3 columns), the counterfactuals are not fixing the population bias and the arm is dropped.
+## Expected effect on global AUC and risk
+1-2-click slice +0.0005..+0.0015 over crop-only augmentation; global +0.0001..+0.0004. Risk: medium — substitution injects label noise; if N(i) is dominated by popular items it degenerates to popularity smoothing (the S6 popular-items control applies here too). Between-user change; same transfer profile as A1/S1.

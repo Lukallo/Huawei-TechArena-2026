@@ -1,0 +1,13 @@
+{
+ "variant": "zerotest",
+ "g": {
+  "swap": 0.07
+ },
+ "src": {},
+ "swap": [
+  "magpie_f24jb015bu03",
+  "06906e8d",
+  "716525fe"
+ ],
+ "winsor": "1"
+}

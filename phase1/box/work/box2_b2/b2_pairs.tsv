@@ -1,0 +1,16 @@
+variant	pair_type	share	auc
+refit (honest)	global	1	0.818182
+refit (honest)	within (same event)	4.00943e-05	0.80574
+refit (honest)	pos vs no-click-event rows	0.395689	0.811935
+refit (honest)	pos vs skips of other clicked events	0.604271	0.82227
+refit (honest)	between (all cross-event)	0.99996	0.818183
+fixed r7joint	global	1	0.817971
+fixed r7joint	within (same event)	4.00943e-05	0.805528
+fixed r7joint	pos vs no-click-event rows	0.395689	0.81185
+fixed r7joint	pos vs skips of other clicked events	0.604271	0.821976
+fixed r7joint	between (all cross-event)	0.99996	0.817971
+pool r6_rg	global	1	0.817465
+pool r6_rg	within (same event)	4.00943e-05	0.80515
+pool r6_rg	pos vs no-click-event rows	0.395689	0.811524
+pool r6_rg	pos vs skips of other clicked events	0.604271	0.821353
+pool r6_rg	between (all cross-event)	0.99996	0.817466

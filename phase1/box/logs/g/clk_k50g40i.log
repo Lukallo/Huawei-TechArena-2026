@@ -1,0 +1,2 @@
+base val AUC 0.819567 | base d6 fresh AUC 0.844297
+clk_k50g40i: g [np.float64(-0.002), np.float64(0.018), np.float64(0.012), np.float64(0.0)] | std [-10.1, -60.8, -17.3, 0.0] conf -8.6 | dw conf -19.8 | aw conf -8.4 | P 0.216 | shuffle cost [-2.0, -41.9, -4.1, 0.0] conf -2.0 -> leg5 FAIL | d6 fresh @g +0.006: [-10.3, -27.9, -44.6, 7.2] mean -18.9 | corr(L22B30) +0.024 => fail

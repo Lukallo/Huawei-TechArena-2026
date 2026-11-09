@@ -1,0 +1,12 @@
+[     1s] val box4_k24g6_c3n: dropped 0 of 141 base columns; noexpo 0 noq23 0 noinit 0
+[     1s]   d6 forward asserts OK: 2,054,430 training rows all < cutoff day 3, test rows == D6ROWS
+[     1s] train rows 2,054,430, blocks [(1, 1073460), (2, 980970)]
+[     2s] exposure features from box/work/k24/expo_val_c3_.npz
+[     3s] FEXTRA box/work/box4_g6x_c3.npz: +35 columns -> 86
+[     3s] training slot acquired (4 box-wide)
+[   102s]   cfg 0 seed 5: AUC at 100/200/300/600 rounds 0.80632 0.80690 0.80711 0.80718
+[   196s]   cfg 0 seed 6: AUC at 100/200/300/600 rounds 0.80638 0.80691 0.80707 0.80714
+[   321s]   cfg 1 seed 5: AUC at 100/200/300/600 rounds 0.80619 0.80693 0.80712 0.80724
+[   446s]   cfg 1 seed 6: AUC at 100/200/300/600 rounds 0.80616 0.80687 0.80708 0.80719
+[   446s] n* fixed from box/work/k24/fam_box4_k24g6_nstar.json: {0: 460, 1: 540}
+[   446s] VAL box4_k24g6_c3n: n* {0: 460, 1: 540}, bag AUC 0.80729

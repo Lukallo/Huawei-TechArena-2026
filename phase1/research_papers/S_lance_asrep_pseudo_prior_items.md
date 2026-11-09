@@ -1,0 +1,15 @@
+# Augmenting Sequential Recommendation with Pseudo-Prior Items via Reversely Pre-training Transformer (ASReP)
+- **Authors / venue / year:** Zhiwei Liu, Ziwei Fan, Yu Wang, Philip S. Yu (UIC); SIGIR 2021 (short); 2021
+- **URL:** https://arxiv.org/abs/2105.00522 (code https://github.com/DyGRec/ASReP)
+- **Topic lane:** snowball from NVIDIA RecSys22 cropping (backward, level 1 — the canonical "short sequences are the cold-start problem of transformers" paper; cited by MetaTL's successors, MELT, DiffuASR, BARec)
+- **Licence / PDF stored:** link only
+## 3-line takeaway
+1. Transformers (SASRec, BERT4Rec) perform poorly on sequences shorter than ~20; ASReP pre-trains the same transformer **right-to-left** (predict the item *before* the sequence), recursively prepends k pseudo-prior items to every sequence of length ≤ M (tuned M = 18, k = 15–17), then fine-tunes left-to-right on the augmented sequences.
+2. Gains over SASRec on Amazon Beauty / Phones: Recall@5 +18–20 %, NDCG@5 +20–24 %; Fig. 4 shows the gain concentrated on sequences shorter than 20.
+3. Ablations: prepending *similar* items from a LightGCN embedding instead of reverse-generated ones (ItemCor) still beats SASRec but by less; re-training from scratch on the augmented data is worse than fine-tuning the reverse-pre-trained weights.
+## Relevance to our problem
+A 1-click user tells us "item i was chosen from a slate"; what preceded it is unknown but *predictable* from training users: the backward transition distribution P(previous = j | next = i) estimated on our 687k events is a 1-h computation. Prepending its top-k as weighted pseudo-clicks is a way to give the posterior-taste and co-occurrence features a longer, denoised history for exactly the cold rows. MELT's warning applies: pseudo items skew to popular items, so weight them < 1.
+## Testable in ≤3 h on our features?
+**yes.** How: (1) from train click sequences build the lag-1 backward matrix B[i, j] = count(j clicked immediately before i) / count(i), training period only, in-fold; (2) for every row with ≤2 prior clicks, form a pseudo-history = real clicks (weight 1) + top-5 j by B[i_last, ·] with weights w_j = λ·B[i_last, j] (λ = 0.5); (3) recompute the posterior taste as a weighted mean (pseudo clicks count as fractional observations in the Bayesian update) and the co-occurrence max/mean over the pseudo-history; (4) add `taste_pseudo·item`, `cooc_pseudo_max`, `pseudo_mass` as 3 columns to one LightGBM bag; (5) read cold-slice and global AUC on the halves. ~2.5 h. Do not touch rows with >2 clicks (the paper only augments short sequences; DiffuASR shows long users degrade).
+## Expected effect on global AUC and risk
+Cold-bucket +0.001..+0.004 → global +0.0001..+0.0006. Risk: moderate — pseudo-history is a function of the last click only, so it mostly re-expresses the i2i co-occurrence feature the GBDT already has (B6 overlap); the gain must come from the *Bayesian* combination with the prior, not from the extra column. Leakage: B must be built from training-period sequences and excludes the row's own event.

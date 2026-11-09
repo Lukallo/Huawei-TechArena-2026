@@ -1,0 +1,87 @@
+{
+ "out": "submission_v96_greedy_sf.csv",
+ "steps": 40,
+ "val_rows": "$DATA_DIR/s4_Rva.npy",
+ "val_y": "$DATA_DIR/s4_yva.npy",
+ "note": "Greedy over our full-recipe families (K 14-28) + lw K14; families whose val files are missing are dropped by run_greedy.py. Finals glob both bag seeds (sf_k*, sf5_k*) when present.",
+ "families": [
+  {
+   "name": "sf_k20",
+   "val": "$DATA_DIR/s4sf_k20_pva_bag.npy",
+   "final": "$DATA_DIR/l1/sf*_k20_ev.npy",
+   "val_rows": "$DATA_DIR/s4sf_k20_Rva.npy"
+  },
+  {
+   "name": "mnlsf_k20",
+   "val": "$DATA_DIR/s4sf_k20_mnlsf_va_seed0.npy",
+   "final": "$DATA_DIR/mnlsf*_k20_ev_seed*.npy",
+   "val_rows": "$DATA_DIR/s4sf_k20_Rva.npy"
+  },
+  {
+   "name": "sf_k24",
+   "val": "$DATA_DIR/s4sf_k24_pva_bag.npy",
+   "final": "$DATA_DIR/l1/sf*_k24_ev.npy",
+   "val_rows": "$DATA_DIR/s4sf_k24_Rva.npy"
+  },
+  {
+   "name": "mnlsf_k24",
+   "val": "$DATA_DIR/s4sf_k24_mnlsf_va_seed0.npy",
+   "final": "$DATA_DIR/mnlsf*_k24_ev_seed*.npy",
+   "val_rows": "$DATA_DIR/s4sf_k24_Rva.npy"
+  },
+  {
+   "name": "sf_k18",
+   "val": "$DATA_DIR/s4sf_k18_pva_bag.npy",
+   "final": "$DATA_DIR/l1/sf*_k18_ev.npy",
+   "val_rows": "$DATA_DIR/s4sf_k18_Rva.npy"
+  },
+  {
+   "name": "mnlsf_k18",
+   "val": "$DATA_DIR/s4sf_k18_mnlsf_va_seed0.npy",
+   "final": "$DATA_DIR/mnlsf*_k18_ev_seed*.npy",
+   "val_rows": "$DATA_DIR/s4sf_k18_Rva.npy"
+  },
+  {
+   "name": "sf_k16",
+   "val": "$DATA_DIR/s4sf_k16_pva_bag.npy",
+   "final": "$DATA_DIR/l1/sf*_k16_ev.npy",
+   "val_rows": "$DATA_DIR/s4sf_k16_Rva.npy"
+  },
+  {
+   "name": "mnlsf_k16",
+   "val": "$DATA_DIR/s4sf_k16_mnlsf_va_seed0.npy",
+   "final": "$DATA_DIR/mnlsf*_k16_ev_seed*.npy",
+   "val_rows": "$DATA_DIR/s4sf_k16_Rva.npy"
+  },
+  {
+   "name": "sf_k14",
+   "val": "$DATA_DIR/s4sf_k14_pva_bag.npy",
+   "final": "$DATA_DIR/l1/sf*_k14_ev.npy",
+   "val_rows": "$DATA_DIR/s4sf_k14_Rva.npy"
+  },
+  {
+   "name": "mnlsf_k14",
+   "val": "$DATA_DIR/s4sf_k14_mnlsf_va_seed0.npy",
+   "final": "$DATA_DIR/mnlsf*_k14_ev_seed*.npy",
+   "val_rows": "$DATA_DIR/s4sf_k14_Rva.npy"
+  },
+  {
+   "name": "sf_k28",
+   "val": "$DATA_DIR/s4sf_k28_pva_bag.npy",
+   "final": "$DATA_DIR/l1/sf*_k28_ev.npy",
+   "val_rows": "$DATA_DIR/s4sf_k28_Rva.npy"
+  },
+  {
+   "name": "mnlsf_k28",
+   "val": "$DATA_DIR/s4sf_k28_mnlsf_va_seed0.npy",
+   "final": "$DATA_DIR/mnlsf*_k28_ev_seed*.npy",
+   "val_rows": "$DATA_DIR/s4sf_k28_Rva.npy"
+  },
+  {
+   "name": "lw_k14",
+   "val": "$DATA_DIR/s4lw_pva_bag.npy",
+   "final": "$DATA_DIR/l1/lw_k14_ev.npy",
+   "val_rows": "$DATA_DIR/s4lw_Rva.npy"
+  }
+ ]
+}

@@ -12,3 +12,8 @@ __pycache__/
 data_twin*/
 *.pdf
 *.log
+adx/
+.venv/
+data_v4/
+phase1/box/final/up/
+phase1/box/final/repro_*.csv

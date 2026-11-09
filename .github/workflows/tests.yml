@@ -1,0 +1,30 @@
+name: phase2-tests
+
+# Phase 2 self-tests on synthetic data (make_synth.py), no private data needed. AGENTS.md §6.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - name: toolkit
+        run: |
+          python toolkit/test_anytime.py
+          python toolkit/test_valid.py
+          python toolkit/test_slatenet.py
+      - name: phase2 market
+        run: python phase2/market/test_market.py
