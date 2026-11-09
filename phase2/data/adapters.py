@@ -20,18 +20,24 @@ Output folder = the make_synth.py layout, so every existing harness runs on it u
                               one click; history = the user's last 20 positives strictly before the event, oldest first.
                               Train events lie in [T0, CUT) = [2025-01-20, 2025-01-27); evaluation = each user's first
                               event at/after CUT (one per user), exactly as in Phase 1.
-  eval_labels.csv             rowid, clicked (REAL label), p_true (probability under the FITTED world, not a truth)
+  eval_labels.csv             rowid, clicked (REAL label), p_true (probability under the FITTED world, not a truth;
+                              the world is fitted on pre-cutoff positives only, so it has not seen the eval labels)
   example_submission.csv
   truth.npz                   the fitted semi-synthetic world (U, V, cu, params, user_id, item_id): rank-8 SVD of the
-                              real positive matrix projected on the unit sphere, beta 4.7, gamma 0.3, c0 calibrated
+                              real PRE-CUTOFF positive matrix projected on the unit sphere, beta 4.7, gamma 0.3, c0 calibrated
                               to the real click share. Read by World.from_synth (market) and by the listener
                               simulations of test_offer.py / test_sasrec.py --oracle. It is a stand-in listener whose
                               tastes come from real data; its choice rule is still our Phase 1 MNL.
   histories.jsonl             (b) one line per user: {"user_id", "events": [[item_id, ts, response, etype], ...]}, every
                               kept record before CUT, typed (response 1 = positive, 0 = shown/consumed-not-chosen).
                               `to_interface()` turns it into INTERFACE `(item, ts, response)` lists with dense ints.
-  row_meta.csv                rowid, source (pos | real_neg | pop), etype, rand (1 = random/recommender exposure:
-                              KuaiRand is_rand, Yambda is_organic == 0), for IPS / exposure tests.
+  row_meta.csv                rowid, source (pos | real_neg | pop), etype, and two exposure flags:
+                                uniform_exposure 1 = the item was shown by UNIFORM RANDOM exposure (KuaiRand
+                                                 is_rand only); the only flag that is a valid IPS / unbiased slice.
+                                rec_exposure     1 = the record is known to be RECOMMENDER-driven (Yambda
+                                                 is_organic == 0; KuaiRand is_rand == 0). Not random: do NOT use it
+                                                 as an IPS slice. 0 = organic or not recorded (other datasets).
+                              Popularity-filled rows have both flags 0.
   items.tsv                   opaque item id -> raw dataset id;  meta.json  settings + counts.
 
 How slates are made ("shown" items). Phase 1 events are 10-item slates with at most one click. Public logs have no
@@ -40,6 +46,7 @@ slates (except KuaiRand, where every row is an exposure), so for each POSITIVE r
   2. up to max_real_neg (default 9) REAL negatives of the same user near in time (|dt| <= neg_window real seconds, closest first, each
      used once): skips (Last.fm, Yambda), low ratings (MovieLens, Amazon), un-clicked exposures (KuaiRand),
      dislikes (Yambda, KuaiRand is_hate);
+     Negatives are searched in REAL-time order (ts_real), not the minute-floored calendar time.
   3. the rest by POPULARITY SAMPLING without replacement, p(item) proportional to (positives before CUT + 1)
      (user-independent, like the Phase 1 exposure sampler; Phase 1 fact: "exposure sampler is close to
      user-independent").
@@ -58,7 +65,9 @@ Time. Every dataset is moved onto the Phase 1 calendar. The real cutoff is the c
   compress (sparse logs: MovieLens, Amazon): an affine map sending the train_q quantile to T0 and the cutoff to CUT
            (order preserved; hour/weekday meaningless; real gaps compressed).
 Timestamps are floored to whole minutes (Phase 1). Records before the warm-up start only keep each user's last 20
-positives (they can only reach histories). Items outside the top max_items by positives are dropped everywhere.
+positives (they can only reach histories). The catalogue is the top max_items items ranked by positives BEFORE
+the cutoff (then pre-cutoff records, then id); items outside it are dropped everywhere. Nothing at/after the cutoff
+decides which items are kept.
 """
 from __future__ import annotations
 
@@ -80,19 +89,25 @@ SLATE = 10
 TYPES = {"play": 1, "replay": 1, "skip": 0, "like": 1, "dislike": 0, "click": 1, "impression": 0,
          "view": 1, "cart": 1, "buy": 1, "rate_hi": 1, "rate_lo": 0}
 
-LOG_SCHEMA = {"user": pl.Utf8, "item": pl.Utf8, "ts": pl.Int64, "etype": pl.Utf8, "rand": pl.Int8}
+# uniform_exposure: 1 only for UNIFORM RANDOM exposure (KuaiRand is_rand). rec_exposure: 1 = recommender-driven
+# (Yambda is_organic == 0, KuaiRand is_rand == 0); 0 = organic or not recorded.
+EXPO = ("uniform_exposure", "rec_exposure")
+LOG_SCHEMA = {"user": pl.Utf8, "item": pl.Utf8, "ts": pl.Int64, "etype": pl.Utf8, "uniform_exposure": pl.Int8,
+              "rec_exposure": pl.Int8}
 
 
 def _canon(df: pl.DataFrame) -> pl.DataFrame:
-    """Common log: user, item (str), ts (int seconds), etype, response (from TYPES), rand (0/1)."""
-    if "rand" not in df.columns:
-        df = df.with_columns(pl.lit(0, pl.Int8).alias("rand"))
+    """Common log: user, item (str), ts (int real seconds), etype, response (from TYPES), uniform_exposure,
+    rec_exposure (0/1). Rows come out sorted by (user, real ts), stable (ties keep the reader's order)."""
+    for c in EXPO:
+        if c not in df.columns:
+            df = df.with_columns(pl.lit(0, pl.Int8).alias(c))
     df = df.select(pl.col("user").cast(pl.Utf8), pl.col("item").cast(pl.Utf8), pl.col("ts").cast(pl.Int64),
-                   pl.col("etype").cast(pl.Utf8), pl.col("rand").cast(pl.Int8))
+                   pl.col("etype").cast(pl.Utf8), *[pl.col(c).cast(pl.Int8) for c in EXPO])
     bad = set(df["etype"].unique().to_list()) - set(TYPES)
     assert not bad, f"unknown event types {bad}"
     return (df.with_columns(pl.col("etype").replace_strict(TYPES, return_dtype=pl.Int8).alias("response"))
-            .drop_nulls(["user", "item", "ts"]))
+            .drop_nulls(["user", "item", "ts"]).sort(["user", "ts"], maintain_order=True))
 
 
 def _mark_replays(df: pl.DataFrame, play="play") -> pl.DataFrame:
@@ -145,25 +160,39 @@ def read_movielens(paths, pos_min=4):
 
 def read_kuairand(paths):
     """KuaiRand log_*.csv (every row is an EXPOSURE): user_id,video_id,date,hourmin,time_ms,is_click,is_like,...,
-    is_hate,...,is_rand,tab. is_click -> click (like if also is_like); is_hate -> dislike; else impression.
-    rand = is_rand (the video replaced a recommended one at random: uniform exposure, for IPS tests)."""
+    is_hate,...,is_rand,tab. Mapping, in this order (explicit choices):
+      is_hate = 1                  -> dislike (NEGATIVE, even if the user also clicked: a hate overrides the click)
+      is_click = 1, is_like = 1    -> like (positive)
+      is_click = 1                 -> click (positive)
+      is_click = 0, is_like = 1    -> DROPPED (liked without a click on the feed: not shown as a click, and not a
+                                      negative either; counted in the printed log)
+      otherwise                    -> impression (negative)
+    uniform_exposure = is_rand (the video replaced a recommended one at random: uniform exposure, the IPS slice);
+    rec_exposure = 1 - is_rand (the recommender chose it)."""
     df = pl.concat([pl.read_csv(p, columns=["user_id", "video_id", "time_ms", "is_click", "is_like", "is_hate",
                                             "is_rand"], schema_overrides={"user_id": pl.Utf8, "video_id": pl.Utf8})
                     for p in paths])
     df = df.select(pl.col("user_id").alias("user"), pl.col("video_id").alias("item"),
-                   (pl.col("time_ms") // 1000).alias("ts"), pl.col("is_rand").cast(pl.Int8).alias("rand"),
-                   pl.when(pl.col("is_click") == 1)
+                   (pl.col("time_ms") // 1000).alias("ts"),
+                   pl.col("is_rand").cast(pl.Int8).alias("uniform_exposure"),
+                   (1 - pl.col("is_rand").cast(pl.Int8)).alias("rec_exposure"),
+                   pl.when(pl.col("is_hate") == 1).then(pl.lit("dislike"))
+                   .when(pl.col("is_click") == 1)
                    .then(pl.when(pl.col("is_like") == 1).then(pl.lit("like")).otherwise(pl.lit("click")))
-                   .when(pl.col("is_hate") == 1).then(pl.lit("dislike"))
+                   .when(pl.col("is_like") == 1).then(pl.lit(None, pl.Utf8))
                    .otherwise(pl.lit("impression")).alias("etype"))
-    return _canon(df)
+    n_drop = df["etype"].null_count()
+    print(f"kuairand: dropped {n_drop:,} like-without-click rows; is_hate -> dislike (negative) even when clicked")
+    return _canon(df.drop_nulls("etype"))
 
 
 def read_yambda(paths, listen_min_pct=50, ts_unit=5):
     """Yambda flat multi_event.parquet: uid, item_id, timestamp (5-second bins, anonymised origin), is_organic,
     event_type (listen/like/dislike/unlike/undislike), played_ratio_pct, track_length_seconds.
     listen >= listen_min_pct % -> play (replay if played before; Yambda counts > 50 % as 'listened'); shorter ->
-    skip; like / dislike kept typed; unlike / undislike dropped. rand = 1 - is_organic (recommendation-driven).
+    skip; a listen with a NULL played_ratio_pct is DROPPED (unknown, not a skip; the count is printed); like /
+    dislike kept typed; unlike / undislike dropped. rec_exposure = 1 - is_organic (recommendation-driven, NOT
+    uniform random: uniform_exposure stays 0 for Yambda).
     Also accepts separate listens.parquet / likes.parquet / dislikes.parquet (event type from the file name)."""
     dfs = []
     for p in paths:
@@ -177,9 +206,13 @@ def read_yambda(paths, listen_min_pct=50, ts_unit=5):
                 d = d.with_columns(pl.lit(None, pl.UInt16).alias(c))
         dfs.append(d.select(pl.col("uid").cast(pl.Utf8).alias("user"), pl.col("item_id").cast(pl.Utf8).alias("item"),
                             (pl.col("timestamp").cast(pl.Int64) * ts_unit).alias("ts"),
-                            (1 - pl.col("is_organic").cast(pl.Int8)).alias("rand"),
+                            (1 - pl.col("is_organic").cast(pl.Int8)).alias("rec_exposure"),
                             pl.col("event_type").cast(pl.Utf8), pl.col("played_ratio_pct").cast(pl.Int32)))
     df = pl.concat(dfs).filter(pl.col("event_type").is_in(["listen", "like", "dislike"]))
+    null_listen = (pl.col("event_type") == "listen") & pl.col("played_ratio_pct").is_null()
+    n_drop = df.filter(null_listen).height
+    print(f"yambda: dropped {n_drop:,} listens with a null played_ratio_pct")
+    df = df.filter(~null_listen)
     df = df.with_columns(pl.when(pl.col("event_type") == "listen")
                          .then(pl.when(pl.col("played_ratio_pct") >= listen_min_pct).then(pl.lit("play"))
                                .otherwise(pl.lit("skip")))
@@ -283,20 +316,25 @@ def build(log: pl.DataFrame, out: str, *, event_types, time_mode="shift", neg_wi
     is_ev = pl.col("etype").is_in(list(event_types))
 
     # before the warm-up: only each user's last 20 event-type positives survive (they can only reach histories)
-    old = (log.filter((pl.col("ts") < W0) & is_ev).sort(["user", "ts"]).group_by("user", maintain_order=True)
-           .tail(HL))
+    log = log.with_row_index("_o")
+    old = (log.filter((pl.col("ts") < W0) & is_ev).sort(["user", "ts_real", "_o"])
+           .group_by("user", maintain_order=True).tail(HL))
     log = pl.concat([old, log.filter((pl.col("ts") >= W0) & (pl.col("ts") < END)).select(old.columns)])
 
-    # items: top max_items by positives (event types) in the kept log; users: >= min_user_pos positives in [T0, END)
-    top = (log.filter(is_ev).group_by("item").len().sort(["len", "item"], descending=[True, False])
-           .head(max_items)["item"])
+    # items: top max_items ranked by PRE-CUTOFF positives (then pre-cutoff records, then id): nothing at/after CUT
+    # decides the catalogue. users: >= min_user_pos positives in [T0, END)
+    pre = pl.col("ts") < CUT
+    top = (log.group_by("item").agg((is_ev & pre).sum().alias("npos"), pre.sum().alias("nrec"))
+           .sort(["npos", "nrec", "item"], descending=[True, True, False]).head(max_items)["item"])
     log = log.filter(pl.col("item").is_in(top.implode()))
     act = (log.filter(is_ev & (pl.col("ts") >= T0)).group_by("user").len()
            .filter(pl.col("len") >= min_user_pos)["user"].sort())
     if len(act) > max_users:
         act = pl.Series("user", np.sort(rng.choice(act.to_numpy(), max_users, replace=False)))
     log = log.filter(pl.col("user").is_in(act.implode()))
-    log = log.with_row_index("_o").sort(["user", "ts", "_o"]).drop("_o")
+    # sort by REAL time (stable): the real-negative window search below needs ts_real sorted per user, and the
+    # calendar ts is a non-decreasing map of ts_real, so ts stays sorted too
+    log = log.sort(["user", "ts_real", "_o"]).drop("_o")
     assert log.height > 0, "nothing left after filtering: check cut_q / train_days / max_items"
 
     # dense ids; opaque string ids are random permutations (they must not encode popularity)
@@ -318,7 +356,8 @@ def build(log: pl.DataFrame, out: str, *, event_types, time_mode="shift", neg_wi
     TR = log["ts_real"].to_numpy()
     E_ = log["etype"].to_numpy()
     R_ = log["response"].to_numpy()
-    RD = log["rand"].to_numpy()
+    UX = log["uniform_exposure"].to_numpy()
+    RX = log["rec_exposure"].to_numpy()
     EV = np.isin(E_, list(event_types)) & (R_ == 1)
     NEG = R_ == 0
     bounds = np.flatnonzero(np.r_[True, U_[1:] != U_[:-1], True])
@@ -332,6 +371,7 @@ def build(log: pl.DataFrame, out: str, *, event_types, time_mode="shift", neg_wi
         hts = T_[pos_idx]                 # history timeline (sorted by ts)
         hit = I_[pos_idx]
         neg_idx = idx[NEG[idx] & (T_[idx] >= T0) & (T_[idx] < END)]
+        neg_idx = neg_idx[np.argsort(TR[neg_idx], kind="stable")]     # searchsorted below needs real-time order
         neg_tr = TR[neg_idx]
         used = np.zeros(len(neg_idx), bool)
         user_evs = []
@@ -352,11 +392,12 @@ def build(log: pl.DataFrame, out: str, *, event_types, time_mode="shift", neg_wi
                 for c in cand:
                     it = I_[neg_idx[c]]
                     if it != I_[r] and it not in negs:
-                        negs.append(int(it)); rands.append(int(RD[neg_idx[c]])); used[c] = True
+                        negs.append(int(it)); rands.append((int(UX[neg_idx[c]]), int(RX[neg_idx[c]]))); used[c] = True
                         if len(negs) >= max_real_neg:
                             break
             hi_, ht_ = hist_before(T_[r])
-            user_evs.append(dict(u=u, ts=int(T_[r]), pos=int(I_[r]), etype=E_[r], prand=int(RD[r]), negs=negs,
+            user_evs.append(dict(u=u, ts=int(T_[r]), pos=int(I_[r]), etype=E_[r], prand=(int(UX[r]), int(RX[r])),
+                                 negs=negs,
                                  nrand=rands, hi=hi_, ht=ht_))
         # leftover real negatives -> no-click events (chunks of consecutive negatives within neg_window)
         n_pos = len(user_evs)
@@ -377,10 +418,10 @@ def build(log: pl.DataFrame, out: str, *, event_types, time_mode="shift", neg_wi
             for c in ch:
                 it = int(I_[neg_idx[c]])
                 if it not in negs:
-                    negs.append(it); rands.append(int(RD[neg_idx[c]]))
+                    negs.append(it); rands.append((int(UX[neg_idx[c]]), int(RX[neg_idx[c]])))
             ts = int(T_[neg_idx[ch[0]]])
             hi_, ht_ = hist_before(ts)
-            user_evs.append(dict(u=u, ts=ts, pos=-1, etype="", prand=0, negs=negs, nrand=rands, hi=hi_, ht=ht_))
+            user_evs.append(dict(u=u, ts=ts, pos=-1, etype="", prand=(0, 0), negs=negs, nrand=rands, hi=hi_, ht=ht_))
         user_evs.sort(key=lambda e: e["ts"])
         tr_e = [e for e in user_evs if e["ts"] < CUT]
         post = [e for e in user_evs if e["ts"] >= CUT]
@@ -402,7 +443,7 @@ def build(log: pl.DataFrame, out: str, *, event_types, time_mode="shift", neg_wi
     C = np.full((n, SLATE), -1, np.int64)
     src = np.empty((n, SLATE), object)
     et = np.empty((n, SLATE), object)
-    rnd = np.zeros((n, SLATE), np.int8)
+    rnd = np.zeros((n, SLATE, 2), np.int8)          # (uniform_exposure, rec_exposure)
     click = np.full(n, -1, np.int64)
     for e, ev in enumerate(evs):
         its, ss, ts_, rr = [], [], [], []
@@ -416,7 +457,7 @@ def build(log: pl.DataFrame, out: str, *, event_types, time_mode="shift", neg_wi
             it = int(draws[e, k]) if k < draws.shape[1] else int(rng.choice(NI, p=pop_p))
             k += 1
             if it not in its:
-                its.append(it); ss.append("pop"); ts_.append(""); rr.append(0)
+                its.append(it); ss.append("pop"); ts_.append(""); rr.append((0, 0))
             if k > 50 * SLATE and NI < SLATE:
                 raise ValueError("fewer than 10 items in the catalogue")
         perm = rng.permutation(SLATE)
@@ -458,7 +499,8 @@ def build(log: pl.DataFrame, out: str, *, event_types, time_mode="shift", neg_wi
         os.path.join(out, "example_submission.csv"))
     allr = np.r_[tr_sel, ev_sel]
     pl.DataFrame({"rowid": rowid[allr].ravel(), "source": src[allr].ravel().astype(str),
-                  "etype": et[allr].ravel().astype(str), "rand": rnd[allr].ravel()}).write_csv(
+                  "etype": et[allr].ravel().astype(str), "uniform_exposure": rnd[allr][..., 0].ravel(),
+                  "rec_exposure": rnd[allr][..., 1].ravel()}).write_csv(
         os.path.join(out, "row_meta.csv"))
     with open(os.path.join(out, "histories.jsonl"), "w") as f:
         f.write("\n".join(hist_lines) + "\n")
@@ -469,7 +511,7 @@ def build(log: pl.DataFrame, out: str, *, event_types, time_mode="shift", neg_wi
     p_ev = np.full((len(ev_sel), SLATE), np.nan)
     tinfo2 = {}
     if truth:
-        U, V, cu, prm, tinfo2 = fit_world(log, event_types, NU, NI, users, evs, C, click, tr_sel, rng)
+        U, V, cu, prm, tinfo2 = fit_world(log, event_types, NU, NI, users, evs, C, click, tr_sel, rng, cut=CUT)
         np.savez(os.path.join(out, "truth.npz"), U=U, V=V, cu=cu, user_id=uid, item_id=iid, params=prm)
         p_ev = mnl_probs(U, V, cu, prm, e_u[ev_sel], C[ev_sel], [evs[e]["hi"] for e in ev_sel])
     pl.DataFrame({"rowid": rowid[ev_sel].ravel(), "clicked": y[ev_sel].ravel(),
@@ -481,7 +523,8 @@ def build(log: pl.DataFrame, out: str, *, event_types, time_mode="shift", neg_wi
                 train_click_share=float((click[tr_sel] >= 0).mean()) if len(tr_sel) else None,
                 eval_click_share=float((click[ev_sel] >= 0).mean()) if len(ev_sel) else None,
                 share_real_neg=float((s_tr == "real_neg").mean()) if len(tr_sel) else None,
-                share_rand_rows=float(rnd[tr_sel].mean()) if len(tr_sel) else None,
+                share_uniform_exposure_rows=float(rnd[tr_sel][..., 0].mean()) if len(tr_sel) else None,
+                share_rec_exposure_rows=float(rnd[tr_sel][..., 1].mean()) if len(tr_sel) else None,
                 eval_empty_hist=float(np.mean([len(evs[e]["hi"]) == 0 for e in ev_sel])) if len(ev_sel) else None,
                 event_types=list(event_types), neg_window=neg_window, max_users=max_users, max_items=max_items,
                 train_days=train_days, warm_days=warm_days, after_days=after_days, cut_q=cut_q, train_q=train_q,
@@ -511,12 +554,16 @@ def recent_flags(C, hists):
                     bool).reshape(C.shape)
 
 
-def fit_world(log, event_types, NU, NI, users, evs, C, click, tr_sel, rng, d=8, beta=4.7, gamma=0.3, sigma=0.6):
+def fit_world(log, event_types, NU, NI, users, evs, C, click, tr_sel, rng, cut, d=8, beta=4.7, gamma=0.3,
+              sigma=0.6):
     """Rank-d SVD of the (degree-normalised) binary user x item positive matrix -> unit vectors; c0 by bisection so
-    the fitted MNL reproduces the real train click share."""
+    the fitted MNL reproduces the real train click share.
+    Fitted ONLY on positives strictly before the train/eval cutoff `cut` (calendar ts < cut): the world, and the
+    p_true it gives eval rows, never see an eval label. Users / items with no pre-cutoff positive get random unit
+    vectors."""
     from scipy.sparse import csr_matrix
     from scipy.sparse.linalg import svds
-    pos = log.filter(pl.col("etype").is_in(list(event_types))).select(
+    pos = log.filter(pl.col("etype").is_in(list(event_types)) & (pl.col("ts") < cut)).select(
         pl.col("user"), pl.col("i")).unique()
     ur = np.searchsorted(users, pos["user"].to_numpy())
     ic = pos["i"].to_numpy()
