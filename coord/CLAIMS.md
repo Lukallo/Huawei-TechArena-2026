@@ -23,3 +23,4 @@ so the work already in flight is visible here.
 2026-11-09 11:39 | Luka (zero) | Phase 2 scenario playbook (toolkit/SCENARIOS.md) | zero/scenarios | DONE draft; marsellus owns it from here
 2026-11-09 11:53 | Luka (marsellus builder) | venue/ one-typist scripts: bootstrap, profile, run.sh rungs r0-r4/policy/learn/calibrate, check.sh, test_e2e.sh, tarball | marsellus/venue | CLAIMED
 2026-11-09 12:18 | Luka (marsellus builder) | venue/ one-typist scripts: bootstrap, profile, run.sh rungs r0-r4/policy/learn/calibrate, check.sh, test_e2e.sh, tarball | marsellus/venue | DONE e2e 28/28 PASS on synthetic 3000x2000 (venue/test_e2e.sh), r3/r4 are r2 placeholders; unreviewed
+2026-11-09 12:49 | Luka (marsellus builder) | venue/ review fixes 1-9 (detach no-kill/--restart, hashed names, per-package installs, stdlib r0lite, ...) | marsellus/venue | DONE e2e 39/39 PASS at 5ad08784; unreviewed
