@@ -10,6 +10,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"; cd "$ROOT"
 DRY=0; [ "${1:-}" = "--dry-run" ] && DRY=1
 MAX_DPH="${MAX_DPH:-3.00}"; HARD_S="${HARD_S:-8400}"; RUN_S="${RUN_S:-7200}"
+POLL_S="${POLL_S:-60}"; WAIT_S="${WAIT_S:-10}"   # test knobs only
 IMAGE="${IMAGE:-nvidia/cuda:13.0.3-cudnn-devel-ubuntu24.04}"
 STAMP="$(date -u +%Y%m%d_%H%M%S)"; LABEL="gpu-smoke-$STAMP"
 OUT="${OUT:-$ROOT/gpu_smoke_vast_$STAMP}"; mkdir -p "$OUT"
@@ -19,6 +20,9 @@ KEYF="$HOME/.ssh/vast_ed25519"
 # ---- API key: from the env file into vastai's key file (mode 600); never on a command line, never echoed.
 set +x
 command -v vastai >/dev/null || { echo "ABORT: vastai CLI missing (pip install vastai==1.11.0)"; exit 2; }
+for t in ssh scp ssh-keygen tar python3 timeout setsid nohup; do
+  command -v "$t" >/dev/null || { echo "ABORT: required tool '$t' missing on this machine"; exit 2; }
+done
 KEY="${VAST_API_KEY:-}"
 if [ -z "$KEY" ] && [ -f "$HOME/.config/ops/.env" ]; then
   KEY="$( (grep -E '^VAST_API_KEY=' "$HOME/.config/ops/.env" || true) | tail -1 | cut -d= -f2- | tr -d '"'"'"' \r')"
@@ -37,7 +41,7 @@ CREDIT="$(vastai show user --raw 2>/dev/null | python3 -c "import json,sys; prin
 echo "Vast credit: \$$CREDIT"
 
 # ---- 1. pick the offer
-Q="gpu_name=H100_SXM num_gpus=1 verified=true rentable=true reliability>0.98 cuda_vers>=13.0 disk_space>=80 inet_down>=300 cpu_cores_effective>=16"
+Q="gpu_name=H100_SXM num_gpus=1 verified=true rentable=true reliability>0.98 cuda_vers>=13.2 disk_space>=80 inet_down>=300 cpu_cores_effective>=16"
 vastai search offers "$Q" -o 'dph_total' --raw > "$OUT/offers.json"
 read -r OFFER DPH CUDA REL CORES < <(python3 - "$OUT/offers.json" <<'EOF'
 import json, sys
@@ -92,7 +96,9 @@ destroy() {
 trap destroy EXIT
 
 # ---- 3. create
+mkdir -p "$HOME/.ssh" && chmod 700 "$HOME/.ssh"
 [ -f "$KEYF" ] || ssh-keygen -q -t ed25519 -N '' -f "$KEYF" -C gpu-smoke
+[ -f "$KEYF.pub" ] || { echo "ABORT: could not create ssh key $KEYF"; exit 4; }
 vastai create ssh-key "$(cat "$KEYF.pub")" >/dev/null 2>&1 || true   # already registered: harmless
 vastai create instance "$OFFER" --image "$IMAGE" --disk 80 --ssh --direct --cancel-unavail --label "$LABEL" --raw \
   > "$OUT/create.json" || true
@@ -127,7 +133,7 @@ except Exception: print('none')")"
     fi
   fi
   case "$ST" in exited|offline|stopped) [ "$i" -gt 12 ] && { echo "ABORT: instance status $ST"; exit 5; } ;; esac
-  sleep 10
+  sleep "$WAIT_S"
 done
 [ -n "$SSH" ] || { echo "ABORT: instance not reachable in 15 min (status=$ST)"; exit 5; }
 echo "ssh up after $(( $(date +%s) - T0 ))s: $HOST:$PORT"
@@ -141,9 +147,9 @@ echo "remote run started $(date -u +%T)"
 
 # ---- 6. poll every 60 s, pulling partial results each time
 while :; do
-  sleep 60
+  sleep "$POLL_S"
   $SCP -q "root@$HOST:/root/w/out/results.jsonl" "$OUT/" 2>/dev/null || true
-  n=$(wc -l < "$OUT/results.jsonl" 2>/dev/null || echo 0)
+  n=$( { wc -l < "$OUT/results.jsonl"; } 2>/dev/null || echo 0)
   echo "$(date -u +%T) +$(( $(date +%s) - T0 ))s steps done: $n"
   if $SSH test -f /root/w/out/DONE 2>/dev/null; then echo "remote DONE"; break; fi
   if [ $(( $(date +%s) - T0 )) -gt $(( RUN_S + 900 )) ]; then echo "TIMEOUT waiting for DONE; taking what exists"; break; fi
