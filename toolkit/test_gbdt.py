@@ -40,7 +40,11 @@ def main():
             gbdt.save(mm, d + "/m")
             assert np.allclose(gbdt.predict(gbdt.load(d + "/m"), X[5000:], raw=False), P, atol=1e-5), f"{lib}: multi save"
         print(f"PASS {lib:4s} -> {m[0]}: AUC {auc:.4f}, multiclass acc {(P.argmax(1) == y3[5000:]).mean():.3f}")
-    assert gbdt.chain_for("auto", "gpu")[0][1] == "gpu" and all(d == "cpu" for _, d in gbdt.chain_for("auto", "cpu"))
+    # missing libraries are skipped, so the GPU chain may hold no GPU attempt at all: require only a non-empty chain
+    # that ends on CPU (the fallback), and a CPU chain that is CPU only
+    gpu_chain, cpu_chain = gbdt.chain_for("auto", "gpu"), gbdt.chain_for("auto", "cpu")
+    assert gpu_chain and gpu_chain[-1][1] == "cpu", gpu_chain
+    assert cpu_chain and all(d == "cpu" for _, d in cpu_chain), cpu_chain
     print("all gbdt checks passed")
 
 
