@@ -46,6 +46,7 @@ apt-get update -qq >/dev/null && apt-get install -y -qq curl ca-certificates >/d
 ( sleep $GS_HARD_S; curl -s -X DELETE -H "Authorization: Bearer ${CONTAINER_API_KEY:-none}" \
     "https://console.vast.ai/api/v0/instances/${CONTAINER_ID:-0}/" ; echo "GS self-destruct sent" ) &
 mkdir -p /root/w && cd /root/w && printf '%s%s' "$GS_PAYLOAD" "__GS_P2__" | base64 -d | tar xz && echo "GS payload unpacked"
+GS_CMD="$(printf '%s' "$GS_CMD_B64" | base64 -d)"
 timeout $GS_RUN_S bash -c "$GS_CMD"
 echo "GSDONE $(date -u +%T)"
 sleep 7200
@@ -154,6 +155,8 @@ def get_logs(iid, tail=400):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--attach", type=int, default=0, help="monitor/finish an EXISTING instance id (no search/create)")
+    ap.add_argument("--attach-dph", type=float, default=3.0, help="$/h of the attached instance, for the cost log")
     ap.add_argument("--max-dph", type=float, default=4.00)
     ap.add_argument("--run-s", type=int, default=7200)
     ap.add_argument("--hard-s", type=int, default=8400)
@@ -179,6 +182,8 @@ def main():
     if code != 200 or not isinstance(u, dict) or not u.get("id"):
         raise SystemExit(f"ABORT: API key rejected (HTTP {code})")
     log(f"key ok; credit ${u.get('credit', 0):.2f}")
+    if a.attach:
+        return attach(a)
     offers = search(a.max_dph, gpus=tuple(g.strip() for g in a.gpus.split(",")), num_gpus=a.num_gpus,
                     cuda_min=a.cuda_min, prefer_cuda=a.prefer_cuda or None, disk=a.disk,
                     min_ram_gb=a.min_ram_gb, min_cores=a.min_cores, min_inet=a.min_inet)
@@ -228,7 +233,12 @@ def main():
         body = {"client_id": "me", "image": a.image, "disk": a.disk, "label": label, "cancel_unavail": True,
                 "runtype": "args", "args": ["bash", "-c", BOOT.replace("__GS_P2__", pl[ENV_CHUNK:])],
                 "env": {"GS_PAYLOAD": pl[:ENV_CHUNK], "GS_RUN_S": str(a.run_s), "GS_HARD_S": str(a.hard_s + 600),
-                        "GS_CMD": a.cmd or HUAWEI_CMD}}
+                        "GS_CMD_B64": base64.b64encode((a.cmd or HUAWEI_CMD).encode()).decode()}}
+        # Vast passes env as docker -e options: quotes, spaces or $ in a value can silently drop it (run 2, 9 Nov)
+        bad_env = [k for k, v in body["env"].items() if not re.fullmatch(r"[A-Za-z0-9+/=_.:-]*", v)]
+        if bad_env:
+            log(f"ABORT: unsafe characters in env values {bad_env}")
+            return
         code, d = call("PUT", f"/asks/{o['id']}/", body)
         iid = d.get("new_contract") if isinstance(d, dict) and d.get("success") else None
         if not iid:
@@ -245,24 +255,45 @@ def main():
         subprocess.Popen([sys.executable, __file__, "--kill-after", str(a.hard_s), "--iid", str(iid)],
                          start_new_session=True, stdout=open(os.path.join(a.out, "killer.log"), "w"),
                          stderr=subprocess.STDOUT)
+        monitor(a, state, iid)
+    finally:
+        cleanup()
+
+
+def monitor(a, state, iid):
+    """Poll status + logs until GSDONE, a stop condition or the time cap; write results.jsonl."""
+    if True:
         last_n, done = -1, False
         while time.time() - state["t0"] < a.run_s + 1500:
             time.sleep(a.poll_s)
             s = show(iid)
             st = s.get("actual_status") if isinstance(s, dict) else s
-            txt = get_logs(iid, tail=2000) or ""
-            open(os.path.join(a.out, "instance.log"), "w").write(txt)
+            got = get_logs(iid, tail=2000) or ""
+            # an empty or failed fetch must never erase what we already have (E051 run 4 was lost that way)
+            if len(got) >= len(state.get("txt", "")) or "GS boot" in got:
+                state["txt"] = got
+            txt = state.get("txt", "")
+            if got:
+                with open(os.path.join(a.out, "instance.log"), "w") as f:
+                    f.write(txt)
+                with open(os.path.join(a.out, "fetches.log"), "a") as f:
+                    f.write(f"\n===== fetch at +{time.time() - state['t0']:.0f}s, {len(got)} chars =====\n{got[-4000:]}")
+            if "GS boot" in txt:
+                state["booted"] = True
             steps = re.findall(r"^== (\S+): (\w+)", txt, re.M)
             if len(steps) != last_n:
                 log(f"+{time.time() - state['t0']:.0f}s status={st} steps={len(steps)} last={steps[-1] if steps else '-'}")
                 last_n = len(steps)
             if st == "loading":
                 state["loading_s"] = time.time() - state["t0"]
-            if "GS boot" not in txt and st == "loading" and time.time() - state["t0"] > a.max_loading_s:
+            if not state.get("booted") and st == "loading" and time.time() - state["t0"] > a.max_loading_s:
                 log(f"ABORT: image still loading after {a.max_loading_s // 60} min (slow host download)")
                 break
-            if "GS boot" not in txt and st != "loading" and time.time() - state["t0"] - state.get("loading_s", 0) > 900:
+            if not state.get("booted") and st != "loading" and time.time() - state["t0"] - state.get("loading_s", 0) > 900:
                 log("ABORT: no sign of life in the instance logs 15 min after loading (logs API or container start failed)")
+                break
+            if txt.count("GS boot") > 2:
+                log(f"ABORT: container is crash-looping ({txt.count('GS boot')} boots); see instance.log")
                 break
             if "GSDONE" in txt:
                 done = True
@@ -270,9 +301,31 @@ def main():
             if st in ("exited", "offline") and time.time() - state["t0"] > 300:
                 log(f"instance status {st}; stopping")
                 break
+        txt = state.get("txt", "")
         res = [l[4:] for l in txt.splitlines() if l.startswith("GSR ")]
         open(os.path.join(a.out, "results.jsonl"), "w").write("\n".join(res) + "\n")
         log(f"{'DONE' if done else 'TIMEOUT/STOPPED'}: {len(res)} result records -> {a.out}/results.jsonl")
+
+
+def attach(a):
+    iid = a.attach
+    s0 = show(iid)
+    if not isinstance(s0, dict) or "id" not in s0:
+        raise SystemExit(f"ABORT: instance {iid} not found ({s0})")
+    state = {"iid": iid, "t0": float(s0.get("start_date") or time.time()), "booted": True}
+    dph = a.attach_dph
+    log(f"attached to {iid} (status {s0.get('actual_status')}, started {time.time() - state['t0']:.0f}s ago)")
+
+    def cleanup(*_):
+        signal.signal(signal.SIGTERM, signal.SIG_IGN); signal.signal(signal.SIGINT, signal.SIG_IGN)
+        signal.signal(signal.SIGHUP, signal.SIG_IGN)
+        destroy(iid)
+        log(f"elapsed {time.time() - state['t0']:.0f}s, est. cost ${dph * (time.time() - state['t0']) / 3600:.2f}")
+        os._exit(0)
+    for sg in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
+        signal.signal(sg, cleanup)
+    try:
+        monitor(a, state, iid)
     finally:
         cleanup()
 
