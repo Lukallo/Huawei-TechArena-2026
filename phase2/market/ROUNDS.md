@@ -178,6 +178,34 @@ What the simulation shows (the mechanism, not a number to transfer):
     logic).
   - Rounds run strictly in order, and only the latest round can be retried.
 
+### D2. v3 options (marsellus/market-v3, 9 Nov). All are off by default, and off is v2 bit for bit
+This was verified against `origin/main`: identical results.tsv, released files and hidden logs for release own and all.
+Parameters are in the `sim.py` docstring. Set them with `run_round.py init` flags or `init_market(..., v3=...)`.
+
+| option | flag | what it does (OUR ASSUMPTION about the webinar's words) |
+|---|---|---|
+| typed responses | `--typed` `--skip-base 0.25` `--skip-slope 3` | A chosen item is a **skip** with p = skip_base·2σ(−slope·u·v), so poor matches get skipped. Otherwise it is a **replay** if it is in the user's last 20 clicks, else a **play**. A skip earns no credit and does not enter the history. Feedback gets an `event` column, and `response` = 1 only for play/replay |
+| new items | `--new-items K` `--new-boost B` | K new items (random tastes, no history) enter at the start of every round. `catalogue.parquet` (item_id, first_round) is copied next to the agent's history. B = utility bonus of an item in its first round |
+| taste drift | `--drift D` | Each round, u ← normalise(u + D·N(0, I/8)) |
+| item fatigue | `--fatigue F` | Utility −F × (times the item is in the user's last 20 clicks) |
+| sessions | `--session-len S` | The user sees the same offers S times in a row. Each step's choice enters the history (re-click bonus and fatigue apply), the noise is fresh, and credit is summed over steps. Feedback gets a `step` column |
+| popularity bias | `--pop-w W` | Item quality W·z(log-popularity) is added to utility in history AND market (in v2, popularity is exposure only) |
+| cold users | `--cold-frac C` | A share C of users have no warm-up or history clicks, and exactly C of each round's requests come from them |
+| history length | `--hist-days N` | Days of released history (default 7) |
+| H3 rivals | `--rivals popular,topscore,coclick` | `topscore`: offerlib.Model greedy argmax |
+| H2 rivals | `--rivals clone1,clone2` | Lane A's GBDT with another seed and feature subset (`agents/lanea_lib.py` CLONES). `clone0` is an exact twin of our lane A |
+
+Every v3 draw is counter-based or seeded by (seed, round), so retries and the sweep stay paired.
+
+**Stateless learner** (`agents/stateless/`, red-team item 3). The venue will not echo our propensity/tag columns. So the
+arm (offer rule) for a user in round r is a fixed function of hash(salt, r, user) and the round's arm probabilities.
+Those probabilities are a deterministic function of the released rows of earlier rounds. Round-(r+1) code rebuilds every
+past arm and propensity from the released file alone (`slearn.replay`), using the columns `round`, `user_id`, `response`
+and `agent`. FREEZE its knobs (config.json) before round 1. The replay must run the same code and knobs.
+It runs on top of lane A: arms are best, 2nd-best, penalty, recent, and MNL-vs-clone. ε = 0.10 in rounds 1–2, then
+exploitation with a switch only on a gain > 1 SE. Items the user rejected or skipped from us are masked.
+Tested: `test_market.py` sections 8–10 rebuild rounds 1..r−1 exactly with the propensity/tag columns dropped.
+
 Limitations:
 - This is not the venue's listener. The numbers in section C will not transfer; only the mechanisms might.
 - The scorer is a cheap co-click model. Lane A's GBDT plugs in through `offerlib.Model.score` (INTERFACE signature).

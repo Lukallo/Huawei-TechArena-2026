@@ -55,7 +55,13 @@ def rows_from_hist(hist: pl.DataFrame, n_items: int, n_users: int):
 
 
 def fit(hist, n_items, n_users=0, seed=0, drop=(), dim=12):
-    m = offer.OfferModel(dim=dim, seed=seed)
+    """Fit lane A on the history. Short histories: OfferModel trains its GBDT on the last 3 days and fits item
+    vectors on the clicks BEFORE that window, so a history of <= 3 days crashes in svds (zero matrix; found by the
+    sweep's hist_short world, 9 Nov). The windows shrink to train = span/2, early-stop = train/3 when the span is
+    < 6 days; for >= 6 days nothing changes (3 / 1 days, as in v2)."""
+    span = (int(hist["timestamp"].max()) - int(hist["timestamp"].min())) / 86400.0
+    kw = {} if span >= 6.0 else dict(train_days=span / 2, val_days=span / 6)
+    m = offer.OfferModel(dim=dim, seed=seed, **kw)
     if drop:
         m.features = [f for f in m.features if f not in set(drop)]
     return m.fit(rows_from_hist(hist, n_items, n_users))

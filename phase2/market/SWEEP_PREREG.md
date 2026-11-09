@@ -42,3 +42,10 @@ observable signal that identifies the world from round-1 feedback (release=own o
 
 ## Not decided by this sweep
 Absolute share levels (the listener is ours, not the venue's), and anything about real data.
+
+## Amendment 1 (9 Nov, during the select run; no results of hist_short / later worlds had been seen)
+The select run crashed at job 27/63 in `hist_short`: lane A's `OfferModel.fit` fails on any history of 3 days or less
+(ARPACK zero matrix, because the vectors are fitted on clicks before a 3-day GBDT window). The fix is in
+`agents/lanea_lib.fit`: when the history spans < 6 days, the windows shrink to train = span/2 and early-stop = span/6.
+Nothing changes for spans of 6 days or more. That covers all worlds except hist_short, so the 26 cached jobs stand.
+The rules above are unchanged. Effect: in hist_short every lane-A-based policy and clone runs with a 1-tree GBDT.
