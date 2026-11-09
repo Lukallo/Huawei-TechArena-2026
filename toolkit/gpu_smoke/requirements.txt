@@ -1,0 +1,12 @@
+# GPU smoke test env. The six requested venue packages (ops drafts/huawei-phase2-requirements.txt) + the packages the
+# organisers say are already on the VM, at our tested versions. torch is installed separately (CUDA build, see run_all.sh).
+polars==2.1.0
+pyarrow==26.0.1
+lightgbm==4.7.0
+xgboost==3.4.1
+catboost==1.2.10
+faiss-gpu==1.15.1
+numpy==2.5.4
+pandas==3.1.0
+scipy==1.18.1
+scikit-learn==1.9.1
