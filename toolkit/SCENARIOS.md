@@ -75,10 +75,11 @@ Consequences:
 | R0 | Popularity (recent window), per segment if any | 5 min | Cold users, a broken pipeline, a safety net. Stage 0 of every `anytime` ship |
 | R1 | Personal: re-offer the user's top recent item + co-click neighbours | 15 min | Short histories; strong repeat behaviour |
 | R2 | **LightGBM offer scorer** on candidates (Phase 1 feature families: recency, counts, co-click, user×item-group exposure taxonomy) | 45 min | **Default core.** Our Phase 1 workhorse (0.83 AUC lineage). Robust, fast, CPU-safe |
-| R3 | + SASRec score as a feature / blend member | +30 min | Long ordered histories, strong sequential patterns |
+| R3 | + SASRec score as a feature / blend member | +30 min | Long ordered histories, strong sequential patterns. **9 Nov: blend FAILED its gate on synthetic data (PR #43). Not in the default ladder until it passes on real sequence data** |
 | R4 | + MNL choice model (slatenet) for P(choose ours \| the set offered) | +30 min | Once round 1 responses show the user choosing between offers (always, by the format) |
-| Policy | **Competition-aware choice:** maximise P(user picks OUR item \| likely rival offers), not raw p(click) | 15 min, ready-made | **Every round.** Rivals pile onto popular / top-scored items, so one less-contested good item can beat the obvious one |
-| Learner | IPS-corrected update from released responses + ε exploration in rounds 1–2 | 20 min | Rounds 2–4 |
+| Policy | **DEFAULT `laneA_mask`** (market-v3 sweep, 9 Nov, PR #47): offer R2's best item, minus items this user already rejected or skipped from us | ready-made | **Every round.** Best median and near-best worst case across 23 simulated worlds. Masking beats plain R2 against copies of our own model on 6/6 seeds |
+| Switch rules | (1) identical offers earn **nobody** anything, or rivals offer our best item to ≥90 % of users → `laneA_mnlclone` (2nd/3rd item if uncontested) or a different model; (2) the **fastest** answer wins ties → ship the cheapest valid offer first; (3) items carry **values** → maximise value × p; (4) **never** add the future-value bonus (it lost −0.03 to −0.17) | — | Decided from the Challenge Introduction answers + the round-1 diagnostic |
+| Learner | Stateless IPS learner + ε in rounds 1–2 | 20 min | **Optional, not default:** at ~1000 requests per round it never beat `laneA_mask` (median −0.001 to −0.003; pre-registered check). Use it only if the request count is far larger |
 
 Blends beat heroes (Phase 1: blend +0.0015, a hero model −0.0022). Ship rank-averaged blends of rungs that pass the gate.
 
@@ -91,7 +92,7 @@ Blends beat heroes (Phase 1: blend +0.0015, a hero model −0.0022). Ship rank-a
 | S4 | **Slate (top-k) instead of a single offer** | Policy → top-k by expected wins; MNL handles the set | Diversity penalty within the slate |
 | S5 | **Plain click/AUC prediction** (Phase 1-like) | R2 directly, Phase 1 recipe | Blend R2 + R3 |
 | S6 | **Real-world-like data** ("listener" → music/streaming: skips, play time, artist/genre) | `python -m toolkit.load DATA` profile; map to (user, item, time, response); metadata = item-group features | Item metadata replaces the Phase 1 taxonomy features; SASRec helps more on sessions |
-| S7 | **Many cold users/items** in the new data | Popularity by segment + metadata kNN | Weight R0 higher for users with <3 events |
+| S7 | **Many cold users/items** in the new data | Popularity by segment + metadata kNN | Weight R0 higher for users with <3 events. **If the whole history spans ≤3 days at normal density, R2 is near chance (AUC 0.50–0.57, scorer-v2 test): ship R1 (re-offer recent + co-click), not R2** |
 | S8 | **Data too big for RAM / slow** | polars lazy + sample users for development; train on full only at the end | GPU GBDT if the smoke test says it's ≥2× faster |
 | S9 | **Very tight time limit**, or model loading counts | Ship order: R0 for everyone first, then upgrade users in order (anytime) | Smaller bag; precompute nothing heavy at load; CPU-safe path |
 | S10 | **Inference VM has no GPU** | Every shipped model must predict on CPU in time (tested Fri) | Never ship a GPU-only path |
