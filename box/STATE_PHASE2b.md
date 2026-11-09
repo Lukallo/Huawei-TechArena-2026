@@ -37,7 +37,18 @@ This supersedes the UNVERIFIED hint in STATE_PHASE2 §2.
 2. Independent review of lane B. Then a blend test A+B on the market (CPU), and the GPU smoke test if Vast is approved (DECISION posted, deadline 11 Nov 12:00).
 3. Lane A on the real Phase 1 data (muthur, 11–12 Nov, 48 cores): calibrate single-offer probabilities; compare with the B+L22 features.
 4. Presentation: add the Phase 2 approach (scorer, competition-aware policy, round learner with IPS), plus one slide on TIGER/HSTU.
-5. Final cheat-sheet pass: the venue round loop for offers (adapter from the on-site format to INTERFACE in the first 30 min).
+5. **Scenario sweep for lane C** (zero, ops #4, 9 Nov 09:33, at Luka's request). Run the market over many worlds and choose
+   the default policy by its worst-case or median share, not its best in one world. Axes:
+   - user behaviour: generator parameters ±50%, a popularity-bias world, a novelty-seeking world;
+   - rivals: popular, best-score, co-click, a copy of our own policy, an adaptive mix;
+   - data regime: history length, cold-start share 0/20/50%, catalogue size, how much is released per round;
+   - semi-synthetic worlds from public logs (MovieLens-1M, Amazon Beauty, RetailRocket, KuaiRand), used **offline only**
+     to choose the design; nothing trained on them ships.
+   **First check the competition rules on outside data** (docs/huawei_faq.pdf, the organisers' email) and post the
+   finding. Post dataset URLs and sizes before muthur downloads anything. Output: a world × policy table, the chosen
+   default with its knobs, and "if round-1 feedback looks like X, switch to Y" lines for the playbook. Compute: muthur,
+   inside the 48-core allocation. It must not delay the 10 Nov rehearsal.
+6. Final cheat-sheet pass: the venue round loop for offers (adapter from the on-site format to INTERFACE in the first 30 min).
 
 ## Operating rules learned on 8–9 Nov
 - Self-schedule with a background Bash `sleep N; echo CHECK-IN` (≤2 h; ≤1 h while jobs run). **Never** send_later, create_trigger or register_repo_root: they block on a prompt. zero's 3-hourly watchdog is the backstop.
