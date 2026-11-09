@@ -1,0 +1,270 @@
+#!/usr/bin/env python3
+"""Build one self-contained submission folder for a rung (called by venue/run.sh; deterministic, no network).
+
+  python venue/build.py RUNG DATA_DIR OUT_DIR [--limit S] [--fast] [--from SUB] [--feedback P] [--requests P ...]
+
+DATA_DIR holds history.parquet (market format: event_id, user_id, item_id, timestamp, clicked), optionally
+catalogue.parquet and dev_requests.jsonl; a market folder (with public/) also works.
+Rungs (toolkit/SCENARIOS.md §1):
+  r0         popularity (recent window)                        runtime: polars only, < 1 s
+  r1         compete: offerlib co-click/CTR model + MNL rival-aware policy (--fast: baseline = last click / popular)
+  r2         lane A GBDT offer scorer, trained HERE, model.pkl shipped; argmax policy (--fast: k=20, 300 rounds)
+  r3, r4     NOT BUILT YET: build r2 and say so
+  policy     r2 model + competition-aware choice (MNL expected credit against heuristic rival offers)
+  learn      phase2/market/agents/learner (IPS bandit over offer rules; uses released feedback at run time)
+  calibrate  r2 model + Platt/isotonic map fitted on released responses (--feedback, --requests) + MNL policy
+--from SUB reuses SUB/model.pkl (from an r2/policy/calibrate build) instead of training.
+The folder is built as OUT.partial and renamed at the end; an existing OUT is kept as OUT.prev.
+Training checkpoint: $VENUE_WORK/ckpt/model_<history md5>-fast<0|1>.pkl, so a re-run after an SSH drop or a crash
+(and policy / calibrate on the same data) skips the finished training.
+"""
+from __future__ import annotations
+
+import argparse
+import glob
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+import time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(HERE)
+sys.path[:0] = [REPO, os.path.join(REPO, "phase2", "offer"), os.path.join(REPO, "phase2", "market", "agents"),
+                os.path.join(HERE, "agents")]
+RUNGS = ["r0", "r1", "r2", "r3", "r4", "policy", "learn", "calibrate"]
+WORK = os.environ.get("VENUE_WORK", os.path.expanduser("~/venue_work"))
+T0 = time.time()
+
+
+def log(msg):
+    print(f"[build {time.time() - T0:6.1f}s] {msg}", flush=True)
+
+
+def md5(path, cap=200 << 20):
+    if os.path.getsize(path) > cap:
+        st = os.stat(path)
+        return f"size{st.st_size}-mtime{int(st.st_mtime)}"
+    h = hashlib.md5()
+    with open(path, "rb") as f:
+        for b in iter(lambda: f.read(1 << 20), b""):
+            h.update(b)
+    return h.hexdigest()
+
+
+def data_paths(d):
+    for c in (d, os.path.join(d, "public")):
+        if os.path.isfile(os.path.join(c, "history.parquet")):
+            return os.path.abspath(c)
+    raise SystemExit(f"no history.parquet in {d} or {d}/public (convert the venue data to the market format first)")
+
+
+def git_commit():
+    try:
+        return subprocess.run(["git", "-C", REPO, "rev-parse", "--short", "HEAD"], capture_output=True, text=True,
+                              timeout=10).stdout.strip() or "unknown"
+    except Exception:
+        return "unknown"
+
+
+def load_data(d):
+    import polars as pl
+    hist = pl.read_parquet(os.path.join(d, "history.parquet"))
+    req = []
+    dev = os.path.join(d, "dev_requests.jsonl")
+    if os.path.exists(dev):
+        req = [json.loads(x) for x in open(dev) if x.strip()]
+    cat = os.path.join(d, "catalogue.parquet")
+    n_items = int(pl.read_parquet(cat)["item_id"].max()) + 1 if os.path.exists(cat) else int(hist["item_id"].max()) + 1
+    for q in req:
+        if q["history_item_ids"]:
+            n_items = max(n_items, max(q["history_item_ids"]) + 1)
+    return hist, req, n_items
+
+
+def copy(src, dst_dir, name=None):
+    os.makedirs(dst_dir, exist_ok=True)
+    shutil.copy2(src, os.path.join(dst_dir, name or os.path.basename(src)))
+
+
+def train_or_reuse(a, d, timings):
+    """model.pkl path: --from SUB, else a checkpoint with the same data fingerprint, else train now."""
+    if a.from_sub:
+        p = os.path.join(a.from_sub, "model.pkl")
+        if not os.path.exists(p):
+            raise SystemExit(f"--from {a.from_sub}: no model.pkl there")
+        log(f"reusing model from {a.from_sub}")
+        return p
+    fp = f"{md5(os.path.join(d, 'history.parquet'))}-fast{int(a.fast)}"
+    ck = os.path.join(WORK, "ckpt")
+    os.makedirs(ck, exist_ok=True)
+    pk = os.path.join(ck, f"model_{fp}.pkl")
+    if os.path.exists(pk):
+        log(f"checkpoint hit (same data, same settings): {pk} (delete it to retrain)")
+        timings["train_s"] = 0.0
+        return pk
+    import venue_offer as vo
+    t = time.time()
+    hist, req, n_items = load_data(d)
+    timings["load_s"] = round(time.time() - t, 2)
+    log(f"data: {hist.height:,} rows, {n_items} items; training lane A OfferModel (N_THREADS={os.environ.get('N_THREADS')})")
+    t = time.time()
+    m = vo.fit_model(hist, req, n_items, max_rounds=300 if a.fast else 3000)
+    timings["train_s"] = round(time.time() - t, 2)
+    m.save(pk + ".tmp")
+    os.replace(pk + ".tmp", pk)
+    log(f"trained in {timings['train_s']}s; checkpoint {pk}")
+    return pk
+
+
+def read_feedback(paths):
+    import polars as pl
+    files = []
+    for p in paths:
+        files += sorted(glob.glob(os.path.join(p, "*.parquet"))) if os.path.isdir(p) else sorted(glob.glob(p))
+    if not files:
+        raise SystemExit(f"calibrate: no feedback parquet found in {paths}")
+    fb = pl.concat([pl.read_parquet(f) for f in files], how="diagonal_relaxed")
+    return fb, files
+
+
+def read_requests(paths):
+    out, files = {}, []
+    for p in paths:
+        fs = sorted(glob.glob(os.path.join(p, "**", "requests.jsonl"), recursive=True)) if os.path.isdir(p) \
+            else sorted(glob.glob(p))
+        for f in fs:
+            files.append(f)
+            for x in open(f):
+                if x.strip():
+                    q = json.loads(x)
+                    out[q["request_id"]] = q
+    return out, files
+
+
+def fit_calibration(a, model_path, sub, timings):
+    import numpy as np
+    import polars as pl
+
+    import offer
+    import venue_offer as vo
+    if not a.feedback or not a.requests:
+        raise SystemExit("calibrate needs --feedback (released responses: a parquet file, glob or folder, e.g. "
+                         "mk/released/us) and --requests (the requests.jsonl of those rounds, or the market folder)")
+    t = time.time()
+    fb, ffiles = read_feedback(a.feedback)
+    rq, rfiles = read_requests(a.requests)
+    if "agent" in fb.columns:
+        fb = fb.filter(pl.col("agent") == "self")
+    fb = fb.filter(pl.col("item_id") >= 0)
+    keep = [r in rq for r in fb["request_id"].to_list()]
+    n_miss = len(keep) - sum(keep)
+    fb = fb.filter(pl.Series(keep))
+    log(f"calibration rows {fb.height} (feedback files {len(ffiles)}, requests files {len(rfiles)}, "
+        f"{n_miss} rows without a matching request dropped)")
+    m = offer.OfferModel.load(model_path)
+    hs = vo.histories([rq[r] for r in fb["request_id"].to_list()])
+    items = fb["item_id"].to_numpy().astype(np.int64)[:, None]
+    p = m.score(hs, items)[:, 0]
+    y = fb["response"].to_numpy().astype(float)
+    ok = np.isfinite(p)
+    c, diag = vo.calib_fit(p[ok], y[ok])
+    diag["rows_unknown_item"] = int((~ok).sum())
+    json.dump(c, open(os.path.join(sub, "calib.json"), "w"))
+    timings["calib_s"] = round(time.time() - t, 2)
+    log("calibration: " + json.dumps(diag))
+    return diag
+
+
+def build(a):
+    rung = a.rung
+    d = data_paths(a.data)
+    out = os.path.abspath(a.out.rstrip("/"))
+    name = os.path.basename(out)
+    part = out + ".partial"
+    shutil.rmtree(part, ignore_errors=True)
+    os.makedirs(part)
+    timings, extra = {}, {}
+    built = rung
+    if rung in ("r3", "r4"):
+        print("=" * 78)
+        print(f"!! {rung.upper()} IS NOT READY (SASRec feature / MNL blend not wired into a submission yet).")
+        print(f"!! Building r2 instead. BUILD.json records requested={rung}, built=r2.")
+        print("=" * 78, flush=True)
+        built = "r2"
+    agents = os.path.join(REPO, "phase2", "market", "agents")
+    if built == "r0":
+        import polars as pl
+        h = pl.read_parquet(os.path.join(d, "history.parquet"), columns=["item_id", "timestamp", "clicked"])
+        h = h.filter(pl.col("clicked") == 1)
+        w = 2.0
+        h = h.filter(pl.col("timestamp") >= h["timestamp"].max() - int(w * 86400))
+        top = h["item_id"].value_counts(sort=True)["item_id"].head(100).to_list()
+        json.dump({"top": top, "window_days": w}, open(os.path.join(part, "pop.json"), "w"))
+        copy(os.path.join(HERE, "agents", "pop_agent.py"), part, "agent.py")
+        extra["top_item"] = top[0]
+    elif built == "r1":
+        variant = "baseline" if a.fast else "compete"
+        copy(os.path.join(agents, variant, "agent.py"), part)
+        copy(os.path.join(agents, "offerlib.py"), part)
+        extra["variant"] = variant
+    elif built == "learn":
+        copy(os.path.join(agents, "learner", "agent.py"), part)
+        copy(os.path.join(agents, "offerlib.py"), part)
+    elif built in ("r2", "policy", "calibrate"):
+        mp = train_or_reuse(a, d, timings)
+        shutil.copy2(mp, os.path.join(part, "model.pkl"))
+        copy(os.path.join(HERE, "agents", "gbdt_agent.py"), part, "agent.py")
+        copy(os.path.join(HERE, "agents", "venue_offer.py"), part)
+        copy(os.path.join(REPO, "phase2", "offer", "offer.py"), part)
+        copy(os.path.join(agents, "offerlib.py"), part)
+        copy(os.path.join(REPO, "toolkit", "__init__.py"), os.path.join(part, "toolkit"))
+        copy(os.path.join(REPO, "toolkit", "gbdt.py"), os.path.join(part, "toolkit"))
+        cfg = {"k": 20 if a.fast else 50, "policy": "argmax", "lam": 0.5, "calib": None, "chunk": 5000}
+        if built in ("policy", "calibrate"):
+            cfg["policy"] = "mnl"
+        if built == "calibrate":
+            extra["calibration"] = fit_calibration(a, mp, part, timings)
+            cfg["calib"] = "calib.json"
+        json.dump(cfg, open(os.path.join(part, "config.json"), "w"), indent=1)
+        extra["config"] = cfg
+    else:
+        raise SystemExit(f"unknown rung {rung}; have {RUNGS}")
+    files = {}
+    for root, _, fs in os.walk(part):
+        for f in fs:
+            p = os.path.join(root, f)
+            files[os.path.relpath(p, part)] = md5(p)
+    timings["build_total_s"] = round(time.time() - T0, 2)
+    meta = {"requested_rung": rung, "built_rung": built, "stub": rung != built, "data_dir": d,
+            "history_md5": md5(os.path.join(d, "history.parquet")), "limit_s": a.limit, "fast": a.fast,
+            "from": a.from_sub, "git": git_commit(), "built_at_utc": time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime()),
+            "timings": timings, "files_md5": files, **extra}
+    json.dump(meta, open(os.path.join(part, "BUILD.json"), "w"), indent=1, default=str)
+    if os.path.exists(out):
+        shutil.rmtree(out + ".prev", ignore_errors=True)
+        os.replace(out, out + ".prev")
+    os.replace(part, out)
+    size = sum(os.path.getsize(os.path.join(r, f)) for r, _, fs in os.walk(out) for f in fs)
+    log(f"submission {out}: rung {built}{' (requested ' + rung + ')' if rung != built else ''}, "
+        f"{len(files)} files, {size / 1e6:.1f} MB, timings {timings}")
+    return out
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("rung", choices=RUNGS)
+    ap.add_argument("data")
+    ap.add_argument("out")
+    ap.add_argument("--limit", type=float, default=60.0)
+    ap.add_argument("--fast", action="store_true")
+    ap.add_argument("--from", dest="from_sub", default=None)
+    ap.add_argument("--feedback", action="append", default=[])
+    ap.add_argument("--requests", action="append", default=[])
+    build(ap.parse_args())
+
+
+if __name__ == "__main__":
+    main()

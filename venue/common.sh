@@ -1,0 +1,23 @@
+# Sourced by every venue/*.sh script. Sets REPO, WORK, PY, N_THREADS, TMPDIR. Plain variables, no magic.
+#   VENUE_WORK   work dir (default ~/venue_work): venv, logs, checkpoints, temp files. Never /tmp (noexec on some boxes).
+#   VENUE_PY     use this python directly instead of the venv (Plan C: the VM python, or a ready venv).
+#   N_THREADS    CPU threads for LightGBM / BLAS (default: all cores).
+REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+WORK="${VENUE_WORK:-$HOME/venue_work}"
+mkdir -p "$WORK/tmp" "$WORK/logs" "$WORK/ckpt"
+export TMPDIR="$WORK/tmp"
+VENV="${VENUE_VENV:-$WORK/venv}"
+if [ -f "$WORK/env.sh" ] && [ -z "${VENUE_PY:-}" ]; then
+  . "$WORK/env.sh"                      # written by bootstrap.sh: PY=...
+fi
+if [ -n "${VENUE_PY:-}" ]; then
+  PY="$VENUE_PY"
+elif [ -z "${PY:-}" ]; then
+  if [ -x "$VENV/bin/python" ]; then PY="$VENV/bin/python"; else PY="$(command -v python3)"; fi
+fi
+export N_THREADS="${N_THREADS:-$(nproc 2>/dev/null || echo 4)}"
+export OMP_NUM_THREADS="${OMP_NUM_THREADS:-$N_THREADS}"
+unset PYTHONPATH                         # submissions must not see the repo through PYTHONPATH
+
+now() { date +%s.%N; }
+since() { awk -v a="$1" -v b="$(date +%s.%N)" 'BEGIN{printf "%.1f", b-a}'; }
