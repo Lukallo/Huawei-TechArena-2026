@@ -24,7 +24,7 @@ predictions scored; Luka is the only typist; no agents on the VM. Everything els
 | H2 | Agents A/B are **other teams' submissions** (we compete directly against finalists) | Expect strong, similar rivals: avoid the obvious top item where they'll collide; edges come from personalisation depth |
 | H3 | Agents A/B are **fixed house baselines** (e.g. popularity, a simple model) | They're predictable: learn their offers from released responses after round 1 and best-respond |
 | H4 | **Efficiency is scored** (runtime or a speed bonus), not just a cut-off | Prefer the smallest model within ~0.5% of the best; profile every ship |
-| H5 | Later rounds weigh more, or only the final round counts | Round 1 = safe baseline + exploration; keep the best for rounds 3–4 |
+| H5 | Later rounds weigh more, or only the final round counts | Round 1 = safe, strong baseline (no exploration by default, see §0b); keep the best for rounds 3–4 |
 | H6 | Response = a typed event (play/skip/replay), not a binary click | Use skip as an explicit negative; train to P(play ∧ ¬skip) |
 | H7 | Ties: two agents offering the same item split the win | Penalise items rivals are likely to offer (policy knob) |
 | H8 | **User model** (Luka, 9 Nov). U1: soft choice with a no-click option. U2: hard threshold + argmax (takes the single best offer only if it clears a cut-off). U3: threshold + uniform pick among offers above the cut-off. U4: position bias | The round-1 diagnostic (`venue/run.sh diagnose`) tells them apart: a smooth calibration curve means U1, a step means U2/U3. Under U2 always offer our argmax (no 2nd-best or rival penalty); under U1/U3 the competition-aware knobs can pay |
@@ -47,7 +47,7 @@ what the released responses contain (rivals' offers? event types? positions?); h
 | Sat 11:10–11:30 | **Laptop setup: 20 min only** | `git clone` + `bash venue/bootstrap.sh` + `bash venue/profile.sh DATA`. Must take <10 min (timed on Fri) |
 | Sat 11:30–13:00 | Round 1, part 1 (90 min) | R0 → valid submission by ~12:00; then R2. **Before lunch, start the long training in tmux** |
 | Sat 13:00–14:00 | Lunch | The GPU keeps training (if allowed): ~1 h free compute |
-| Sat 14:00–15:30 | Round 1, part 2 (90 min) | Gate + ship R2 + policy + exploration. Freeze 15:00 |
+| Sat 14:00–15:30 | Round 1, part 2 (90 min) | Gate + ship R2 + policy. Freeze 15:00 |
 | Sat 16:00–19:00 | Round 2 (3 h) | Round 1 responses (if released by then): rival model + IPS update. Freeze 18:30 |
 | **Sat 19:00 → Sun 10:00** | Dinner + **overnight (15 h)** | Biggest window. On the laptop with AI: analyse round 2 responses, write round 3 code. If the VM stays reachable and jobs keep running: the big overnight training (SASRec / blends / HPO) |
 | Sun 10:00–13:00 | Round 3 (3 h) | Ship the best gated blend. Freeze 12:30 |
@@ -63,10 +63,10 @@ Consequences:
 ## 0b. Round plan (default; adjust once the scoring is known). Revised 9 Nov after the red-team review
 | Round | Aim | Ship |
 |---|---|---|
-| 1 | **Strong AND valid.** Under competition, exploration is expensive (users who get a worse offer pick the rival), and our sim shows the model's biggest lead is in round 1 | Best ready rung + policy, **ε ≤ 3%** with logged propensities. A valid submission early, then upgrade |
-| 2 | **Assume NO round 1 feedback yet** (R1 ends 15:30, R2 starts 16:00) | If the responses arrive: calibrate + rival model. If not: the "no-feedback" path (same model, more training data/time, ε ≤ 5% to collect information for the night) |
+| 1 | **Strong AND valid.** Under competition, exploration is expensive (users who get a worse offer pick the rival), and our sim shows the model's biggest lead is in round 1 | Best ready rung + `laneA_mask`, **ε = 0 by default**. A valid submission early, then upgrade. Exploration (ε ≤ 3 %, logged propensities) only if the request count is large enough for OPE (n·ε ≳ 1500, i.e. ≳ 50k requests at 3 %) |
+| 2 | **Assume NO round 1 feedback yet** (R1 ends 15:30, R2 starts 16:00) | If the responses arrive: calibrate + rival model. If not: the "no-feedback" path (same model, more training data/time; ε = 0 unless the same n·ε ≳ 1500 rule holds) |
 | night | Analyse rounds 1–2 responses on the laptop | Calibration, rival model, SNIPS/DR estimates of the candidate policies, round 3 code |
-| 3 | Exploit | Best gated blend + the policy chosen from the overnight analysis; ε → 0–2% |
+| 3 | Exploit | Best gated blend + the policy chosen from the overnight analysis; ε = 0 |
 | 4 | Final: no risk (Luka is also on slides) | Round 3 model + small gated changes only; freeze 30 min before; fresh-process timed dry run |
 
 ## 1. Model ladder (always submit the highest rung that is READY; climb between rounds, never mid-round)
