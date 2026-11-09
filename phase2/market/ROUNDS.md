@@ -13,13 +13,25 @@ Paths as in the RUNBOOK: repo checkout at `~/work/nesto/huawei/tk` (branch `phas
 
 ---
 
+**Python:** every command below uses `$PY`, the venv with polars and lightgbm. Set it first, e.g.
+`PY=~/work/nesto/huawei/venv312/bin/python; $PY -c "import polars, lightgbm, numpy"` (the system `python3` may lack polars).
+Run agents with `--cores N` (N > 0) on `dry` and `round` if they use LightGBM.
+
+**Lane A model as an agent:** `tk/phase2/market/agents/laneA/` (GBDT offer scorer, about 3 s per round). It imports
+from the repo, so set `export TK_REPO=$PWD/tk` before copying it to `subs/`. Round 1 on synthetic seed 5: share 0.45,
+against 0.29 for the best rival (recent).
+
+**Fair play:** agents run as the same Unix user as the market, so `.hidden/` (true listener vectors, all logs) is
+protected only by convention. Inputs are copied to a temp dir, so no path an agent receives points into the market folder.
+Don't write agents that look for it.
+
 ## A. muthur agent
 
 **A1. Before the block (≈15 min, ≤ 4 cores).**
 ```bash
 cd ~/work/nesto/huawei && git -C tk pull --ff-only && git -C tk log -1 --format=%h
-python3 tk/phase2/market/test_market.py --tmp /tmp/market_test        # must end "31 passed, 0 failed" (~40 s)
-python3 tk/phase2/market/run_round.py init --market mk --seed 1110 --users 2000 --items 1000 --n-req 1000 \
+$PY tk/phase2/market/test_market.py --tmp /tmp/market_test        # must end "31 passed, 0 failed" (~40 s)
+$PY tk/phase2/market/run_round.py init --market mk --seed 1110 --users 2000 --items 1000 --n-req 1000 \
         --limit 60 --release own                                          # the operator's market
 chmod 700 mk/.hidden                                                      # the operator never opens it
 md5sum mk/public/* tk/phase2/market/*.py tk/phase2/market/agents/*.py tk/phase2/market/agents/*/agent.py
@@ -28,14 +40,14 @@ md5sum mk/public/* tk/phase2/market/*.py tk/phase2/market/agents/*.py tk/phase2/
 paired with the operator's round 1: same users, rivals and noise. Later rounds are only roughly paired, because the
 world then depends on which offers were chosen.
 ```bash
-python3 tk/phase2/market/eval_policies.py --out refmk --seeds 1110 --workers 4 > ref_targets.txt; cat ref_targets.txt
+$PY tk/phase2/market/eval_policies.py --out refmk --seeds 1110 --workers 4 > ref_targets.txt; cat ref_targets.txt
 ```
 Post the round-1 targets (baseline, compete(mnl), learner) to the operator's sheet. Do **not** post later rounds.
 
 **A3. After the block.**
 ```bash
-python3 tk/phase2/market/run_round.py status --market mk > mk_results.tsv
-python3 tk/phase2/market/eval_policies.py --out refmk --seeds 1110 > ref_targets.txt   # cached: instant
+$PY tk/phase2/market/run_round.py status --market mk > mk_results.tsv
+$PY tk/phase2/market/eval_policies.py --out refmk --seeds 1110 > ref_targets.txt   # cached: instant
 ```
 **Post in the project channel:** `mk_results.tsv` (all lines), `ref_targets.txt`, the operator's stopwatch log, and **every
 failure verbatim** (statuses that are not `ok`, NO_VALID_OFFERS, KILL@limit). Then release muthur.
@@ -65,10 +77,10 @@ Inputs:
 
 Commands, typed by the operator:
 ```bash
-cp -r tk/phase2/market/agents/baseline subs/r1 && cp tk/phase2/market/agents/offerlib.py subs/r1/   # template
-python3 tk/phase2/market/run_round.py dry   --market mk --sub subs/r1                 # timed dry run on dev requests
-python3 tk/phase2/market/run_round.py round --market mk --round N --sub us=subs/rN    # SUBMIT (evaluates + releases)
-python3 tk/phase2/market/run_round.py round --market mk --round N --sub us=subs/rN --retry   # resubmit (max 3 per round)
+mkdir -p subs && cp -r tk/phase2/market/agents/baseline subs/r1 && cp tk/phase2/market/agents/offerlib.py subs/r1/   # template
+$PY tk/phase2/market/run_round.py dry   --market mk --sub subs/r1                 # timed dry run on dev requests
+$PY tk/phase2/market/run_round.py round --market mk --round N --sub us=subs/rN    # SUBMIT (evaluates + releases)
+$PY tk/phase2/market/run_round.py round --market mk --round N --sub us=subs/rN --retry   # resubmit (max 3 per round)
 ```
 A resubmission re-runs the **same** round against the same users, rivals and noise. The **last** run counts and feeds the
 next round. Each round allows **3 submissions**. `NO_VALID_OFFERS` means nothing parsed, so fix that first.

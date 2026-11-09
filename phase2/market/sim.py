@@ -145,10 +145,12 @@ class World:
         w = cls(tr["U"], tr["V"], tr["cu"], np.ones(len(tr["U"])), beta, gamma)
         # click state: each user's last train event carries the warm-up history; add that event's own click
         idx = {s: k for k, s in enumerate(tr["item_id"])}
-        last = df.sort("timestamp").group_by("u").agg(pl.col("history_item_ids").last(),
-                                                      pl.col("history_timestamps").last(),
-                                                      pl.col("i").filter(pl.col("clicked") == "1").last().alias("ci"),
-                                                      pl.col("timestamp").last())
+        # ci = the click inside the user's LAST event only (not the last click over all events: that would re-add an
+        # older click with the wrong timestamp)
+        last = df.sort(["timestamp", "e"]).group_by("u").agg(
+            pl.col("history_item_ids").last(), pl.col("history_timestamps").last(),
+            pl.col("i").filter((pl.col("clicked") == "1") & (pl.col("e") == pl.col("e").last())).first().alias("ci"),
+            pl.col("timestamp").last())
         n_ev = df.group_by("u").agg(pl.col("e").n_unique().alias("n"))
         w.rate[n_ev["u"].to_numpy()] = n_ev["n"].to_numpy() / 7.0
         for u, hi, ht, ci, ts in last.iter_rows():
@@ -250,7 +252,8 @@ def empty_feedback():
 import csv  # noqa: E402
 import shutil  # noqa: E402
 import signal  # noqa: E402
-import subprocess  # noqa: E402
+import subprocess
+import tempfile  # noqa: E402
 import sys  # noqa: E402
 import time  # noqa: E402
 import uuid  # noqa: E402
@@ -276,7 +279,7 @@ def init_market(mdir, seed=0, users=2000, items=1000, n_req=1000, rivals=("popul
     pl.DataFrame({"item_id": np.arange(w.n_items, dtype=np.int64)}).write_parquet(
         os.path.join(mdir, "public", "catalogue.parquet"))
     write_requests(os.path.join(mdir, "public", "dev_requests.jsonl"),
-                   make_requests(w, 0, min(300, n_req), seed, T0 + 6 * DAY))
+                   make_requests(w, 0, min(300, n_req), seed, T0 + 7 * DAY))  # after all history, like round 1
     w.save(os.path.join(mdir, ".hidden", "world_r0.pkl"))
     cfg = dict(seed=seed, n_req=n_req, rivals=list(rivals), release=release, limit_s=limit_s, n_rounds=n_rounds,
                n_users=w.n_users, n_items=w.n_items, beta=w.beta, gamma=w.gamma, from_synth=from_synth,
@@ -294,13 +297,22 @@ def init_market(mdir, seed=0, users=2000, items=1000, n_req=1000, rivals=("popul
 def run_agent(sub_dir, req, hist, fb, out, limit, cores=0, log=None):
     """Run SUB_DIR/agent.py in a fresh process group with a hard limit (SIGKILL at the limit, the conservative
     reading), then kill everything it started, including setsid'd children (rehearsal/score.py logic)."""
-    cmd = [sys.executable, "agent.py", "--requests", os.path.abspath(req), "--history", os.path.abspath(hist),
-           "--feedback", os.path.abspath(fb), "--out", os.path.abspath(out)]
+    # inputs are copied to a fresh temp dir, so no path handed to the agent points into the market folder (whose
+    # .hidden/ holds the truth). Same-user processes could still search for it: honour system, see ROUNDS.md.
+    tmp = tempfile.mkdtemp(prefix="agentrun_")
+    ins = {}
+    for k, src in (("requests", req), ("history", hist), ("feedback", fb)):
+        ins[k] = os.path.join(tmp, os.path.basename(src))
+        shutil.copy(src, ins[k])
+    tmp_out = os.path.join(tmp, "offers.csv")
+    cmd = [sys.executable, "agent.py", "--requests", ins["requests"], "--history", ins["history"],
+           "--feedback", ins["feedback"], "--out", tmp_out]
     if cores and _have("taskset"):
         cmd = ["taskset", "-c", f"0-{cores - 1}"] + cmd
     token = uuid.uuid4().hex
-    env = dict(os.environ, OMP_NUM_THREADS=str(cores or ""), N_THREADS=str(cores or ""), TIME_LIMIT_S=str(limit),
-               REHEARSAL_RUN=token)
+    env = dict(os.environ, TIME_LIMIT_S=str(limit), REHEARSAL_RUN=token)
+    if cores and cores > 0:  # never set an empty N_THREADS: int("") crashes toolkit.gbdt
+        env.update(OMP_NUM_THREADS=str(cores), N_THREADS=str(cores))
     lf = open(log, "w") if log else subprocess.DEVNULL
     t = time.monotonic()
     status = "ok"
@@ -326,6 +338,11 @@ def run_agent(sub_dir, req, hist, fb, out, limit, cores=0, log=None):
         status += f"+killed{n}stray"
     if log:
         lf.close()
+    if os.path.exists(tmp_out):
+        shutil.copy(tmp_out, out)
+    elif os.path.exists(out):
+        os.remove(out)
+    shutil.rmtree(tmp, ignore_errors=True)
     return el, status
 
 

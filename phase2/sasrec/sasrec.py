@@ -249,14 +249,15 @@ def histories_to_tokens(histories, n_items, maxlen):
 class SASRec(nn.Module):
     """Index space: 0 pad, 1..n items, n+1 BOS, n+2 OOV."""
 
-    def __init__(self, n_items, maxlen=50, d=64, heads=2, layers=2, dropout=0.2, use_gap=True, use_rep=True):
+    def __init__(self, n_items, maxlen=50, d=64, heads=2, layers=2, dropout=0.2, use_gap=True, use_rep=True, emb_std=0.05,
+                 mean_pool=True):
         super().__init__()
         self.n_items, self.maxlen, self.d = n_items, maxlen, d
         self.cfg = dict(n_items=n_items, maxlen=maxlen, d=d, heads=heads, layers=layers, dropout=dropout,
-                        use_gap=use_gap, use_rep=use_rep)
+                        use_gap=use_gap, use_rep=use_rep, emb_std=emb_std, mean_pool=mean_pool)
         self.vocab = None
         self.emb = nn.Embedding(n_items + 3, d, padding_idx=0)
-        nn.init.normal_(self.emb.weight, std=0.05)
+        nn.init.normal_(self.emb.weight, std=emb_std)
         with torch.no_grad():
             self.emb.weight[0].zero_(); self.emb.weight[n_items + 2].zero_()
         self.pos = nn.Embedding(maxlen + 1, d)
@@ -271,6 +272,8 @@ class SASRec(nn.Module):
         self.b_next = nn.Parameter(torch.zeros(n_items + 3))
         self.b_choice = nn.Parameter(torch.zeros(n_items + 3))
         self.use_rep = use_rep
+        self.mean_pool = mean_pool
+        self.mp_scale = nn.Parameter(torch.tensor(1.0))
         self.w_rep = nn.Parameter(torch.zeros(2))                          # [next, choice]
         self.nc = nn.Sequential(nn.Linear(d, 64), nn.GELU(), nn.Linear(64, 1))
         self.nc_bias = nn.Parameter(torch.tensor(1.0))
@@ -284,8 +287,12 @@ class SASRec(nn.Module):
         if self.gap is not None:
             x = x + self.gap(gap)
         x = self.drop(x)
-        h = self.enc(x, mask=self.causal[:L, :L], is_causal=True)
-        return self.ln(h)
+        h = self.ln(self.enc(x, mask=self.causal[:L, :L], is_causal=True))
+        if self.mean_pool:          # residual causal mean of the history item embeddings (a taste shortcut)
+            w = ((tok > 0) & (tok != self.n_items + 1)).to(h.dtype)
+            e = self.emb(tok).to(h.dtype) * w[..., None]
+            h = h + self.mp_scale * e.cumsum(1) / w.cumsum(1).clamp(min=1)[..., None]
+        return h
 
     def rep(self, tok, qpos, cand):
         """1[cand in tok[:, 1..qpos]]: tok (B, L), qpos (B,), cand (B, K) -> (B, K) float."""
@@ -347,7 +354,7 @@ def _auc(y, p):
 
 
 def fit(seq, epochs=20, bs=128, lr=1e-3, wd=1e-4, d=64, heads=2, layers=2, dropout=0.2, n_neg=100,
-        exposure=True, hard_neg=True, w_next=1.0, w_choice=1.0, use_gap=True, use_rep=True, seed=0,
+        exposure=True, hard_neg=True, w_next=1.0, w_choice=1.0, use_gap=True, use_rep=True, emb_std=0.05, mean_pool=True, seed=0,
         amp=None, time_budget_s=None, val=None, verbose=True, dev=None):
     """Train on build_sequences() output. Returns the model (on `dev`, default cuda if available).
     exposure: train the choice head on shown slates (no-click slates included). hard_neg: shown-not-clicked items of
@@ -359,7 +366,7 @@ def fit(seq, epochs=20, bs=128, lr=1e-3, wd=1e-4, d=64, heads=2, layers=2, dropo
     if amp == "bf16" and not use_amp:
         _log("bf16 requested but unavailable or self-test failed: training in fp32", verbose)
     n_items, maxlen = seq["n_items"], seq["maxlen"]
-    m = SASRec(n_items, maxlen, d, heads, layers, dropout, use_gap, use_rep).to(dev)
+    m = SASRec(n_items, maxlen, d, heads, layers, dropout, use_gap, use_rep, emb_std, mean_pool).to(dev)
     m.vocab = seq.get("vocab")
     m.exposure = bool(exposure and len(seq["ev_y"]))
     m.item_clicks = np.asarray(seq["item_clicks"])

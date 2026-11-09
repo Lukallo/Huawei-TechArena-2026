@@ -422,8 +422,15 @@ class OfferModel:
         return pad_histories(hs, HL, self.cfg["use_neg"])
 
     # ---------------------------------------------------------------- interface
+    def _known(self, histories):
+        """Drop history items the model has never seen (ids outside 0..n_items-1): new items may appear between
+        rounds, and indexing the item tables with them would crash."""
+        ni = self.n_items
+        return [[e for e in h if 0 <= int(e[0]) < ni] for h in histories]
+
     def candidates(self, histories, k=50):
         st = self.st
+        histories = self._known(histories)
         n = len(histories)
         H, _ = pad_histories(histories, HL, False)
         V = st["V"]
@@ -463,11 +470,13 @@ class OfferModel:
     def score(self, histories, cand):
         from toolkit import gbdt
         cand = np.asarray(cand, np.int64)
-        H, N = pad_histories(histories, HL, self.cfg["use_neg"])
+        valid = (cand >= 0) & (cand < self.n_items)               # unknown item ids are scored as padding
+        cand = np.where(valid, cand, -1)
+        H, N = pad_histories(self._known(histories), HL, self.cfg["use_neg"])
         f = self._features(self.st, H, cand, N)
         z = gbdt.predict(self.gbdt, self._matrix(f), raw=True)
         p = 1.0 / (1.0 + np.exp(-z))
-        return np.where(cand >= 0, p.reshape(cand.shape), -np.inf)
+        return np.where(valid, p.reshape(cand.shape), -np.inf)
 
     @staticmethod
     def policy(scores, cand, rival_p=None, rival_w=1.0, **_):
@@ -475,7 +484,11 @@ class OfferModel:
         if rival_p is not None:
             s = np.where(np.isfinite(s), s * (1.0 - rival_w * np.asarray(rival_p, float)), s)
         j = np.argmax(s, axis=1)
-        return np.asarray(cand)[np.arange(len(j)), j]
+        out = np.asarray(cand)[np.arange(len(j)), j]
+        dead = ~np.isfinite(s).any(axis=1)                        # all padding: no valid candidate in the row
+        if dead.any() and _MODEL is not None:
+            out = np.where(dead, int(_MODEL.st["pop_order"][0]), out)  # fall back to the most popular item
+        return out
 
     def save(self, path):
         with open(path, "wb") as f:
