@@ -68,13 +68,14 @@ make our own validation look too good if the validation split has the same struc
 
 ## Page 3 (two sheets): one typist (Luka) + a laptop-AI reviewer, round by round
 
-Commands: `venue/` @ `marsellus/venue` ea7256f6; `venue/diagnose.py` @ `marsellus/diagnose` 0393e3ab, called as
-`$PY venue/diagnose.py` (`run.sh diagnose` is only on that branch; it conflicts with the venue branch's run.sh). **The
-release tarball must contain both.** Luka types every VM command. No agent, no git, no token on the VM. Never `/tmp`.
+Commands: `venue/` @ **venue-v1** (= main 4e7d56c1); `venue/diagnose.py` + `run.sh diagnose` @ PR #46 a5ea25b3
+(merges cleanly onto venue-v1; every command here was checked on that merge, 9 Nov). **Cut the release tarball from a
+tagged main commit that contains both**: venue-v1 alone answers `run.sh diagnose` with `diagnose not in this bundle`.
+Luka types every VM command. No agent, no git, no token on the VM. Never `/tmp`.
 `CHECK PASS` = submit. `CHECK WARN` (wall > 0.5 × limit, users without an offer, model_share < 0.9, or no network
 isolation) = `--fast` or the rung below. `CHECK FAIL` = never. Time-box: a rung not valid by its slot → ship the previous
 rung. **Default every round: `mask`** (lane A best item minus items this user rejected or skipped from us). One change
-per round; a difference < 2 SE (diagnose §6) is noise.
+per round; a round-to-round change below √2 × 2 SE (diagnose §6 prints the number) is noise.
 
 **Once per tmux session** (`tmux new -s r1`; after an SSH drop `tmux attach -t r1`):
 ```bash
@@ -114,11 +115,11 @@ bash venue/run.sh r0 ~/data ~/subs --round $N --limit $L        # CHECK PASS →
 Our agents follow our contract (`agent.py --requests --history --feedback --out` → `user_id,item_id` lines). If the
 venue's differs, the AI writes a thin wrapper; `check.sh` only proves our contract. **`mask` bakes our released rejections
 into the bundle at BUILD time** (`--feedback F` = the released-responses file(s), comma-separated; `masked.npz`), so it
-works even if the venue passes no feedback at run time. Build without `--feedback` → `WARN: mask == r2`: fine in round 1 only.
+works even if the venue passes no feedback at run time. Build without `--feedback` → `!! WARN: mask == r2`: fine in round 1 only.
 `ME` = **our label in the released agent column** (set it once from `head` of the file; no agent column → `--own-only`
 instead of `--self`). The build must print `mask: baked N pairs for M users from K of our rows`, with N > 0. It refuses an
 unknown label or event word and lists them: add `--map event:WORD=accept|reject` (or `--map THEIRCOL=agent`).
-**Round-1 diagnostic (`run.sh diagnose`): advisory only.** Its first line is always `POLICY: mask (DEFAULT)`; ship that.
+**Round diagnostic (`run.sh diagnose`, C): advisory only.** Its first line is always `POLICY: mask (DEFAULT)`; ship that.
 A `CANDIDATE … (decide by hand)` line is a question for Luka + the laptop AI, never an instruction. Each needs outside
 knowledge to tick: **`mnlclone`**: one rival (not us relabelled) offers our best item to ≥ 90 % of ALL our users and
 requests, or nobody is credited on collisions (response AND reward 0), on both halves. **`r1 --fast`** (only printed when the
@@ -149,34 +150,35 @@ a sub-2-SE difference. Freeze (15:00):
 bash venue/check.sh $B --limit $L && head -20 $B/BUILD.json     # CHECK PASS; rung, data md5, commit → box E → SUBMIT
 ```
 
-### C. R1 → R2 gap (15:30–16:00): diagnose; stay on `mask` unless the evidence is strong
-`FB` = released responses (file, glob or folder; parquet/csv/jsonl) after `~/adapt.py --responses`; `RQ` = round-1
-requests. Other column names: `--map their_col=canonical`; ours not labelled `self`: `--self NAME`. Point `FB` at ONE
+### C. R1 → R2 gap (15:30–16:00): diagnose; stay on `mask` unless a CANDIDATE's CHECKs all tick
+`FB` = released responses (file, glob or folder; parquet/csv/tsv/jsonl) after `~/adapt.py --responses`; `RQ` = round-1
+requests. Other column names: `--map their_col=canonical`; ours not labelled `self`: `--self $ME`. Point `FB` at ONE
 copy of the release (in our harness `released/us`, not `released/`): collisions ≈ 1.000 means rows were read twice.
 ```bash
-B=$(last mask); H=$(grep -o '"history_md5": "[0-9a-f]*' $B/BUILD.json | cut -c17-28)  # the bundle we submitted
-CK=$(ls -t ~/venue_work/ckpt/model_${H}-*-fast0.pkl | head -1)  # its model (bundles hold native files, no model.pkl)
-$PY venue/diagnose.py FB --model $CK --requests RQ --data ~/data | tee ~/venue_work/logs/diag_r$N.txt   # < 2 min
+B=$(last mask)        # the bundle we submitted: --model reads its native model files
+bash venue/run.sh diagnose FB --model $B --requests RQ --data ~/data --limit $L | tee ~/venue_work/logs/diag_r$N.txt  # < 1 min
 ```
-The diagnostic only moves us off the default on **strong, calibration-free evidence**; a verdict with `?`, "not
-certain" or `U1|U2` means **stay on `mask`**. It cannot reliably tell the user models apart from our own rows, so the
-user-model line never decides alone. Read **6 NOISE** (2 SE) first, then **4 COLLISIONS**, then **5 SIMULATOR ID**.
+Screen order: `POLICY: mask (DEFAULT)`, its `do:` (the round-2 mask command with `--feedback`/`--self` filled in:
+runnable as printed), then any `CANDIDATE … (decide by hand; advisory, NOT the policy)` with its own `do (only if every
+CHECK is ticked):` and three `CHECK [ ]` lines, then `WORLD:` / `why:`, then sections 1–6. Read **6 NOISE** first,
+then **4 COLLISIONS**. The user model (2) and the best family (5) are informational: they never move the policy.
 
-| diagnose shows (beyond 2 SE) | Round 2 ships |
+| diagnose shows | Round 2 ships |
 |---|---|
-| `CANDIDATE mnlclone` (nobody credited, or one rival = a twin) | decide by hand (rules above); default `mask` |
-| `CANDIDATE r1 --fast` (faster wins + collisions ≥ 50 %) | decide by hand (rules above); default `mask` |
-| `CANDIDATE --value-col` | ship it only if the rules sheet says picks earn item values |
-| anything else, anything with `?` | `mask`. Ignore a `do:` line that says `policy`/`calibrate` |
+| no CANDIDATE line | `mask` (the `do:` line) |
+| `CANDIDATE mnlclone` (nobody credited, or one rival = a twin) | `mnlclone` only if every CHECK ticks (rules above); else `mask` |
+| `CANDIDATE r1 --fast` (faster wins + our collisions ≥ 0.5) | `r1 --fast` only if every CHECK ticks; else `mask`. Never `r0` |
+| `CANDIDATE mask --value-col value` | only if the scoring rule pays item values; else `mask` |
+| a CHECK you cannot tick, or any doubt | `mask` |
 
-No responses yet → `mask` on the round-2 data. `--refit-out` cannot ship (writes `model.pkl`; `--from` wants native files).
+No responses yet → `mask` on the round-2 data. `--refit-out DIR` only feeds `policy`/`calibrate --from DIR`: not shipped.
 
 ### D. Round 2 (16:00–19:00; freeze 18:30)
 ```bash
 N=2; $PY ~/adapt.py ~/raw2 ~/data && bash venue/profile.sh ~/data   # only if new data came; else skip
 bash venue/run.sh r0 ~/data ~/subs --round $N --limit $L        # safety net first, every round → SUBMIT
 F=<released responses, rounds 1..N-1, comma-separated>        # wherever the organisers put them
-bash venue/run.sh mask ~/data ~/subs --round $N --limit $L --feedback $F --self $ME   # or the rung table C chose; must NOT print WARN mask == r2
+bash venue/run.sh mask ~/data ~/subs --round $N --limit $L --feedback $F --self $ME   # or table C's choice; must print "mask: baked N pairs", N > 0
 B=$(last mask); bash venue/check.sh $B --limit $L && head -20 $B/BUILD.json   # freeze → box E → SUBMIT
 ```
 
@@ -184,8 +186,8 @@ B=$(last mask); bash venue/check.sh $B --limit $L && head -20 $B/BUILD.json   # 
 VM, only if jobs may run overnight: `bash venue/run.sh mask ~/data ~/subs --round 3 --limit $L --feedback $F --self $ME --detach` on the data
 with the released rounds appended and `F` = the round 1–2 responses (nothing heavier is wired into run.sh: `r3`/`r4` build r2). Before bed `cat` the status
 file it printed: RUNNING. Laptop (data stays on the VM unless A1 allows): paste `diag_r1.txt` + `diag_r2.txt` to the AI
-and answer in writing: does a switch rule hold on BOTH rounds (> 2 SE)? Did our share move with the rung or within
-noise? Which single change for round 3, with its pre-registered gate? Round-3 code only if a rule holds; it comes as a
+and answer in writing: does the same CANDIDATE appear on BOTH rounds, with every CHECK ticked? Did our share move with
+the rung or within noise (√2 × 2 SE)? Which single change for round 3, with its pre-registered gate? Round-3 code only if a rule holds; it comes as a
 new tarball (`make_tarball.sh`, scp, `md5sum -c`, unpack into a fresh `~/v2/`). Fill the deck's results table.
 
 ### F. Round 3 (Sun 10:00–13:00; freeze 12:30) and Round 4 (14:00–16:00; freeze 15:30)
@@ -208,7 +210,7 @@ command, raw data rows (until A1 is answered), anything from other teams.
 1. *Adapter:* "Here is `profile.txt` (schema only) and the venue's contract. Write `adapt.py RAW OUT` → OUT/history.parquet (event_id, user_id, item_id, timestamp, clicked; dense ints) + dev_requests.jsonl, keeping id maps in OUT; `--responses` converts released responses with the same maps. polars only. Print its md5."
 2. *Broken:* "Command: … Last 30 lines: … Smallest fix as a diff, plus one command to confirm it."
 3. *GO / NO-GO:* "I am about to submit. BUILD.json, scores.tsv, CHECK line, rules: … Check: CHECK PASS; the rung the switch table chose (default mask); limit = announced; data md5 = today's adapted data; coverage 1.0000; model_share ≥ 0.9; wall ≤ 0.5 × limit. Answer GO or NO-GO with one reason."
-4. *Diagnose:* "Diagnose output: … Using only these numbers and the tables on CHEATSHEET page 3, does any row apply beyond 2 SE and without a `?`? If not, the answer is: stay on mask."
+4. *Diagnose:* "Diagnose output: … rules sheet: … Is there a CANDIDATE line, and can EVERY one of its CHECK lines be ticked from the rules sheet / data dictionary (not from the diagnose numbers)? If not, the answer is: stay on mask (the POLICY `do:` line)."
 
 ---
 
