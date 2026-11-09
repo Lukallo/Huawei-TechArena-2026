@@ -50,6 +50,8 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 _ROOT = os.path.dirname(os.path.dirname(_HERE))
 if _ROOT not in sys.path:
     sys.path.insert(0, _ROOT)
+if _HERE not in sys.path:
+    sys.path.append(_HERE)           # audience.py (appended: never shadows anything earlier on the path)
 
 F32 = np.float32
 HL = 20          # Phase 1 histories hold the last 20 clicks; v1 features use the last HL clicks
@@ -436,7 +438,8 @@ def _logreg(X, y, l2=1.0, iters=30):
 
 # ----------------------------------------------------------------------------------------------- new items
 
-NEW_FEATURES = ["new_pop", "new_ctr", "new_aff", "new_coplay", "new_support", "new_meta"]
+NEW_FEATURES = ["new_pop", "new_ctr", "new_aff", "new_coplay", "new_support", "new_meta", "new_aud", "new_aud_n"]
+AUD_COLS = [6, 7]       # audience view (audience.py): q . a_j (shrunk) and log1p(exposures); used in mode "aud"
 
 
 class NewItemScorer:
@@ -444,19 +447,32 @@ class NewItemScorer:
     recent-window popularity and smoothed play rate, fold-in affinity (user taste . mean taste of the item's recent
     players), co-play with the user's history items, support (number of recent players) and an optional metadata
     kNN hook `meta(items) -> (len, d) vectors` (cosine between the candidate and the user's mean history vector).
-    The logistic weights are fitted by OfferModel.fit() with every training item treated as new."""
+    The logistic weights are fitted by OfferModel.fit() with every training item treated as new.
+    mode "aud" (opt-in, default "base"): a second logistic model that adds the audience view (audience.py: mean
+    taste of the item's players minus mean taste of the users who were shown / offered it and did not play, shrunk
+    by aud_lam pseudo-exposures toward a metadata prior, else 0) and log1p(exposures). Both are fitted in fit()."""
 
-    def __init__(self, window_days=2.0, meta=None, meta_w=1.0):
+    def __init__(self, window_days=2.0, meta=None, meta_w=1.0, aud_lam=5.0, mode="base"):
         self.window, self.meta, self.meta_w = window_days * DAY, meta, meta_w
         self.w = None          # logistic weights over standardised NEW_FEATURES[:5] (+ meta if fitted with it), bias last
         self.mu = self.sd = None
         self.state = None
+        self.aud_lam, self.mode = aud_lam, mode
+        self.wa = self.mua = self.sda = self.cols_a = None     # mode "aud" weights
+
+    def prior(self, V, n_all):
+        """Audience prior for items 0..n_all-1: metadata mapped into the item-vector space (None without meta)."""
+        if self.meta is None:
+            return None
+        from audience import meta_prior
+        return meta_prior(self.meta, V, np.arange(n_all), min(len(V), n_all))
 
     # ------------------------------------------------------------- state from a log
     @staticmethod
-    def build(log, t_now, window, V, user_hist, user_taste, n_known):
+    def build(log, t_now, window, V, user_hist, user_taste, n_known, aud_lam=5.0, prior=None):
         """log = (user, item, ts, code) arrays. user_hist(u) -> array of the user's older clicked items;
-        user_taste (n_users, d) unit tastes (zero = unknown). Items >= n_known are new."""
+        user_taste (n_users, d) unit tastes (zero = unknown). Items >= n_known are new. The audience view uses every
+        logged exposure up to t_now (not only the window): who an item appeals to does not expire like popularity."""
         u, i, t, r = (np.asarray(x, np.int64) for x in log)
         n_all = int(max(n_known, (i.max() + 1) if len(i) else 0))
         m = (t >= t_now - window) & (t <= t_now)
@@ -489,12 +505,18 @@ class NewItemScorer:
             kk = (xs[:, None] * n_all + h[None, :])[xs[:, None] != h[None, :]]
             keys_l.append(kk)
         vx = _unit(vx).astype(F32)
+        from audience import audience_vectors
+        ma = t <= t_now
+        pr = None if prior is None else np.asarray(prior)[:n_all]
+        if pr is not None and len(pr) < n_all:
+            pr = np.r_[pr, np.zeros((n_all - len(pr), d), F32)]
+        ax, nexp, _ = audience_vectors(u[ma], i[ma], _is_pos(r[ma]), user_taste, n_all, aud_lam, pr)
         if keys_l:
             keys, cnt = np.unique(np.concatenate(keys_l), return_counts=True)
         else:
             keys, cnt = np.zeros(0, np.int64), np.zeros(0)
         return dict(pop=pop, imp=imp, vx=vx, nplay=nplay, keys=keys, cnt=cnt.astype(F32), n_all=n_all,
-                    g=float((pop.sum() + 1) / (imp.sum() + 10)))
+                    g=float((pop.sum() + 1) / (imp.sum() + 10)), ax=ax, nexp=nexp)
 
     def features(self, st, q, Hc, cand):
         """q (n, d) user taste, Hc (n, L) click history (-1 pad), cand (n, k) item ids (< n_all) -> (n*k, 6)."""
@@ -514,16 +536,29 @@ class NewItemScorer:
         if self.meta is not None:
             hm = self.meta(np.maximum(Hc, 0).ravel()).reshape(n, Hc.shape[1], -1) * okh[..., None]
             f[..., 5] = np.einsum("nd,nkd->nk", _unit(hm.sum(1)), _unit(self.meta(cs.ravel()).reshape(n, k, -1)))
+        if "ax" in st:                                               # states built before the audience view: 0
+            f[..., 6] = np.einsum("nd,nkd->nk", q, st["ax"][cs])
+            f[..., 7] = np.log1p(st["nexp"][cs])
         return f.reshape(n * k, -1)
 
     def fit_weights(self, F, y, l2=1.0):
         use = 6 if (self.meta is not None) else 5
         self.mu, self.sd = F[:, :use].mean(0), F[:, :use].std(0) + 1e-6
         self.w = _logreg((F[:, :use] - self.mu) / self.sd, y.astype(float), l2)
+        if F.shape[1] > max(AUD_COLS):
+            self.cols_a = list(range(use)) + AUD_COLS
+            Fa = F[:, self.cols_a]
+            self.mua, self.sda = Fa.mean(0), Fa.std(0) + 1e-6
+            self.wa = _logreg((Fa - self.mua) / self.sda, y.astype(float), l2)
         return self
 
     def logit(self, F):
         use = len(self.mu)
+        if getattr(self, "mode", "base") == "aud" and getattr(self, "wa", None) is not None:
+            z = ((F[:, self.cols_a] - self.mua) / self.sda) @ self.wa[:-1] + self.wa[-1]
+            if use == 5 and self.meta is not None:
+                z = z + self.meta_w * F[:, 5]
+            return z
         z = ((F[:, :use] - self.mu) / self.sd) @ self.w[:-1] + self.w[-1]
         if use == 5 and self.meta is not None:
             z = z + self.meta_w * F[:, 5]
@@ -541,6 +576,7 @@ GROUPS = {
     "skip": ["user_skip_rate", "user_noclick_rate", "cand_neg_cnt", "aff_neg_all"],
     "session": ["sess_len", "cand_in_sess"],
     "replay": ["user_replay_share", "item_replay_share"],
+    "aud": ["aud_cos", "aud_n"],     # audience view (audience.py): cos(user taste, a_j), log1p(exposures of j)
 }
 # Default = the v1 feature set. "whole" and "skip" passed the AUC gates but not a decision-metric check (README
 # section 4/6); they are opt-in (extra=("whole", "skip")) until a seed-bagged paired chosen-rate gate passes.
@@ -551,20 +587,23 @@ class OfferModel:
     def __init__(self, dim=12, row_pow=0.5, col_pow=0.5, train_days=3.0, val_days=1.0, use_neg=False,
                  gbdt_params=None, k_recent=10, k_cooc=10, prior_n=20.0, seed=0, device="gpu", max_rounds=3000,
                  lib="auto", extra=EXTRA_DEFAULT, heads="binary", replay_mode="strict", new_items=True,
-                 new_window_days=2.0, k_new=5, meta=None, early_stop=100, shuffle_groups=(), n_seeds=1):
-        """n_seeds: seed bag of the GBDT (seeds seed .. seed+n_seeds-1, same rows); scores average the raw margins."""
+                 new_window_days=2.0, k_new=5, meta=None, early_stop=100, shuffle_groups=(), n_seeds=1,
+                 aud_lam=5.0, new_mode="base"):
+        """n_seeds: seed bag of the GBDT (seeds seed .. seed+n_seeds-1, same rows); scores average the raw margins.
+        aud_lam: pseudo-exposures of the audience view (extra group "aud" and new_mode "aud"). new_mode: "base"
+        (default) or "aud" = the new-item scorer with the audience view (opt-in; gate in README section 7)."""
         self.cfg = dict(dim=dim, row_pow=row_pow, col_pow=col_pow, train_days=train_days, val_days=val_days,
                         use_neg=use_neg, k_recent=k_recent, k_cooc=k_cooc, prior_n=prior_n, seed=seed, n_seeds=n_seeds,
                         extra=tuple(extra), heads=heads, replay_mode=replay_mode, new_items=new_items,
                         new_window_days=new_window_days, k_new=k_new, early_stop=early_stop,
-                        shuffle_groups=tuple(shuffle_groups))
+                        shuffle_groups=tuple(shuffle_groups), aud_lam=aud_lam)
         assert heads in ("binary", "typed") and replay_mode in ("strict", "history")
         assert all(g in GROUPS for g in extra), f"unknown feature group in {extra}"
         self.gbdt_params = gbdt_params or dict(num_leaves=31, min_data_in_leaf=200, learning_rate=0.05,
                                                feature_fraction=0.8)
         self.device, self.max_rounds, self.lib = device, max_rounds, lib
         self.features = FEATURES + (NEG_FEATURES if use_neg else []) + [f for g in extra for f in GROUPS[g]]
-        self.new = NewItemScorer(new_window_days, meta) if new_items else None
+        self.new = NewItemScorer(new_window_days, meta, aud_lam=aud_lam, mode=new_mode) if new_items else None
         self.classes = [SKIP, PLAY]          # typed head: response codes in class order (binary: skip / play)
 
     def __getstate__(self):                  # the dense co-click table is a cache: rebuilt on first use
@@ -584,8 +623,9 @@ class OfferModel:
         self.__dict__.setdefault("task", "binary")
 
     # ---------------------------------------------------------------- state (vectors + stats) from a window
-    def _state(self, cu, ci, ct, imp_item, imp_ts, imp_clk, n_users, n_items, t_end):
-        """All model state from clicks / impressions with ts < t_end."""
+    def _state(self, cu, ci, ct, imp_item, imp_ts, imp_clk, n_users, n_items, t_end, imp_user=None):
+        """All model state from clicks / impressions with ts < t_end. imp_user (the impressions' users) is needed
+        only by the "aud" group: audience vectors from the impressions before t_end, tastes from the clicks."""
         c = ct < t_end
         m = imp_ts < t_end
         st = {}
@@ -603,6 +643,11 @@ class OfferModel:
         rep = np.r_[False, (uu[o][1:] == uu[o][:-1]) & (ii[o][1:] == ii[o][:-1])]
         st["rep"] = np.bincount(ii[o], weights=rep, minlength=n_items).astype(F32)
         st["rep_g"] = float((rep.sum() + 1) / (len(rep) + 10))
+        if "aud" in self.cfg.get("extra", ()) and imp_user is not None:
+            from audience import audience_vectors, taste_from_clicks
+            taste = taste_from_clicks(cu[c], ci[c], st["V"], n_users)
+            st["aud"], st["aud_n"], _ = audience_vectors(imp_user[m], imp_item[m], imp_clk[m] > 0, taste, n_items,
+                                                         self.cfg.get("aud_lam", 5.0))
         return st
 
     # ---------------------------------------------------------------- features
@@ -740,6 +785,11 @@ class OfferModel:
             uniq = ((Cs >= 0) & np.r_['1', np.ones((n, 1), bool), Cs[:, 1:] != Cs[:, :-1]]).sum(1)
             f["user_replay_share"] = rep(np.where(nclk > 0, (nclk - uniq) / np.maximum(nclk, 1), np.nan))
             f["item_replay_share"] = (st["rep"][cs] + 5 * st["rep_g"]) / (st["clk"][cs] + 5)
+        if "aud" in g:
+            H = hb.H
+            qa = _unit((V[np.maximum(H, 0)] * (H >= 0)[..., None]).sum(1))
+            f["aud_cos"] = np.einsum("nd,nkd->nk", qa, _unit(st["aud"][cs]))
+            f["aud_n"] = np.log1p(st["aud_n"][cs])
 
     def _aff_rank(self, st, q, aff):
         """Fraction of a fixed item sample (top-500 by clicks) with higher affinity than the candidate."""
@@ -799,17 +849,18 @@ class OfferModel:
         t_end = int(r_ts.max()) + 1 if t_end is None else int(t_end)
         t_lo, t_va, regime = self._windows(int(r_ts[lab].min()) if lab.any() else t_end - DAY, t_end)
         imp_item, imp_ts, imp_clk = rows.item[lab], r_ts[lab], rows.clicked[lab].astype(F32)
+        imp_user = rows.ev_user[rows.event[lab]]
         n_users, n_items = rows.n_users, rows.n_items
         # 1) state from data before the GBDT window (standard), or per user fold from the other fold (short)
         fold_mode = regime != "standard"
         if fold_mode:
-            imp_user = rows.ev_user[rows.event[lab]]
             sts = [self._state(cu[cu % 2 != f], ci[cu % 2 != f], ct[cu % 2 != f], imp_item[imp_user % 2 != f],
-                               imp_ts[imp_user % 2 != f], imp_clk[imp_user % 2 != f], n_users, n_items, t_end)
+                               imp_ts[imp_user % 2 != f], imp_clk[imp_user % 2 != f], n_users, n_items, t_end,
+                               imp_user[imp_user % 2 != f])
                    for f in (0, 1)]
             st0 = sts[0]
         else:
-            st0 = self._state(cu, ci, ct, imp_item, imp_ts, imp_clk, n_users, n_items, t_lo)
+            st0 = self._state(cu, ci, ct, imp_item, imp_ts, imp_clk, n_users, n_items, t_lo, imp_user)
             sts = [st0, st0]
         # 2) GBDT rows: events in [t_lo, t_end) with labels; as-of item counts and as-of histories
         ev = np.flatnonzero((rows.ev_ts >= t_lo) & (rows.ev_ts < t_end))
@@ -877,7 +928,7 @@ class OfferModel:
             self._fit_new(st0, cu, ci, ct, cr, rows, t_lo, np.concatenate(ev_list), sub, hb_all,
                           np.concatenate(it_list), _is_pos(y))
         # 4) refit state on the whole window for inference
-        self.st = self._state(cu, ci, ct, imp_item, imp_ts, imp_clk, n_users, n_items, t_end)
+        self.st = self._state(cu, ci, ct, imp_item, imp_ts, imp_clk, n_users, n_items, t_end, imp_user)
         self.n_items, self.n_users, self.t_end = n_items, n_users, t_end
         if self.new is not None:
             c = ct < t_end
@@ -927,7 +978,8 @@ class OfferModel:
         o = np.lexsort((ci[old], cu[old]))
         ptr = np.r_[0, np.cumsum(np.bincount(cu[old][o], minlength=rows.n_users))]
         itm = ci[old][o]
-        st = NewItemScorer.build(log, t_lo - 1, W, V0, lambda uu: itm[ptr[uu]:ptr[uu + 1]], taste, 0)
+        st = NewItemScorer.build(log, t_lo - 1, W, V0, lambda uu: itm[ptr[uu]:ptr[uu + 1]], taste, 0,
+                                 getattr(self.new, "aud_lam", 5.0), self.new.prior(V0, len(V0)))
         rng = np.random.default_rng(self.cfg["seed"])
         sel = np.sort(rng.choice(len(items), min(max_rows, len(items)), replace=False))
         Cr = hb_all.C[:, -HL:]                                       # last HL clicks per event (memory)
@@ -937,6 +989,10 @@ class OfferModel:
         self.new.fit_weights(F, ypos[sel])
         _log("new-item scorer weights " + " ".join(f"{a}={b:+.2f}" for a, b in
                                                     zip(NEW_FEATURES[:len(self.new.mu)] + ["bias"], self.new.w)))
+        if self.new.wa is not None:
+            _log("new-item scorer (audience mode) weights " + " ".join(
+                f"{NEW_FEATURES[c]}={b:+.2f}" for c, b in zip(self.new.cols_a, self.new.wa[:-1]))
+                 + f" bias={self.new.wa[-1]:+.2f}")
 
     # ---------------------------------------------------------------- released responses -> new items
     def observe(self, users, items, ts, responses):
@@ -952,8 +1008,10 @@ class OfferModel:
         taste = np.zeros((self.n_users, self.st["V"].shape[1]), F32)
         cnt = np.diff(self.u_ptr)
         np.add.at(taste, np.repeat(np.arange(self.n_users), cnt), self.st["V"][self.u_items])
+        n_all = int(max(self.n_items, self.recent[1].max() + 1))
         self.new.state = NewItemScorer.build(self.recent, t_now, self.new.window, self.st["V"], self._uhist,
-                                             _unit(taste), self.n_items)
+                                             _unit(taste), self.n_items, getattr(self.new, "aud_lam", 5.0),
+                                             self.new.prior(self.st["V"], n_all))
         return self
 
     def is_new(self, cand):
@@ -994,7 +1052,7 @@ class OfferModel:
         """HistBatch sized for the enabled features: long clicks only with extra groups, negatives only when a
         feature reads them (use_neg, time, skip, session)."""
         ex = set(self.cfg.get("extra", ()))
-        cap = LONG if ex else HL
+        cap = LONG if ex - {"aud"} else HL
         cap_neg = LONG_NEG if (self.cfg.get("use_neg") or ex & {"time", "skip", "session"}) else 0
         return HistBatch.from_histories(histories, self.n_items, cap, cap_neg)
 
