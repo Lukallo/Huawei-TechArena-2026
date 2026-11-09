@@ -184,6 +184,13 @@ guard_outside_read() {   # an agent that reads the build data through a run-time
 step guard_refuses_outside_read guard_outside_read
 step guard_names_the_path grep_ok "outside access: open" guard_refuses_outside_read
 step model_share_reported grep_ok "model share 100.0%" check_r2
+thread_cap() {   # N_THREADS=1 must cap EVERY pool (polars, rayon, OpenMP, BLAS, jemalloc): r2 build <= 10 OS threads
+  rm -f "$VENUE_WORK"/ckpt/*fast1.pkl                  # make it really train
+  N_THREADS=1 bash "$R/venue/thread_probe.sh" "venue/build.py r2 .*thr_cap" -- \
+    bash "$R/venue/run.sh" r2 "$D" "$E/subs/thr_cap" --fast --no-check || return 1
+}
+step thread_cap_r2_build thread_cap
+step thread_cap_le_10 bash -c "awk '/^max_threads/ {print; exit !(\$2 > 0 && \$2 <= 10)}' '$E/logs/thread_cap_r2_build.log'"
 value_ordered() {   # 20000 requests, 6 s limit: every user answered, the deadline only cuts the model stage
   bash "$R/venue/check.sh" "$E/subs/r2" --n-req 20000 --limit 6 --no-importtime --no-scores || return 1
 }

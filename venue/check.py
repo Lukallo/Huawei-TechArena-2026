@@ -89,6 +89,8 @@ import runpy  # noqa: E402
 runpy.run_path(agent, run_name="__main__")
 """
 
+THREAD_VARS = ("N_THREADS", "OMP_NUM_THREADS", "POLARS_MAX_THREADS", "RAYON_NUM_THREADS", "MKL_NUM_THREADS",
+               "OPENBLAS_NUM_THREADS", "NUMEXPR_NUM_THREADS")
 ABS_PATH = re.compile(r"""['"](/(home|root|tmp|mnt|data|Users|workspace|scratch|media)/[^'"]*)['"]""")
 
 
@@ -205,7 +207,8 @@ def run_isolated(sub, req, hist, fb, out, limit, cores, log, cw, extra_env=None)
     env = ["PATH=/usr/bin:/bin", f"HOME={home}", "LANG=C.UTF-8", "CUDA_VISIBLE_DEVICES=",
            f"TIME_LIMIT_S={limit:g}", f"REHEARSAL_RUN={token}", f"TMPDIR={home}"]
     if cores:
-        env += [f"N_THREADS={cores}", f"OMP_NUM_THREADS={cores}"]
+        env += [f"{v}={cores}" for v in THREAD_VARS]   # every pool: polars/rayon ignore OMP_NUM_THREADS
+        env += ["_RJEM_MALLOC_CONF=background_thread:false"]   # polars jemalloc: no per-CPU purge threads
     env += [f"{k}={v}" for k, v in (extra_env or {}).items()]
     guard = os.path.join(cw, "guard.py")
     if not os.path.exists(guard):
@@ -311,7 +314,8 @@ def main():
     ap.add_argument("--data", default=None)
     ap.add_argument("--feedback", default=None)
     ap.add_argument("--n-req", type=int, default=0, help="build exactly N requests from the history")
-    ap.add_argument("--cores", type=int, default=0)
+    ap.add_argument("--cores", type=int, default=int(os.environ.get("N_THREADS") or 0),
+                    help="threads for the agent (all thread-pool variables); default N_THREADS")
     ap.add_argument("--no-importtime", action="store_true")
     ap.add_argument("--allow-pickle", action="store_true")
     ap.add_argument("--no-scores", action="store_true", help="do not append to $VENUE_WORK/scores.tsv")

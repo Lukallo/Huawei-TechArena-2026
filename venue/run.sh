@@ -58,7 +58,7 @@ OTHERS=$(pgrep -f "venue/(build|check)\.py" 2>/dev/null | wc -l)
 if [ "${OTHERS:-0}" -gt 0 ]; then
   if [ -z "${VENUE_THREADS_SET:-}" ]; then
     N_THREADS=$(( $(ncores) / (OTHERS + 1) )); [ "$N_THREADS" -ge 1 ] || N_THREADS=1
-    export N_THREADS OMP_NUM_THREADS=$N_THREADS
+    set_threads "$N_THREADS"
     echo "!! $OTHERS other venue build/check process(es) running: using N_THREADS=$N_THREADS of $(ncores) cores (set N_THREADS to override)"
   else
     echo "!! $OTHERS other venue build/check process(es) running and N_THREADS=$N_THREADS was set by you: cores may be oversubscribed"

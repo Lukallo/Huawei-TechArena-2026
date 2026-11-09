@@ -18,8 +18,13 @@ fi
 VENUE_THREADS_SET="${VENUE_THREADS_SET:-${N_THREADS:+1}}"   # 1 = the user chose N_THREADS (run.sh then never changes it)
 export VENUE_THREADS_SET
 ncores() { env -u OMP_NUM_THREADS -u OMP_THREAD_LIMIT nproc 2>/dev/null || echo 4; }   # nproc obeys OMP_* vars: ignore them
-export N_THREADS="${N_THREADS:-$(ncores)}"
-export OMP_NUM_THREADS="${OMP_NUM_THREADS:-$N_THREADS}"
+# One knob for every thread pool, exported before any python starts (polars reads POLARS_MAX_THREADS at import;
+# N_THREADS / OMP_NUM_THREADS alone do not cap polars or rayon: a "1-thread" worker was seen running 134 threads).
+THREAD_VARS="N_THREADS OMP_NUM_THREADS POLARS_MAX_THREADS RAYON_NUM_THREADS MKL_NUM_THREADS OPENBLAS_NUM_THREADS NUMEXPR_NUM_THREADS"
+set_threads() { local v; for v in $THREAD_VARS; do export "$v=$1"; done; }
+set_threads "${N_THREADS:-$(ncores)}"
+# polars' jemalloc starts one background purge thread per CPU (idle, but 50+ on the VM): turn them off
+export _RJEM_MALLOC_CONF="${_RJEM_MALLOC_CONF:-background_thread:false}"
 unset PYTHONPATH                         # submissions must not see the repo through PYTHONPATH
 
 now() { date +%s.%N; }
