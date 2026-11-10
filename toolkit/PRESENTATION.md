@@ -170,7 +170,7 @@ All synthetic unless marked. Each was pre-registered and stays off by default.
 | **All-click taste, aligned seed-averaged SVD, whole-history repeat** (ATU ideas I1, I4, I5) | I1 +0.0028 (P 0.97 / 0.79), I4 −0.0248, I5 −0.0107 vs shuffled control, combined −0.0292 | all FAIL | PR #53; `phase2/offer/gates/ledger.jsonl` on `marsellus/taste-ab` |
 | **SASRec blend** with lane A | Synthetic: +0.0015 / +0.0022 AUC, below 2× the noise cost: FAIL. **Real data** (MovieLens, KuaiRand, Yambda): passed 1 of 3 worlds; the pre-registered bar was 2 of 3 | out of the agent | PR #43; `phase2/sasrec/PREREG_real.md` on `marsellus/sasrec-v2`; real result `coord/STATE_PHASE2b.md` `[CHECK]` (per-world numbers are not in a results file) |
 | **Recent-first fallback** (offer the best of the last 3 clicks unless the model's top item clearly beats it) | Synthetic: won only one half, median regret −0.015 / −0.024, worst −0.07..−0.10 (novelty): not adopted. **Real KuaiRand** (6.5 events/user) favoured it by ~0.04 share | a short-history rule, not the default | `phase2/market/ROUNDS.md` §C2 part 3; KuaiRand: `toolkit/SCENARIOS.md` S7, `coord/STATE_PHASE2b.md` (muthur B2) `[CHECK]` |
-| **"Fastest answer wins ties → ship popularity"** | Popularity 0.06–0.10 share vs `mask` 0.40–0.62 in fastest-wins worlds with bot rivals | rule changed: stay on `mask` | winston, PR #45: `venue_breaktests/fastest_market_check.py`, numbers in `venue_breaktests/diag_cases.py` docstring on `winston/ope-solver` `[CHECK]` (raw output not committed) |
+| **"Fastest answer wins ties → ship popularity"** | Popularity 0.06–0.10 share vs `mask` 0.407–0.620 in fastest-wins worlds with bot rivals | rule changed: stay on `mask` | winston, PR #45: `venue_breaktests/fastest_market_check.py`, numbers in `venue_breaktests/diag_cases.py` docstring on `winston/ope-solver` `[CHECK]` (raw output not committed) |
 
 Backup negatives, if asked: the heuristic rival penalty (+0.0015 / +0.0022 / −0.0014, inside the noise;
 `phase2/market/ROUNDS.md` §C H1) and bf16 SASRec on the H100 (slower, and −0.045 AUC; `toolkit/gpu_smoke/RESULTS.md`).
@@ -215,8 +215,8 @@ Fixed (the earlier skeleton said something the repo contradicts):
 - Slide 4 "R1 + ≤ 3 % exploration": the default is 0 % (`toolkit/SCENARIOS.md` §0b). "R2 adapts to rivals": R2 assumes no feedback yet.
 - Q&A "blended in only where it passed the gate": it never passed.
 - Speaker note 2 "the Phase 1 model is the core of our scorer": the scorer was rebuilt; the idea carried over.
-- "Fastest wins" mask range: `coord/STATE_PHASE2b.md` and `toolkit/SCENARIOS.md` say 0.41–0.62; winston's source
-  (`venue_breaktests/diag_cases.py`) says 0.40–0.62. The deck uses 0.40–0.62.
+- "Fastest wins" mask range: winston's table (ops #4, 9 Nov 20:16) gives 0.407 and 0.620; rounded, that is the
+  0.41–0.62 in `coord/STATE_PHASE2b.md` and `toolkit/SCENARIOS.md`. The deck shows the unrounded 0.407–0.620.
 
 Unsupported, marked `[CHECK]`: SASRec real-data per-world numbers; KuaiRand recent-first ~0.04 (muthur B2, status files
 only); popularity 0.06–0.10 (docstring, raw output not committed).
