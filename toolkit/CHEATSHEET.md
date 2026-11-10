@@ -208,6 +208,7 @@ Laptop, Git Bash in the repo clone (build it Friday): `git fetch --tags origin &
 Continue at S6. Bundle names then read `R1_mask_8203787f_…` (8 characters); the `ls -td` lines still match.
 
 ### Plan C: no venv and pip blocked (bootstrap NOT READY after S6w)
+**Not for string item ids** (r0lite skips them, so it has no popular items): with string ids, keep fixing bootstrap.
 `VENUE_PY=$(command -v python3) bash venue/run.sh r0lite ~/raw ~/subs/r0lite --limit $L` → `CHECK PASS: r0lite`
 → SUBMIT `~/subs/r0lite` (standard library only; reads csv/tsv/jsonl, not parquet; its check needs a
 `*requests*.jsonl` inside ~/raw: copy their requests file in first). Then
