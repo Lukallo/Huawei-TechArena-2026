@@ -111,7 +111,7 @@ bash venue/run.sh r0 ~/data ~/subs --round $N --limit $L        # CHECK PASS →
 ```
 **Plan B** (wheels missing): copy `~/wheelhouse` again (USB), re-run `bash venue/bootstrap.sh` (installs only what is missing).
 **Plan C** (no venv, pip blocked): `VENUE_PY=$(command -v python3) bash venue/run.sh r0lite ~/raw ~/subs/r0lite --limit $L`
-(stdlib only; reads csv/tsv/jsonl, not parquet) → submit; then `VENUE_PY=$(command -v python3) bash venue/bootstrap.sh`.
+(stdlib only; reads csv/tsv/jsonl, not parquet) → submit; then `VENUE_PY=$(command -v python3) VENUE_INSTALL_INTO_PY=1 bash venue/bootstrap.sh` (without the flag it only checks).
 Our agents follow our contract (`agent.py --requests --history --feedback --out` → `user_id,item_id` lines). If the
 venue's differs, the AI writes a thin wrapper; `check.sh` only proves our contract. **`mask` bakes our released rejections
 into the bundle at BUILD time** (`--feedback F` = the released-responses file(s), comma-separated; `masked.npz`), so it

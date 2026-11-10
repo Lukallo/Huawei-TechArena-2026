@@ -335,8 +335,8 @@ python rehearsal/score.py ~/walk/subs/ref1 --round 1 --data ~/walk/rdata --cores
 
 ## Known gaps to fix or accept before Saturday (re-checked 9 Nov evening on a5ea25b3 + main 4e7d56c1)
 
-1. The release tag must be cut on main AFTER PR #46 merges; venue-v1 (4e7d56c1) alone has no `venue/diagnose.py`.
-2. `last mask` (cheat sheet) right after a `--detach` start can return the bundle folder the running build has only
-   reserved (still empty): run it after the status file says `DONE exit=0`.
-3. `bootstrap.sh` with `VENUE_PY` set but without `VENUE_OFFLINE=1` pip-installs missing optional packages
-   (scikit-learn, xgboost, catboost, faiss-gpu) into that python: intended for Plan C, surprising on a laptop.
+1. Fixed: the release tag `venue-v1` is on main 80505c2b (venue + advisory diagnose + runbook); fingerprint
+   `md5(tk/MANIFEST.md5)` = `4ed7a8aa16a76393b032fddcde7063a7`.
+2. Fixed (`marsellus/venue-fixes`): a `--round` build is reserved as a hidden `.NAME.reserved` and appears as `NAME` only
+   after BUILD.json is written, so `last mask` never returns a half-built bundle; `check.sh` refuses an incomplete one.
+3. Fixed (`marsellus/venue-fixes`): an external `VENUE_PY` is check-only; Plan C installs with `VENUE_INSTALL_INTO_PY=1`.
