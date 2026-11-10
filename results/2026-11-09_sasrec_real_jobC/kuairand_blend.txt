@@ -1,0 +1,30 @@
+[offer] GBDT rows 88,350 (train 53,990 / early-stop 34,360), ctr 0.054, features 15 (2s)
+/home/dcvetkovic/work/nesto/huawei/venv312/lib/python3.12/site-packages/lightgbm/basic.py:2515: UserWarning: Overriding the parameters from Reference Dataset.
+  _log_warning("Overriding the parameters from Reference Dataset.")
+[gbdt] lgb on cpu: best_iter 89 in 2s
+[offer] fit done in 4s; best_iter 89
+[offer] GBDT rows 88,350 (train 53,990 / early-stop 34,360), ctr 0.054, features 15 (2s)
+[gbdt] lgb on cpu: best_iter 58 in 1s
+[offer] fit done in 4s; best_iter 58
+[offer] GBDT rows 88,350 (train 53,990 / early-stop 34,360), ctr 0.054, features 15 (1s)
+[gbdt] lgb on cpu: best_iter 77 in 1s
+[offer] fit done in 3s; best_iter 77
+dev: {"n_slates": 8772, "auc_A": 0.672562472954385, "auc_B": 0.5996352758535494, "w": {"logit": 0.05, "rank": 0.25}, "auc_at_w": {"logit": 0.6796864949877055, "rank": 0.6814275400047757}, "b_fit_s": 405.1}
+[offer] GBDT rows 122,080 (train 78,400 / early-stop 43,680), ctr 0.053, features 15 (3s)
+/home/dcvetkovic/work/nesto/huawei/venv312/lib/python3.12/site-packages/lightgbm/basic.py:2515: UserWarning: Overriding the parameters from Reference Dataset.
+  _log_warning("Overriding the parameters from Reference Dataset.")
+[gbdt] lgb on cpu: best_iter 89 in 3s
+[offer] fit done in 6s; best_iter 89
+[offer] GBDT rows 122,080 (train 78,400 / early-stop 43,680), ctr 0.053, features 15 (3s)
+[gbdt] lgb on cpu: best_iter 115 in 2s
+[offer] fit done in 6s; best_iter 115
+[offer] GBDT rows 122,080 (train 78,400 / early-stop 43,680), ctr 0.053, features 15 (3s)
+[gbdt] lgb on cpu: best_iter 110 in 3s
+[offer] fit done in 6s; best_iter 110
+[200]	valid_0's auc: 0.694298
+[200]	valid_0's auc: 0.693764
+test logit: A+B blend real kuairand [auc] [auc] Δ=-6.46e-04 (90% -3.1e-03..+1.7e-03); select Δ=+1.02e-03 P=0.67; confirm Δ=-2.34e-03 P=0.13; noise=2.6e-03 → FAIL (select P=0.67<0.85; confirm P=0.13<0.85; delta -6.46e-04 < 2x noise 2.58e-03)
+test rank: A+B blend real kuairand [auc] [auc] Δ=-1.21e-03 (90% -5.3e-03..+2.3e-03); select Δ=+4.64e-04 P=0.54; confirm Δ=-2.88e-03 P=0.19; noise=1.0e-02 → FAIL (select P=0.54<0.85; confirm P=0.19<0.85; delta -1.21e-03 < 2x noise 1.01e-02)
+chosen logit: A+B blend real kuairand [chosen] [<class '__main__.Mean'>] Δ=+8.33e-05 (90% -8.7e-04..+9.3e-04); select Δ=-2.59e-04 P=0.39; confirm Δ=+4.27e-04 P=0.72; noise=7.0e-04 → FAIL (select P=0.39<0.85; confirm P=0.72<0.85; delta 8.33e-05 < 2x noise 6.98e-04) (paired SE 0.0006)
+chosen rank: A+B blend real kuairand [chosen] [<class '__main__.Mean'>] Δ=-1.29e-04 (90% -1.6e-03..+1.3e-03); select Δ=-5.37e-04 P=0.34; confirm Δ=+2.81e-04 P=0.60; noise=5.1e-03 → FAIL (select P=0.34<0.85; confirm P=0.60<0.85; delta -1.29e-04 < 2x noise 5.14e-03) (paired SE 0.0009)
+{"n_users": 2900, "auc_A": 0.6770130311659658, "auc_B": 0.588981339742821, "b_fit_s": 275.6, "b_epochs": [20, 20, 20], "corr_logit": 0.297001943616904, "chosen_A": 0.23832221717404872, "chosen_B": 0.2394666385163731}

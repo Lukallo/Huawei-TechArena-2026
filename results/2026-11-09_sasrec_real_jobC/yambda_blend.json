@@ -1,0 +1,139 @@
+{
+ "data": "/home/dcvetkovic/work/nesto/huawei/public_conv/yambda_A",
+ "cfg": {
+  "data": "/home/dcvetkovic/work/nesto/huawei/public_conv/yambda_A",
+  "skips": 0,
+  "loss": "sampled",
+  "maxlen": 50,
+  "epochs": 20,
+  "seed": 0,
+  "k": 50,
+  "ledger": "/home/dcvetkovic/work/nesto/huawei/real_sasrec/ledger_real.jsonl",
+  "name": "A+B blend real yambda",
+  "out": "/home/dcvetkovic/work/nesto/huawei/real_sasrec/yambda_blend.json",
+  "bag": 3,
+  "budget": 900.0,
+  "noise": "within-user"
+ },
+ "dev": {
+  "n_slates": 26755,
+  "auc_A": 0.8433494455712901,
+  "auc_B": 0.7555849850380393,
+  "w": {
+   "logit": 0.1,
+   "rank": 0.15
+  },
+  "auc_at_w": {
+   "logit": 0.8470370068600109,
+   "rank": 0.8462470762558103
+  },
+  "curve": {
+   "logit": [
+    0.84335,
+    0.84638,
+    0.84704,
+    0.84557,
+    0.84237,
+    0.83784,
+    0.83238,
+    0.82637,
+    0.82009,
+    0.81371,
+    0.80736,
+    0.80114,
+    0.79509,
+    0.78927,
+    0.78369,
+    0.77837,
+    0.77331,
+    0.76851,
+    0.76396,
+    0.75966,
+    0.75558
+   ],
+   "rank": [
+    0.84335,
+    0.84502,
+    0.84595,
+    0.84625,
+    0.84591,
+    0.84492,
+    0.84327,
+    0.84084,
+    0.83759,
+    0.83345,
+    0.82845,
+    0.82275,
+    0.81648,
+    0.80977,
+    0.80271,
+    0.79537,
+    0.78779,
+    0.78003,
+    0.77208,
+    0.76395,
+    0.75558
+   ]
+  },
+  "b_fit_s": 421.2
+ },
+ "test": {
+  "n_users": 2487,
+  "auc_A": 0.8322394079364595,
+  "auc_B": 0.7854143830769019,
+  "b_fit_s": 407.2,
+  "b_epochs": [
+   20,
+   20,
+   20
+  ],
+  "corr_logit": 0.655679655510479,
+  "logit_auc": {
+   "w": 0.1,
+   "auc": 0.8358674820922831,
+   "noise": 0.0069901340889996,
+   "verdict": "FAIL",
+   "summary": "A+B blend real yambda [auc] [auc] \u0394=+3.63e-03 (90% +2.2e-03..+5.1e-03); select \u0394=+4.15e-03 P=1.00; confirm \u0394=+2.98e-03 P=0.98; noise=7.0e-03 \u2192 FAIL (delta 3.63e-03 < 2x noise 6.99e-03)",
+   "ci90": [
+    0.0021894831370510297,
+    0.005142939073586217
+   ],
+   "delta": 0.0036280741558236684
+  },
+  "rank_auc": {
+   "w": 0.15,
+   "auc": 0.8357085344275644,
+   "noise": 0.008000906474694248,
+   "verdict": "FAIL",
+   "summary": "A+B blend real yambda [auc] [auc] \u0394=+3.47e-03 (90% +2.4e-03..+4.6e-03); select \u0394=+3.54e-03 P=1.00; confirm \u0394=+3.34e-03 P=1.00; noise=8.0e-03 \u2192 FAIL (delta 3.47e-03 < 2x noise 8.00e-03)",
+   "ci90": [
+    0.002419124536701711,
+    0.004629780770399633
+   ],
+   "delta": 0.003469126491104979
+  },
+  "chosen_A": 0.7738154841117414,
+  "chosen_B": 0.7961229923952234,
+  "logit_chosen": {
+   "w": 0.1,
+   "chosen": 0.782017360303787,
+   "delta": 0.00820187619204544,
+   "se": 0.002153488435288706,
+   "noise": 0.0,
+   "verdict": "PASS",
+   "summary": "A+B blend real yambda [chosen] [<class '__main__.Mean'>] \u0394=+8.20e-03 (90% +4.6e-03..+1.2e-02); select \u0394=+7.37e-03 P=0.99; confirm \u0394=+9.03e-03 P=1.00; noise=0.0e+00 \u2192 PASS",
+   "changed_picks": 0.40329714515480497
+  },
+  "rank_chosen": {
+   "w": 0.15,
+   "chosen": 0.7820998408777995,
+   "delta": 0.008284356766057963,
+   "se": 0.0020843363270418,
+   "noise": 0.0,
+   "verdict": "PASS",
+   "summary": "A+B blend real yambda [chosen] [<class '__main__.Mean'>] \u0394=+8.28e-03 (90% +4.9e-03..+1.1e-02); select \u0394=+9.40e-03 P=1.00; confirm \u0394=+7.16e-03 P=0.99; noise=0.0e+00 \u2192 PASS",
+   "changed_picks": 0.3988741455568959
+  }
+ },
+ "total_s": 977.5
+}

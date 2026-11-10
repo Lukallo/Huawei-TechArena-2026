@@ -1,0 +1,47 @@
+[offer] GBDT rows 951,740 (train 201,280 / early-stop 750,460), ctr 0.100, features 15 (12s)
+/home/dcvetkovic/work/nesto/huawei/venv312/lib/python3.12/site-packages/lightgbm/basic.py:2515: UserWarning: Overriding the parameters from Reference Dataset.
+  _log_warning("Overriding the parameters from Reference Dataset.")
+[gbdt] lgb on cpu: best_iter 96 in 20s
+[offer] fit done in 33s; best_iter 96
+[offer] GBDT rows 951,740 (train 201,280 / early-stop 750,460), ctr 0.100, features 15 (17s)
+[gbdt] lgb on cpu: best_iter 97 in 20s
+[offer] fit done in 37s; best_iter 97
+[offer] GBDT rows 951,740 (train 201,280 / early-stop 750,460), ctr 0.100, features 15 (16s)
+[gbdt] lgb on cpu: best_iter 137 in 133s
+[offer] fit done in 150s; best_iter 137
+[200]	valid_0's auc: 0.690961
+dev: {"n_slates": 55966, "auc_A": 0.7247490687555589, "auc_B": 0.6468125507595218, "w": {"logit": 0.1, "rank": 0.25}, "auc_at_w": {"logit": 0.7324299594900718, "rank": 0.73131204396053}, "b_fit_s": 457.1}
+[offer] GBDT rows 1,310,120 (train 1,103,090 / early-stop 207,030), ctr 0.100, features 15 (26s)
+/home/dcvetkovic/work/nesto/huawei/venv312/lib/python3.12/site-packages/lightgbm/basic.py:2515: UserWarning: Overriding the parameters from Reference Dataset.
+  _log_warning("Overriding the parameters from Reference Dataset.")
+[gbdt] lgb on cpu: best_iter 1229 in 66s
+[offer] fit done in 93s; best_iter 1229
+[offer] GBDT rows 1,310,120 (train 1,103,090 / early-stop 207,030), ctr 0.100, features 15 (19s)
+[gbdt] lgb on cpu: best_iter 1481 in 77s
+[offer] fit done in 97s; best_iter 1481
+[offer] GBDT rows 1,310,120 (train 1,103,090 / early-stop 207,030), ctr 0.100, features 15 (24s)
+[gbdt] lgb on cpu: best_iter 964 in 54s
+[offer] fit done in 79s; best_iter 964
+[200]	valid_0's auc: 0.716211
+[400]	valid_0's auc: 0.717957
+[600]	valid_0's auc: 0.718711
+[800]	valid_0's auc: 0.719271
+[1000]	valid_0's auc: 0.719451
+[1200]	valid_0's auc: 0.719646
+[200]	valid_0's auc: 0.715928
+[400]	valid_0's auc: 0.717397
+[600]	valid_0's auc: 0.718179
+[800]	valid_0's auc: 0.718663
+[1000]	valid_0's auc: 0.718839
+[1200]	valid_0's auc: 0.719015
+[1400]	valid_0's auc: 0.719145
+[200]	valid_0's auc: 0.716135
+[400]	valid_0's auc: 0.717596
+[600]	valid_0's auc: 0.718351
+[800]	valid_0's auc: 0.718806
+[1000]	valid_0's auc: 0.719119
+test logit: A+B blend real movielens [auc] [auc] Δ=+1.12e-02 (90% +8.3e-03..+1.4e-02); select Δ=+9.32e-03 P=1.00; confirm Δ=+1.30e-02 P=1.00; noise=7.4e-03 → FAIL (delta 1.12e-02 < 2x noise 7.44e-03)
+test rank: A+B blend real movielens [auc] [auc] Δ=+1.32e-02 (90% +1.1e-02..+1.6e-02); select Δ=+1.23e-02 P=1.00; confirm Δ=+1.41e-02 P=1.00; noise=6.4e-03 → PASS
+chosen logit: A+B blend real movielens [chosen] [<class '__main__.Mean'>] Δ=+5.92e-03 (90% -2.9e-04..+1.2e-02); select Δ=+2.23e-03 P=0.70; confirm Δ=+9.69e-03 P=0.95; noise=5.8e-03 → FAIL (select P=0.70<0.85; delta 5.92e-03 < 2x noise 5.77e-03) (paired SE 0.0041)
+chosen rank: A+B blend real movielens [chosen] [<class '__main__.Mean'>] Δ=+9.59e-03 (90% +2.9e-03..+1.6e-02); select Δ=+5.35e-03 P=0.82; confirm Δ=+1.39e-02 P=1.00; noise=4.1e-03 → FAIL (select P=0.82<0.85) (paired SE 0.0043)
+{"n_users": 1184, "auc_A": 0.6181986510462301, "auc_B": 0.6085772923999617, "b_fit_s": 546.6, "b_epochs": [20, 20, 20], "corr_logit": 0.346024664802697, "chosen_A": 0.5174451864033874, "chosen_B": 0.5121863683468578}

@@ -1,0 +1,27 @@
+loaded 1,639,720 rows (2s); fit < day 5.0, test days [5.0, 7.0)
+[sasrec] build_sequences: 1,701 users, 111,547 clicks, 0 skip tokens, 111,547 next-click targets, 108,006 slates (0.999 with a click), 3,111 chunks, 3,435 items (3.4s)
+test: 55,966 slates (0.998 with a click), 55,839 next-click targets; 0 targets unseen in training
+  sasrec/s0: 273s, 20 epochs, 138,497 params
+  sasrec/s1: 163s, 20 epochs, 138,497 params
+
+== next-click over the full catalogue (3435 items), 55839 test clicks ==
+model                                HR@10  NDCG@10   dHR@10 vs pop [95% CI]   dHR@10 vs recent [95% CI]
+pop                                 0.0395   0.0188
+recent+pop                          0.0138   0.0054
+sasrec/s0                           0.0551   0.0265   +0.0156 [+0.0125,+0.0181]   +0.0413 [+0.0386,+0.0437]
+sasrec/s0 (choice-head top10)       0.0454   0.0218   +0.0059 [+0.0032,+0.0087]   +0.0317 [+0.0289,+0.0340]
+sasrec/s1                           0.0562   0.0272   +0.0167 [+0.0141,+0.0192]   +0.0424 [+0.0396,+0.0449]
+sasrec/s1 (choice-head top10)       0.0469   0.0222   +0.0074 [+0.0045,+0.0099]   +0.0331 [+0.0305,+0.0355]
+
+== score() on held-out shown slates: 55966 slates, 559660 rows ==
+model                              global AUC within AUC   dAUC vs pop [95% CI]
+pop                                    0.5111     0.5109
+recent+pop                             0.5064     0.5067
+sasrec/s0                              0.6401     0.7046   +0.1290 [+0.1165,+0.1421]
+sasrec/s1                              0.6392     0.7086   +0.1281 [+0.1162,+0.1409]
+
+== timing ==
+build_sequences 3.4s
+sasrec/s0                          {'train_s': 273.3, 'epochs': 20, 'device': 'cpu', 'params': 138497, 's_per_epoch': 13.67, 'skips': 0, 'maxlen': 50, 'd': 32, 'bs': 32, 'lr': 0.002, 'layers': 2, 'loss': 'sampled'}
+sasrec/s1                          {'train_s': 162.8, 'epochs': 20, 'device': 'cpu', 'params': 138497, 's_per_epoch': 8.14, 'skips': 0, 'maxlen': 50, 'd': 32, 'bs': 32, 'lr': 0.002, 'layers': 2, 'loss': 'sampled'}
+torch 2.15.0+cpu, threads 5, device cpu

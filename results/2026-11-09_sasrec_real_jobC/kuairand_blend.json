@@ -1,0 +1,139 @@
+{
+ "data": "/home/dcvetkovic/work/nesto/huawei/public_conv/kuairand_A",
+ "cfg": {
+  "data": "/home/dcvetkovic/work/nesto/huawei/public_conv/kuairand_A",
+  "skips": 0,
+  "loss": "sampled",
+  "maxlen": 50,
+  "epochs": 20,
+  "seed": 0,
+  "k": 50,
+  "ledger": "/home/dcvetkovic/work/nesto/huawei/real_sasrec/ledger_real.jsonl",
+  "name": "A+B blend real kuairand",
+  "out": "/home/dcvetkovic/work/nesto/huawei/real_sasrec/kuairand_blend.json",
+  "bag": 3,
+  "budget": 900.0,
+  "noise": "within-user"
+ },
+ "dev": {
+  "n_slates": 8772,
+  "auc_A": 0.672562472954385,
+  "auc_B": 0.5996352758535494,
+  "w": {
+   "logit": 0.05,
+   "rank": 0.25
+  },
+  "auc_at_w": {
+   "logit": 0.6796864949877055,
+   "rank": 0.6814275400047757
+  },
+  "curve": {
+   "logit": [
+    0.67256,
+    0.67969,
+    0.67941,
+    0.67397,
+    0.66596,
+    0.65734,
+    0.64916,
+    0.64192,
+    0.63566,
+    0.63028,
+    0.62563,
+    0.62158,
+    0.61801,
+    0.61484,
+    0.61199,
+    0.60943,
+    0.60711,
+    0.60499,
+    0.60306,
+    0.60128,
+    0.59964
+   ],
+   "rank": [
+    0.67256,
+    0.67521,
+    0.67757,
+    0.67949,
+    0.68083,
+    0.68143,
+    0.6812,
+    0.67991,
+    0.67733,
+    0.67335,
+    0.66807,
+    0.66182,
+    0.655,
+    0.64795,
+    0.64082,
+    0.63364,
+    0.62648,
+    0.61941,
+    0.61245,
+    0.60583,
+    0.59964
+   ]
+  },
+  "b_fit_s": 405.1
+ },
+ "test": {
+  "n_users": 2900,
+  "auc_A": 0.6770130311659658,
+  "auc_B": 0.588981339742821,
+  "b_fit_s": 275.6,
+  "b_epochs": [
+   20,
+   20,
+   20
+  ],
+  "corr_logit": 0.297001943616904,
+  "logit_auc": {
+   "w": 0.05,
+   "auc": 0.6763671315420814,
+   "noise": 0.0025798268931062074,
+   "verdict": "FAIL",
+   "summary": "A+B blend real kuairand [auc] [auc] \u0394=-6.46e-04 (90% -3.1e-03..+1.7e-03); select \u0394=+1.02e-03 P=0.67; confirm \u0394=-2.34e-03 P=0.13; noise=2.6e-03 \u2192 FAIL (select P=0.67<0.85; confirm P=0.13<0.85; delta -6.46e-04 < 2x noise 2.58e-03)",
+   "ci90": [
+    -0.003116268431903385,
+    0.0016525758809498258
+   ],
+   "delta": -0.0006458996238843939
+  },
+  "rank_auc": {
+   "w": 0.25,
+   "auc": 0.6758001585445437,
+   "noise": 0.010143640868626536,
+   "verdict": "FAIL",
+   "summary": "A+B blend real kuairand [auc] [auc] \u0394=-1.21e-03 (90% -5.3e-03..+2.3e-03); select \u0394=+4.64e-04 P=0.54; confirm \u0394=-2.88e-03 P=0.19; noise=1.0e-02 \u2192 FAIL (select P=0.54<0.85; confirm P=0.19<0.85; delta -1.21e-03 < 2x noise 1.01e-02)",
+   "ci90": [
+    -0.005311180831833723,
+    0.0022744262214224186
+   ],
+   "delta": -0.001212872621422112
+  },
+  "chosen_A": 0.23832221717404872,
+  "chosen_B": 0.2394666385163731,
+  "logit_chosen": {
+   "w": 0.05,
+   "chosen": 0.23840555327251667,
+   "delta": 8.33360984678962e-05,
+   "se": 0.0005560518704078033,
+   "noise": 0.0006984335826356158,
+   "verdict": "FAIL",
+   "summary": "A+B blend real kuairand [chosen] [<class '__main__.Mean'>] \u0394=+8.33e-05 (90% -8.7e-04..+9.3e-04); select \u0394=-2.59e-04 P=0.39; confirm \u0394=+4.27e-04 P=0.72; noise=7.0e-04 \u2192 FAIL (select P=0.39<0.85; confirm P=0.72<0.85; delta 8.33e-05 < 2x noise 6.98e-04)",
+   "changed_picks": 0.16206896551724137
+  },
+  "rank_chosen": {
+   "w": 0.25,
+   "chosen": 0.23819365021383881,
+   "delta": -0.0001285669602099648,
+   "se": 0.0009171331702424703,
+   "noise": 0.005143357254111192,
+   "verdict": "FAIL",
+   "summary": "A+B blend real kuairand [chosen] [<class '__main__.Mean'>] \u0394=-1.29e-04 (90% -1.6e-03..+1.3e-03); select \u0394=-5.37e-04 P=0.34; confirm \u0394=+2.81e-04 P=0.60; noise=5.1e-03 \u2192 FAIL (select P=0.34<0.85; confirm P=0.60<0.85; delta -1.29e-04 < 2x noise 5.14e-03)",
+   "changed_picks": 0.44551724137931037
+  }
+ },
+ "total_s": 741.7
+}

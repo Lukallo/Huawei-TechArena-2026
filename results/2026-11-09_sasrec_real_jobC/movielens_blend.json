@@ -1,0 +1,139 @@
+{
+ "data": "/home/dcvetkovic/work/nesto/huawei/public_conv/movielens_A",
+ "cfg": {
+  "data": "/home/dcvetkovic/work/nesto/huawei/public_conv/movielens_A",
+  "skips": 0,
+  "loss": "sampled",
+  "maxlen": 50,
+  "epochs": 20,
+  "seed": 0,
+  "k": 50,
+  "ledger": "/home/dcvetkovic/work/nesto/huawei/real_sasrec/ledger_real.jsonl",
+  "name": "A+B blend real movielens",
+  "out": "/home/dcvetkovic/work/nesto/huawei/real_sasrec/movielens_blend.json",
+  "bag": 3,
+  "budget": 900.0,
+  "noise": "within-user"
+ },
+ "dev": {
+  "n_slates": 55966,
+  "auc_A": 0.7247490687555589,
+  "auc_B": 0.6468125507595218,
+  "w": {
+   "logit": 0.1,
+   "rank": 0.25
+  },
+  "auc_at_w": {
+   "logit": 0.7324299594900718,
+   "rank": 0.73131204396053
+  },
+  "curve": {
+   "logit": [
+    0.72475,
+    0.73127,
+    0.73243,
+    0.7298,
+    0.72472,
+    0.71823,
+    0.71113,
+    0.70394,
+    0.69698,
+    0.69044,
+    0.68439,
+    0.67886,
+    0.67383,
+    0.66925,
+    0.6651,
+    0.66132,
+    0.65788,
+    0.65474,
+    0.65187,
+    0.64923,
+    0.64681
+   ],
+   "rank": [
+    0.72475,
+    0.72735,
+    0.72926,
+    0.73057,
+    0.73127,
+    0.73131,
+    0.73063,
+    0.72915,
+    0.72678,
+    0.72343,
+    0.71907,
+    0.71371,
+    0.70751,
+    0.70069,
+    0.69345,
+    0.68597,
+    0.67833,
+    0.67059,
+    0.66277,
+    0.65487,
+    0.64681
+   ]
+  },
+  "b_fit_s": 457.1
+ },
+ "test": {
+  "n_users": 1184,
+  "auc_A": 0.6181986510462301,
+  "auc_B": 0.6085772923999617,
+  "b_fit_s": 546.6,
+  "b_epochs": [
+   20,
+   20,
+   20
+  ],
+  "corr_logit": 0.346024664802697,
+  "logit_auc": {
+   "w": 0.1,
+   "auc": 0.629397245790568,
+   "noise": 0.007442656770063438,
+   "verdict": "FAIL",
+   "summary": "A+B blend real movielens [auc] [auc] \u0394=+1.12e-02 (90% +8.3e-03..+1.4e-02); select \u0394=+9.32e-03 P=1.00; confirm \u0394=+1.30e-02 P=1.00; noise=7.4e-03 \u2192 FAIL (delta 1.12e-02 < 2x noise 7.44e-03)",
+   "ci90": [
+    0.008292523895844922,
+    0.01397449891458885
+   ],
+   "delta": 0.01119859474433793
+  },
+  "rank_auc": {
+   "w": 0.25,
+   "auc": 0.6314189618343239,
+   "noise": 0.006412422818802388,
+   "verdict": "PASS",
+   "summary": "A+B blend real movielens [auc] [auc] \u0394=+1.32e-02 (90% +1.1e-02..+1.6e-02); select \u0394=+1.23e-02 P=1.00; confirm \u0394=+1.41e-02 P=1.00; noise=6.4e-03 \u2192 PASS",
+   "ci90": [
+    0.010695823793231923,
+    0.015840418605422808
+   ],
+   "delta": 0.013220310788093825
+  },
+  "chosen_A": 0.5174451864033874,
+  "chosen_B": 0.5121863683468578,
+  "logit_chosen": {
+   "w": 0.1,
+   "chosen": 0.5233689531534664,
+   "delta": 0.005923766750079029,
+   "se": 0.004085628689222919,
+   "noise": 0.005767391108151299,
+   "verdict": "FAIL",
+   "summary": "A+B blend real movielens [chosen] [<class '__main__.Mean'>] \u0394=+5.92e-03 (90% -2.9e-04..+1.2e-02); select \u0394=+2.23e-03 P=0.70; confirm \u0394=+9.69e-03 P=0.95; noise=5.8e-03 \u2192 FAIL (select P=0.70<0.85; delta 5.92e-03 < 2x noise 5.77e-03)",
+   "changed_picks": 0.6942567567567568
+  },
+  "rank_chosen": {
+   "w": 0.25,
+   "chosen": 0.5270321051046833,
+   "delta": 0.00958691870129583,
+   "se": 0.004278313470708302,
+   "noise": 0.004135180969326191,
+   "verdict": "FAIL",
+   "summary": "A+B blend real movielens [chosen] [<class '__main__.Mean'>] \u0394=+9.59e-03 (90% +2.9e-03..+1.6e-02); select \u0394=+5.35e-03 P=0.82; confirm \u0394=+1.39e-02 P=1.00; noise=4.1e-03 \u2192 FAIL (select P=0.82<0.85)",
+   "changed_picks": 0.7778716216216216
+  }
+ },
+ "total_s": 1594.1
+}

@@ -1,0 +1,12 @@
+61aa0f3eaea3685e4d5ddc5ea9d7ab05  movielens_A/train.csv
+4f5b1d1ad75fa0ee1e979aff40c19838  movielens_A/evaluation.csv
+a43359827be01b470bf6fc65ee88010a  movielens_A/eval_labels.csv
+0c1d6b643b75bc77f850cb0345faf1f7  movielens_A/truth.npz
+e424b8e34a93a913cd66264006c7cb0c  kuairand_A/train.csv
+e3ab8a701cad027a93e18916f97a4116  kuairand_A/evaluation.csv
+2442598d3f9ba22bc45a80f88ad7e2f8  kuairand_A/eval_labels.csv
+9a4e32b5140d74610c3efbcb23a12c40  kuairand_A/truth.npz
+75d22c514e79efba6a2c88f6e0aa5b25  yambda_A/train.csv
+b3f62d1295173fc3f2b685931f9a4731  yambda_A/evaluation.csv
+7142084f84f0d5049156a7066913c0b4  yambda_A/eval_labels.csv
+b5de997f0ada4188003ea33cccee5598  yambda_A/truth.npz
