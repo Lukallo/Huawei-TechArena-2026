@@ -218,6 +218,6 @@ Fixed (the earlier skeleton said something the repo contradicts):
 - "Fastest wins" mask range: winston's table (ops #4, 9 Nov 20:16) gives 0.407 and 0.620; rounded, that is the
   0.41–0.62 in `coord/STATE_PHASE2b.md` and `toolkit/SCENARIOS.md`. The deck shows the unrounded 0.407–0.620.
 
-Unsupported, marked `[CHECK]`: SASRec real-data per-world numbers; (KuaiRand recent-first is now sourced: muthur branch B2 sweep file; status files
-only); popularity 0.06–0.10 (docstring, raw output not committed).
+Unsupported, marked `[CHECK]`: SASRec real-data per-world numbers (status files only); popularity 0.06–0.10
+(docstring, raw output not committed). KuaiRand recent-first is sourced from muthur's committed B2 sweep file.
 Verified on branches: OPE 36–46 % / 71 % (`phase2/policy/results/OPE_n1000.md`, `winston/ope-solver`).
