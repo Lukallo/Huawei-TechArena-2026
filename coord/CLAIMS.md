@@ -52,3 +52,5 @@ so the work already in flight is visible here.
 2026-11-10 00:45 | Luka (marsellus) | Small venue fixes from the docs check: last-mask vs running --detach, bootstrap VENUE_PY without VENUE_OFFLINE, stale WORLD/POLICY SETTING text | marsellus/venue-fixes | CLAIMED
 2026-11-10 11:15 | Luka (marsellus) | Cheat sheet p3 as a linear numbered sheet (git clone + deploy key first, scp plan B, core/optional wheels order), decision tables on a separate page | marsellus/linear-sheet | CLAIMED
 2026-11-10 11:15 | Luka (marsellus) | READINESS.md: tick verifiably done items with sha/source | marsellus/readiness | CLAIMED
+2026-11-10 15:40 | Luka (marsellus) | READINESS tick-off | marsellus/readiness | DONE 11 items ticked with sources, PR #57 merged
+2026-11-10 15:40 | Luka (marsellus) | Linear cheat sheet p3 | marsellus/linear-sheet | DONE S1-S34 tested from an empty home on venue-v1, decisions on p3b, PR #58 (supersedes #55)
