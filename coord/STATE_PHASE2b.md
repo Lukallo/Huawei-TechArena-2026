@@ -1,4 +1,4 @@
-# Huawei TechArena 2026 Phase 2: lead state (marsellus, updated 2026-11-09 ~12:00 UTC)
+# Huawei TechArena 2026 Phase 2: lead state (marsellus, updated 2026-11-10 ~00:05 UTC)
 
 > 9 Nov: `phase2-lead` was merged into `main`, and `main` is now the Phase 2 branch. This file moved from `box/` to `coord/`; Phase 1 paths now live under `phase1/`. Work rules for every agent: `AGENTS.md`. Claims: `coord/CLAIMS.md`.
 
@@ -12,7 +12,7 @@ Our agent and rival agents each offer ONE item to the same simulated listener, a
 develop → submit models → evaluate on new data → responses released → learn. Phase 1's p(click | H, i) is the building block.
 This supersedes the UNVERIFIED hint in STATE_PHASE2 §2.
 
-## Done (all on phase2-lead, every piece independently reviewed or self-tested)
+## Done (merged to main via phase2-lead, every piece independently reviewed or self-tested)
 | Piece | Path | Status |
 |---|---|---|
 | Anytime inference wrapper | `toolkit/anytime.py` | 16/16 tests; 8 review defects fixed (5bfcc50) |
@@ -34,23 +34,27 @@ This supersedes the UNVERIFIED hint in STATE_PHASE2 §2.
 | A as market agent | `phase2/market/agents/laneA/` | Works; set `TK_REPO` | Round 1, seed 5: share 0.45 vs 0.29 best rival |
 | B: SASRec (next + choice heads, GPU self-test) | `phase2/sasrec/` | CPU-tested; **review pending** | Slate AUC 0.73 vs 0.51 popularity. Phase 1 real data: sequence-only 0.53, so blend only |
 
-## Next steps (in order)
-1. Watch ops #4 for muthur's rehearsal results (10 Nov 18–24 UTC; spec v2 = `rehearsal/RUNBOOK.md` top + `phase2/market/ROUNDS.md`). Fold them into the cheat sheet (time targets, errors) and the presentation.
-2. Independent review of lane B. Then a blend test A+B on the market (CPU), and the GPU smoke test if Vast is approved (DECISION posted, deadline 11 Nov 12:00).
-3. Lane A on the real Phase 1 data (muthur, 11–12 Nov, 48 cores): calibrate single-offer probabilities; compare with the B+L22 features.
-4. Presentation: add the Phase 2 approach (scorer, competition-aware policy, round learner with IPS), plus one slide on TIGER/HSTU.
-5. **Scenario sweep for lane C** (zero, ops #4, 9 Nov 09:33, at Luka's request). Run the market over many worlds and choose
-   the default policy by its worst-case or median share, not its best in one world. Axes:
-   - user behaviour: generator parameters ±50%, a popularity-bias world, a novelty-seeking world;
-   - rivals: popular, best-score, co-click, a copy of our own policy, an adaptive mix;
-   - data regime: history length, cold-start share 0/20/50%, catalogue size, how much is released per round;
-   - semi-synthetic worlds from public logs (MovieLens-1M, Amazon Beauty, RetailRocket, KuaiRand), used **offline only**
-     to choose the design; nothing trained on them ships.
-   **First check the competition rules on outside data** (docs/huawei_faq.pdf, the organisers' email) and post the
-   finding. Post dataset URLs and sizes before muthur downloads anything. Output: a world × policy table, the chosen
-   default with its knobs, and "if round-1 feedback looks like X, switch to Y" lines for the playbook. Compute: muthur,
-   inside the 48-core allocation. It must not delay the 10 Nov rehearsal.
-6. Final cheat-sheet pass: the venue round loop for offers (adapter from the on-site format to INTERFACE in the first 30 min).
+## Status at 10 Nov 00:05 UTC (zero merges for Luka on "ready to merge #N @ sha" in ops #4)
+**Merged to main (80505c2b):** #38 docs, #44 READINESS, #42 scorer-v2, #40 datasets, #47 market-v3, #39 venue,
+#46 diagnose (advisory only), #48 runbook (cheat sheet p3, WALKTHROUGH). **Release tag `venue-v1` → 80505c2b**, pushed by
+muthur (cloud sessions cannot push tags). Content fingerprint `md5(tk/MANIFEST.md5)` = `4ed7a8aa16a76393b032fddcde7063a7`
+(tarball md5 changes per build: VERSION has the build time). Luka builds the tarball Fri: `venue/make_tarball.sh --ref venue-v1`.
+**Default policy everywhere: `mask`** (baked at BUILD time, `--feedback F --self LABEL`). Exploration 0 %. SASRec out.
+Short history (span ≤ 3 days) → r1; thin (< 10 events/user) = NOTE only. Diagnostic POLICY is always mask; CANDIDATE lines
+are decided by hand. Never r0 for speed.
+**Open:** #52 harness INVALID label (ready, small); drafts #43/#51/#53 are negative-result records (not for merge).
+**Wed fixes (small):** `last mask` vs a running `--detach` build; bootstrap with VENUE_PY but not VENUE_OFFLINE installs
+into it; stale "WORLD … -> POLICY SETTING" text in venue/README and diagnose docstring.
+
+**Negative results tonight (slide 9):** audience-view new-item scorer (= shuffled control), ATU taste ideas I1/I4/I5 (all FAIL),
+SASRec real-data blend (1/3 worlds), recent-first fallback (synthetic). Real KuaiRand (6.5 events/user): recent-first beats
+lane A by ~0.04 (muthur B2). MovieLens laneA = baseline was a harness time-out (fixed by #52), not a result.
+**Lessons:** run every "ready to merge" e2e on branch + current main (two integration bugs were invisible on the branch alone); gates must bootstrap over fits as well as users and compare against a shuffled-column control; every automatic
+policy switch in the diagnostic failed a review → advisory only; "fastest wins → r0" was wrong (popularity 0.06–0.10 vs mask
+0.41–0.62), now "stay on mask; r1 --fast only with ≥ 50 % collisions".
+**Build time (CPU):** ~30 s at 1M GBDT rows, 2–4 min at 5M; oversubscription 8–28× slower → build alone. GPU at Thu drill.
+**Phase 1 write-ups:** `coord/notes/2026-11-09_marsellus-to-team_phase1-writeups.md` (ATU, MCMF; no finalist write-ups).
+**Next:** Wed review fixes only; Thu drill (GPU path, build time on GPU) + walkthrough; Fri tarball from `venue-v1`.
 
 ## Operating rules learned on 8–9 Nov
 - Self-schedule with a background Bash `sleep N; echo CHECK-IN` (≤2 h; ≤1 h while jobs run). **Never** send_later, create_trigger or register_repo_root: they block on a prompt. zero's 3-hourly watchdog is the backstop.
