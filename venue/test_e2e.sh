@@ -62,6 +62,7 @@ SETUP=$(awk -v a="$T_ALL" -v b="$(date +%s.%N)" 'BEGIN{printf "%.0f", b-a}')
 
 D="$E/mk/public"
 step bootstrap_installed_nothing bash -c "! grep -q 'installed ' '$E/logs/bootstrap.log'"   # VENUE_PY: check-only
+step bootstrap_external_py_check_only bash "$R/venue/test_bootstrap.sh" "$E/bstest"   # VENUE_INSTALL_INTO_PY opt-in
 
 # --- detach semantics (run BEFORE r2 trains, so the detached job really trains and is still running) ---
 status_of() { sed -n 's/^  status: cat \(.*\.status\) .*/\1/p' "$1"; }
@@ -97,6 +98,33 @@ detach_collision() {  # a/r0 and b/r0 must get different sessions / logs / statu
   wait_done "$sa" && wait_done "$sb" && [ -f "$E/subs/a/r0/agent.py" ] && [ -f "$E/subs/b/r0/agent.py" ]
 }
 step detach_no_collision detach_collision
+detach_round_last() {   # --round + --detach: the cheat-sheet `last` helper never returns a bundle still being built
+  local p="$E/subs/round7" st seen=0 b
+  rm -rf "$p"; rm -f "$VENUE_WORK"/ckpt/*fast1.pkl            # a real (fast) training, so the job runs a while
+  last7() { ls -td "$p"/R7_$1_* 2>/dev/null | grep -v partial | head -1; }   # = toolkit/CHEATSHEET.md last()
+  bash "$R/venue/run.sh" r2 "$D" "$p" --round 7 --fast --limit $LIMIT --detach > "$E/logs/dr7.out" || return 1
+  st=$(status_of "$E/logs/dr7.out"); [ -n "$st" ] || return 1
+  for _ in $(seq 1 300); do   # every poll while it runs: last() is empty or a COMPLETE bundle (BUILD.json)
+    b=$(last7 r2)
+    if [ -n "$b" ] && [ ! -f "$b/BUILD.json" ]; then echo "last returned an incomplete bundle: $b"; ls -la "$b"; return 1; fi
+    grep -q '^RUNNING' "$st" 2>/dev/null || break
+    seen=$((seen + 1)); sleep 0.5
+  done
+  echo "polled $seen times while RUNNING"; wait_done "$st" || return 1
+  b=$(last7 r2); echo "last r2 -> $b"; ls -A "$p"
+  [ -f "$b/BUILD.json" ] && [ -z "$(ls -A "$p" | grep -E 'reserved|partial')" ] && grep -q '^CHECK PASS' "$(sed -n 's/^  log:    tail -f //p' "$E/logs/dr7.out")"
+}
+step detach_round_last_complete detach_round_last
+check_refuses_inflight() {   # a build still writing X (X.partial / hidden .X.reserved / empty X): one-line CHECK FAIL
+  local p="$E/subs/inflight" rc=0 out
+  rm -rf "$p"; mkdir -p "$p/R9_mask_x_0000.partial" "$p/.R9_mask_x_0001.reserved" "$p/R9_mask_x_0002"
+  for n in R9_mask_x_0000 R9_mask_x_0001 R9_mask_x_0002 R9_mask_x_0000.partial; do
+    out=$(bash "$R/venue/check.sh" "$p/$n" --limit $LIMIT 2>&1) && { echo "$n: check did not refuse"; rc=1; }
+    echo "$out" | grep -x "CHECK FAIL: $n: incomplete bundle, .*" || { echo "$n: no one-line refusal: $out"; rc=1; }
+  done
+  return $rc
+}
+step check_refuses_inflight check_refuses_inflight
 
 for r in r0 r1 r2 r3 r4 mask mnlclone policy learn; do
   extra=()

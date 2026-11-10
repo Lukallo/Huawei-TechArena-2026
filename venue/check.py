@@ -25,6 +25,8 @@
 5. Import costs: a second run with PYTHONPROFILEIMPORTTIME=1 (= python -X importtime), top modules reported.
 6. One line appended to $VENUE_WORK/scores.tsv: bundle, md5, rung, limit, check result (score column left empty for
    the organisers' number).
+0. Refuses (CHECK FAIL, one line) a bundle a build is still writing: SUB.partial or the hidden .SUB.reserved exists,
+   or SUB is empty. A finished bundle appears only by an atomic rename after BUILD.json is written.
 Exit 0 = PASS or WARN, 1 = FAIL.
 """
 from __future__ import annotations
@@ -358,6 +360,20 @@ def append_scores(row):
     return path
 
 
+def incomplete(sub):
+    """Why SUB is not a finished bundle (a build is still writing it), or '' if it is. A build writes SUB.partial,
+    BUILD.json last, then renames it to SUB; run.sh --round reserves the name as a hidden .SUB.reserved first."""
+    base, parent = os.path.basename(sub), os.path.dirname(sub)
+    if base.endswith((".partial", ".reserved")):
+        return "this is a build's work folder, not a bundle: check the folder without the suffix once its build is DONE"
+    if os.path.exists(sub + ".partial") or os.path.exists(os.path.join(parent, "." + base + ".reserved")):
+        return (f"a build is still writing it ({base}.partial or .{base}.reserved exists): wait for the build's "
+                f"status DONE exit=0, then check again (no build running? delete those leftovers and rebuild)")
+    if os.path.isdir(sub) and not os.listdir(sub):
+        return "the folder is empty (a reserved name whose build has not finished or failed): wait for DONE or rebuild"
+    return ""
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("sub")
@@ -376,6 +392,10 @@ def main():
     name = os.path.basename(sub)
     print(f"== check {sub}")
     os.makedirs(os.path.join(WORK, "tmp"), exist_ok=True)
+    busy = incomplete(sub)
+    if busy:
+        print(f"CHECK FAIL: {name}: incomplete bundle, {busy}")
+        return 1
     if not os.path.isfile(os.path.join(sub, "agent.py")):
         print(f"CHECK FAIL: {name}: agent.py missing")
         return 1

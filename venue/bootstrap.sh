@@ -6,7 +6,8 @@
 # - missing packages, one per pip call, pinned by toolkit/requirements-venue.txt: from a wheelhouse if one exists
 #   ($VENUE_WHEELHOUSE, ./wheelhouse, ~/wheelhouse, $VENUE_WORK/wheelhouse), else / then from PyPI if it answers.
 #   VENUE_OFFLINE=1 = check only, install nothing.
-# - VENUE_PY=/path/to/python: skip the venv and use that python (Plan C).
+# - VENUE_PY=/path/to/python: skip the venv and use that python (Plan C). CHECK-ONLY by default: nothing is
+#   pip-installed into an external python unless VENUE_INSTALL_INTO_PY=1 is set as well (then wheelhouse / PyPI as above).
 # Exit 0 = READY (all required packages import), 1 = NOT READY.
 set -u
 . "$(dirname "$0")/common.sh"
@@ -17,6 +18,12 @@ echo "== bootstrap: repo $REPO  work $WORK"
 # 1) python env
 if [ -n "${VENUE_PY:-}" ]; then
   echo "using VENUE_PY=$VENUE_PY (no venv)"
+  if [ "${VENUE_INSTALL_INTO_PY:-0}" = "1" ]; then
+    echo "VENUE_INSTALL_INTO_PY=1: missing packages WILL be pip-installed into $VENUE_PY"
+  else
+    VENUE_OFFLINE=1
+    echo "VENUE_PY is an external python: check only, installing nothing into it (VENUE_INSTALL_INTO_PY=1 to install)"
+  fi
 elif [ -x "$VENV/bin/python" ]; then
   echo "venv exists: $VENV (reused)"
   PY="$VENV/bin/python"
@@ -83,7 +90,7 @@ pip_one() {  # $1 = label, $2 = spec, $3 = timeout s
 }
 if [ -n "$MISS_REQ$MISS_OPT" ]; then
   if [ "${VENUE_OFFLINE:-0}" = "1" ]; then
-    echo "VENUE_OFFLINE=1: check only, not installing" $MISS_REQ $MISS_OPT
+    echo "check only (VENUE_OFFLINE=1${VENUE_PY:+ or external VENUE_PY}): not installing" $MISS_REQ $MISS_OPT
   elif ! "$PY" -m pip --version >/dev/null 2>&1; then
     echo "!! no pip in $PY: cannot install $MISS_REQ $MISS_OPT (Plan C in venue/README.md)"
   else

@@ -297,6 +297,14 @@ def load_values(d, col, n_items):
                "min": float(v.min()), "median": float(np.median(v)), "max": float(v.max())}
 
 
+def unreserve(out):
+    """Remove the hidden marker .NAME.reserved that run.sh --round made for this bundle name (if any)."""
+    try:
+        os.rmdir(os.path.join(os.path.dirname(out), "." + os.path.basename(out) + ".reserved"))
+    except OSError:
+        pass
+
+
 def build(a):
     rung = a.rung
     d = data_paths(a.data)
@@ -460,11 +468,12 @@ def build(a):
             "timings": timings, "files_md5": files, **extra}
     json.dump(meta, open(os.path.join(part, "BUILD.json"), "w"), indent=1, default=str)
     if os.path.isdir(out) and not os.listdir(out):
-        os.rmdir(out)                            # an empty folder = the name run.sh --round reserved for us
+        os.rmdir(out)                            # an empty folder (older run.sh reserved the name itself)
     if os.path.exists(out):
         shutil.rmtree(out + ".prev", ignore_errors=True)
         os.replace(out, out + ".prev")
-    os.replace(part, out)
+    os.replace(part, out)                        # atomic: OUT appears complete (BUILD.json was written last)
+    unreserve(out)
     size = sum(os.path.getsize(os.path.join(r, f)) for r, _, fs in os.walk(out) for f in fs)
     log(f"submission {out}: rung {built}{' (requested ' + rung + ')' if rung != built else ''}, "
         f"{len(files)} files, {size / 1e6:.1f} MB, timings {timings}")
@@ -506,6 +515,7 @@ def main():
         build(a)
     finally:                                     # a failed build never leaves OUT.partial behind
         shutil.rmtree(out + ".partial", ignore_errors=True)
+        unreserve(out)
         fcntl.flock(fd, fcntl.LOCK_UN)
         fd.close()
 
