@@ -66,6 +66,14 @@ def _sniff(path):
     return "\t" if head.count("\t") > head.count(",") else ","
 
 
+def unreserve(out):
+    """Remove the hidden marker .NAME.reserved that run.sh --round made for this bundle name (if any)."""
+    try:
+        os.rmdir(os.path.join(os.path.dirname(out), "." + os.path.basename(out) + ".reserved"))
+    except OSError:
+        pass
+
+
 def build(a):
     t0 = time.time()
     cnt = collections.Counter()
@@ -115,11 +123,12 @@ def build(a):
                "built_at_utc": time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime()), "sources": used},
               open(os.path.join(part, "BUILD.json"), "w"), indent=1)
     if os.path.isdir(out) and not os.listdir(out):
-        os.rmdir(out)                            # the name run.sh --round reserved
+        os.rmdir(out)                            # an empty folder (older run.sh reserved the name itself)
     if os.path.exists(out):
         shutil.rmtree(out + ".prev", ignore_errors=True)
         os.replace(out, out + ".prev")
-    os.replace(part, out)
+    os.replace(part, out)                        # atomic: OUT appears complete (BUILD.json was written last)
+    unreserve(out)
     print(f"[r0lite] built {out} in {time.time() - t0:.2f}s; top item {top[0] if top else None}; sources: "
           + ("; ".join(used) or "NONE (the agent will rely on the request histories)"))
 

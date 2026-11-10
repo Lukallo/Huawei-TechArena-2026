@@ -82,7 +82,9 @@ bash venue/run.sh mask ~/data ~/subs --round $N --limit $L --feedback ~/released
 cat ~/venue_work/scores.tsv                                   # one line per check: bundle, md5, rung, limit, result
 ```
 With `--round N` each bundle is `~/subs/R{N}_{rung}_{commit}_{HHMM}` (UTC; the name is reserved atomically, `_2`
-if taken, so jobs started in the same minute never share a bundle). Without `--round`, the third argument is the
+if taken, so jobs started in the same minute never share a bundle; the reservation is a hidden `.NAME.reserved`, and
+the bundle folder itself appears only when its build is complete, so `ls -td ~/subs/R1_mask_*` never lists a bundle a
+`--detach` build is still writing; `check.sh` refuses such a folder in one line). Without `--round`, the third argument is the
 bundle folder itself. Two builds into the same folder: the second one refuses ("another build is writing ...").
 Several builds at once split the cores automatically (with a warning) unless you set `N_THREADS`.
 Submit the bundle whose last line says `CHECK PASS`. `CHECK WARN` = it finished but used > 50% of the limit, some
@@ -130,8 +132,9 @@ lightgbm + scipy. `--offers OURS.csv` with a `p` column replaces `--model` for o
 lane A refit (it runs on <= 50k sampled rows).
 One screen, numbered: 1 no-pick rate, 2 user model (informational), 3 position effect, 4 collision rate + rule
 (split / first position / faster / nobody), 5 which model family predicts the simulator's picks (informational),
-6 noise (pick-rate SE; a change between rounds is noise below 2.8 SE), and the `WORLD: ... -> POLICY SETTING: ...`
-line. Full numbers: `$VENUE_WORK/logs/diagnose.json`.
+6 noise (pick-rate SE; a change between rounds is noise below 2.8 SE), and section 7, the advisory block printed
+FIRST: `POLICY: mask (DEFAULT)`, `CANDIDATE ... (decide by hand)` lines, `WORLD:` and `why:`. Nothing switches
+automatically. Full numbers: `$VENUE_WORK/logs/diagnose.json`.
 **The diagnostic is ADVISORY** (decision #46, after review 5): the first line is always `POLICY: mask (DEFAULT)`
 (laneA_mask, exploration 0 %), then its `do:`. Possible switches are `CANDIDATE ... (decide by hand)` lines, each
 with its evidence, its own `do:` and CHECK lines that need OUTSIDE knowledge (rules sheet, data dictionary); then
@@ -195,7 +198,10 @@ own histories. Its check (`venue/r0_stdlib.py check`) runs it in a fresh process
 Then try to get packages:
 ```bash
 VENUE_PY=$(command -v python3) bash venue/bootstrap.sh        # use the system python directly; every script follows
+VENUE_PY=$(command -v python3) VENUE_INSTALL_INTO_PY=1 bash venue/bootstrap.sh   # ... and pip-install what is missing
 ```
+An external `VENUE_PY` is CHECK-ONLY by default (bootstrap prints one line saying so): nothing is installed into it
+unless `VENUE_INSTALL_INTO_PY=1` is set too.
 `bootstrap.sh` writes `~/venue_work/env.sh`, so later scripts pick the same python. On a PEP 668 system pip refuses
 to install into the system python: then only the venv route (`sudo apt install python3.12-venv`, if allowed) or the
 organisers can help. r0 needs polars; r1/learn need numpy + polars; r2/policy/calibrate also need scipy + lightgbm.
@@ -204,7 +210,8 @@ organisers can help. r0 needs polars; r1/learn need numpy + polars; r2/policy/ca
 | Variable | Default | Meaning |
 |---|---|---|
 | `VENUE_WORK` | `~/venue_work` | venv, logs, checkpoints, temp files, `scores.tsv` |
-| `VENUE_PY` | (venv) | use this python, no venv |
+| `VENUE_PY` | (venv) | use this python, no venv; bootstrap only CHECKS it (installs nothing) |
+| `VENUE_INSTALL_INTO_PY` | 0 | 1 = bootstrap may pip-install missing packages into `VENUE_PY` |
 | `VENUE_WHEELHOUSE` | `./wheelhouse`, `~/wheelhouse`, `$VENUE_WORK/wheelhouse` | offline wheels |
 | `VENUE_OFFLINE` | 0 | 1 = check only: install nothing (neither wheelhouse nor PyPI) |
 | `VENUE_PIP_TIMEOUT` | 300 | seconds per pip call for a required package |

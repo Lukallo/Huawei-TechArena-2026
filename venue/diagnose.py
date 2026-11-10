@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""venue/diagnose.py: the round-1 diagnostic. Released responses -> which world are we in -> which policy setting.
+"""venue/diagnose.py: the round-1 diagnostic (ADVISORY ONLY): released responses -> POLICY: mask + CANDIDATE lines.
 
   python venue/diagnose.py RESPONSES [--offers OURS.csv ...] [--model SUBDIR] [--requests P ...] [--data DIR]
                            [--self NAME] [--map venue_col=canonical ...] [--json OUT.json] [--refit-out DIR]
@@ -45,7 +45,8 @@ OUTPUT sections (numbered as in the brief):
   1 no-pick rate overall / per segment       2 user model: smooth (U1 MNL) vs step (U2 argmax / U3 uniform)
   3 position effect (U4)                    4 collisions + which collision rule is consistent
   5 which model family predicts the simulator's picks (+ lane A refit on them)
-  6 noise floor (bootstrap SE per round)    7 WORLD: ... -> POLICY SETTING: ... (run.sh commands)
+  6 noise floor (bootstrap SE per round)    7 POLICY: mask (DEFAULT) + its do:, CANDIDATE ... (decide by hand)
+                                              lines with CHECK lines, then WORLD and why (printed FIRST, above 1-6)
 Every number is computed from the released rows; nothing is assumed beyond the schema above.
 POLICY: ADVISORY ONLY. The POLICY line is always `mask` (laneA_mask), exploration 0 %. Possible switches are printed
 as `CANDIDATE ... (decide by hand)` lines with CHECK lines that need outside knowledge (rules sheet, data dictionary):
@@ -1377,8 +1378,9 @@ TWIN_MIN_N = 100
 
 
 def map_policy(rep):
-    """7. Findings -> WORLD and POLICY SETTING, following phase2/market/ROUNDS.md §C2 (market-v3 @ 6b5496a2).
-    Principle (reviews 1-4): the diagnostic moves us OFF the default only on strong, calibration-free evidence. The
+    """7. Findings -> the advisory POLICY block (always mask), CANDIDATE lines and WORLD, following
+    phase2/market/ROUNDS.md §C2 (market-v3 @ 6b5496a2).
+    Principle (reviews 1-4): a CANDIDATE off the default is printed only on strong, calibration-free evidence. The
     user model (section 2) never changes the policy: laneA_mask was best under U1-U4 in the C2 grid. Default = `mask`
     (lane A's best item minus items this user rejected or skipped from us), exploration 0 %.
     ADVISORY ONLY (decision #46 after review 5): the POLICY line is ALWAYS `mask`. Possible switches are printed as
