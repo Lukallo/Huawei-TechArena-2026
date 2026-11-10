@@ -167,8 +167,8 @@ All synthetic unless marked. Each was pre-registered and stays off by default.
 | Idea | Result | Verdict | Source |
 |---|---|---|---|
 | **Audience view** as the new-item scorer (item = taste of who played it minus taste of who was offered it). *Idea from ATU's public Phase 1 write-up; none of their code used* | Scorer alone −0.0136 / −0.0051 (select / confirm), FAIL. With GBDT features: formal PASS, but equal to its shuffled control (+0.0034 ± 0.0045) | not adopted | PR #51; `phase2/offer/gates/ledger.jsonl` on `marsellus/audience` |
-| **All-click taste, aligned seed-averaged SVD, whole-history repeat** (ATU ideas I1, I4, I5) | I1 +0.0028 (P 0.97 / 0.79), I4 −0.0248, I5 −0.0107 vs shuffled control, combined −0.0292 | all FAIL | PR #53; `phase2/offer/gates/ledger.jsonl` on `marsellus/taste-ab` |
-| **SASRec blend** with lane A | Synthetic: +0.0015 / +0.0022 AUC, below 2× the noise cost: FAIL. **Real data** (MovieLens, KuaiRand, Yambda): passed 1 of 3 worlds; the pre-registered bar was 2 of 3 | out of the agent | PR #43; `phase2/sasrec/PREREG_real.md` on `marsellus/sasrec-v2`; real result `coord/STATE_PHASE2b.md` `[CHECK]` (per-world numbers are not in a results file) |
+| **All-click taste, aligned seed-averaged SVD, whole-history repeat** (ATU ideas I1, I4, I5) | I1 +0.0028 (P 0.97 / 0.79), I4 −0.0248, I5 −0.0107 vs shuffled control, combined −0.0292 | all FAIL; on real data nothing passes 2 of 3 worlds, and I4 costs ~0.02 real-label AUC | PR #53; `phase2/offer/gates/ledger.jsonl` on `marsellus/taste-ab`; real worlds `results/2026-11-09_taste_ab_muthur/` on branch `muthur` (8d27e90a) |
+| **SASRec blend** with lane A | Synthetic: +0.0015 / +0.0022 AUC, below 2× the noise cost: FAIL. **Real data** (MovieLens, KuaiRand, Yambda): passed 1 of 3 worlds; the pre-registered bar was 2 of 3 | out of the agent | PR #43; `phase2/sasrec/PREREG_real.md` on `marsellus/sasrec-v2`; real result `results/2026-11-09_sasrec_real_jobC/<world>_blend.txt` on branch `muthur` (8d27e90a; worlds built before the adapter leak fix, see its README) |
 | **Recent-first fallback** (offer the best of the last 3 clicks unless the model's top item clearly beats it) | Synthetic: won only one half, median regret −0.015 / −0.024, worst −0.07..−0.10 (novelty): not adopted. **Real KuaiRand** (6.5 events/user) favoured it by ~0.04 share | a short-history rule, not the default | `phase2/market/ROUNDS.md` §C2 part 3; KuaiRand: recent-first 0.278 vs lane A 0.237 median share, `results/2026-11-09_market-v3_jobB2_fixed/SWEEP_real_fixed_kuairand.md` on branch `muthur` (6f43599f) |
 | **"Fastest answer wins ties → ship popularity"** | Popularity 0.06–0.10 share vs `mask` 0.407–0.620 in fastest-wins worlds with bot rivals | rule changed: stay on `mask` | winston, PR #45: `phase2/policy/results/FASTEST.md` @ 74b3029 (raw output of `venue_breaktests/fastest_market_check.py`; popularity 0.060–0.104, mask 0.338–0.620) |
 
@@ -218,6 +218,5 @@ Fixed (the earlier skeleton said something the repo contradicts):
 - "Fastest wins" mask range: winston's table (ops #4, 9 Nov 20:16) gives 0.407 and 0.620; rounded, that is the
   0.41–0.62 in `coord/STATE_PHASE2b.md` and `toolkit/SCENARIOS.md`. The deck shows the unrounded 0.407–0.620.
 
-Unsupported, marked `[CHECK]`: SASRec real-data per-world numbers (status files only). KuaiRand recent-first is sourced
-from muthur's committed B2 sweep file; fastest-wins from winston's `FASTEST.md` @ 74b3029.
-Verified on branches: OPE 36–46 % / 71 % (`phase2/policy/results/OPE_n1000.md`, `winston/ope-solver`).
+No `[CHECK]` left: every number has a committed source (SASRec real and taste real on branch `muthur` 8d27e90a;
+KuaiRand recent-first on `muthur` 6f43599f; fastest-wins in `phase2/policy/results/FASTEST.md` on main via #45).
