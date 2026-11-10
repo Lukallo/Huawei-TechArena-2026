@@ -5,9 +5,9 @@ day and how to fix it. The order is the order you'll use things on Saturday. The
 before the event and what on site?" and "how did you use AI?": this walkthrough is the answer to the first question.
 
 Every command below was re-run on 9 Nov (evening) on a 4-core CPU box (no GPU, `N_THREADS=2`; 4 for the §7 builds),
-from the commit named in its section heading; times are from that run. **venue-v1** = main 4e7d56c1 (PR #39; it
-already contains scorer-v2, market-v3, datasets and docs). The round diagnostic is PR #46, `marsellus/diagnose`
-a5ea25b3 (= venue-v1 + diagnose, merges cleanly). The page-3 cheat sheet has the venue versions of the same commands.
+from the commit named in its section heading; times are from that run. Those runs used main 4e7d56c1 plus
+the diagnostic branch; **venue-v1** is now main 8203787f (#39 venue, #46 advisory diagnose, #48 runbook, #54 fixes),
+so all of it is in one tag. The page-3 cheat sheet has the venue versions of the same commands.
 
 ---
 
@@ -16,7 +16,7 @@ a5ea25b3 (= venue-v1 + diagnose, merges cleanly). The page-3 cheat sheet has the
 On the laptop, from your clone (laptop only: never git on the VM). One folder per commit, so nothing gets mixed:
 ```bash
 git fetch origin
-git worktree add ~/walk/main  origin/main                  # venue-v1 = 4e7d56c1
+git worktree add ~/walk/main  origin/main                  # venue-v1 = 8203787f
 git worktree add ~/walk/venue origin/marsellus/diagnose    # a5ea25b3 = venue-v1 + diagnose (use origin/main once #46 merges)
 for b in winston/ope-solver marsellus/sasrec-v2; do git worktree add ~/walk/${b#*/} origin/$b; done   # not on main
 python ~/walk/main/make_synth.py --out ~/walk/synth --users 3000 --items 2000   # 12 s: 370k rows, Phase 1 format
@@ -67,8 +67,7 @@ it fixes the work dir (`~/venue_work`, never `/tmp`), the python (`PY`) and the 
 "carries no tag" because only Luka/Adarsh set the release tag).
 
 **On the day.** md5 mismatch → copy again. Uncommitted laptop changes are NOT in the tarball (it says so). Build it with
-`--ref <release tag>`, and the tag must be a main commit that contains PR #46: venue-v1 alone has no `venue/diagnose.py`
-(`run.sh diagnose` then prints `diagnose not in this bundle`).
+`--ref venue-v1` (8203787f, contains `venue/diagnose.py`; an older bundle without it prints `diagnose not in this bundle`).
 
 ## 3. First login: `venue/profile.sh --vm`, `venue/bootstrap.sh` (4 min) — venue-v1
 
