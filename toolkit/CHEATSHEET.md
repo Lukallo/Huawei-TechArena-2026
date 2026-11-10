@@ -1,4 +1,4 @@
-# Phase 2 cheat sheets (print these four pages; page 3 takes two sheets)
+# Phase 2 cheat sheets (print pages 1, 2, 3, 3b and 4; page 3 takes two sheets)
 
 Sources: `coord/STATE_PHASE2.md` (organisers' email of 2026-11-06, Phase 1 measurements), ops `standards/EXPERIMENTS.md`,
 ops `lessons/2026-11-huawei-techarena.md`. **UNVERIFIED** marks things we have not confirmed.
@@ -66,141 +66,155 @@ make our own validation look too good if the validation split has the same struc
 
 ---
 
-## Page 3 (two sheets): one typist (Luka) + a laptop-AI reviewer, round by round
+## Page 3 (two sheets): Saturday, step by step. Type each line in order; check what you should see.
 
-Commands: `venue/` @ **venue-v1** (= main 4e7d56c1); `venue/diagnose.py` + `run.sh diagnose` @ PR #46 a5ea25b3
-(merges cleanly onto venue-v1; every command here was checked on that merge, 9 Nov). **Cut the release tarball from a
-tagged main commit that contains both**: venue-v1 alone answers `run.sh diagnose` with `diagnose not in this bundle`.
-Luka types every VM command. No agent, no git, no token on the VM. Never `/tmp`.
-`CHECK PASS` = submit. `CHECK WARN` (wall > 0.5 × limit, users without an offer, model_share < 0.9, or no network
-isolation) = `--fast` or the rung below. `CHECK FAIL` = never. Time-box: a rung not valid by its slot → ship the previous
-rung. **Default every round: `mask`** (lane A best item minus items this user rejected or skipped from us). One change
-per round; a round-to-round change below √2 × 2 SE (diagnose §6 prints the number) is noise.
+Code: tag **venue-v1** = commit 8203787f (it contains `venue/diagnose.py`). Every command below was run in this order
+from an empty home on venue-v1 (10 Nov, synthetic data + the practice market; `$HOME/e2e_logs/linear_sheet*.log`).
+Numbers on the day differ; the words in `code` should match. Luka types every VM command. No agent on the VM. Never
+`/tmp`. `<…>` = fill in on the day. When a step says **→ D#**, the decision is on page 3b.
+`CHECK PASS` = submit. `CHECK WARN` → **D5**. `CHECK FAIL` = never submit; ship the previous bundle.
 
-**Once per tmux session** (`tmux new -s r1`; after an SSH drop `tmux attach -t r1`):
-```bash
-cd ~/tk && . ~/venue_work/env.sh                 # PY = the python bootstrap chose
-N=1; L=60                                         # round number; the ANNOUNCED limit in seconds (imports count)
-last() { ls -td ~/subs/R${N}_$1_* | grep -v partial | head -1; }    # B=$(last mask): newest mask bundle of round N
-# export N_THREADS=8                              # only to leave cores free: it caps every thread pool (LightGBM, BLAS, polars)
-# BUILD ALONE: a build sharing cores with another heavy job ran 8-28x slower (measured). One heavy job at a time; N_THREADS = free cores.
-# Expected build (CPU, lane A): ~30 s at 1M GBDT rows, ~2-4 min at 5M rows; RAM ~1.35 GB per 1M rows (venue/README "Build time").
-```
+### Saturday morning (11:10; target: r0 submitted by 12:00)
 
-### A. First 30 minutes (Sat 11:10–11:40; drilled Thu, target < 10 min to READY)
-```bash
-# LAPTOP, own terminal, no agent in it (tarball built Fri: bash venue/make_tarball.sh --ref <tag> ~/tk_venue.tgz)
-# wheels (Fri): download ALL assets of the GitHub release venue-wheels-v1 into ~/wheelhouse, then
-#   cd ~/wheelhouse && md5sum -c MD5SUMS      # every line OK (28 wheels + requirements-slim.txt)
-scp ~/tk_venue.tgz ~/tk_venue.tgz.md5 USER@VM:~ ; scp -r ~/wheelhouse USER@VM:~/wheelhouse   # start at 10:30
-# VM
-md5sum -c tk_venue.tgz.md5                        # "tk_venue.tgz: OK"      else: scp again
-tar -xzf tk_venue.tgz && cd tk && md5sum -c --quiet MANIFEST.md5 && cat VERSION   # silent, then the commit/tag line
-grep -v '  VERSION$' MANIFEST.md5 | md5sum         # venue-v1 (8203787f) = 3a92d43021e6f265c02a9440940015d4; else wrong code
-tmux new -s r1
-bash venue/profile.sh --vm                        # GPU, tmux, disk, internet, /tmp, clock: photograph the table
-bash venue/bootstrap.sh                           # last line READY      NOT READY → Plan B/C at 11:20
-cp -r <VENUE_DATA_DIR> ~/raw && bash venue/profile.sh ~/raw    # copy: profile writes a .cache; schema → box E prompt 1
-```
-Adapter: the laptop AI writes `adapt.py` (comes over by scp + md5, never pasted): raw → `~/data/history.parquet`
-(`event_id, user_id, item_id, timestamp, clicked`, dense int ids) + `dev_requests.jsonl` if requests are given; it keeps
-its id maps in `~/data/` and has a `--responses` mode that converts released responses with the same maps.
-```bash
-md5sum ~/adapt.py                                 # = the md5 the laptop printed (scp'd to ~)
-$PY ~/adapt.py ~/raw ~/data && bash venue/profile.sh ~/data     # int ids, clicked 0/1, no nulls in the 5 columns
-bash venue/run.sh r0 ~/data ~/subs --round $N --limit $L        # CHECK PASS → SUBMIT NOW (target 12:00)
-```
-**Plan B** (wheels missing): copy `~/wheelhouse` again (USB), re-run `bash venue/bootstrap.sh` (installs only what is missing).
-**Plan C** (no venv, pip blocked): `VENUE_PY=$(command -v python3) bash venue/run.sh r0lite ~/raw ~/subs/r0lite --limit $L`
-(stdlib only; reads csv/tsv/jsonl, not parquet) → submit; then `VENUE_PY=$(command -v python3) VENUE_INSTALL_INTO_PY=1 bash venue/bootstrap.sh` (without the flag it only checks).
-Our agents follow our contract (`agent.py --requests --history --feedback --out` → `user_id,item_id` lines). If the
-venue's differs, the AI writes a thin wrapper; `check.sh` only proves our contract. **`mask` bakes our released rejections
-into the bundle at BUILD time** (`--feedback F` = the released-responses file(s), comma-separated; `masked.npz`), so it
-works even if the venue passes no feedback at run time. Build without `--feedback` → `!! WARN: mask == r2`: fine in round 1 only.
-`ME` = **our label in the released agent column** (set it once from `head` of the file; no agent column → `--own-only`
-instead of `--self`). The build must print `mask: baked N pairs for M users from K of our rows`, with N > 0. It refuses an
-unknown label or event word and lists them: add `--map event:WORD=accept|reject` (or `--map THEIRCOL=agent`).
-**Round diagnostic (`run.sh diagnose`, C): advisory only.** Its first line is always `POLICY: mask (DEFAULT)`; ship that.
-A `CANDIDATE … (decide by hand)` line is a question for Luka + the laptop AI, never an instruction. Each needs outside
-knowledge to tick: **`mnlclone`**: one rival (not us relabelled) offers our best item to ≥ 90 % of ALL our users and
-requests, or nobody is credited on collisions (response AND reward 0), on both halves. **`r1 --fast`** (only printed when the
-faster answer wins AND our collision rate ≥ 0.5): the rules sheet says speed decides ties. Never ship `r0` for speed: pure
-popularity scored 0.06–0.10 vs mask 0.41–0.62 in faster-wins worlds (winston, PR #45). **`--value-col`**: the organisers'
-scoring rule says a pick earns the item's value. Any doubt → keep `mask`.
+**S1. Log in** (laptop PowerShell): `ssh -i $HOME\.ssh\techarena_ed25519 -p <PORT> root@<IP>`
+→ a root prompt on the VM.
 
-### B. Round 1 (11:30–13:00 + 14:00–15:30; freeze 15:00)
-```bash
-bash venue/run.sh mask ~/data ~/subs --round $N --limit $L      # THE DEFAULT (nothing to mask yet in round 1)
-B=$(last mask); tail -3 ~/venue_work/scores.tsv                 # PASS, coverage 1.0000, model_share ≥ 0.9
-```
-`BUILD FAILED` → box E prompt 2 with the last 30 lines (r0 stays submitted). Training long? Add `--detach`: it prints
-attach / `tail -f` log / status; the same command again = status only; `--restart` = kill and rerun. **Before lunch:**
-any long job goes in with `--detach`. **Switch rules from the Challenge Introduction answers** (SCENARIOS §1; else `mask`):
+**S2.** `tmux new -s sat` → a green bar at the bottom. After an SSH drop: log in (S1), then `tmux attach -t sat`.
 
-| They said / the data shows | Ship instead of `mask` |
-|---|---|
-| identical offers earn **nobody** anything, or rivals offer our best item to ≥ 90 % of users (a twin) | `mnlclone` (2nd/3rd item if a clone takes our best) |
-| the **fastest** answer wins ties (rules sheet) | `mask` (it beat re-offer and popularity vs bots); `r1 --fast` only if we also collide on ≥ 50 % of requests (clones: 0.576 vs mask 0.338). **Never `r0`** |
-| the **rules** say a pick earns the item's value (column COL) | `bash venue/run.sh mask ~/data ~/subs --round $N --limit $L --value-col COL` |
-| whole history ≤ 3 days (`profile.sh` WARN short history) | `r1` (S7: lane A near chance) |
-| median < 10 events/user (`profile.sh` NOTE thin history) | stay on `mask`; in round 2, compare r1 vs mask on the round-1 responses (paired, both halves) |
+**S3. Make a deploy key on the VM:**
+`ssh-keygen -t ed25519 -f ~/.ssh/deploy -N "" -C techarena-vm && cat ~/.ssh/deploy.pub`
+→ one line `ssh-ed25519 AAAA… techarena-vm`.
 
-Never: the future-value bonus; `policy`/`calibrate`/`learn` as default (none beat laneA_mask in the sweep); a switch on
-a sub-2-SE difference. Freeze (15:00):
-```bash
-bash venue/check.sh $B --limit $L && head -20 $B/BUILD.json     # CHECK PASS; rung, data md5, commit → box E → SUBMIT
-```
+**S4. On the laptop browser:** GitHub → Lukallo/Huawei-TechArena-2026 → Settings → Deploy keys → Add deploy key. Paste
+the S3 line, title `techarena-vm`, **leave "Allow write access" unticked**.
 
-### C. R1 → R2 gap (15:30–16:00): diagnose; stay on `mask` unless a CANDIDATE's CHECKs all tick
-`FB` = released responses (file, glob or folder; parquet/csv/tsv/jsonl) after `~/adapt.py --responses`; `RQ` = round-1
-requests. Other column names: `--map their_col=canonical`; ours not labelled `self`: `--self $ME`. Point `FB` at ONE
-copy of the release (in our harness `released/us`, not `released/`): collisions ≈ 1.000 means rows were read twice.
-```bash
-B=$(last mask)        # the bundle we submitted: --model reads its native model files
-bash venue/run.sh diagnose FB --model $B --requests RQ --data ~/data --limit $L | tee ~/venue_work/logs/diag_r$N.txt  # < 1 min
-```
-Screen order: `POLICY: mask (DEFAULT)`, its `do:` (the round-2 mask command with `--feedback`/`--self` filled in:
-runnable as printed), then any `CANDIDATE … (decide by hand; advisory, NOT the policy)` with its own `do (only if every
-CHECK is ticked):` and three `CHECK [ ]` lines, then `WORLD:` / `why:`, then sections 1–6. Read **6 NOISE** first,
-then **4 COLLISIONS**. The user model (2) and the best family (5) are informational: they never move the policy.
+**S5. Clone the release** (one line):
+`cd ~ && GIT_SSH_COMMAND="ssh -i ~/.ssh/deploy -o StrictHostKeyChecking=accept-new" git clone --branch venue-v1 --depth 1 git@github.com:Lukallo/Huawei-TechArena-2026.git tk && cd ~/tk && git log --oneline -1`
+→ a "detached HEAD" note (normal), then `8203787 Merge pull request #54 from Lukallo/marsellus/venue-fixes`.
+Clone fails or hangs > 1 min (GitHub unreachable) → **Plan B** (end of this page), then continue at S6.
 
-| diagnose shows | Round 2 ships |
-|---|---|
-| no CANDIDATE line | `mask` (the `do:` line) |
-| `CANDIDATE mnlclone` (nobody credited, or one rival = a twin) | `mnlclone` only if every CHECK ticks (rules above); else `mask` |
-| `CANDIDATE r1 --fast` (faster wins + our collisions ≥ 0.5) | `r1 --fast` only if every CHECK ticks; else `mask`. Never `r0` |
-| `CANDIDATE mask --value-col value` | only if the scoring rule pays item values; else `mask` |
-| a CHECK you cannot tick, or any doubt | `mask` |
+**S6. Install:** `VENUE_OPT_BUDGET=0 bash venue/bootstrap.sh`
+→ a package table, then last line `READY  (bootstrap …s)  PY=/root/venue_work/venv/bin/python` (≤ 152 s from PyPI: the
+rehearsal took 152 s including optional packages). Lines `optional: budget 0s used up, skipping …` and `missing (optional: …)` are **fine to ignore**:
+r0, r1, r2, mask and diagnose don't need those packages (S19 installs them later, only if needed).
+`NOT READY` and a line with `PyPI: unreachable` → the VM has no internet: do **S6w**, then S6 again.
+**S6w** (only then). Laptop: `scp -P <PORT> -i $HOME\.ssh\techarena_ed25519 -r <core wheels> root@<IP>:~/wheelhouse`
+(muthur posts the folder name). VM: `cd ~/wheelhouse && md5sum -c MD5SUMS && cd ~/tk` → every line `OK`.
+Still NOT READY → **Plan C**.
 
-No responses yet → `mask` on the round-2 data. `--refit-out DIR` only feeds `policy`/`calibrate --from DIR`: not shipped.
+**S7.** `bash venue/profile.sh --vm` → lines `host`, `os`, `gpu`, `cuda`, `tmux`, `cores`, `ram`, `disk`, `python`,
+`torch`, `internet`, `/tmp`, `clock`, then `== saved /root/venue_work/logs/vm_check.txt`. Photograph it.
 
-### D. Round 2 (16:00–19:00; freeze 18:30)
-```bash
-N=2; $PY ~/adapt.py ~/raw2 ~/data && bash venue/profile.sh ~/data   # only if new data came; else skip
-bash venue/run.sh r0 ~/data ~/subs --round $N --limit $L        # safety net first, every round → SUBMIT
-F=<released responses, rounds 1..N-1, comma-separated>        # wherever the organisers put them
-bash venue/run.sh mask ~/data ~/subs --round $N --limit $L --feedback $F --self $ME   # or table C's choice; must print "mask: baked N pairs", N > 0
-B=$(last mask); bash venue/check.sh $B --limit $L && head -20 $B/BUILD.json   # freeze → box E → SUBMIT
-```
+**S8.** `. ~/venue_work/env.sh && L=<announced limit in seconds> && echo $PY $L`
+→ `/root/venue_work/venv/bin/python <limit>`. **Do S8 again in every new terminal or tmux window.**
 
-### E. Overnight (Sat 19:00 → Sun 10:00; launch by 20:30, hard stop 01:00)
-VM, only if jobs may run overnight: `bash venue/run.sh mask ~/data ~/subs --round 3 --limit $L --feedback $F --self $ME --detach` on the data
-with the released rounds appended and `F` = the round 1–2 responses (nothing heavier is wired into run.sh: `r3`/`r4` build r2). Before bed `cat` the status
-file it printed: RUNNING. Laptop (data stays on the VM unless A1 allows): paste `diag_r1.txt` + `diag_r2.txt` to the AI
-and answer in writing: does the same CANDIDATE appear on BOTH rounds, with every CHECK ticked? Did our share move with
-the rung or within noise (√2 × 2 SE)? Which single change for round 3, with its pre-registered gate? Round-3 code only if a rule holds; it comes as a
-new tarball (`make_tarball.sh`, scp, `md5sum -c`, unpack into a fresh `~/v2/`). Fill the deck's results table.
+**S9. Copy their data** (profile writes a cache, so never profile the original):
+`cp -r <VENUE_DATA_DIR> ~/raw && bash venue/profile.sh ~/raw`
+→ one block per file (column, type, nulls, unique, role guess), then `== profile: exit 0 in …s; saved …/profile.txt`.
 
-### F. Round 3 (Sun 10:00–13:00; freeze 12:30) and Round 4 (14:00–16:00; freeze 15:30)
-R3: status file says `DONE exit=0` → `N=3; B=$(last mask); bash venue/check.sh $B --limit $L` → box E → SUBMIT.
-**R4 = the R3 recipe, frozen**, rebuilt only to bake in the round-3 responses (the mask is fixed at build time), plus
-small gated changes only (the deck is finished first). No round-3 responses yet → submit the R3 bundle as it is:
-```bash
-N=4; L=<round-4 limit>; F=<responses rounds 1-3>
-bash venue/run.sh mask ~/data ~/subs --round 4 --limit $L --feedback $F --self $ME    # same rung as R3
-B=$(last mask); bash venue/check.sh $B --limit $L --n-req 50000             # PASS at the real size? → SUBMIT
-```
-WARN at the new limit → `bash venue/run.sh mask ~/data ~/subs --round 4 --limit $L --fast`. No new rung in round 4.
+**S10. Our format?** If ~/raw already has `history.parquet` with `event_id, user_id, item_id, timestamp, clicked`
+(int ids): `cp -r ~/raw ~/data` and go to S13. Otherwise S11.
+
+**S11. Adapter.** Paste `~/venue_work/logs/profile.txt` (schema only, no data rows) and their contract into the laptop AI
+with **prompt 1** (box E). It writes `adapt.py` and prints its md5. Laptop:
+`scp -P <PORT> -i $HOME\.ssh\techarena_ed25519 adapt.py root@<IP>:~/`
+VM: `md5sum ~/adapt.py` → the same md5 the laptop printed. Different → scp again.
+
+**S12.** `$PY ~/adapt.py ~/raw ~/data && bash venue/profile.sh ~/data`
+→ `label column: clicked; ids: user int, item int`, then `== profile: exit 0`. On thin data also
+`NOTE thin history: …` or `WARN short history` → **D1** (the note alone is normal).
+
+**S13. r0 first, the safety net:** `bash venue/run.sh r0 ~/data ~/subs --round 1 --limit $L`
+→ `CHECK PASS: R1_r0_8203787_HHMM: wall …s <= 0.5 x limit …s, coverage 100%, isolated`, then
+`== run r0: total …s -> /root/subs/R1_r0_8203787_HHMM`.
+
+**S14.** `B=$(ls -td ~/subs/R1_r0_* | grep -v partial | head -1) && echo $B` → that folder. **Box E prompt 3, then
+SUBMIT `$B`** the way the organisers say. A valid submission exists from now on.
+
+**S15. mask, the default:** `bash venue/run.sh mask ~/data ~/subs --round 1 --limit $L`
+→ `!! WARN: mask == r2 (no feedback baked in)` (fine in round 1 only), then
+`CHECK PASS: R1_mask_…: wall …s <= 0.5 x limit …s, coverage 100%, isolated, model share 100.0%`.
+`BUILD FAILED` → box E prompt 2 with the last 30 lines; r0 stays submitted. Training long → **D6** (`--detach`).
+
+**S16.** `B=$(ls -td ~/subs/R1_mask_* | grep -v partial | head -1) && echo $B`
+
+**S17. Freeze check (15:00):** `bash venue/check.sh $B --limit $L && head -20 $B/BUILD.json && tail -3 ~/venue_work/scores.tsv`
+→ `CHECK PASS: R1_mask_…`, then BUILD.json (`"built_rung": "mask"`, `"git": "8203787…"`, `history_md5`), then
+three score lines (PASS, coverage 1.0000, model share ≥ 0.9).
+
+**S18. Box E prompt 3 (GO / NO-GO), then SUBMIT `$B`.** Switch rules from the Challenge Introduction → **D1**.
+
+**S19. Optional packages, only if a gated change needs faiss / catboost / xgboost** (never for mask):
+`VENUE_OPT_BUDGET=900 nohup bash venue/bootstrap.sh > ~/venue_work/logs/bootstrap_opt.log 2>&1 &`
+Later `tail -1 ~/venue_work/logs/bootstrap_opt.log` → `READY …`. It never touches the required packages.
+
+### Round 2 (gap 15:30–16:00; round 16:00–19:00, freeze 18:30)
+
+**S20. Responses in our format:** `mkdir -p ~/fb && $PY ~/adapt.py --responses <released round-1 file> ~/fb/r1.parquet`
+(no adapter, S10: `cp <released round-1 file> ~/fb/`). Write down **OUR LABEL** = our name in the file's agent
+column (unsure? S21 with any label stops and prints the labels in the file; no agent column → **D4**).
+
+**S21. Diagnose** (B = the round-1 bundle we submitted; < 1 min):
+`B=$(ls -td ~/subs/R1_mask_* | grep -v partial | head -1) && bash venue/run.sh diagnose ~/fb/r1.parquet --model "$B" --requests <round-1 requests> --data ~/data --limit $L --subs ~/subs --self <OUR LABEL> | tee ~/venue_work/logs/diag_r1.txt`
+→ progress lines, a line of `=====`, then `POLICY: mask (DEFAULT)` and its `do:` (the round-2 mask command).
+`CANDIDATE …` lines are questions, not instructions → **D2**. `DIAGNOSE STOPPED: no rows for agent …` lists the
+labels in the file: fix OUR LABEL and run S21 again.
+
+**S22. New round data?** Repeat S12 on the round-2 data (`$PY ~/adapt.py <round-2 data> ~/data && bash venue/profile.sh ~/data`).
+Same data → skip.
+
+**S23. r0 again** (every round): `bash venue/run.sh r0 ~/data ~/subs --round 2 --limit $L` → `CHECK PASS: R2_r0_…`.
+`B=$(ls -td ~/subs/R2_r0_* | grep -v partial | head -1)` → box E prompt 3 → SUBMIT `$B`.
+
+**S24. mask with our rejections baked in:**
+`bash venue/run.sh mask ~/data ~/subs --round 2 --limit $L --feedback ~/fb --self <OUR LABEL>`
+→ `mask: baked N pairs for M users from K of our rows (label …)` with **N > 0**, then `CHECK PASS: R2_mask_…`.
+Refused (`no row has agent == …; labels in the file: {…}`) → fix OUR LABEL. Unknown event word → **D4**.
+
+**S25.** `B=$(ls -td ~/subs/R2_mask_* | grep -v partial | head -1) && bash venue/check.sh $B --limit $L && head -20 $B/BUILD.json`
+→ `CHECK PASS: R2_mask_…` → box E prompt 3 → **SUBMIT `$B`**.
+
+### Overnight (Sat 19:00 → Sun 10:00; launch by 20:30)
+
+**S26.** Round-2 responses into `~/fb/r2.parquet` (as S20). New data → S12.
+**S27.** `bash venue/run.sh mask ~/data ~/subs --round 3 --limit $L --feedback ~/fb --self <OUR LABEL> --detach`
+→ `detached in tmux session venue_r3_mask_…` and three lines `attach:`, `log:`, `status:`.
+Typing the same command again only prints `already running (…): NOT touched`.
+**S28. Before bed:** `cat ~/venue_work/logs/run_r3_mask_*.status` → `RUNNING since …` (later `DONE exit=0 HH:MM:SS`).
+**S29. Laptop:** paste `diag_r1.txt` (+ `diag_r2.txt`: S21 with the R2 bundle and `~/fb/r2.parquet`) to the AI → **D3**.
+
+### Round 3 (Sun 10:00–13:00; freeze 12:30)
+
+**S30.** `cat ~/venue_work/logs/run_r3_mask_*.status` → `DONE exit=0 …` (`FAILED` → `tail -30` of the `log:` file → box E prompt 2).
+**S31.** `B=$(ls -td ~/subs/R3_mask_* | grep -v partial | head -1) && bash venue/check.sh $B --limit $L`
+→ `CHECK PASS: R3_mask_…` → box E prompt 3 → **SUBMIT `$B`**.
+
+### Round 4 (14:00–16:00; freeze 15:30): the round-3 recipe, rebuilt only to bake in round-3 responses
+
+**S32.** `L=<round-4 limit>`; round-3 responses into `~/fb/r3.parquet` (as S20). None yet → submit the S31 bundle as it is.
+**S33.** `bash venue/run.sh mask ~/data ~/subs --round 4 --limit $L --feedback ~/fb --self <OUR LABEL>`
+→ `mask: baked N pairs …` (N larger than in round 3), then `CHECK PASS: R4_mask_…`.
+**S34.** `B=$(ls -td ~/subs/R4_mask_* | grep -v partial | head -1) && bash venue/check.sh $B --limit $L --n-req 50000`
+→ `CHECK PASS` at the real size → box E prompt 3 → **SUBMIT `$B`**. WARN → **D5**. No new rung in round 4.
+
+### Plan B: GitHub unreachable from the VM (instead of S3–S5)
+Laptop, Git Bash in the repo clone (build it Friday): `git fetch --tags origin && bash venue/make_tarball.sh --ref venue-v1 ~/tk_venue.tgz`
+→ `bundle … md5 <M>  version: 8203787f venue-v1`. Same Git Bash:
+`scp -P <PORT> -i ~/.ssh/techarena_ed25519 ~/tk_venue.tgz ~/tk_venue.tgz.md5 root@<IP>:~/`. VM:
+1. `cd ~ && md5sum -c tk_venue.tgz.md5` → `tk_venue.tgz: OK` (else scp again)
+2. `tar -xzf tk_venue.tgz && cd tk && md5sum -c --quiet MANIFEST.md5 && cat VERSION` → silent, then `8203787f venue-v1 <date>`
+3. `grep -v '  VERSION$' MANIFEST.md5 | md5sum` → **`3a92d43021e6f265c02a9440940015d4`** (else wrong code: stop)
+
+Continue at S6. Bundle names then read `R1_mask_8203787f_…` (8 characters); the `ls -td` lines still match.
+
+### Plan C: no venv and pip blocked (bootstrap NOT READY after S6w)
+`VENUE_PY=$(command -v python3) bash venue/run.sh r0lite ~/raw ~/subs/r0lite --limit $L` → `CHECK PASS: r0lite`
+→ SUBMIT `~/subs/r0lite` (standard library only; reads csv/tsv/jsonl, not parquet; its check needs a
+`*requests*.jsonl` inside ~/raw: copy their requests file in first). Then
+`VENUE_PY=$(command -v python3) VENUE_INSTALL_INTO_PY=1 bash venue/bootstrap.sh` (without the flag it only checks).
+
+### Afterwards
+Delete the deploy key: GitHub → Settings → Deploy keys → `techarena-vm` → Delete.
 
 ### Box E: the laptop-AI reviewer (second pair of eyes; never touches the VM)
 The builder never reviews their own work: before EVERY submission, paste into a fresh chat (start with
@@ -208,10 +222,77 @@ The builder never reviews their own work: before EVERY submission, paste into a 
 `scores.tsv`; the CHECK line; the diagnose screen; for a code change, the `diff -u`. **Never:** passwords, keys, the SSH
 command, raw data rows (until A1 is answered), anything from other teams.
 
-1. *Adapter:* "Here is `profile.txt` (schema only) and the venue's contract. Write `adapt.py RAW OUT` → OUT/history.parquet (event_id, user_id, item_id, timestamp, clicked; dense ints) + dev_requests.jsonl, keeping id maps in OUT; `--responses` converts released responses with the same maps. polars only. Print its md5."
+1. *Adapter:* "Here is `profile.txt` (schema only) and the venue's contract. Write `adapt.py RAW OUT` → OUT/history.parquet (event_id, user_id, item_id, timestamp, clicked; dense ints) + dev_requests.jsonl, keeping id maps in OUT; `adapt.py --responses IN OUT.parquet` converts released responses with the same maps. polars only. Print its md5."
 2. *Broken:* "Command: … Last 30 lines: … Smallest fix as a diff, plus one command to confirm it."
 3. *GO / NO-GO:* "I am about to submit. BUILD.json, scores.tsv, CHECK line, rules: … Check: CHECK PASS; the rung the switch table chose (default mask); limit = announced; data md5 = today's adapted data; coverage 1.0000; model_share ≥ 0.9; wall ≤ 0.5 × limit. Answer GO or NO-GO with one reason."
 4. *Diagnose:* "Diagnose output: … rules sheet: … Is there a CANDIDATE line, and can EVERY one of its CHECK lines be ticked from the rules sheet / data dictionary (not from the diagnose numbers)? If not, the answer is: stay on mask (the POLICY `do:` line)."
+
+---
+
+## Page 3b (one sheet): decisions. The steps on page 3 point here.
+
+**Default every round: `mask`** (lane A's best item minus the items this user rejected or skipped from us). One change
+per round; a round-to-round change below √2 × 2 SE (diagnose §6 prints the number) is noise. Time-box: a rung not
+valid by its slot → ship the previous rung. Any doubt → `mask`.
+
+### D1. Switch rules from the Challenge Introduction answers (SCENARIOS §1; else `mask`)
+
+| They said / the data shows | Ship instead of `mask` |
+|---|---|
+| identical offers earn **nobody** anything, or rivals offer our best item to ≥ 90 % of users (a twin) | `mnlclone` (2nd/3rd item if a clone takes our best) |
+| the **fastest** answer wins ties (rules sheet) | `mask` (it beat re-offer and popularity vs bots); `r1 --fast` only if we also collide on ≥ 50 % of requests (clones: 0.576 vs mask 0.338). **Never `r0`** |
+| the **rules** say a pick earns the item's value (column COL) | `bash venue/run.sh mask ~/data ~/subs --round <N> --limit $L --value-col COL` |
+| whole history ≤ 3 days (`profile.sh` WARN short history) | `r1` (SCENARIOS S7: lane A near chance) |
+| median < 10 events/user (`profile.sh` NOTE thin history) | stay on `mask`; in round 2, compare r1 vs mask on the round-1 responses (paired, both halves) |
+
+**Never ship `r0` for speed:** pure popularity scored 0.06–0.10 vs mask 0.41–0.62 in faster-wins worlds (winston, PR #45).
+Never: the future-value bonus; `policy`/`calibrate`/`learn` as default (none beat laneA_mask in the sweep); a switch on
+a sub-2-SE difference.
+
+### D2. The diagnose screen (S21): advisory only; stay on `mask` unless a CANDIDATE's CHECKs all tick
+Screen order: `POLICY: mask (DEFAULT)`, its `do:` (the round-2 mask command with `--feedback`/`--self` filled in:
+runnable as printed), then any `CANDIDATE … (decide by hand; advisory, NOT the policy)` with its own `do (only if every
+CHECK is ticked):` and three `CHECK [ ]` lines, then `WORLD:` / `why:`, then sections 1–6. Read **6 NOISE** first,
+then **4 COLLISIONS**. The user model (2) and the best family (5) are informational: they never move the policy.
+Point diagnose at ONE copy of the release (in the practice market `released/us`, not `released/`): collisions ≈ 1.000
+means rows were read twice. Other column names: `--map their_col=canonical`.
+
+| diagnose shows | Round 2 ships |
+|---|---|
+| no CANDIDATE line | `mask` (S24) |
+| `CANDIDATE mnlclone` (nobody credited, or one rival = a twin) | `mnlclone` only if every CHECK ticks; else `mask` |
+| `CANDIDATE r1 --fast` (faster wins + our collisions ≥ 0.5) | `r1 --fast` only if every CHECK ticks; else `mask`. Never `r0` |
+| `CANDIDATE mask --value-col value` | only if the scoring rule pays item values; else `mask` |
+| a CHECK you cannot tick, or any doubt | `mask` |
+
+What ticks a CHECK (outside knowledge, never the diagnose numbers): **`mnlclone`**: one rival (not us relabelled)
+offers our best item to ≥ 90 % of ALL our users and requests, or nobody is credited on collisions (response AND reward
+0), on both halves. **`r1 --fast`** (printed only when the faster answer wins AND our collision rate ≥ 0.5): the rules
+sheet says speed decides ties. **`--value-col`**: the organisers' scoring rule says a pick earns the item's value.
+No responses yet → `mask` on the round-2 data. `--refit-out DIR` only feeds `policy`/`calibrate --from DIR`: not shipped.
+
+### D3. Overnight review (S29, laptop; data stays on the VM unless A1 allows)
+Answer in writing: does the same CANDIDATE appear on BOTH rounds, with every CHECK ticked? Did our share move with the
+rung or within noise (√2 × 2 SE)? Which single change for round 3, with its pre-registered gate? Round-3 code only if a
+rule holds; it comes as a new tarball (`make_tarball.sh --ref <new tag>`, scp, `md5sum -c`, unpack into a fresh `~/v2/`).
+Fill the deck's results table. Round 4 = the round-3 recipe, frozen; small gated changes only, the deck finished first.
+
+### D4. The mask build refuses the feedback
+`mask` bakes our released rejections into the bundle at BUILD time (`--feedback` = file, glob or folder, comma-separated;
+`masked.npz`), so it works even if the venue passes no feedback at run time. It refuses an unknown label or event word
+and lists them: add `--map event:WORD=accept|reject` (or `--map THEIRCOL=agent`). No agent column at all (only our
+rows) → `--own-only` instead of `--self`. Our agents follow our contract (`agent.py --requests --history --feedback
+--out` → `user_id,item_id` lines); if the venue's differs, the AI writes a thin wrapper; `check.sh` only proves ours.
+
+### D5. CHECK WARN
+WARN = wall > 0.5 × limit, users without an offer, model_share < 0.9, or no network isolation. → add `--fast` to the
+same run.sh line, or the rung below. Isolation WARN alone (`unshare -n` blocked) is fine if the agent fetches nothing.
+
+### D6. Long builds
+Add `--detach` to the run.sh line: it prints attach / `tail -f` log / status; the same command again = status only;
+`--restart` = kill and rerun. Before lunch any long job goes in with `--detach`. Build alone: a build sharing cores
+with another heavy job ran 8–28× slower (measured); one heavy job at a time, or `N_THREADS=<free cores>` before
+`bash venue/run.sh`. Expected (CPU, lane A): ~30 s at 1M GBDT rows, ~2–4 min at 5M rows; RAM ~1.35 GB per 1M rows.
 
 ---
 

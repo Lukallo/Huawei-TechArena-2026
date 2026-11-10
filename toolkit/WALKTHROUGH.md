@@ -52,7 +52,7 @@ softmax with a "no click" option). Nothing below needs the private data. torch i
   caps; rivals retrain; per-round differences under 2 SE are noise.
 
 **Default plan that follows:** ship `run.sh mask` (laneA_mask: lane A's best item minus items the user already rejected from us) every round; switch only on a format answer or
-a diagnose CANDIDATE whose CHECK lines all tick (cheat sheet page 3, tables B and C). The questions to ask are at the end of SCENARIOS §0.
+a diagnose CANDIDATE whose CHECK lines all tick (cheat sheet page 3b, D1 and D2). The questions to ask are at the end of SCENARIOS §0.
 
 ---
 
@@ -81,7 +81,7 @@ packages (`--system-site-packages`, so the provided torch is never reinstalled),
 `VENUE_PY` + `VENUE_OFFLINE=1`; a fresh venv takes minutes)
 
 **On the day.** NOT READY → Plan B (copy the wheelhouse again, re-run) or Plan C (`r0lite`, standard library only;
-cheat sheet page 3, A). PEP 668 "externally managed" blocks pip into the system python: only a venv or the organisers
+cheat sheet page 3, Plan C). PEP 668 "externally managed" blocks pip into the system python: only a venv or the organisers
 help. `pyarrow` missing alone makes it NOT READY (it is in the required list).
 
 ## 4. First look at the data: `toolkit/load.py` via `venue/profile.sh DATA` (3 min) — `main` 4e7d56c1
