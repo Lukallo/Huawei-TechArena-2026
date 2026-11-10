@@ -5,9 +5,9 @@ day and how to fix it. The order is the order you'll use things on Saturday. The
 before the event and what on site?" and "how did you use AI?": this walkthrough is the answer to the first question.
 
 Every command below was re-run on 9 Nov (evening) on a 4-core CPU box (no GPU, `N_THREADS=2`; 4 for the §7 builds),
-from the commit named in its section heading; times are from that run. **venue-v1** = main 4e7d56c1 (PR #39; it
-already contains scorer-v2, market-v3, datasets and docs). The round diagnostic is PR #46, `marsellus/diagnose`
-a5ea25b3 (= venue-v1 + diagnose, merges cleanly). The page-3 cheat sheet has the venue versions of the same commands.
+from the commit named in its section heading; times are from that run. Those runs used main 4e7d56c1 plus
+the diagnostic branch; **venue-v1** is now main 8203787f (#39 venue, #46 advisory diagnose, #48 runbook, #54 fixes),
+so all of it is in one tag. The page-3 cheat sheet has the venue versions of the same commands.
 
 ---
 
@@ -16,7 +16,7 @@ a5ea25b3 (= venue-v1 + diagnose, merges cleanly). The page-3 cheat sheet has the
 On the laptop, from your clone (laptop only: never git on the VM). One folder per commit, so nothing gets mixed:
 ```bash
 git fetch origin
-git worktree add ~/walk/main  origin/main                  # venue-v1 = 4e7d56c1
+git worktree add ~/walk/main  origin/main                  # venue-v1 = 8203787f
 git worktree add ~/walk/venue origin/marsellus/diagnose    # a5ea25b3 = venue-v1 + diagnose (use origin/main once #46 merges)
 for b in winston/ope-solver marsellus/sasrec-v2; do git worktree add ~/walk/${b#*/} origin/$b; done   # not on main
 python ~/walk/main/make_synth.py --out ~/walk/synth --users 3000 --items 2000   # 12 s: 370k rows, Phase 1 format
@@ -52,7 +52,7 @@ softmax with a "no click" option). Nothing below needs the private data. torch i
   caps; rivals retrain; per-round differences under 2 SE are noise.
 
 **Default plan that follows:** ship `run.sh mask` (laneA_mask: lane A's best item minus items the user already rejected from us) every round; switch only on a format answer or
-a diagnose CANDIDATE whose CHECK lines all tick (cheat sheet page 3, tables B and C). The questions to ask are at the end of SCENARIOS §0.
+a diagnose CANDIDATE whose CHECK lines all tick (cheat sheet page 3b, D1 and D2). The questions to ask are at the end of SCENARIOS §0.
 
 ---
 
@@ -67,8 +67,7 @@ it fixes the work dir (`~/venue_work`, never `/tmp`), the python (`PY`) and the 
 "carries no tag" because only Luka/Adarsh set the release tag).
 
 **On the day.** md5 mismatch → copy again. Uncommitted laptop changes are NOT in the tarball (it says so). Build it with
-`--ref <release tag>`, and the tag must be a main commit that contains PR #46: venue-v1 alone has no `venue/diagnose.py`
-(`run.sh diagnose` then prints `diagnose not in this bundle`).
+`--ref venue-v1` (8203787f, contains `venue/diagnose.py`; an older bundle without it prints `diagnose not in this bundle`).
 
 ## 3. First login: `venue/profile.sh --vm`, `venue/bootstrap.sh` (4 min) — venue-v1
 
@@ -81,7 +80,7 @@ packages (`--system-site-packages`, so the provided torch is never reinstalled),
 `VENUE_PY` + `VENUE_OFFLINE=1`; a fresh venv takes minutes)
 
 **On the day.** NOT READY → Plan B (copy the wheelhouse again, re-run) or Plan C (`r0lite`, standard library only;
-cheat sheet page 3, A). PEP 668 "externally managed" blocks pip into the system python: only a venv or the organisers
+cheat sheet page 3, Plan C). PEP 668 "externally managed" blocks pip into the system python: only a venv or the organisers
 help. `pyarrow` missing alone makes it NOT READY (it is in the required list).
 
 ## 4. First look at the data: `toolkit/load.py` via `venue/profile.sh DATA` (3 min) — `main` 4e7d56c1
@@ -335,9 +334,10 @@ python rehearsal/score.py ~/walk/subs/ref1 --round 1 --data ~/walk/rdata --cores
 
 ## Known gaps to fix or accept before Saturday (re-checked 9 Nov evening on a5ea25b3 + main 4e7d56c1)
 
-1. The release tag `venue-v1` goes on main 80505c2b (venue + advisory diagnose + runbook; pushed by muthur, cloud
-   sessions cannot push tags: check `git ls-remote --tags origin venue-v1`); fingerprint
-   `md5(tk/MANIFEST.md5)` = `4ed7a8aa16a76393b032fddcde7063a7`.
+1. The release tag `venue-v1` is main 8203787f (#39 venue, #46 advisory diagnose, #48 runbook, #54 fixes; pushed by
+   muthur, cloud sessions cannot push tags: check `git ls-remote --tags origin venue-v1`); fingerprint
+   `grep -v '  VERSION$' tk/MANIFEST.md5 | md5sum` = `3a92d43021e6f265c02a9440940015d4` (MANIFEST includes VERSION,
+   which holds the build minute, so the whole-manifest md5 changes per build; three independent builds agree on this one). Venue code is frozen; any later change = `venue-v1.1`.
 2. Fixed (`marsellus/venue-fixes`): a `--round` build is reserved as a hidden `.NAME.reserved` and appears as `NAME` only
    after BUILD.json is written, so `last mask` never returns a half-built bundle; `check.sh` refuses an incomplete one.
 3. Fixed (`marsellus/venue-fixes`): an external `VENUE_PY` is check-only; Plan C installs with `VENUE_INSTALL_INTO_PY=1`.
