@@ -337,7 +337,8 @@ python rehearsal/score.py ~/walk/subs/ref1 --round 1 --data ~/walk/rdata --cores
 
 1. The release tag `venue-v1` is main 8203787f (#39 venue, #46 advisory diagnose, #48 runbook, #54 fixes; pushed by
    muthur, cloud sessions cannot push tags: check `git ls-remote --tags origin venue-v1`); fingerprint
-   `md5(tk/MANIFEST.md5)` = `0a1927f1bea826ec4845b7bb5df0b90f`. Venue code is frozen; any later change = `venue-v1.1`.
+   `grep -v '  VERSION$' tk/MANIFEST.md5 | md5sum` = `3a92d43021e6f265c02a9440940015d4` (MANIFEST includes VERSION,
+   which holds the build minute, so the whole-manifest md5 changes per build; three independent builds agree on this one). Venue code is frozen; any later change = `venue-v1.1`.
 2. Fixed (`marsellus/venue-fixes`): a `--round` build is reserved as a hidden `.NAME.reserved` and appears as `NAME` only
    after BUILD.json is written, so `last mask` never returns a half-built bundle; `check.sh` refuses an incomplete one.
 3. Fixed (`marsellus/venue-fixes`): an external `VENUE_PY` is check-only; Plan C installs with `VENUE_INSTALL_INTO_PY=1`.

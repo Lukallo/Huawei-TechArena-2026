@@ -96,7 +96,7 @@ scp ~/tk_venue.tgz ~/tk_venue.tgz.md5 USER@VM:~ ; scp -r ~/wheelhouse USER@VM:~/
 # VM
 md5sum -c tk_venue.tgz.md5                        # "tk_venue.tgz: OK"      else: scp again
 tar -xzf tk_venue.tgz && cd tk && md5sum -c --quiet MANIFEST.md5 && cat VERSION   # silent, then the commit/tag line
-md5sum MANIFEST.md5                               # venue-v1 (8203787f) = 0a1927f1bea826ec4845b7bb5df0b90f; else wrong tarball
+grep -v '  VERSION$' MANIFEST.md5 | md5sum         # venue-v1 (8203787f) = 3a92d43021e6f265c02a9440940015d4; else wrong code
 tmux new -s r1
 bash venue/profile.sh --vm                        # GPU, tmux, disk, internet, /tmp, clock: photograph the table
 bash venue/bootstrap.sh                           # last line READY      NOT READY → Plan B/C at 11:20
