@@ -12,7 +12,8 @@ crash still leaves the earlier batches, as at the venue. Checks (all must hold f
   - every non-null rowid of x_pred.csv is covered (missing rows score 0)
   - every itemID is a catalogue item: a str must equal a catalog.csv cell exactly, an int must equal int(cell)
     (FATAL at the venue); the yielded type is reported next to catalog.parquet's dtype if that copy exists
-  - every itemID is valid at its row's time ([valid_from, valid_to), empty = open): invalid count must be 0
+  - every itemID is valid at its row's time ([valid_from, valid_to), empty = open): invalid count must be 0, except
+    rows at a time when no catalogue item at all is valid (counted separately; they score 0 whatever we yield)
   - finished before the timeout; wall time and time to the first batch reported
 --hook FILE copies FILE into the unzipped folder as _test_hook.py (tests only). --nest puts the zip content into a
 single sub-folder and solution.py at the top (the "folder inside the zip" layout).
@@ -133,7 +134,14 @@ def main():
     crash = [r for r in recs if r["kind"] == "crash"]
     ended = any(r["kind"] == "end" for r in recs)
     # raw reference
-    hdr, rows = raw_csv(os.path.join(data, "catalog.csv"))
+    if os.path.exists(os.path.join(data, "catalog.csv")):
+        hdr, rows = raw_csv(os.path.join(data, "catalog.csv"))
+    else:                                       # parquet-only round: raw cells as text
+        import pyarrow.parquet as pq
+        tb = pq.read_table(os.path.join(data, "catalog.parquet"))
+        hdr = tb.column_names
+        cols = [["" if v is None else str(v) for v in tb.column(c).to_pylist()] for c in hdr]
+        rows = [list(r) for r in zip(*cols)]
     ii, fi, ti = hdr.index(a.item_col), hdr.index("valid_from"), hdr.index("valid_to")
     win, cells_int = {}, {}
     for r in rows:
@@ -144,6 +152,31 @@ def main():
             cells_int.setdefault(int(cell.strip()), cell)
         except ValueError:
             pass
+    import bisect
+    merged = {}
+    for cell, ws in win.items():                # independent merge of overlapping windows, then bisect per row
+        out = []
+        for f, e in sorted(ws):
+            if f >= e:
+                continue
+            if out and f <= out[-1][1]:
+                out[-1][1] = max(out[-1][1], e)
+            else:
+                out.append([f, e])
+        merged[cell] = ([w[0] for w in out], [w[1] for w in out])
+
+    allw = []
+    for f, e in sorted((f, e) for fs_, es_ in merged.values() for f, e in zip(fs_, es_)):
+        if allw and f <= allw[-1][1]:
+            allw[-1][1] = max(allw[-1][1], e)
+        else:
+            allw.append([f, e])
+    merged["__ANY__"] = ([w[0] for w in allw], [w[1] for w in allw])
+
+    def is_valid(cell, t):
+        fs, es = merged[cell]
+        j = bisect.bisect_right(fs, t) - 1
+        return j >= 0 and t < es[j]
     xh, xr = raw_csv(os.path.join(data, "x_pred.csv"))
     ri, tsi = xh.index(a.rowid_col), xh.index(a.ts_col)
     t_of, null_rowid, null_t = {}, 0, 0
@@ -163,6 +196,7 @@ def main():
         except Exception as e:  # noqa: BLE001
             pq_kind = f"unreadable ({type(e).__name__})"
     seen, dups, not_cat, invalid, bad_shape, unknown_row, no_time = set(), 0, 0, 0, 0, 0, 0
+    invalid_dead = 0                            # an invalid row is excused only if NO catalogue item is valid then
     kinds = {"item": set(), "rowid": set()}
     n_rows = 0
     for b in batches:
@@ -196,15 +230,17 @@ def main():
             if t is None:
                 no_time += 1
                 continue
-            if not any(f <= t < e for f, e in win[cell]):
+            if not is_valid(cell, t):
+                none_at = not is_valid("__ANY__", t)
                 invalid += 1
+                invalid_dead += none_at
     covered = {str(json.loads(k)).strip() for k in seen}
     missing = len(set(t_of) - covered)
     first_t = batches[0]["t"] if batches else None
     res = {"rows_x_pred": len(xr), "null_rowids_in_x_pred": null_rowid, "null_ts_in_x_pred": null_t,
            "unique_rowids": len(t_of), "rows_yielded": n_rows, "batches": len(batches), "duplicate_rowids": dups,
            "missing_rows": missing, "unknown_rowids": unknown_row, "not_in_catalogue": not_cat,
-           "invalid_at_time": invalid, "unchecked_no_time": no_time, "bad_shape": bad_shape,
+           "invalid_at_time": invalid, "invalid_no_item_valid": invalid_dead, "unchecked_no_time": no_time, "bad_shape": bad_shape,
            "item_types": sorted(kinds["item"]), "rowid_types": sorted(kinds["rowid"]), "catalog_parquet_type": pq_kind,
            "crashed": bool(crash), "timed_out": timed_out, "finished": ended, "wall_s": round(wall, 1),
            "first_batch_s": round(first_t, 1) if first_t is not None else None,
@@ -214,12 +250,12 @@ def main():
     print("\n".join(stats[-14:]))
     if crash:
         print("CRASH:\n" + crash[0]["tb"])
-    ok &= (dups == 0 and missing == 0 and not_cat == 0 and invalid == 0 and bad_shape == 0 and unknown_row == 0
+    ok &= (dups == 0 and missing == 0 and not_cat == 0 and invalid == invalid_dead and bad_shape == 0 and unknown_row == 0
            and not crash and not timed_out and ended)
     for k, v in res.items():
         print(f"  {k:22s} {v}")
     print(f"CHECK {'PASS' if ok else 'FAIL'}  {res['rows_yielded']}/{res['unique_rowids']} rows, invalid "
-          f"{invalid}, dup {dups}, not-in-catalogue {not_cat}, first batch {res['first_batch_s']}s, wall "
+          f"{invalid - invalid_dead} (+{invalid_dead} at times with no valid item at all), dup {dups}, not-in-catalogue {not_cat}, first batch {res['first_batch_s']}s, wall "
           f"{res['wall_s']}s (timeout {a.timeout:.0f}s)")
     if a.json:
         json.dump(dict(res, ok=ok, log_tail=log[-6000:]), open(a.json, "w"), indent=1)
