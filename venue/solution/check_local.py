@@ -10,8 +10,10 @@ The child appends every yielded batch to a file as soon as it is yielded (as the
 crash still leaves the earlier batches, as at the venue. Checks (all must hold for CHECK PASS):
   - every batch is a list of (rowid, itemID) tuples; no duplicate rowid value (FATAL at the venue)
   - every non-null rowid of x_pred.csv is covered (missing rows score 0)
-  - every itemID is a catalogue item: a str must equal a catalog.csv cell exactly, an int must equal int(cell)
-    (FATAL at the venue); the yielded type is reported next to catalog.parquet's dtype if that copy exists
+  - every itemID is a catalogue item (FATAL at the venue): with pandas, the yielded value must be in the column as
+    pandas.read_csv types it (what a pandas grader holds; 7 == 7.0); without pandas, a str must equal a raw cell
+    exactly and an int must equal int(cell). Both views are reported (not_in_pandas_typed, not_in_raw_text).
+    Rowids are compared by the same typed value ('1' and '01' in an int column are the same rowid).
   - every itemID is valid at its row's time ([valid_from, valid_to), empty = open): invalid count must be 0, except
     rows at a time when no catalogue item at all is valid (counted separately; they score 0 whatever we yield)
   - finished before the timeout; wall time and time to the first batch reported
@@ -53,11 +55,39 @@ NULLS = {"", "none", "null", "na", "n/a", "nan", "nat", "<na>", "-", "--"}
 
 
 def raw_csv(path):
-    with open(path, newline="") as fh:
+    with open(path, newline="", encoding="utf-8-sig") as fh:
         r = csv.reader(fh)
-        hdr = [h.strip().lstrip("﻿") for h in next(r)]
+        hdr = [h.replace("\ufeff", "").strip().strip("\"'").strip() for h in next(r)]
         rows = [row for row in r if row]
     return hdr, rows
+
+
+def col_index(hdr, name):
+    """Case-insensitive header lookup (quotes / whitespace / BOM already stripped)."""
+    low = [h.lower() for h in hdr]
+    return low.index(name.lower())
+
+
+def pandas_col(path, name):
+    """The column as pandas.read_csv types it (None if pandas is missing): what a pandas-based grader holds."""
+    try:
+        import pandas as pd
+    except Exception:  # noqa: BLE001
+        return None
+    df = pd.read_csv(path, encoding="utf-8-sig")
+    df.columns = [str(c).replace("\ufeff", "").strip().strip("\"'").strip() for c in df.columns]
+    return df[df.columns[col_index(list(df.columns), name)]].tolist()
+
+
+def canon(v):
+    """Comparable id: numbers by value (7 == 7.0), text exact. None for null."""
+    if v is None or (isinstance(v, float) and v != v):
+        return None
+    if isinstance(v, bool):
+        return ("s", str(v))
+    if isinstance(v, (int, float)):
+        return ("n", int(v)) if float(v).is_integer() else ("n", float(v))
+    return ("s", v)
 
 
 def ts(cell):
@@ -142,19 +172,30 @@ def main():
         hdr = tb.column_names
         cols = [["" if v is None else str(v) for v in tb.column(c).to_pylist()] for c in hdr]
         rows = [list(r) for r in zip(*cols)]
-    ii, fi, ti = hdr.index(a.item_col), hdr.index("valid_from"), hdr.index("valid_to")
-    win, cells_int = {}, {}
-    for r in rows:
+    ii, fi, ti = col_index(hdr, a.item_col), col_index(hdr, "valid_from"), col_index(hdr, "valid_to")
+    # the grader's view: pandas-typed values (rows aligned with the csv module: both skip blank lines)
+    catp = os.path.join(data, "catalog.csv")
+    typed = pandas_col(catp, a.item_col) if os.path.exists(catp) else None
+    if typed is not None and len(typed) != len(rows):
+        print(f"!! pandas read {len(typed)} catalogue rows, csv {len(rows)}: typed check skipped")
+        typed = None
+    # windows keyed three ways: exact raw cell, ASCII int value of the cell, pandas-typed value
+    win = {}
+    for k, r in enumerate(rows):
         cell = r[ii]
         f, e = ts(r[fi]), ts(r[ti])
-        win.setdefault(cell, []).append((float("-inf") if f is None else f, float("inf") if e is None else e))
-        try:
-            cells_int.setdefault(int(cell.strip()), cell)
-        except ValueError:
-            pass
+        w = (float("-inf") if f is None else f, float("inf") if e is None else e)
+        keys = [("raw", cell)]
+        c = cell.strip()
+        if c.isascii() and c.lstrip("+-").isdigit():
+            keys.append(("int", int(c)))
+        if typed is not None and canon(typed[k]) is not None:
+            keys.append(("typed", canon(typed[k])))
+        for key in keys:
+            win.setdefault(key, []).append(w)
     import bisect
     merged = {}
-    for cell, ws in win.items():                # independent merge of overlapping windows, then bisect per row
+    for key, ws in win.items():                 # independent merge of overlapping windows, then bisect per row
         out = []
         for f, e in sorted(ws):
             if f >= e:
@@ -163,30 +204,45 @@ def main():
                 out[-1][1] = max(out[-1][1], e)
             else:
                 out.append([f, e])
-        merged[cell] = ([w[0] for w in out], [w[1] for w in out])
-
+        merged[key] = ([w[0] for w in out], [w[1] for w in out])
     allw = []
-    for f, e in sorted((f, e) for fs_, es_ in merged.values() for f, e in zip(fs_, es_)):
+    for f, e in sorted((f, e) for key, (fs_, es_) in merged.items() if key[0] == "raw" for f, e in zip(fs_, es_)):
         if allw and f <= allw[-1][1]:
             allw[-1][1] = max(allw[-1][1], e)
         else:
             allw.append([f, e])
-    merged["__ANY__"] = ([w[0] for w in allw], [w[1] for w in allw])
+    merged[("any", None)] = ([w[0] for w in allw], [w[1] for w in allw])
 
-    def is_valid(cell, t):
-        fs, es = merged[cell]
+    def is_valid(key, t):
+        fs, es = merged[key]
         j = bisect.bisect_right(fs, t) - 1
         return j >= 0 and t < es[j]
-    xh, xr = raw_csv(os.path.join(data, "x_pred.csv"))
-    ri, tsi = xh.index(a.rowid_col), xh.index(a.ts_col)
-    t_of, null_rowid, null_t = {}, 0, 0
-    for r in xr:
-        if r[ri].strip().lower() in NULLS:
+    xp = os.path.join(data, "x_pred.csv")
+    xh, xr = raw_csv(xp)
+    ri, tsi = col_index(xh, a.rowid_col), col_index(xh, a.ts_col)
+    xtyped = pandas_col(xp, a.rowid_col)
+    if xtyped is None or len(xtyped) != len(xr):        # no pandas: integers by value, other text exact
+        def emu(c):
+            try:
+                return int(c.strip()) if c.strip().isascii() else c
+            except ValueError:
+                try:
+                    f = float(c.strip())
+                    return f if c.strip().isascii() else c
+                except ValueError:
+                    return c
+        xtyped = [None if r[ri].strip().lower() in NULLS else emu(r[ri]) for r in xr]
+    t_of, null_rowid, null_t, raw_dup_values = {}, 0, 0, 0
+    for r, v in zip(xr, xtyped):
+        k = canon(v)
+        if k is None or r[ri].strip().lower() in NULLS:
             null_rowid += 1
             continue
         t = ts(r[tsi])
         null_t += t is None
-        t_of.setdefault(r[ri].strip(), t)
+        if k in t_of:
+            raw_dup_values += 1
+        t_of.setdefault(k, t)
     pq_kind = None
     pqf = os.path.join(data, "catalog.parquet")
     if os.path.exists(pqf):
@@ -196,6 +252,7 @@ def main():
         except Exception as e:  # noqa: BLE001
             pq_kind = f"unreadable ({type(e).__name__})"
     seen, dups, not_cat, invalid, bad_shape, unknown_row, no_time = set(), 0, 0, 0, 0, 0, 0
+    not_raw, not_typed = 0, 0
     invalid_dead = 0                            # an invalid row is excused only if NO catalogue item is valid then
     kinds = {"item": set(), "rowid": set()}
     n_rows = 0
@@ -210,19 +267,27 @@ def main():
             rid, item = pair
             kinds["item"].add(type(item).__name__)
             kinds["rowid"].add(type(rid).__name__)
-            k = json.dumps(rid)
-            if k in seen:
+            rkey = canon(rid)                       # duplicates by the grader's value: '1' and '01' as int collide
+            if rkey in seen:
                 dups += 1
-            seen.add(k)
-            rkey = str(rid).strip()
+            seen.add(rkey)
             if rkey not in t_of:
                 unknown_row += 1
             if isinstance(item, str):
-                cell = item if item in win else None
+                raw_key = ("raw", item)
             elif isinstance(item, int) and not isinstance(item, bool):
-                cell = cells_int.get(item)
+                raw_key = ("int", item)
             else:
-                cell = None
+                raw_key = None
+            raw_key = raw_key if raw_key in merged else None
+            if raw_key is None:
+                not_raw += 1
+            if typed is not None:                   # pandas available: the grader's typed membership decides
+                cell = ("typed", canon(item)) if ("typed", canon(item)) in merged else None
+                if cell is None:
+                    not_typed += 1
+            else:
+                cell = raw_key
             if cell is None:
                 not_cat += 1
                 continue
@@ -231,15 +296,16 @@ def main():
                 no_time += 1
                 continue
             if not is_valid(cell, t):
-                none_at = not is_valid("__ANY__", t)
+                none_at = not is_valid(("any", None), t)
                 invalid += 1
                 invalid_dead += none_at
-    covered = {str(json.loads(k)).strip() for k in seen}
-    missing = len(set(t_of) - covered)
+    missing = len(set(t_of) - seen)
     first_t = batches[0]["t"] if batches else None
     res = {"rows_x_pred": len(xr), "null_rowids_in_x_pred": null_rowid, "null_ts_in_x_pred": null_t,
            "unique_rowids": len(t_of), "rows_yielded": n_rows, "batches": len(batches), "duplicate_rowids": dups,
            "missing_rows": missing, "unknown_rowids": unknown_row, "not_in_catalogue": not_cat,
+           "not_in_raw_text": not_raw, "not_in_pandas_typed": not_typed if typed is not None else "no pandas",
+           "x_pred_rows_repeating_a_rowid_value": raw_dup_values,
            "invalid_at_time": invalid, "invalid_no_item_valid": invalid_dead, "unchecked_no_time": no_time, "bad_shape": bad_shape,
            "item_types": sorted(kinds["item"]), "rowid_types": sorted(kinds["rowid"]), "catalog_parquet_type": pq_kind,
            "crashed": bool(crash), "timed_out": timed_out, "finished": ended, "wall_s": round(wall, 1),

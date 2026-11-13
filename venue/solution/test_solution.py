@@ -24,6 +24,10 @@ Cases (each must end CHECK PASS: no duplicate rowid, every non-null rowid covere
   cold         no event file at all (everyone cold)
   string_ids   string item / user / row ids, ISO timestamps (exact catalogue text yielded)
   ms           epoch-millisecond timestamps
+  dead_zone / unicode_id / float_ids / empty_cat / parquet_cat / emit_fail   second review (N1-N5)
+  id_quirks    BOM, quoted mixed-case headers, itemIDs ' 1005' / '01006' / '+1007' (pandas: int64 -> int yielded),
+               rowids '01' / '+2' / ' 3' repeating 1 / 2 / 3 as values (skipped); _nopd: the same with pandas
+               stubbed out (the emulation decides)
 """
 import argparse
 import json
@@ -123,8 +127,8 @@ def unit():
     y = S.to_seconds(["253402300799"] * 50 + ["1737331200"])         # placeholders do not turn seconds into ms
     assert y[-1] == 1737331200 and np.isinf(y[:50]).all()
     assert S.id_key("007") == "7" and S.id_key(7) == "7" and S.id_key("it_7") == "it_7" and S.id_key("NA") is None
-    assert S.output_kind(["1", "2"], "auto") == "int" and S.output_kind(["a1", "2"], "auto") == "str"
-    assert S.output_kind(["1"], "auto", "str") == "str" and S.output_kind(["1"], "str") == "str"
+    assert S.column_kind(["1", "2"], "auto") == "int" and S.column_kind(["a1", "2"], "auto") == "str"
+    assert S.column_kind(["1"], "auto", parquet_kind="str") == "str" and S.column_kind(["1"], "str") == "str"
     rng = np.random.default_rng(0)                                   # sweep line == brute force, repeated rows
     m = 400
     items = [str(i) for i in rng.integers(0, 60, m)]
@@ -142,12 +146,24 @@ def unit():
         assert all(c.valid1(i, t) == (i in set(v.tolist())) for i in range(c.n))
         assert all(any(a <= t < b for a, b, it in zip(f, e, items) if it == c.keys[i]) == (i in set(v.tolist()))
                    for i in range(c.n))
-    # N2 / N3: unicode digits and non-round-tripping ints fall back to the exact text
+    # ids typed the way pandas.read_csv types them (emulation == pandas on these columns)
+    cols = [["1", "007", "+3", " 4"], ["1", "1.0"], ["1", "NA"], ["1", "x"], [" 1", "2 "], ["\u0665", "1"],
+            ["1e3", "2"], ["-5", "6"], ["1", ""], ["a b", " c"]]
+    try:
+        import io
+        import pandas as pd
+        for c in cols:
+            k = pd.read_csv(io.StringIO("a\n" + "\n".join(c) + "\n"), skip_blank_lines=False)["a"].dtype.kind
+            want = "int" if k in "iu" else "float" if k == "f" else "str"
+            assert S.emulate_pandas_kind(c) == want, (c, S.emulate_pandas_kind(c), want)
+    except ImportError:
+        pass
     c2 = S.Catalog({"itemID": ["1", "2", "\u0665"]})
     assert c2.kind == "str" and c2.out == ["1", "2", "\u0665"], (c2.kind, c2.out)
-    assert S.out_values(["10.0", "11"], "auto", "int")[0] == "str"
-    assert S.out_values(["007", "1"], "auto") == ("str", ["007", "1"])
-    assert S.out_values(["7", "-1"], "auto") == ("int", [7, -1])
+    assert S.out_values(["007", "1", " 5", "+6"], "int") == ("int", [7, 1, 5, 6])
+    assert S.out_values(["10.0", "11"], "float") == ("float", [10, 11])
+    assert S.out_values(["1.5", "x"], "float")[0] == "str"           # a cell that does not convert: exact text
+    assert S.out_values([" a", "b"], "str") == ("str", [" a", "b"])  # object columns keep the exact text
     # N1: a time with no valid item: O(1) per row through the sweep's interval cache
     import time as _t
     c3 = S.Catalog({"itemID": [str(i % 300) for i in range(30000)],
@@ -217,9 +233,11 @@ def main():
                 zo.writestr(it, zi.read(it.filename))
     check("load_fail", z_nm, r_int, expect=lambda res, p: None if p.get("model", 0) == 0 else "model used?")
     stub = os.path.join(w, "stubs")
-    for mod in ("lightgbm", "polars", "pyarrow"):
+    for mod in ("lightgbm", "polars", "pyarrow", "pandas"):
         os.makedirs(os.path.join(stub, mod))
         open(os.path.join(stub, mod, "__init__.py"), "w").write(f"raise ImportError('{mod} stubbed out')\n")
+    os.makedirs(os.path.join(stub + "_pd", "pandas"))             # pandas alone missing: the emulation decides
+    open(os.path.join(stub + "_pd", "pandas", "__init__.py"), "w").write("raise ImportError('pandas stubbed')\n")
     check("no_libs", z_int, r_int, env=[f"PYTHONPATH={stub}"],
           expect=lambda res, p: None if p.get("model", 0) == 0 and "MODEL UNAVAILABLE" in res["log_tail"] else
           "stubs not effective?")
@@ -255,8 +273,9 @@ def main():
         f = os.path.join(d, "catalog.csv")
         lines = open(f).read().splitlines()
         open(f, "w").write("\n".join([lines[0]] + [ln.replace(",", ".0,", 1) for ln in lines[1:]]) + "\n")
-    check("float_ids", z_int, variant("float", float_ids),           # parquet says int64, cells say 1000.0
-          expect=lambda res, p: None if res["item_types"] == ["str"] and p.get("model", 0) > 0 else "types")
+    check("float_ids", z_int, variant("float", float_ids),           # cells 1000.0: pandas float64 -> int 1000
+          expect=lambda res, p: None if res["item_types"] == ["int"] and p.get("model", 0) > 0 and
+          res["not_in_pandas_typed"] == 0 else "types")
 
     def empty_cat(d):
         open(os.path.join(d, "catalog.csv"), "w").write("itemID,valid_from,valid_to\n")
@@ -269,6 +288,16 @@ def main():
     check("emit_fail", z_int, r_int, hook="def emit_fail(n):\n    return n >= 1000\n",
           expect=lambda res, p: None if "fallback for the rest" in res["log_tail"] and
           "rescue done" in res["log_tail"] else "no rescue")
+    r_idq = os.path.join(w, "r_idq")
+    make_round(r_idq, "--id-quirks", "--parquet")
+
+    def idq(res, p):
+        return model_rows(res, p) or (None if res["item_types"] == ["int"] and res["rowid_types"] == ["int"] and
+                                      p.get("dup_skipped") == 3 and res["x_pred_rows_repeating_a_rowid_value"] == 3
+                                      and res["not_in_pandas_typed"] == 0 else
+                                      f"types {res['item_types']} {res['rowid_types']} dup {p.get('dup_skipped')}")
+    check("id_quirks", z_int, r_idq, expect=idq)
+    check("id_quirks_nopd", z_int, r_idq, env=[f"PYTHONPATH={stub}_pd"], expect=idq)
     r_ms = os.path.join(w, "r_ms")
     make_round(r_ms, "--ts", "ms", "--seed", "4")
     check("ms", z_int, r_ms)       # another world's catalogue with the int zip: unknown items go through fallback
