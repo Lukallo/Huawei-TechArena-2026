@@ -551,14 +551,21 @@ class OfferModel:
     def __init__(self, dim=12, row_pow=0.5, col_pow=0.5, train_days=3.0, val_days=1.0, use_neg=False,
                  gbdt_params=None, k_recent=10, k_cooc=10, prior_n=20.0, seed=0, device="gpu", max_rounds=3000,
                  lib="auto", extra=EXTRA_DEFAULT, heads="binary", replay_mode="strict", new_items=True,
-                 new_window_days=2.0, k_new=5, meta=None, early_stop=100, shuffle_groups=(), n_seeds=1):
-        """n_seeds: seed bag of the GBDT (seeds seed .. seed+n_seeds-1, same rows); scores average the raw margins."""
+                 new_window_days=2.0, k_new=5, meta=None, early_stop=100, shuffle_groups=(), n_seeds=1,
+                 target="click"):
+        """n_seeds: seed bag of the GBDT (seeds seed .. seed+n_seeds-1, same rows); scores average the raw margins.
+        target (binary heads only): "click" = p(click) on every displayed row (v1/v2 default); "choice" = conditional
+        logit: only slates with exactly one click and >= 2 rows, loss -log softmax(z)[clicked] within the slate (the
+        organisers' Phase 2 score is P(our item chosen | a click on the pooled slate)); score() then returns
+        sigmoid(z), so p / (1 - p) = exp(z) is the item's MNL attraction up to one global constant;
+        "clickcond" = the binary p(click) loss on click slates only (no-click slates dropped)."""
         self.cfg = dict(dim=dim, row_pow=row_pow, col_pow=col_pow, train_days=train_days, val_days=val_days,
                         use_neg=use_neg, k_recent=k_recent, k_cooc=k_cooc, prior_n=prior_n, seed=seed, n_seeds=n_seeds,
                         extra=tuple(extra), heads=heads, replay_mode=replay_mode, new_items=new_items,
                         new_window_days=new_window_days, k_new=k_new, early_stop=early_stop,
-                        shuffle_groups=tuple(shuffle_groups))
+                        shuffle_groups=tuple(shuffle_groups), target=target)
         assert heads in ("binary", "typed") and replay_mode in ("strict", "history")
+        assert target in ("click", "choice", "clickcond") and (target == "click" or heads == "binary")
         assert all(g in GROUPS for g in extra), f"unknown feature group in {extra}"
         self.gbdt_params = gbdt_params or dict(num_leaves=31, min_data_in_leaf=200, learning_rate=0.05,
                                                feature_fraction=0.8)
@@ -577,6 +584,7 @@ class OfferModel:
         self.__dict__.update(d)
         self.cfg.setdefault("extra", ())
         self.cfg.setdefault("heads", "binary")
+        self.cfg.setdefault("target", "click")
         self.cfg.setdefault("k_new", 0)
         self.__dict__.setdefault("new", None)
         self.__dict__.setdefault("classes", [SKIP, PLAY])
@@ -866,10 +874,25 @@ class OfferModel:
         task = "multiclass" if (typed and len(self.classes) > 2) else "binary"
         if typed and len(self.classes) == 2:
             yk = (yk == 1).astype(F32)                               # binary on the second class
+        gid = None
+        tgt = self.cfg.get("target", "click")
+        if tgt != "click":                                           # click slates only (rows contiguous by event)
+            evr = np.concatenate(ev_list)
+            npos = np.bincount(evr, weights=yk, minlength=len(sub.ev_ts))
+            nrow = np.bincount(evr, minlength=len(sub.ev_ts))
+            keep = (npos[evr] == 1) & ((nrow[evr] >= 2) if tgt == "choice" else True)
+            X, yk, va, gid = X[keep], yk[keep], va[keep], evr[keep]
+            if tgt == "choice":
+                task = "choice"
+            if va.all() or not va.any():
+                va = tq[keep] >= np.quantile(tq[keep], 2 / 3)
+            self.fit_info.update(target=tgt, target_rows=int(keep.sum()), target_slates=int(len(np.unique(gid))))
+            _log(f"target {tgt}: {int(keep.sum()):,} rows in {len(np.unique(gid)):,} click slates")
         self.task = task
         self.gbdt_bag = [gbdt.fit(X[~va], yk[~va], X[va], yk[va], task=task, lib=self.lib, device=self.device,
                                   params=self.gbdt_params, rounds=self.max_rounds, early_stop=self.cfg["early_stop"],
-                                  seed=self.cfg["seed"] + j, num_class=len(self.classes) if task == "multiclass" else None)
+                                  seed=self.cfg["seed"] + j, num_class=len(self.classes) if task == "multiclass" else None,
+                                  gtr=gid[~va] if gid is not None else None, gva=gid[va] if gid is not None else None)
                          for j in range(max(1, int(self.cfg.get("n_seeds", 1))))]
         self.gbdt = self.gbdt_bag[0]
         # 3) new-item scorer weights: every GBDT row's item treated as new, recent window before t_lo

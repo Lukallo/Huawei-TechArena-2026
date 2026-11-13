@@ -125,6 +125,15 @@ F_EXPLORATORY = ["laneA_mnlfull", "laneA_maskx"]           # reported, NOT eligi
 POLICIES = POLICIES + F_EXPLORATORY
 GRIDS["F"] = (list(GRID_F), F_POLICIES + F_EXPLORATORY)
 
+# ---- part 6 (13 Nov, vincent; pre-registered in PR #61 before running): the lane A GBDT trained for the official
+# objective. Each variant is plain greedy laneA (best item) with ANOTHER fitted model; laneA_s1 = laneA with GBDT
+# seed 1 (the noise control: same recipe, another seed).
+LANEA_VARIANTS = {"laneA_choice": dict(target="choice"), "laneA_clickcond": dict(target="clickcond"),
+                  "laneA_s1": dict(seed=1)}
+POLICIES = POLICIES + list(LANEA_VARIANTS)
+GRIDS["F6"] = (list(GRID_F), ["laneA"] + list(LANEA_VARIANTS))
+WORLDS["F_U1_bots_cold20"] = (dict(cold_frac=0.2), dict(collision="full"), BOTS, "all")   # exploratory (part 6)
+
 # ---- part 4 (review 9 Nov ~15:30): learner variants where learning can act (SWEEP_PREREG.md part 4)
 LEARNER_CFG = {
     "learner": {},
@@ -165,6 +174,9 @@ def make_policy(name, ctx):
             if name == "compete_mnl":
                 return ol.policy_mnl(sc, cand, rp), None, None
             return ol.policy(sc, cand, rp, {"compete.5": 0.5, "compete1": 1.0}[name]), None, None
+        if name in LANEA_VARIANTS:
+            cand, p = la.ranked(ctx["laneA_variant"](name), req, 50)
+            return la.pick_rank(cand, p, 0), None, None
         m = ctx["laneA"]()
         if name in LEARNER_CFG:
             import slearn
@@ -212,6 +224,7 @@ def make_policy(name, ctx):
 # ------------------------------------------------------------------ one job = one (world, seed), all policies
 
 _MODEL_CACHE = {}
+_VARIANT_CACHE = {}
 
 
 def thread_probe(_=None):
@@ -246,11 +259,18 @@ def run_job(job):
             _MODEL_CACHE[mkey] = la.fit(hist, w0.n_items)
         return _MODEL_CACHE[mkey]
 
+    def lane_a_variant(name):              # per job: one fit per variant, shared by its rounds
+        if name not in _VARIANT_CACHE or _VARIANT_CACHE[name][0] != mkey:
+            t_ = time.time()
+            _VARIANT_CACHE[name] = (mkey, la.fit(hist, w0.n_items, **LANEA_VARIANTS[name]), time.time() - t_)
+        return _VARIANT_CACHE[name][1]
+
     stats_cache = {}
     out = []
     for pol in policies:
         w = copy.deepcopy(w0)
-        ctx = dict(hist=hist, n_items=lambda: w.n_items, laneA=lane_a, value=lambda: getattr(w, "value", None))
+        ctx = dict(hist=hist, n_items=lambda: w.n_items, laneA=lane_a, value=lambda: getattr(w, "value", None),
+                   laneA_variant=lane_a_variant)
         f = make_policy(pol, ctx)
         fbs = {}
         for r in range(1, a["n_rounds"] + 1):

@@ -78,7 +78,11 @@ def chain_for(lib="auto", device="gpu", task="binary"):
         chain = [(lb, dv) for lb, dv in (AUTO_ORDER if device != "cpu" else AUTO_ORDER_CPU) if available(lb)]
         if task == "rank":
             chain = [(lb, dv) for lb, dv in chain if lb != "cat"]
+        if task == "choice":                 # conditional-logit objective: LightGBM only (custom objective)
+            chain = [(lb, dv) for lb, dv in chain if lb == "lgb"] or ([("lgb", "cpu")] if available("lgb") else [])
         return chain
+    if task == "choice" and lib != "lgb":
+        raise ValueError("task='choice' needs lib='lgb' or 'auto'")
     return [(lib, device), (lib, "cpu")] if device != "cpu" else [(lib, "cpu")]
 
 
@@ -113,8 +117,60 @@ def fit(Xtr, ytr, Xva=None, yva=None, task="binary", lib="lgb", device="gpu", pa
             _log(f"{lb} {dev} failed ({type(e).__name__}: {str(e)[:120]}); trying {chain[k + 1]}")
 
 
+def _group_softmax(z, sizes):
+    """Softmax of z within contiguous groups of the given sizes."""
+    starts = np.r_[0, np.cumsum(sizes)[:-1]]
+    gid = np.repeat(np.arange(len(sizes)), sizes)
+    zmax = np.maximum.reduceat(z, starts)
+    e = np.exp(z - zmax[gid])
+    return e / np.add.reduceat(e, starts)[gid]
+
+
+def choice_objective(sizes):
+    """Conditional-logit (multinomial choice within a group) objective for LightGBM: each group is one displayed slate
+    with exactly one chosen row (label 1); loss = -log softmax(z)[chosen]. Gradient p - y, Hessian p (1 - p)."""
+    sizes = np.asarray(sizes, np.int64)
+
+    def fobj(preds, data):
+        y = data.get_label()
+        pr = _group_softmax(np.asarray(preds, float), sizes)
+        return pr - y, np.maximum(pr * (1.0 - pr), 1e-6)
+    return fobj
+
+
+def choice_feval(sizes):
+    """Mean -log P(chosen row | its group) under the group softmax (lower is better)."""
+    sizes = np.asarray(sizes, np.int64)
+
+    def feval(preds, data):
+        y = data.get_label()
+        pr = _group_softmax(np.asarray(preds, float), sizes)
+        return "choice_nll", float(-np.log(np.maximum(pr[y > 0], 1e-12)).sum() / len(sizes)), False
+    return feval
+
+
+def _fit_lgb_choice(Xtr, ytr, Xva, yva, dev, p, rounds, es, gtr, gva, seed):
+    """task='choice': LightGBM with the conditional-logit objective; gtr / gva are group ids (contiguous)."""
+    import lightgbm as lgb
+    st, sv = _group_sizes(gtr), (_group_sizes(gva) if Xva is not None else None)
+    prm = dict({k: v for k, v in p.items() if k not in ("n", "depth")}, objective=choice_objective(st), metric="None",
+               seed=seed, num_threads=_threads())
+    if dev != "cpu":
+        prm["device_type"] = "cuda" if dev in ("gpu", "cuda") else dev
+    dtr = lgb.Dataset(Xtr, ytr, params={"feature_pre_filter": False})
+    vs, cb, fe = [], [lgb.log_evaluation(200)], None
+    if Xva is not None:
+        vs = [lgb.Dataset(Xva, yva, reference=dtr)]
+        cb.append(lgb.early_stopping(es, verbose=False))
+        fe = choice_feval(sv)
+    b = lgb.train(prm, dtr, rounds if vs else p.get("n", 1500), valid_sets=vs, feval=fe, callbacks=cb)
+    return ("lgb", b, b.best_iteration or b.current_iteration())
+
+
 def _fit_lgb(Xtr, ytr, Xva, yva, task, dev, p, rounds, es, gtr, gva, seed, itr, iva, cat_cols, num_class=None):
     import lightgbm as lgb
+    if task == "choice":
+        return _fit_lgb_choice(Xtr, ytr, Xva, yva, dev, p, rounds, es, gtr, gva, seed)
     obj, met, _, _ = OBJ[task]
     prm = dict({k: v for k, v in p.items() if k not in ("n", "depth")}, objective=obj, metric=met, seed=seed,
                num_threads=_threads())

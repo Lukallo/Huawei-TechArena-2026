@@ -208,3 +208,28 @@ stays in the pooled slate anyway, and our substitute only adds to the denominato
 - **Rule.** laneA_maskx is a candidate default only if, on BOTH halves, it is R1-eligible vs laneA (no world below
   −2 SE) and its median over worlds exceeds laneA's. Even then it is a recommendation for Luka (new code the day
   before the final), not a change made here. Otherwise the part-5 verdict stands.
+
+# Part 6 (13 Nov ~14:25 UTC, vincent, PR #61; written before any grid run; one smoke job F_U1_bots seed 0 was run to
+# check the code, its numbers are not used): the lane A GBDT retrained for the official objective
+FACTS: the official round score is P(our item chosen | a click on the pooled slate), full credit to duplicates. Our lane A
+GBDT is trained on p(click) over every displayed row, no-click slates included. Under an MNL listener the score of a
+greedy offer depends only on how well the model ranks the item's attraction relative to the other pooled items.
+- **Variants** (each = plain greedy laneA, top-1 of the same 50 candidates; ONLY the fitted model changes;
+  `sweep.py --grid F6`, `offer.OfferModel(target=...)`):
+  - `laneA_choice` (**the candidate**): conditional logit. GBDT rows = slates with exactly one click and >= 2 rows;
+    loss = -log softmax(z)[clicked] within the slate (LightGBM custom objective, `toolkit/gbdt.py` task "choice";
+    early stop on the same time split with the mean choice NLL). No-click slates carry no label.
+  - `laneA_clickcond` (exploratory, never adopted): the binary p(click) loss on the same click slates only.
+  - `laneA_s1` (noise control, never adopted): laneA with GBDT seed 1.
+- **Grid** F (12 worlds, collision full, release all), 1500 users, 600 items, 600 requests/round, 4 rounds; select seeds
+  0–2, confirm 3–5; paired; metric cond_share (mean over rounds, per seed).
+- **Pass rule (laneA_choice vs laneA), all three needed:**
+  1. median over the 12 worlds of mean_s(choice − laneA) > 0 on BOTH halves;
+  2. on each half, in no world is mean_s(choice − laneA) < −2 SE (SE = sd of the 3 per-seed differences / √3);
+  3. net gain ≥ 2× noise, where gain = median over worlds of the 6-seed mean (choice − laneA) and noise = median over
+     worlds of |6-seed mean (laneA_s1 − laneA)|.
+  Fail any → KILL (laneA stays). A pass is a recommendation to marsellus, with an independent re-run requested.
+- **Exploratory check (reported, not part of the rule):** the same three variants on `F_U1_bots_cold20`
+  (cold_frac 0.2: 20% of request users have no history), seeds 0–5 — the cold-start question.
+- **Cost (reported):** build time and inference time of laneA vs laneA_choice at 100k and 1M request rows on CPU
+  (4 cores). Inference > ~60 s per 1M rows is a KILL regardless of the grid.
