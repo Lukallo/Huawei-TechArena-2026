@@ -121,7 +121,7 @@ GRID_F.update({
 WORLDS.update(GRID_F)
 F_POLICIES = ["laneA", "laneA_mask", "laneA_mnlclone", "laneA_2nd", "baseline", "recentfirst.05", "recentfirst.2",
               "recentfirst.5", "greedy", "compete.5", "compete1", "compete_mnl"]
-F_EXPLORATORY = ["laneA_mnlfull"]           # reported, NOT eligible for the decision (registered as exploratory)
+F_EXPLORATORY = ["laneA_mnlfull", "laneA_maskx"]           # reported, NOT eligible for the decision (registered as exploratory)
 POLICIES = POLICIES + F_EXPLORATORY
 GRIDS["F"] = (list(GRID_F), F_POLICIES + F_EXPLORATORY)
 
@@ -170,6 +170,23 @@ def make_policy(name, ctx):
             import slearn
             items, prop, arm, _, _ = slearn.act(m, req, fb, dict(slearn.CFG, **LEARNER_CFG[name]))
             return items, prop, arm
+        if name == "laneA_maskx":                   # part 5b (exploratory): mask a rejected item only if no rival
+            cand, p = la.ranked(m, req, 50)          # ever offered it to this user (release=all shows rival rows):
+            if fb is not None and fb.height:          # under full credit an item rivals keep in the slate costs
+                own = fb.filter(pl.col("agent") == "self")   # nothing to share, so masking it only dilutes
+                rej = own.filter(pl.col("response") == 0).select("user_id", "item_id")
+                riv = fb.filter(pl.col("agent") != "self").select("user_id", "item_id").unique()
+                rej = rej.join(riv, on=["user_id", "item_id"], how="anti").group_by("user_id").agg("item_id")
+                rej = {u: set(i) for u, i in rej.iter_rows()}
+                for r_, q in enumerate(req):
+                    bad_ = rej.get(q["user_id"])
+                    if bad_:
+                        b = np.isin(cand[r_], list(bad_))
+                        if (~b & np.isfinite(p[r_])).any():
+                            p[r_] = np.where(b, -np.inf, p[r_])
+                o = np.argsort(-p, 1, kind="stable")
+                cand, p = np.take_along_axis(cand, o, 1), np.take_along_axis(p, o, 1)
+            return la.pick_rank(cand, p, 0), None, None
         if name == "laneA_mask":                    # the learner's arm 0 without exploration: best item after
             import slearn                           # masking items this user rejected / skipped from us before
             return slearn.arm_picks(m, req, fb)[0], None, None

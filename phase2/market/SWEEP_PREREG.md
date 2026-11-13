@@ -198,3 +198,13 @@ full credit; release = all.
   - otherwise: no confirmed difference -> keep laneA_mask (status quo; no change the day before the final).
 - If R1 adopts a policy other than laneA / laneA_mask, that is reported as a recommendation for Luka, not changed in
   code here.
+
+## Part 5b (13 Nov ~12:20 UTC, written after part 5's results, before running this): conditional mask
+Part 5 showed laneA_mask − laneA ≈ +0.05..+0.10 for deterministic users (U2/U3) but −0.03..−0.09 with clone rivals
+(a twin worst). Hypothesis: under full credit, masking an item that rivals keep offering removes us from an item that
+stays in the pooled slate anyway, and our substitute only adds to the denominator.
+- **laneA_maskx** (exploratory): mask an item this user rejected from us only if no rival ever offered it to this user
+  (release=all rows). Same grid F, same seeds and sizes, paired with the part-5 runs (same cache).
+- **Rule.** laneA_maskx is a candidate default only if, on BOTH halves, it is R1-eligible vs laneA (no world below
+  −2 SE) and its median over worlds exceeds laneA's. Even then it is a recommendation for Luka (new code the day
+  before the final), not a change made here. Otherwise the part-5 verdict stands.
