@@ -90,7 +90,7 @@ chosen | a click on the pooled slate). **Final = the AVERAGE of the 4 round scor
 = 0. Several teams offering the same item **each** get full credit, so the policy is **plain greedy lane A**. Only the
 last upload before each deadline counts.
 
-Code: release tag **`<TAG>`** (= `venue-v2.1`), `venue/solution/`. Luka types every VM command. **No agent on the
+Code: release tag **`venue-v2.1`** (= `venue-v2.1`), `venue/solution/`. Luka types every VM command. **No agent on the
 VM.** `<…>` = fill in on the day. **→ D#** points at page 3b. `CHECK PASS` = safe to submit. `CHECK FAIL` = never
 submit; send the previous `model.zip` instead.
 
@@ -103,25 +103,38 @@ in a Python that has no polars** (the zip does not need it; the scoring image ha
 ### Part 1 — get the code onto the VM (S1–S7). The VM has no GitHub access: the tarball is the only path.
 
 **S1. Laptop, Git Bash in the repo clone:**
-`git fetch origin --tags && bash venue/make_tarball.sh --ref <TAG> ~/tk_venue.tgz`
-→ `bundle … md5 <M>  version: <sha> <TAG>`, and `~/tk_venue.tgz.md5` next to it.
+`git fetch origin --tags && bash venue/make_tarball.sh --ref venue-v2.1 ~/tk_venue.tgz`
+→ `bundle … md5 <M>  version: <sha> venue-v2.1`, and `~/tk_venue.tgz.md5` next to it.
 
-**S2. Laptop, same Git Bash:**
-`scp -P <PORT> -i ~/.ssh/techarena_ed25519 ~/tk_venue.tgz ~/tk_venue.tgz.md5 <USER>@<IP>:~/`
-→ two progress lines at 100 %. **UNTESTED.** The SSH key is team-only: never paste it into a chat tool.
+**S2a. Laptop, once: the key and an alias** (organisers' instructions: one private key per team from the portal,
+key-only login, user `team_<name>`, port 22). Save the key as `~/.ssh/team_<name>.key` (the README calls it
+`techarena-ssh-key.pem`; either name, as long as the lines below match), then `chmod 600 ~/.ssh/team_<name>.key`
+(Windows: `icacls` to your user only). Add to `~/.ssh/config`:
+```
+Host phase2-vm
+    HostName <host from the portal>
+    User team_<name>
+    IdentityFile ~/.ssh/team_<name>.key
+```
+Port 22 is the default: add `Port <n>` only if the portal gives one. The key is team-only: never commit it or paste
+it into a chat tool (a leak → report it; they rotate it with no penalty).
 
-**S3. Log in** (laptop PowerShell): `ssh -i $HOME\.ssh\techarena_ed25519 -p <PORT> <USER>@<IP>`
+**S2. Laptop, same Git Bash:** `scp ~/tk_venue.tgz ~/tk_venue.tgz.md5 phase2-vm:~/`
+→ two progress lines at 100 %. **UNTESTED.** (Without the alias:
+`scp -i ~/.ssh/team_<name>.key ~/tk_venue.tgz ~/tk_venue.tgz.md5 team_<name>@<host>:~/`.)
+
+**S3. Log in:** `ssh phase2-vm` (without the alias: `ssh -i ~/.ssh/team_<name>.key team_<name>@<host>`)
 → a shell prompt on the VM. **UNTESTED.**
 
 **S4.** `tmux new -s ta` → a green bar at the bottom. After an SSH drop: log in (S3), then `tmux attach -t ta`.
 
 **S5. Unpack and verify** (one line):
 `cd ~ && md5sum -c tk_venue.tgz.md5 && tar -xzf tk_venue.tgz && cd ~/tk && md5sum -c --quiet MANIFEST.md5 && cat VERSION`
-→ `tk_venue.tgz: OK`, then nothing from the second check (silent = good), then `<sha> <TAG> <date>`.
+→ `tk_venue.tgz: OK`, then nothing from the second check (silent = good), then `<sha> venue-v2.1 <date>`.
 `FAILED` anywhere → scp again (S2).
 
 **S6. Fingerprint:** `grep -v '  VERSION$' MANIFEST.md5 | md5sum`
-→ **`<FINGERPRINT>`** (build-independent). Any other value = wrong code: stop, rebuild the tarball (S1).
+→ **`a5dcd7976da0130e1ce74b368d0a38f0`** (venue-v2.1 = main 846aeec9; build-independent; muthur, zero and marsellus builds agree). Any other value = wrong code: stop, rebuild the tarball (S1).
 
 **S7. The organisers' Python — before ANYTHING Python, in every new terminal or tmux window:**
 `source /opt/techarena/bin/activate-torch && export VENUE_PY=$(command -v python) && python -c "import numpy, pandas, lightgbm, polars; print(numpy.__version__, lightgbm.__version__, polars.__version__)"`
@@ -154,7 +167,8 @@ it_00000,1734739200,""
 **S11. Compare those headers with the knobs:** `sed -n '36,76p' ~/tk/venue/solution/solution.py`
 → the block between the two `EDIT ON THE DAY` rules: `ID_OUTPUT`, `ROWID_OUTPUT`, `COLS` (catalog: item /
 valid_from / valid_to; x_pred: rowid / user / ts; events: event / user / ts / displayed / clicked) and `FILES`.
-**`ID_OUTPUT` and `ROWID_OUTPUT` must read `"str"`** (the ids are strings). **Every header in S10 must appear in the
+**`ID_OUTPUT` and `ROWID_OUTPUT` must read `"str"`** (the ids are strings). If the real rowids **look numeric** (leading zeros like `00100001`, a sign, spaces), that is fine: we yield the
+exact cell text, and S15's `120 of 120 rows` confirms it. Only if S15 fails on rowids, change `ROWID_OUTPUT` (one line). **Every header in S10 must appear in the
 matching `COLS` list, and every file name in `FILES`.** Matching is case-insensitive; first match wins.
 - **A name differs** → `nano ~/tk/venue/solution/solution.py`, put the venue's name **first** in that list, e.g.
   `"ts": ["event_time", "timestamp", "ts", "time"]`, and pass it to the checker at S14 too:
@@ -191,9 +205,12 @@ invalid-at-time and missing rows. Anything else → **F1–F4**. This is our onl
 (S15) uses 120 rows.
 
 **S15. Their checker:** `sudo check-submission ~/model.zip` → pass/fail plus logs, on a **120-row sample**; no score.
-**UNTESTED.** Fails while S14 passed → their harness differs from ours: read its log → **D1**.
+**UNTESTED.** **Read the output yourself** before S16: it must contain `OK: the round scoring will run this ZIP the same
+way.` and `120 of 120 rows` (with a valid recommendation). Anything else = NOT ready: do not submit this zip (the latest
+upload replaces the previous good one); read its log → **D1**. If it complains about rowids while S14 passed, the
+one-line switch is `ROWID_OUTPUT` at the top of `solution.py` (**S10**).
 
-**S16. Submit:** `techarena-submit ~/model.zip --yes` → an upload confirmation. **UNTESTED.** `--yes` confirms the
+**S16. Submit (only after S15 said OK):** `techarena-submit --yes ~/model.zip` → an upload confirmation. **UNTESTED.** `--yes` confirms the
 authorship statement; without it the command stops to ask. **Submit as soon as S14 passes, then improve and submit
 again**: only the last upload before the deadline counts, and a round with no valid submission scores 0.
 
@@ -206,7 +223,7 @@ again**: only the last upload before the deadline counts, and a round with no va
   here, so a real timeout means something is badly wrong on the box → **D3**.
 - **F3 — training too slow.** `--from <earlier bundle>` skips training; `--fast` rarely helps (**D5**) → **D2**.
 - **F4 — a crash, or no time left.** Submit the previous round's `model.zip` unchanged (`techarena-submit
-  ~/model_r<N-1>.zip --yes`). Safe: `solution.py` reads the round's own catalogue at predict time, so it cannot emit an
+  --yes ~/model_r<N-1>.zip`). Safe: `solution.py` reads the round's own catalogue at predict time, so it cannot emit an
   off-catalogue item. Verified: a zip built on one round passed `CHECK PASS … not-in-catalogue 0` on a round with a
   completely different catalogue.
 
@@ -225,7 +242,10 @@ new round's input already holds every earlier event, deduplicated by `event_id` 
 
 **S19.** `python ~/tk/venue/solution/check_local.py ~/model_r$N.zip $D` → **must end `CHECK PASS`**.
 
-**S20.** `sudo check-submission ~/model_r$N.zip && techarena-submit ~/model_r$N.zip --yes` **UNTESTED.**
+**S20a.** `sudo check-submission ~/model_r$N.zip` → read it as in S15: `OK: the round scoring will run this ZIP the same
+way.` and `120 of 120 rows`. **UNTESTED.** Not OK → do NOT submit this zip (last round's stays the latest upload).
+
+**S20b. Only after S20a said OK:** `techarena-submit --yes ~/model_r$N.zip` **UNTESTED.**
 **Submit something every round** (no valid submission = 0, and the final is the average of four). **Submit early,
 then improve:** as soon as the data lands, resubmit last round's zip (it is valid on the new data, F4), then build
 the new one and re-submit.
@@ -314,23 +334,13 @@ may not load there). Still failing → stop, call the builder, and resubmit the 
       (yes/no), output format and the metric. Ask the organisers at once if any of these is unclear.
 - [ ] **T+15 min:** data profiled; validation split mimics the test (same population, time gap, selection rule).
 - [ ] **T+60 min:** a `model.zip` that passed `check_local.py` and `check-submission` is submitted. **A valid submission exists from now on.**
-- [ ] **Profile:** `budget_table(profile_stages(...))` on the real test size. Ship stages only if total time < 0.7 × limit.
-- [ ] `budget_s` = limit − (model load + 20 % margin). The isolated VM may be slower than ours.
-- [ ] **Timed dry run** of the exact submission folder, from a fresh shell, on a copy of the test-shaped data.
+- [ ] **Timed run:** S14 `check_local.py` on the full round (75k rows, real 240 s limit) must say `CHECK PASS`; note its `events … (Xs)` line, and tell Luka if it is > 60 s.
 - [ ] **Freeze 30 min** before each deadline: only gated changes, then a dry run, then submit. No last-minute heroes.
 - [ ] **After scoring:** record predicted vs actual in the scores table and update the transfer factors.
 
 **Risks to watch:**
-- **GPU paths: MEASURED on an H100 with the venue's CUDA 13.0 driver** (9 Nov, `toolkit/gpu_smoke/RESULTS.md`):
-  - torch 2.15 cu132 runs, faiss-gpu 1.15.1 works (61× CPU), and slatenet passes.
-  - GBDT: CatBoost GPU is the fastest and has the best AUC; XGBoost GPU is 3.9× faster than CPU. The PyPI LightGBM
-    wheel has **no CUDA** (a source build takes 51 s and makes it 2× faster). **Default: CatBoost GPU → XGBoost GPU →
-    LightGBM CPU.**
-  - SASRec: use **fp32** (bf16 was slower and lost 0.045 AUC); 7 s/epoch at 30k users / 20k items.
-  - Inference for 100k users × 20 candidates: model load ≤ 0.03 s. `import torch` alone costs 1–3 s in a fresh
-    process, so keep a numpy + GBDT path when the limit is tight.
-  If something still fails, use CPU (`gbdt.fit` falls back automatically). Don't debug builds mid-round.
-- **`check.sh` network cut:** `unshare -n` needs user namespaces, which Ubuntu 24.04 restricts for non-root users. If
-  it's blocked, `check.sh` prints a WARN and runs the dry run **with** the network. That's fine: just make sure the
-  agent never fetches anything (the bundle audit already refuses URLs in configs).
+- **Environment (organisers' README):** the scoring image runs PyTorch 2.11 / CUDA 12.8 with numpy 2.5.4, pandas 3.1.1,
+  polars 2.1.0, lightgbm 4.7.0. **We train LightGBM on CPU** in `/opt/techarena/venvs/torch`; no GPU path is used.
+  (HISTORIC, 9 Nov, for a different setup: the torch 2.15 / CUDA 13 / CatBoost-GPU notes and `check.sh` are obsolete
+  for Phase 2. Use page 3 and `venue/solution/`.)
 - **The inference VM may differ from the training VM.** Use the fewest dependencies possible; numpy + lightgbm is safest.
