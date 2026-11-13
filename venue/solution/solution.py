@@ -18,6 +18,10 @@ import time
 
 _T_IMPORT = time.time()
 
+import sys  # noqa: E402
+
+sys.dont_write_bytecode = True                  # read-only box: no __pycache__ for the modules imported below
+
 import bisect  # noqa: E402
 import csv  # noqa: E402
 import glob  # noqa: E402
@@ -25,7 +29,6 @@ import heapq  # noqa: E402
 import json  # noqa: E402
 import os  # noqa: E402
 import re  # noqa: E402
-import sys  # noqa: E402
 import threading  # noqa: E402
 from datetime import datetime, timezone  # noqa: E402
 
@@ -34,11 +37,12 @@ import numpy as np  # noqa: E402
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 # ---------------------------------------------------------------------------------------------- EDIT ON THE DAY
-# Match what check-submission expects. "auto": the dtype pandas.read_csv gives the CSV column (pandas itself if it
-# imports, else an emulation; the CSV wins over a disagreeing parquet copy): int64 -> int, float64 -> int when
-# integral, str/object -> the exact cell text. "str": always the exact text; "int": int(cell).
-ID_OUTPUT = "auto"
-ROWID_OUTPUT = "auto"         # same rule for rowid, from x_pred(.parquet/.csv)
+# Match what check-submission expects. Organisers' README (13 Nov): "a list of (rowid, itemID) pairs, both strings"
+# -> "str" (DEFAULT): the exact cell text of catalog.csv / x_pred.csv, nothing stripped.
+# "auto": the dtype pandas.read_csv gives the CSV column (int64 -> int, float64 -> int when integral, else the exact
+# text); "int": int(cell). Env SOLUTION_ID_OUTPUT / SOLUTION_ROWID_OUTPUT override (tests).
+ID_OUTPUT = "str"
+ROWID_OUTPUT = "str"
 COLS = {
     "catalog": {"item": ["itemID", "item_id", "item"],
                 "valid_from": ["valid_from", "validFrom"],
@@ -57,7 +61,7 @@ FILES = {
     "catalog_parquet": ["catalog.parquet", "catalogue.parquet"],       # only to read the itemID dtype
     "x_pred": ["x_pred.csv"],
     "x_pred_parquet": ["x_pred.parquet"],
-    "events": ["*.jsonl", "**/*.jsonl"],      # cumulative snapshots allowed: deduplicated by event_id
+    "events": ["feedback.jsonl", "*.jsonl", "**/*.jsonl"],   # cumulative snapshots: deduplicated by event_id
     "round_config": ["round_config.json"],
 }
 SETTINGS = {
@@ -71,6 +75,8 @@ SETTINGS = {
     "model_chunk": 2048,
     "recent_days": 7.0,      # popularity window (event clicks) for the fallback
     "hist_len": 50,
+    "id_output": ID_OUTPUT,
+    "rowid_output": ROWID_OUTPUT,
 }
 NULLS = {"", "none", "null", "na", "n/a", "nan", "nat", "<na>", "-", "--"}
 # ------------------------------------------------------------------------------------------------------------------
@@ -92,7 +98,7 @@ def _settings():
     for k, v in list(s.items()):
         ev = os.environ.get("SOLUTION_" + k.upper())
         if ev is not None:
-            s[k] = type(v)(ev)
+            s[k] = type(v)(ev) if isinstance(v, (int, float)) else ev
     return s
 
 
@@ -172,9 +178,52 @@ def read_parquet_cols(path):
     return {c: [txt(v) for v in vs] for c, vs in cols.items()}
 
 
+def canonical_files(data_dir):
+    """File names round_config.json's `files` manifest marks as canonical (any shape: {"x_pred": {"canonical":
+    "x_pred.csv", ...}}, {"canonical": [...]}, ...). Never raises; [] if there is nothing usable."""
+    out = []
+    try:
+        fs = _find(data_dir, FILES["round_config"])
+        if not fs:
+            return out
+        cfg = json.load(open(fs[0], encoding="utf-8-sig"))
+        files = cfg.get("files") if isinstance(cfg, dict) else None
+
+        def walk(o, canon):
+            if isinstance(o, dict):
+                for k, v in o.items():
+                    c = canon or "canonical" in str(k).lower()
+                    if isinstance(v, str) and c and v.lower().endswith((".csv", ".jsonl")):
+                        out.append(os.path.basename(v))
+                    elif isinstance(v, bool) and v and "canonical" in str(k).lower():
+                        for kk in ("path", "name", "file", "filename"):
+                            if isinstance(o.get(kk), str):
+                                out.append(os.path.basename(o[kk]))
+                    else:
+                        walk(v, c)
+            elif isinstance(o, list):
+                for v in o:
+                    if isinstance(v, str) and canon and v.lower().endswith((".csv", ".jsonl")):
+                        out.append(os.path.basename(v))
+                    else:
+                        walk(v, canon)
+        walk(files, False)
+    except Exception as e:  # noqa: BLE001
+        log(f"round_config.json files manifest unreadable ({type(e).__name__}: {e}); default file names")
+    return [f for f in dict.fromkeys(out) if os.path.isfile(os.path.join(data_dir, f))]
+
+
+def _with_canonical(data_dir, names, stem):
+    """names with the manifest's canonical file for this stem (x_pred / catalog / feedback) first."""
+    ext = os.path.splitext(names[0])[1].lower()                 # .csv for tables, .jsonl for the events
+    c = [f for f in canonical_files(data_dir) if f.lower().startswith(stem) and f.lower().endswith(ext)]
+    return c + [n for n in names if n not in c]
+
+
 def read_cols(data_dir, csv_names, pq_names):
     """CSV (canonical) if present, else the parquet copy. Returns (cols, csv path or None, parquet path or None)."""
-    fs, pq = _find(data_dir, csv_names), _find(data_dir, pq_names)
+    stem = os.path.splitext(csv_names[0])[0].lower()[:5]
+    fs, pq = _find(data_dir, _with_canonical(data_dir, csv_names, stem)), _find(data_dir, pq_names)
     if fs:
         return read_csv_cols(fs[0]), fs[0], (pq[0] if pq else None)
     if pq:
@@ -397,22 +446,27 @@ class Catalog:
         vf = np.where(np.isnan(vf), -np.inf, vf)            # empty valid_from: always
         vt = np.where(np.isnan(vt), np.inf, vt)             # empty valid_to: open-ended
         self.cols_used = {"item": ci, "valid_from": cf, "valid_to": ct}
-        self.index, self.keys, cells, wi = {}, [], [], []
+        kind = column_kind(raw, id_mode, csv_path, ci, parquet_kind, "itemID")
+        # str: one item per EXACT cell text (' 1003' and '01003' are two items to a string grader); int / float: per
+        # value. alias: canonical key (id_key) -> first item, to match ids from the events / the model's item map
+        exact = kind == "str"
+        self.index, self.alias, self.keys, cells, wi = {}, {}, [], [], []
         for k, cell in enumerate(raw):
-            key = id_key(cell)
-            if key is None:
+            ck = id_key(cell)
+            if ck is None:
                 wi.append(-1)
                 continue
+            key = cell if exact else ck
             j = self.index.get(key)
             if j is None:
                 j = self.index[key] = len(self.keys)
                 self.keys.append(key)
                 cells.append(cell)
+                self.alias.setdefault(ck, j)
             wi.append(j)
         self.n = len(self.keys)
         if not self.n:
             raise ValueError("catalog: no items")
-        kind = column_kind(raw, id_mode, csv_path, ci, parquet_kind, "itemID")
         self.kind, self.out = out_values(cells, kind, "itemID")
         self.out_set = set(self.out)
         wi = np.array(wi, np.int64)
@@ -450,6 +504,15 @@ class Catalog:
         pos = np.searchsorted(self.w_key, q, "right") - 1
         pc = np.clip(pos, 0, len(self.w_key) - 1)
         return (ci >= 0) & (ci < self.n) & (pos >= 0) & (self.w_item[pc] == ci) & (t < self.w_e[pc])
+
+    def lookup(self, k):
+        """Item index for an id from anywhere (catalogue key, model item map, events): exact, else canonical; -1."""
+        if k is None:
+            return -1
+        j = self.index.get(k)
+        if j is None:
+            j = self.alias.get(id_key(k))
+        return -1 if j is None else j
 
     def valid1(self, ci, t):
         if ci < 0 or ci >= self.n:
@@ -572,7 +635,7 @@ def read_events(paths):
     snapshots deduplicated by event_id (first copy kept). Returns dict of lists (keys: text ids) + info."""
     files = []
     for p in paths:
-        files += [p] if os.path.isfile(p) else _find(p, FILES["events"])
+        files += [p] if os.path.isfile(p) else _find(p, _with_canonical(p, FILES["events"], "feedback"))
     seen, ev, us, ts, disp, clk = set(), [], [], [], [], []
     cols, n_bad, n_dup = None, 0, 0
     for f in files:
@@ -625,7 +688,7 @@ class Guard:
             return None
         ci = -1
         for j, key in enumerate(ranked or ()):
-            c = self.cat.index.get(key, -1) if key is not None else -1
+            c = self.cat.lookup(key)
             if self.cat.valid1(c, t):
                 ci = c
                 self.n["model" if j == 0 else "next_best"] += 1
@@ -670,8 +733,8 @@ class Solver:
         self.hook = _hook()
         self.mdir = model_dir()
         t = time.time()
-        self.cat, _ = read_catalog(data_dir)
-        self.x = read_x_pred(data_dir)
+        self.cat, _ = read_catalog(data_dir, s["id_output"])
+        self.x = read_x_pred(data_dir, s["rowid_output"])
         log(f"catalog {self.cat.n} items, {self.cat.rows} rows -> {len(self.cat.w_item)} merged windows, ids as "
             f"{self.cat.kind}; x_pred {len(self.x['rowout'])} rows, rowids as {self.x['kind']} "
             f"({time.time() - t:.1f}s)")
@@ -681,7 +744,10 @@ class Solver:
             if os.path.exists(ip):
                 self.model_keys = json.load(open(ip))
                 self.k2d = {k: i for i, k in enumerate(self.model_keys)}
-                self.d2c = np.array([self.cat.index.get(k, -1) for k in self.model_keys], np.int64)
+                self.d2c = np.array([self.cat.lookup(k) for k in self.model_keys], np.int64)
+                self.k2d_alias = {}
+                for i, k in enumerate(self.model_keys):
+                    self.k2d_alias.setdefault(id_key(k), i)
         self.hu = {}
         t = time.time()
         self._set_popularity(None)
@@ -693,7 +759,7 @@ class Solver:
         n = self.cat.n
         recent, total = np.zeros(n), np.zeros(n)
         if evs is not None and len(evs["clicked"]):
-            ci = np.array([self.cat.index.get(k, -1) if k is not None else -1 for k in evs["clicked"]], np.int64)
+            ci = np.array([self.cat.lookup(k) for k in evs["clicked"]], np.int64)
             ts = evs["t"]
             ok = ci >= 0
             np.add.at(total, ci[ok], 1)
@@ -705,7 +771,7 @@ class Solver:
         pp = os.path.join(self.mdir, "popular.json") if self.mdir else ""
         if pp and os.path.exists(pp):
             for r, k in enumerate(json.load(open(pp))):
-                j = self.cat.index.get(k, -1)
+                j = self.cat.lookup(k)
                 if j >= 0:
                     build[j] = min(build[j], r)
         pop_ci = np.lexsort((np.arange(n), build, -total, -recent)).astype(np.int64)
@@ -721,7 +787,9 @@ class Solver:
         hu = {}
         if not self.k2d:
             return hu
-        rows = [(u, self.k2d.get(c, -1), t) for u, c, t in zip(evs["user"], evs["clicked"], evs["t"].tolist())
+        ka = getattr(self, "k2d_alias", {})
+        rows = [(u, self.k2d.get(c, ka.get(c, -1)), t) for u, c, t in zip(evs["user"], evs["clicked"],
+                                                                         evs["t"].tolist())
                 if c is not None and u is not None and t == t]
         rows = sorted((r for r in rows if r[1] >= 0), key=lambda r: (r[0], r[2]))
         a = 0

@@ -9,10 +9,9 @@ Writes OUT_DIR/
   catalog.csv      itemID, valid_from, valid_to ([from, to), Unix seconds; empty valid_to = open-ended). ~10% DELISTED
                    before the x_pred window (the top-3 popular ones included), ~5% NOT YET VALID, ~6% valid for only
                    part of it, a few NEW items (no events), one popular item listed twice with a gap
-  events_r1.jsonl  event_id, user_id, timestamp, displayed_items (pooled slate), clicked_item (null = no click):
-                   the first 60% of the events
-  events_r2.jsonl  cumulative: ALL events (r1's are duplicates: dedupe by event_id)
-  feedback_long.csv  flat long table with column names we do not know (must be ignored)
+  feedback.jsonl   event_id, user_id, timestamp (int s), displayed_items (pooled slate), clicked_item (null = no
+                   click): every event. --snapshots: also events_r1.jsonl = the first 60% again (dedupe by event_id)
+  feedback_long.csv/.parquet  event_id, user_id, timestamp, itemID, clicked 0/1 (organisers' long table; unused)
   x_pred.csv       rowid, user_id, timestamp in the day after the events; ~15% cold-start users
   round_config.json  file names with SHA-256 and a reference time
 Options: --dup-rows repeats 3 rowids; --quirks: open-ended valid_to written as the 9999-12-31 placeholder
@@ -66,6 +65,9 @@ def main():
     ap.add_argument("--id-quirks", action="store_true",
                     help="BOM + quoted mixed-case headers; itemID cells ' 1005' / '01006' / '+1007'; extra x_pred "
                          "rows with rowids '01', '+2', ' 3' (the same int values as 1, 2, 3: must be skipped)")
+    ap.add_argument("--snapshots", action="store_true", help="also events_r1.jsonl (a duplicate earlier snapshot)")
+    ap.add_argument("--rowid-style", choices=["plain", "padded", "prefixed"], default="plain",
+                    help="plain 1..n; padded: '001', '5', '0042' mixed (numeric-looking strings); prefixed row_...")
     ap.add_argument("--dead-zone", type=float, default=0.0,
                     help="a band of this fraction of the x_pred day (centred) where NO item is valid")
     ap.add_argument("--split-windows", type=int, default=0,
@@ -77,8 +79,8 @@ def main():
     w, hist = sim.World.generate(a.users, a.items, a.seed)
     n_new = max(3, a.items // 50)
     n_all = a.items + n_new
-    ikey = (lambda i: f"it_{i:05d}") if a.string_ids else (lambda i: str(1000 + i))
-    ukey = (lambda u: f"u{u:06d}") if a.string_ids else (lambda u: 50000 + u)
+    ikey = (lambda i: f"itm_{i:05d}") if a.string_ids else (lambda i: str(1000 + i))
+    ukey = (lambda u: f"usr_{u:06d}") if a.string_ids else (lambda u: 50000 + u)
     t_lo, t_hi = int(hist["timestamp"].min()), int(hist["timestamp"].max())
     x_lo, x_hi = t_hi + 60, t_hi + 86400
     vf = np.full(n_all, float(t_lo - 30 * 86400))
@@ -170,16 +172,26 @@ def main():
                                  "displayed_items": [ikey(i) if a.string_ids else int(ikey(i)) for i in items],
                                  "clicked_item": None if c is None else (ikey(c) if a.string_ids else int(ikey(c)))}))
     cut = int(len(lines) * 0.6)
-    open(os.path.join(a.out, "events_r1.jsonl"), "w").write("\n".join(lines[:cut]) + "\n")
-    open(os.path.join(a.out, "events_r2.jsonl"), "w").write("\n".join(lines) + "\n")
-    hist.head(5000).rename({"event_id": "evt", "user_id": "uid", "item_id": "iid", "timestamp": "t",
-                            "clicked": "lbl"}).write_csv(os.path.join(a.out, "feedback_long.csv"))
+    if a.snapshots:
+        open(os.path.join(a.out, "events_r1.jsonl"), "w").write("\n".join(lines[:cut]) + "\n")
+    open(os.path.join(a.out, "feedback.jsonl"), "w").write("\n".join(lines) + "\n")
+    lg = hist.select(pl.col("event_id").cast(pl.Utf8), pl.col("user_id").map_elements(lambda u: str(ukey(u)),
+                                                                                       return_dtype=pl.Utf8),
+                     "timestamp", pl.col("item_id").map_elements(ikey, return_dtype=pl.Utf8).alias("itemID"),
+                     "clicked")
+    lg.write_csv(os.path.join(a.out, "feedback_long.csv"))
+    lg.write_parquet(os.path.join(a.out, "feedback_long.parquet"))
     # x_pred
     n = a.rows
     cold = rng.random(n) < a.cold_frac
     us = np.where(cold, a.users + rng.integers(0, max(1, n // 5), n), rng.integers(0, a.users, n))
     ts = np.sort(rng.integers(x_lo, x_hi, n))
-    rid = [f"r{i:07d}" for i in range(n)] if a.string_ids else [str(i) for i in range(1, n + 1)]
+    if a.rowid_style == "padded":
+        rid = [str(i).zfill([3, 1, 4][i % 3]) for i in range(1, n + 1)]     # '001', '2', '0003', '004', ...
+    elif a.rowid_style == "prefixed":
+        rid = [f"row_{i:07d}" for i in range(n)]
+    else:
+        rid = [str(i) for i in range(1, n + 1)]
     xts = fmt_ts(ts, a.ts)
     if a.quirks:
         for k in rng.choice(n, 5, replace=False):
@@ -191,14 +203,13 @@ def main():
         df = pl.concat([df, df.slice(5, 3)])
     df.write_csv(os.path.join(a.out, "x_pred.csv"))
     if a.parquet:
+        # organisers' parquet types: itemID / rowid / user_id str, valid_from / valid_to / timestamp int64
         c = pl.read_csv(os.path.join(a.out, "catalog.csv"), infer_schema_length=0)
-        if not a.string_ids:
-            c = c.with_columns(pl.col("itemID").cast(pl.Int64))
+        c = c.with_columns([pl.col(k).cast(pl.Int64, strict=False) for k in ("valid_from", "valid_to")])
         c.write_parquet(os.path.join(a.out, "catalog.parquet"))
         x = pl.read_csv(os.path.join(a.out, "x_pred.csv"), infer_schema_length=0)
-        if not a.string_ids and not a.quirks:
-            x = x.with_columns(pl.col("rowid").cast(pl.Int64))
-        x.write_parquet(os.path.join(a.out, "x_pred.parquet"))
+        x.with_columns(pl.col("timestamp").cast(pl.Int64, strict=False)).write_parquet(
+            os.path.join(a.out, "x_pred.parquet"))
     if a.id_quirks and not a.string_ids:
         f = os.path.join(a.out, "catalog.csv")
         ls = open(f).read().splitlines()
@@ -213,8 +224,13 @@ def main():
         ex = [ls[1].replace("1,", "01,", 1), ls[2].replace("2,", "+2,", 1), ls[3].replace("3,", " 3,", 1)]
         open(f, "w", encoding="utf-8").write("\ufeff" + "\n".join(ls + ex) + "\n")
     files = sorted(f for f in os.listdir(a.out) if f != "round_config.json")
-    cfg = {"round": 2, "reference_time": int(x_lo), "files": {
-        f: hashlib.sha256(open(os.path.join(a.out, f), "rb").read()).hexdigest() for f in files}}
+    man = {}
+    for f in files:                                       # files manifest: per dataset, canonical + parquet copy
+        stem, ext = os.path.splitext(f)
+        e = man.setdefault(stem, {})
+        e["canonical" if ext in (".csv", ".jsonl") else "alternate"] = f
+        e.setdefault("sha256", {})[f] = hashlib.sha256(open(os.path.join(a.out, f), "rb").read()).hexdigest()
+    cfg = {"round": 2, "reference_time": int(x_lo), "files": man}
     json.dump(cfg, open(os.path.join(a.out, "round_config.json"), "w"), indent=1)
     if a.dead_zone > 0:
         print(f"dead zone: {float(((ts >= d0) & (ts < d1)).mean()):.3f} of x_pred rows have no valid item")

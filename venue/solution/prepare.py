@@ -60,8 +60,12 @@ def main():
             items.append(c)
         for it in items:
             if it not in idx:
-                idx[it] = len(keys)
-                keys.append(it)
+                j = cat.lookup(it)                         # a catalogue item spelled differently (' 1005' vs 1005)
+                if j >= 0:
+                    idx[it] = j
+                else:
+                    idx[it] = len(keys)
+                    keys.append(it)
             E.append(e)
             U.append(uu)
             I.append(idx[it])

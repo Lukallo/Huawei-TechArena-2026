@@ -176,6 +176,25 @@ def unit():
         g3.emit(k, 150.5, None, -1, st)                              # nobody is valid at 150.5
     assert g3.n["none_valid"] == 20000 and _t.time() - t0 < 1.0, (g3.n, _t.time() - t0)
     assert g3.emit("x", 5.5, None, -1, st) is not None and g3.n["rescan"] == 1
+    # feedback.jsonl: stdlib json (no pandas read_json), int timestamps stay int seconds (never datetimes)
+    import json as _j
+    import tempfile as _tf
+    td = _tf.mkdtemp()
+    with open(os.path.join(td, "feedback.jsonl"), "w") as fh:
+        for k, t in enumerate([1737331200, 1737331260, 1737417600]):
+            fh.write(_j.dumps({"event_id": f"e{k}", "user_id": "usr_1", "timestamp": t,
+                               "displayed_items": ["itm_1", "itm_2"], "clicked_item": None if k == 1 else "itm_2"})
+                     + "\n")
+    ev, info = S.read_events([td])
+    assert ev["t"].tolist() == [1737331200.0, 1737331260.0, 1737417600.0] and ev["clicked"][1] is None, ev
+    assert "pandas" not in open(S.__file__).read().split("def read_events")[1].split("def ")[0]
+    for cfg in ({"files": [1, {"canonical": 5}, "x"]}, {"files": None}, [], {"files": {"x_pred": {"canonical":
+                 "x_pred.csv", "canonical_sha": True}}}, "garbage"):
+        _j.dump(cfg, open(os.path.join(td, "round_config.json"), "w"))
+        S.canonical_files(td)                                         # never raises
+    open(os.path.join(td, "round_config.json"), "w").write("{not json")
+    assert S.canonical_files(td) == []
+    shutil.rmtree(td)
     print("PASS guard_unit  (catalogue windows / duplicate / fallback order; per-value timestamps; ids; sweep line)")
     RESULTS.append(("guard_unit", True, {}, {}))
 
@@ -198,9 +217,18 @@ def main():
 
     def model_rows(res, p):
         return None if p.get("model", 0) > 0 else "no model picks"
-    check("basic", z_int, r_int, expect=lambda res, p: model_rows(res, p) or (
-        None if res["item_types"] == ["int"] and res["rowid_types"] == ["int"] else
-        f"types {res['item_types']} {res['rowid_types']}"))
+    def strs(res, p):
+        return model_rows(res, p) or (None if res["item_types"] == ["str"] and res["rowid_types"] == ["str"] and
+                                      res["n_writes_outside_tmp"] == 0 else
+                                      f"types {res['item_types']} {res['rowid_types']} writes {res['writes_outside_tmp']}")
+    check("basic", z_int, r_int, expect=lambda res, p: strs(res, p) or (
+        None if " 0 bad lines" in res["log_tail"] else "events reader read a non-JSONL file"))
+    r_pad = os.path.join(w, "r_padded")
+    make_round(r_pad, "--rowid-style", "padded", "--parquet")
+    check("numeric_rowids", z_int, r_pad, expect=strs)            # '001', '2', '0003' come back as identical str
+    check("writes_detected", z_int, r_int, must_pass=False,       # a write outside /tmp must FAIL the check
+          hook="import os\nopen(os.path.join(os.path.dirname(__file__), 'oops.txt'), 'w').write('x')\n",
+          expect=lambda res, p: None if not res["ok"] and res["n_writes_outside_tmp"] >= 1 else "write not caught")
     check("guard", z_int, r_int, hook=HOOK_GUARD,
           expect=lambda res, p: None if p.get("model", 0) == 0 and p.get("next_best", 0) > 0 else
           "the hook's bad picks were not all replaced")
@@ -209,8 +237,9 @@ def main():
     check("duplicates", z_int, r_dup, expect=lambda res, p: None if p.get("dup_skipped") == 3 and
           res["rows_x_pred"] == res["unique_rowids"] + 3 else "expected 3 duplicate rowids skipped")
     r_q = os.path.join(w, "r_quirks")
-    make_round(r_q, "--quirks")
+    make_round(r_q, "--quirks", "--snapshots")
     check("quirks", z_int, r_q, expect=lambda res, p: None if res["null_rowids_in_x_pred"] == 2 and
+          "duplicate event_ids dropped" in res["log_tail"] and
           res["rows_yielded"] == res["unique_rowids"] and p.get("model", 0) > 0 else "quirks")
     r_win = os.path.join(w, "r_windows")
     make_round(r_win, "--repeat-windows", "12000")
@@ -251,8 +280,7 @@ def main():
     r_str, z_str = os.path.join(w, "r_str"), os.path.join(w, "str.zip")
     make_round(r_str, "--string-ids", "--ts", "iso", "--seed", "3")
     build(r_str, z_str)
-    check("string_ids", z_str, r_str, expect=lambda res, p: model_rows(res, p) or (
-        None if res["item_types"] == ["str"] else f"types {res['item_types']}"))
+    check("string_ids", z_str, r_str, expect=strs)
     r_dz = os.path.join(w, "r_dead")
     make_round(r_dz, "--dead-zone", "0.28", "--split-windows", "50")
     check("dead_zone", z_int, r_dz, expect=lambda res, p: None if p.get("none_valid", 0) > 500 and
@@ -266,16 +294,22 @@ def main():
 
     def add_unicode(d):
         open(os.path.join(d, "catalog.csv"), "a").write("\u0665,0,\n")
-    check("unicode_id", z_int, variant("unicode", add_unicode),
-          expect=lambda res, p: None if res["item_types"] == ["str"] and p.get("model", 0) > 0 else "types")
+    check("unicode_id", z_int, variant("unicode", add_unicode), expect=strs)
 
     def float_ids(d):
         f = os.path.join(d, "catalog.csv")
         lines = open(f).read().splitlines()
         open(f, "w").write("\n".join([lines[0]] + [ln.replace(",", ".0,", 1) for ln in lines[1:]]) + "\n")
-    check("float_ids", z_int, variant("float", float_ids),           # cells 1000.0: pandas float64 -> int 1000
+    check("float_ids", z_int, variant("float", float_ids), expect=strs)   # '1000.0' yielded as that exact text
+    check("float_ids_auto", z_int, variant("float2", float_ids), extra=["--typed"],   # auto: pandas float64 -> int
+          env=["SOLUTION_ID_OUTPUT=auto", "SOLUTION_ROWID_OUTPUT=auto"],
           expect=lambda res, p: None if res["item_types"] == ["int"] and p.get("model", 0) > 0 and
           res["not_in_pandas_typed"] == 0 else "types")
+
+    def bad_manifest(d):
+        json.dump({"files": [1, {"canonical": 5}, "x", {"x_pred": None}]}, open(os.path.join(d, "round_config.json"),
+                                                                                  "w"))
+    check("bad_manifest", z_int, variant("manifest", bad_manifest), expect=strs)
 
     def empty_cat(d):
         open(os.path.join(d, "catalog.csv"), "w").write("itemID,valid_from,valid_to\n")
@@ -296,8 +330,12 @@ def main():
                                       p.get("dup_skipped") == 3 and res["x_pred_rows_repeating_a_rowid_value"] == 3
                                       and res["not_in_pandas_typed"] == 0 else
                                       f"types {res['item_types']} {res['rowid_types']} dup {p.get('dup_skipped')}")
-    check("id_quirks", z_int, r_idq, expect=idq)
-    check("id_quirks_nopd", z_int, r_idq, env=[f"PYTHONPATH={stub}_pd"], expect=idq)
+    auto = ["SOLUTION_ID_OUTPUT=auto", "SOLUTION_ROWID_OUTPUT=auto"]
+    check("id_quirks", z_int, r_idq, expect=idq, env=auto, extra=["--typed"])
+    check("id_quirks_nopd", z_int, r_idq, env=[f"PYTHONPATH={stub}_pd"] + auto, expect=idq, extra=["--typed"])
+    check("id_quirks_str", z_int, r_idq, expect=lambda res, p: model_rows(res, p) or (     # str default: exact
+        None if res["item_types"] == ["str"] and res["rowid_types"] == ["str"] and p.get("dup_skipped") == 0 else
+        f"types {res['item_types']} dup {p.get('dup_skipped')}"))
     r_ms = os.path.join(w, "r_ms")
     make_round(r_ms, "--ts", "ms", "--seed", "4")
     check("ms", z_int, r_ms)       # another world's catalogue with the int zip: unknown items go through fallback

@@ -1,7 +1,12 @@
 #!/usr/bin/env python3
-"""Local stand-in for `sudo check-submission`: unzip model.zip into a temp dir, import solution.predict in a FRESH
-process from another cwd, run it on DATA_DIR under a wall-clock timeout, and verify what was yielded against a RAW
-read of catalog.csv / x_pred.csv (stdlib csv, its own timestamp parser; not the solution's reader).
+"""Local stand-in for `sudo check-submission`: unzip model.zip, import solution.predict in a FRESH process whose cwd
+is the zip folder (as at the venue), with HOME an empty folder and TMPDIR under /tmp, run it on DATA_DIR under a
+wall-clock timeout, and verify what was yielded against a RAW read of catalog.csv / x_pred.csv (stdlib csv, its own
+timestamp parser; not the solution's reader).
+READ-ONLY PROOF: the venue file system is read-only except /tmp. After the run every file created or modified since
+the start under the zip folder, DATA_DIR, the child's HOME and the python's site-packages is listed; any such write
+FAILS the check (except solution.py's own .pyc, which python writes before solution.py runs and silently skips on a
+read-only file system: reported as tolerated).
 
   python venue/solution/check_local.py model.zip DATA_DIR [--timeout 240] [--batch-size 256] [--keep DIR]
          [--hook FILE] [--env K=V ...] [--json OUT] [--item-col itemID] [--rowid-col rowid] [--ts-col timestamp]
@@ -10,10 +15,10 @@ The child appends every yielded batch to a file as soon as it is yielded (as the
 crash still leaves the earlier batches, as at the venue. Checks (all must hold for CHECK PASS):
   - every batch is a list of (rowid, itemID) tuples; no duplicate rowid value (FATAL at the venue)
   - every non-null rowid of x_pred.csv is covered (missing rows score 0)
-  - every itemID is a catalogue item (FATAL at the venue): with pandas, the yielded value must be in the column as
-    pandas.read_csv types it (what a pandas grader holds; 7 == 7.0); without pandas, a str must equal a raw cell
-    exactly and an int must equal int(cell). Both views are reported (not_in_pandas_typed, not_in_raw_text).
-    Rowids are compared by the same typed value ('1' and '01' in an int column are the same rowid).
+  - every itemID is a catalogue item (FATAL at the venue). DEFAULT (organisers' README: "both strings"): itemID and
+    rowid must be str, exactly equal to a catalog.csv / x_pred.csv cell; duplicates by exact text.
+    --typed: the pandas.read_csv-typed view instead (7 == 7.0; '1' and '01' in an int column are one rowid).
+    Both views are reported (not_in_pandas_typed, not_in_raw_text).
   - every itemID is valid at its row's time ([valid_from, valid_to), empty = open): invalid count must be 0, except
     rows at a time when no catalogue item at all is valid (counted separately; they score 0 whatever we yield)
   - finished before the timeout; wall time and time to the first batch reported
@@ -125,9 +130,15 @@ def main():
     ap.add_argument("--item-col", default="itemID")
     ap.add_argument("--rowid-col", default="rowid")
     ap.add_argument("--ts-col", default="timestamp")
+    ap.add_argument("--typed", action="store_true", help="membership by pandas-typed value (not the README's str rule)")
     a = ap.parse_args()
     data = os.path.abspath(a.data)
-    tmp = tempfile.mkdtemp(prefix="check_sub_", dir=os.environ.get("TMPDIR"))
+    work = os.path.join(os.environ.get("VENUE_WORK") or os.path.expanduser("~/venue_work"), "check")
+    os.makedirs(work, exist_ok=True)
+    tmp = tempfile.mkdtemp(prefix="check_sub_", dir=work)      # NOT under /tmp: writes into it are detected
+    ctmp = tempfile.mkdtemp(prefix="check_tmp_", dir="/tmp")   # the child's TMPDIR (allowed) + the yielded batches
+    home = os.path.join(tmp, "home")
+    os.makedirs(home)
     d = a.keep or os.path.join(tmp, "sub")
     shutil.rmtree(d, ignore_errors=True)
     os.makedirs(d)
@@ -141,13 +152,22 @@ def main():
     ok = "solution.py" in names
     if a.hook:
         shutil.copy(a.hook, os.path.join(d, "_test_hook.py"))
-    cwd = os.path.join(tmp, "cwd")
-    os.makedirs(cwd)
-    outf = os.path.join(tmp, "yielded.jsonl")
-    env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH" and not k.startswith("SOLUTION_")}
+    cwd = d                                     # the venue: the zip folder is the cwd and on sys.path
+    outf = os.path.join(ctmp, "yielded.jsonl")
+    env = {k: v for k, v in os.environ.items() if k not in ("PYTHONPATH", "PYTHONDONTWRITEBYTECODE")
+           and not k.startswith("SOLUTION_")}
+    env.update(HOME=home, TMPDIR=ctmp)
     for kv in a.env:
         k, v = kv.split("=", 1)
         env[k] = v
+    import sysconfig
+    roots = [d, data, home] + sorted({sysconfig.get_paths()[k] for k in ("purelib", "platlib")})
+    for r in (d, home):                         # read-only for non-root users (root ignores it: the scan decides)
+        for dp, dn, fn in os.walk(r):
+            for x in fn:
+                os.chmod(os.path.join(dp, x), 0o444)
+            os.chmod(dp, 0o555)
+    time.sleep(1.1)                             # mtime granularity
     t0 = time.time()
     p = subprocess.Popen([sys.executable, "-c", CHILD, d, data, outf, str(a.batch_size)], cwd=cwd, env=env,
                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
@@ -159,6 +179,17 @@ def main():
         log, _ = p.communicate()
         timed_out = True
     wall = time.time() - t0
+    writes, tolerated = [], []                  # files created / modified during the run outside /tmp
+    for r in roots:
+        for dp, dn, fn in os.walk(r):
+            for x in fn:
+                q = os.path.join(dp, x)
+                try:
+                    st = os.lstat(q)
+                except OSError:
+                    continue
+                if max(st.st_mtime, st.st_ctime) >= t0 - 0.5:
+                    (tolerated if (x.startswith("solution.") and x.endswith(".pyc")) else writes).append(q)
     recs = [json.loads(x) for x in open(outf) if x.strip()] if os.path.exists(outf) else []
     batches = [r for r in recs if r["kind"] == "batch"]
     crash = [r for r in recs if r["kind"] == "crash"]
@@ -234,7 +265,7 @@ def main():
         xtyped = [None if r[ri].strip().lower() in NULLS else emu(r[ri]) for r in xr]
     t_of, null_rowid, null_t, raw_dup_values = {}, 0, 0, 0
     for r, v in zip(xr, xtyped):
-        k = canon(v)
+        k = canon(v) if a.typed else ("s", r[ri])          # README: rowids are strings, compared exactly
         if k is None or r[ri].strip().lower() in NULLS:
             null_rowid += 1
             continue
@@ -267,7 +298,10 @@ def main():
             rid, item = pair
             kinds["item"].add(type(item).__name__)
             kinds["rowid"].add(type(rid).__name__)
-            rkey = canon(rid)                       # duplicates by the grader's value: '1' and '01' as int collide
+            if a.typed:                             # duplicates by the typed value: '1' and '01' as int collide
+                rkey = canon(rid)
+            else:                                   # README: a str, exactly a raw x_pred cell
+                rkey = ("s", rid) if isinstance(rid, str) else ("not-a-str", repr(rid))
             if rkey in seen:
                 dups += 1
             seen.add(rkey)
@@ -282,12 +316,15 @@ def main():
             raw_key = raw_key if raw_key in merged else None
             if raw_key is None:
                 not_raw += 1
-            if typed is not None:                   # pandas available: the grader's typed membership decides
-                cell = ("typed", canon(item)) if ("typed", canon(item)) in merged else None
-                if cell is None:
-                    not_typed += 1
-            else:
+            typed_key = ("typed", canon(item)) if typed is not None and ("typed", canon(item)) in merged else None
+            if typed is not None and typed_key is None:
+                not_typed += 1
+            if a.typed and typed is not None:       # --typed: the pandas-typed membership decides
+                cell = typed_key
+            elif a.typed:
                 cell = raw_key
+            else:                                   # README: itemID is a str equal to a catalog.csv cell exactly
+                cell = ("raw", item) if isinstance(item, str) and ("raw", item) in merged else None
             if cell is None:
                 not_cat += 1
                 continue
@@ -305,7 +342,8 @@ def main():
            "unique_rowids": len(t_of), "rows_yielded": n_rows, "batches": len(batches), "duplicate_rowids": dups,
            "missing_rows": missing, "unknown_rowids": unknown_row, "not_in_catalogue": not_cat,
            "not_in_raw_text": not_raw, "not_in_pandas_typed": not_typed if typed is not None else "no pandas",
-           "x_pred_rows_repeating_a_rowid_value": raw_dup_values,
+           "x_pred_rows_repeating_a_rowid_value": raw_dup_values, "membership": "typed" if a.typed else "str (exact)",
+           "writes_outside_tmp": writes[:20], "n_writes_outside_tmp": len(writes), "tolerated_pyc": len(tolerated),
            "invalid_at_time": invalid, "invalid_no_item_valid": invalid_dead, "unchecked_no_time": no_time, "bad_shape": bad_shape,
            "item_types": sorted(kinds["item"]), "rowid_types": sorted(kinds["rowid"]), "catalog_parquet_type": pq_kind,
            "crashed": bool(crash), "timed_out": timed_out, "finished": ended, "wall_s": round(wall, 1),
@@ -316,15 +354,17 @@ def main():
     print("\n".join(stats[-14:]))
     if crash:
         print("CRASH:\n" + crash[0]["tb"])
-    ok &= (dups == 0 and missing == 0 and not_cat == 0 and invalid == invalid_dead and bad_shape == 0 and unknown_row == 0
+    ok &= (not writes and dups == 0 and missing == 0 and not_cat == 0 and invalid == invalid_dead and bad_shape == 0 and unknown_row == 0
            and not crash and not timed_out and ended)
     for k, v in res.items():
         print(f"  {k:22s} {v}")
     print(f"CHECK {'PASS' if ok else 'FAIL'}  {res['rows_yielded']}/{res['unique_rowids']} rows, invalid "
           f"{invalid - invalid_dead} (+{invalid_dead} at times with no valid item at all), dup {dups}, not-in-catalogue {not_cat}, first batch {res['first_batch_s']}s, wall "
-          f"{res['wall_s']}s (timeout {a.timeout:.0f}s)")
+          f"{res['wall_s']}s (timeout {a.timeout:.0f}s), writes outside /tmp {len(writes)}"
+          + (f" e.g. {writes[:3]}" if writes else ""))
     if a.json:
         json.dump(dict(res, ok=ok, log_tail=log[-6000:]), open(a.json, "w"), indent=1)
+    shutil.rmtree(ctmp, ignore_errors=True)
     if not a.keep:
         shutil.rmtree(tmp, ignore_errors=True)
     return 0 if ok else 1
