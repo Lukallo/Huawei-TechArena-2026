@@ -4,8 +4,8 @@ Sources: `coord/STATE_PHASE2.md` (organisers' email of 2026-11-06, Phase 1 measu
 ops `lessons/2026-11-huawei-techarena.md`. **UNVERIFIED** marks things we have not confirmed.
 **Pages 3 and 3b were rewritten on 13 Nov** for the organisers' real Phase 2 process (their PDF, confirmed 13 Nov):
 a `model.zip` with `solution.py`, a 4-minute clock, and full credit for every team offering the same item. The old
-page 3 (an `scp`-ed bundle and `venue/run.sh mask`) described a submission format that no longer exists; page 1's
-"ship through `toolkit/anytime.py`" is Phase 1 advice — page 3 is what to type.
+page 3 (an `scp`-ed bundle and `venue/run.sh mask`) described a submission format that no longer exists; page 3 is
+what to type.
 
 ---
 
@@ -15,9 +15,13 @@ page 3 (an `scp`-ed bundle and `venue/run.sh mask`) described a submission forma
 - **No autonomous agent touches the VM.** No auto-SSH, no agent running tests, no agent fetching logs. VM command history is
   monitored. AI chat on laptops is fine: copy code from the laptop, and a human types or pastes every VM command.
 - All training happens on the VM (H100, Ubuntu 24.04, CUDA 13.0, Python 3.12).
-- A submission is model files plus inference code, run on NEW data in an isolated VM with a **time limit**. Past the limit,
-  execution is cut off and **only the predictions written so far are scored**. Always ship through `toolkit/anytime.py`.
-- Four consecutive rounds: develop → submit → evaluate. Selected teams present to a technical jury, with Q&A.
+- A submission is `model.zip` with `solution.py` exposing `predict(data_dir, batch_size=256)`, a generator of
+  `[(rowid, itemID), ...]` batches, run on the round's data in an isolated sandbox (read-only data, no network) with a
+  **4-minute clock** (model load included). Each yielded batch is final; missing rows score 0. **A duplicate rowid or an
+  itemID not in the round's catalogue stops the run**; an item outside its `[valid_from, valid_to)` window scores 0.
+  Build it with `venue/solution/build_zip.sh` and always run `check_local.py` before submitting (page 3).
+- Four rounds; the final score is the SUM of the round scores, and skipping a round scores 0. Only the last upload before
+  each deadline counts. Selected teams present to a technical jury, with Q&A.
 - Never use other teams' outputs or work.
 
 **Phase 1 simulator facts.** They may carry over if the generator is related (UNVERIFIED for Phase 2).
@@ -309,7 +313,7 @@ pressure. Do not expect it to rescue a slow fit — use `--from` for that (D2).*
 - [ ] **T+0:** read the round's rules. Write down the **time limit**, whether model load counts, GPU at inference
       (yes/no), output format and the metric. Ask the organisers at once if any of these is unclear.
 - [ ] **T+15 min:** data profiled; validation split mimics the test (same population, time gap, selection rule).
-- [ ] **T+60 min:** baseline submitted through `anytime.py`. **A valid submission exists from now on.**
+- [ ] **T+60 min:** a `model.zip` that passed `check_local.py` and `check-submission` is submitted. **A valid submission exists from now on.**
 - [ ] **Profile:** `budget_table(profile_stages(...))` on the real test size. Ship stages only if total time < 0.7 × limit.
 - [ ] `budget_s` = limit − (model load + 20 % margin). The isolated VM may be slower than ours.
 - [ ] **Timed dry run** of the exact submission folder, from a fresh shell, on a copy of the test-shaped data.
