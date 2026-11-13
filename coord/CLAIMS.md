@@ -55,3 +55,5 @@ so the work already in flight is visible here.
 2026-11-10 15:40 | Luka (marsellus) | READINESS tick-off | marsellus/readiness | DONE 11 items ticked with sources, PR #57 merged
 2026-11-10 15:40 | Luka (marsellus) | Linear cheat sheet p3 | marsellus/linear-sheet | DONE S1-S34 tested from an empty home on venue-v1, decisions on p3b, PR #58 (supersedes #55)
 2026-11-10 13:35 | Luka (marsellus) | (correction) the two DONE lines above stamped 15:40 were written at 13:34 UTC | - | NOTE
+2026-11-13 12:05 | Luka (marsellus) | Phase 2 real format: solution.py predict(data_dir) generator + valid_from/valid_to/catalogue/dedupe guard + model.zip build + local check (asks a, c) | marsellus/solution | CLAIMED
+2026-11-13 12:05 | Luka (marsellus) | Policy re-run under full credit to duplicates, conditional on click (ask b) | marsellus/fullcredit | CLAIMED
