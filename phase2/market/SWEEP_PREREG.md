@@ -172,3 +172,29 @@ Seen before writing this:
 - **Rule.** A variant "beats laneA_mask" if its median over the 23 worlds of the mean paired difference is > 0, AND
   its worst world mean is ≥ −0.010, AND in at least one world it is positive on all 3 seeds with mean ≥ 2 SE.
   Otherwise laneA_mask stays primary. Even a pass is "select only": adoption needs seeds 3–5.
+
+# Part 5 (13 Nov 2026, written before running): full credit to duplicates, conditional on a click
+FACTS (organisers' Phase 2 instructions, 13 Nov): round score = 100 x mean over rows of P(our item is chosen | a click
+on the pooled slate); the pooled slate = all teams' valid items; several teams offering the same item EACH get its
+full credit; release = all.
+- **Sim.** `collision="full"` (credit weight 1 for every offerer of the chosen item; the choice is over the distinct
+  pooled items + no-click, unchanged). Metric `cond_share` = mean over rows (and session steps) of expected credit of
+  the row / expected non-skip choices of the row (expected values, no sampling; a row where no click is possible = 0).
+- **Grid F** (`sweep.py --grid F`, 12 worlds, all `collision=full`, `release=all`): U1–U4 x {bots (popular,
+  topscore, coclick), clones (clone1, clone2)}; F_U1_twin (clone0, clone1); F_U1_crowd (popular, recent, coclick,
+  clone1, clone2); F_U1_bots_dyn and F_U1_clones_dyn (new items 5% per round, boost 0.5, drift 0.2).
+  1500 users, 600 items, 600 requests per round, 4 rounds. Select seeds 0–2, confirm seeds 3–5. Paired.
+- **Registered policies (12):** laneA, laneA_mask, laneA_mnlclone, laneA_2nd, baseline, recentfirst.05/.2/.5,
+  greedy, compete.5, compete1, compete_mnl. **Exploratory, never eligible:** laneA_mnlfull (MNL expected credit
+  under full credit with the heuristic rival model).
+- **Per-policy value** in a world = mean over rounds of cond_share, then mean over the half's seeds.
+- **R1 (general pick), per half.** Eligible = in no world is mean_s(policy − laneA) < −2 SE (SE = sd over the half's
+  3 per-seed paired differences / sqrt 3). Pick = the eligible policy with the best median over the 12 worlds.
+  A pick is adopted only if the SAME policy is picked on select and confirm.
+- **R2 (the question: laneA_mask vs plain laneA).** D = median over worlds of mean_s(laneA_mask − laneA).
+  - "mask beats laneA" iff D > 0 on both halves and laneA_mask is R1-eligible on both halves -> keep laneA_mask.
+  - "laneA beats mask" iff D < 0 on both halves and laneA_mask is R1-ineligible on at least one half -> switch the
+    default to plain laneA.
+  - otherwise: no confirmed difference -> keep laneA_mask (status quo; no change the day before the final).
+- If R1 adopts a policy other than laneA / laneA_mask, that is reported as a recommendation for Luka, not changed in
+  code here.

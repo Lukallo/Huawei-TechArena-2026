@@ -122,6 +122,19 @@ def pick_mnl_clone(cand, p, c=1.0):
     return ol.policy_mnl(p, cand, rp)
 
 
+def pick_mnl_full(m, req, cand, p):
+    """Full-credit MNL (organisers' rule, 13 Nov: every offerer of the chosen item gets full credit; score = P(ours |
+    a click)). With a_j = p_j / (1 - p_j) and D = sum_k rival_p_k a_k (expected rival attraction; the no-click mass is
+    excluded), offering j is worth about a_j / (D - rival_p_j a_j + a_j): joining a rival's item adds nothing to the
+    denominator and costs nothing. Rival model: offerlib's heuristic (rival_p_heur). EXPLORATORY (sweep grid F)."""
+    pp = np.clip(np.where(np.isfinite(p), p, 0.0), 1e-6, 1 - 1e-6)
+    a = pp / (1 - pp)
+    rp = rival_p_heur(m, req, cand)
+    D = 1e-3 + (rp * a).sum(1, keepdims=True)
+    v = np.where(np.isfinite(p), a / (D - rp * a + a), -np.inf)
+    return cand[np.arange(len(cand)), np.argmax(v, 1)]
+
+
 def pick_level1(m, req, cand, p):
     """Level-1 'offer where rivals won't move': assume the level-0 rivals offer our best item (a clone), the user's
     last click (a re-offer bot) and the most clicked item (a popularity bot), each for sure; best-respond with MNL

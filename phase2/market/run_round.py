@@ -51,6 +51,8 @@ def main():
     g.add_argument("--pop-w", type=float, default=0.0)
     g.add_argument("--cold-frac", type=float, default=0.0)
     g.add_argument("--hist-days", type=int, default=7)
+    g.add_argument("--collision", choices=list(sim.COLLISIONS), default="split",
+                   help="credit of an item offered by several agents; full = organisers' Phase 2 rule (13 Nov)")
     d = sp.add_parser("dry")
     d.add_argument("--market", required=True)
     d.add_argument("--sub", required=True)
@@ -75,7 +77,7 @@ def main():
             raise SystemExit(f"unknown rivals {bad}; have {list(sim.RIVALS)}")
         v3 = {k: v for k, v in dict(typed=x.typed, skip_base=x.skip_base, skip_slope=x.skip_slope,
                                     new_items=x.new_items, new_boost=x.new_boost, drift=x.drift, fatigue=x.fatigue,
-                                    session_len=x.session_len).items() if v != sim.V3_DEFAULTS[k]}
+                                    session_len=x.session_len, collision=x.collision).items() if v != sim.V3_DEFAULTS[k]}
         gen = {k: v for k, v in dict(pop_w=x.pop_w, cold_frac=x.cold_frac, hist_days=x.hist_days).items()
                if v != {"pop_w": 0.0, "cold_frac": 0.0, "hist_days": 7}[k]}
         if v3:

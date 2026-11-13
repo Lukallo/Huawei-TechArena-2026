@@ -105,6 +105,26 @@ RF_POLICIES = ["recentfirst.05", "recentfirst.2", "recentfirst.5"]
 POLICIES = POLICIES + RF_POLICIES
 GRIDS["R"] = (V3_WORLDS + list(GRID_K), V3_POLICIES + RF_POLICIES)
 
+# ---- part 5 (13 Nov, organisers' Phase 2 instructions; SWEEP_PREREG.md part 5): FACTS: score = P(our item chosen |
+# a click on the pooled slate of all teams' items), duplicates EACH get full credit, release = all. Grid F: user
+# models U1-U4 x {bots, clones} under collision='full' and release='all', plus a twin, a 5-team crowd and new items /
+# drift. The decision metric is cond_share (sim.market_step).
+F_DYN = dict(new_items=-1, new_boost=0.5, drift=0.2)
+GRID_F = {f"F_{u}_{rn}": ({}, dict(uv, collision="full"), riv, "all")
+          for u, uv in U_MODELS.items() for rn, riv in (("bots", BOTS), ("clones", CLONES))}
+GRID_F.update({
+    "F_U1_twin":       ({}, dict(collision="full"), ["clone0", "clone1"], "all"),
+    "F_U1_crowd":      ({}, dict(collision="full"), ["popular", "recent", "coclick", "clone1", "clone2"], "all"),
+    "F_U1_bots_dyn":   ({}, dict(F_DYN, collision="full"), BOTS, "all"),
+    "F_U1_clones_dyn": ({}, dict(F_DYN, collision="full"), CLONES, "all"),
+})
+WORLDS.update(GRID_F)
+F_POLICIES = ["laneA", "laneA_mask", "laneA_mnlclone", "laneA_2nd", "baseline", "recentfirst.05", "recentfirst.2",
+              "recentfirst.5", "greedy", "compete.5", "compete1", "compete_mnl"]
+F_EXPLORATORY = ["laneA_mnlfull"]           # reported, NOT eligible for the decision (registered as exploratory)
+POLICIES = POLICIES + F_EXPLORATORY
+GRIDS["F"] = (list(GRID_F), F_POLICIES + F_EXPLORATORY)
+
 # ---- part 4 (review 9 Nov ~15:30): learner variants where learning can act (SWEEP_PREREG.md part 4)
 LEARNER_CFG = {
     "learner": {},
@@ -156,6 +176,8 @@ def make_policy(name, ctx):
         cand, p = la.ranked(m, req, 50)
         if name.startswith("laneA_pen"):
             return la.pick_penalty(cand, p, la.rival_p_heur(m, req, cand), float(name[len("laneA_pen"):])), None, None
+        if name == "laneA_mnlfull":
+            return la.pick_mnl_full(m, req, cand, p), None, None
         if name == "laneA_mnlclone":
             return la.pick_mnl_clone(cand, p, 1.0), None, None
         if name == "laneA_L1":
@@ -242,6 +264,7 @@ def run_job(job):
             us = rows["us"]
             rv = [rows[k]["exp_share"] for k in riv]
             out.append(dict(world=world, seed=seed, policy=pol, round=r, exp_share=us["exp_share"], share=us["share"],
+                            cond_share=us["cond_share"],
                             exp_click_rate=us["exp_click_rate"], collide=us["collide"],
                             best_rival_exp_share=max(rv) if rv else 0.0, policy_s=round(el, 2),
                             nonprior=float(np.mean(np.asarray(tag) != 0)) if tag is not None else float("nan"),
@@ -389,6 +412,89 @@ def report_ext(V, PS, seeds, worlds, pols):
     return L
 
 
+def report_full(rows: pl.DataFrame, out_md, cfg_line="", select=(0, 1, 2), confirm=(3, 4, 5)):
+    """Grid F (SWEEP_PREREG.md part 5): metric cond_share (mean over rows of P(ours | a click), full credit to
+    duplicates). Per half: eligible = in NO world is the paired mean difference vs laneA (mean over rounds, per seed)
+    below -2 SE (SE over the half's seeds); pick = eligible registered policy with the best median over worlds.
+    Mask question: D = median over worlds of mean(laneA_mask - laneA)."""
+    worlds = [w for w in WORLDS if w in set(rows["world"].to_list())]
+    pols = [p for p in POLICIES if p in set(rows["policy"].to_list())]
+    ws = rows.group_by("world", "seed", "policy").agg(pl.col("cond_share").mean().alias("v"),
+                                                      pl.col("exp_share").mean().alias("x"),
+                                                      pl.col("collide").mean().alias("col"))
+    PS = {(w, s, p): v for w, s, p, v in ws.select("world", "seed", "policy", "v").iter_rows()}
+    PX = {(w, s, p): v for w, s, p, v in ws.select("world", "seed", "policy", "x").iter_rows()}
+    PC = {(w, s, p): v for w, s, p, v in ws.select("world", "seed", "policy", "col").iter_rows()}
+    have = set(rows["seed"].unique().to_list())
+    L = [f"# Grid F: full credit to duplicates, conditional on a click (SWEEP_PREREG.md part 5)\n\n{cfg_line}\n"
+         "Cell = cond_share: mean over rows of P(our item chosen | a click on the pooled slate), expected values, "
+         "mean over the 4 rounds and the half's seeds. Exploratory (not eligible): " + ", ".join(F_EXPLORATORY) + ".\n"]
+    out = {}
+    for half, seeds in (("select", select), ("confirm", confirm)):
+        seeds = [s for s in seeds if s in have]
+        if not seeds:
+            continue
+        V = {(w, p): np.mean([PS[(w, s, p)] for s in seeds]) for w in worlds for p in pols
+             if all((w, s, p) in PS for s in seeds)}
+        L.append(f"\n## {half} (seeds {seeds})\n")
+        L.append("| world | " + " | ".join(pols) + " |")
+        L.append("|---|" + "---|" * len(pols))
+        for w in worlds:
+            best = max(V.get((w, p), -1) for p in pols)
+            L.append(f"| {w} | " + " | ".join((f"**{V[(w, p)]:.3f}**" if abs(V[(w, p)] - best) < 1e-9 else
+                                               f"{V[(w, p)]:.3f}") if (w, p) in V else "-" for p in pols) + " |")
+        L.append("\n| policy | median | worst (world) | worst paired diff vs laneA, in SE (world) | eligible | "
+                 "median exp_share (old metric) | median collision |")
+        L.append("|---|---|---|---|---|---|---|")
+        stat = {}
+        for p in pols:
+            sh = [(V[(w, p)], w) for w in worlds if (w, p) in V]
+            zs = []
+            for w in worlds:
+                d = np.array(_paired(PS, seeds, w, p, "laneA"))
+                if len(d) < 2:
+                    continue
+                se = d.std(ddof=1) / np.sqrt(len(d))
+                z = (d.mean() / se) if se > 0 else (0.0 if d.mean() == 0 else np.sign(d.mean()) * np.inf)
+                zs.append((z, d.mean(), w, se))
+            zmin = min(zs)[:3] if zs else (0.0, 0.0, "-")
+            elig = p not in F_EXPLORATORY and all(m >= -2 * se for _, m, _, se in zs)
+            med = float(np.median([v for v, _ in sh]))
+            mx = float(np.median([np.mean([PX[(w, s, p)] for s in seeds]) for w in worlds]))
+            mc = float(np.median([np.mean([PC[(w, s, p)] for s in seeds]) for w in worlds]))
+            stat[p] = (med, min(sh), zmin, elig)
+            L.append(f"| {p} | {med:.4f} | {min(sh)[0]:.3f} ({min(sh)[1]}) | {zmin[0]:+.1f} ({zmin[1]:+.4f}, "
+                     f"{zmin[2]}) | {'yes' if elig else ('exploratory' if p in F_EXPLORATORY else 'NO')} | {mx:.4f} | "
+                     f"{mc:.2f} |")
+        el = [p for p in pols if stat[p][3]]
+        pick = max(el, key=lambda p: stat[p][0]) if el else None
+        dm = {w: float(np.mean(_paired(PS, seeds, w, "laneA_mask", "laneA"))) for w in worlds
+              if _paired(PS, seeds, w, "laneA_mask", "laneA")}
+        D = float(np.median(list(dm.values()))) if dm else float("nan")
+        out[half] = dict(pick=pick, D=D, mask_elig=stat.get("laneA_mask", (0, 0, 0, False))[3], stat=stat)
+        L.append(f"\n- **Pick ({half}): `{pick}`** (eligible: {', '.join(el)})")
+        L.append(f"- laneA_mask - laneA per world (per seed; mean): " + "; ".join(
+            f"{w} " + " ".join(f"{x:+.4f}" for x in _paired(PS, seeds, w, "laneA_mask", "laneA")) + f" ({dm[w]:+.4f})"
+            for w in dm))
+        L.append(f"- D = median over worlds of mean(laneA_mask - laneA) = {D:+.4f}")
+    if "select" in out and "confirm" in out:
+        a, b = out["select"], out["confirm"]
+        gen = a["pick"] if a["pick"] == b["pick"] else None
+        if a["D"] > 0 and b["D"] > 0 and a["mask_elig"] and b["mask_elig"]:
+            mv = "laneA_mask beats laneA (D > 0 on both halves, mask eligible on both): keep laneA_mask"
+        elif a["D"] < 0 and b["D"] < 0 and not (a["mask_elig"] and b["mask_elig"]):
+            mv = "laneA beats laneA_mask (D < 0 on both halves, mask > 2 SE worse somewhere): switch to plain laneA"
+        else:
+            mv = "no confirmed difference: keep laneA_mask (status quo, pre-registered tie rule)"
+        L.append("\n## Decision (pre-registered, SWEEP_PREREG.md part 5)\n")
+        L.append(f"- R1 general pick: select `{a['pick']}`, confirm `{b['pick']}` -> "
+                 + (f"**adopt `{gen}`**" if gen else "no confirmed pick; fall back to R2"))
+        L.append(f"- R2 mask vs plain laneA: D select {a['D']:+.4f}, confirm {b['D']:+.4f}; mask eligible "
+                 f"{a['mask_elig']}/{b['mask_elig']} -> **{mv}**")
+    open(out_md, "w").write("\n".join(L) + "\n")
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
@@ -454,6 +560,11 @@ def main():
     rows.write_parquet(os.path.join(x.out, "rows.parquet"))
     chosen = report(rows, os.path.join(HERE, "SWEEP_PREREG.md"), os.path.join(x.out, "SWEEP.md"),
                     f"Grid: {x.users} users, {x.items} items, {x.n_req} requests/round, {x.rounds} rounds.")
+    if "cond_share" in rows.columns and all(w.startswith("F_") for w in worlds):
+        report_full(rows, os.path.join(x.out, "FULLCREDIT.md"),
+                    f"Grid: {x.users} users, {x.items} items, {x.n_req} requests/round, {x.rounds} rounds.")
+        print(open(os.path.join(x.out, "FULLCREDIT.md")).read())
+        return
     print(open(os.path.join(x.out, "SWEEP.md")).read())
     print(f"chosen default: {chosen}; rows {rows.height} -> {x.out}/rows.parquet")
 
