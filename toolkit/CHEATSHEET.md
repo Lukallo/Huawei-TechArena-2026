@@ -109,9 +109,9 @@ and `bootstrap.sh` on the VM (its `READY` line is from the 10 Nov rehearsal).
 **S4. On the laptop browser:** GitHub → Lukallo/Huawei-TechArena-2026 → Settings → Deploy keys → Add deploy key.
 Paste the S3 line, title `techarena-vm`, **leave "Allow write access" unticked**.
 
-**S5. Clone** (one line; `<BRANCH>` = the branch Luka merged last, e.g. `marsellus/sheet-v2`):
+**S5. Clone** (one line; `<BRANCH>` = **`venue-v2`**, the release tag = main 6392155e):
 `cd ~ && GIT_SSH_COMMAND="ssh -i ~/.ssh/deploy -o StrictHostKeyChecking=accept-new" git clone --branch <BRANCH> --depth 1 git@github.com:Lukallo/Huawei-TechArena-2026.git tk && cd ~/tk && git log --oneline -1`
-→ a "detached HEAD" note (normal), then one commit line.
+→ a "detached HEAD" note (normal), then `6392155 Merge pull request #59 ...`.
 Clone fails or hangs > 1 min (GitHub unreachable) → **Plan B** (end of this page), then continue at S6.
 
 **S6. Install:** `VENUE_OPT_BUDGET=0 bash venue/bootstrap.sh`
@@ -235,11 +235,13 @@ previous round's zip (F4). The rest of `venue/` still earns its keep: `bootstrap
 first-login hardware check, and `build.py`, which `build_zip.sh` calls to train.
 
 ### Plan B: GitHub unreachable from the VM (instead of S3–S5)
-Laptop, Git Bash in the repo clone: `git fetch origin && bash venue/make_tarball.sh --ref <BRANCH> ~/tk_venue.tgz`
+Laptop, Git Bash in the repo clone: `git fetch origin --tags && bash venue/make_tarball.sh --ref venue-v2 ~/tk_venue.tgz`
 → `bundle … md5 <M>  version: <sha> <ref>`. Same Git Bash:
 `scp -P <PORT> -i ~/.ssh/techarena_ed25519 ~/tk_venue.tgz ~/tk_venue.tgz.md5 <USER>@<IP>:~/`. VM:
 1. `cd ~ && md5sum -c tk_venue.tgz.md5` → `tk_venue.tgz: OK` (else scp again)
 2. `tar -xzf tk_venue.tgz && cd tk && md5sum -c --quiet MANIFEST.md5 && cat VERSION` → silent, then the version line
+3. `grep -v '  VERSION$' MANIFEST.md5 | md5sum` → **`a8b410bc4efc7c98487fc50dc7d2a62b`** (venue-v2 built with `make_tarball.sh`;
+   build-independent; any other value = wrong code)
 
 Continue at S6.
 
