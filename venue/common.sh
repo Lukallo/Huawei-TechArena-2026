@@ -1,17 +1,23 @@
 # Sourced by every venue/*.sh script. Sets REPO, WORK, PY, N_THREADS, TMPDIR. Plain variables, no magic.
 #   VENUE_WORK   work dir (default ~/venue_work): venv, logs, checkpoints, temp files. Never /tmp (noexec on some boxes).
 #   VENUE_PY     use this python directly instead of the venv (Plan C: the VM python, or a ready venv).
+#   (no VENUE_PY) /opt/techarena/venvs/torch/bin/python if it exists (the scoring image's venv), else the venv.
 #   N_THREADS    CPU threads for LightGBM / BLAS (default: all cores).
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 WORK="${VENUE_WORK:-$HOME/venue_work}"
 mkdir -p "$WORK/tmp" "$WORK/logs" "$WORK/ckpt"
 export TMPDIR="$WORK/tmp"
 VENV="${VENUE_VENV:-$WORK/venv}"
-if [ -f "$WORK/env.sh" ] && [ -z "${VENUE_PY:-}" ]; then
+# The scoring box runs submissions in the image's torch venv: train in the SAME python / lightgbm / numpy, so the
+# model files load there (organisers' README, 13 Nov). VENUE_TORCH_PY overrides the path (tests).
+TORCH_PY="${VENUE_TORCH_PY:-/opt/techarena/venvs/torch/bin/python}"
+if [ -f "$WORK/env.sh" ] && [ -z "${VENUE_PY:-}" ] && [ ! -x "$TORCH_PY" ]; then
   . "$WORK/env.sh"                      # written by bootstrap.sh: PY=...
 fi
 if [ -n "${VENUE_PY:-}" ]; then
   PY="$VENUE_PY"
+elif [ -x "$TORCH_PY" ]; then
+  PY="$TORCH_PY"                        # the VM's torch venv (= the scoring image): always preferred
 elif [ -z "${PY:-}" ]; then
   if [ -x "$VENV/bin/python" ]; then PY="$VENV/bin/python"; else PY="$(command -v python3)"; fi
 fi

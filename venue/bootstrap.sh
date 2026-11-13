@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # venue/bootstrap.sh: make a python env that can run every rung, then print a READY / NOT READY table.
+# On the VM (/opt/techarena/venvs/torch exists): CHECK ONLY in that venv (the scoring image): versions + READY.
 #   bash venue/bootstrap.sh
 # Idempotent: re-running reuses the venv and installs only what is missing.
 # - venv at $VENUE_WORK/venv (default ~/venue_work/venv) with --system-site-packages, so the VM's torch/numpy are used.
@@ -15,8 +16,14 @@ T0=$(now)
 REQ="$REPO/toolkit/requirements-venue.txt"
 echo "== bootstrap: repo $REPO  work $WORK"
 
-# 1) python env
-if [ -n "${VENUE_PY:-}" ]; then
+# 1) python env. On the VM: the image's torch venv (the scoring environment): CHECK ONLY, nothing is installed
+if [ -z "${VENUE_PY:-}" ] && [ -x "$TORCH_PY" ]; then
+  PY="$TORCH_PY"
+  VENUE_OFFLINE=1
+  echo "using the VM torch venv $TORCH_PY (= the scoring image): check only, installing nothing"
+  "$PY" -c "import sys, numpy, lightgbm; print('  python', sys.version.split()[0], ' numpy', numpy.__version__,
+' lightgbm', lightgbm.__version__)" 2>&1 | tail -1
+elif [ -n "${VENUE_PY:-}" ]; then
   echo "using VENUE_PY=$VENUE_PY (no venv)"
   if [ "${VENUE_INSTALL_INTO_PY:-0}" = "1" ]; then
     echo "VENUE_INSTALL_INTO_PY=1: missing packages WILL be pip-installed into $VENUE_PY"

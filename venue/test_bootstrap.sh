@@ -5,6 +5,7 @@
 #   1. VENUE_PY set, VENUE_OFFLINE unset            -> no pip install call, the one-line "check only" note printed
 #   2. VENUE_PY set + VENUE_INSTALL_INTO_PY=1       -> pip install IS attempted (and the line says it will install)
 #   3. VENUE_PY set + VENUE_INSTALL_INTO_PY=1 + VENUE_OFFLINE=1 -> still nothing installed
+#   4. no VENUE_PY, the VM torch venv exists (VENUE_TORCH_PY) -> that python, check only, nothing installed
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 T="${1:-${VENUE_WORK:-$HOME/venue_work}/test_bootstrap}"
@@ -36,4 +37,5 @@ case_() {  # NAME EXPECT(none|some) GREP ENV...
 case_ external_py_check_only none "VENUE_PY is an external python: check only, installing nothing into it"
 case_ install_into_py_opt_in some "VENUE_INSTALL_INTO_PY=1: missing packages WILL be pip-installed" VENUE_INSTALL_INTO_PY=1
 case_ offline_wins none "not installing" VENUE_INSTALL_INTO_PY=1 VENUE_OFFLINE=1
-if [ $FAILS = 0 ]; then echo "test_bootstrap: 3/3 PASS"; exit 0; else echo "test_bootstrap: $FAILS of 3 FAILED"; exit 1; fi
+case_ vm_torch_venv_check_only none "using the VM torch venv" VENUE_PY= VENUE_TORCH_PY="$T/bin/python" VENUE_INSTALL_INTO_PY=1
+if [ $FAILS = 0 ]; then echo "test_bootstrap: 4/4 PASS"; exit 0; else echo "test_bootstrap: $FAILS of 4 FAILED"; exit 1; fi

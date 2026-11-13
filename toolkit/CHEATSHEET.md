@@ -96,7 +96,7 @@ submit; send the previous `model.zip` instead.
 
 Tested on our box on 13 Nov (4 cores; `$HOME/e2e_logs/sheet/`): `make_round.py` → `build_zip.sh` → `check_local.py`
 on int and string ids, ISO timestamps, null quirks, a read-only data dir, and **75,000 rows with string ids, checked
-in a Python that has no polars** (as on the scoring box). Every `→` line below is copied from those runs.
+in a Python that has no polars** (the zip does not need it; the scoring image has it anyway). Every `→` line below is copied from those runs.
 **UNTESTED here (we cannot run them):** `ssh`, `scp`, `activate-torch`, every `techarena-*` command,
 `check-submission`, and `pip` on the VM.
 
@@ -126,9 +126,10 @@ in a Python that has no polars** (as on the scoring box). Every `→` line below
 **S7. The organisers' Python — before ANYTHING Python, in every new terminal or tmux window:**
 `source /opt/techarena/bin/activate-torch && export VENUE_PY=$(command -v python) && python -c "import numpy, pandas, lightgbm, polars; print(numpy.__version__, lightgbm.__version__, polars.__version__)"`
 → `2.5.4 4.7.0 2.1.0`. **UNTESTED.** Training must run in this env (same versions as the scoring box); `VENUE_PY`
-makes `build_zip.sh` use it, and `bootstrap.sh` is check-only here. **→ D6 if `No module named 'polars'`:** the
-image has no polars, and our *build* needs it (`prepare.py`, `build.py`). The *zip* does not (verified: 75,000 rows,
-`model-scored 75000`, in a Python without polars).
+makes `build_zip.sh` use it (`common.sh` also prefers `/opt/techarena/venvs/torch/bin/python` by itself), and
+`bootstrap.sh` is check-only here. The image ships polars 2.1.0, pyarrow 26.0.1, pandas 3.1.1, numpy 2.5.4,
+lightgbm 4.7.0 (organisers' list): our build needs polars, the *zip* does not. **Never `pip install` on the VM.**
+**→ D6** if an import fails anyway.
 
 ### Part 2 — their data, and the schema check BEFORE anything else (S8–S11)
 
@@ -177,7 +178,7 @@ matching `COLS` list, and every file name in `FILES`.** Matching is case-insensi
 **Read the `prepare:` line:** it echoes the resolved columns, e.g. `"catalog_cols": {"item": "itemID", "valid_from":
 "valid_from", "valid_to": "valid_to"}` and `cols {'event': 'event_id', …}`. Wrong names = back to S11.
 Build time on our 4-core box: **36 s** at 75,000 rows / 254k events; 225 s at 1.9M history rows. Slow → **D2**.
-`PREPARE FAILED` → **D1** (or **D6** if it says `No module named 'polars'`); `TRAINING FAILED` → **D2**.
+`PREPARE FAILED` → **D1** (or **D6** if it says `No module named ...`); `TRAINING FAILED` → **D2**.
 
 **S14. Check it locally — this is the gate:** `python ~/tk/venue/solution/check_local.py ~/model.zip $D`
 (plus `--item-col/--rowid-col/--ts-col` if S11 said so) → the solution's log, a table, then
@@ -298,14 +299,12 @@ catalogue is not cold start, it is a broken user or timestamp column → **D1**.
 accuracy for nothing. **Use `--fast` for the first, get-something-in zip of a round, and for a rebuild under time
 pressure. Do not expect it to rescue a slow fit — use `--from` for that (D2).**
 
-### D6. `No module named 'polars'` at S7 or in `PREPARE FAILED`
-The image has no polars; our **build** needs it (`prepare.py`, `build.py`, `offer.py`), our **zip** does not
-(verified: `model-scored 75000` in a Python without polars). In the activate-torch env, in order (all **UNTESTED**):
-1. `pip install polars==2.1.0` → `Successfully installed polars-2.1.0 …` (it pulls only its own runtime package, so
-   numpy / torch / lightgbm stay at the image's versions). Then S7 again.
-2. Refused (env not writable) → `pip install --user polars==2.1.0`, then S7 again.
-3. Still missing → stop and call the builder. **Do not** use `pip install --target` + `PYTHONPATH`: `common.sh`
-   unsets `PYTHONPATH` (verified: `PREPARE FAILED … No module named 'polars'`). Meanwhile resubmit the last good zip.
+### D6. `No module named ...` at S7 or in `PREPARE FAILED`
+The organisers' image has numpy, pandas, polars, pyarrow, scipy, lightgbm (their list, 13 Nov), so this means the
+torch env is **not active** in this terminal: run S7 again (`source /opt/techarena/bin/activate-torch`, then
+`export VENUE_PY=$(command -v python)`) and check that `python -c "import polars, lightgbm"` prints nothing.
+**Do not `pip install` anything on the VM** (it is not part of the scoring image; a model trained with other versions
+may not load there). Still failing → stop, call the builder, and resubmit the last good zip meanwhile.
 
 ---
 

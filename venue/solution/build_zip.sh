@@ -2,8 +2,10 @@
 # venue/solution/build_zip.sh DATA_DIR [EXTRA_EVENTS|-] [--out model.zip] [--fast] [--from BUNDLE]
 # venue-v2 (organisers' format): writes model.zip with EVERYTHING AT THE ZIP ROOT: solution.py (predict(data_dir,
 # batch_size) generator, plain lane A over valid items), the lane A native model (model_meta.json, model_state.npz,
-# model_gbdt_*.txt), offer.py / venue_offer.py / toolkit (inference code), item_ids.json, popular.json, config.json,
-# requirements.txt and MANIFEST.md5.
+# model_gbdt_*.txt), offer.py / venue_offer.py / toolkit (inference code), item_ids.json, popular.json, config.json
+# and MANIFEST.md5. No requirements.txt: the scoring image has no install step (organisers' README); nothing is vendored.
+# TRAIN IN THE SCORING IMAGE'S PYTHON: common.sh picks /opt/techarena/venvs/torch/bin/python when it exists, so the
+# LightGBM text model is written by the same lightgbm that loads it. The versions are printed and go into MANIFEST.
 #   DATA_DIR      the round folder (catalog.csv, x_pred.csv, event JSONL, round_config.json); read-only is fine
 #   EXTRA_EVENTS  more event JSONL (file or folder, e.g. an older release) for training; "-" = none
 #   --fast        300 boosting rounds at training
@@ -49,9 +51,12 @@ import hashlib, json, os, subprocess, sys
 st, sw, repo = sys.argv[1:4]
 json.dump({"settings": {}}, open(os.path.join(st, "config.json"), "w"), indent=1)
 import lightgbm, numpy
-# inference needs numpy + lightgbm (lightgbm pulls scipy); polars is NOT needed at inference (stdlib csv / json).
-# pip skips what the image already has; install time is not counted.
-open(os.path.join(st, "requirements.txt"), "w").write("numpy>=1.24\nlightgbm>=4.0\n")
+try:
+    import pandas
+    pdv = pandas.__version__
+except ImportError:
+    pdv = None
+# inference needs numpy + lightgbm + the standard library only (pandas / polars / pyarrow optional, guarded)
 try:
     git = subprocess.run(["git", "-C", repo, "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
 except Exception:
@@ -63,8 +68,12 @@ for root, _, fs in os.walk(st):
     for f in sorted(fs):
         p = os.path.join(root, f)
         lines.append(f"{hashlib.md5(open(p, 'rb').read()).hexdigest()}  {os.path.relpath(p, st)}")
-info = {"format": "venue-v2", "git": git, "policy": "laneA", "built_with": {
-        "numpy": numpy.__version__, "lightgbm": lightgbm.__version__, "python": sys.version.split()[0]},
+built = {"python": sys.version.split()[0], "python_path": sys.executable, "numpy": numpy.__version__,
+         "lightgbm": lightgbm.__version__, "pandas": pdv}
+print("TRAINED WITH " + " ".join(f"{k}={v}" for k, v in built.items()), flush=True)
+if not sys.executable.startswith("/opt/techarena/venvs/torch/"):
+    print("!! not the VM torch venv: on the VM the model must be trained there (version parity)", flush=True)
+info = {"format": "venue-v2.1", "git": git, "policy": "laneA", "built_with": built,
         "prep": {k: prep[k] for k in ("catalog_items", "catalog_id_kind", "history_rows", "users", "items_dense",
                                        "clicks", "catalog_cols")},
         "events": {k: prep["events"][k] for k in ("events", "duplicates", "bad_lines", "cols")},
