@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# venue/solution/build_zip.sh DATA_DIR [RELEASED|-] [TEAM|-] [--out model.zip] [--policy mask|greedy] [--fast]
+# venue/solution/build_zip.sh DATA_DIR [RELEASED|-] [TEAM|-] [--out model.zip] [--policy laneA|mask|maskx] [--fast]
 #                                      [--own-only] [--from BUNDLE]
 # venue-v2: the organisers' format. Writes model.zip = solution.py (predict(data_dir, batch_size) generator) + the
 # lane A native model + item map / popularity / baked mask + config.json + requirements.txt + MANIFEST.md5.
 #   DATA_DIR   the round folder (catalog.csv, x_pred.csv, feedback, round_config.json); columns via solution.py COLS
-#   RELEASED   our released feedback (file or folder) for the mask; "-" = DATA_DIR's feedback
-#   TEAM       our label in the feedback team column; "-" = none (round 1: mask == greedy)
-#   --policy   mask (DEFAULT) | greedy  (written to config.json; solution.py SETTINGS["policy"])
+#   RELEASED   released feedback (file or folder; release=all: every team's rows) for mask / maskx; "-" = DATA_DIR's
+#   TEAM       our label in the feedback team column; "-" = none (nothing baked; laneA needs none)
+#   --policy   laneA (DEFAULT, plain lane A best) | mask | maskx  (config.json; solution.py SETTINGS["policy"])
 #   --fast     k=20 / 300 boosting rounds at training
 #   --from B   reuse the native model files of an earlier venue/build.py bundle B instead of training
 # Training goes through venue/build.py r2 (checkpointed in $VENUE_WORK/ckpt: same data + code = no retrain).
@@ -19,7 +19,7 @@ DATA="$1"; shift
 RELEASED="-"; TEAM="-"
 [ $# -ge 1 ] && [ "${1#--}" = "$1" ] && { RELEASED="$1"; shift; }
 [ $# -ge 1 ] && [ "${1#--}" = "$1" ] && { TEAM="$1"; shift; }
-OUT="$PWD/model.zip"; POLICY=mask; FAST=""; OWN=""; FROM=()
+OUT="$PWD/model.zip"; POLICY=laneA; FAST=""; OWN=""; FROM=()
 while [ $# -gt 0 ]; do
   case "$1" in
     --out) OUT="$2"; shift 2;;
@@ -30,7 +30,7 @@ while [ $# -gt 0 ]; do
     *) echo "unknown option $1"; exit 2;;
   esac
 done
-case "$POLICY" in mask|greedy) ;; *) echo "--policy mask|greedy, got $POLICY"; exit 2;; esac
+case "$POLICY" in laneA|mask|maskx) ;; greedy) POLICY=laneA;; *) echo "--policy laneA|mask|maskx, got $POLICY"; exit 2;; esac
 T0=$(date +%s)
 mkdir -p "$(dirname "$OUT")"; OUT="$(cd "$(dirname "$OUT")" && pwd)/$(basename "$OUT")"
 SW="$WORK/solution/$(printf %s "$OUT" | md5sum | cut -c1-8)"

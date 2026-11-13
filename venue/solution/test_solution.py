@@ -6,6 +6,8 @@
 Cases (each must end CHECK PASS, i.e. no duplicate rowid, every row covered, every item in the catalogue and valid at
 its row's time, no crash, within the timeout):
   basic        int ids, epoch seconds; the guard counters show model picks
+  laneA / mask / maskx   the policy flag (default laneA; mask and maskx mask something on our rejections);
+               maskx_guard: the guard still replaces invalid picks after the maskx policy
   guard        a model that PREFERS invalid items (scores) and ranks a non-catalogue id, a delisted item and a
                not-yet-valid item first: output must still be 100% valid
   duplicates   x_pred with repeated rowids: each yielded once; Guard unit check (second emit refused)
@@ -130,6 +132,17 @@ def main():
     check("guard", z_int, r_int, hook=HOOK_GUARD,
           expect=lambda res, p: None if p.get("next_best", 0) + p.get("fallback", 0) + p.get("rescan", 0)
           >= res["rows_yielded"] else "the hook's bad picks were not all replaced")
+    def masked(pol):
+        def f(res, p):
+            m = re.findall(rf"policy {pol}: (\d+) masked pairs", res["log_tail"])
+            return None if m and int(m[-1]) > 0 and p.get("model", 0) > 0 else f"policy {pol} masked nothing"
+        return f
+    check("laneA", z_int, r_int, expect=lambda res, p: None if "policy laneA: 0 masked" in res["log_tail"]
+          else "default policy is not laneA")
+    check("mask", z_int, r_int, env=["SOLUTION_POLICY=mask"], expect=masked("mask"))
+    check("maskx", z_int, r_int, env=["SOLUTION_POLICY=maskx"], expect=masked("maskx"))
+    check("maskx_guard", z_int, r_int, env=["SOLUTION_POLICY=maskx"], hook=HOOK_GUARD,
+          expect=lambda res, p: None if p.get("model", 0) == 0 else "bad picks got through")
     r_dup = os.path.join(w, "r_dup")
     make_round(r_dup, "--dup-rows")
     check("duplicates", z_int, r_dup, expect=lambda res, p: None if p.get("dup_skipped") == 3 and

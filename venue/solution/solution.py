@@ -1,6 +1,6 @@
 """venue-v2 submission entry point: predict(data_dir, batch_size=256) -> generator of [(rowid, itemID), ...].
 
-Lane A native model (venue_offer.load_native, files next to this file) + the mask / greedy policy, restricted to
+Lane A native model (venue_offer.load_native, files next to this file) + a policy (laneA | mask | maskx), restricted to
 items in the round's catalogue AND valid at each row's timestamp ([valid_from, valid_to)). Every yielded pair goes
 through Guard (never a rowid twice; item always in the catalogue and, whenever any item is valid at that time,
 valid at that time). A deadline (BUDGET_S after this module was imported, minus MARGIN_S) switches the remaining
@@ -58,11 +58,13 @@ FILES = {
     "feedback_jsonl": ["*.jsonl", "**/*.jsonl"],
 }
 SETTINGS = {
-    "policy": "mask",        # "mask" (lane A best after masking items this user rejected from us) | "greedy"
+    "policy": "laneA",       # "laneA" (DEFAULT, plain lane A best; "greedy" = the same) | "mask" (best after masking
+                             # items this user rejected/skipped from us) | "maskx" (mask only items NO rival ever offered
+                             # this user: needs release=all feedback with every team's rows; ROUNDS.md section C3)
     "budget_s": 200.0,       # deadline, seconds after import (the venue limit is 240 s wall, loading included)
     "margin_s": 20.0,        # stop starting model work this long before the deadline
     "team_label": None,      # our label in the feedback team column (runtime mask); build_zip.sh sets it
-    "k_model": 40,           # lane A candidates per row
+    "k_model": 50,           # lane A candidates per row (50 = the market sweep)
     "k_pop": 10,             # + this many popular items valid at the row's time
     "top_m": 256,            # popular items checked per row for the fallback (then a full scan)
     "model_chunk": 2048,     # rows per model call
@@ -352,6 +354,52 @@ def read_feedback(path, exclude=()):
     return fb, used, cols
 
 
+# ------------------------------------------------------------------------------------------------- policy
+POLICIES = ("laneA", "greedy", "mask", "maskx")
+
+
+def own_and_rival(fb, label):
+    """From a normalised feedback table: ({user: set(item)} our rejected/skipped offers (team == label, not clicked),
+    {user: set(item)} items any OTHER team offered that user, whatever the response). Keys are text keys."""
+    own, riv = {}, {}
+    if fb is None or label is None or not fb.height or fb["team"].null_count() == fb.height:
+        return own, riv
+    lab = str(label)
+    f = fb.filter((pl.col("team") == lab) & ~pl.col("clicked")).select("user", "item")
+    for u, i in f.iter_rows():
+        own.setdefault(u, set()).add(i)
+    f = fb.filter(pl.col("team").is_not_null() & (pl.col("team") != lab)).select("user", "item").unique()
+    for u, i in f.iter_rows():
+        riv.setdefault(u, set()).add(i)
+    return own, riv
+
+
+def policy_rejections(policy, own, riv):
+    """mask: every rejected pair; maskx (sweep.py laneA_maskx): only pairs no rival ever offered that user;
+    laneA / greedy: none."""
+    if policy == "mask":
+        return {u: set(s) for u, s in own.items() if s}
+    if policy == "maskx":
+        out = {u: s - riv.get(u, set()) for u, s in own.items()}
+        return {u: s for u, s in out.items() if s}
+    return {}
+
+
+def policy_rank(cand, p, users, rej):
+    """Mask rejected items (-inf) in a row only if another finite candidate stays, then sort each row by p
+    descending (stable). p must already be -inf for invalid / padding candidates. Returns (cand, p) sorted."""
+    p = p.copy()
+    if rej:
+        for r, u in enumerate(users):
+            s = rej.get(u)
+            if s:
+                bad = np.isin(cand[r], list(s))
+                if (~bad & np.isfinite(p[r])).any():
+                    p[r] = np.where(bad, -np.inf, p[r])
+    o = np.argsort(-p, axis=1, kind="stable")
+    return np.take_along_axis(cand, o, 1), np.take_along_axis(p, o, 1)
+
+
 # ------------------------------------------------------------------------------------------------- guard
 class Guard:
     """The yield path: one item per rowid, never a rowid twice, every item in the catalogue and valid at the row's
@@ -509,21 +557,22 @@ class Solver:
         log(f"model loaded in {self.load_s:.1f}s ({m.n_items} items)")
         return m
 
-    def _masked(self):
-        """Policy mask: {user key: set(dense ids)} baked at build (masked.json) + our rejections in the run's feedback."""
-        rej = {}
+    def _rejections(self, policy):
+        """{user key: set(dense ids)} for mask / maskx: pairs baked at build (masked.json: own rejections + rival
+        offers) united with the same pairs from this run's feedback (team_label), then the policy's rule."""
+        own, riv = {}, {}
         mp = os.path.join(HERE, "masked.json")
         if os.path.exists(mp):
-            for u, items in json.load(open(mp)).items():
-                rej.setdefault(u, set()).update(self.k2d[i] for i in items if i in self.k2d)
-        lab = self.s.get("team_label")
-        if lab is not None and self.fb is not None and self.fb["team"].null_count() < self.fb.height:
-            f = self.fb.filter((pl.col("team") == str(lab)) & ~pl.col("clicked"))
-            for u, i in zip(f["user"].to_list(), f["item"].to_list()):
-                d = self.k2d.get(i)
-                if d is not None:
-                    rej.setdefault(u, set()).add(d)
-        return rej
+            b = json.load(open(mp))
+            for src, dst in ((b.get("own_rejected", {}), own), (b.get("rival_offered", {}), riv)):
+                for u, items in src.items():
+                    dst.setdefault(u, set()).update(items)
+        o2, r2 = own_and_rival(self.fb, self.s.get("team_label"))
+        for src, dst in ((o2, own), (r2, riv)):
+            for u, items in src.items():
+                dst.setdefault(u, set()).update(items)
+        rej = policy_rejections(policy, own, riv)
+        return {u: {self.k2d[i] for i in s if i in self.k2d} for u, s in rej.items()}
 
     def score_rows(self, m, idx, rej):
         """Ranked candidate keys (best first, valid at the row's time only) for rows idx; [] = use the fallback."""
@@ -547,18 +596,11 @@ class Solver:
         valid = self.cat.valid(ci, t[:, None])
         if self.hook is not None and hasattr(self.hook, "scores"):
             p = self.hook.scores(p, valid)
-        p = np.where(valid & np.isfinite(p), p, -np.inf)
-        if rej:
-            for r, u in enumerate(users):
-                s = rej.get(u)
-                if s:
-                    bad = np.isin(cand[r], list(s))
-                    if (~bad & np.isfinite(p[r])).any():
-                        p[r] = np.where(bad, -np.inf, p[r])
-        o = np.argsort(-p, axis=1, kind="stable")[:, :3]
+        p = np.where(valid & np.isfinite(p), p, -np.inf)       # the policy only ever sees valid candidates
+        cand, p = policy_rank(cand, p, users, rej)
         out = []
         for r in range(len(idx)):
-            out.append([self.model_keys[cand[r, j]] for j in o[r] if np.isfinite(p[r, j])])
+            out.append([self.model_keys[cand[r, j]] for j in range(min(3, cand.shape[1])) if np.isfinite(p[r, j])])
         if self.hook is not None and hasattr(self.hook, "ranked"):
             out = self.hook.ranked(out, self, idx)
         return out
@@ -574,11 +616,12 @@ class Solver:
         model, rej, model_ok = None, {}, True
         try:
             model = self.load_model()
-            if self.s["policy"] == "mask":
-                rej = self._masked()
-                log(f"policy mask: {sum(len(v) for v in rej.values())} pairs for {len(rej)} users")
-            else:
-                log(f"policy {self.s['policy']}")
+            pol = self.s["policy"]
+            if pol not in POLICIES:
+                log(f"unknown policy {pol!r}: using laneA")
+                pol = "laneA"
+            rej = self._rejections(pol) if pol in ("mask", "maskx") else {}
+            log(f"policy {pol}: {sum(len(v) for v in rej.values())} masked pairs for {len(rej)} users")
         except Exception as e:  # noqa: BLE001
             log(f"MODEL LOAD FAILED ({type(e).__name__}: {e}); fallback for every row")
             model_ok = False

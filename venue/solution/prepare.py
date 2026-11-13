@@ -8,8 +8,9 @@ MARKET_OUT  history.parquet (event_id, user_id, item_id, timestamp, clicked; den
             catalogue.parquet (item_id: every dense id)
 EXTRAS_OUT  item_ids.json   dense model id -> item key (text), catalogue items first, then feedback-only items
             popular.json    item keys by clicks in the last 7 days of the feedback, then all clicks (top 1000)
-            masked.json     {user key: [item keys]} our rejected / skipped offers (policy mask), from --released
-                            (default: DATA_DIR's feedback) rows of team LABEL with clicked = 0
+            masked.json     {"own_rejected": {user: [items]}, "rival_offered": {user: [items]}} from --released
+                            (default: DATA_DIR's feedback): our rows (team LABEL) with clicked = 0, and the items any
+                            other team offered those users (only pairs we rejected: what maskx needs)
             prep.json       counts and the columns used
 """
 import argparse
@@ -95,7 +96,8 @@ def main():
             if rcols["team"] is not None and rf["team"].n_unique() > 1:
                 raise SystemExit(f"!! --own-only but the team column {rcols['team']} holds "
                                  f"{rf['team'].value_counts().to_dicts()}: pass --team LABEL")
-            own = rf
+            own = rf.with_columns(pl.lit("__us__").alias("team"))
+            a.team = "__us__"
         else:
             if rcols["team"] is None:
                 raise SystemExit(f"!! --released has no team column (looked for {S.COLS['feedback']['team']}; "
@@ -107,14 +109,18 @@ def main():
                                  f"{dict(zip(labels['team'].to_list(), labels['count'].to_list()))}")
         if rcols["clicked"] is None:
             raise SystemExit("!! --released has no clicked/response column: cannot tell rejections")
-        for u, i in own.filter(~pl.col("clicked")).select("user", "item").iter_rows():
-            masked.setdefault(u, set()).add(i)
-        masked = {u: sorted(s) for u, s in masked.items()}
-        minfo.update(files=rfiles, own_rows=own.height, users=len(masked), pairs=sum(map(len, masked.values())))
-        print(f"mask: baked {minfo['pairs']} pairs for {minfo['users']} users from {own.height} of our rows "
-              f"(team {a.team!r}) in {len(rfiles)} file(s)", flush=True)
+        own_rej, riv = S.own_and_rival(own if a.own_only else rf, a.team)
+        riv = {u: sorted(riv.get(u, set()) & s) for u, s in own_rej.items() if riv.get(u, set()) & s}
+        masked = {"own_rejected": {u: sorted(s) for u, s in own_rej.items()}, "rival_offered": riv}
+        n_x = sum(len(S.policy_rejections("maskx", own_rej, {u: set(v) for u, v in riv.items()}).get(u, ()))
+                  for u in own_rej)
+        minfo.update(files=rfiles, own_rows=own.height, users=len(own_rej), pairs=sum(map(len, own_rej.values())),
+                     maskx_pairs=n_x, rival_teams=rf.filter(pl.col("team") != str(a.team))["team"].n_unique())
+        print(f"mask: baked {minfo['pairs']} rejected pairs for {minfo['users']} users from {own.height} of our rows "
+              f"(team {a.team!r}) in {len(rfiles)} file(s); maskx keeps {n_x} (rival teams seen: "
+              f"{minfo['rival_teams']})", flush=True)
     else:
-        print("!! WARN: no --team: mask == greedy (no rejections baked; round 1 is fine)", flush=True)
+        print("!! WARN: no --team: nothing baked for mask / maskx (laneA needs none; round 1 is fine)", flush=True)
     json.dump(masked, open(os.path.join(a.extras_out, "masked.json"), "w"))
     info = {"catalog_file": cf, "catalog_cols": cat.cols_used, "catalog_items": cat.n, "feedback_files": files,
             "feedback_cols": cols, "feedback_rows": fb.height, "history_rows": h.height,
