@@ -143,12 +143,45 @@ def read_csv_cols(path):
     return dict(zip(hdr, cols))
 
 
+def read_parquet_cols(path):
+    """{column: [text or None]} from a parquet file (pyarrow, else polars); numbers as their plain text."""
+    try:
+        import pyarrow.parquet as pq
+        t = pq.read_table(path)
+        cols = {c: t.column(c).to_pylist() for c in t.column_names}
+    except ImportError:
+        import polars as pl
+        df = pl.read_parquet(path)
+        cols = {c: df[c].to_list() for c in df.columns}
+
+    def txt(v):
+        if v is None:
+            return None
+        if isinstance(v, datetime):
+            return v.isoformat()
+        if isinstance(v, float) and v == v and v == int(v) and abs(v) < 1e18:
+            return str(int(v))
+        return str(v)
+    return {c: [txt(v) for v in vs] for c, vs in cols.items()}
+
+
+def read_cols(data_dir, csv_names, pq_names):
+    """CSV (canonical) if present, else the parquet copy. Returns (cols, csv path or None, parquet path or None)."""
+    fs, pq = _find(data_dir, csv_names), _find(data_dir, pq_names)
+    if fs:
+        return read_csv_cols(fs[0]), fs[0], (pq[0] if pq else None)
+    if pq:
+        log(f"!! no {csv_names[0]}: reading {os.path.basename(pq[0])}")
+        return read_parquet_cols(pq[0]), pq[0], pq[0]
+    raise FileNotFoundError(f"no {csv_names} / {pq_names} in {data_dir}; edit FILES")
+
+
 def is_null(v):
     return v is None or (isinstance(v, float) and v != v) or (isinstance(v, str) and v.strip().lower() in NULLS)
 
 
-_INT_RE = re.compile(r"^[+-]?\d+$")
-_WHOLE_FLOAT_RE = re.compile(r"^[+-]?\d+\.0*$")
+_INT_RE = re.compile(r"^[+-]?[0-9]+$", re.ASCII)            # ASCII digits only ('٥'.isdigit() is True)
+_WHOLE_FLOAT_RE = re.compile(r"^[+-]?[0-9]+\.0*$", re.ASCII)
 
 
 def id_key(v):
@@ -188,15 +221,32 @@ def _parquet_kind(path, col):
 
 
 def output_kind(cells, mode, parquet_kind=None):
+    """The kind we would like: forced str/int, else the parquet copy's type, else int iff every cell is ASCII int."""
     if mode in ("str", "int"):
         return mode
     if parquet_kind:
         return parquet_kind
-    return "int" if all(c is not None and _INT_RE.match(c.strip()) for c in cells if not is_null(c)) else "str"
+    return "int" if all(c is not None and _INT_RE.match(c) for c in cells if not is_null(c)) else "str"
 
 
-def out_value(cell, kind):
-    return int(cell.strip()) if kind == "int" else cell
+def out_values(cells, mode, parquet_kind=None, what="itemID"):
+    """(kind, values to yield). int only if EVERY value round-trips: str(int(cell)) == the exact cell text (so the
+    yielded value, turned back into text, is a raw cell). Any doubt -> str = the exact cell text. Never raises."""
+    kind = output_kind(cells, mode, parquet_kind)
+    if kind == "int":
+        try:
+            vals = []
+            for c in cells:
+                if not (isinstance(c, str) and _INT_RE.match(c)):
+                    raise ValueError(f"cell {c!r} is not plain ASCII integer text")
+                v = int(c)
+                if str(v) != c:
+                    raise ValueError(f"cell {c!r} does not round-trip ({v})")
+                vals.append(v)
+            return "int", vals
+        except (ValueError, TypeError) as e:
+            log(f"!! {what}: int output refused ({e}); yielding the exact text of each cell (str)")
+    return "str", [c if isinstance(c, str) else str(c) for c in cells]
 
 
 _LO, _FAR = 631152000.0, 4102444800.0          # 1990-01-01, 2100-01-01
@@ -291,9 +341,10 @@ class Catalog:
         self.n = len(self.keys)
         if not self.n:
             raise ValueError("catalog: no items")
-        self.kind = output_kind(cells, id_mode, parquet_kind)
-        self.out = [out_value(x, self.kind) for x in cells]
+        self.kind, self.out = out_values(cells, id_mode, parquet_kind, "itemID")
         self.out_set = set(self.out)
+        raw = set(cells)
+        assert all(str(v) in raw for v in self.out), "itemID round-trip"      # checked once over the catalogue
         wi = np.array(wi, np.int64)
         keep = (wi >= 0) & (vf < vt)
         self.rows, self.n_windows_raw = m, int(keep.sum())
@@ -362,15 +413,11 @@ class Catalog:
 
 
 def read_catalog(data_dir, id_mode=None):
-    fs = _find(data_dir, FILES["catalog"])
-    if not fs:
-        raise FileNotFoundError(f"no catalogue file {FILES['catalog']} in {data_dir}; edit FILES")
-    cols = read_csv_cols(fs[0])
-    pq = _find(data_dir, FILES["catalog_parquet"])
+    cols, f, pq = read_cols(data_dir, FILES["catalog"], FILES["catalog_parquet"])
     ci = _pick(list(cols), COLS["catalog"]["item"])
     mode = id_mode or ID_OUTPUT
-    pk = _parquet_kind(pq[0], ci) if (pq and ci and mode == "auto") else None
-    return Catalog(cols, mode, pk), fs[0]
+    pk = _parquet_kind(pq, ci) if (pq and ci and mode == "auto") else None
+    return Catalog(cols, mode, pk), f
 
 
 def _round_ref_time(data_dir):
@@ -401,10 +448,7 @@ def _round_ref_time(data_dir):
 
 
 def read_x_pred(data_dir, id_mode=None):
-    fs = _find(data_dir, FILES["x_pred"])
-    if not fs:
-        raise FileNotFoundError(f"no x_pred file {FILES['x_pred']} in {data_dir}; edit FILES")
-    cols = read_csv_cols(fs[0])
+    cols, xf, pqf = read_cols(data_dir, FILES["x_pred"], FILES["x_pred_parquet"])
     names = list(cols)
     c = COLS["x_pred"]
     cr, cu, ct = _pick(names, c["rowid"]), _pick(names, c["user"]), _pick(names, c["ts"])
@@ -418,10 +462,8 @@ def read_x_pred(data_dir, id_mode=None):
     if len(keep) < n:
         log(f"!! {n - len(keep)} x_pred rows with a null rowid are SKIPPED (no rowid to yield)")
     mode = id_mode or ROWID_OUTPUT
-    pq = _find(data_dir, FILES["x_pred_parquet"])
-    pk = _parquet_kind(pq[0], cr) if (pq and cr and mode == "auto") else None
-    kind = output_kind([cells[i] for i in keep], mode, pk)
-    rowout = [out_value(cells[i], kind) for i in keep]
+    pk = _parquet_kind(pqf, cr) if (pqf and cr and mode == "auto") else None
+    kind, rowout = out_values([cells[i] for i in keep], mode, pk, "rowid")
     users = [id_key(cols[cu][i]) for i in keep] if cu else [None] * len(keep)
     t = to_seconds([cols[ct][i] for i in keep]) if ct else np.full(len(keep), np.nan)
     bad = ~np.isfinite(t)
@@ -433,7 +475,7 @@ def read_x_pred(data_dir, id_mode=None):
         log(f"!! {int(bad.sum())} x_pred rows without a usable timestamp: using "
             f"{'round_config reference' if ref is not None else 'the median'} {fill}")
         t = np.where(bad, fill, t)
-    return {"rowout": rowout, "user": users, "t": t, "kind": kind, "file": fs[0],
+    return {"rowout": rowout, "user": users, "t": t, "kind": kind, "file": xf,
             "cols_used": {"rowid": cr, "user": cu, "ts": ct}, "skipped_null_rowid": n - len(keep)}
 
 
@@ -496,12 +538,14 @@ class Guard:
     valid at the row's time. emit() tries the ranked keys, then the precomputed fallback, then a scan in popularity
     order; only when NO catalogue item is valid at that time does it yield a (catalogue) item that is not valid."""
 
-    def __init__(self, cat, pop_ci):
-        self.cat, self.pop_ci = cat, pop_ci
-        self.seen = set()
+    def __init__(self, cat, seen=None):
+        self.cat = cat
+        self.seen = set(seen or ())
         self.n = {"model": 0, "next_best": 0, "fallback": 0, "rescan": 0, "none_valid": 0, "dup_skipped": 0}
 
-    def emit(self, rowout, t, ranked, fb_ci):
+    def emit(self, rowout, t, ranked, fb_ci, state):
+        """O(1) per row (plus the ranked keys): state = Solver.state (pop order, per-row fallback, the sweep's edges
+        T / best item per interval, the item used where nothing is valid)."""
         if rowout in self.seen:
             self.n["dup_skipped"] += 1
             return None
@@ -515,13 +559,15 @@ class Guard:
         if ci < 0 and self.cat.valid1(fb_ci, t):
             ci = fb_ci
             self.n["fallback"] += 1
-        if ci < 0:
-            v = np.flatnonzero(self.cat.valid(self.pop_ci, t))
-            if len(v):
-                ci = int(self.pop_ci[v[0]])
+        if ci < 0:                                 # the interval's best item (cached by the sweep), O(log edges)
+            _, _, T, best, none_ci = state
+            k = bisect.bisect_right(T, t) - 1
+            b = best[k] if k >= 0 else -1
+            if b >= 0 and self.cat.valid1(b, t):
+                ci = b
                 self.n["rescan"] += 1
             else:
-                ci = int(self.pop_ci[0])          # nothing valid at all at this time: in the catalogue, scores 0
+                ci = none_ci                       # nothing valid at this time: a catalogue item, scores 0
                 self.n["none_valid"] += 1
         item = self.cat.out[ci]
         assert item in self.cat.out_set
@@ -565,7 +611,8 @@ class Solver:
         self.hu = {}
         t = time.time()
         self._set_popularity(None)
-        log(f"fallback for {len(self.fb_ci)} rows ({time.time() - t:.2f}s)")
+        log(f"fallback for {len(self.state[1])} rows, {len(self.state[2])} window edges, "
+            f"{int((self.state[1] < 0).sum())} rows at a time with no valid item ({time.time() - t:.2f}s)")
 
     # popularity: event clicks (recent window, then all), build-time popular.json, catalogue order
     def _set_popularity(self, evs):
@@ -593,7 +640,7 @@ class Solver:
         T, best = self.cat.first_valid_by_time(rank)
         k = np.searchsorted(T, self.x["t"], "right") - 1
         fb = np.where(k >= 0, best[np.clip(k, 0, max(len(best) - 1, 0))] if len(best) else -1, -1)
-        self.pop_ci, self.fb_ci = pop_ci, fb                    # swapped together (worker refresh)
+        self.state = (pop_ci, fb, T.tolist(), best.tolist(), int(pop_ci[0]))   # one atomic swap (worker refresh)
 
     def _histories(self, evs):
         """Per-user click arrays (dense model ids, seconds), for as-of histories."""
@@ -656,7 +703,7 @@ class Solver:
         cand = m.candidates(hs, int(self.s["k_model"]))
         kp = int(self.s["k_pop"])
         if kp and len(self.d2c):                           # popular items valid now, known to the model
-            top = self.pop_ci[: int(self.s["top_m"])]
+            top = self.state[0][: int(self.s["top_m"])]
             c2d = np.full(self.cat.n, -1, np.int64)
             c2d[self.d2c[self.d2c >= 0]] = np.flatnonzero(self.d2c >= 0)
             td = c2d[top]
@@ -677,18 +724,50 @@ class Solver:
         return out
 
     def run(self, batch_size):
+        """Never raises after the first yield: any error -> log, then the fallback for every row not yet yielded."""
+        self.yielded = set()
+        try:
+            for b in self._run(batch_size):
+                self.yielded.update(r for r, _ in b)
+                yield b
+        except Exception as e:  # noqa: BLE001
+            import traceback
+            log(f"!! {type(e).__name__}: {e} after {len(self.yielded)} yielded rows; fallback for the rest\n"
+                + traceback.format_exc()[-1500:])
+            yield from self._rescue(batch_size)
+
+    def _rescue(self, batch_size):
+        guard = Guard(self.cat, self.yielded)
+        t, rowout, pending, n_fail = self.x["t"], self.x["rowout"], [], 0
+        for r in range(len(rowout)):
+            try:
+                st = self.state
+                item = guard.emit(rowout[r], t[r], None, int(st[1][r]), st)
+                if item is not None:
+                    pending.append((rowout[r], item))
+            except Exception:  # noqa: BLE001
+                n_fail += 1
+            if len(pending) >= batch_size:
+                yield pending
+                pending = []
+        if pending:
+            yield pending
+        log(f"rescue done: {len(guard.seen)} rows covered, {n_fail} rows failed, picks {guard.n}")
+
+    def _run(self, batch_size):
         n = len(self.x["rowout"])
         t, rowout = self.x["t"], self.x["rowout"]
-        guard = Guard(self.cat, self.pop_ci)
+        guard = Guard(self.cat)
         done = np.zeros(n, bool)
         pending = []
 
         def emit(rows, ranked=None):
             nonlocal pending
-            fb_ci, pop_ci = self.fb_ci, self.pop_ci
-            guard.pop_ci = pop_ci
+            st = self.state
+            if self.hook is not None and hasattr(self.hook, "emit_fail") and self.hook.emit_fail(len(guard.seen)):
+                raise RuntimeError("test hook: emit failure")
             for j, r in enumerate(rows):
-                item = guard.emit(rowout[r], t[r], ranked[j] if ranked else None, int(fb_ci[r]))
+                item = guard.emit(rowout[r], t[r], ranked[j] if ranked else None, int(st[1][r]), st)
                 done[r] = True
                 if item is not None:
                     pending.append((rowout[r], item))
@@ -721,7 +800,8 @@ class Solver:
         if not worker.is_alive() and "err" in box:
             log(f"MODEL UNAVAILABLE ({box['err']}); fallback for every row")
         rest = np.flatnonzero(~done)
-        warm = np.array([u in self.hu and self.hu[u][1][0] < tt for u, tt in
+        hu = self.hu                                # snapshot: the worker may still rebind self.hu
+        warm = np.array([(hu.get(u) is not None and hu[u][1][0] < tt) for u, tt in
                          zip([self.x["user"][i] for i in rest], t[rest])], bool) if len(rest) else np.zeros(0, bool)
         order = np.r_[rest[warm], rest[~warm]]     # warm users first: the model gains most there
         log(f"rows left {len(order)} (warm {int(warm.sum())}); deadline in {self.deadline - time.time():.0f}s")
@@ -786,5 +866,9 @@ def predict(data_dir, batch_size=256):
     """Generator: yields lists of (rowid, itemID), one item for every row of x_pred.csv, each rowid once."""
     s = _settings()
     log(f"predict({data_dir!r}, batch_size={batch_size}) settings {s}")
-    solver = Solver(data_dir, s)
+    try:
+        solver = Solver(data_dir, s)
+    except Exception as e:  # noqa: BLE001  (no / empty catalogue, no x_pred): nothing valid can be yielded
+        log(f"!! CANNOT START ({type(e).__name__}: {e}): yielding nothing")
+        return
     yield from solver.run(int(batch_size))

@@ -60,7 +60,7 @@ def build(d, z):
     print("  " + [ln for ln in r.stdout.splitlines() if ln.startswith("== build_zip: ")][-1])
 
 
-def check(name, z, d, timeout=240, hook=None, env=(), expect=None, extra=()):
+def check(name, z, d, timeout=240, hook=None, env=(), expect=None, extra=(), must_pass=True):
     jf = os.path.join(os.path.dirname(z), f"check_{name}.json")
     cmd = [PY, os.path.join(HERE, "check_local.py"), z, d, "--timeout", str(timeout), "--json", jf, *extra]
     if hook:
@@ -73,7 +73,7 @@ def check(name, z, d, timeout=240, hook=None, env=(), expect=None, extra=()):
     res = json.load(open(jf))
     m = re.findall(r"picks (\{.*?\})", res["log_tail"])
     picks = eval(m[-1]) if m else {}   # noqa: S307 (our own log line)
-    ok = res["ok"]
+    ok = res["ok"] or not must_pass
     why = ""
     if ok and expect:
         why = expect(res, picks) or ""
@@ -106,12 +106,14 @@ def unit():
     import solution as S
     cat = S.Catalog({"itemID": ["1", "2", "3", "2", "4"], "valid_from": ["0", "0", "100", "200", "NA"],
                      "valid_to": ["10", "50", "", "300", "null"]})
-    g = S.Guard(cat, np.array([0, 1, 2, 3]))
-    assert g.emit("r1", 20.0, ["999", "1", "3", "2"], 0) == 2       # 999 not in catalogue, 1 expired, 3 not yet
-    assert g.emit("r1", 20.0, ["2"], 1) is None                      # duplicate rowid refused
-    assert g.emit(1, 20.0, ["2"], 1) == 2                            # 1 (int) is another yielded value than "r1"
-    assert g.emit("r2", 5.0, None, 2) == 1                           # fallback 3 not valid at 5 -> rescan -> 1
-    assert g.emit("r3", 250.0, ["2"], -1) == 2                       # second window of item 2
+    T0_, b0_ = cat.first_valid_by_time(np.arange(cat.n))
+    st0 = (np.arange(cat.n), None, T0_.tolist(), b0_.tolist(), 0)
+    g = S.Guard(cat)
+    assert g.emit("r1", 20.0, ["999", "1", "3", "2"], 0, st0) == 2       # 999 not in catalogue, 1 expired, 3 not yet
+    assert g.emit("r1", 20.0, ["2"], 1, st0) is None                      # duplicate rowid refused
+    assert g.emit(1, 20.0, ["2"], 1, st0) == 2                            # 1 (int) is another yielded value than "r1"
+    assert g.emit("r2", 5.0, None, 2, st0) == 1                           # fallback 3 not valid at 5 -> rescan -> 1
+    assert g.emit("r3", 250.0, ["2"], -1, st0) == 2                       # second window of item 2
     assert not cat.valid1(cat.index["2"], 100.0) and cat.valid1(cat.index["4"], -1e12)   # gap; NA/null = always
     assert g.n["dup_skipped"] == 1 and g.n["next_best"] == 1 and g.n["rescan"] == 1, g.n
     x = S.to_seconds(["2025-01-20T00:00:00Z", "2025-01-20 00:00:01", "1737331200000", 1737331200, "NA", None,
@@ -140,6 +142,24 @@ def unit():
         assert all(c.valid1(i, t) == (i in set(v.tolist())) for i in range(c.n))
         assert all(any(a <= t < b for a, b, it in zip(f, e, items) if it == c.keys[i]) == (i in set(v.tolist()))
                    for i in range(c.n))
+    # N2 / N3: unicode digits and non-round-tripping ints fall back to the exact text
+    c2 = S.Catalog({"itemID": ["1", "2", "\u0665"]})
+    assert c2.kind == "str" and c2.out == ["1", "2", "\u0665"], (c2.kind, c2.out)
+    assert S.out_values(["10.0", "11"], "auto", "int")[0] == "str"
+    assert S.out_values(["007", "1"], "auto") == ("str", ["007", "1"])
+    assert S.out_values(["7", "-1"], "auto") == ("int", [7, -1])
+    # N1: a time with no valid item: O(1) per row through the sweep's interval cache
+    import time as _t
+    c3 = S.Catalog({"itemID": [str(i % 300) for i in range(30000)],
+                    "valid_from": [str(i % 100) for i in range(30000)], "valid_to": [str(i % 100 + 1) for i in range(30000)]})
+    T3, b3 = c3.first_valid_by_time(np.arange(c3.n))
+    st = (np.arange(c3.n), None, T3.tolist(), b3.tolist(), 0)
+    g3 = S.Guard(c3)
+    t0 = _t.time()
+    for k in range(20000):
+        g3.emit(k, 150.5, None, -1, st)                              # nobody is valid at 150.5
+    assert g3.n["none_valid"] == 20000 and _t.time() - t0 < 1.0, (g3.n, _t.time() - t0)
+    assert g3.emit("x", 5.5, None, -1, st) is not None and g3.n["rescan"] == 1
     print("PASS guard_unit  (catalogue windows / duplicate / fallback order; per-value timestamps; ids; sweep line)")
     RESULTS.append(("guard_unit", True, {}, {}))
 
@@ -215,6 +235,40 @@ def main():
     build(r_str, z_str)
     check("string_ids", z_str, r_str, expect=lambda res, p: model_rows(res, p) or (
         None if res["item_types"] == ["str"] else f"types {res['item_types']}"))
+    r_dz = os.path.join(w, "r_dead")
+    make_round(r_dz, "--dead-zone", "0.28", "--split-windows", "50")
+    check("dead_zone", z_int, r_dz, expect=lambda res, p: None if p.get("none_valid", 0) > 500 and
+          res["invalid_no_item_valid"] == p.get("none_valid") else "dead zone not exercised")
+
+    def variant(name, edit):
+        d = os.path.join(w, "r_" + name)
+        shutil.copytree(r_int, d)
+        edit(d)
+        return d
+
+    def add_unicode(d):
+        open(os.path.join(d, "catalog.csv"), "a").write("\u0665,0,\n")
+    check("unicode_id", z_int, variant("unicode", add_unicode),
+          expect=lambda res, p: None if res["item_types"] == ["str"] and p.get("model", 0) > 0 else "types")
+
+    def float_ids(d):
+        f = os.path.join(d, "catalog.csv")
+        lines = open(f).read().splitlines()
+        open(f, "w").write("\n".join([lines[0]] + [ln.replace(",", ".0,", 1) for ln in lines[1:]]) + "\n")
+    check("float_ids", z_int, variant("float", float_ids),           # parquet says int64, cells say 1000.0
+          expect=lambda res, p: None if res["item_types"] == ["str"] and p.get("model", 0) > 0 else "types")
+
+    def empty_cat(d):
+        open(os.path.join(d, "catalog.csv"), "w").write("itemID,valid_from,valid_to\n")
+        os.remove(os.path.join(d, "catalog.parquet"))
+    check("empty_cat", z_int, variant("empty", empty_cat), must_pass=False,
+          expect=lambda res, p: None if res["finished"] and not res["crashed"] and res["rows_yielded"] == 0 and
+          "CANNOT START" in res["log_tail"] else "empty catalogue mishandled")
+    check("parquet_cat", z_int, variant("pqonly", lambda d: os.remove(os.path.join(d, "catalog.csv"))),
+          expect=model_rows)
+    check("emit_fail", z_int, r_int, hook="def emit_fail(n):\n    return n >= 1000\n",
+          expect=lambda res, p: None if "fallback for the rest" in res["log_tail"] and
+          "rescue done" in res["log_tail"] else "no rescue")
     r_ms = os.path.join(w, "r_ms")
     make_round(r_ms, "--ts", "ms", "--seed", "4")
     check("ms", z_int, r_ms)       # another world's catalogue with the int zip: unknown items go through fallback

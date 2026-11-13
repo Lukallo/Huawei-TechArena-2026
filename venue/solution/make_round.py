@@ -63,6 +63,10 @@ def main():
     ap.add_argument("--quirks", action="store_true")
     ap.add_argument("--repeat-windows", type=int, default=0)
     ap.add_argument("--parquet", action="store_true")
+    ap.add_argument("--dead-zone", type=float, default=0.0,
+                    help="a band of this fraction of the x_pred day (centred) where NO item is valid")
+    ap.add_argument("--split-windows", type=int, default=0,
+                    help="cut every catalogue row into K disjoint windows (1 s gaps): K x more windows, none merge")
     ap.add_argument("--cold-frac", type=float, default=0.15)
     a = ap.parse_args()
     import sim
@@ -107,6 +111,35 @@ def main():
         e0 = cat_vt[j]
         cat_vf.append(f0 if rng.random() < 0.5 else max(f0, x_lo - 86400) + 60)
         cat_vt.append(e0)
+    if a.dead_zone > 0:                                    # cut [d0, d1) out of every window
+        d0 = x_lo + (0.5 - a.dead_zone / 2) * (x_hi - x_lo)
+        d1 = x_lo + (0.5 + a.dead_zone / 2) * (x_hi - x_lo)
+        ni, nf, ne = [], [], []
+        for it, f0, e0 in zip(cat_items, cat_vf, cat_vt):
+            e1 = np.inf if np.isnan(e0) else e0
+            for f2, e2 in ((f0, min(e1, d0)), (max(f0, d1), e1)):
+                if f2 < e2:
+                    ni.append(it)
+                    nf.append(f2)
+                    ne.append(np.nan if e2 == np.inf else e2)
+        cat_items, cat_vf, cat_vt = ni, nf, ne
+    if a.split_windows > 1:                                # K disjoint pieces inside [x_lo - 1 day, x_hi + 1 day]
+        A, B = x_lo - 86400, x_hi + 86400
+        ni, nf, ne = [], [], []
+        for it, f0, e0 in zip(cat_items, cat_vf, cat_vt):
+            e1 = np.inf if np.isnan(e0) else e0
+            lo, hi = max(f0, A), min(e1, B)
+            if hi - lo < 4 * a.split_windows:
+                ni.append(it), nf.append(f0), ne.append(e0)
+                continue
+            edges = np.linspace(lo, hi, a.split_windows + 1)
+            for k in range(a.split_windows):
+                f2 = f0 if k == 0 else float(np.floor(edges[k]))
+                e2 = e1 if k == a.split_windows - 1 else float(np.floor(edges[k + 1])) - 1
+                ni.append(it)
+                nf.append(f2)
+                ne.append(np.nan if e2 == np.inf else e2)
+        cat_items, cat_vf, cat_vt = ni, nf, ne
     sf, st = fmt_ts(cat_vf, a.ts), fmt_ts(cat_vt, a.ts)
     if a.quirks:
         open_ = [k for k, v in enumerate(st) if v == ""]
@@ -167,6 +200,8 @@ def main():
     cfg = {"round": 2, "reference_time": int(x_lo), "files": {
         f: hashlib.sha256(open(os.path.join(a.out, f), "rb").read()).hexdigest() for f in files}}
     json.dump(cfg, open(os.path.join(a.out, "round_config.json"), "w"), indent=1)
+    if a.dead_zone > 0:
+        print(f"dead zone: {float(((ts >= d0) & (ts < d1)).mean()):.3f} of x_pred rows have no valid item")
     print(f"round {a.out}: catalog {len(cat_items)} rows ({len(delist)} delisted, {len(later)} not yet valid, "
           f"{len(part)} partial, {n_new} new, 1 twice, {a.repeat_windows} repeated); events {len(lines)}; x_pred "
           f"{df.height} rows ({int(cold.sum())} cold); ids {'str' if a.string_ids else 'int'}, ts {a.ts}"
