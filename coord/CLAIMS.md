@@ -57,3 +57,5 @@ so the work already in flight is visible here.
 2026-11-10 13:35 | Luka (marsellus) | (correction) the two DONE lines above stamped 15:40 were written at 13:34 UTC | - | NOTE
 2026-11-13 12:05 | Luka (marsellus) | Phase 2 real format: solution.py predict(data_dir) generator + valid_from/valid_to/catalogue/dedupe guard + model.zip build + local check (asks a, c) | marsellus/solution | CLAIMED
 2026-11-13 12:05 | Luka (marsellus) | Policy re-run under full credit to duplicates, conditional on click (ask b) | marsellus/fullcredit | CLAIMED
+2026-11-13 13:45 | Luka (marsellus) | Phase 2 real format: solution.py + guard + model.zip + check_local (asks a, c) + cheat sheet (d) | marsellus/venue-v2 | DONE PR #59 @ 979ec2ef; 3 independent reviews (last: safe to submit); test_solution 23/23; check_local PASS, 0 invalid/dup/off-catalogue
+2026-11-13 13:45 | Luka (marsellus) | Policy re-run under full credit to duplicates (ask b) | marsellus/fullcredit | DONE plain laneA (pre-registered winner); mask fails vs clones; PR opened
