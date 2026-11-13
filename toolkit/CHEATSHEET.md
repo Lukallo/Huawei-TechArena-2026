@@ -2,6 +2,10 @@
 
 Sources: `coord/STATE_PHASE2.md` (organisers' email of 2026-11-06, Phase 1 measurements), ops `standards/EXPERIMENTS.md`,
 ops `lessons/2026-11-huawei-techarena.md`. **UNVERIFIED** marks things we have not confirmed.
+**Pages 3 and 3b were rewritten on 13 Nov** for the organisers' real Phase 2 process (their PDF, confirmed 13 Nov):
+a `model.zip` with `solution.py`, a 4-minute clock, and full credit for every team offering the same item. The old
+page 3 (an `scp`-ed bundle and `venue/run.sh mask`) described a submission format that no longer exists; page 3 is
+what to type.
 
 ---
 
@@ -11,9 +15,13 @@ ops `lessons/2026-11-huawei-techarena.md`. **UNVERIFIED** marks things we have n
 - **No autonomous agent touches the VM.** No auto-SSH, no agent running tests, no agent fetching logs. VM command history is
   monitored. AI chat on laptops is fine: copy code from the laptop, and a human types or pastes every VM command.
 - All training happens on the VM (H100, Ubuntu 24.04, CUDA 13.0, Python 3.12).
-- A submission is model files plus inference code, run on NEW data in an isolated VM with a **time limit**. Past the limit,
-  execution is cut off and **only the predictions written so far are scored**. Always ship through `toolkit/anytime.py`.
-- Four consecutive rounds: develop → submit → evaluate. Selected teams present to a technical jury, with Q&A.
+- A submission is `model.zip` with `solution.py` exposing `predict(data_dir, batch_size=256)`, a generator of
+  `[(rowid, itemID), ...]` batches, run on the round's data in an isolated sandbox (read-only data, no network) with a
+  **4-minute clock** (model load included). Each yielded batch is final; missing rows score 0. **A duplicate rowid or an
+  itemID not in the round's catalogue stops the run**; an item outside its `[valid_from, valid_to)` window scores 0.
+  Build it with `venue/solution/build_zip.sh` and always run `check_local.py` before submitting (page 3).
+- Four rounds; the final score is the SUM of the round scores, and skipping a round scores 0. Only the last upload before
+  each deadline counts. Selected teams present to a technical jury, with Q&A.
 - Never use other teams' outputs or work.
 
 **Phase 1 simulator facts.** They may carry over if the generator is related (UNVERIFIED for Phase 2).
@@ -66,234 +74,237 @@ make our own validation look too good if the validation split has the same struc
 
 ---
 
-## Page 3 (two sheets): Saturday, step by step. Type each line in order; check what you should see.
+## Page 3 (two sheets): the venue, step by step. Type each line in order; check what you should see.
 
-Code: tag **venue-v1** = commit 8203787f (it contains `venue/diagnose.py`). Every command below was run in this order
-from an empty home on venue-v1 (10 Nov, synthetic data + the practice market; `$HOME/e2e_logs/linear_sheet*.log`).
-Numbers on the day differ; the words in `code` should match. Luka types every VM command. No agent on the VM. Never
-`/tmp`. `<…>` = fill in on the day. When a step says **→ D#**, the decision is on page 3b.
-`CHECK PASS` = submit. `CHECK WARN` → **D5**. `CHECK FAIL` = never submit; ship the previous bundle.
+**The submission is a `model.zip`, not a bundle folder.** Inside it, at the zip root: `solution.py` with
+`predict(data_dir, batch_size=256)` yielding `[(rowid, itemID), ...]`, the model files, and `requirements.txt`
+(installed **before** the clock starts). 4-minute wall clock on an H100, our code only. Batches are saved as they are
+yielded; missing rows score 0. **FATAL, the run stops:** a duplicate rowid, or an itemID not in the round's catalogue
+(earlier batches are kept). An item outside its `[valid_from, valid_to)` window at the row's timestamp scores 0 for
+that row. Round score = 100 × mean P(our item chosen | a click on the pooled slate); 4 rounds, final = the sum.
+**Several teams may offer the same item and each gets full credit**, so there is no collision avoidance and no team
+column: the policy is **plain greedy lane A**. Skipping a round = 0. Only the last upload before each deadline counts.
 
-### Saturday morning (11:10; target: r0 submitted by 12:00)
+Code: branch **marsellus/sheet-v2** (from `marsellus/solution`), `venue/solution/`. Luka types every VM command.
+**No agent on the VM.** Never `/tmp`. `<…>` = fill in on the day. **→ D#** points at page 3b.
+`CHECK PASS` = safe to submit. `CHECK FAIL` = never submit; send the previous `model.zip` instead.
 
-**S1. Log in** (laptop PowerShell): `ssh -i $HOME\.ssh\techarena_ed25519 -p <PORT> root@<IP>`
-→ a root prompt on the VM.
+Tested on this box on 13 Nov (4 cores, 15 GB, `$HOME/e2e_logs/sheet/`): `make_round.py` → `build_zip.sh` →
+`check_local.py`, on int ids, on string ids + ISO timestamps + null/NA quirks, on a **read-only** data dir, and at
+50k rows / 1.9M history rows. Every `→` line below is copied from that run.
+**UNTESTED here (we cannot run them):** everything `ssh`, `techarena-submit`, `techarena-data`, `check-submission`,
+and `bootstrap.sh` on the VM (its `READY` line is from the 10 Nov rehearsal).
 
-**S2.** `tmux new -s sat` → a green bar at the bottom. After an SSH drop: log in (S1), then `tmux attach -t sat`.
+### Part 1 — the VM and the repo (S1–S7)
+
+**S1. Log in** (laptop PowerShell): `ssh -i $HOME\.ssh\techarena_ed25519 -p <PORT> <USER>@<IP>`
+→ a shell prompt on the VM. **UNTESTED.** The SSH key is team-only: never paste it into a chat tool.
+
+**S2.** `tmux new -s ta` → a green bar at the bottom. After an SSH drop: log in (S1), then `tmux attach -t ta`.
 
 **S3. Make a deploy key on the VM:**
 `ssh-keygen -t ed25519 -f ~/.ssh/deploy -N "" -C techarena-vm && cat ~/.ssh/deploy.pub`
 → one line `ssh-ed25519 AAAA… techarena-vm`.
 
-**S4. On the laptop browser:** GitHub → Lukallo/Huawei-TechArena-2026 → Settings → Deploy keys → Add deploy key. Paste
-the S3 line, title `techarena-vm`, **leave "Allow write access" unticked**.
+**S4. On the laptop browser:** GitHub → Lukallo/Huawei-TechArena-2026 → Settings → Deploy keys → Add deploy key.
+Paste the S3 line, title `techarena-vm`, **leave "Allow write access" unticked**.
 
-**S5. Clone the release** (one line):
-`cd ~ && GIT_SSH_COMMAND="ssh -i ~/.ssh/deploy -o StrictHostKeyChecking=accept-new" git clone --branch venue-v1 --depth 1 git@github.com:Lukallo/Huawei-TechArena-2026.git tk && cd ~/tk && git log --oneline -1`
-→ a "detached HEAD" note (normal), then `8203787 Merge pull request #54 from Lukallo/marsellus/venue-fixes`.
+**S5. Clone** (one line; `<BRANCH>` = the branch Luka merged last, e.g. `marsellus/sheet-v2`):
+`cd ~ && GIT_SSH_COMMAND="ssh -i ~/.ssh/deploy -o StrictHostKeyChecking=accept-new" git clone --branch <BRANCH> --depth 1 git@github.com:Lukallo/Huawei-TechArena-2026.git tk && cd ~/tk && git log --oneline -1`
+→ a "detached HEAD" note (normal), then one commit line.
 Clone fails or hangs > 1 min (GitHub unreachable) → **Plan B** (end of this page), then continue at S6.
 
 **S6. Install:** `VENUE_OPT_BUDGET=0 bash venue/bootstrap.sh`
-→ a package table, then last line `READY  (bootstrap …s)  PY=/root/venue_work/venv/bin/python` (≤ 152 s from PyPI: the
-rehearsal took 152 s including optional packages). Lines `optional: budget 0s used up, skipping …` and `missing (optional: …)` are **fine to ignore**:
-r0, r1, r2, mask and diagnose don't need those packages (S19 installs them later, only if needed).
-`NOT READY` and a line with `PyPI: unreachable` → the VM has no internet: do **S6w**, then S6 again.
-**S6w** (only then). Laptop: `scp -P <PORT> -i $HOME\.ssh\techarena_ed25519 -r <core wheels> root@<IP>:~/wheelhouse`
-(muthur posts the folder name). VM: `cd ~/wheelhouse && md5sum -c MD5SUMS && cd ~/tk` → every line `OK`.
-Still NOT READY → **Plan C**.
+→ a package table, then `READY  (bootstrap …s)  PY=/…/venue_work/venv/bin/python` (152 s at the 10 Nov rehearsal).
+Lines `optional: budget 0s used up, skipping …` and `missing (optional: …)` are **fine to ignore**: the submission
+needs only numpy + lightgbm (+ polars at build time). `NOT READY` with `PyPI: unreachable` → **Plan B**.
+No root on the VM: if `bootstrap.sh` cannot make a venv, `VENUE_PY=$(command -v python3) VENUE_INSTALL_INTO_PY=1 bash venue/bootstrap.sh`.
 
-**S7.** `bash venue/profile.sh --vm` → lines `host`, `os`, `gpu`, `cuda`, `tmux`, `cores`, `ram`, `disk`, `python`,
-`torch`, `internet`, `/tmp`, `clock`, then `== saved /root/venue_work/logs/vm_check.txt`. Photograph it.
+**S7.** `. ~/venue_work/env.sh && echo $PY` → the python path. **Do S7 again in every new terminal or tmux window.**
 
-**S8.** `. ~/venue_work/env.sh && L=<announced limit in seconds> && echo $PY $L`
-→ `/root/venue_work/venv/bin/python <limit>`. **Do S8 again in every new terminal or tmux window.**
+### Part 2 — their data, and the schema check BEFORE anything else (S8–S11)
 
-**S9. Copy their data** (profile writes a cache, so never profile the original):
-`cp -r <VENUE_DATA_DIR> ~/raw && bash venue/profile.sh ~/raw`
-→ one block per file (column, type, nulls, unique, role guess), then `== profile: exit 0 in …s; saved …/profile.txt`.
+**S8.** `techarena-submit login '<link from the organisers>'` → a success line. **UNTESTED.**
 
-**S10. Our format?** If ~/raw already has `history.parquet` with `event_id, user_id, item_id, timestamp, clicked`
-(int ids): `cp -r ~/raw ~/data` and go to S13. Otherwise S11.
+**S9.** `techarena-data` → it writes `~/data/round-1`. **UNTESTED.** Then
+`ls -la ~/data/round-1 && cat ~/data/round-1/round_config.json`
+→ `catalog.csv`, `x_pred.csv`, an event `*.jsonl`, a flat long `*.csv`, `*.parquet` copies, `round_config.json`;
+the manifest lists each file with its row count and SHA-256. CSV/JSONL is canonical; ignore the Parquet copies and
+the flat long table. The data dir is read-only — that is fine, nothing writes into it (**verified**).
 
-**S11. Adapter.** Paste `~/venue_work/logs/profile.txt` (schema only, no data rows) and their contract into the laptop AI
-with **prompt 1** (box E). It writes `adapt.py` and prints its md5. Laptop:
-`scp -P <PORT> -i $HOME\.ssh\techarena_ed25519 adapt.py root@<IP>:~/`
-VM: `md5sum ~/adapt.py` → the same md5 the laptop printed. Different → scp again.
+**S10. SCHEMA CHECK. Do this before you build anything.** One line:
+`cd ~/data/round-1 && head -2 x_pred.csv && head -2 catalog.csv && head -1 $(ls -S *.jsonl | head -1) | cut -c1-300`
+→ on our synthetic round this printed:
+```
+rowid,user_id,timestamp
+1,51825,1737936015
+itemID,valid_from,valid_to
+1000,1734739200,1737987272
+{"event_id": 38396, "user_id": 50033, "timestamp": 1737331200, "displayed_items": [1174, 1373, …], "clicked_item": 1135}
+```
 
-**S12.** `$PY ~/adapt.py ~/raw ~/data && bash venue/profile.sh ~/data`
-→ `label column: clicked; ids: user int, item int`, then `== profile: exit 0`. On thin data also
-`NOTE thin history: …` or `WARN short history` → **D1** (the note alone is normal).
+**S11. Compare those headers with the knobs:** `sed -n '36,76p' ~/tk/venue/solution/solution.py`
+→ the block between the two `EDIT ON THE DAY` rules: `ID_OUTPUT`, `ROWID_OUTPUT`, `COLS` (catalog: item /
+valid_from / valid_to; x_pred: rowid / user / ts; events: event / user / ts / displayed / clicked) and `FILES`.
+**Every header in S10 must appear in the matching `COLS` list, and every file name in `FILES`.** Matching is
+case-insensitive and first match wins.
+- **A name differs** → `nano ~/tk/venue/solution/solution.py` and put the venue's name **first** in that list, e.g.
+  `"ts": ["event_time", "timestamp", "ts", "time"]`. Then also pass it to the checker at S14:
+  `--item-col <name>` / `--rowid-col <name>` / `--ts-col <name>`.
+- **A file name differs** (e.g. `catalogue.csv`, `predict.csv`) → add it to the matching `FILES` list. If you miss
+  this, S13 stops with `FileNotFoundError: no catalogue file ['catalog.csv', 'catalogue.csv'] in …; edit FILES`
+  (**verified**).
+- **Why this step is first:** a wrong x_pred column does **not** crash — it degrades silently. With `timestamp`
+  renamed, the run still finished but printed
+  `!! 10000 x_pred rows without a usable timestamp: using round_config reference 1737936000.0`, then `warm 0`, and
+  ended `CHECK FAIL  10000/10000 rows, invalid 7196, …` (**verified**). Treat any `!!` line as a schema bug. → **D1**
 
-**S13. r0 first, the safety net:** `bash venue/run.sh r0 ~/data ~/subs --round 1 --limit $L`
-→ `CHECK PASS: R1_r0_8203787_HHMM: wall …s <= 0.5 x limit …s, coverage 100%, isolated`, then
-`== run r0: total …s -> /root/subs/R1_r0_8203787_HHMM`.
+### Part 3 — build, check, submit round 1 (S12–S16)
 
-**S14.** `B=$(ls -td ~/subs/R1_r0_* | grep -v partial | head -1) && echo $B` → that folder. **Box E prompt 3, then
-SUBMIT `$B`** the way the organisers say. A valid submission exists from now on.
+**S12.** `D=~/data/round-1 && echo $D` → the round folder. Everything below uses `$D`.
 
-**S15. mask, the default:** `bash venue/run.sh mask ~/data ~/subs --round 1 --limit $L`
-→ `!! WARN: mask == r2 (no feedback baked in)` (fine in round 1 only), then
-`CHECK PASS: R1_mask_…: wall …s <= 0.5 x limit …s, coverage 100%, isolated, model share 100.0%`.
-`BUILD FAILED` → box E prompt 2 with the last 30 lines; r0 stays submitted. Training long → **D6** (`--detach`).
+**S13. Build the zip:** `bash ~/tk/venue/solution/build_zip.sh $D - --out ~/model.zip`
+(`-` = no extra events; round 1 has no earlier feedback.) → a `prepare:` line, the lane A training lines, then
+```
+== build_zip: <md5>  /…/model.zip  448K  in 6s
+   next: <PY> …/check_local.py /…/model.zip /…/round-1
+```
+**Read the `prepare:` line:** it echoes the column names the builder resolved — `"catalog_cols": {"item": "itemID",
+"valid_from": "valid_from", "valid_to": "valid_to"}` and `cols {'event': 'event_id', 'user': 'user_id', 'ts':
+'timestamp', 'displayed': 'displayed_items', 'clicked': 'clicked_item'}`. Wrong names there = go back to S11.
+Build time on this box: **6 s** at 380k history rows, **225 s** at 1.9M rows on 4 cores. The VM has far more cores;
+if it still looks slow → **D2**. `TRAINING FAILED` or `PREPARE FAILED` → **D2** / **D1**.
 
-**S16.** `B=$(ls -td ~/subs/R1_mask_* | grep -v partial | head -1) && echo $B`
+**S14. Check it locally — this is the gate:** `$PY ~/tk/venue/solution/check_local.py ~/model.zip $D`
+(add `--item-col/--rowid-col/--ts-col` if S11 said so) → the solution's own log, a table, then
+```
+CHECK PASS  10000/10000 rows, invalid 0, dup 0, not-in-catalogue 0, first batch 1.2s, wall 3.2s (timeout 240s)
+```
+**It must say `CHECK PASS` and `rows_yielded == unique_rowids`.** This runs `predict` in a fresh process with the
+real 240 s limit and checks exactly what the venue calls FATAL: duplicate rowids, items off the catalogue, items
+invalid at the row's time, and missing rows. Anything else → **F1–F4** below. Inference wall on this box: 3.2 s at
+10k rows, **16.1 s at 50k rows** — the 4-minute budget has a lot of room.
 
-**S17. Freeze check (15:00):** `bash venue/check.sh $B --limit $L && head -20 $B/BUILD.json && tail -3 ~/venue_work/scores.tsv`
-→ `CHECK PASS: R1_mask_…`, then BUILD.json (`"built_rung": "mask"`, `"git": "8203787…"`, `history_md5`), then
-three score lines (PASS, coverage 1.0000, model share ≥ 0.9).
+**S15. Their checker:** `sudo check-submission ~/model.zip` → pass/fail plus logs; there is no score. **UNTESTED.**
+If it fails but S14 passed, the difference is in their harness, not our output: read its log and → **D1**.
 
-**S18. Box E prompt 3 (GO / NO-GO), then SUBMIT `$B`.** Switch rules from the Challenge Introduction → **D1**.
+**S16. Submit:** `techarena-submit ~/model.zip` → an upload confirmation. **UNTESTED.**
+**Submit as soon as S14 passes, then improve and submit again** — only the last upload before the deadline counts,
+and a round with nothing submitted scores 0.
 
-**S19. Optional packages, only if a gated change needs faiss / catboost / xgboost** (never for mask):
-`VENUE_OPT_BUDGET=900 nohup bash venue/bootstrap.sh > ~/venue_work/logs/bootstrap_opt.log 2>&1 &`
-Later `tail -1 ~/venue_work/logs/bootstrap_opt.log` → `READY …`. It never touches the required packages.
+### If something fails (one line each)
 
-### Round 2 (gap 15:30–16:00; round 16:00–19:00, freeze 18:30)
+- **F1 — duplicate rowid / item off the catalogue.** `check_local.py` catches both *before* you submit
+  (`duplicate_rowids` / `not_in_catalogue` non-zero): never submit that zip; send the previous round's `model.zip`.
+- **F2 — timeout.** `CHECK FAIL …, wall 2.0s (timeout 2s)` with `finished False` and fewer rows yielded than
+  `unique_rowids`: `solution.py`'s own deadline (`budget_s` 200 s, `margin_s` 20 s) should prevent this, so a real
+  timeout means the data is far bigger than ours → **D3**.
+- **F3 — training too slow.** Re-run S13 with `--fast`, or reuse the last round's model with
+  `--from <earlier bundle>`. **But check first:** `--fast` only caps boosting rounds, and at 1.9M rows early
+  stopping already stopped at `best_iter 66`, so `--fast` saved nothing (223 s vs 225 s, **verified**) → **D5**.
+- **F4 — a crash, or no time left.** Submit the previous round's `model.zip` unchanged. It is safe: `solution.py`
+  reads the round's own `catalog.csv` and `x_pred.csv` at predict time, so it cannot emit an off-catalogue item.
+  **Verified:** the round-1 zip (int ids) scored `CHECK PASS 3998/3998, invalid 0, not-in-catalogue 0` against a
+  completely different round with **string** ids and ISO timestamps.
 
-**S20. Responses in our format:** `mkdir -p ~/fb && $PY ~/adapt.py --responses <released round-1 file> ~/fb/r1.parquet`
-(no adapter, S10: `cp <released round-1 file> ~/fb/`). Write down **OUR LABEL** = our name in the file's agent
-column (unsure? S21 with any label stops and prints the labels in the file; no agent column → **D4**).
+### Part 4 — rounds 2, 3 and 4 (S17–S20). Same four commands every round.
 
-**S21. Diagnose** (B = the round-1 bundle we submitted; < 1 min):
-`B=$(ls -td ~/subs/R1_mask_* | grep -v partial | head -1) && bash venue/run.sh diagnose ~/fb/r1.parquet --model "$B" --requests <round-1 requests> --data ~/data --limit $L --subs ~/subs --self <OUR LABEL> | tee ~/venue_work/logs/diag_r1.txt`
-→ progress lines, a line of `=====`, then `POLICY: mask (DEFAULT)` and its `do:` (the round-2 mask command).
-`CANDIDATE …` lines are questions, not instructions → **D2**. `DIAGNOSE STOPPED: no rows for agent …` lists the
-labels in the file: fix OUR LABEL and run S21 again.
+Feedback is **cumulative**: a later round's event file repeats earlier events. `solution.py` and `prepare.py`
+deduplicate by `event_id` (**verified**: `22749 duplicate event_ids dropped`), so passing both files is safe.
 
-**S22. New round data?** Repeat S12 on the round-2 data (`$PY ~/adapt.py <round-2 data> ~/data && bash venue/profile.sh ~/data`).
-Same data → skip.
+**S17.** `techarena-data` → `~/data/round-N`. **UNTESTED.** Then `D=~/data/round-N && echo $D`, and **redo S10**
+(the schema can change between rounds; it takes 10 seconds).
 
-**S23. r0 again** (every round): `bash venue/run.sh r0 ~/data ~/subs --round 2 --limit $L` → `CHECK PASS: R2_r0_…`.
-`B=$(ls -td ~/subs/R2_r0_* | grep -v partial | head -1)` → box E prompt 3 → SUBMIT `$B`.
+**S18. Rebuild on the new feedback, keeping the earlier events:**
+`bash ~/tk/venue/solution/build_zip.sh $D ~/data/round-$((N-1)) --out ~/model_rN.zip`
+(the second argument is a file *or a folder* of extra event JSONL; use `-` if the round folder already carries
+everything). → the same `== build_zip:` line, with a larger `history_rows` in the manifest.
 
-**S24. mask with our rejections baked in:**
-`bash venue/run.sh mask ~/data ~/subs --round 2 --limit $L --feedback ~/fb --self <OUR LABEL>`
-→ `mask: baked N pairs for M users from K of our rows (label …)` with **N > 0**, then `CHECK PASS: R2_mask_…`.
-Refused (`no row has agent == …; labels in the file: {…}`) → fix OUR LABEL. Unknown event word → **D4**.
+**S19.** `$PY ~/tk/venue/solution/check_local.py ~/model_rN.zip $D` → **must end `CHECK PASS`**.
 
-**S25.** `B=$(ls -td ~/subs/R2_mask_* | grep -v partial | head -1) && bash venue/check.sh $B --limit $L && head -20 $B/BUILD.json`
-→ `CHECK PASS: R2_mask_…` → box E prompt 3 → **SUBMIT `$B`**.
+**S20.** `sudo check-submission ~/model_rN.zip`, then `techarena-submit ~/model_rN.zip`. **UNTESTED.**
+**Submit something in every round** — skipping one costs the whole round. **Submit early, then improve**: build and
+submit a `--fast` zip as soon as the data lands, then spend the rest of the round on a better one and re-submit.
 
-### Overnight (Sat 19:00 → Sun 10:00; launch by 20:30)
+### The venue-v1 fallback is gone
 
-**S26.** Round-2 responses into `~/fb/r2.parquet` (as S20). New data → S12.
-**S27.** `bash venue/run.sh mask ~/data ~/subs --round 3 --limit $L --feedback ~/fb --self <OUR LABEL> --detach`
-→ `detached in tmux session venue_r3_mask_…` and three lines `attach:`, `log:`, `status:`.
-Typing the same command again only prints `already running (…): NOT touched`.
-**S28. Before bed:** `cat ~/venue_work/logs/run_r3_mask_*.status` → `RUNNING since …` (later `DONE exit=0 HH:MM:SS`).
-**S29. Laptop:** paste `diag_r1.txt` (+ `diag_r2.txt`: S21 with the R2 bundle and `~/fb/r2.parquet`) to the AI → **D3**.
-
-### Round 3 (Sun 10:00–13:00; freeze 12:30)
-
-**S30.** `cat ~/venue_work/logs/run_r3_mask_*.status` → `DONE exit=0 …` (`FAILED` → `tail -30` of the `log:` file → box E prompt 2).
-**S31.** `B=$(ls -td ~/subs/R3_mask_* | grep -v partial | head -1) && bash venue/check.sh $B --limit $L`
-→ `CHECK PASS: R3_mask_…` → box E prompt 3 → **SUBMIT `$B`**.
-
-### Round 4 (14:00–16:00; freeze 15:30): the round-3 recipe, rebuilt only to bake in round-3 responses
-
-**S32.** `L=<round-4 limit>`; round-3 responses into `~/fb/r3.parquet` (as S20). None yet → submit the S31 bundle as it is.
-**S33.** `bash venue/run.sh mask ~/data ~/subs --round 4 --limit $L --feedback ~/fb --self <OUR LABEL>`
-→ `mask: baked N pairs …` (N larger than in round 3), then `CHECK PASS: R4_mask_…`.
-**S34.** `B=$(ls -td ~/subs/R4_mask_* | grep -v partial | head -1) && bash venue/check.sh $B --limit $L --n-req 50000`
-→ `CHECK PASS` at the real size → box E prompt 3 → **SUBMIT `$B`**. WARN → **D5**. No new rung in round 4.
+`venue/run.sh r0` (and `r1`, `r2`, `mask`, `r0lite`) builds a **bundle folder** in our old market format, from a
+`history.parquet` that an adapter had to write. The organisers accept only a `model.zip` with `solution.py`, so
+**`build_zip.sh` is the only submission path.** The fallback is now: a zip built with `--fast`, and below that the
+previous round's zip (F4). The rest of `venue/` still earns its keep: `bootstrap.sh` (S6), `profile.sh --vm` for a
+first-login hardware check, and `build.py`, which `build_zip.sh` calls to train.
 
 ### Plan B: GitHub unreachable from the VM (instead of S3–S5)
-Laptop, Git Bash in the repo clone (build it Friday): `git fetch --tags origin && bash venue/make_tarball.sh --ref venue-v1 ~/tk_venue.tgz`
-→ `bundle … md5 <M>  version: 8203787f venue-v1`. Same Git Bash:
-`scp -P <PORT> -i ~/.ssh/techarena_ed25519 ~/tk_venue.tgz ~/tk_venue.tgz.md5 root@<IP>:~/`. VM:
+Laptop, Git Bash in the repo clone: `git fetch origin && bash venue/make_tarball.sh --ref <BRANCH> ~/tk_venue.tgz`
+→ `bundle … md5 <M>  version: <sha> <ref>`. Same Git Bash:
+`scp -P <PORT> -i ~/.ssh/techarena_ed25519 ~/tk_venue.tgz ~/tk_venue.tgz.md5 <USER>@<IP>:~/`. VM:
 1. `cd ~ && md5sum -c tk_venue.tgz.md5` → `tk_venue.tgz: OK` (else scp again)
-2. `tar -xzf tk_venue.tgz && cd tk && md5sum -c --quiet MANIFEST.md5 && cat VERSION` → silent, then `8203787f venue-v1 <date>`
-3. `grep -v '  VERSION$' MANIFEST.md5 | md5sum` → **`3a92d43021e6f265c02a9440940015d4`** (else wrong code: stop)
+2. `tar -xzf tk_venue.tgz && cd tk && md5sum -c --quiet MANIFEST.md5 && cat VERSION` → silent, then the version line
 
-Continue at S6. Bundle names then read `R1_mask_8203787f_…` (8 characters); the `ls -td` lines still match.
-
-### Plan C: no venv and pip blocked (bootstrap NOT READY after S6w)
-**Not for string item ids** (r0lite skips them, so it has no popular items): with string ids, keep fixing bootstrap.
-`VENUE_PY=$(command -v python3) bash venue/run.sh r0lite ~/raw ~/subs/r0lite --limit $L` → `CHECK PASS: r0lite`
-→ SUBMIT `~/subs/r0lite` (standard library only; reads csv/tsv/jsonl, not parquet; its check needs a
-`*requests*.jsonl` inside ~/raw: copy their requests file in first). Then
-`VENUE_PY=$(command -v python3) VENUE_INSTALL_INTO_PY=1 bash venue/bootstrap.sh` (without the flag it only checks).
+Continue at S6.
 
 ### Afterwards
 Delete the deploy key: GitHub → Settings → Deploy keys → `techarena-vm` → Delete.
 
 ### Box E: the laptop-AI reviewer (second pair of eyes; never touches the VM)
-The builder never reviews their own work: before EVERY submission, paste into a fresh chat (start with
-`AI_DRIVER_PROMPTS.md` block 0). **Paste:** the round rules (photo text); `head -20 $B/BUILD.json`; `tail -3` of
-`scores.tsv`; the CHECK line; the diagnose screen; for a code change, the `diff -u`. **Never:** passwords, keys, the SSH
-command, raw data rows (until A1 is answered), anything from other teams.
+The builder never reviews their own work. Before every submission, paste into a fresh chat (start with
+`AI_DRIVER_PROMPTS.md` block 0). **Paste:** the round's rules; the `== build_zip:` line and the `manifest:` JSON; the
+whole `check_local.py` table and its `CHECK` line; for a code change, the `diff -u`. **Never:** the SSH key or
+command, passwords, raw data rows, anything from another team.
 
-1. *Adapter:* "Here is `profile.txt` (schema only) and the venue's contract. Write `adapt.py RAW OUT` → OUT/history.parquet (event_id, user_id, item_id, timestamp, clicked; dense ints) + dev_requests.jsonl, keeping id maps in OUT; `adapt.py --responses IN OUT.parquet` converts released responses with the same maps. polars only. Print its md5."
+1. *Schema:* "Here are the first two lines of x_pred.csv and catalog.csv and one event line, and the `COLS`/`FILES`
+   block of solution.py. Does every column and file name resolve? Which exact edit, if not?"
 2. *Broken:* "Command: … Last 30 lines: … Smallest fix as a diff, plus one command to confirm it."
-3. *GO / NO-GO:* "I am about to submit. BUILD.json, scores.tsv, CHECK line, rules: … Check: CHECK PASS; the rung the switch table chose (default mask); limit = announced; data md5 = today's adapted data; coverage 1.0000; model_share ≥ 0.9; wall ≤ 0.5 × limit. Answer GO or NO-GO with one reason."
-4. *Diagnose:* "Diagnose output: … rules sheet: … Is there a CANDIDATE line, and can EVERY one of its CHECK lines be ticked from the rules sheet / data dictionary (not from the diagnose numbers)? If not, the answer is: stay on mask (the POLICY `do:` line)."
+3. *GO / NO-GO:* "I am about to submit. build_zip manifest, the full check_local table, the round's rules: … Check:
+   CHECK PASS; rows_yielded == unique_rowids; duplicate_rowids, not_in_catalogue, invalid_at_time, bad_shape,
+   unknown_rowids all 0; finished true; no `!!` line; wall well under 240 s. Answer GO or NO-GO with one reason."
 
 ---
 
-## Page 3b (one sheet): decisions. The steps on page 3 point here.
+## Page 3b (one sheet): the decisions that still exist.
 
-**Default every round: `mask`** (lane A's best item minus the items this user rejected or skipped from us). One change
-per round; a round-to-round change below √2 × 2 SE (diagnose §6 prints the number) is noise. Time-box: a rung not
-valid by its slot → ship the previous rung. Any doubt → `mask`.
+Most of the old page 3b is gone. Under full credit there is no collision rule, no team label and no masking, so the
+`mask` / `mnlclone` / `--value-col` switch table and every diagnose `CANDIDATE` line are moot. **The policy is plain
+greedy lane A, every round.** What is left is five operational calls.
 
-### D1. Switch rules from the Challenge Introduction answers (SCENARIOS §1; else `mask`)
+**The standing rule:** a submission that passes `check_local.py` beats a better idea that is not finished. Submit,
+then improve, then submit again. Never submit a zip whose check did not end `CHECK PASS`.
 
-| They said / the data shows | Ship instead of `mask` |
+### D1. The schema does not match (S10/S11, or a `!!` line, or `check-submission` fails)
+| What you see | Do |
 |---|---|
-| identical offers earn **nobody** anything, or rivals offer our best item to ≥ 90 % of users (a twin) | `mnlclone` (2nd/3rd item if a clone takes our best) |
-| the **fastest** answer wins ties (rules sheet) | `mask` (it beat re-offer and popularity vs bots); `r1 --fast` only if we also collide on ≥ 50 % of requests (clones: 0.576 vs mask 0.338). **Never `r0`** |
-| the **rules** say a pick earns the item's value (column COL) | `bash venue/run.sh mask ~/data ~/subs --round <N> --limit $L --value-col COL` |
-| whole history ≤ 3 days (`profile.sh` WARN short history) | `r1` (SCENARIOS S7: lane A near chance) |
-| median < 10 events/user (`profile.sh` NOTE thin history) | stay on `mask`; in round 2, compare r1 vs mask on the round-1 responses (paired, both halves) |
+| a header name differs from `COLS` | put the venue's name first in that list in `solution.py`, rebuild, and pass `--item-col/--rowid-col/--ts-col` to `check_local.py` |
+| `FileNotFoundError: no catalogue file […]; edit FILES` | add the real file name to `FILES` |
+| `!! N x_pred rows without a usable timestamp` | the ts column did not resolve: fix `COLS["x_pred"]["ts"]`. Verified consequence of ignoring it: `invalid 7196` and `CHECK FAIL` |
+| `check_local.py` PASSES but `check-submission` fails | our output is valid, so the difference is their harness: read their log, and try `ID_OUTPUT`/`ROWID_OUTPUT` = `"str"` or `"int"` (default `"auto"` copies the catalogue's dtype) |
+| ids print as `1000` here but their catalogue is text | `ID_OUTPUT = "str"`; `check_local.py` reports `item_types` and `catalog_parquet_type` side by side so you can see the mismatch |
 
-**Never ship `r0` for speed:** pure popularity scored 0.06–0.10 vs mask 0.41–0.62 in faster-wins worlds (winston, PR #45).
-Never: the future-value bonus; `policy`/`calibrate`/`learn` as default (none beat laneA_mask in the sweep); a switch on
-a sub-2-SE difference.
+### D2. Training is too slow
+Expected on this box (4 cores): **6 s** at 380k history rows, **~220 s** at 1.9M. The GBDT fit is almost all of it.
+In order: (1) `--fast`, but read D5 first; (2) `--from <the previous round's bundle>` to skip training entirely and
+only rebuild the zip; (3) submit the previous round's zip (F4) and keep training in a second tmux window. Run one
+heavy job at a time — a build sharing cores with another ran 8–28× slower (measured, 9 Nov).
 
-### D2. The diagnose screen (S21): advisory only; stay on `mask` unless a CANDIDATE's CHECKs all tick
-Screen order: `POLICY: mask (DEFAULT)`, its `do:` (the round-2 mask command with `--feedback`/`--self` filled in:
-runnable as printed), then any `CANDIDATE … (decide by hand; advisory, NOT the policy)` with its own `do (only if every
-CHECK is ticked):` and three `CHECK [ ]` lines, then `WORLD:` / `why:`, then sections 1–6. Read **6 NOISE** first,
-then **4 COLLISIONS**. The user model (2) and the best family (5) are informational: they never move the policy.
-Point diagnose at ONE copy of the release (in the practice market `released/us`, not `released/`): collisions ≈ 1.000
-means rows were read twice. Other column names: `--map their_col=canonical`.
+### D3. Timeout, or the run is close to the 4 minutes
+The 240 s clock covers our code only; `requirements.txt` installs before it starts. `solution.py` already stops model
+work at `budget_s - margin_s` (200 − 20 s from import) and gives the remaining rows the popularity fallback, so a
+hard timeout means the round is much bigger than ours (16.1 s at 50k rows here). Lower `budget_s` in
+`config.json`/`SETTINGS`, or cut `k_model` (50) and `k_pop` (10), rebuild, and re-check with `--timeout 240`. Confirm
+with the `first_batch_s` / `last_batch_s` / `wall_s` lines, not by eye. **Never** ship a zip whose check timed out:
+`finished False` and `rows_yielded < unique_rowids` means every uncovered row scores 0.
 
-| diagnose shows | Round 2 ships |
-|---|---|
-| no CANDIDATE line | `mask` (S24) |
-| `CANDIDATE mnlclone` (nobody credited, or one rival = a twin) | `mnlclone` only if every CHECK ticks; else `mask` |
-| `CANDIDATE r1 --fast` (faster wins + our collisions ≥ 0.5) | `r1 --fast` only if every CHECK ticks; else `mask`. Never `r0` |
-| `CANDIDATE mask --value-col value` | only if the scoring rule pays item values; else `mask` |
-| a CHECK you cannot tick, or any doubt | `mask` |
+### D4. A cold-start-heavy round (many users with no history)
+Users are open, so this is expected, not a fault. `check_local.py`'s `rows left N (warm M)` line gives the split —
+our synthetic rounds ran ~15 % cold (`1461 cold` of 10000). Cold rows already get the model's new-item scorer and,
+failing that, the most popular item **valid at that row's time**. Do nothing special. **But:** `warm 0` with a normal
+catalogue is not cold start, it is a broken user or timestamp column → **D1**.
 
-What ticks a CHECK (outside knowledge, never the diagnose numbers): **`mnlclone`**: one rival (not us relabelled)
-offers our best item to ≥ 90 % of ALL our users and requests, or nobody is credited on collisions (response AND reward
-0), on both halves. **`r1 --fast`** (printed only when the faster answer wins AND our collision rate ≥ 0.5): the rules
-sheet says speed decides ties. **`--value-col`**: the organisers' scoring rule says a pick earns the item's value.
-No responses yet → `mask` on the round-2 data. `--refit-out DIR` only feeds `policy`/`calibrate --from DIR`: not shipped.
-
-### D3. Overnight review (S29, laptop; data stays on the VM unless A1 allows)
-Answer in writing: does the same CANDIDATE appear on BOTH rounds, with every CHECK ticked? Did our share move with the
-rung or within noise (√2 × 2 SE)? Which single change for round 3, with its pre-registered gate? Round-3 code only if a
-rule holds; it comes as a new tarball (`make_tarball.sh --ref <new tag>`, scp, `md5sum -c`, unpack into a fresh `~/v2/`).
-Fill the deck's results table. Round 4 = the round-3 recipe, frozen; small gated changes only, the deck finished first.
-
-### D4. The mask build refuses the feedback
-`mask` bakes our released rejections into the bundle at BUILD time (`--feedback` = file, glob or folder, comma-separated;
-`masked.npz`), so it works even if the venue passes no feedback at run time. It refuses an unknown label or event word
-and lists them: add `--map event:WORD=accept|reject` (or `--map THEIRCOL=agent`). No agent column at all (only our
-rows) → `--own-only` instead of `--self`. Our agents follow our contract (`agent.py --requests --history --feedback
---out` → `user_id,item_id` lines); if the venue's differs, the AI writes a thin wrapper; `check.sh` only proves ours.
-
-### D5. CHECK WARN
-WARN = wall > 0.5 × limit, users without an offer, model_share < 0.9, or no network isolation. → add `--fast` to the
-same run.sh line, or the rung below. Isolation WARN alone (`unshare -n` blocked) is fine if the agent fetches nothing.
-
-### D6. Long builds
-Add `--detach` to the run.sh line: it prints attach / `tail -f` log / status; the same command again = status only;
-`--restart` = kill and rerun. Before lunch any long job goes in with `--detach`. Build alone: a build sharing cores
-with another heavy job ran 8–28× slower (measured); one heavy job at a time, or `N_THREADS=<free cores>` before
-`bash venue/run.sh`. Expected (CPU, lane A): ~30 s at 1M GBDT rows, ~2–4 min at 5M rows; RAM ~1.35 GB per 1M rows.
+### D5. Is `--fast` worth it?
+`--fast` caps boosting at 300 rounds. It helps only if the fit actually runs that many. Read the
+`[gbdt] lgb on cpu: best_iter <N> in <T>s` line of the previous build: at 1.9M rows early stopping chose
+`best_iter 66`, so `--fast` changed the build time by 2 s in 225 (223 s vs 225 s, **verified 13 Nov**) and cost
+accuracy for nothing. **Use `--fast` for the first, get-something-in zip of a round, and for a rebuild under time
+pressure. Do not expect it to rescue a slow fit — use `--from` for that (D2).**
 
 ---
 
@@ -302,7 +313,7 @@ with another heavy job ran 8–28× slower (measured); one heavy job at a time, 
 - [ ] **T+0:** read the round's rules. Write down the **time limit**, whether model load counts, GPU at inference
       (yes/no), output format and the metric. Ask the organisers at once if any of these is unclear.
 - [ ] **T+15 min:** data profiled; validation split mimics the test (same population, time gap, selection rule).
-- [ ] **T+60 min:** baseline submitted through `anytime.py`. **A valid submission exists from now on.**
+- [ ] **T+60 min:** a `model.zip` that passed `check_local.py` and `check-submission` is submitted. **A valid submission exists from now on.**
 - [ ] **Profile:** `budget_table(profile_stages(...))` on the real test size. Ship stages only if total time < 0.7 × limit.
 - [ ] `budget_s` = limit − (model load + 20 % margin). The isolated VM may be slower than ours.
 - [ ] **Timed dry run** of the exact submission folder, from a fresh shell, on a copy of the test-shaped data.

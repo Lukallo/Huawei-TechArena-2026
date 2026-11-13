@@ -1,0 +1,948 @@
+"""venue-v2 submission entry point: predict(data_dir, batch_size=256) -> generator of [(rowid, itemID), ...].
+
+Policy: plain lane A (greedy best item VALID at the row's time; organisers' facts 13 Nov: no team column, pooled
+slates, so no mask). The lane A native model (venue_offer.load_native) is found next to this file, in a single
+sub-folder, or one level up (zip root or folder). Every yielded pair goes through Guard: a rowid (the exact value
+yielded) never twice; the item always a catalogue item and valid at the row's time whenever any item is.
+
+Time: everything is measured from import. The catalogue + x_pred are read first (stdlib csv), the fallback (most
+popular item valid at each time; sweep line over window edges) is computed at once; events, histories and the model
+load run in a worker thread. If the model is not ready by EARLY_S, fallback batches are yielded meanwhile; model work
+is cut BUDGET_S - MARGIN_S after import and the remaining rows get the fallback. Missing polars / lightgbm / model
+files: the fallback path needs only numpy + the standard library.
+
+EDIT ON THE DAY: ID_OUTPUT / ROWID_OUTPUT, COLS (first match wins, case-insensitive), FILES. SOLUTION_* env variables
+and config.json next to this file override SETTINGS (tests, build_zip.sh).
+"""
+import time
+
+_T_IMPORT = time.time()
+
+import bisect  # noqa: E402
+import csv  # noqa: E402
+import glob  # noqa: E402
+import heapq  # noqa: E402
+import json  # noqa: E402
+import os  # noqa: E402
+import re  # noqa: E402
+import sys  # noqa: E402
+import threading  # noqa: E402
+from datetime import datetime, timezone  # noqa: E402
+
+import numpy as np  # noqa: E402
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+# ---------------------------------------------------------------------------------------------- EDIT ON THE DAY
+# Match what check-submission expects. "auto": the dtype pandas.read_csv gives the CSV column (pandas itself if it
+# imports, else an emulation; the CSV wins over a disagreeing parquet copy): int64 -> int, float64 -> int when
+# integral, str/object -> the exact cell text. "str": always the exact text; "int": int(cell).
+ID_OUTPUT = "auto"
+ROWID_OUTPUT = "auto"         # same rule for rowid, from x_pred(.parquet/.csv)
+COLS = {
+    "catalog": {"item": ["itemID", "item_id", "item"],
+                "valid_from": ["valid_from", "validFrom"],
+                "valid_to": ["valid_to", "validTo"]},
+    "x_pred": {"rowid": ["rowid", "row_id", "rowID"],
+               "user": ["user_id", "userID", "user"],
+               "ts": ["timestamp", "ts", "time"]},
+    "events": {"event": ["event_id", "eventID"],
+               "user": ["user_id", "userID"],
+               "ts": ["timestamp", "ts", "time"],
+               "displayed": ["displayed_items", "displayed", "slate", "items"],
+               "clicked": ["clicked_item", "clicked", "click"]},
+}
+FILES = {
+    "catalog": ["catalog.csv", "catalogue.csv"],
+    "catalog_parquet": ["catalog.parquet", "catalogue.parquet"],       # only to read the itemID dtype
+    "x_pred": ["x_pred.csv"],
+    "x_pred_parquet": ["x_pred.parquet"],
+    "events": ["*.jsonl", "**/*.jsonl"],      # cumulative snapshots allowed: deduplicated by event_id
+    "round_config": ["round_config.json"],
+}
+SETTINGS = {
+    "budget_s": 200.0,       # model work stops BUDGET_S - MARGIN_S after import (venue: 240 s wall, loading included)
+    "margin_s": 20.0,
+    "early_s": 60.0,         # model / events not ready by then: start yielding fallback batches meanwhile,
+    "early_every_s": 2.0,    # one batch every this many seconds (so a late model still gets most rows)
+    "k_model": 50,           # lane A candidates per row (50 = the market sweep)
+    "k_pop": 10,             # + this many popular items valid at the row's time
+    "top_m": 256,
+    "model_chunk": 2048,
+    "recent_days": 7.0,      # popularity window (event clicks) for the fallback
+    "hist_len": 50,
+}
+NULLS = {"", "none", "null", "na", "n/a", "nan", "nat", "<na>", "-", "--"}
+# ------------------------------------------------------------------------------------------------------------------
+
+
+def log(msg):
+    print(f"[solution {time.time() - _T_IMPORT:6.1f}s] {msg}", file=sys.stderr, flush=True)
+
+
+def _settings():
+    s = dict(SETTINGS)
+    md = model_dir()
+    cp = os.path.join(md or HERE, "config.json")
+    if os.path.exists(cp):
+        try:
+            s.update(json.load(open(cp)).get("settings", {}))
+        except Exception as e:  # noqa: BLE001
+            log(f"config.json unreadable ({e}); defaults")
+    for k, v in list(s.items()):
+        ev = os.environ.get("SOLUTION_" + k.upper())
+        if ev is not None:
+            s[k] = type(v)(ev)
+    return s
+
+
+def model_dir():
+    """Folder holding model_meta.json: next to this file, a single sub-folder, or one level up."""
+    cands = [HERE] + sorted(d for d in glob.glob(os.path.join(HERE, "*")) if os.path.isdir(d)) + \
+        [os.path.dirname(HERE)]
+    for d in cands:
+        if os.path.exists(os.path.join(d, "model_meta.json")):
+            return d
+    return None
+
+
+# ------------------------------------------------------------------------------------------------- reading
+def norm_name(c):
+    """Header name for matching: BOM, whitespace and quotes stripped, lower case."""
+    return str(c).replace("\ufeff", "").strip().strip("\"'").strip().lower()
+
+
+def _pick(cols, names):
+    low = {}
+    for c in cols:
+        low.setdefault(norm_name(c), c)
+    for n in names:
+        if n in cols:
+            return n
+        if norm_name(n) in low:
+            return low[norm_name(n)]
+    return None
+
+
+def _find(data_dir, patterns):
+    out = []
+    for p in patterns:
+        for f in sorted(glob.glob(os.path.join(data_dir, p), recursive=True)):
+            if os.path.isfile(f) and f not in out:
+                out.append(f)
+    return out
+
+
+def read_csv_cols(path):
+    """{column: [cell text]} with the standard library (cells exactly as in the file)."""
+    with open(path, newline="", encoding="utf-8-sig", errors="replace") as fh:
+        head = fh.read(4096)
+        fh.seek(0)
+        sep = "\t" if head.count("\t") > head.count(",") else ","
+        r = csv.reader(fh, delimiter=sep)
+        hdr = [h.replace("\ufeff", "").strip().strip("\"'").strip() for h in next(r)]
+        cols = [[] for _ in hdr]
+        for row in r:
+            if not row:
+                continue
+            for j in range(len(hdr)):
+                cols[j].append(row[j] if j < len(row) else "")
+    return dict(zip(hdr, cols))
+
+
+def read_parquet_cols(path):
+    """{column: [text or None]} from a parquet file (pyarrow, else polars); numbers as their plain text."""
+    try:
+        import pyarrow.parquet as pq
+        t = pq.read_table(path)
+        cols = {c: t.column(c).to_pylist() for c in t.column_names}
+    except ImportError:
+        import polars as pl
+        df = pl.read_parquet(path)
+        cols = {c: df[c].to_list() for c in df.columns}
+
+    def txt(v):
+        if v is None:
+            return None
+        if isinstance(v, datetime):
+            return v.isoformat()
+        if isinstance(v, float) and v == v and v == int(v) and abs(v) < 1e18:
+            return str(int(v))
+        return str(v)
+    return {c: [txt(v) for v in vs] for c, vs in cols.items()}
+
+
+def read_cols(data_dir, csv_names, pq_names):
+    """CSV (canonical) if present, else the parquet copy. Returns (cols, csv path or None, parquet path or None)."""
+    fs, pq = _find(data_dir, csv_names), _find(data_dir, pq_names)
+    if fs:
+        return read_csv_cols(fs[0]), fs[0], (pq[0] if pq else None)
+    if pq:
+        log(f"!! no {csv_names[0]}: reading {os.path.basename(pq[0])}")
+        return read_parquet_cols(pq[0]), pq[0], pq[0]
+    raise FileNotFoundError(f"no {csv_names} / {pq_names} in {data_dir}; edit FILES")
+
+
+def is_null(v):
+    return v is None or (isinstance(v, float) and v != v) or (isinstance(v, str) and v.strip().lower() in NULLS)
+
+
+_INT_RE = re.compile(r"^[+-]?[0-9]+$", re.ASCII)            # ASCII digits only ('٥'.isdigit() is True)
+_WHOLE_FLOAT_RE = re.compile(r"^[+-]?[0-9]+\.0*$", re.ASCII)
+
+
+def id_key(v):
+    """Canonical id key: integers as int text ('007', 7, '7.0' -> '7'), other text stripped; null -> None."""
+    if is_null(v):
+        return None
+    if isinstance(v, bool):
+        return str(v)
+    if isinstance(v, int):
+        return str(v)
+    if isinstance(v, float):
+        return str(int(v)) if v == int(v) else repr(v)
+    s = str(v).strip()
+    if _INT_RE.match(s) or _WHOLE_FLOAT_RE.match(s):
+        return str(int(float(s))) if not _INT_RE.match(s) else str(int(s))
+    return s
+
+
+def _parquet_kind(path, col):
+    """'int' | 'str' | None: the column type in a parquet copy (pyarrow or polars, if importable)."""
+    if not path:
+        return None
+    try:
+        import pyarrow.parquet as pq
+        t = pq.read_schema(path).field(col).type
+        import pyarrow as pa
+        return "int" if pa.types.is_integer(t) else "float" if pa.types.is_floating(t) else "str" \
+            if pa.types.is_string(t) or pa.types.is_large_string(t) else None
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        import polars as pl
+        t = pl.read_parquet_schema(path)[col]
+        return "int" if t.is_integer() else "float" if t.is_float() else "str" if t == pl.Utf8 else None
+    except Exception:  # noqa: BLE001
+        return None
+
+
+PANDAS_NA = {"", "#N/A", "#N/A N/A", "#NA", "-1.#IND", "-1.#QNAN", "-NaN", "-nan", "1.#IND", "1.#QNAN", "<NA>",
+             "N/A", "NA", "NULL", "NaN", "None", "n/a", "nan", "null"}
+_FLOAT_RE = re.compile(r"^[+-]?([0-9]+\.?[0-9]*|\.[0-9]+)([eE][+-]?[0-9]+)?$", re.ASCII)
+
+
+def emulate_pandas_kind(cells):
+    """What pandas.read_csv would infer for this column: 'int' (int64: every non-null cell is ASCII integer text
+    after strip, leading zeros / '+' allowed, no NA), 'float' (numbers, or ints with an NA), else 'str'."""
+    n_null, all_int, all_num, n = 0, True, True, 0
+    for c in cells:
+        s = "" if c is None else str(c).strip()
+        if s in PANDAS_NA:
+            n_null += 1
+            continue
+        n += 1
+        if not _INT_RE.match(s):
+            all_int = False
+            if not _FLOAT_RE.match(s) and s.lower() not in ("inf", "-inf", "+inf"):
+                all_num = False
+                break
+    if n == 0:
+        return "float"
+    if all_int and not n_null:
+        return "int"
+    return "float" if all_num else "str"
+
+
+def pandas_kind(path, col):
+    """dtype pandas.read_csv gives column `col` of `path` -> 'int' | 'float' | 'str'; None if pandas is missing."""
+    try:
+        import pandas as pd
+    except Exception:  # noqa: BLE001
+        return None
+    try:
+        s = pd.read_csv(path, usecols=lambda c: norm_name(c) == norm_name(col), encoding="utf-8-sig").iloc[:, 0]
+        k = s.dtype.kind
+        if k == "O":  # object: Python ints beyond int64 stay ints in pandas (review 3, item 1)
+            vals = s.dropna()
+            if len(vals) and all(isinstance(v, int) and not isinstance(v, bool) for v in vals):
+                return "int"
+        return "int" if k in "iu" else "float" if k == "f" else "str"
+    except Exception as e:  # noqa: BLE001
+        log(f"pandas could not read {os.path.basename(path)}:{col} ({type(e).__name__}: {e}); emulating it")
+        return None
+
+
+def column_kind(cells, mode, csv_path=None, col=None, parquet_kind=None, what="itemID"):
+    """The kind of the id column as the grader (pandas on the canonical CSV) most likely holds it. Forced 'str' /
+    'int' (ID_OUTPUT) wins; then pandas on the CSV, else its emulation; the CSV beats a disagreeing parquet copy."""
+    if mode in ("str", "int"):
+        return mode
+    if csv_path:
+        k = pandas_kind(csv_path, col)
+        src = "pandas"
+        if k is None:
+            k, src = emulate_pandas_kind(cells), "emulated pandas"
+        if parquet_kind and parquet_kind != k:
+            log(f"!! {what}: parquet copy says {parquet_kind}, {src} on the CSV says {k}: the CSV wins")
+        log(f"{what}: kind {k} ({src} on {os.path.basename(csv_path)})")
+        return k
+    return parquet_kind or emulate_pandas_kind(cells)
+
+
+def to_value(cell, kind):
+    """A cell as the grader holds it: int64 -> int; float64 -> int if integral else float; str -> the exact text."""
+    if kind == "int":
+        return int(cell.strip())
+    if kind == "float":
+        f = float(cell.strip())
+        return int(f) if f.is_integer() else f
+    return cell if isinstance(cell, str) else str(cell)
+
+
+def out_values(cells, kind, what="itemID"):
+    """(kind, values to yield) for these (non-null) cells. Never raises: a cell that does not convert -> the whole
+    column as exact text, logged. Two different cells with the same value (007 and 7 -> 7) are logged loudly."""
+    if kind in ("int", "float"):
+        try:
+            vals = [to_value(c, kind) for c in cells]
+        except (ValueError, TypeError, AttributeError) as e:
+            log(f"!! {what}: {kind} conversion failed ({e}); yielding the exact text of each cell (str)")
+            kind, vals = "str", None
+    if kind not in ("int", "float"):
+        kind, vals = "str", [to_value(c, "str") for c in cells]
+    first, n_coll = {}, 0
+    for c, v in zip(cells, vals):
+        if first.setdefault(v, c) != c:
+            n_coll += 1
+    if n_coll:
+        log(f"!! {what}: {n_coll} different cells share a yielded value (e.g. '007' and '7' -> 7 as {kind})")
+    return kind, vals
+
+
+_LO, _FAR = 631152000.0, 4102444800.0          # 1990-01-01, 2100-01-01
+
+
+def _num_s(x):
+    """A number -> epoch seconds, unit decided PER VALUE: the first of s / ms / us / ns that lands in 1990-2100;
+    beyond 2100 in every unit (9999-12-31 placeholders) -> +inf (open-ended); small values stay seconds."""
+    if x != x:
+        return float("nan")
+    if x in (float("inf"), float("-inf")):
+        return x
+    for d in (1.0, 1e3, 1e6, 1e9):
+        y = x / d
+        if _LO <= y <= _FAR:
+            return y
+    return float("inf") if x > _FAR else x
+
+
+def _iso(s):
+    try:
+        v = s[:-1] + "+00:00" if s[-1:] in "Zz" else s
+        d = datetime.fromisoformat(v)
+    except ValueError:
+        for fmt in ("%Y-%m-%d %H:%M:%S", "%Y/%m/%d %H:%M:%S", "%d/%m/%Y %H:%M:%S", "%Y-%m-%d"):
+            try:
+                d = datetime.strptime(s[:19], fmt)
+                break
+            except ValueError:
+                d = None
+        if d is None:
+            return float("nan")
+    if d.tzinfo is None:
+        d = d.replace(tzinfo=timezone.utc)
+    try:
+        x = d.timestamp()
+    except (OverflowError, OSError, ValueError):
+        return float("inf")
+    return float("inf") if x > _FAR else x
+
+
+def to_seconds(values):
+    """Per value: numbers (s / ms / us / ns), numeric text, ISO text; null tokens / unparseable -> nan."""
+    cache, out = {}, np.empty(len(values), np.float64)
+    for k, v in enumerate(values):
+        if is_null(v):
+            out[k] = np.nan
+        elif isinstance(v, (int, float)) and not isinstance(v, bool):
+            out[k] = _num_s(float(v))
+        else:
+            s = str(v).strip()
+            r = cache.get(s)
+            if r is None:
+                try:
+                    r = _num_s(float(s))
+                except ValueError:
+                    r = _iso(s)
+                cache[s] = r
+            out[k] = r
+    return out
+
+
+class Catalog:
+    """Unique items (key -> index), the yielded value per item, and merged validity windows per item.
+    valid(ci, t) is vectorised (searchsorted over window starts), valid1 is the scalar check used by the Guard."""
+
+    def __init__(self, cols, id_mode="auto", parquet_kind=None, csv_path=None):
+        names = list(cols)
+        c = COLS["catalog"]
+        ci, cf, ct = _pick(names, c["item"]), _pick(names, c["valid_from"]), _pick(names, c["valid_to"])
+        if ci is None:
+            raise ValueError(f"catalog: no item column among {c['item']} (columns {names}); edit COLS")
+        raw = cols[ci]
+        m = len(raw)
+        vf = to_seconds(cols[cf]) if cf else np.full(m, np.nan)
+        vt = to_seconds(cols[ct]) if ct else np.full(m, np.nan)
+        vf = np.where(np.isnan(vf), -np.inf, vf)            # empty valid_from: always
+        vt = np.where(np.isnan(vt), np.inf, vt)             # empty valid_to: open-ended
+        self.cols_used = {"item": ci, "valid_from": cf, "valid_to": ct}
+        self.index, self.keys, cells, wi = {}, [], [], []
+        for k, cell in enumerate(raw):
+            key = id_key(cell)
+            if key is None:
+                wi.append(-1)
+                continue
+            j = self.index.get(key)
+            if j is None:
+                j = self.index[key] = len(self.keys)
+                self.keys.append(key)
+                cells.append(cell)
+            wi.append(j)
+        self.n = len(self.keys)
+        if not self.n:
+            raise ValueError("catalog: no items")
+        kind = column_kind(raw, id_mode, csv_path, ci, parquet_kind, "itemID")
+        self.kind, self.out = out_values(cells, kind, "itemID")
+        self.out_set = set(self.out)
+        wi = np.array(wi, np.int64)
+        keep = (wi >= 0) & (vf < vt)
+        self.rows, self.n_windows_raw = m, int(keep.sum())
+        self._windows(wi[keep], vf[keep], vt[keep])
+
+    def _windows(self, it, f, e):
+        o = np.lexsort((f, it))
+        it, f, e = it[o], f[o], e[o]
+        mi, mf, me = [], [], []
+        for a, b, c in zip(it.tolist(), f.tolist(), e.tolist()):     # merge overlapping / touching windows
+            if mi and mi[-1] == a and b <= me[-1]:
+                if c > me[-1]:
+                    me[-1] = c
+            else:
+                mi.append(a)
+                mf.append(b)
+                me.append(c)
+        self.w_item = np.array(mi, np.int64)
+        self.w_f = np.array(mf, np.float64)
+        self.w_e = np.array(me, np.float64)
+        self.U = np.unique(self.w_f)
+        self.R = len(self.U) + 1
+        self.w_key = self.w_item * self.R + np.searchsorted(self.U, self.w_f, "right")
+        self.w_off = np.searchsorted(self.w_item, np.arange(self.n + 1))
+        self.w_f_list, self.w_e_list, self.w_off_list = mf, me, self.w_off.tolist()
+
+    def valid(self, ci, t):
+        """ci: item indices (any shape; -1 = not in the catalogue), t: broadcastable times -> bool."""
+        ci, t = np.broadcast_arrays(np.asarray(ci, np.int64), np.asarray(t, np.float64))
+        if not len(self.w_key):
+            return np.zeros(ci.shape, bool)
+        q = ci * self.R + np.searchsorted(self.U, t, "right")
+        pos = np.searchsorted(self.w_key, q, "right") - 1
+        pc = np.clip(pos, 0, len(self.w_key) - 1)
+        return (ci >= 0) & (ci < self.n) & (pos >= 0) & (self.w_item[pc] == ci) & (t < self.w_e[pc])
+
+    def valid1(self, ci, t):
+        if ci < 0 or ci >= self.n:
+            return False
+        a, b = self.w_off_list[ci], self.w_off_list[ci + 1]
+        if a == b:
+            return False
+        j = bisect.bisect_right(self.w_f_list, t, a, b) - 1
+        return j >= a and t < self.w_e_list[j]
+
+    def first_valid_by_time(self, rank):
+        """Sweep line over window edges: (edges T, best[k] = the item with the lowest rank valid on [T[k], T[k+1]),
+        -1 if none). rank: (n,) popularity rank per item (lower = better)."""
+        ev = sorted([(f, 1, i) for i, f in zip(self.w_item.tolist(), self.w_f_list)] +
+                    [(e, -1, i) for i, e in zip(self.w_item.tolist(), self.w_e_list) if e != float("inf")])
+        T = np.unique(np.array([x[0] for x in ev], np.float64)) if ev else np.zeros(0)
+        best = np.full(len(T), -1, np.int64)
+        active = [0] * self.n
+        heap, k, rk = [], 0, rank.tolist()
+        for j, tt in enumerate(T.tolist()):
+            while k < len(ev) and ev[k][0] == tt:
+                _, s, i = ev[k]
+                active[i] += s
+                if s > 0 and active[i] == 1:
+                    heapq.heappush(heap, (rk[i], i))
+                k += 1
+            while heap and active[heap[0][1]] <= 0:
+                heapq.heappop(heap)
+            best[j] = heap[0][1] if heap else -1
+        return T, best
+
+
+def read_catalog(data_dir, id_mode=None):
+    cols, f, pq = read_cols(data_dir, FILES["catalog"], FILES["catalog_parquet"])
+    ci = _pick(list(cols), COLS["catalog"]["item"])
+    mode = id_mode or ID_OUTPUT
+    pk = _parquet_kind(pq, ci) if (pq and ci and mode == "auto") else None
+    return Catalog(cols, mode, pk, f if f != pq else None), f
+
+
+def _round_ref_time(data_dir):
+    fs = _find(data_dir, FILES["round_config"])
+    if not fs:
+        return None
+    try:
+        cfg = json.load(open(fs[0]))
+    except Exception:  # noqa: BLE001
+        return None
+    found = []
+
+    def walk(o):
+        if isinstance(o, dict):
+            for k, v in o.items():
+                if re.search(r"(ref|now|cutoff|start|time|ts|date)", str(k), re.I) and not isinstance(v, (dict, list)):
+                    found.append(v)
+                walk(v)
+        elif isinstance(o, list):
+            for v in o:
+                walk(v)
+    walk(cfg)
+    for v in found:
+        x = to_seconds([v])[0]
+        if np.isfinite(x) and _LO <= x <= _FAR:
+            return float(x)
+    return None
+
+
+def read_x_pred(data_dir, id_mode=None):
+    cols, xf, pqf = read_cols(data_dir, FILES["x_pred"], FILES["x_pred_parquet"])
+    names = list(cols)
+    c = COLS["x_pred"]
+    cr, cu, ct = _pick(names, c["rowid"]), _pick(names, c["user"]), _pick(names, c["ts"])
+    n = len(next(iter(cols.values()))) if cols else 0
+    if cr is None:
+        log(f"!! x_pred has no rowid column among {c['rowid']} (columns {names}): using the 0-based row number")
+        cells = [str(i) for i in range(n)]
+    else:
+        cells = cols[cr]
+    keep = [i for i, v in enumerate(cells) if not is_null(v)]
+    if len(keep) < n:
+        log(f"!! {n - len(keep)} x_pred rows with a null rowid are SKIPPED (no rowid to yield)")
+    mode = id_mode or ROWID_OUTPUT
+    pk = _parquet_kind(pqf, cr) if (pqf and cr and mode == "auto") else None
+    kind = column_kind(cells, mode, xf if (xf != pqf and cr) else None, cr, pk, "rowid")
+    kind, rowout = out_values([cells[i] for i in keep], kind, "rowid")
+    n_dup = len(rowout) - len(set(rowout))
+    if n_dup:
+        log(f"!! {n_dup} x_pred rows repeat a rowid VALUE (as {kind}: e.g. '1' and '01'): only the first is yielded")
+    users = [id_key(cols[cu][i]) for i in keep] if cu else [None] * len(keep)
+    t = to_seconds([cols[ct][i] for i in keep]) if ct else np.full(len(keep), np.nan)
+    bad = ~np.isfinite(t)
+    if bad.any():
+        ref = _round_ref_time(data_dir)
+        fill = ref if ref is not None else (float(np.median(t[~bad])) if (~bad).any() else None)
+        if fill is None:
+            fill = float(np.nanmax(np.where(np.isfinite(t), t, np.nan))) if np.isfinite(t).any() else 0.0
+        log(f"!! {int(bad.sum())} x_pred rows without a usable timestamp: using "
+            f"{'round_config reference' if ref is not None else 'the median'} {fill}")
+        t = np.where(bad, fill, t)
+    return {"rowout": rowout, "user": users, "t": t, "kind": kind, "file": xf,
+            "cols_used": {"rowid": cr, "user": cu, "ts": ct}, "skipped_null_rowid": n - len(keep)}
+
+
+def _list_items(v):
+    if v is None:
+        return []
+    if isinstance(v, (list, tuple)):
+        return [id_key(x) for x in v if id_key(x) is not None]
+    s = str(v).strip()
+    if s.startswith("["):
+        try:
+            return _list_items(json.loads(s))
+        except ValueError:
+            pass
+    return [id_key(x) for x in re.split(r"[\s,;|\[\]'\"]+", s) if id_key(x) is not None]
+
+
+def read_events(paths):
+    """Event JSONL (event_id, user_id, timestamp, displayed_items, clicked_item) from files / folders; cumulative
+    snapshots deduplicated by event_id (first copy kept). Returns dict of lists (keys: text ids) + info."""
+    files = []
+    for p in paths:
+        files += [p] if os.path.isfile(p) else _find(p, FILES["events"])
+    seen, ev, us, ts, disp, clk = set(), [], [], [], [], []
+    cols, n_bad, n_dup = None, 0, 0
+    for f in files:
+        with open(f, encoding="utf-8-sig", errors="replace") as fh:
+            for line in fh:
+                if not line.strip():
+                    continue
+                try:
+                    r = json.loads(line)
+                except ValueError:
+                    n_bad += 1
+                    continue
+                if not isinstance(r, dict):
+                    n_bad += 1
+                    continue
+                if cols is None or any(v is not None and v not in r for v in cols.values()):
+                    c = COLS["events"]
+                    cols = {k: _pick(list(r), c[k]) for k in c}
+                e = r.get(cols["event"]) if cols["event"] else None
+                if e is not None:
+                    if e in seen:
+                        n_dup += 1
+                        continue
+                    seen.add(e)
+                ev.append(e)
+                us.append(id_key(r.get(cols["user"])) if cols["user"] else None)
+                ts.append(r.get(cols["ts"]) if cols["ts"] else None)
+                disp.append(_list_items(r.get(cols["displayed"])) if cols["displayed"] else [])
+                clk.append(id_key(r.get(cols["clicked"])) if cols["clicked"] else None)
+    info = {"files": files, "events": len(ev), "duplicates": n_dup, "bad_lines": n_bad, "cols": cols}
+    return {"event": ev, "user": us, "t": to_seconds(ts), "displayed": disp, "clicked": clk}, info
+
+
+# ------------------------------------------------------------------------------------------------- guard
+class Guard:
+    """The yield path: one item per rowid, never the same yielded rowid value twice, every item in the catalogue and
+    valid at the row's time. emit() tries the ranked keys, then the precomputed fallback, then a scan in popularity
+    order; only when NO catalogue item is valid at that time does it yield a (catalogue) item that is not valid."""
+
+    def __init__(self, cat, seen=None):
+        self.cat = cat
+        self.seen = set(seen or ())
+        self.n = {"model": 0, "next_best": 0, "fallback": 0, "rescan": 0, "none_valid": 0, "dup_skipped": 0}
+
+    def emit(self, rowout, t, ranked, fb_ci, state):
+        """O(1) per row (plus the ranked keys): state = Solver.state (pop order, per-row fallback, the sweep's edges
+        T / best item per interval, the item used where nothing is valid)."""
+        if rowout in self.seen:
+            self.n["dup_skipped"] += 1
+            return None
+        ci = -1
+        for j, key in enumerate(ranked or ()):
+            c = self.cat.index.get(key, -1) if key is not None else -1
+            if self.cat.valid1(c, t):
+                ci = c
+                self.n["model" if j == 0 else "next_best"] += 1
+                break
+        if ci < 0 and self.cat.valid1(fb_ci, t):
+            ci = fb_ci
+            self.n["fallback"] += 1
+        if ci < 0:                                 # the interval's best item (cached by the sweep), O(log edges)
+            _, _, T, best, none_ci = state
+            k = bisect.bisect_right(T, t) - 1
+            b = best[k] if k >= 0 else -1
+            if b >= 0 and self.cat.valid1(b, t):
+                ci = b
+                self.n["rescan"] += 1
+            else:
+                ci = none_ci                       # nothing valid at this time: a catalogue item, scores 0
+                self.n["none_valid"] += 1
+        item = self.cat.out[ci]
+        assert item in self.cat.out_set
+        self.seen.add(rowout)
+        return item
+
+
+# ------------------------------------------------------------------------------------------------- solver
+def _hook():
+    p = os.path.join(HERE, "_test_hook.py")         # tests only; never in a model.zip
+    if not os.path.exists(p):
+        return None
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("_solution_test_hook", p)
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    log("TEST HOOK loaded")
+    return m
+
+
+class Solver:
+    def __init__(self, data_dir, s):
+        self.s, self.data_dir = s, data_dir
+        self.deadline = _T_IMPORT + float(s["budget_s"]) - float(s["margin_s"])
+        self.early = _T_IMPORT + float(s["early_s"])
+        self.hook = _hook()
+        self.mdir = model_dir()
+        t = time.time()
+        self.cat, _ = read_catalog(data_dir)
+        self.x = read_x_pred(data_dir)
+        log(f"catalog {self.cat.n} items, {self.cat.rows} rows -> {len(self.cat.w_item)} merged windows, ids as "
+            f"{self.cat.kind}; x_pred {len(self.x['rowout'])} rows, rowids as {self.x['kind']} "
+            f"({time.time() - t:.1f}s)")
+        self.model_keys, self.k2d, self.d2c = [], {}, np.zeros(0, np.int64)
+        if self.mdir:
+            ip = os.path.join(self.mdir, "item_ids.json")
+            if os.path.exists(ip):
+                self.model_keys = json.load(open(ip))
+                self.k2d = {k: i for i, k in enumerate(self.model_keys)}
+                self.d2c = np.array([self.cat.index.get(k, -1) for k in self.model_keys], np.int64)
+        self.hu = {}
+        t = time.time()
+        self._set_popularity(None)
+        log(f"fallback for {len(self.state[1])} rows, {len(self.state[2])} window edges, "
+            f"{int((self.state[1] < 0).sum())} rows at a time with no valid item ({time.time() - t:.2f}s)")
+
+    # popularity: event clicks (recent window, then all), build-time popular.json, catalogue order
+    def _set_popularity(self, evs):
+        n = self.cat.n
+        recent, total = np.zeros(n), np.zeros(n)
+        if evs is not None and len(evs["clicked"]):
+            ci = np.array([self.cat.index.get(k, -1) if k is not None else -1 for k in evs["clicked"]], np.int64)
+            ts = evs["t"]
+            ok = ci >= 0
+            np.add.at(total, ci[ok], 1)
+            fin = np.isfinite(ts) & ok
+            if fin.any():
+                rec = fin & (ts >= ts[fin].max() - float(self.s["recent_days"]) * 86400)
+                np.add.at(recent, ci[rec], 1)
+        build = np.full(n, 1e9)
+        pp = os.path.join(self.mdir, "popular.json") if self.mdir else ""
+        if pp and os.path.exists(pp):
+            for r, k in enumerate(json.load(open(pp))):
+                j = self.cat.index.get(k, -1)
+                if j >= 0:
+                    build[j] = min(build[j], r)
+        pop_ci = np.lexsort((np.arange(n), build, -total, -recent)).astype(np.int64)
+        rank = np.empty(n, np.int64)
+        rank[pop_ci] = np.arange(n)
+        T, best = self.cat.first_valid_by_time(rank)
+        k = np.searchsorted(T, self.x["t"], "right") - 1
+        fb = np.where(k >= 0, best[np.clip(k, 0, max(len(best) - 1, 0))] if len(best) else -1, -1)
+        self.state = (pop_ci, fb, T.tolist(), best.tolist(), int(pop_ci[0]))   # one atomic swap (worker refresh)
+
+    def _histories(self, evs):
+        """Per-user click arrays (dense model ids, seconds), for as-of histories."""
+        hu = {}
+        if not self.k2d:
+            return hu
+        rows = [(u, self.k2d.get(c, -1), t) for u, c, t in zip(evs["user"], evs["clicked"], evs["t"].tolist())
+                if c is not None and u is not None and t == t]
+        rows = sorted((r for r in rows if r[1] >= 0), key=lambda r: (r[0], r[2]))
+        a = 0
+        for b in range(1, len(rows) + 1):
+            if b == len(rows) or rows[b][0] != rows[a][0]:
+                hu[rows[a][0]] = (np.array([r[1] for r in rows[a:b]], np.int64),
+                                  np.array([r[2] for r in rows[a:b]], np.float64))
+                a = b
+        return hu
+
+    def history(self, u, t):
+        h = self.hu.get(u)
+        if h is None:
+            return []
+        e = int(np.searchsorted(h[1], t, side="left"))         # clicks strictly before the row's time
+        a = max(0, e - int(self.s["hist_len"]))
+        return [(int(i), int(x), 1) for i, x in zip(h[0][a:e], h[1][a:e])]
+
+    def _work(self, box):
+        """Worker: events -> popularity + histories, then the model. Never raises."""
+        try:
+            if self.hook is not None and getattr(self.hook, "EVENTS_DELAY_S", 0):
+                time.sleep(self.hook.EVENTS_DELAY_S)
+            t = time.time()
+            evs, info = read_events([self.data_dir])
+            log(f"events: {info['events']} ({info['duplicates']} duplicate event_ids dropped, {info['bad_lines']} "
+                f"bad lines) from {[os.path.basename(f) for f in info['files']]} cols {info['cols']} "
+                f"({time.time() - t:.1f}s)")
+            if info["events"]:
+                self._set_popularity(evs)
+                self.hu = self._histories(evs)
+        except Exception as e:  # noqa: BLE001
+            log(f"events unusable ({type(e).__name__}: {e}); cold start, build-time popularity")
+        try:
+            t = time.time()
+            if self.hook is not None and getattr(self.hook, "LOAD_DELAY_S", 0):
+                time.sleep(self.hook.LOAD_DELAY_S)
+            if not self.mdir:
+                raise FileNotFoundError("no model_meta.json next to solution.py, in a sub-folder or one level up")
+            if self.mdir not in sys.path:
+                sys.path.insert(0, self.mdir)
+            import venue_offer as vo
+            box["model"] = vo.load_native(self.mdir)
+            log(f"model loaded in {time.time() - t:.1f}s ({box['model'].n_items} items) from {self.mdir}")
+        except BaseException as e:  # noqa: BLE001  (ImportError: lightgbm / offer missing)
+            box["err"] = f"{type(e).__name__}: {e}"
+
+    def score_rows(self, m, idx):
+        """Ranked candidate keys (best first, valid at the row's time only) for rows idx; [] = use the fallback."""
+        t = self.x["t"][idx]
+        users = [self.x["user"][i] for i in idx]
+        hs = [self.history(u, tt) for u, tt in zip(users, t)]
+        cand = m.candidates(hs, int(self.s["k_model"]))
+        kp = int(self.s["k_pop"])
+        if kp and len(self.d2c):                           # popular items valid now, known to the model
+            top = self.state[0][: int(self.s["top_m"])]
+            c2d = np.full(self.cat.n, -1, np.int64)
+            c2d[self.d2c[self.d2c >= 0]] = np.flatnonzero(self.d2c >= 0)
+            td = c2d[top]
+            V = self.cat.valid(top[None, :], t[:, None]) & (td >= 0)[None, :]
+            o = np.argsort(~V, axis=1, kind="stable")[:, :kp]
+            cand = np.hstack([cand, np.where(np.take_along_axis(V, o, 1), td[o], -1)])
+        p = np.asarray(m.score(hs, cand), np.float64)
+        inr = (cand >= 0) & (cand < len(self.d2c))
+        ci = np.where(inr, self.d2c[np.where(inr, cand, 0)], -1) if len(self.d2c) else np.full(cand.shape, -1)
+        valid = self.cat.valid(ci, t[:, None])
+        if self.hook is not None and hasattr(self.hook, "scores"):
+            p = self.hook.scores(p, valid)
+        p = np.where(valid & np.isfinite(p), p, -np.inf)       # greedy lane A over VALID candidates only
+        o = np.argsort(-p, axis=1, kind="stable")[:, :3]
+        out = [[self.model_keys[cand[r, j]] for j in o[r] if np.isfinite(p[r, j])] for r in range(len(idx))]
+        if self.hook is not None and hasattr(self.hook, "ranked"):
+            out = self.hook.ranked(out, self, idx)
+        return out
+
+    def run(self, batch_size):
+        """Never raises after the first yield: any error -> log, then the fallback for every row not yet yielded."""
+        self.yielded = set()
+        try:
+            for b in self._run(batch_size):
+                self.yielded.update(r for r, _ in b)
+                yield b
+        except Exception as e:  # noqa: BLE001
+            import traceback
+            log(f"!! {type(e).__name__}: {e} after {len(self.yielded)} yielded rows; fallback for the rest\n"
+                + traceback.format_exc()[-1500:])
+            yield from self._rescue(batch_size)
+
+    def _rescue(self, batch_size):
+        guard = Guard(self.cat, self.yielded)
+        t, rowout, pending, n_fail = self.x["t"], self.x["rowout"], [], 0
+        for r in range(len(rowout)):
+            try:
+                st = self.state
+                item = guard.emit(rowout[r], t[r], None, int(st[1][r]), st)
+                if item is not None:
+                    pending.append((rowout[r], item))
+            except Exception:  # noqa: BLE001
+                n_fail += 1
+            if len(pending) >= batch_size:
+                yield pending
+                pending = []
+        if pending:
+            yield pending
+        log(f"rescue done: {len(guard.seen)} rows covered, {n_fail} rows failed, picks {guard.n}")
+
+    def _run(self, batch_size):
+        n = len(self.x["rowout"])
+        t, rowout = self.x["t"], self.x["rowout"]
+        guard = Guard(self.cat)
+        done = np.zeros(n, bool)
+        pending = []
+
+        def emit(rows, ranked=None):
+            nonlocal pending
+            st = self.state
+            if self.hook is not None and hasattr(self.hook, "emit_fail") and self.hook.emit_fail(len(guard.seen)):
+                raise RuntimeError("test hook: emit failure")
+            for j, r in enumerate(rows):
+                item = guard.emit(rowout[r], t[r], ranked[j] if ranked else None, int(st[1][r]), st)
+                done[r] = True
+                if item is not None:
+                    pending.append((rowout[r], item))
+
+        box = {}
+        worker = threading.Thread(target=self._work, args=(box,), daemon=True)
+        worker.start()
+        tail = n                                              # early fallback batches come from the end
+        while worker.is_alive():
+            now = time.time()
+            if now >= self.deadline:
+                log("deadline while events / model were loading: fallback for everything left")
+                break
+            if now < self.early:
+                worker.join(timeout=min(0.5, self.early - now))
+                continue
+            if tail == 0:
+                worker.join(timeout=0.5)
+                continue
+            a = max(0, tail - batch_size)
+            emit(range(a, tail))
+            tail = a
+            if pending:
+                yield pending
+                pending = []
+            worker.join(timeout=float(self.s["early_every_s"]))
+        if tail < n:
+            log(f"{n - tail} rows yielded with the fallback while events / model were loading")
+        model = box.get("model") if not worker.is_alive() else None
+        if not worker.is_alive() and "err" in box:
+            log(f"MODEL UNAVAILABLE ({box['err']}); fallback for every row")
+        rest = np.flatnonzero(~done)
+        hu = self.hu                                # snapshot: the worker may still rebind self.hu
+        warm = np.array([(hu.get(u) is not None and hu[u][1][0] < tt) for u, tt in
+                         zip([self.x["user"][i] for i in rest], t[rest])], bool) if len(rest) else np.zeros(0, bool)
+        order = np.r_[rest[warm], rest[~warm]]     # warm users first: the model gains most there
+        log(f"rows left {len(order)} (warm {int(warm.sum())}); deadline in {self.deadline - time.time():.0f}s")
+        per_row, pos, n_model_rows, model_ok = None, 0, 0, model is not None
+        chunk0 = min(256, int(self.s["model_chunk"]))
+        while pos < len(order):
+            left = self.deadline - time.time()
+            size = chunk0 if per_row is None else int(self.s["model_chunk"])
+            if per_row:
+                size = max(64, min(size, int((left - 5.0) / (1.5 * per_row))))
+            idx = order[pos:pos + size]
+            ranked = None
+            need = (per_row or 0) * len(idx) * 1.5
+            if model_ok and left > max(need, 5.0):
+                ranked, err, dt = self._timed(model, idx, left)
+                if ranked is None:
+                    log(f"model stopped: {err}; fallback for the remaining {len(order) - pos} rows")
+                    model_ok = False
+                else:
+                    pr = dt / max(len(idx), 1)
+                    per_row = pr if per_row is None else max(per_row, pr)
+                    n_model_rows += len(idx)
+            elif model_ok:
+                log(f"deadline: fallback for the remaining {len(order) - pos} rows ({left:.1f}s left)")
+                model_ok = False
+            for b0 in range(0, len(idx), batch_size):
+                emit(idx[b0:b0 + batch_size], ranked[b0:b0 + batch_size] if ranked else None)
+                while len(pending) >= batch_size:
+                    yield pending[:batch_size]
+                    pending = pending[batch_size:]
+            pos += len(idx)
+        if pending:
+            yield pending
+        self.stats = dict(guard.n, rows=len(guard.seen), model_rows=n_model_rows)
+        log(f"done: {len(guard.seen)} rows, model-scored {n_model_rows}, picks {guard.n}")
+
+    def _timed(self, model, idx, left):
+        """Score in a worker thread; give up (keep the fallback) if it would run past the deadline."""
+        box = {}
+
+        def work():
+            try:
+                if self.hook is not None and getattr(self.hook, "BATCH_DELAY_S", 0):
+                    time.sleep(self.hook.BATCH_DELAY_S)
+                box["r"] = self.score_rows(model, idx)
+            except Exception as e:  # noqa: BLE001
+                box["e"] = f"{type(e).__name__}: {e}"
+
+        t = time.time()
+        th = threading.Thread(target=work, daemon=True)
+        th.start()
+        th.join(timeout=max(left, 0.0))
+        dt = time.time() - t
+        if th.is_alive():
+            return None, f"chunk of {len(idx)} rows still running at the deadline", dt
+        if "e" in box:
+            return None, box["e"], dt
+        return box["r"], None, dt
+
+
+def predict(data_dir, batch_size=256):
+    """Generator: yields lists of (rowid, itemID), one item for every row of x_pred.csv, each rowid once."""
+    s = _settings()
+    log(f"predict({data_dir!r}, batch_size={batch_size}) settings {s}")
+    try:
+        solver = Solver(data_dir, s)
+    except Exception as e:  # noqa: BLE001  (no / empty catalogue, no x_pred): nothing valid can be yielded
+        log(f"!! CANNOT START ({type(e).__name__}: {e}): yielding nothing")
+        return
+    yield from solver.run(int(batch_size))
