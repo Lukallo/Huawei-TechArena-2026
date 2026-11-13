@@ -263,6 +263,10 @@ def pandas_kind(path, col):
     try:
         s = pd.read_csv(path, usecols=lambda c: norm_name(c) == norm_name(col), encoding="utf-8-sig").iloc[:, 0]
         k = s.dtype.kind
+        if k == "O":  # object: Python ints beyond int64 stay ints in pandas (review 3, item 1)
+            vals = s.dropna()
+            if len(vals) and all(isinstance(v, int) and not isinstance(v, bool) for v in vals):
+                return "int"
         return "int" if k in "iu" else "float" if k == "f" else "str"
     except Exception as e:  # noqa: BLE001
         log(f"pandas could not read {os.path.basename(path)}:{col} ({type(e).__name__}: {e}); emulating it")
