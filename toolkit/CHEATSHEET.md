@@ -90,7 +90,7 @@ chosen | a click on the pooled slate). **Final = the AVERAGE of the 4 round scor
 = 0. Several teams offering the same item **each** get full credit, so the policy is **plain greedy lane A**. Only the
 last upload before each deadline counts.
 
-Code: release tag **`<TAG>`** (= `venue-v2.1`), `venue/solution/`. Luka types every VM command. **No agent on the
+Code: release tag **`venue-v2.1`** (= main 846aeec9), `venue/solution/`. Luka types every VM command. **No agent on the
 VM.** `<…>` = fill in on the day. **→ D#** points at page 3b. `CHECK PASS` = safe to submit. `CHECK FAIL` = never
 submit; send the previous `model.zip` instead.
 
@@ -103,8 +103,8 @@ in a Python that has no polars** (the zip does not need it; the scoring image ha
 ### Part 1 — get the code onto the VM (S1–S7). The VM has no GitHub access: the tarball is the only path.
 
 **S1. Laptop, Git Bash in the repo clone:**
-`git fetch origin --tags && bash venue/make_tarball.sh --ref <TAG> ~/tk_venue.tgz`
-→ `bundle … md5 <M>  version: <sha> <TAG>`, and `~/tk_venue.tgz.md5` next to it.
+`git fetch origin --tags && bash venue/make_tarball.sh --ref venue-v2.1 ~/tk_venue.tgz`
+→ `bundle … md5 <M>  version: <sha> venue-v2.1`, and `~/tk_venue.tgz.md5` next to it.
 
 **S2. Laptop, same Git Bash:**
 `scp -P <PORT> -i ~/.ssh/techarena_ed25519 ~/tk_venue.tgz ~/tk_venue.tgz.md5 <USER>@<IP>:~/`
@@ -117,11 +117,11 @@ in a Python that has no polars** (the zip does not need it; the scoring image ha
 
 **S5. Unpack and verify** (one line):
 `cd ~ && md5sum -c tk_venue.tgz.md5 && tar -xzf tk_venue.tgz && cd ~/tk && md5sum -c --quiet MANIFEST.md5 && cat VERSION`
-→ `tk_venue.tgz: OK`, then nothing from the second check (silent = good), then `<sha> <TAG> <date>`.
+→ `tk_venue.tgz: OK`, then nothing from the second check (silent = good), then `<sha> venue-v2.1 <date>`.
 `FAILED` anywhere → scp again (S2).
 
 **S6. Fingerprint:** `grep -v '  VERSION$' MANIFEST.md5 | md5sum`
-→ **`<FINGERPRINT>`** (build-independent). Any other value = wrong code: stop, rebuild the tarball (S1).
+→ **`a5dcd7976da0130e1ce74b368d0a38f0`** (build-independent). Any other value = wrong code: stop, rebuild the tarball (S1).
 
 **S7. The organisers' Python — before ANYTHING Python, in every new terminal or tmux window:**
 `source /opt/techarena/bin/activate-torch && export VENUE_PY=$(command -v python) && python -c "import numpy, pandas, lightgbm, polars; print(numpy.__version__, lightgbm.__version__, polars.__version__)"`
