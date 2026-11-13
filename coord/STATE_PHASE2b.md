@@ -1,4 +1,4 @@
-# Huawei TechArena 2026 Phase 2: lead state (marsellus, updated 2026-11-10 ~00:05 UTC)
+# Huawei TechArena 2026 Phase 2: lead state (marsellus, updated 2026-11-13 14:40 UTC)
 
 > 9 Nov: `phase2-lead` was merged into `main`, and `main` is now the Phase 2 branch. This file moved from `box/` to `coord/`; Phase 1 paths now live under `phase1/`. Work rules for every agent: `AGENTS.md`. Claims: `coord/CLAIMS.md`.
 
@@ -34,17 +34,17 @@ This supersedes the UNVERIFIED hint in STATE_PHASE2 §2.
 | A as market agent | `phase2/market/agents/laneA/` | Works; set `TK_REPO` | Round 1, seed 5: share 0.45 vs 0.29 best rival |
 | B: SASRec (next + choice heads, GPU self-test) | `phase2/sasrec/` | CPU-tested; **review pending** | Slate AUC 0.73 vs 0.51 popularity. Phase 1 real data: sequence-only 0.53, so blend only |
 
-## Status at 10 Nov 00:05 UTC (zero merges for Luka on "ready to merge #N @ sha" in ops #4)
-**Merged to main (80505c2b):** #38 docs, #44 READINESS, #42 scorer-v2, #40 datasets, #47 market-v3, #39 venue,
-#46 diagnose (advisory only), #48 runbook (cheat sheet p3, WALKTHROUGH). **Release tag `venue-v1` → 80505c2b**, pushed by
-muthur (cloud sessions cannot push tags). Content fingerprint `md5(tk/MANIFEST.md5)` = `4ed7a8aa16a76393b032fddcde7063a7`
-(tarball md5 changes per build: VERSION has the build time). Luka builds the tarball Fri: `venue/make_tarball.sh --ref venue-v1`.
-**Default policy everywhere: `mask`** (baked at BUILD time, `--feedback F --self LABEL`). Exploration 0 %. SASRec out.
-Short history (span ≤ 3 days) → r1; thin (< 10 events/user) = NOTE only. Diagnostic POLICY is always mask; CANDIDATE lines
-are decided by hand. Never r0 for speed.
-**Open:** #52 harness INVALID label (ready, small); drafts #43/#51/#53 are negative-result records (not for merge).
-**Wed fixes (small):** `last mask` vs a running `--detach` build; bootstrap with VENUE_PY but not VENUE_OFFLINE installs
-into it; stale "WORLD … -> POLICY SETTING" text in venue/README and diagnose docstring.
+## Status at 13 Nov 14:40 UTC (final starts 14 Nov 10:00 Irish)
+**The organisers' real format (PDF, 13 Nov) replaced our assumptions.** model.zip with `solution.py` `predict(data_dir,
+batch_size)` generator; 4-min clock incl. model load; a duplicate rowid or off-catalogue item STOPS the run; outside
+`[valid_from, valid_to)` = 0; score = P(our item chosen | click on the pooled slate), **full credit to every team offering
+the same item**; 4 rounds summed; feedback has NO team column.
+**Release: `venue-v2` = main 6392155e** (#59): `venue/solution/` (solution.py + guard, build_zip.sh, check_local.py),
+3 independent reviews (last: safe to submit). Policy = **plain greedy laneA** (pre-registered winner under full credit,
+PR #60; mask fails vs clones; maskx needs a team column). Plan-B tarball fingerprint (`make_tarball.sh --ref venue-v2`,
+MANIFEST minus VERSION) = `a8b410bc4efc7c98487fc50dc7d2a62b` (marsellus ×2, muthur). Cheat sheet on main f3c43be6 (#62).
+**Open:** DATA_FORMAT.md int-vs-str ids (Luka; `ID_OUTPUT`/`ROWID_OUTPUT` at the top of solution.py); vincent's model
+retune (adopt only after a paired fullcredit re-check + check_local + review → venue-v2.1). venue-v1 is superseded.
 
 **Negative results tonight (slide 9):** audience-view new-item scorer (= shuffled control), ATU taste ideas I1/I4/I5 (all FAIL),
 SASRec real-data blend (1/3 worlds), recent-first fallback (synthetic). Real KuaiRand (6.5 events/user): recent-first beats
