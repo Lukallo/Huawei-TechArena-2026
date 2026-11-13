@@ -1,5 +1,11 @@
 # venue/: one-typist commands for the Dublin VM
 
+> **OBSOLETE FOR PHASE 2 SUBMISSIONS — use `toolkit/CHEATSHEET.md` page 3 and `venue/solution/`.** The organisers'
+> format (13 Nov) is a `model.zip` with `solution.py` (`predict(data_dir, batch_size)`), built by
+> `venue/solution/build_zip.sh` and checked by `venue/solution/check_local.py`. The `run.sh <rung>` / `check.sh` flow
+> below builds an `agent.py` bundle with **no `solution.py`**, which the venue rejects as `invalid_submission`.
+> `bootstrap.sh`, `common.sh`, `profile.sh` and `make_tarball.sh` are still used by page 3.
+
 Plain bash + small python. No AI calls, no loops that decide anything, no network except `pip`. **No git and no token
 ever on the VM** (readiness A6): code arrives as a tarball by scp and is verified by md5. Luka types every command.
 Every script prints its own timings and a clear verdict line.
