@@ -63,6 +63,9 @@ def main():
     ap.add_argument("--quirks", action="store_true")
     ap.add_argument("--repeat-windows", type=int, default=0)
     ap.add_argument("--parquet", action="store_true")
+    ap.add_argument("--id-quirks", action="store_true",
+                    help="BOM + quoted mixed-case headers; itemID cells ' 1005' / '01006' / '+1007'; extra x_pred "
+                         "rows with rowids '01', '+2', ' 3' (the same int values as 1, 2, 3: must be skipped)")
     ap.add_argument("--dead-zone", type=float, default=0.0,
                     help="a band of this fraction of the x_pred day (centred) where NO item is valid")
     ap.add_argument("--split-windows", type=int, default=0,
@@ -196,6 +199,19 @@ def main():
         if not a.string_ids and not a.quirks:
             x = x.with_columns(pl.col("rowid").cast(pl.Int64))
         x.write_parquet(os.path.join(a.out, "x_pred.parquet"))
+    if a.id_quirks and not a.string_ids:
+        f = os.path.join(a.out, "catalog.csv")
+        ls = open(f).read().splitlines()
+        body = []
+        for k, ln in enumerate(ls[1:]):
+            it, rest = ln.split(",", 1)
+            it = [f" {it}", f"0{it}", f"+{it}", it][k % 4]
+            body.append(f"{it},{rest}")
+        open(f, "w", encoding="utf-8").write('\ufeff"ItemID", Valid_From ,"valid_to"\n' + "\n".join(body) + "\n")
+        f = os.path.join(a.out, "x_pred.csv")
+        ls = open(f).read().splitlines()
+        ex = [ls[1].replace("1,", "01,", 1), ls[2].replace("2,", "+2,", 1), ls[3].replace("3,", " 3,", 1)]
+        open(f, "w", encoding="utf-8").write("\ufeff" + "\n".join(ls + ex) + "\n")
     files = sorted(f for f in os.listdir(a.out) if f != "round_config.json")
     cfg = {"round": 2, "reference_time": int(x_lo), "files": {
         f: hashlib.sha256(open(os.path.join(a.out, f), "rb").read()).hexdigest() for f in files}}

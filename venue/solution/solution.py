@@ -34,9 +34,9 @@ import numpy as np  # noqa: E402
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 # ---------------------------------------------------------------------------------------------- EDIT ON THE DAY
-# Match what check-submission expects. "auto": the catalogue's dtype (catalog.parquet's column type if that copy is
-# there, else int when EVERY itemID in catalog.csv is an integer, as pandas reads it, else the exact text);
-# "str": the exact text of the catalog.csv cell; "int": int(cell).
+# Match what check-submission expects. "auto": the dtype pandas.read_csv gives the CSV column (pandas itself if it
+# imports, else an emulation; the CSV wins over a disagreeing parquet copy): int64 -> int, float64 -> int when
+# integral, str/object -> the exact cell text. "str": always the exact text; "int": int(cell).
 ID_OUTPUT = "auto"
 ROWID_OUTPUT = "auto"         # same rule for rowid, from x_pred(.parquet/.csv)
 COLS = {
@@ -107,13 +107,20 @@ def model_dir():
 
 
 # ------------------------------------------------------------------------------------------------- reading
+def norm_name(c):
+    """Header name for matching: BOM, whitespace and quotes stripped, lower case."""
+    return str(c).replace("\ufeff", "").strip().strip("\"'").strip().lower()
+
+
 def _pick(cols, names):
-    low = {c.lower(): c for c in cols}
+    low = {}
+    for c in cols:
+        low.setdefault(norm_name(c), c)
     for n in names:
         if n in cols:
             return n
-        if n.lower() in low:
-            return low[n.lower()]
+        if norm_name(n) in low:
+            return low[norm_name(n)]
     return None
 
 
@@ -128,12 +135,12 @@ def _find(data_dir, patterns):
 
 def read_csv_cols(path):
     """{column: [cell text]} with the standard library (cells exactly as in the file)."""
-    with open(path, newline="", errors="replace") as fh:
+    with open(path, newline="", encoding="utf-8-sig", errors="replace") as fh:
         head = fh.read(4096)
         fh.seek(0)
         sep = "\t" if head.count("\t") > head.count(",") else ","
         r = csv.reader(fh, delimiter=sep)
-        hdr = [h.strip().lstrip("﻿") for h in next(r)]
+        hdr = [h.replace("\ufeff", "").strip().strip("\"'").strip() for h in next(r)]
         cols = [[] for _ in hdr]
         for row in r:
             if not row:
@@ -208,45 +215,105 @@ def _parquet_kind(path, col):
         import pyarrow.parquet as pq
         t = pq.read_schema(path).field(col).type
         import pyarrow as pa
-        return "int" if pa.types.is_integer(t) else "str" if pa.types.is_string(t) or pa.types.is_large_string(t) \
-            else None
+        return "int" if pa.types.is_integer(t) else "float" if pa.types.is_floating(t) else "str" \
+            if pa.types.is_string(t) or pa.types.is_large_string(t) else None
     except Exception:  # noqa: BLE001
         pass
     try:
         import polars as pl
         t = pl.read_parquet_schema(path)[col]
-        return "int" if t.is_integer() else "str" if t == pl.Utf8 else None
+        return "int" if t.is_integer() else "float" if t.is_float() else "str" if t == pl.Utf8 else None
     except Exception:  # noqa: BLE001
         return None
 
 
-def output_kind(cells, mode, parquet_kind=None):
-    """The kind we would like: forced str/int, else the parquet copy's type, else int iff every cell is ASCII int."""
+PANDAS_NA = {"", "#N/A", "#N/A N/A", "#NA", "-1.#IND", "-1.#QNAN", "-NaN", "-nan", "1.#IND", "1.#QNAN", "<NA>",
+             "N/A", "NA", "NULL", "NaN", "None", "n/a", "nan", "null"}
+_FLOAT_RE = re.compile(r"^[+-]?([0-9]+\.?[0-9]*|\.[0-9]+)([eE][+-]?[0-9]+)?$", re.ASCII)
+
+
+def emulate_pandas_kind(cells):
+    """What pandas.read_csv would infer for this column: 'int' (int64: every non-null cell is ASCII integer text
+    after strip, leading zeros / '+' allowed, no NA), 'float' (numbers, or ints with an NA), else 'str'."""
+    n_null, all_int, all_num, n = 0, True, True, 0
+    for c in cells:
+        s = "" if c is None else str(c).strip()
+        if s in PANDAS_NA:
+            n_null += 1
+            continue
+        n += 1
+        if not _INT_RE.match(s):
+            all_int = False
+            if not _FLOAT_RE.match(s) and s.lower() not in ("inf", "-inf", "+inf"):
+                all_num = False
+                break
+    if n == 0:
+        return "float"
+    if all_int and not n_null:
+        return "int"
+    return "float" if all_num else "str"
+
+
+def pandas_kind(path, col):
+    """dtype pandas.read_csv gives column `col` of `path` -> 'int' | 'float' | 'str'; None if pandas is missing."""
+    try:
+        import pandas as pd
+    except Exception:  # noqa: BLE001
+        return None
+    try:
+        s = pd.read_csv(path, usecols=lambda c: norm_name(c) == norm_name(col), encoding="utf-8-sig").iloc[:, 0]
+        k = s.dtype.kind
+        return "int" if k in "iu" else "float" if k == "f" else "str"
+    except Exception as e:  # noqa: BLE001
+        log(f"pandas could not read {os.path.basename(path)}:{col} ({type(e).__name__}: {e}); emulating it")
+        return None
+
+
+def column_kind(cells, mode, csv_path=None, col=None, parquet_kind=None, what="itemID"):
+    """The kind of the id column as the grader (pandas on the canonical CSV) most likely holds it. Forced 'str' /
+    'int' (ID_OUTPUT) wins; then pandas on the CSV, else its emulation; the CSV beats a disagreeing parquet copy."""
     if mode in ("str", "int"):
         return mode
-    if parquet_kind:
-        return parquet_kind
-    return "int" if all(c is not None and _INT_RE.match(c) for c in cells if not is_null(c)) else "str"
+    if csv_path:
+        k = pandas_kind(csv_path, col)
+        src = "pandas"
+        if k is None:
+            k, src = emulate_pandas_kind(cells), "emulated pandas"
+        if parquet_kind and parquet_kind != k:
+            log(f"!! {what}: parquet copy says {parquet_kind}, {src} on the CSV says {k}: the CSV wins")
+        log(f"{what}: kind {k} ({src} on {os.path.basename(csv_path)})")
+        return k
+    return parquet_kind or emulate_pandas_kind(cells)
 
 
-def out_values(cells, mode, parquet_kind=None, what="itemID"):
-    """(kind, values to yield). int only if EVERY value round-trips: str(int(cell)) == the exact cell text (so the
-    yielded value, turned back into text, is a raw cell). Any doubt -> str = the exact cell text. Never raises."""
-    kind = output_kind(cells, mode, parquet_kind)
+def to_value(cell, kind):
+    """A cell as the grader holds it: int64 -> int; float64 -> int if integral else float; str -> the exact text."""
     if kind == "int":
+        return int(cell.strip())
+    if kind == "float":
+        f = float(cell.strip())
+        return int(f) if f.is_integer() else f
+    return cell if isinstance(cell, str) else str(cell)
+
+
+def out_values(cells, kind, what="itemID"):
+    """(kind, values to yield) for these (non-null) cells. Never raises: a cell that does not convert -> the whole
+    column as exact text, logged. Two different cells with the same value (007 and 7 -> 7) are logged loudly."""
+    if kind in ("int", "float"):
         try:
-            vals = []
-            for c in cells:
-                if not (isinstance(c, str) and _INT_RE.match(c)):
-                    raise ValueError(f"cell {c!r} is not plain ASCII integer text")
-                v = int(c)
-                if str(v) != c:
-                    raise ValueError(f"cell {c!r} does not round-trip ({v})")
-                vals.append(v)
-            return "int", vals
-        except (ValueError, TypeError) as e:
-            log(f"!! {what}: int output refused ({e}); yielding the exact text of each cell (str)")
-    return "str", [c if isinstance(c, str) else str(c) for c in cells]
+            vals = [to_value(c, kind) for c in cells]
+        except (ValueError, TypeError, AttributeError) as e:
+            log(f"!! {what}: {kind} conversion failed ({e}); yielding the exact text of each cell (str)")
+            kind, vals = "str", None
+    if kind not in ("int", "float"):
+        kind, vals = "str", [to_value(c, "str") for c in cells]
+    first, n_coll = {}, 0
+    for c, v in zip(cells, vals):
+        if first.setdefault(v, c) != c:
+            n_coll += 1
+    if n_coll:
+        log(f"!! {what}: {n_coll} different cells share a yielded value (e.g. '007' and '7' -> 7 as {kind})")
+    return kind, vals
 
 
 _LO, _FAR = 631152000.0, 4102444800.0          # 1990-01-01, 2100-01-01
@@ -313,7 +380,7 @@ class Catalog:
     """Unique items (key -> index), the yielded value per item, and merged validity windows per item.
     valid(ci, t) is vectorised (searchsorted over window starts), valid1 is the scalar check used by the Guard."""
 
-    def __init__(self, cols, id_mode="auto", parquet_kind=None):
+    def __init__(self, cols, id_mode="auto", parquet_kind=None, csv_path=None):
         names = list(cols)
         c = COLS["catalog"]
         ci, cf, ct = _pick(names, c["item"]), _pick(names, c["valid_from"]), _pick(names, c["valid_to"])
@@ -341,10 +408,9 @@ class Catalog:
         self.n = len(self.keys)
         if not self.n:
             raise ValueError("catalog: no items")
-        self.kind, self.out = out_values(cells, id_mode, parquet_kind, "itemID")
+        kind = column_kind(raw, id_mode, csv_path, ci, parquet_kind, "itemID")
+        self.kind, self.out = out_values(cells, kind, "itemID")
         self.out_set = set(self.out)
-        raw = set(cells)
-        assert all(str(v) in raw for v in self.out), "itemID round-trip"      # checked once over the catalogue
         wi = np.array(wi, np.int64)
         keep = (wi >= 0) & (vf < vt)
         self.rows, self.n_windows_raw = m, int(keep.sum())
@@ -417,7 +483,7 @@ def read_catalog(data_dir, id_mode=None):
     ci = _pick(list(cols), COLS["catalog"]["item"])
     mode = id_mode or ID_OUTPUT
     pk = _parquet_kind(pq, ci) if (pq and ci and mode == "auto") else None
-    return Catalog(cols, mode, pk), f
+    return Catalog(cols, mode, pk, f if f != pq else None), f
 
 
 def _round_ref_time(data_dir):
@@ -463,7 +529,11 @@ def read_x_pred(data_dir, id_mode=None):
         log(f"!! {n - len(keep)} x_pred rows with a null rowid are SKIPPED (no rowid to yield)")
     mode = id_mode or ROWID_OUTPUT
     pk = _parquet_kind(pqf, cr) if (pqf and cr and mode == "auto") else None
-    kind, rowout = out_values([cells[i] for i in keep], mode, pk, "rowid")
+    kind = column_kind(cells, mode, xf if (xf != pqf and cr) else None, cr, pk, "rowid")
+    kind, rowout = out_values([cells[i] for i in keep], kind, "rowid")
+    n_dup = len(rowout) - len(set(rowout))
+    if n_dup:
+        log(f"!! {n_dup} x_pred rows repeat a rowid VALUE (as {kind}: e.g. '1' and '01'): only the first is yielded")
     users = [id_key(cols[cu][i]) for i in keep] if cu else [None] * len(keep)
     t = to_seconds([cols[ct][i] for i in keep]) if ct else np.full(len(keep), np.nan)
     bad = ~np.isfinite(t)
@@ -502,7 +572,7 @@ def read_events(paths):
     seen, ev, us, ts, disp, clk = set(), [], [], [], [], []
     cols, n_bad, n_dup = None, 0, 0
     for f in files:
-        with open(f, errors="replace") as fh:
+        with open(f, encoding="utf-8-sig", errors="replace") as fh:
             for line in fh:
                 if not line.strip():
                     continue
