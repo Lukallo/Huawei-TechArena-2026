@@ -1,19 +1,27 @@
 """venue-v2 submission entry point: predict(data_dir, batch_size=256) -> generator of [(rowid, itemID), ...].
 
-Lane A native model (venue_offer.load_native, files next to this file) + a policy (laneA | mask | maskx), restricted to
-items in the round's catalogue AND valid at each row's timestamp ([valid_from, valid_to)). Every yielded pair goes
-through Guard (never a rowid twice; item always in the catalogue and, whenever any item is valid at that time,
-valid at that time). A deadline (BUDGET_S after this module was imported, minus MARGIN_S) switches the remaining
-rows to a precomputed valid fallback (most popular item valid at that time), so every row of x_pred gets one item.
+Policy: plain lane A (greedy best item VALID at the row's time; organisers' facts 13 Nov: no team column, pooled
+slates, so no mask). The lane A native model (venue_offer.load_native) is found next to this file, in a single
+sub-folder, or one level up (zip root or folder). Every yielded pair goes through Guard: a rowid (the exact value
+yielded) never twice; the item always a catalogue item and valid at the row's time whenever any item is.
 
-EDIT ON THE DAY: COLS (column names; first match wins, case-insensitive) and FILES (file names / globs). Settings
-can also be overridden by config.json next to this file (written by build_zip.sh) or SOLUTION_* env variables.
+Time: everything is measured from import. The catalogue + x_pred are read first (stdlib csv), the fallback (most
+popular item valid at each time; sweep line over window edges) is computed at once; events, histories and the model
+load run in a worker thread. If the model is not ready by EARLY_S, fallback batches are yielded meanwhile; model work
+is cut BUDGET_S - MARGIN_S after import and the remaining rows get the fallback. Missing polars / lightgbm / model
+files: the fallback path needs only numpy + the standard library.
+
+EDIT ON THE DAY: ID_OUTPUT / ROWID_OUTPUT, COLS (first match wins, case-insensitive), FILES. SOLUTION_* env variables
+and config.json next to this file override SETTINGS (tests, build_zip.sh).
 """
 import time
 
 _T_IMPORT = time.time()
 
+import bisect  # noqa: E402
+import csv  # noqa: E402
 import glob  # noqa: E402
+import heapq  # noqa: E402
 import json  # noqa: E402
 import os  # noqa: E402
 import re  # noqa: E402
@@ -21,59 +29,50 @@ import sys  # noqa: E402
 import threading  # noqa: E402
 from datetime import datetime, timezone  # noqa: E402
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-if HERE not in sys.path:
-    sys.path.insert(0, HERE)
-
 import numpy as np  # noqa: E402
-import polars as pl  # noqa: E402
+
+HERE = os.path.dirname(os.path.abspath(__file__))
 
 # ---------------------------------------------------------------------------------------------- EDIT ON THE DAY
+# Match what check-submission expects. "auto": the catalogue's dtype (catalog.parquet's column type if that copy is
+# there, else int when EVERY itemID in catalog.csv is an integer, as pandas reads it, else the exact text);
+# "str": the exact text of the catalog.csv cell; "int": int(cell).
+ID_OUTPUT = "auto"
+ROWID_OUTPUT = "auto"         # same rule for rowid, from x_pred(.parquet/.csv)
 COLS = {
-    "catalog": {
-        "item": ["itemID", "item_id", "itemId", "item", "id"],
-        "valid_from": ["valid_from", "validFrom", "available_from", "start", "from"],
-        "valid_to": ["valid_to", "validTo", "available_to", "end", "to", "valid_until"],
-    },
-    "x_pred": {
-        "rowid": ["rowid", "row_id", "rowID", "id", "request_id"],   # none found -> the 0-based row number
-        "user": ["userID", "user_id", "userId", "user", "uid"],
-        "ts": ["timestamp", "ts", "time", "event_time", "datetime", "date"],
-    },
-    "feedback": {
-        "event": ["event_id", "eventID", "eventId", "request_id", "rowid", "impression_id"],
-        "user": ["userID", "user_id", "userId", "user", "uid"],
-        "item": ["itemID", "item_id", "itemId", "item", "offered_item", "offer"],
-        "ts": ["timestamp", "ts", "time", "event_time", "datetime", "date"],
-        "clicked": ["clicked", "click", "chosen", "response", "label", "is_click", "event", "event_type"],
-        "team": ["team", "team_id", "teamID", "agent", "team_name", "submitter"],
-    },
+    "catalog": {"item": ["itemID", "item_id", "item"],
+                "valid_from": ["valid_from", "validFrom"],
+                "valid_to": ["valid_to", "validTo"]},
+    "x_pred": {"rowid": ["rowid", "row_id", "rowID"],
+               "user": ["user_id", "userID", "user"],
+               "ts": ["timestamp", "ts", "time"]},
+    "events": {"event": ["event_id", "eventID"],
+               "user": ["user_id", "userID"],
+               "ts": ["timestamp", "ts", "time"],
+               "displayed": ["displayed_items", "displayed", "slate", "items"],
+               "clicked": ["clicked_item", "clicked", "click"]},
 }
 FILES = {
-    "catalog": ["catalog.csv", "catalogue.csv", "catalog.parquet", "catalogue.parquet"],
-    "x_pred": ["x_pred.csv", "x_pred.parquet"],
-    # the flat long table first; JSONL events only if no flat table has user + item columns
-    "feedback": ["*feedback*.csv", "*feedback*.parquet", "*feedback*.tsv", "**/*feedback*.csv",
-                 "**/*feedback*.parquet", "*.csv", "*.parquet"],
-    "feedback_jsonl": ["*.jsonl", "**/*.jsonl"],
+    "catalog": ["catalog.csv", "catalogue.csv"],
+    "catalog_parquet": ["catalog.parquet", "catalogue.parquet"],       # only to read the itemID dtype
+    "x_pred": ["x_pred.csv"],
+    "x_pred_parquet": ["x_pred.parquet"],
+    "events": ["*.jsonl", "**/*.jsonl"],      # cumulative snapshots allowed: deduplicated by event_id
+    "round_config": ["round_config.json"],
 }
 SETTINGS = {
-    "policy": "laneA",       # "laneA" (DEFAULT, plain lane A best; "greedy" = the same) | "mask" (best after masking
-                             # items this user rejected/skipped from us) | "maskx" (mask only items NO rival ever offered
-                             # this user: needs release=all feedback with every team's rows; ROUNDS.md section C3)
-    "budget_s": 200.0,       # deadline, seconds after import (the venue limit is 240 s wall, loading included)
-    "margin_s": 20.0,        # stop starting model work this long before the deadline
-    "team_label": None,      # our label in the feedback team column (runtime mask); build_zip.sh sets it
+    "budget_s": 200.0,       # model work stops BUDGET_S - MARGIN_S after import (venue: 240 s wall, loading included)
+    "margin_s": 20.0,
+    "early_s": 60.0,         # model / events not ready by then: start yielding fallback batches meanwhile,
+    "early_every_s": 2.0,    # one batch every this many seconds (so a late model still gets most rows)
     "k_model": 50,           # lane A candidates per row (50 = the market sweep)
     "k_pop": 10,             # + this many popular items valid at the row's time
-    "top_m": 256,            # popular items checked per row for the fallback (then a full scan)
-    "model_chunk": 2048,     # rows per model call
-    "recent_days": 7.0,      # popularity window for the fallback
-    "hist_len": 50,          # clicks per user history fed to the model
-    "id_output": "auto",     # "auto": ids that are all plain integers are yielded as int, else str | "str" | "int"
+    "top_m": 256,
+    "model_chunk": 2048,
+    "recent_days": 7.0,      # popularity window (event clicks) for the fallback
+    "hist_len": 50,
 }
-ACCEPT = {"1", "1.0", "true", "yes", "y", "click", "clicked", "chosen", "choose", "accept", "accepted", "play",
-          "replay", "pick", "picked", "like", "liked"}
+NULLS = {"", "none", "null", "na", "n/a", "nan", "nat", "<na>", "-", "--"}
 # ------------------------------------------------------------------------------------------------------------------
 
 
@@ -83,7 +82,8 @@ def log(msg):
 
 def _settings():
     s = dict(SETTINGS)
-    cp = os.path.join(HERE, "config.json")
+    md = model_dir()
+    cp = os.path.join(md or HERE, "config.json")
     if os.path.exists(cp):
         try:
             s.update(json.load(open(cp)).get("settings", {}))
@@ -92,8 +92,18 @@ def _settings():
     for k, v in list(s.items()):
         ev = os.environ.get("SOLUTION_" + k.upper())
         if ev is not None:
-            s[k] = type(v)(ev) if isinstance(v, (int, float)) and not isinstance(v, bool) else ev
+            s[k] = type(v)(ev)
     return s
+
+
+def model_dir():
+    """Folder holding model_meta.json: next to this file, a single sub-folder, or one level up."""
+    cands = [HERE] + sorted(d for d in glob.glob(os.path.join(HERE, "*")) if os.path.isdir(d)) + \
+        [os.path.dirname(HERE)]
+    for d in cands:
+        if os.path.exists(os.path.join(d, "model_meta.json")):
+            return d
+    return None
 
 
 # ------------------------------------------------------------------------------------------------- reading
@@ -107,325 +117,402 @@ def _pick(cols, names):
     return None
 
 
-def _find(data_dir, patterns, exclude=()):
+def _find(data_dir, patterns):
     out = []
     for p in patterns:
         for f in sorted(glob.glob(os.path.join(data_dir, p), recursive=True)):
-            if os.path.isfile(f) and f not in out and os.path.basename(f) not in exclude:
+            if os.path.isfile(f) and f not in out:
                 out.append(f)
     return out
 
 
-def read_table(path):
-    """Every column as text (ids keep their exact spelling; '007' stays '007'); parquet columns cast to text."""
-    ext = os.path.splitext(path)[1].lower()
-    if ext in (".parquet", ".pq"):
-        df = pl.read_parquet(path)
-        return df.with_columns([pl.col(c).cast(pl.Utf8) for c, t in df.schema.items()
-                                if t not in (pl.Utf8,) and not t.is_temporal()])
-    if ext == ".jsonl":
-        df = pl.read_ndjson(path)
-        return df.with_columns([pl.col(c).cast(pl.Utf8) for c, t in df.schema.items()
-                                if t.is_numeric() or t == pl.Boolean])
-    with open(path, errors="replace") as fh:
+def read_csv_cols(path):
+    """{column: [cell text]} with the standard library (cells exactly as in the file)."""
+    with open(path, newline="", errors="replace") as fh:
         head = fh.read(4096)
-    sep = "\t" if ext == ".tsv" or head.count("\t") > head.count(",") else ","
-    return pl.read_csv(path, separator=sep, infer_schema_length=0)
+        fh.seek(0)
+        sep = "\t" if head.count("\t") > head.count(",") else ","
+        r = csv.reader(fh, delimiter=sep)
+        hdr = [h.strip().lstrip("﻿") for h in next(r)]
+        cols = [[] for _ in hdr]
+        for row in r:
+            if not row:
+                continue
+            for j in range(len(hdr)):
+                cols[j].append(row[j] if j < len(row) else "")
+    return dict(zip(hdr, cols))
 
 
-_INT_RE = re.compile(r"^-?(0|[1-9]\d*)$")
-_WHOLE_FLOAT_RE = re.compile(r"^-?\d+\.0+$")
+def is_null(v):
+    return v is None or (isinstance(v, float) and v != v) or (isinstance(v, str) and v.strip().lower() in NULLS)
 
 
-def id_keys(s):
-    """Id column -> canonical text keys ('12.0' -> '12', whitespace stripped). Null -> None."""
-    out = []
-    for v in s.cast(pl.Utf8).to_list():
-        if v is None:
-            out.append(None)
-            continue
-        v = v.strip()
-        if _WHOLE_FLOAT_RE.match(v):
-            v = v.split(".")[0]
-        out.append(v)
-    return out
+_INT_RE = re.compile(r"^[+-]?\d+$")
+_WHOLE_FLOAT_RE = re.compile(r"^[+-]?\d+\.0*$")
 
 
-def id_values(keys, mode):
-    """Keys -> the values we yield: ints if mode is int, or auto and every key is a plain integer; else the text."""
-    if mode == "str":
-        return list(keys)
-    if mode == "int" or all(k is not None and _INT_RE.match(k) for k in keys):
-        try:
-            return [int(k) for k in keys]
-        except (TypeError, ValueError):
-            if mode == "int":
-                raise
-    return list(keys)
+def id_key(v):
+    """Canonical id key: integers as int text ('007', 7, '7.0' -> '7'), other text stripped; null -> None."""
+    if is_null(v):
+        return None
+    if isinstance(v, bool):
+        return str(v)
+    if isinstance(v, int):
+        return str(v)
+    if isinstance(v, float):
+        return str(int(v)) if v == int(v) else repr(v)
+    s = str(v).strip()
+    if _INT_RE.match(s) or _WHOLE_FLOAT_RE.match(s):
+        return str(int(float(s))) if not _INT_RE.match(s) else str(int(s))
+    return s
 
 
-def _iso(v):
+def _parquet_kind(path, col):
+    """'int' | 'str' | None: the column type in a parquet copy (pyarrow or polars, if importable)."""
+    if not path:
+        return None
     try:
-        v = v.strip()
-        if v.endswith("Z") or v.endswith("z"):
-            v = v[:-1] + "+00:00"
+        import pyarrow.parquet as pq
+        t = pq.read_schema(path).field(col).type
+        import pyarrow as pa
+        return "int" if pa.types.is_integer(t) else "str" if pa.types.is_string(t) or pa.types.is_large_string(t) \
+            else None
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        import polars as pl
+        t = pl.read_parquet_schema(path)[col]
+        return "int" if t.is_integer() else "str" if t == pl.Utf8 else None
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def output_kind(cells, mode, parquet_kind=None):
+    if mode in ("str", "int"):
+        return mode
+    if parquet_kind:
+        return parquet_kind
+    return "int" if all(c is not None and _INT_RE.match(c.strip()) for c in cells if not is_null(c)) else "str"
+
+
+def out_value(cell, kind):
+    return int(cell.strip()) if kind == "int" else cell
+
+
+_LO, _FAR = 631152000.0, 4102444800.0          # 1990-01-01, 2100-01-01
+
+
+def _num_s(x):
+    """A number -> epoch seconds, unit decided PER VALUE: the first of s / ms / us / ns that lands in 1990-2100;
+    beyond 2100 in every unit (9999-12-31 placeholders) -> +inf (open-ended); small values stay seconds."""
+    if x != x:
+        return float("nan")
+    if x in (float("inf"), float("-inf")):
+        return x
+    for d in (1.0, 1e3, 1e6, 1e9):
+        y = x / d
+        if _LO <= y <= _FAR:
+            return y
+    return float("inf") if x > _FAR else x
+
+
+def _iso(s):
+    try:
+        v = s[:-1] + "+00:00" if s[-1:] in "Zz" else s
         d = datetime.fromisoformat(v)
-    except (ValueError, AttributeError):
-        try:
-            d = datetime.strptime(v.strip()[:19], "%Y-%m-%d %H:%M:%S")
-        except ValueError:
+    except ValueError:
+        for fmt in ("%Y-%m-%d %H:%M:%S", "%Y/%m/%d %H:%M:%S", "%d/%m/%Y %H:%M:%S", "%Y-%m-%d"):
+            try:
+                d = datetime.strptime(s[:19], fmt)
+                break
+            except ValueError:
+                d = None
+        if d is None:
             return float("nan")
     if d.tzinfo is None:
         d = d.replace(tzinfo=timezone.utc)
-    return d.timestamp()
+    try:
+        x = d.timestamp()
+    except (OverflowError, OSError, ValueError):
+        return float("inf")
+    return float("inf") if x > _FAR else x
 
 
-def to_seconds(s):
-    """Timestamps -> float epoch seconds: Datetime/Date, epoch s / ms / us / ns (numbers or numeric text), ISO text.
-    Null or unparseable -> nan."""
-    if s.dtype.is_temporal():
-        if s.dtype == pl.Date:
-            s = s.cast(pl.Datetime("ms"))
-        return (s.dt.epoch("ms").cast(pl.Float64) / 1000.0).fill_null(float("nan")).to_numpy().astype(np.float64)
-    if s.dtype.is_numeric():
-        x = s.cast(pl.Float64).fill_null(float("nan")).to_numpy().astype(np.float64)
-    else:
-        st = s.cast(pl.Utf8).str.strip_chars()
-        num = st.cast(pl.Float64, strict=False)
-        n_text = int((st.is_not_null() & (st != "")).sum())
-        if n_text and int(num.is_not_null().sum()) >= n_text:
-            x = num.fill_null(float("nan")).to_numpy().astype(np.float64)
+def to_seconds(values):
+    """Per value: numbers (s / ms / us / ns), numeric text, ISO text; null tokens / unparseable -> nan."""
+    cache, out = {}, np.empty(len(values), np.float64)
+    for k, v in enumerate(values):
+        if is_null(v):
+            out[k] = np.nan
+        elif isinstance(v, (int, float)) and not isinstance(v, bool):
+            out[k] = _num_s(float(v))
         else:
-            cache = {}
-            x = np.array([float("nan") if v is None or v == "" else cache.setdefault(v, _iso(v))
-                          for v in st.to_list()], np.float64)
-            return x
-    fin = np.isfinite(x)
-    if fin.any():
-        med = float(np.median(np.abs(x[fin])))
-        x = x / (1e9 if med > 1e17 else 1e6 if med > 1e14 else 1e3 if med > 1e11 else 1.0)
-    return x
+            s = str(v).strip()
+            r = cache.get(s)
+            if r is None:
+                try:
+                    r = _num_s(float(s))
+                except ValueError:
+                    r = _iso(s)
+                cache[s] = r
+            out[k] = r
+    return out
 
 
 class Catalog:
-    """Unique items (key -> index), the yielded value per item, and validity windows (an item may have several)."""
+    """Unique items (key -> index), the yielded value per item, and merged validity windows per item.
+    valid(ci, t) is vectorised (searchsorted over window starts), valid1 is the scalar check used by the Guard."""
 
-    def __init__(self, df, cols, id_mode="auto"):
-        ci = _pick(df.columns, cols["item"])
+    def __init__(self, cols, id_mode="auto", parquet_kind=None):
+        names = list(cols)
+        c = COLS["catalog"]
+        ci, cf, ct = _pick(names, c["item"]), _pick(names, c["valid_from"]), _pick(names, c["valid_to"])
         if ci is None:
-            raise ValueError(f"catalog: no item column among {cols['item']} (columns {df.columns}); edit COLS")
-        cf, ct = _pick(df.columns, cols["valid_from"]), _pick(df.columns, cols["valid_to"])
-        keys = id_keys(df[ci])
-        vf = to_seconds(df[cf]) if cf else np.full(len(keys), -np.inf)
-        vt = to_seconds(df[ct]) if ct else np.full(len(keys), np.inf)
-        vf = np.where(np.isfinite(vf), vf, -np.inf)
-        vt = np.where(np.isfinite(vt), vt, np.inf)
+            raise ValueError(f"catalog: no item column among {c['item']} (columns {names}); edit COLS")
+        raw = cols[ci]
+        m = len(raw)
+        vf = to_seconds(cols[cf]) if cf else np.full(m, np.nan)
+        vt = to_seconds(cols[ct]) if ct else np.full(m, np.nan)
+        vf = np.where(np.isnan(vf), -np.inf, vf)            # empty valid_from: always
+        vt = np.where(np.isnan(vt), np.inf, vt)             # empty valid_to: open-ended
         self.cols_used = {"item": ci, "valid_from": cf, "valid_to": ct}
-        self.index, self.keys = {}, []
-        first_f, first_t, extra = [], [], []
-        for k, f, t in zip(keys, vf, vt):
-            if k is None:
+        self.index, self.keys, cells, wi = {}, [], [], []
+        for k, cell in enumerate(raw):
+            key = id_key(cell)
+            if key is None:
+                wi.append(-1)
                 continue
-            j = self.index.get(k)
+            j = self.index.get(key)
             if j is None:
-                self.index[k] = len(self.keys)
-                self.keys.append(k)
-                first_f.append(f)
-                first_t.append(t)
-            else:
-                extra.append((j, f, t))
-        self.vf, self.vt = np.array(first_f, np.float64), np.array(first_t, np.float64)
-        self.extra = extra                                  # (item index, from, to) for repeated item rows
-        self.extra_by = {}
-        for j, f, t in extra:
-            self.extra_by.setdefault(j, []).append((f, t))
-        self.out = id_values(self.keys, id_mode)
-        self.out_set = set(self.out)
+                j = self.index[key] = len(self.keys)
+                self.keys.append(key)
+                cells.append(cell)
+            wi.append(j)
         self.n = len(self.keys)
         if not self.n:
             raise ValueError("catalog: no items")
+        self.kind = output_kind(cells, id_mode, parquet_kind)
+        self.out = [out_value(x, self.kind) for x in cells]
+        self.out_set = set(self.out)
+        wi = np.array(wi, np.int64)
+        keep = (wi >= 0) & (vf < vt)
+        self.rows, self.n_windows_raw = m, int(keep.sum())
+        self._windows(wi[keep], vf[keep], vt[keep])
+
+    def _windows(self, it, f, e):
+        o = np.lexsort((f, it))
+        it, f, e = it[o], f[o], e[o]
+        mi, mf, me = [], [], []
+        for a, b, c in zip(it.tolist(), f.tolist(), e.tolist()):     # merge overlapping / touching windows
+            if mi and mi[-1] == a and b <= me[-1]:
+                if c > me[-1]:
+                    me[-1] = c
+            else:
+                mi.append(a)
+                mf.append(b)
+                me.append(c)
+        self.w_item = np.array(mi, np.int64)
+        self.w_f = np.array(mf, np.float64)
+        self.w_e = np.array(me, np.float64)
+        self.U = np.unique(self.w_f)
+        self.R = len(self.U) + 1
+        self.w_key = self.w_item * self.R + np.searchsorted(self.U, self.w_f, "right")
+        self.w_off = np.searchsorted(self.w_item, np.arange(self.n + 1))
+        self.w_f_list, self.w_e_list, self.w_off_list = mf, me, self.w_off.tolist()
 
     def valid(self, ci, t):
         """ci: item indices (any shape; -1 = not in the catalogue), t: broadcastable times -> bool."""
-        ci = np.asarray(ci)
-        cs = np.clip(ci, 0, self.n - 1)
-        ok = (ci >= 0) & (self.vf[cs] <= t) & (t < self.vt[cs])
-        for j, f, to in self.extra:
-            ok |= (ci == j) & (f <= t) & (t < to)
-        return ok
+        ci, t = np.broadcast_arrays(np.asarray(ci, np.int64), np.asarray(t, np.float64))
+        if not len(self.w_key):
+            return np.zeros(ci.shape, bool)
+        q = ci * self.R + np.searchsorted(self.U, t, "right")
+        pos = np.searchsorted(self.w_key, q, "right") - 1
+        pc = np.clip(pos, 0, len(self.w_key) - 1)
+        return (ci >= 0) & (ci < self.n) & (pos >= 0) & (self.w_item[pc] == ci) & (t < self.w_e[pc])
 
     def valid1(self, ci, t):
         if ci < 0 or ci >= self.n:
             return False
-        if self.vf[ci] <= t < self.vt[ci]:
-            return True
-        return any(f <= t < to for f, to in self.extra_by.get(ci, ()))
+        a, b = self.w_off_list[ci], self.w_off_list[ci + 1]
+        if a == b:
+            return False
+        j = bisect.bisect_right(self.w_f_list, t, a, b) - 1
+        return j >= a and t < self.w_e_list[j]
+
+    def first_valid_by_time(self, rank):
+        """Sweep line over window edges: (edges T, best[k] = the item with the lowest rank valid on [T[k], T[k+1]),
+        -1 if none). rank: (n,) popularity rank per item (lower = better)."""
+        ev = sorted([(f, 1, i) for i, f in zip(self.w_item.tolist(), self.w_f_list)] +
+                    [(e, -1, i) for i, e in zip(self.w_item.tolist(), self.w_e_list) if e != float("inf")])
+        T = np.unique(np.array([x[0] for x in ev], np.float64)) if ev else np.zeros(0)
+        best = np.full(len(T), -1, np.int64)
+        active = [0] * self.n
+        heap, k, rk = [], 0, rank.tolist()
+        for j, tt in enumerate(T.tolist()):
+            while k < len(ev) and ev[k][0] == tt:
+                _, s, i = ev[k]
+                active[i] += s
+                if s > 0 and active[i] == 1:
+                    heapq.heappush(heap, (rk[i], i))
+                k += 1
+            while heap and active[heap[0][1]] <= 0:
+                heapq.heappop(heap)
+            best[j] = heap[0][1] if heap else -1
+        return T, best
 
 
-def read_catalog(data_dir, id_mode="auto"):
+def read_catalog(data_dir, id_mode=None):
     fs = _find(data_dir, FILES["catalog"])
     if not fs:
         raise FileNotFoundError(f"no catalogue file {FILES['catalog']} in {data_dir}; edit FILES")
-    return Catalog(read_table(fs[0]), COLS["catalog"], id_mode), fs[0]
+    cols = read_csv_cols(fs[0])
+    pq = _find(data_dir, FILES["catalog_parquet"])
+    ci = _pick(list(cols), COLS["catalog"]["item"])
+    mode = id_mode or ID_OUTPUT
+    pk = _parquet_kind(pq[0], ci) if (pq and ci and mode == "auto") else None
+    return Catalog(cols, mode, pk), fs[0]
 
 
-def read_x_pred(data_dir, id_mode="auto"):
+def _round_ref_time(data_dir):
+    fs = _find(data_dir, FILES["round_config"])
+    if not fs:
+        return None
+    try:
+        cfg = json.load(open(fs[0]))
+    except Exception:  # noqa: BLE001
+        return None
+    found = []
+
+    def walk(o):
+        if isinstance(o, dict):
+            for k, v in o.items():
+                if re.search(r"(ref|now|cutoff|start|time|ts|date)", str(k), re.I) and not isinstance(v, (dict, list)):
+                    found.append(v)
+                walk(v)
+        elif isinstance(o, list):
+            for v in o:
+                walk(v)
+    walk(cfg)
+    for v in found:
+        x = to_seconds([v])[0]
+        if np.isfinite(x) and _LO <= x <= _FAR:
+            return float(x)
+    return None
+
+
+def read_x_pred(data_dir, id_mode=None):
     fs = _find(data_dir, FILES["x_pred"])
     if not fs:
         raise FileNotFoundError(f"no x_pred file {FILES['x_pred']} in {data_dir}; edit FILES")
-    df = read_table(fs[0])
+    cols = read_csv_cols(fs[0])
+    names = list(cols)
     c = COLS["x_pred"]
-    cr, cu, ct = _pick(df.columns, c["rowid"]), _pick(df.columns, c["user"]), _pick(df.columns, c["ts"])
-    if cr is not None:
-        rkeys = id_keys(df[cr])
-        rkeys = [k if k is not None else f"__null{i}" for i, k in enumerate(rkeys)]
+    cr, cu, ct = _pick(names, c["rowid"]), _pick(names, c["user"]), _pick(names, c["ts"])
+    n = len(next(iter(cols.values()))) if cols else 0
+    if cr is None:
+        log(f"!! x_pred has no rowid column among {c['rowid']} (columns {names}): using the 0-based row number")
+        cells = [str(i) for i in range(n)]
     else:
-        rkeys = [str(i) for i in range(df.height)]
-    users = id_keys(df[cu]) if cu else [None] * df.height
-    t = to_seconds(df[ct]) if ct else np.full(df.height, np.nan)
-    if not np.isfinite(t).all():
-        fill = float(np.nanmedian(t)) if np.isfinite(t).any() else time.time()
-        t = np.where(np.isfinite(t), t, fill)
-    return {"rowkey": rkeys, "rowout": id_values(rkeys, id_mode), "user": users, "t": t,
-            "cols_used": {"rowid": cr, "user": cu, "ts": ct}, "file": fs[0]}
+        cells = cols[cr]
+    keep = [i for i, v in enumerate(cells) if not is_null(v)]
+    if len(keep) < n:
+        log(f"!! {n - len(keep)} x_pred rows with a null rowid are SKIPPED (no rowid to yield)")
+    mode = id_mode or ROWID_OUTPUT
+    pq = _find(data_dir, FILES["x_pred_parquet"])
+    pk = _parquet_kind(pq[0], cr) if (pq and cr and mode == "auto") else None
+    kind = output_kind([cells[i] for i in keep], mode, pk)
+    rowout = [out_value(cells[i], kind) for i in keep]
+    users = [id_key(cols[cu][i]) for i in keep] if cu else [None] * len(keep)
+    t = to_seconds([cols[ct][i] for i in keep]) if ct else np.full(len(keep), np.nan)
+    bad = ~np.isfinite(t)
+    if bad.any():
+        ref = _round_ref_time(data_dir)
+        fill = ref if ref is not None else (float(np.median(t[~bad])) if (~bad).any() else None)
+        if fill is None:
+            fill = float(np.nanmax(np.where(np.isfinite(t), t, np.nan))) if np.isfinite(t).any() else 0.0
+        log(f"!! {int(bad.sum())} x_pred rows without a usable timestamp: using "
+            f"{'round_config reference' if ref is not None else 'the median'} {fill}")
+        t = np.where(bad, fill, t)
+    return {"rowout": rowout, "user": users, "t": t, "kind": kind, "file": fs[0],
+            "cols_used": {"rowid": cr, "user": cu, "ts": ct}, "skipped_null_rowid": n - len(keep)}
 
 
-def _clicked(s):
-    if s.dtype == pl.Boolean:
-        return s.fill_null(False)
-    st = s.cast(pl.Utf8).str.strip_chars().str.to_lowercase()
-    num = st.cast(pl.Float64, strict=False)
-    return (num.fill_null(0) > 0) | st.is_in(list(ACCEPT)).fill_null(False)
+def _list_items(v):
+    if v is None:
+        return []
+    if isinstance(v, (list, tuple)):
+        return [id_key(x) for x in v if id_key(x) is not None]
+    s = str(v).strip()
+    if s.startswith("["):
+        try:
+            return _list_items(json.loads(s))
+        except ValueError:
+            pass
+    return [id_key(x) for x in re.split(r"[\s,;|\[\]'\"]+", s) if id_key(x) is not None]
 
 
-def normalize_feedback(df):
-    """Any feedback table -> columns event, user, item (text keys), ts (float s), clicked (bool), team (text);
-    deduplicated. None if it has no user + item columns."""
-    c = COLS["feedback"]
-    cu, ci = _pick(df.columns, c["user"]), _pick(df.columns, c["item"])
-    if cu is None or ci is None:
-        return None
-    ce, ct, cc, cm = (_pick(df.columns, c[k]) for k in ("event", "ts", "clicked", "team"))
-    n = df.height
-    out = pl.DataFrame({
-        "event": pl.Series(id_keys(df[ce]) if ce else [None] * n, dtype=pl.Utf8),
-        "user": pl.Series(id_keys(df[cu]), dtype=pl.Utf8),
-        "item": pl.Series(id_keys(df[ci]), dtype=pl.Utf8),
-        "ts": pl.Series(to_seconds(df[ct]) if ct else np.full(n, np.nan)),
-        "clicked": _clicked(df[cc]) if cc else pl.Series([True] * n),
-        "team": pl.Series(df[cm].cast(pl.Utf8).to_list() if cm else [None] * n, dtype=pl.Utf8),
-    })
-    out = out.filter(pl.col("user").is_not_null() & pl.col("item").is_not_null())
-    return out, {"event": ce, "user": cu, "item": ci, "ts": ct, "clicked": cc, "team": cm}
-
-
-def read_feedback(path, exclude=()):
-    """Feedback files under `path` (a folder or one file): flat tables, else JSONL. Deduplicated by
-    (event, user, item, team) when there is an event column, else exact duplicate rows dropped."""
-    if os.path.isfile(path):
-        files, jfiles = [path], []
-    else:
-        files = [f for f in _find(path, FILES["feedback"], exclude) if not f.lower().endswith(".jsonl")]
-        jfiles = _find(path, FILES["feedback_jsonl"], exclude)
-    parts, used, cols = [], [], None
-    for group in (files, jfiles):
-        for f in group:
-            try:
-                r = normalize_feedback(read_table(f))
-            except Exception as e:  # noqa: BLE001
-                log(f"feedback {os.path.basename(f)} unreadable ({type(e).__name__}: {e}); skipped")
-                continue
-            if r is not None:
-                parts.append(r[0])
-                used.append(f)
-                cols = r[1]
-        if parts:
-            break
-    if not parts:
-        return None, [], None
-    fb = pl.concat(parts, how="vertical_relaxed")
-    n0 = fb.height
-    if fb["event"].null_count() < fb.height:
-        fb = fb.unique(subset=["event", "user", "item", "team"], keep="first", maintain_order=True)
-    else:
-        fb = fb.unique(maintain_order=True)
-    log(f"feedback: {fb.height} rows ({n0 - fb.height} duplicates dropped) from {[os.path.basename(f) for f in used]}"
-        f", columns {cols}")
-    return fb, used, cols
-
-
-# ------------------------------------------------------------------------------------------------- policy
-POLICIES = ("laneA", "greedy", "mask", "maskx")
-
-
-def own_and_rival(fb, label):
-    """From a normalised feedback table: ({user: set(item)} our rejected/skipped offers (team == label, not clicked),
-    {user: set(item)} items any OTHER team offered that user, whatever the response). Keys are text keys."""
-    own, riv = {}, {}
-    if fb is None or label is None or not fb.height or fb["team"].null_count() == fb.height:
-        return own, riv
-    lab = str(label)
-    f = fb.filter((pl.col("team") == lab) & ~pl.col("clicked")).select("user", "item")
-    for u, i in f.iter_rows():
-        own.setdefault(u, set()).add(i)
-    f = fb.filter(pl.col("team").is_not_null() & (pl.col("team") != lab)).select("user", "item").unique()
-    for u, i in f.iter_rows():
-        riv.setdefault(u, set()).add(i)
-    return own, riv
-
-
-def policy_rejections(policy, own, riv):
-    """mask: every rejected pair; maskx (sweep.py laneA_maskx): only pairs no rival ever offered that user;
-    laneA / greedy: none."""
-    if policy == "mask":
-        return {u: set(s) for u, s in own.items() if s}
-    if policy == "maskx":
-        out = {u: s - riv.get(u, set()) for u, s in own.items()}
-        return {u: s for u, s in out.items() if s}
-    return {}
-
-
-def policy_rank(cand, p, users, rej):
-    """Mask rejected items (-inf) in a row only if another finite candidate stays, then sort each row by p
-    descending (stable). p must already be -inf for invalid / padding candidates. Returns (cand, p) sorted."""
-    p = p.copy()
-    if rej:
-        for r, u in enumerate(users):
-            s = rej.get(u)
-            if s:
-                bad = np.isin(cand[r], list(s))
-                if (~bad & np.isfinite(p[r])).any():
-                    p[r] = np.where(bad, -np.inf, p[r])
-    o = np.argsort(-p, axis=1, kind="stable")
-    return np.take_along_axis(cand, o, 1), np.take_along_axis(p, o, 1)
+def read_events(paths):
+    """Event JSONL (event_id, user_id, timestamp, displayed_items, clicked_item) from files / folders; cumulative
+    snapshots deduplicated by event_id (first copy kept). Returns dict of lists (keys: text ids) + info."""
+    files = []
+    for p in paths:
+        files += [p] if os.path.isfile(p) else _find(p, FILES["events"])
+    seen, ev, us, ts, disp, clk = set(), [], [], [], [], []
+    cols, n_bad, n_dup = None, 0, 0
+    for f in files:
+        with open(f, errors="replace") as fh:
+            for line in fh:
+                if not line.strip():
+                    continue
+                try:
+                    r = json.loads(line)
+                except ValueError:
+                    n_bad += 1
+                    continue
+                if not isinstance(r, dict):
+                    n_bad += 1
+                    continue
+                if cols is None or any(v is not None and v not in r for v in cols.values()):
+                    c = COLS["events"]
+                    cols = {k: _pick(list(r), c[k]) for k in c}
+                e = r.get(cols["event"]) if cols["event"] else None
+                if e is not None:
+                    if e in seen:
+                        n_dup += 1
+                        continue
+                    seen.add(e)
+                ev.append(e)
+                us.append(id_key(r.get(cols["user"])) if cols["user"] else None)
+                ts.append(r.get(cols["ts"]) if cols["ts"] else None)
+                disp.append(_list_items(r.get(cols["displayed"])) if cols["displayed"] else [])
+                clk.append(id_key(r.get(cols["clicked"])) if cols["clicked"] else None)
+    info = {"files": files, "events": len(ev), "duplicates": n_dup, "bad_lines": n_bad, "cols": cols}
+    return {"event": ev, "user": us, "t": to_seconds(ts), "displayed": disp, "clicked": clk}, info
 
 
 # ------------------------------------------------------------------------------------------------- guard
 class Guard:
-    """The yield path: one item per rowid, never a rowid twice, every item in the catalogue and valid at the row's
-    time. emit() tries the model's ranked keys, then the precomputed fallback, then a full scan in popularity order;
-    only when NO catalogue item is valid at that time does it yield a catalogue item that is not valid (counted)."""
+    """The yield path: one item per rowid, never the same yielded rowid value twice, every item in the catalogue and
+    valid at the row's time. emit() tries the ranked keys, then the precomputed fallback, then a scan in popularity
+    order; only when NO catalogue item is valid at that time does it yield a (catalogue) item that is not valid."""
 
     def __init__(self, cat, pop_ci):
         self.cat, self.pop_ci = cat, pop_ci
         self.seen = set()
         self.n = {"model": 0, "next_best": 0, "fallback": 0, "rescan": 0, "none_valid": 0, "dup_skipped": 0}
 
-    def ok(self, key, t):
-        ci = self.cat.index.get(key, -1) if key is not None else -1
-        return ci if self.cat.valid1(ci, t) else -1
-
-    def emit(self, rowkey, t, ranked, fb_ci, from_model):
-        if rowkey in self.seen:
+    def emit(self, rowout, t, ranked, fb_ci):
+        if rowout in self.seen:
             self.n["dup_skipped"] += 1
             return None
         ci = -1
         for j, key in enumerate(ranked or ()):
-            ci = self.ok(key, t)
-            if ci >= 0:
+            c = self.cat.index.get(key, -1) if key is not None else -1
+            if self.cat.valid1(c, t):
+                ci = c
                 self.n["model" if j == 0 else "next_best"] += 1
                 break
-        if ci < 0 and fb_ci >= 0 and self.ok(self.cat.keys[fb_ci], t) >= 0:
+        if ci < 0 and self.cat.valid1(fb_ci, t):
             ci = fb_ci
             self.n["fallback"] += 1
         if ci < 0:
@@ -434,11 +521,11 @@ class Guard:
                 ci = int(self.pop_ci[v[0]])
                 self.n["rescan"] += 1
             else:
-                ci = int(self.pop_ci[0])              # nothing valid at all at this time: in-catalogue, scores 0
+                ci = int(self.pop_ci[0])          # nothing valid at all at this time: in the catalogue, scores 0
                 self.n["none_valid"] += 1
         item = self.cat.out[ci]
         assert item in self.cat.out_set
-        self.seen.add(rowkey)
+        self.seen.add(rowout)
         return item
 
 
@@ -459,69 +546,70 @@ class Solver:
     def __init__(self, data_dir, s):
         self.s, self.data_dir = s, data_dir
         self.deadline = _T_IMPORT + float(s["budget_s"]) - float(s["margin_s"])
+        self.early = _T_IMPORT + float(s["early_s"])
         self.hook = _hook()
+        self.mdir = model_dir()
         t = time.time()
-        self.cat, cf = read_catalog(data_dir, s["id_output"])
-        self.x = read_x_pred(data_dir, s["id_output"])
-        log(f"catalog {self.cat.n} items ({len(self.cat.extra)} extra windows) cols {self.cat.cols_used}; "
-            f"x_pred {len(self.x['rowkey'])} rows cols {self.x['cols_used']} ({time.time() - t:.1f}s)")
-        excl = {os.path.basename(cf), os.path.basename(self.x["file"])}
-        try:
-            self.fb = read_feedback(data_dir, excl)[0]
-        except Exception as e:  # noqa: BLE001
-            log(f"feedback unreadable ({type(e).__name__}: {e}); cold start for everyone")
-            self.fb = None
-        # model item space (dense ids) <-> catalogue
-        ip = os.path.join(HERE, "item_ids.json")
-        self.model_keys = json.load(open(ip)) if os.path.exists(ip) else []
-        self.d2c = np.array([self.cat.index.get(k, -1) for k in self.model_keys], np.int64)
-        self.k2d = {k: i for i, k in enumerate(self.model_keys)}
-        self._popularity()
-        self._histories()
+        self.cat, _ = read_catalog(data_dir)
+        self.x = read_x_pred(data_dir)
+        log(f"catalog {self.cat.n} items, {self.cat.rows} rows -> {len(self.cat.w_item)} merged windows, ids as "
+            f"{self.cat.kind}; x_pred {len(self.x['rowout'])} rows, rowids as {self.x['kind']} "
+            f"({time.time() - t:.1f}s)")
+        self.model_keys, self.k2d, self.d2c = [], {}, np.zeros(0, np.int64)
+        if self.mdir:
+            ip = os.path.join(self.mdir, "item_ids.json")
+            if os.path.exists(ip):
+                self.model_keys = json.load(open(ip))
+                self.k2d = {k: i for i, k in enumerate(self.model_keys)}
+                self.d2c = np.array([self.cat.index.get(k, -1) for k in self.model_keys], np.int64)
+        self.hu = {}
         t = time.time()
-        self.fb_ci = self._fallback_all()
+        self._set_popularity(None)
         log(f"fallback for {len(self.fb_ci)} rows ({time.time() - t:.2f}s)")
 
-    # popularity order over catalogue items: recent clicks, all clicks, build-time order, catalogue order
-    def _popularity(self):
+    # popularity: event clicks (recent window, then all), build-time popular.json, catalogue order
+    def _set_popularity(self, evs):
         n = self.cat.n
-        recent = np.zeros(n)
-        total = np.zeros(n)
-        if self.fb is not None and self.fb.height:
-            cl = self.fb.filter(pl.col("clicked"))
-            if cl.height:
-                ci = np.array([self.cat.index.get(k, -1) for k in cl["item"].to_list()], np.int64)
-                ts = cl["ts"].to_numpy()
-                ok = ci >= 0
-                np.add.at(total, ci[ok], 1)
-                tmax = np.nanmax(ts) if np.isfinite(ts).any() else np.nan
-                rec = ok & (ts >= tmax - float(self.s["recent_days"]) * 86400) if np.isfinite(tmax) else ok
+        recent, total = np.zeros(n), np.zeros(n)
+        if evs is not None and len(evs["clicked"]):
+            ci = np.array([self.cat.index.get(k, -1) if k is not None else -1 for k in evs["clicked"]], np.int64)
+            ts = evs["t"]
+            ok = ci >= 0
+            np.add.at(total, ci[ok], 1)
+            fin = np.isfinite(ts) & ok
+            if fin.any():
+                rec = fin & (ts >= ts[fin].max() - float(self.s["recent_days"]) * 86400)
                 np.add.at(recent, ci[rec], 1)
         build = np.full(n, 1e9)
-        pp = os.path.join(HERE, "popular.json")
-        if os.path.exists(pp):
+        pp = os.path.join(self.mdir, "popular.json") if self.mdir else ""
+        if pp and os.path.exists(pp):
             for r, k in enumerate(json.load(open(pp))):
                 j = self.cat.index.get(k, -1)
                 if j >= 0:
                     build[j] = min(build[j], r)
-        self.pop_ci = np.lexsort((np.arange(n), build, -total, -recent)).astype(np.int64)
+        pop_ci = np.lexsort((np.arange(n), build, -total, -recent)).astype(np.int64)
+        rank = np.empty(n, np.int64)
+        rank[pop_ci] = np.arange(n)
+        T, best = self.cat.first_valid_by_time(rank)
+        k = np.searchsorted(T, self.x["t"], "right") - 1
+        fb = np.where(k >= 0, best[np.clip(k, 0, max(len(best) - 1, 0))] if len(best) else -1, -1)
+        self.pop_ci, self.fb_ci = pop_ci, fb                    # swapped together (worker refresh)
 
-    def _histories(self):
+    def _histories(self, evs):
         """Per-user click arrays (dense model ids, seconds), for as-of histories."""
-        self.hu = {}
-        if self.fb is None or not self.fb.height or not self.model_keys:
-            return
-        cl = self.fb.filter(pl.col("clicked")).select("user", "item", "ts")
-        d = np.array([self.k2d.get(k, -1) for k in cl["item"].to_list()], np.int64)
-        cl = cl.with_columns(pl.Series("d", d)).filter((pl.col("d") >= 0) & pl.col("ts").is_not_nan())
-        cl = cl.sort(["user", "ts"])
-        us = cl["user"].to_list()
-        di, ts = cl["d"].to_numpy(), cl["ts"].to_numpy()
-        if not len(us):
-            return
-        brk = [0] + [i for i in range(1, len(us)) if us[i] != us[i - 1]] + [len(us)]
-        for a, b in zip(brk[:-1], brk[1:]):
-            self.hu[us[a]] = (di[a:b], ts[a:b])
+        hu = {}
+        if not self.k2d:
+            return hu
+        rows = [(u, self.k2d.get(c, -1), t) for u, c, t in zip(evs["user"], evs["clicked"], evs["t"].tolist())
+                if c is not None and u is not None and t == t]
+        rows = sorted((r for r in rows if r[1] >= 0), key=lambda r: (r[0], r[2]))
+        a = 0
+        for b in range(1, len(rows) + 1):
+            if b == len(rows) or rows[b][0] != rows[a][0]:
+                hu[rows[a][0]] = (np.array([r[1] for r in rows[a:b]], np.int64),
+                                  np.array([r[2] for r in rows[a:b]], np.float64))
+                a = b
+        return hu
 
     def history(self, u, t):
         h = self.hu.get(u)
@@ -531,139 +619,146 @@ class Solver:
         a = max(0, e - int(self.s["hist_len"]))
         return [(int(i), int(x), 1) for i, x in zip(h[0][a:e], h[1][a:e])]
 
-    def _fallback_all(self):
-        t = self.x["t"]
-        out = np.full(len(t), -1, np.int64)
-        top = self.pop_ci[: int(self.s["top_m"])]
-        for s0 in range(0, len(t), 8192):
-            tt = t[s0:s0 + 8192, None]
-            V = self.cat.valid(top[None, :], tt)
-            has = V.any(1)
-            out[s0:s0 + 8192] = np.where(has, top[V.argmax(1)], -1)
-        miss = np.flatnonzero(out < 0)
-        for s0 in range(0, len(miss), 1024):               # rare: a full scan in popularity order
-            r = miss[s0:s0 + 1024]
-            V = self.cat.valid(self.pop_ci[None, :], t[r, None])
-            out[r] = np.where(V.any(1), self.pop_ci[V.argmax(1)], -1)
-        return out
+    def _work(self, box):
+        """Worker: events -> popularity + histories, then the model. Never raises."""
+        try:
+            if self.hook is not None and getattr(self.hook, "EVENTS_DELAY_S", 0):
+                time.sleep(self.hook.EVENTS_DELAY_S)
+            t = time.time()
+            evs, info = read_events([self.data_dir])
+            log(f"events: {info['events']} ({info['duplicates']} duplicate event_ids dropped, {info['bad_lines']} "
+                f"bad lines) from {[os.path.basename(f) for f in info['files']]} cols {info['cols']} "
+                f"({time.time() - t:.1f}s)")
+            if info["events"]:
+                self._set_popularity(evs)
+                self.hu = self._histories(evs)
+        except Exception as e:  # noqa: BLE001
+            log(f"events unusable ({type(e).__name__}: {e}); cold start, build-time popularity")
+        try:
+            t = time.time()
+            if self.hook is not None and getattr(self.hook, "LOAD_DELAY_S", 0):
+                time.sleep(self.hook.LOAD_DELAY_S)
+            if not self.mdir:
+                raise FileNotFoundError("no model_meta.json next to solution.py, in a sub-folder or one level up")
+            if self.mdir not in sys.path:
+                sys.path.insert(0, self.mdir)
+            import venue_offer as vo
+            box["model"] = vo.load_native(self.mdir)
+            log(f"model loaded in {time.time() - t:.1f}s ({box['model'].n_items} items) from {self.mdir}")
+        except BaseException as e:  # noqa: BLE001  (ImportError: lightgbm / offer missing)
+            box["err"] = f"{type(e).__name__}: {e}"
 
-    def load_model(self):
-        t = time.time()
-        if self.hook is not None and getattr(self.hook, "LOAD_DELAY_S", 0):
-            time.sleep(self.hook.LOAD_DELAY_S)
-        import venue_offer as vo
-        m = vo.load_native(HERE)
-        self.load_s = time.time() - t
-        log(f"model loaded in {self.load_s:.1f}s ({m.n_items} items)")
-        return m
-
-    def _rejections(self, policy):
-        """{user key: set(dense ids)} for mask / maskx: pairs baked at build (masked.json: own rejections + rival
-        offers) united with the same pairs from this run's feedback (team_label), then the policy's rule."""
-        own, riv = {}, {}
-        mp = os.path.join(HERE, "masked.json")
-        if os.path.exists(mp):
-            b = json.load(open(mp))
-            for src, dst in ((b.get("own_rejected", {}), own), (b.get("rival_offered", {}), riv)):
-                for u, items in src.items():
-                    dst.setdefault(u, set()).update(items)
-        o2, r2 = own_and_rival(self.fb, self.s.get("team_label"))
-        for src, dst in ((o2, own), (r2, riv)):
-            for u, items in src.items():
-                dst.setdefault(u, set()).update(items)
-        rej = policy_rejections(policy, own, riv)
-        return {u: {self.k2d[i] for i in s if i in self.k2d} for u, s in rej.items()}
-
-    def score_rows(self, m, idx, rej):
+    def score_rows(self, m, idx):
         """Ranked candidate keys (best first, valid at the row's time only) for rows idx; [] = use the fallback."""
         t = self.x["t"][idx]
         users = [self.x["user"][i] for i in idx]
         hs = [self.history(u, tt) for u, tt in zip(users, t)]
         cand = m.candidates(hs, int(self.s["k_model"]))
         kp = int(self.s["k_pop"])
-        if kp:                                             # popular items valid now, known to the model
+        if kp and len(self.d2c):                           # popular items valid now, known to the model
             top = self.pop_ci[: int(self.s["top_m"])]
             c2d = np.full(self.cat.n, -1, np.int64)
             c2d[self.d2c[self.d2c >= 0]] = np.flatnonzero(self.d2c >= 0)
             td = c2d[top]
             V = self.cat.valid(top[None, :], t[:, None]) & (td >= 0)[None, :]
             o = np.argsort(~V, axis=1, kind="stable")[:, :kp]
-            extra = np.where(np.take_along_axis(V, o, 1), td[o], -1)
-            cand = np.hstack([cand, extra])
+            cand = np.hstack([cand, np.where(np.take_along_axis(V, o, 1), td[o], -1)])
         p = np.asarray(m.score(hs, cand), np.float64)
-        cs = np.where((cand >= 0) & (cand < len(self.d2c)), cand, 0)
-        ci = np.where((cand >= 0) & (cand < len(self.d2c)), self.d2c[cs], -1)
+        inr = (cand >= 0) & (cand < len(self.d2c))
+        ci = np.where(inr, self.d2c[np.where(inr, cand, 0)], -1) if len(self.d2c) else np.full(cand.shape, -1)
         valid = self.cat.valid(ci, t[:, None])
         if self.hook is not None and hasattr(self.hook, "scores"):
             p = self.hook.scores(p, valid)
-        p = np.where(valid & np.isfinite(p), p, -np.inf)       # the policy only ever sees valid candidates
-        cand, p = policy_rank(cand, p, users, rej)
-        out = []
-        for r in range(len(idx)):
-            out.append([self.model_keys[cand[r, j]] for j in range(min(3, cand.shape[1])) if np.isfinite(p[r, j])])
+        p = np.where(valid & np.isfinite(p), p, -np.inf)       # greedy lane A over VALID candidates only
+        o = np.argsort(-p, axis=1, kind="stable")[:, :3]
+        out = [[self.model_keys[cand[r, j]] for j in o[r] if np.isfinite(p[r, j])] for r in range(len(idx))]
         if self.hook is not None and hasattr(self.hook, "ranked"):
             out = self.hook.ranked(out, self, idx)
         return out
 
     def run(self, batch_size):
-        n = len(self.x["rowkey"])
-        users, t = self.x["user"], self.x["t"]
-        # warm users (a click before the row's time) first: that is where the model gains most over the fallback
-        warm = np.array([u in self.hu and self.hu[u][1][0] < tt for u, tt in zip(users, t)], bool) if n else \
-            np.zeros(0, bool)
-        order = np.r_[np.flatnonzero(warm), np.flatnonzero(~warm)]
+        n = len(self.x["rowout"])
+        t, rowout = self.x["t"], self.x["rowout"]
         guard = Guard(self.cat, self.pop_ci)
-        model, rej, model_ok = None, {}, True
-        try:
-            model = self.load_model()
-            pol = self.s["policy"]
-            if pol not in POLICIES:
-                log(f"unknown policy {pol!r}: using laneA")
-                pol = "laneA"
-            rej = self._rejections(pol) if pol in ("mask", "maskx") else {}
-            log(f"policy {pol}: {sum(len(v) for v in rej.values())} masked pairs for {len(rej)} users")
-        except Exception as e:  # noqa: BLE001
-            log(f"MODEL LOAD FAILED ({type(e).__name__}: {e}); fallback for every row")
-            model_ok = False
-        log(f"warm rows {int(warm.sum())}, cold {int((~warm).sum())}; deadline in {self.deadline - time.time():.0f}s")
-        per_row = None
-        pos, n_model_rows = 0, 0
+        done = np.zeros(n, bool)
         pending = []
+
+        def emit(rows, ranked=None):
+            nonlocal pending
+            fb_ci, pop_ci = self.fb_ci, self.pop_ci
+            guard.pop_ci = pop_ci
+            for j, r in enumerate(rows):
+                item = guard.emit(rowout[r], t[r], ranked[j] if ranked else None, int(fb_ci[r]))
+                done[r] = True
+                if item is not None:
+                    pending.append((rowout[r], item))
+
+        box = {}
+        worker = threading.Thread(target=self._work, args=(box,), daemon=True)
+        worker.start()
+        tail = n                                              # early fallback batches come from the end
+        while worker.is_alive():
+            now = time.time()
+            if now >= self.deadline:
+                log("deadline while events / model were loading: fallback for everything left")
+                break
+            if now < self.early:
+                worker.join(timeout=min(0.5, self.early - now))
+                continue
+            if tail == 0:
+                worker.join(timeout=0.5)
+                continue
+            a = max(0, tail - batch_size)
+            emit(range(a, tail))
+            tail = a
+            if pending:
+                yield pending
+                pending = []
+            worker.join(timeout=float(self.s["early_every_s"]))
+        if tail < n:
+            log(f"{n - tail} rows yielded with the fallback while events / model were loading")
+        model = box.get("model") if not worker.is_alive() else None
+        if not worker.is_alive() and "err" in box:
+            log(f"MODEL UNAVAILABLE ({box['err']}); fallback for every row")
+        rest = np.flatnonzero(~done)
+        warm = np.array([u in self.hu and self.hu[u][1][0] < tt for u, tt in
+                         zip([self.x["user"][i] for i in rest], t[rest])], bool) if len(rest) else np.zeros(0, bool)
+        order = np.r_[rest[warm], rest[~warm]]     # warm users first: the model gains most there
+        log(f"rows left {len(order)} (warm {int(warm.sum())}); deadline in {self.deadline - time.time():.0f}s")
+        per_row, pos, n_model_rows, model_ok = None, 0, 0, model is not None
         chunk0 = min(256, int(self.s["model_chunk"]))
-        while pos < n:
+        while pos < len(order):
             left = self.deadline - time.time()
             size = chunk0 if per_row is None else int(self.s["model_chunk"])
-            if per_row:                                    # shrink the chunk to what fits in the time left
+            if per_row:
                 size = max(64, min(size, int((left - 5.0) / (1.5 * per_row))))
             idx = order[pos:pos + size]
             ranked = None
             need = (per_row or 0) * len(idx) * 1.5
             if model_ok and left > max(need, 5.0):
-                ranked, err, dt = self._timed(model, idx, rej, left)
+                ranked, err, dt = self._timed(model, idx, left)
                 if ranked is None:
-                    log(f"model stopped at row {pos}: {err}; fallback for the remaining {n - pos} rows")
+                    log(f"model stopped: {err}; fallback for the remaining {len(order) - pos} rows")
                     model_ok = False
                 else:
-                    per_row = dt / max(len(idx), 1) if per_row is None else max(per_row, dt / max(len(idx), 1))
+                    pr = dt / max(len(idx), 1)
+                    per_row = pr if per_row is None else max(per_row, pr)
                     n_model_rows += len(idx)
             elif model_ok:
-                log(f"deadline: fallback for the remaining {n - pos} rows ({left:.1f}s left, chunk needs ~{need:.1f}s)")
+                log(f"deadline: fallback for the remaining {len(order) - pos} rows ({left:.1f}s left)")
                 model_ok = False
-            for j, r in enumerate(idx):
-                item = guard.emit(self.x["rowkey"][r], t[r], ranked[j] if ranked else None, int(self.fb_ci[r]),
-                                  ranked is not None)
-                if item is not None:
-                    pending.append((self.x["rowout"][r], item))
-                if len(pending) >= batch_size:
-                    yield pending
-                    pending = []
+            for b0 in range(0, len(idx), batch_size):
+                emit(idx[b0:b0 + batch_size], ranked[b0:b0 + batch_size] if ranked else None)
+                while len(pending) >= batch_size:
+                    yield pending[:batch_size]
+                    pending = pending[batch_size:]
             pos += len(idx)
         if pending:
             yield pending
-        log(f"done: {len(guard.seen)} rows, model-scored {n_model_rows}, picks {guard.n}")
         self.stats = dict(guard.n, rows=len(guard.seen), model_rows=n_model_rows)
+        log(f"done: {len(guard.seen)} rows, model-scored {n_model_rows}, picks {guard.n}")
 
-    def _timed(self, model, idx, rej, left):
+    def _timed(self, model, idx, left):
         """Score in a worker thread; give up (keep the fallback) if it would run past the deadline."""
         box = {}
 
@@ -671,7 +766,7 @@ class Solver:
             try:
                 if self.hook is not None and getattr(self.hook, "BATCH_DELAY_S", 0):
                     time.sleep(self.hook.BATCH_DELAY_S)
-                box["r"] = self.score_rows(model, idx, rej)
+                box["r"] = self.score_rows(model, idx)
             except Exception as e:  # noqa: BLE001
                 box["e"] = f"{type(e).__name__}: {e}"
 

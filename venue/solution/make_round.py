@@ -1,20 +1,24 @@
 #!/usr/bin/env python3
-"""Synthetic venue round (venue-v2 format guess) from the phase2/market world (same generator as make_synth.py).
+"""Synthetic venue round in the organisers' format (facts 13 Nov) from the phase2/market world (make_synth.py's
+generator).
 
   python venue/solution/make_round.py OUT_DIR [--rows 10000] [--users 3000] [--items 400] [--seed 0]
-         [--string-ids] [--ts epoch|ms|iso] [--names default|alt]
+         [--string-ids] [--ts epoch|ms|iso] [--dup-rows] [--quirks] [--repeat-windows N] [--parquet]
 
 Writes OUT_DIR/
-  catalog.csv        item, valid_from, valid_to. Most items open-ended; ~10% DELISTED before the x_pred window
-                     (popular ones included), ~5% NOT YET VALID (start after it), ~6% valid for only part of it, a few
-                     NEW items (no history) and one item listed twice with two windows
-  feedback_r1.csv    flat long table (event, user, item, timestamp, clicked, team), first 60% of the history
-  feedback_r2.csv    cumulative: ALL of it (so r1's rows are duplicates: dedupe by event id)
-  events.jsonl       the same events as JSON lines
-  x_pred.csv         rowid, user, timestamp in the day after the history; ~15% cold-start users; 3 duplicated rowids
-                     only with --dup-rows
-  round_config.json  file names with SHA-256
---names alt uses other column names (userID/itemID/rowID, validFrom/validTo, team_name) to exercise the column map.
+  catalog.csv      itemID, valid_from, valid_to ([from, to), Unix seconds; empty valid_to = open-ended). ~10% DELISTED
+                   before the x_pred window (the top-3 popular ones included), ~5% NOT YET VALID, ~6% valid for only
+                   part of it, a few NEW items (no events), one popular item listed twice with a gap
+  events_r1.jsonl  event_id, user_id, timestamp, displayed_items (pooled slate), clicked_item (null = no click):
+                   the first 60% of the events
+  events_r2.jsonl  cumulative: ALL events (r1's are duplicates: dedupe by event_id)
+  feedback_long.csv  flat long table with column names we do not know (must be ignored)
+  x_pred.csv       rowid, user_id, timestamp in the day after the events; ~15% cold-start users
+  round_config.json  file names with SHA-256 and a reference time
+Options: --dup-rows repeats 3 rowids; --quirks: open-ended valid_to written as the 9999-12-31 placeholder
+253402300799 (most of the column), some valid_from/valid_to as NA / null / blank tokens, 5 x_pred timestamps NA and
+2 null rowids; --repeat-windows N adds N repeated catalogue rows (same items, more windows; the timing review case);
+--parquet writes catalog.parquet / x_pred.parquet copies (int dtype for int ids).
 """
 import argparse
 import hashlib
@@ -29,21 +33,21 @@ import polars as pl
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path[:0] = [os.path.join(REPO, "phase2", "market")]
-
-NAMES = {"default": dict(item="item_id", user="user_id", row="rowid", vf="valid_from", vt="valid_to", team="team",
-                         ev="event_id", ts="timestamp", clk="clicked"),
-         "alt": dict(item="itemID", user="userID", row="rowID", vf="validFrom", vt="validTo", team="team_name",
-                     ev="eventID", ts="time", clk="click")}
+PLACEHOLDER = 253402300799
 
 
 def fmt_ts(x, mode):
-    x = np.asarray(x, np.float64)
-    if mode == "ms":
-        return [None if not np.isfinite(v) else int(v * 1000) for v in x]
-    if mode == "iso":
-        return [None if not np.isfinite(v) else datetime.fromtimestamp(v, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-                for v in x]
-    return [None if not np.isfinite(v) else int(v) for v in x]
+    out = []
+    for v in np.asarray(x, np.float64):
+        if not np.isfinite(v):
+            out.append("")
+        elif mode == "ms":
+            out.append(str(int(v * 1000)))
+        elif mode == "iso":
+            out.append(datetime.fromtimestamp(v, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
+        else:
+            out.append(str(int(v)))
+    return out
 
 
 def main():
@@ -55,27 +59,27 @@ def main():
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--string-ids", action="store_true")
     ap.add_argument("--ts", choices=["epoch", "ms", "iso"], default="epoch")
-    ap.add_argument("--names", choices=list(NAMES), default="default")
     ap.add_argument("--dup-rows", action="store_true")
+    ap.add_argument("--quirks", action="store_true")
+    ap.add_argument("--repeat-windows", type=int, default=0)
+    ap.add_argument("--parquet", action="store_true")
     ap.add_argument("--cold-frac", type=float, default=0.15)
     a = ap.parse_args()
     import sim
-    N = NAMES[a.names]
     rng = np.random.default_rng([a.seed, 5])
     w, hist = sim.World.generate(a.users, a.items, a.seed)
     n_new = max(3, a.items // 50)
     n_all = a.items + n_new
-    ikey = (lambda i: f"it_{i:05d}") if a.string_ids else (lambda i: 1000 + i)
+    ikey = (lambda i: f"it_{i:05d}") if a.string_ids else (lambda i: str(1000 + i))
     ukey = (lambda u: f"u{u:06d}") if a.string_ids else (lambda u: 50000 + u)
     t_lo, t_hi = int(hist["timestamp"].min()), int(hist["timestamp"].max())
     x_lo, x_hi = t_hi + 60, t_hi + 86400
-    # validity windows
-    vf = np.full(n_all, t_lo - 30 * 86400, np.float64)
+    vf = np.full(n_all, float(t_lo - 30 * 86400))
     vt = np.full(n_all, np.nan)
     pop = hist.filter(pl.col("clicked") == 1)["item_id"].value_counts(sort=True)["item_id"].to_list()
     order = pop + [i for i in range(a.items) if i not in set(pop)]
     perm = rng.permutation(a.items)
-    delist = set(order[:3]) | set(perm[: a.items // 10].tolist())          # top-3 popular items delisted too
+    delist = set(order[:3]) | set(perm[: a.items // 10].tolist())
     later = [i for i in perm[a.items // 10: a.items // 10 + a.items // 20] if i not in delist]
     part = [i for i in perm[a.items // 10 + a.items // 20: a.items // 10 + a.items // 20 + a.items // 16]
             if i not in delist]
@@ -88,50 +92,85 @@ def main():
             vt[i] = x_lo + rng.random() * (x_hi - x_lo)
         else:
             vf[i] = x_lo + rng.random() * (x_hi - x_lo)
-    vf[a.items:] = x_lo - 3600                                              # new items, no history
-    cat_items = list(range(n_all))
-    cat_vf, cat_vt = list(vf), list(vt)
-    twice = order[3]                                                         # popular, two windows, gap in the middle
-    k = cat_items.index(twice)
+    vf[a.items:] = x_lo - 3600
+    cat_items, cat_vf, cat_vt = list(range(n_all)), list(vf), list(vt)
+    twice = order[3]
     mid = (x_lo + x_hi) / 2
-    cat_vt[k] = mid - 3600
+    cat_vt[cat_items.index(twice)] = mid - 3600
     cat_items.append(twice)
     cat_vf.append(mid + 3600)
     cat_vt.append(np.nan)
+    for _ in range(a.repeat_windows):                     # repeated rows: the same windows again, or sub-windows
+        j = int(rng.integers(0, len(cat_items) - 1))
+        cat_items.append(cat_items[j])
+        f0 = cat_vf[j]
+        e0 = cat_vt[j]
+        cat_vf.append(f0 if rng.random() < 0.5 else max(f0, x_lo - 86400) + 60)
+        cat_vt.append(e0)
+    sf, st = fmt_ts(cat_vf, a.ts), fmt_ts(cat_vt, a.ts)
+    if a.quirks:
+        open_ = [k for k, v in enumerate(st) if v == ""]
+        for k in open_:
+            st[k] = str(PLACEHOLDER) if a.ts != "iso" else "9999-12-31T23:59:59Z"
+        toks = ["NA", "null", "", "None", "nan"]
+        for k in rng.choice(open_, min(len(open_), 15), replace=False):
+            st[k] = toks[int(rng.integers(0, len(toks)))]
+        always = [k for k, i in enumerate(cat_items) if i not in delist and i not in later and i not in part
+                  and i < a.items]
+        for k in rng.choice(always, min(len(always), 10), replace=False):
+            sf[k] = toks[int(rng.integers(0, len(toks)))]
     os.makedirs(a.out, exist_ok=True)
-    pl.DataFrame({N["item"]: [ikey(i) for i in cat_items], N["vf"]: fmt_ts(cat_vf, a.ts),
-                  N["vt"]: fmt_ts(cat_vt, a.ts)}).write_csv(os.path.join(a.out, "catalog.csv"))
-    # feedback: teams per row, our rows include rejections
-    teams = np.array(["self", "rivalA", "rivalB"])[rng.integers(0, 3, hist.height)]
-    fb = pl.DataFrame({N["ev"]: [f"e{e}" for e in hist["event_id"].to_list()] if a.string_ids
-                       else (hist["event_id"] + 7).to_list(),
-                       N["user"]: [ukey(u) for u in hist["user_id"].to_list()],
-                       N["item"]: [ikey(i) for i in hist["item_id"].to_list()],
-                       N["ts"]: fmt_ts(hist["timestamp"].to_numpy(), a.ts),
-                       N["clk"]: hist["clicked"].to_list(), N["team"]: teams.tolist()})
-    cut = int(fb.height * 0.6)
-    fb.head(cut).write_csv(os.path.join(a.out, "feedback_r1.csv"))
-    fb.write_csv(os.path.join(a.out, "feedback_r2.csv"))
-    with open(os.path.join(a.out, "events.jsonl"), "w") as f:
-        for r in fb.head(2000).iter_rows(named=True):
-            f.write(json.dumps(r) + "\n")
+    pl.DataFrame({"itemID": [ikey(i) for i in cat_items], "valid_from": sf, "valid_to": st}).write_csv(
+        os.path.join(a.out, "catalog.csv"))
+    # events: one per market event (pooled slate of 10)
+    ev = hist.group_by("event_id", maintain_order=True).agg(
+        pl.col("user_id").first(), pl.col("timestamp").first(), pl.col("item_id"),
+        pl.col("item_id").filter(pl.col("clicked") == 1).first().alias("click"))
+    ets = fmt_ts(ev["timestamp"].to_numpy(), a.ts)
+    lines = []
+    for (e, u, _, items, c), t in zip(ev.iter_rows(), ets):
+        lines.append(json.dumps({"event_id": f"e{e}" if a.string_ids else int(e) + 7, "user_id": ukey(int(u)),
+                                 "timestamp": t if a.ts == "iso" else int(t),
+                                 "displayed_items": [ikey(i) if a.string_ids else int(ikey(i)) for i in items],
+                                 "clicked_item": None if c is None else (ikey(c) if a.string_ids else int(ikey(c)))}))
+    cut = int(len(lines) * 0.6)
+    open(os.path.join(a.out, "events_r1.jsonl"), "w").write("\n".join(lines[:cut]) + "\n")
+    open(os.path.join(a.out, "events_r2.jsonl"), "w").write("\n".join(lines) + "\n")
+    hist.head(5000).rename({"event_id": "evt", "user_id": "uid", "item_id": "iid", "timestamp": "t",
+                            "clicked": "lbl"}).write_csv(os.path.join(a.out, "feedback_long.csv"))
     # x_pred
     n = a.rows
     cold = rng.random(n) < a.cold_frac
     us = np.where(cold, a.users + rng.integers(0, max(1, n // 5), n), rng.integers(0, a.users, n))
     ts = np.sort(rng.integers(x_lo, x_hi, n))
-    rid = [f"r{i:07d}" for i in range(n)] if a.string_ids else list(range(1, n + 1))
-    df = pl.DataFrame({N["row"]: rid, N["user"]: [ukey(int(u)) for u in us], N["ts"]: fmt_ts(ts, a.ts)})
+    rid = [f"r{i:07d}" for i in range(n)] if a.string_ids else [str(i) for i in range(1, n + 1)]
+    xts = fmt_ts(ts, a.ts)
+    if a.quirks:
+        for k in rng.choice(n, 5, replace=False):
+            xts[k] = "NA"
+        for k in rng.choice(n, 2, replace=False):
+            rid[k] = ""
+    df = pl.DataFrame({"rowid": rid, "user_id": [str(ukey(int(u))) for u in us], "timestamp": xts})
     if a.dup_rows:
         df = pl.concat([df, df.slice(5, 3)])
     df.write_csv(os.path.join(a.out, "x_pred.csv"))
+    if a.parquet:
+        c = pl.read_csv(os.path.join(a.out, "catalog.csv"), infer_schema_length=0)
+        if not a.string_ids:
+            c = c.with_columns(pl.col("itemID").cast(pl.Int64))
+        c.write_parquet(os.path.join(a.out, "catalog.parquet"))
+        x = pl.read_csv(os.path.join(a.out, "x_pred.csv"), infer_schema_length=0)
+        if not a.string_ids and not a.quirks:
+            x = x.with_columns(pl.col("rowid").cast(pl.Int64))
+        x.write_parquet(os.path.join(a.out, "x_pred.parquet"))
     files = sorted(f for f in os.listdir(a.out) if f != "round_config.json")
-    cfg = {"round": 2, "files": {f: hashlib.sha256(open(os.path.join(a.out, f), "rb").read()).hexdigest()
-                                 for f in files}}
+    cfg = {"round": 2, "reference_time": int(x_lo), "files": {
+        f: hashlib.sha256(open(os.path.join(a.out, f), "rb").read()).hexdigest() for f in files}}
     json.dump(cfg, open(os.path.join(a.out, "round_config.json"), "w"), indent=1)
     print(f"round {a.out}: catalog {len(cat_items)} rows ({len(delist)} delisted, {len(later)} not yet valid, "
-          f"{len(part)} partial, {n_new} new, 1 twice); feedback {fb.height} rows; x_pred {df.height} rows "
-          f"({int(cold.sum())} cold); ids {'str' if a.string_ids else 'int'}, ts {a.ts}, names {a.names}")
+          f"{len(part)} partial, {n_new} new, 1 twice, {a.repeat_windows} repeated); events {len(lines)}; x_pred "
+          f"{df.height} rows ({int(cold.sum())} cold); ids {'str' if a.string_ids else 'int'}, ts {a.ts}"
+          f"{', quirks' if a.quirks else ''}")
 
 
 if __name__ == "__main__":
