@@ -33,7 +33,20 @@ def load_labels(p):
     return lab
 
 
-def item_shares(lab):
+def nullify(lab, seed=1):
+    """#112 control: same slates and clicked events, the click moved to a uniformly random item of each clicked slate."""
+    L = lab.groupby(["event_id", "itemID"], as_index=False).agg(clicked=("clicked", "max"),
+                                                                 user_id=("user_id", "first"))
+    L = L.sort_values(["event_id", "itemID"], kind="stable").reset_index(drop=True)
+    any_c = L.groupby("event_id")["clicked"].transform("max").to_numpy()
+    sz = L.groupby("event_id", sort=True).size().to_numpy()
+    r = np.random.default_rng(seed).integers(0, sz)
+    pick = L.groupby("event_id").cumcount().to_numpy() == np.repeat(r, sz)
+    L["clicked"] = (pick & (any_c == 1)).astype(int)
+    return L
+
+
+def item_shares(lab, adjusted=False):
     """Clicked events x items: on-slate (once per slate) and click matrices, plus bootstrap share draws."""
     ce = lab.groupby("event_id")["clicked"].max()
     ce = ce[ce == 1].index
@@ -42,7 +55,11 @@ def item_shares(lab):
     items = pd.Index(sorted(L["itemID"].unique()))
     e = eids.get_indexer(L["event_id"]); i = items.get_indexer(L["itemID"])
     nE, nI = len(eids), len(items)
-    on = sp.csr_matrix((np.ones(len(L)), (e, i)), shape=(nE, nI))
+    if adjusted:      # #112: weight each appearance by 1/|slate| -> s*(i) = clicks / sum 1/|slate| (1.0 = random pick)
+        n = L.groupby("event_id")["itemID"].transform("size").to_numpy(float)
+        on = sp.csr_matrix((1.0 / n, (e, i)), shape=(nE, nI))
+    else:
+        on = sp.csr_matrix((np.ones(len(L)), (e, i)), shape=(nE, nI))
     ck = sp.csr_matrix((L["clicked"].to_numpy(float), (e, i)), shape=(nE, nI))
     a0 = np.asarray(on.sum(0)).ravel(); c0 = np.asarray(ck.sum(0)).ravel()
     s_pt = np.where(a0 > 0, c0 / np.maximum(a0, 1e-12), np.nan)
@@ -55,10 +72,25 @@ def item_shares(lab):
     return items, s_pt, np.vstack(draws), nE
 
 
-def decide(input_dir, labels, preds, base="k50"):
-    x = pd.read_csv(Path(input_dir) / "x_pred.csv", dtype={"rowid": str, "user_id": str})
+def decide(input_dir, labels, preds, base="k50", null=False):
+    """#112 rule: eligible iff ADJUSTED V diff > 2 SE and RAW V diff > 0 and coverage >= 0.5. With null=True the
+    labels are replaced by the random-pick control (the rule must not fire there)."""
     lab = load_labels(labels)
-    items, s_pt, s_bt, nE = item_shares(lab)
+    if null:
+        lab = nullify(lab)
+    r = {m: _decide(input_dir, lab, preds, base, m) for m in ("raw", "adj")}
+    out = r["adj"]
+    out["raw"] = {"policies": {k: v["V"] for k, v in r["raw"]["policies"].items()}, "diffs_vs_base": r["raw"]["diffs_vs_base"]}
+    eligible = [n for n, d in r["adj"]["diffs_vs_base"].items()
+                if d["eligible"] and r["raw"]["diffs_vs_base"][n]["diff"] > 0]
+    out["decision"] = max(eligible, key=lambda n: r["adj"]["policies"][n]["V"]) if eligible else base
+    out["rule"] = "adj diff > 2 SE and raw diff > 0 and coverage >= 0.5 (#112)" + (" [NULL labels]" if null else "")
+    return out
+
+
+def _decide(input_dir, lab, preds, base, mode):
+    x = pd.read_csv(Path(input_dir) / "x_pred.csv", dtype={"rowid": str, "user_id": str})
+    items, s_pt, s_bt, nE = item_shares(lab, adjusted=(mode == "adj"))
     out = {"clicked_events": int(nE), "items_on_clicked_slates": int(len(items)), "policies": {}}
     fb_users = None
     for f in ("feedback_long.csv", "feedback.jsonl"):
@@ -128,9 +160,10 @@ def main(argv=None):
     ap.add_argument("preds", nargs="+", help="name=path.csv")
     ap.add_argument("--base", default="k50")
     ap.add_argument("--json")
+    ap.add_argument("--null", action="store_true", help="#112 control: random pick within each clicked slate")
     a = ap.parse_args(argv)
     preds = dict(s.split("=", 1) for s in a.preds)
-    out = decide(a.input_dir, a.labels, preds, a.base)
+    out = decide(a.input_dir, a.labels, preds, a.base, null=a.null)
     print(json.dumps(out, indent=2))
     print(f"DECISION: {out['decision']}")
     if a.json:

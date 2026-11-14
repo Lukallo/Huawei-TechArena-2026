@@ -45,3 +45,13 @@ python phase2/kmodel/decide_k.py $D $L k10=/tmp/k_r1/preds_k10.csv k20=/tmp/k_r1
 Tested: `python phase2/kmodel/test_decide_k.py` 13/13 (synthetic pooled slates, coverage rule, neutral fill, null
 case, JSONL labels, run_k env pass-through). Real-size timing with stand-in labels (round-1 feedback, 24,9xx clicked
 events, 75,000 rows): 33 s.
+
+## AMENDMENT (marsellus at Luka's request, 14 Nov ~14:35 UTC, before the labels exist): #112 / #113
+- **#112:** the raw share favours consensus items on pooled slates even with random picks. decide_k.py now computes V
+  on the **adjusted share** s*(i) = clicks / sum of 1/|slate| (1.0 = random pick) and reports the raw V too
+  (`out["raw"]`). **Rule now:** a candidate is eligible iff adj V(k) - V(50) > 2 SE **and** raw diff > 0 **and**
+  coverage >= 0.5. `--null` re-runs on random-pick labels; the decision there must stay k50. Same rule as
+  phase2/appeal/DECIDE_R2.md.
+- **#113:** run_k.py refuses `--alpha` (non-zero) when MODEL_DIR's solution.py has no `appeal_alpha` or there is no
+  item_ctr.json: patch the folder as in DECIDE_R2.md ("How to run") for the alpha-1 case.
+- Tests: test_decide_k.py 17/17 (adds the adj/raw values, the null control and the run_k refusal).

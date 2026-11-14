@@ -79,6 +79,27 @@ def profile(data_dir, prev=None, do_verify=False):
     out["feedback_impressions"] = len(fb)
     out["feedback_click_rate"] = round(float(ev.mean()), 4)
     out["slate_size_median"] = float(fb.groupby("event_id").size().median())
+    # #95 L4: slate shape (round 2+ feedback holds the pooled slates of every team)
+    per = fb.groupby("event_id")
+    ent, dis = per.size(), per["itemID"].nunique()
+    out["slates"] = {"entries_per_slate": {"min": int(ent.min()), "median": float(ent.median()), "max": int(ent.max())},
+                     "distinct_items_per_slate": {"min": int(dis.min()), "median": float(dis.median()),
+                                                  "max": int(dis.max())},
+                     "slates_with_duplicates_share": round(float((ent > dis).mean()), 4),
+                     "no_click_share": round(float((ev == 0).mean()), 4)}
+    if prev:
+        # #95 "Needs": does this round's feedback contain the previous round's pooled events (its x_pred window)?
+        cfg = Path(prev) / "round_config.json"
+        w = json.load(open(cfg)).get("window") if cfg.exists() else None
+        if w and len(w) == 2:
+            ts_ev = per["timestamp"].first()
+            inw = (ts_ev >= w[0]) & (ts_ev < w[1])
+            out["prev_window_events"] = int(inw.sum())
+            if inw.any():
+                ent_w, dis_w = ent[inw], dis[inw]
+                out["prev_window_slates"] = {"entries_median": float(ent_w.median()), "entries_max": int(ent_w.max()),
+                                             "slates_with_duplicates_share": round(float((ent_w > dis_w).mean()), 4),
+                                             "no_click_share": round(float((ev[inw.index[inw]] == 0).mean()), 4)}
     shown = set(fb["itemID"].unique())
     out["catalog_never_displayed_share"] = round(float((~cat["itemID"].isin(shown)).mean()), 4)
 
