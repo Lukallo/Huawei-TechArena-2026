@@ -40,3 +40,10 @@ decides the control clause; the performance numbers are recomputed and must repr
   seed 1 A +0.0110, B +0.0062; within-slate AUC +0.0087 / +0.0122 / +0.0103 / +0.0085.
 - Permuted-id control, within-slate AUC: A shipped 0.5076, refit 0.5034; B shipped 0.4951, refit 0.4976 (all < 0.52).
 - Next before VENUE_REFIT_ALL=1 can ship: build_zip + check_local PASS with the switch on, tests, independent review.
+
+## Withdrawn (2026-11-14 17:09 UTC)
+The `refit_all` code was removed from this branch: it duplicates #120 (`short_fixed_rounds` / `VENUE_SHORT_FIXED`,
+same mechanism, shipped in round 1) and #111 (Anish, claimed 14:15 on its own branch). Per Luka's and Adarsh's comments
+on #109, #120 is the one implementation. Adarsh's 5-seed sweep: the gain shrinks below 2 SE in the round-2 standard
+regime. This file and `refit_all_check.py` stay as the record; the check script runs only at commits cd8fed9 .. 16ae299 (rerun 2 ran at 16ae299)
+(it needs `OfferModel(refit_all=...)`).
