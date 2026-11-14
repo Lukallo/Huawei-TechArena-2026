@@ -73,6 +73,8 @@ SETTINGS = {
     "k_pop": 10,             # + this many popular items valid at the row's time
     "top_m": 256,
     "model_chunk": 2048,
+    "conf_order": 1,         # #74: model-scored rows are yielded highest top-item score first (0 = row order) ...
+    "hold_s": 20.0,          # ... held at most this long before a flush (bounds what a hard kill can lose)
     "recent_days": 7.0,      # popularity window (event clicks) for the fallback
     "hist_len": 50,
     "id_output": ID_OUTPUT,
@@ -838,7 +840,8 @@ class Solver:
             box["err"] = f"{type(e).__name__}: {e}"
 
     def score_rows(self, m, idx):
-        """Ranked candidate keys (best first, valid at the row's time only) for rows idx; [] = use the fallback."""
+        """(ranked, conf) for rows idx: ranked = candidate keys (best first, valid at the row's time only; [] = use the
+        fallback), conf = the model's score of the row's top valid item (-inf: no valid candidate) for the yield order."""
         t = self.x["t"][idx]
         users = [self.x["user"][i] for i in idx]
         hs = [self.history(u, tt) for u, tt in zip(users, t)]
@@ -861,9 +864,12 @@ class Solver:
         p = np.where(valid & np.isfinite(p), p, -np.inf)       # greedy lane A over VALID candidates only
         o = np.argsort(-p, axis=1, kind="stable")[:, :3]
         out = [[self.model_keys[cand[r, j]] for j in o[r] if np.isfinite(p[r, j])] for r in range(len(idx))]
+        conf = p[np.arange(len(idx)), o[:, 0]] if o.shape[1] else np.full(len(idx), -np.inf)
         if self.hook is not None and hasattr(self.hook, "ranked"):
             out = self.hook.ranked(out, self, idx)
-        return out
+        if self.hook is not None and hasattr(self.hook, "conf"):
+            conf = np.asarray(self.hook.conf(conf, self, idx), np.float64)
+        return out, conf
 
     def run(self, batch_size):
         """Never raises after the first yield: any error -> log, then the fallback for every row not yet yielded."""
@@ -949,36 +955,81 @@ class Solver:
         log(f"rows left {len(order)} (warm {int(warm.sum())}); deadline in {self.deadline - time.time():.0f}s")
         per_row, pos, n_model_rows, model_ok = None, 0, 0, model is not None
         chunk0 = min(256, int(self.s["model_chunk"]))
-        while pos < len(order):
-            left = self.deadline - time.time()
-            size = chunk0 if per_row is None else int(self.s["model_chunk"])
-            if per_row:
-                size = max(64, min(size, int((left - 5.0) / (1.5 * per_row))))
-            idx = order[pos:pos + size]
-            ranked = None
-            need = (per_row or 0) * len(idx) * 1.5
-            if model_ok and left > max(need, 5.0):
-                ranked, err, dt = self._timed(model, idx, left)
-                if ranked is None:
-                    log(f"model stopped: {err}; fallback for the remaining {len(order) - pos} rows")
+        # #74: model-scored chunks are held and emitted highest top-item score first. Flushed when scoring ends, when
+        # the model stops / hits the deadline (before the fallback rows), after hold_s, and on any error (best effort,
+        # before run() falls back to _rescue). Guard + dedupe are unchanged: emit() is the only path to `pending`.
+        conf_order, hold_s = bool(int(self.s["conf_order"])), float(self.s["hold_s"])
+        hold, hold_t0, n_flush = [], None, 0
+
+        def flush():
+            nonlocal hold, hold_t0, n_flush
+            if not hold:
+                return
+            ix = np.concatenate([h[0] for h in hold])
+            cf = np.concatenate([h[1] for h in hold])
+            rk = [x for h in hold for x in h[2]]
+            hold, hold_t0 = [], None
+            o = np.argsort(-cf, kind="stable")         # ties keep the warm-first row order; -inf (no valid pick) last
+            emit(ix[o], [rk[j] for j in o])
+            n_flush += 1
+
+        def drain():
+            nonlocal pending
+            while len(pending) >= batch_size:
+                yield pending[:batch_size]
+                pending = pending[batch_size:]
+
+        try:
+            while pos < len(order):
+                left = self.deadline - time.time()
+                size = chunk0 if per_row is None else int(self.s["model_chunk"])
+                if per_row:
+                    size = max(64, min(size, int((left - 5.0) / (1.5 * per_row))))
+                idx = order[pos:pos + size]
+                ranked = conf = None
+                need = (per_row or 0) * len(idx) * 1.5
+                if model_ok and left > max(need, 5.0):
+                    res, err, dt = self._timed(model, idx, left)
+                    if res is None:
+                        log(f"model stopped: {err}; fallback for the remaining {len(order) - pos} rows")
+                        model_ok = False
+                    else:
+                        ranked, conf = res
+                        pr = dt / max(len(idx), 1)
+                        per_row = pr if per_row is None else max(per_row, pr)
+                        n_model_rows += len(idx)
+                elif model_ok:
+                    log(f"deadline: fallback for the remaining {len(order) - pos} rows ({left:.1f}s left)")
                     model_ok = False
+                pos += len(idx)
+                if ranked is not None and conf_order:
+                    hold.append((idx, np.asarray(conf, np.float64), ranked))
+                    hold_t0 = time.time() if hold_t0 is None else hold_t0
+                    if pos >= len(order) or time.time() - hold_t0 >= hold_s:
+                        flush()
                 else:
-                    pr = dt / max(len(idx), 1)
-                    per_row = pr if per_row is None else max(per_row, pr)
-                    n_model_rows += len(idx)
-            elif model_ok:
-                log(f"deadline: fallback for the remaining {len(order) - pos} rows ({left:.1f}s left)")
-                model_ok = False
-            for b0 in range(0, len(idx), batch_size):
-                emit(idx[b0:b0 + batch_size], ranked[b0:b0 + batch_size] if ranked else None)
-                while len(pending) >= batch_size:
-                    yield pending[:batch_size]
-                    pending = pending[batch_size:]
-            pos += len(idx)
+                    flush()                            # held model rows go out before this chunk's fallback rows
+                    for b0 in range(0, len(idx), batch_size):
+                        emit(idx[b0:b0 + batch_size], ranked[b0:b0 + batch_size] if ranked else None)
+                        yield from drain()
+                yield from drain()
+            flush()
+            yield from drain()
+        except Exception:
+            try:                                       # keep the scored answers: emit them before _rescue runs
+                flush()
+                yield from drain()
+            except Exception:  # noqa: BLE001
+                pass
+            if pending:
+                yield pending
+                pending = []
+            raise
         if pending:
             yield pending
-        self.stats = dict(guard.n, rows=len(guard.seen), model_rows=n_model_rows)
-        log(f"done: {len(guard.seen)} rows, model-scored {n_model_rows}, picks {guard.n}")
+        self.stats = dict(guard.n, rows=len(guard.seen), model_rows=n_model_rows, flushes=n_flush)
+        log(f"done: {len(guard.seen)} rows, model-scored {n_model_rows}, picks {guard.n}, "
+            f"{'confidence-ordered in ' + str(n_flush) + ' flushes' if conf_order else 'row order'}")
 
     def _timed(self, model, idx, left):
         """Score in a worker thread; give up (keep the fallback) if it would run past the deadline."""
