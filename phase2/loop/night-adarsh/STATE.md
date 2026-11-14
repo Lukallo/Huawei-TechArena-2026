@@ -1,0 +1,11 @@
+# STATE — night loop, Adarsh (orchestrator session in the Claude desktop app)
+- Updated: 2026-11-14 21:58 UTC
+- Round: 0 (anchor + error map). dry = 0. Fable: allowed on all §6 triggers (Adarsh 21:50).
+- Areas: follow the error map (Adarsh). Board: #148.
+- Running: Robin (analyst, Opus) on r0 — reproduce anchor, error map.
+- Anchor: shipped rule (most-clicked, tie->recent) target on-slate 93.06 / LB 53.69 at T=4 — NOT YET REPRODUCED.
+- Round-3 policy anchor: TBD (Robin).
+- Round-2 labels: not in repo (checked 21:58). Our r2 offers file is in (r2_ours_submitted_model_r2riv.csv).
+- Infra: worktree C:/ta/night-adarsh (branch adarsh/night-loop @ r3-combined 922ce245); data C:/ta/data; harness copy C:/ta/harness (luka/r3 phase2/r2disc + r3prep, main nihal/); keep-awake PID 6844 (C:/ta/keepawake/keepawake.ps1, ends Sun 17:00) + app keep-awake; heartbeat cron 7,27,47.
+- Free RAM at start 3.4 GB of 15.7; cap 3 agents, < 3 GB each.
+- Cast: Robin=analyst, Nami=lever finder, Luffy=bomb finder (Opus), Zoro/Franky=executors, Daredevil=Fable fresh eyes, Doctor Strange=Fable reframe, Giorno=Fable bomb replicator, Jotaro=reviewer.
