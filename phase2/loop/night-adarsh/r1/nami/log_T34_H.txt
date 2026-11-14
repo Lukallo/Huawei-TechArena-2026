@@ -1,0 +1,12 @@
+T=3.0: test 12181 warm 12121 (2s)
+  r3 policy              rows 12121 onslate 93.62 os_score 56.01 LB 52.44
+  H skip-rate both exposed rows 12121 onslate 93.62 os_score 56.01 LB 52.44 | dLB +0.000 (SE 0.000) z +0.00 changed 0 h2h n=0 d +0.0
+  H2 skips>=2 demote, both exp rows 12121 onslate 92.90 os_score 56.19 LB 52.20 | dLB -0.239 (SE 0.089) z -2.69 changed 148 h2h n=60 d +13.3
+  H3 fewest skips, all on last5 rows 12121 onslate 91.47 os_score 56.26 LB 51.46 | dLB -0.974 (SE 0.215) z -4.52 changed 595 h2h n=325 d -7.4
+  done T=3.0 (4s)
+T=4.0: test 6083 warm 6065 (2s)
+  r3 policy              rows 6065 onslate 93.78 os_score 57.58 LB 54.00
+  H skip-rate both exposed rows 6065 onslate 93.78 os_score 57.58 LB 54.00 | dLB +0.000 (SE 0.000) z +0.00 changed 0 h2h n=0 d +0.0
+  H2 skips>=2 demote, both exp rows 6065 onslate 93.29 os_score 57.67 LB 53.80 | dLB -0.198 (SE 0.091) z -2.17 changed 39 h2h n=9 d +22.2
+  H3 fewest skips, all on last5 rows 6065 onslate 92.53 os_score 57.82 LB 53.50 | dLB -0.495 (SE 0.186) z -2.66 changed 178 h2h n=94 d -3.2
+  done T=4.0 (3s)

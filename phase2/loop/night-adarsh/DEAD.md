@@ -86,3 +86,6 @@ Numbers are dLB vs the shipped rule (mode 2) or vs mode 4 as stated, (SE), split
 
 ## Not dead (do not list as dead): bestresp rival mode (shipped), nohist ideas 1-3 / hitrot no-click rows (proposed or shipped as alt_hits),
 research2 #1 (hit schedule), #2 (free-ride exploration), #4 last-click 3 h override (untested, <= +0.1), ceiling #1 hot fresh item (bet).
+
+## Night loop r1 (Nami, ties; 18 variants on tied top-count rows, T=3 / T=4 dLB vs round-3 policy)
+- New-item-first on ties 0.00 (0.15) / +0.18 (0.14) — best, noise. Fewest skips since last click -1.63 / -1.01; demote skipped 2+ -1.16 / -0.94; fewest losses -0.77 / -0.48; moved-away -0.63 / -0.26; user CTR -1.78 / -1.04; global win share LOO -0.78 / +0.03; last-day momentum -0.77 / -0.21; pooled-slate wins -0.15 / 0.00; bigger slates -0.40 / -0.23; older-first on k-k -1.74 / -1.09; exposure-controlled skip -0.24 / -0.20. Mechanism: decayed recency already holds the signal; skipped items are rival-offered, demoting them drops on-slate 93.6 -> 88-90 %. (r1/nami/RESULT.md)
