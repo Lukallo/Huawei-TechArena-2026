@@ -1,0 +1,171 @@
+#95 L1 stage 2: synthetic results (eval_choice2.py, seeds 0,1,2, 1000 user-bootstrap reps). Run 14 Nov 2026 13:19 UTC.
+Worlds: synth_pooled.py; planted u_i = q_i - gamma z_u b_i; null = uniform pick within the slate.
+
+===== planted (seed 0, gamma 0.8, 4k users, 40k pooled events, 4-12 teams)
+train days 3: 10,064 clicked events, 82,267 rows; test days 2: 6,737 clicked of 16,000 events, 55,054 rows; median slate 8 (2s)
+offset k (1-D conditional logit on log dctr, train) = 1.262
+best iterations: BLEND [69, 65, 80]; CHOICE [88, 91, 102]; CONTROL [5, 4, 3] (6s)
+LANEA: our REALISED offer (--ours; on 100.0% of test events; a different pick competes with it, so this comparison is conservative for the lever)
+chosen rate of the pick on held-out clicked pooled events (all-events rate = x clicked share 0.421):
+  DCTR     0.4566
+  BLEND    0.4794
+  CHOICE   0.4814
+  CONTROL  0.4564
+  LANEA    0.3662
+within-slate AUC (secondary):
+  DCTR     0.7895
+  BLEND    0.8048
+  CHOICE   0.8049
+  CONTROL  0.7893
+DECISION (PREREG.md)
+  BLEND - DCTR (full): +0.0229 +- 0.0041 (z +5.6; SE users 0.0038; P(better) 1.00; members +0.0251, +0.0197, +0.0214)
+    select half: +0.0151 +- 0.0058 (z +2.6; SE users 0.0056; P(better) 1.00; members +0.0251, +0.0197, +0.0214)
+    confirm half: +0.0303 +- 0.0056 (z +5.4; SE users 0.0054; P(better) 1.00; members +0.0251, +0.0197, +0.0214)
+  CONTROL - DCTR: -0.0001 +- 0.0008 (z -0.2; SE users 0.0007; P(better) 0.37; members -0.0006, +0.0003, -0.0001)
+  BLEND - LANEA: +0.1133 +- 0.0066 (z +17.2; SE users 0.0064; P(better) 1.00; members +0.1155, +0.1101, +0.1118)
+  => PASS  [1 bar vs DCTR: True; 2 both halves: True; 3 vs LANEA: True; 4 control <= 2 SE: True]
+REPORTED ONLY
+  CHOICE - DCTR: +0.0248 +- 0.0041 (z +6.0; SE users 0.0040; P(better) 1.00; members +0.0220, +0.0239, +0.0255)
+  BLEND - CHOICE: -0.0019 +- 0.0029 (z -0.7; SE users 0.0025; P(better) 0.22; members +0.0003, -0.0050, -0.0034)
+  DCTR - LANEA: +0.0904 +- 0.0060 (z +15.1; SE users 0.0060; P(better) 1.00; members )
+  all-events BLEND - DCTR: +0.00962
+  slate 4-6 (1,942 events): BLEND 0.5778 DCTR 0.5494 diff +0.0283
+  slate 7-9 (2,397 events): BLEND 0.4631 DCTR 0.4443 diff +0.0188
+  slate 10-+ (2,383 events): BLEND 0.4150 DCTR 0.3924 diff +0.0227
+  feature gain (BLEND, seed 0): u_log_imp 6445, log_dimp 3820, ctr 3087, log_imp 2933, dctr 2922, hours_seen 2766, log_clk 1368, u_log_clk 1038, slate_size 397, mult_mean 0
+done (6s)
+
+===== null (seed 0, --null)
+train days 3: 5,987 clicked events, 46,686 rows; test days 2: 4,030 clicked of 16,000 events, 31,457 rows; median slate 8 (2s)
+offset k (1-D conditional logit on log dctr, train) = -0.023
+best iterations: BLEND [32, 10, 16]; CHOICE [16, 12, 16]; CONTROL [1, 2, 1] (3s)
+LANEA: our REALISED offer (--ours; on 100.0% of test events; a different pick competes with it, so this comparison is conservative for the lever)
+chosen rate of the pick on held-out clicked pooled events (all-events rate = x clicked share 0.252):
+  DCTR     0.1459
+  BLEND    0.1496
+  CHOICE   0.1485
+  CONTROL  0.1457
+  LANEA    0.1511
+within-slate AUC (secondary):
+  DCTR     0.5002
+  BLEND    0.5040
+  CHOICE   0.5050
+  CONTROL  0.5054
+DECISION (PREREG.md)
+  BLEND - DCTR (full): +0.0037 +- 0.0085 (z +0.4; SE users 0.0079; P(better) 0.69; members +0.0060, -0.0042, -0.0012)
+    select half: +0.0192 +- 0.0113 (z +1.7; SE users 0.0109; P(better) 0.97; members +0.0060, -0.0042, -0.0012)
+    confirm half: -0.0112 +- 0.0120 (z -0.9; SE users 0.0116; P(better) 0.17; members +0.0060, -0.0042, -0.0012)
+  CONTROL - DCTR: -0.0002 +- 0.0088 (z -0.0; SE users 0.0081; P(better) 0.48; members -0.0149, -0.0030, -0.0079)
+  BLEND - LANEA: -0.0015 +- 0.0086 (z -0.2; SE users 0.0080; P(better) 0.43; members +0.0007, -0.0094, -0.0065)
+  => FAIL  [1 bar vs DCTR: False; 2 both halves: False; 3 vs LANEA: False; 4 control <= 2 SE: True]
+REPORTED ONLY
+  CHOICE - DCTR: +0.0026 +- 0.0078 (z +0.3; SE users 0.0076; P(better) 0.63; members +0.0071, +0.0011, +0.0029)
+  BLEND - CHOICE: +0.0011 +- 0.0063 (z +0.2; SE users 0.0056; P(better) 0.55; members +0.0033, -0.0068, -0.0038)
+  DCTR - LANEA: -0.0052 +- 0.0076 (z -0.7; SE users 0.0076; P(better) 0.24; members )
+  all-events BLEND - DCTR: +0.00094
+  slate 4-6 (1,395 events): BLEND 0.2158 DCTR 0.2093 diff +0.0065
+  slate 7-9 (1,417 events): BLEND 0.1263 DCTR 0.1313 diff -0.0049
+  slate 10-+ (1,202 events): BLEND 0.0973 DCTR 0.0874 diff +0.0100
+  feature gain (BLEND, seed 0): hours_seen 866, u_log_imp 794, dctr 664, ctr 539, log_imp 504, log_dimp 469, slate_size 406, log_clk 248, u_log_clk 209, mult_mean 0
+done (3s)
+
+===== null1 (seed 1, --null)
+train days 3: 6,000 clicked events, 46,496 rows; test days 2: 4,041 clicked of 16,000 events, 31,500 rows; median slate 8 (2s)
+offset k (1-D conditional logit on log dctr, train) = 0.057
+best iterations: BLEND [6, 1, 3]; CHOICE [1, 1, 4]; CONTROL [5, 1, 2] (3s)
+LANEA: our REALISED offer (--ours; on 100.0% of test events; a different pick competes with it, so this comparison is conservative for the lever)
+chosen rate of the pick on held-out clicked pooled events (all-events rate = x clicked share 0.253):
+  DCTR     0.1522
+  BLEND    0.1435
+  CHOICE   0.1405
+  CONTROL  0.1477
+  LANEA    0.1450
+within-slate AUC (secondary):
+  DCTR     0.5036
+  BLEND    0.5076
+  CHOICE   0.5009
+  CONTROL  0.5069
+DECISION (PREREG.md)
+  BLEND - DCTR (full): -0.0087 +- 0.0081 (z -1.1; SE users 0.0071; P(better) 0.10; members -0.0052, -0.0017, -0.0153)
+    select half: -0.0066 +- 0.0106 (z -0.6; SE users 0.0098; P(better) 0.23; members -0.0052, -0.0017, -0.0153)
+    confirm half: -0.0106 +- 0.0108 (z -1.0; SE users 0.0100; P(better) 0.13; members -0.0052, -0.0017, -0.0153)
+  CONTROL - DCTR: -0.0045 +- 0.0060 (z -0.7; SE users 0.0060; P(better) 0.23; members -0.0089, -0.0097, -0.0116)
+  BLEND - LANEA: -0.0015 +- 0.0088 (z -0.2; SE users 0.0078; P(better) 0.42; members +0.0020, +0.0054, -0.0082)
+  => FAIL  [1 bar vs DCTR: False; 2 both halves: False; 3 vs LANEA: False; 4 control <= 2 SE: True]
+REPORTED ONLY
+  CHOICE - DCTR: -0.0117 +- 0.0076 (z -1.5; SE users 0.0073; P(better) 0.06; members -0.0055, -0.0108, -0.0128)
+  BLEND - CHOICE: +0.0030 +- 0.0076 (z +0.4; SE users 0.0065; P(better) 0.67; members +0.0065, +0.0100, -0.0036)
+  DCTR - LANEA: +0.0072 +- 0.0076 (z +0.9; SE users 0.0076; P(better) 0.83; members )
+  all-events BLEND - DCTR: -0.00219
+  slate 4-6 (1,377 events): BLEND 0.2048 DCTR 0.2179 diff -0.0131
+  slate 7-9 (1,441 events): BLEND 0.1194 DCTR 0.1305 diff -0.0111
+  slate 10-+ (1,202 events): BLEND 0.1007 DCTR 0.1023 diff -0.0017
+  feature gain (BLEND, seed 0): u_log_imp 210, dctr 188, hours_seen 176, ctr 170, slate_size 105, log_imp 92, log_clk 80, u_log_clk 41, log_dimp 40, mult_mean 0
+done (3s)
+
+===== dupg04 (seed 2, gamma 0.4 (half strength), --dup (cross-team duplicates kept))
+train days 3: 11,077 clicked events, 89,657 rows; test days 2: 7,350 clicked of 16,000 events, 59,721 rows; median slate 8 (2s)
+offset k (1-D conditional logit on log dctr, train) = 1.246
+best iterations: BLEND [53, 92, 62]; CHOICE [77, 68, 81]; CONTROL [2, 1, 1] (6s)
+LANEA: our REALISED offer (--ours; on 100.0% of test events; a different pick competes with it, so this comparison is conservative for the lever)
+chosen rate of the pick on held-out clicked pooled events (all-events rate = x clicked share 0.459):
+  DCTR     0.4884
+  BLEND    0.4937
+  CHOICE   0.4891
+  CONTROL  0.4884
+  LANEA    0.4223
+within-slate AUC (secondary):
+  DCTR     0.7972
+  BLEND    0.8057
+  CHOICE   0.8047
+  CONTROL  0.7972
+DECISION (PREREG.md)
+  BLEND - DCTR (full): +0.0053 +- 0.0030 (z +1.8; SE users 0.0027; P(better) 0.98; members +0.0045, +0.0018, +0.0059)
+    select half: +0.0061 +- 0.0042 (z +1.5; SE users 0.0040; P(better) 0.93; members +0.0045, +0.0018, +0.0059)
+    confirm half: +0.0045 +- 0.0040 (z +1.1; SE users 0.0038; P(better) 0.88; members +0.0045, +0.0018, +0.0059)
+  CONTROL - DCTR: +0.0000 +- 0.0006 (z +0.0; SE users 0.0006; P(better) 0.46; members -0.0001, +0.0000, +0.0000)
+  BLEND - LANEA: +0.0714 +- 0.0055 (z +12.9; SE users 0.0054; P(better) 1.00; members +0.0706, +0.0679, +0.0720)
+  => FAIL  [1 bar vs DCTR: False; 2 both halves: True; 3 vs LANEA: True; 4 control <= 2 SE: True]
+REPORTED ONLY
+  CHOICE - DCTR: +0.0007 +- 0.0030 (z +0.2; SE users 0.0027; P(better) 0.59; members +0.0038, +0.0031, -0.0007)
+  BLEND - CHOICE: +0.0046 +- 0.0025 (z +1.8; SE users 0.0022; P(better) 0.98; members +0.0038, +0.0011, +0.0052)
+  DCTR - LANEA: +0.0661 +- 0.0052 (z +12.8; SE users 0.0052; P(better) 1.00; members )
+  all-events BLEND - DCTR: +0.00244
+  slate 4-6 (2,161 events): BLEND 0.5993 DCTR 0.6043 diff -0.0051
+  slate 7-9 (2,651 events): BLEND 0.4745 DCTR 0.4704 diff +0.0041
+  slate 10-+ (2,521 events): BLEND 0.4209 DCTR 0.4054 diff +0.0155
+  feature gain (BLEND, seed 0): u_log_imp 3927, log_dimp 2993, log_imp 2198, ctr 1895, dctr 1651, hours_seen 1602, mult_mean 733, u_log_clk 722, log_clk 579, slate_size 437
+done (6s)
+
+===== big (seed 5, gamma 0.8, 30k users, 3k items, 75k pooled events, 8-20 teams (runtime check at venue scale))
+train days 3: 24,494 clicked events, 344,918 rows; test days 2: 16,581 clicked of 30,000 events, 233,642 rows; median slate 14 (6s)
+offset k (1-D conditional logit on log dctr, train) = 1.284
+best iterations: BLEND [122, 115, 118]; CHOICE [122, 114, 123]; CONTROL [3, 6, 1] (24s)
+LANEA: our REALISED offer (--ours; on 100.0% of test events; a different pick competes with it, so this comparison is conservative for the lever)
+chosen rate of the pick on held-out clicked pooled events (all-events rate = x clicked share 0.553):
+  DCTR     0.3565
+  BLEND    0.3835
+  CHOICE   0.3838
+  CONTROL  0.3569
+  LANEA    0.2660
+within-slate AUC (secondary):
+  DCTR     0.7892
+  BLEND    0.8073
+  CHOICE   0.8083
+  CONTROL  0.7891
+DECISION (PREREG.md)
+  BLEND - DCTR (full): +0.0270 +- 0.0025 (z +10.7; SE users 0.0025; P(better) 1.00; members +0.0258, +0.0258, +0.0248)
+    select half: +0.0255 +- 0.0035 (z +7.3; SE users 0.0035; P(better) 1.00; members +0.0258, +0.0258, +0.0248)
+    confirm half: +0.0284 +- 0.0036 (z +7.8; SE users 0.0036; P(better) 1.00; members +0.0258, +0.0258, +0.0248)
+  CONTROL - DCTR: +0.0004 +- 0.0004 (z +1.0; SE users 0.0004; P(better) 0.82; members +0.0008, +0.0005, +0.0004)
+  BLEND - LANEA: +0.1175 +- 0.0038 (z +31.2; SE users 0.0038; P(better) 1.00; members +0.1163, +0.1163, +0.1154)
+  => PASS  [1 bar vs DCTR: True; 2 both halves: True; 3 vs LANEA: True; 4 control <= 2 SE: True]
+REPORTED ONLY
+  CHOICE - DCTR: +0.0273 +- 0.0026 (z +10.4; SE users 0.0026; P(better) 1.00; members +0.0251, +0.0256, +0.0248)
+  BLEND - CHOICE: -0.0003 +- 0.0015 (z -0.2; SE users 0.0015; P(better) 0.40; members -0.0015, -0.0014, -0.0024)
+  DCTR - LANEA: +0.0905 +- 0.0036 (z +25.3; SE users 0.0036; P(better) 1.00; members )
+  all-events BLEND - DCTR: +0.01490
+  slate 7-9 (2,336 events): BLEND 0.4799 DCTR 0.4568 diff +0.0231
+  slate 10-+ (14,243 events): BLEND 0.3676 DCTR 0.3400 diff +0.0276
+  feature gain (BLEND, seed 0): u_log_imp 15488, log_imp 9733, ctr 8365, log_dimp 8290, dctr 7792, hours_seen 5110, log_clk 4619, u_log_clk 2219, slate_size 1226, mult_mean 0
+done (25s)
