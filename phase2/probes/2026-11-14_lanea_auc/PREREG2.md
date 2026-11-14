@@ -9,7 +9,7 @@ subclass: `A/laneA_item.py` (executor A). Each executor must first reproduce shi
 ## Variants and deciders
 | executor | decision variant | decider |
 |---|---|---|
-| R | lane A's own features + LightGBM ranking objective, grouped by event (one-click training slates), via toolkit/gbdt.py task="rank" (lgb). Two objectives are tried: R1 lambdarank, R2 rank_xendcg; early stopping on ndcg@1 on the time-last part of the GBDT rows as lane A does. **Decision variant = the better of R1/R2 by within-slate AUC on split A seed 0 ONLY IF both are run on both splits and BOTH are reported; the rule below must hold for the chosen one (2 objectives tried: say so)** | within-slate AUC |
+| R | lane A's own features + LightGBM ranking objective, grouped by event (one-click training slates), via toolkit/gbdt.py task="rank" (lgb). Two objectives are tried: R1 lambdarank, R2 rank_xendcg; early stopping on ndcg@1 on the time-last part of the GBDT rows as lane A does. **Decision variant = R1 (lambdarank), fixed in advance; R2 (rank_xendcg) is reported only, not decided on** | within-slate AUC |
 | U | + `uxi_dclk` = sum over the user's past clicks of the item of 0.95^(user events since that click), + `uxi_top` = 1 if the item is (tied for) the user's most-clicked item; as-of for training rows, training-period history at serving | within-slate AUC |
 | P | + `item_rivalpop` = share of users OTHER than the row's user whose past clicks include the item (as-of for training rows; end of fit window at serving), optionally log-scaled; one variant only | within-slate AUC |
 | S | executor A's A3 (item_dctr + item_addx), code as in A/laneA_item.py, unchanged | **slate_acc** |
@@ -28,3 +28,5 @@ before split A's cut, f in {0.25, 0.50, 0.75, 1.00} (window start = the event at
 the window; test histories from the window only. Report per f: window start / days / events, OfferModel regime and trees,
 within-slate AUC ± SE and slate_acc for shipped lane A (seeds 0 and 1) and smoothed CTR, and the paired difference of each f
 vs f = 1.00 (user bootstrap SE, z).
+
+Amendment (before any run): R's decision variant fixed to R1; the earlier wording picked between R1/R2 on test data.
