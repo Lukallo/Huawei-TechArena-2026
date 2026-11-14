@@ -53,6 +53,12 @@ def fit_model(hist, req, n_items, max_rounds=3000, device="cpu", seed=0):
     if td:
         kw["train_days"] = float(td)
         print(f"[venue_offer] VENUE_TRAIN_DAYS={kw['train_days']:g}", flush=True)
+    # VENUE_SHORT_FIXED (build time only): N > 0 = in the short regime, train the GBDT on every row with N trees and no
+    # early stopping (the early-stop slice is the most recent 25 % of the feedback). Unset / 0 = unchanged.
+    sf = os.environ.get("VENUE_SHORT_FIXED", "").strip()
+    if sf and int(sf) > 0:
+        kw["short_fixed_rounds"] = int(sf)
+        print(f"[venue_offer] VENUE_SHORT_FIXED={kw['short_fixed_rounds']}", flush=True)
     return offer.OfferModel(max_rounds=max_rounds, device=device, seed=seed, **kw).fit(rows)
 
 
