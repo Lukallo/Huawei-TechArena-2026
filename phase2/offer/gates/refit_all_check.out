@@ -1,0 +1,21 @@
+[offer] new-item scorer weights new_pop=+0.20 new_ctr=+0.13 new_aff=+0.20 new_coplay=-0.01 new_support=-0.39 bias=-2.41
+[offer] refit_all: 1 model(s) retrained on all 215,130 GBDT rows, trees [55] -> [76] (x1.39)
+[offer] new-item scorer weights new_pop=+0.20 new_ctr=+0.13 new_aff=+0.20 new_coplay=-0.01 new_support=-0.39 bias=-2.41
+split A seed 0: shipped acc 0.5118 AUC 0.6702 (7s) | refit acc 0.5253 AUC 0.6788 (7s) | refit - shipped: acc +0.0134 +- 0.0055 (z +2.4), AUC +0.0087 +- 0.0039 (z +2.2)
+[offer] new-item scorer weights new_pop=+0.15 new_ctr=+0.12 new_aff=+0.20 new_coplay=-0.00 new_support=-0.34 bias=-2.40
+[offer] refit_all: 1 model(s) retrained on all 215,130 GBDT rows, trees [69] -> [96] (x1.39)
+[offer] new-item scorer weights new_pop=+0.15 new_ctr=+0.12 new_aff=+0.20 new_coplay=-0.00 new_support=-0.34 bias=-2.40
+split A seed 1: shipped acc 0.5097 AUC 0.6664 (5s) | refit acc 0.5207 AUC 0.6767 (7s) | refit - shipped: acc +0.0110 +- 0.0059 (z +1.9), AUC +0.0103 +- 0.0042 (z +2.5)
+[offer] new-item scorer weights new_pop=+0.04 new_ctr=+0.11 new_aff=+0.28 new_coplay=-0.00 new_support=-0.29 bias=-2.31
+[offer] refit_all: 1 model(s) retrained on all 178,907 GBDT rows, trees [25] -> [35] (x1.39)
+[offer] new-item scorer weights new_pop=+0.04 new_ctr=+0.11 new_aff=+0.28 new_coplay=-0.00 new_support=-0.29 bias=-2.31
+split B seed 0: shipped acc 0.4957 AUC 0.6526 (6s) | refit acc 0.5091 AUC 0.6648 (6s) | refit - shipped: acc +0.0134 +- 0.0044 (z +3.1), AUC +0.0122 +- 0.0032 (z +3.8)
+[offer] new-item scorer weights new_pop=+0.04 new_ctr=+0.11 new_aff=+0.28 new_coplay=-0.00 new_support=-0.29 bias=-2.31
+[offer] refit_all: 1 model(s) retrained on all 178,907 GBDT rows, trees [34] -> [47] (x1.39)
+[offer] new-item scorer weights new_pop=+0.04 new_ctr=+0.11 new_aff=+0.28 new_coplay=-0.00 new_support=-0.29 bias=-2.31
+split B seed 1: shipped acc 0.5027 AUC 0.6562 (6s) | refit acc 0.5089 AUC 0.6647 (6s) | refit - shipped: acc +0.0062 +- 0.0038 (z +1.6), AUC +0.0085 +- 0.0027 (z +3.1)
+[200]	valid_0's auc: 0.529438
+[offer] refit_all: 1 model(s) retrained on all 215,130 GBDT rows, trees [101] -> [140] (x1.39)
+[offer] new-item scorer weights new_pop=-0.14 new_ctr=+0.04 new_aff=+0.31 new_coplay=+0.01 new_support=-0.14 bias=-2.42
+leak control (refit_all, scrambled training labels): within-slate AUC 0.5221 +- 0.0077
+PRE-REGISTERED RULE: FAIL

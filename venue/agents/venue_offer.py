@@ -53,6 +53,10 @@ def fit_model(hist, req, n_items, max_rounds=3000, device="cpu", seed=0):
     if td:
         kw["train_days"] = float(td)
         print(f"[venue_offer] VENUE_TRAIN_DAYS={kw['train_days']:g}", flush=True)
+    # VENUE_REFIT_ALL=1 (build time only, #109, default off): retrain the GBDT on all its rows after early stopping.
+    if os.environ.get("VENUE_REFIT_ALL", "").strip() in ("1", "true", "yes"):
+        kw["refit_all"] = True
+        print("[venue_offer] VENUE_REFIT_ALL=1", flush=True)
     return offer.OfferModel(max_rounds=max_rounds, device=device, seed=seed, **kw).fit(rows)
 
 
