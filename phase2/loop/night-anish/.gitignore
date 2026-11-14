@@ -1,0 +1,4 @@
+r*/**/*.pkl
+r*/**/*.csv
+r*/**/*.parquet
+r0/harness/*.pkl
