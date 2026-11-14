@@ -75,8 +75,9 @@ SETTINGS = {
     "model_chunk": 2048,
     "recent_days": 7.0,      # popularity window (event clicks) for the fallback
     "hist_len": 50,
-    "appeal_alpha": 1.0,     # rank by logit(lane A p) + alpha * logit(smoothed item CTR) (item_ctr.json); 0 = off.
-                             # Round-1 held-out gate: +0.0154 +- 0.0027 within-slate AUC (phase2/appeal/PREREG.md)
+    "appeal_alpha": 0.0,     # >0: rank by logit(lane A p) + alpha * logit(smoothed item CTR) (item_ctr.json). OFF:
+                             # the independent review found the top-CTR picks do not hold out (winner's curse); see
+                             # phase2/appeal/PREREG.md. Only switch on after a check on held-out argmax picks.
     "id_output": ID_OUTPUT,
     "rowid_output": ROWID_OUTPUT,
 }
@@ -756,11 +757,13 @@ class Solver:
             if float(self.s.get("appeal_alpha", 0) or 0) > 0 and ap and os.path.exists(ap):
                 a = json.load(open(ap))
                 v = np.asarray(a["logit"], np.float64)
-                if len(v) == len(self.model_keys) and np.isfinite(v).all():
+                if len(v) != len(self.model_keys):
+                    log(f"appeal: item_ctr.json has {len(v)} values for {len(self.model_keys)} items; off")
+                elif not np.isfinite(v).all():
+                    log("appeal: item_ctr.json has non-finite values; off")
+                else:
                     self.appeal = np.append(v, float(a["prior_logit"]))
                     log(f"appeal: item CTR prior for {len(v)} items, alpha {self.s['appeal_alpha']}")
-                else:
-                    log(f"appeal: item_ctr.json has {len(v)} values for {len(self.model_keys)} items; off")
         except Exception as e:  # noqa: BLE001  (never block the model on the prior)
             log(f"appeal: off ({type(e).__name__}: {e})")
             self.appeal = None
@@ -872,7 +875,8 @@ class Solver:
         if self.appeal is not None:                          # rank only: logit(p) + alpha * logit(item CTR)
             pc = np.clip(p, 1e-6, 1 - 1e-6)
             na = len(self.appeal) - 1
-            p = np.log(pc / (1 - pc)) + float(self.s["appeal_alpha"]) * self.appeal[np.where((cand >= 0) & (cand < na), cand, na)]
+            z = np.log(pc / (1 - pc)) + float(self.s["appeal_alpha"]) * self.appeal[np.where((cand >= 0) & (cand < na), cand, na)]
+            p = np.where(np.isfinite(p), z, -np.inf)          # keep score()'s "-inf = unscorable" marker
         inr = (cand >= 0) & (cand < len(self.d2c))
         ci = np.where(inr, self.d2c[np.where(inr, cand, 0)], -1) if len(self.d2c) else np.full(cand.shape, -1)
         valid = self.cat.valid(ci, t[:, None])
