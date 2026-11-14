@@ -83,6 +83,12 @@ SETTINGS = {
     "br_rival_thr": 0.5,     # br_mode 'rival': may only switch to items the user's rivals offered on > this share of
                              # the user's earlier pooled slates. 0.5 = as before. #144
     "tie_decay": 0.95,       # tie on click count -> sum(tie_decay ** user events since each click), then most recent.
+    "warm_rule": "",         # round 3: "" (off), "ratio" = (c+warm_a)/(s+warm_b), "missdecay" = (c-warm_m*miss)/
+                             # (1+warm_d*since); ranks the user's valid past clicks (round-2 labels, #123)
+    "warm_a": 1.0, "warm_b": 14.0, "warm_m": 0.1, "warm_d": 0.1,
+    "new_user_item": "",     # round 3: "prev_round" = users with no event get the last round's most-clicked
+                             # item valid at the row time, falling back down its ranking (#133)
+    "nu_window_days": 5.0,
                              # Drives BOTH solution.py mode 2/4 fallback picks (#126) and bestresp's default pick
                              # (#144). Default ON at 0.95 (Adarsh 14 Nov; +0.53 SE 0.20 run 8, +0.0054 Tanmai). 0 = off.
     "alt_hits": [],          # item keys of 'hit' items, best first. Rows with NO valid past click whose pick is a hit the
@@ -917,12 +923,111 @@ class Solver:
                         out[r] = keys[ci]
                         n += 1
                         break
+            if (self.s.get("warm_rule") or self.s.get("new_user_item")) and mode >= 2:
+                out = self._r3_rules(evs, out)
             self.ro_key = out
             log(f"reoffer precompute: mode {mode}, tie_decay {dec:g}: {n} of {len(out)} rows have a valid past click "
                 f"({time.time() - t0:.1f}s)")
         except Exception as e:  # noqa: BLE001
             self.ro_key = None
             log(f"!! reoffer precompute failed ({type(e).__name__}: {e}); model path only, as before")
+
+    def _r3_rules(self, evs, out):
+        """Round-3 rules (round-2 labels, #123 / #133), both off by default; returns a new catalogue-keyed pick list.
+        warm_rule 'ratio'     : among the user's past clicks valid at the row time, maximise (c + warm_a) / (s + warm_b)
+                                (c = the user's clicks on the item, s = the user's events that displayed it, both before
+                                the row time); tie -> more clicks -> most recent click.
+                  'missdecay' : maximise (c - warm_m * (s - c)) / (1 + warm_d * since), since = displays of the item after
+                                its last click; tie -> most recent click.
+        new_user_item 'prev_round': users with NO event at all get the most-clicked item of the last nu_window_days of
+                                feedback (the previous round) that is valid at the row time, falling back down that ranking.
+        Rows the rules don't cover keep the existing pick. Any exception -> the existing picks (logged with !!)."""
+        try:
+            t0 = time.time()
+            wr = str(self.s.get("warm_rule") or "")
+            a, b = float(self.s.get("warm_a", 1.0)), float(self.s.get("warm_b", 14.0))
+            m_, d_ = float(self.s.get("warm_m", 0.1)), float(self.s.get("warm_d", 0.1))
+            lk = self.cat.lookup
+            ev_u = {}
+            for u, tt, disp, c in zip(evs["user"], evs["t"].tolist(), evs["displayed"], evs["clicked"]):
+                if u is None or tt != tt:
+                    continue
+                ds = []
+                for k in dict.fromkeys(disp or ()):
+                    ci = lk(k)
+                    if ci >= 0:
+                        ds.append(ci)
+                cc = lk(c) if c is not None else -1
+                if cc >= 0 and cc not in ds:
+                    ds.append(cc)
+                ev_u.setdefault(u, []).append((tt, ds, cc))
+            rows_u = {}
+            for r, (u, tt) in enumerate(zip(self.x["user"], self.x["t"].tolist())):
+                rows_u.setdefault(u, []).append((tt, r))
+            new, n_w, n_new = list(out), 0, 0
+            keys = self.cat.keys
+            if wr in ("ratio", "missdecay"):
+                for u, R in rows_u.items():
+                    E = ev_u.get(u)
+                    if not E:
+                        continue
+                    E.sort(key=lambda e: e[0])
+                    R.sort()
+                    cnt, shw, lastc, since, j = {}, {}, {}, {}, 0
+                    for tt, r in R:
+                        while j < len(E) and E[j][0] < tt:          # events strictly before the row time
+                            _, ds, cc = E[j]
+                            for ci in ds:
+                                shw[ci] = shw.get(ci, 0) + 1
+                                if ci in lastc and ci != cc:
+                                    since[ci] = since.get(ci, 0) + 1
+                            if cc >= 0:
+                                cnt[cc] = cnt.get(cc, 0) + 1
+                                lastc[cc] = j
+                                since[cc] = 0
+                            j += 1
+                        best, bs = None, None
+                        for ci, c in cnt.items():
+                            if not self.cat.valid1(ci, tt):
+                                continue
+                            s_ = shw.get(ci, c)
+                            if wr == "ratio":
+                                sc = ((c + a) / (s_ + b), c, lastc[ci])
+                            else:
+                                sc = ((c - m_ * (s_ - c)) / (1.0 + d_ * since.get(ci, 0)), lastc[ci])
+                            if bs is None or sc > bs:
+                                best, bs = ci, sc
+                        if best is not None:
+                            if new[r] != keys[best]:
+                                n_w += 1
+                            new[r] = keys[best]
+            if str(self.s.get("new_user_item") or "") == "prev_round":
+                tmax = max((e[0] for E in ev_u.values() for e in E), default=None)
+                if tmax is not None:
+                    lo = tmax - float(self.s.get("nu_window_days", 5.0)) * 86400.0
+                    pc = {}
+                    for E in ev_u.values():
+                        for tt, _, cc in E:
+                            if cc >= 0 and tt >= lo:
+                                pc[cc] = pc.get(cc, 0) + 1
+                    rank = sorted(pc, key=lambda i: pc[i], reverse=True)[:50]
+                    for u, R in rows_u.items():
+                        if u in ev_u:
+                            continue                                  # only users with no event at all
+                        for tt, r in R:
+                            for ci in rank:
+                                if self.cat.valid1(ci, tt):
+                                    new[r] = keys[ci]
+                                    n_new += 1
+                                    break
+                    log(f"r3 new_user_item: top previous-round items {[keys[i] for i in rank[:3]]} "
+                        f"(clicks {[pc[i] for i in rank[:3]]}); {n_new} new-user rows")
+            log(f"r3 rules: warm_rule '{wr}' changed {n_w} rows, new_user_item rows {n_new} ({time.time() - t0:.1f}s)")
+            self.n_r3 = (n_w, n_new)
+            return new
+        except Exception as e:  # noqa: BLE001
+            log(f"!! r3 rules failed ({type(e).__name__}: {e}); round-2 picks kept")
+            return out
 
     def _ro_ranked(self, r):
         """Fallback paths: [re-offer key] for x_pred row r, else None (the Guard re-checks catalogue + validity)."""
