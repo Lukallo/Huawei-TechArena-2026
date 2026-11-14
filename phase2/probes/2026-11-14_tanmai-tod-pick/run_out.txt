@@ -1,0 +1,12 @@
+
+12 Jan: clicked rows 6,098; M2 over all clicked rows 0.5082 (run 8 sim ~0.51-0.52); rows with a valid past click 6,061, M2 hit 0.5113
+  T1           hit 0.5077  d vs M2 -0.0036 +- 0.0031 (z -1.2)  picks differ on 0.049 of rows
+  T2           hit 0.4717  d vs M2 -0.0396 +- 0.0049 (z -8.0)  picks differ on 0.129 of rows
+  T1 shuffled  hit 0.5064  d vs M2 -0.0049 +- 0.0030 (z -1.7)  picks differ on 0.049 of rows
+  T2 shuffled  hit 0.4699  d vs M2 -0.0414 +- 0.0046 (z -8.9)  picks differ on 0.120 of rows
+
+13 Jan: clicked rows 6,083; M2 over all clicked rows 0.5203 (run 8 sim ~0.51-0.52); rows with a valid past click 6,060, M2 hit 0.5223
+  T1           hit 0.5180  d vs M2 -0.0043 +- 0.0035 (z -1.2)  picks differ on 0.058 of rows
+  T2           hit 0.4916  d vs M2 -0.0307 +- 0.0051 (z -6.0)  picks differ on 0.136 of rows
+  T1 shuffled  hit 0.5135  d vs M2 -0.0087 +- 0.0036 (z -2.4)  picks differ on 0.057 of rows
+  T2 shuffled  hit 0.4784  d vs M2 -0.0439 +- 0.0054 (z -8.2)  picks differ on 0.134 of rows

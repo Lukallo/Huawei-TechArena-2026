@@ -1,0 +1,18 @@
+[offer] window regime: short (span 2.00 d < 4 d): user-fold state, GBDT rows after the first 10%, early-stop = last 25%; state from 9,956 clicks (mean per fold in the short regime)
+[offer] GBDT rows 179,015 (train 128,924 / early-stop 50,091), positive 0.092, classes ['skip', 'play'], features 15 (4s)
+C:\Users\hjsri\AppData\Local\Programs\Python\Python313\Lib\site-packages\lightgbm\basic.py:2515: UserWarning: Overriding the parameters from Reference Dataset.
+  _log_warning("Overriding the parameters from Reference Dataset.")
+[gbdt] lgb on cpu: best_iter 61 in 6s
+[offer] new-item scorer weights new_pop=+0.04 new_ctr=+0.11 new_aff=+0.28 new_coplay=-0.00 new_support=-0.29 bias=-2.31
+[offer] fit done in 13s; lgb best_iter 61
+held-out clicked slates with history: 4,885 (2,925 users); cut 1736294513
+
+| scorer | slate_acc (n=4,885) |
+|---|---|
+| chance | 0.334 |
+| popularity (fit clicks) | 0.4852 ± 0.0071 |
+| CTR, smoothed (prior 20) | 0.5112 ± 0.0069 |
+| lane A SVD-12 taste only | 0.3754 ± 0.0068 |
+| lane A full model | 0.4893 ± 0.0072 |
+
+lane A full - CTR: -0.0219 ± 0.0050 (z -4.4); ** if |z| >= 2. Done in 15s
