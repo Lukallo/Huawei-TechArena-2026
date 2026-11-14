@@ -32,3 +32,16 @@ into one slate, plus the simulated users' picks) measure it in the real game.
 - A change is one value, `"k_model"` in SETTINGS (venue/solution/solution.py), or `SOLUTION_K_MODEL` in the build's
   config. It still needs test_solution, build_zip + check_local CHECK PASS and a review (#66 rules), and it should be
   re-checked on the round-2 labels.
+
+## How to run (after the round-1 labels and model_r1.zip are copied off the VM by a person)
+```bash
+D=venue_data/round-1/phase-2-round-1-input        # or data/round-1/... (where round 1's input landed)
+L=venue_data/round-1/phase-2-round-1-labels.csv
+unzip -o model_r1.zip -d /tmp/sub_r1
+python phase2/kmodel/run_k.py /tmp/sub_r1 $D /tmp/k_r1 --k 10,20,50 [--alpha 1.0 only if #86 ships alpha 1]
+python phase2/kmodel/decide_k.py $D $L k10=/tmp/k_r1/preds_k10.csv k20=/tmp/k_r1/preds_k20.csv \
+       k50=/tmp/k_r1/preds_k50.csv --json /tmp/k_r1/decide.json      # ~35 s at round-1 size
+```
+Tested: `python phase2/kmodel/test_decide_k.py` 13/13 (synthetic pooled slates, coverage rule, neutral fill, null
+case, JSONL labels, run_k env pass-through). Real-size timing with stand-in labels (round-1 feedback, 24,9xx clicked
+events, 75,000 rows): 33 s.
