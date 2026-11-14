@@ -85,6 +85,10 @@ SETTINGS = {
     "tie_decay": 0.0,        # reoffer_recent 4 (bestresp default pick): >0 breaks a tie on click count by sum(tie_decay
                              # ** user events since each click), then most recent; same rule as #126's mode 2. 0 = as
                              # before (most-clicked valid, tie -> most recent). #144
+    "alt_hits": [],          # item keys of 'hit' items, best first. Rows with NO valid past click whose pick is a hit the
+                             # user was already shown (never clicked) get the first listed hit they were never shown,
+                             # valid at the row's time. [] = off. (round-2 labels: never-clicked items lose share with
+                             # every exposure, 14.5 % -> 9.6 % -> 8.2 %; a fresh hit wins ~14-15 % per first exposure)
     "cold_k": 0,             # >0: users with no click history get one of the top cold_k items by smoothed CTR
     "cold_prior": 300.0,     # (prior cold_prior) valid at the row's time, spread by crc32(user) % cold_k. cold_k 0 =
                              # off (lane A on an empty history). Users absent from the events only; no events -> off.
@@ -875,6 +879,15 @@ class Solver:
                 self._set_popularity(evs)
                 self.hu = self._histories(evs)
                 self.seen_users = {u for u in evs["user"] if u is not None}
+                if self.s.get("alt_hits"):
+                    hs_ = set(self.s["alt_hits"])
+                    shown = {}
+                    for u_, d_ in zip(evs["user"], evs["displayed"]):
+                        if u_ is not None:
+                            for it_ in d_ or ():
+                                if it_ in hs_:
+                                    shown.setdefault(u_, set()).add(it_)
+                    self.hit_shown = shown                      # user -> alt_hits items they were already shown
         except Exception as e:  # noqa: BLE001
             log(f"events unusable ({type(e).__name__}: {e}); cold start, build-time popularity")
         if int(self.s.get("reoffer_recent", 0) or 0) >= 4:
@@ -1021,6 +1034,31 @@ class Solver:
                     if len(ok):
                         pick = self.model_keys[int(ok[zlib.crc32(str(users[r]).encode()) % len(ok)])]
                         out[r] = [pick] + [k for k in out[r] if k != pick]
+        alt = list(self.s.get("alt_hits") or [])
+        if alt and getattr(self, "hit_shown", None) is not None:
+            n_alt = 0
+            for r in range(len(idx)):
+                if not out[r] or out[r][0] not in alt:
+                    continue
+                u, tt = users[r], float(t[r])
+                if out[r][0] not in self.hit_shown.get(u, ()):
+                    continue                                   # pick is a hit the user has NOT seen: keep it
+                has_valid = False                              # only rows with no valid past click
+                for it, _, _ in hs[r]:
+                    if 0 <= it < len(self.d2c) and int(self.d2c[it]) >= 0 and self.cat.valid1(int(self.d2c[it]), tt):
+                        has_valid = True
+                        break
+                if has_valid:
+                    continue
+                for h in alt:
+                    if h in self.hit_shown.get(u, ()):
+                        continue
+                    c = self.cat.lookup(h)
+                    if c >= 0 and self.cat.valid1(c, tt):
+                        out[r] = [h] + [k for k in out[r] if k != h]
+                        n_alt += 1
+                        break
+            self.n_alt = getattr(self, "n_alt", 0) + n_alt
         if self.hook is not None and hasattr(self.hook, "ranked"):
             out = self.hook.ranked(out, self, idx)
         return out
@@ -1139,7 +1177,8 @@ class Solver:
             yield pending
         self.stats = dict(guard.n, rows=len(guard.seen), model_rows=n_model_rows)
         log(f"done: {len(guard.seen)} rows, model-scored {n_model_rows}, picks {guard.n}"
-            + (f", reoffer_recent rows {getattr(self, 'n_reoffer', 0)}" if int(self.s.get("reoffer_recent", 0) or 0) else ""))
+            + (f", reoffer_recent rows {getattr(self, 'n_reoffer', 0)}" if int(self.s.get("reoffer_recent", 0) or 0) else "")
+            + (f", alt_hits rows {getattr(self, 'n_alt', 0)}" if self.s.get("alt_hits") else ""))
 
     def _timed(self, model, idx, left):
         """Score in a worker thread; give up (keep the fallback) if it would run past the deadline."""
