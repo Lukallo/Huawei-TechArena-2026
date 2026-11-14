@@ -5,3 +5,18 @@ f 0.25: cut 1736611672, n_pool 139,998, window start 1736410194 (2025-01-09 08:0
    day 01-11: events 10,034 click-rate 0.415
 test slates 14,215, users 4,286
 ctr    slateAUC 0.7094 slate_acc 0.4448
+[offer] window regime: short (span 2.33 d < 4 d): user-fold state, GBDT rows after the first 10%, early-stop = last 25%; state from 18,791 clicks (mean per fold in the short regime)
+[offer] GBDT rows 142,836 (train 101,347 / early-stop 41,489), positive 0.095, classes ['skip', 'play'], features 15 (1s)
+/usr/local/lib/python3.13/site-packages/lightgbm/basic.py:2515: UserWarning: Overriding the parameters from Reference Dataset.
+  _log_warning("Overriding the parameters from Reference Dataset.")
+[gbdt] lgb on cpu: best_iter 93 in 4s
+[offer] new-item scorer weights new_pop=+1.19 new_ctr=+0.33 new_aff=+0.24 new_coplay=-0.01 new_support=-1.31 bias=-2.37
+[offer] fit done in 5s; lgb best_iter 93
+ship s0 slateAUC 0.7887 slate_acc 0.5405 trees 93 regime: short (span 2.33 d < 4 d): user-fold state, GBDT rows after the first 10%, early-stop = last 25% (6s)
+[offer] window regime: short (span 2.33 d < 4 d): user-fold state, GBDT rows after the first 10%, early-stop = last 25%; state from 18,791 clicks (mean per fold in the short regime)
+[offer] GBDT rows 142,836 (train 101,347 / early-stop 41,489), positive 0.095, classes ['skip', 'play'], features 15 (1s)
+[200]	valid_0's auc: 0.792003
+[gbdt] lgb on cpu: best_iter 107 in 3s
+[offer] new-item scorer weights new_pop=+1.19 new_ctr=+0.33 new_aff=+0.24 new_coplay=-0.01 new_support=-1.31 bias=-2.37
+[offer] fit done in 4s; lgb best_iter 107
+ship s1 slateAUC 0.7876 slate_acc 0.5400 trees 107 regime: short (span 2.33 d < 4 d): user-fold state, GBDT rows after the first 10%, early-stop = last 25% (6s)

@@ -38,7 +38,9 @@ for j, u in enumerate(users):
     items = np.unique(ci[cu == u])[:8]
     if len(items) == 0: continue
     d, tp = U.uxi_feats(hb2.take([j]), items[None, :]); bd, bt = brute(u, cut, items)
-    err2 = max(err2, np.abs(d[0] - bd).max(), np.abs(tp[0] - bt).max())
+    e2 = max(np.abs(d[0] - bd).max(), np.abs(tp[0] - bt).max()); err2 = max(err2, e2)
+    ku = tr.ev_user[tr.ev_user == u].astype(np.int64) * 10**10 + tr.ev_ts[tr.ev_user == u]
+    if e2 > 1e-5: print(f"  user {u}: err {e2:.3g}, user has duplicated-ts events: {len(ku) != len(np.unique(ku))}")
 print(f"serving path: 300 users, max abs err {err2:.2e}")
 k = tr.ev_user.astype(np.int64) * 10**10 + tr.ev_ts
 print(f"fit events sharing (user, ts) with another event: {len(k) - len(np.unique(k))} (counted as one event by the feature)")

@@ -1,0 +1,4 @@
+training path: 400 events, max abs err 2.26e-07; cells with dclk>0 708, top=1 439
+  user 4528: err 0.022, user has duplicated-ts events: True
+serving path: 300 users, max abs err 2.20e-02
+fit events sharing (user, ts) with another event: 9 (counted as one event by the feature)
