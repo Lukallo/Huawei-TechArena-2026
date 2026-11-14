@@ -1,0 +1,237 @@
+--- a/venue/solution/solution.py
++++ b/venue/solution/solution.py
+@@ -96,6 +96,11 @@
+     "cold_prior": 300.0,     # (prior cold_prior) valid at the row's time, spread by crc32(user) % cold_k. cold_k 0 =
+                              # off (lane A on an empty history). Users absent from the events only; no events -> off.
+                              # phase2/appeal/COLD_R2.md
++    "cold_items": [],        # item keys, best first. Rows whose user is absent from the events (same test as cold_k: not
++                             # in seen_users) get the first listed item in the catalogue and valid at the row's time; none
++                             # valid -> today's pick. Applies on the model path AND the fallback / early / rescue paths
++                             # (precomputed per row in the worker right after the events load). [] = off. Pick the list
++                             # with cold_pick.py (previous round's labels; round 2: itm_..0778e6cd won 48 % of cold slates)
+     "appeal_alpha": 0.0,     # >0: rank by logit(lane A p) + alpha * logit(smoothed item CTR) (item_ctr.json). OFF:
+                              # the independent review found the top-CTR picks do not hold out (winner's curse); see
+                              # phase2/appeal/PREREG.md. Only switch on after a check on held-out argmax picks.
+@@ -122,7 +127,7 @@
+     for k, v in list(s.items()):
+         ev = os.environ.get("SOLUTION_" + k.upper())
+         if ev is not None:
+-            s[k] = type(v)(ev) if isinstance(v, (int, float)) else ev
++            s[k] = type(v)(ev) if isinstance(v, (int, float)) else (json.loads(ev) if isinstance(v, list) else ev)
+     return s
+ 
+ 
+@@ -809,6 +814,7 @@
+             self.cold_rank = None
+         self.hu = {}
+         self.seen_users = set()                                 # every user in the events (cold_k: never-seen only)
++        self.cold_key = None                                    # cold_items: per x_pred row, catalogue key or None
+         t = time.time()
+         self._set_popularity(None)
+         log(f"fallback for {len(self.state[1])} rows, {len(self.state[2])} window edges, "
+@@ -927,8 +933,43 @@
+             self.ro_key = None
+             log(f"!! reoffer precompute failed ({type(e).__name__}: {e}); model path only, as before")
+ 
++    def _precompute_cold(self, seen):
++        """cold_items: self.cold_key[r] = the first cold_items key in the catalogue and valid at row r's time, for rows
++        whose user is not in `seen` (users with any event); else None. Never raises (failure: off, as before)."""
++        try:
++            t0 = time.time()
++            ck = None
++            if seen:                                            # no events at all -> off (as cold_k)
++                n = len(self.x["rowout"])
++                cold = np.array([u not in seen for u in self.x["user"]], bool)
++                ck = [None] * n
++                todo = cold.copy()
++                for key in self.s.get("cold_items") or []:
++                    c = self.cat.lookup(key)
++                    if c < 0 or not todo.any():
++                        continue
++                    v = todo & self.cat.valid(np.full(n, c, np.int64), self.x["t"])
++                    for r in np.flatnonzero(v).tolist():
++                        ck[r] = self.cat.keys[c]
++                    todo &= ~v
++                log(f"cold_items: {int(cold.sum())} cold rows, {int(cold.sum() - todo.sum())} get a listed item "
++                    f"({time.time() - t0:.2f}s)")
++            self.cold_key = ck
++        except Exception as e:  # noqa: BLE001
++            self.cold_key = None
++            log(f"!! cold_items precompute failed ({type(e).__name__}: {e}); off")
++
++    def _cold(self, r):
++        ck = self.cold_key
++        return None if ck is None or r >= len(ck) else ck[r]
++
+     def _ro_ranked(self, r):
+-        """Fallback paths: [re-offer key] for x_pred row r, else None (the Guard re-checks catalogue + validity)."""
++        """Fallback paths: [cold_items key] for a cold row, else [re-offer key] for x_pred row r, else None (the Guard
++        re-checks catalogue + validity)."""
++        c = self._cold(r)
++        if c is not None:
++            self.n_cold_fb = getattr(self, "n_cold_fb", 0) + 1
++            return [c]
+         ro = getattr(self, "ro_key", None)
+         if ro is None or r >= len(ro) or ro[r] is None:
+             return None
+@@ -946,6 +987,8 @@
+                 f"bad lines) from {[os.path.basename(f) for f in info['files']]} cols {info['cols']} "
+                 f"({time.time() - t:.1f}s)")
+             if info["events"]:
++                if self.s.get("cold_items"):                    # first: so the early fallback batches use it too
++                    self._precompute_cold({u for u in evs["user"] if u is not None})
+                 self._set_popularity(evs)
+                 self.hu = self._histories(evs)
+                 self.seen_users = {u for u in evs["user"] if u is not None}
+@@ -1109,6 +1152,14 @@
+                     if len(ok):
+                         pick = self.model_keys[int(ok[zlib.crc32(str(users[r]).encode()) % len(ok)])]
+                         out[r] = [pick] + [k for k in out[r] if k != pick]
++        if self.cold_key is not None:                         # cold_items (after cold_k: it wins on a cold row)
++            n_c = 0
++            for r in range(len(idx)):
++                c = self._cold(int(idx[r]))
++                if c is not None:
++                    out[r] = [c] + [k for k in out[r] if k != c]
++                    n_c += 1
++            self.n_cold = getattr(self, "n_cold", 0) + n_c
+         alt = list(self.s.get("alt_hits") or [])
+         if alt and getattr(self, "hit_shown", None) is not None:
+             n_alt = 0
+@@ -1254,7 +1305,9 @@
+         log(f"done: {len(guard.seen)} rows, model-scored {n_model_rows}, picks {guard.n}"
+             + (f", reoffer_recent rows {getattr(self, 'n_reoffer', 0)} (model path) + "
+                f"{getattr(self, 'n_reoffer_fb', 0)} (fallback path)" if int(self.s.get("reoffer_recent", 0) or 0) else "")
+-            + (f", alt_hits rows {getattr(self, 'n_alt', 0)}" if self.s.get("alt_hits") else ""))
++            + (f", alt_hits rows {getattr(self, 'n_alt', 0)}" if self.s.get("alt_hits") else "")
++            + (f", cold_items rows {getattr(self, 'n_cold', 0)} (model path) + {getattr(self, 'n_cold_fb', 0)} "
++               f"(fallback path)" if self.s.get("cold_items") else ""))
+ 
+     def _timed(self, model, idx, left):
+         """Score in a worker thread; give up (keep the fallback) if it would run past the deadline."""
+--- /dev/null
++++ b/venue/solution/cold_pick.py
+@@ -0,0 +1,123 @@
++#!/usr/bin/env python3
++"""Recommend solution.py's `cold_items` list for a new round from the PREVIOUS round's labels.
++
++  python venue/solution/cold_pick.py NEW_IN PREV_LABELS (--prev-in PREV_IN | --prev-window A B) [--min-slates 200]
++         [--top 10] [--keep 3]
++
++NEW_IN       the new round's input folder (catalog.csv, x_pred.csv; round_config.json window if present)
++PREV_LABELS  the previous round's labels (event_id,user_id,timestamp,itemID,clicked; long format, .csv or .csv.gz)
++--prev-in    the previous round's input folder: its round_config.json window is the previous round's window and its
++             feedback.jsonl users are the "seen" users (cold = no event there, as solution.py's seen_users)
++--prev-window A B   instead: the previous round's window [A, B); cold = no label event before A
++
++Clicked slates = previous-window events with exactly one clicked item. For each item on a clicked slate of a cold user:
++slates = how many such slates it was on, wins = how often it was the click, share = wins / slates (SE binomial).
++Items with >= --min-slates slates, ranked by share, are kept if they are in the new catalogue and valid at some
++x_pred row's time; `cold_items` = the first --keep of them (best first). Prints a table and the JSON for config.json.
++Caveat: a high share on few slates is a winner's-curse risk; check the days split (--split-day) before trusting it.
++"""
++import argparse
++import json
++import math
++import os
++import sys
++
++import pandas as pd
++
++
++def window_of(d):
++    p = os.path.join(d, "round_config.json")
++    if os.path.exists(p):
++        w = json.load(open(p)).get("window")
++        if w and len(w) == 2:
++            return float(w[0]), float(w[1])
++    t = pd.read_csv(os.path.join(d, "x_pred.csv"), usecols=["timestamp"])["timestamp"].astype(float)
++    return float(t.min()), float(t.max()) + 1
++
++
++def feedback_users(d):
++    us = set()
++    with open(os.path.join(d, "feedback.jsonl"), encoding="utf-8") as fh:
++        for line in fh:
++            line = line.strip()
++            if line:
++                try:
++                    u = json.loads(line).get("user_id")
++                except ValueError:
++                    continue
++                if u is not None:
++                    us.add(u)
++    return us
++
++
++def item_table(lab, cold_users, a, b):
++    w = lab[(lab.timestamp >= a) & (lab.timestamp < b)]
++    w = w[w.user_id.isin(cold_users)]
++    nclk = w.groupby("event_id").clicked.transform("sum")
++    w = w[nclk == 1]
++    g = w.groupby("itemID").agg(slates=("event_id", "nunique"), wins=("clicked", "sum"))
++    g["share"] = g.wins / g.slates
++    g["se"] = (g.share * (1 - g.share) / g.slates).map(math.sqrt)
++    return g, int(w.event_id.nunique())
++
++
++def main(argv=None):
++    ap = argparse.ArgumentParser()
++    ap.add_argument("new_in")
++    ap.add_argument("prev_labels")
++    ap.add_argument("--prev-in")
++    ap.add_argument("--prev-window", nargs=2, type=float)
++    ap.add_argument("--min-slates", type=int, default=200)
++    ap.add_argument("--top", type=int, default=10)
++    ap.add_argument("--keep", type=int, default=3)
++    ap.add_argument("--split-day", type=float, default=None,
++                    help="also show shares before / after this many days into the previous window (hold-out check)")
++    a = ap.parse_args(argv)
++    if not a.prev_in and not a.prev_window:
++        ap.error("give --prev-in or --prev-window")
++    lab = pd.read_csv(a.prev_labels, dtype={"event_id": str, "user_id": str, "itemID": str})
++    if a.prev_window:
++        pa, pb = a.prev_window
++        cold_users = set(lab.user_id) - set(lab.user_id[lab.timestamp < pa])
++    else:
++        pa, pb = window_of(a.prev_in)
++        cold_users = set(lab.user_id) - feedback_users(a.prev_in)
++    g, n_sl = item_table(lab, cold_users, pa, pb)
++    print(f"previous window [{pa:.0f}, {pb:.0f}): {len(cold_users)} cold users, {n_sl} clicked cold slates, "
++          f"{len(g)} items on them")
++    if a.split_day:
++        cut = pa + a.split_day * 86400
++        g1, n1 = item_table(lab, cold_users, pa, cut)
++        g2, n2 = item_table(lab, cold_users, cut, pb)
++        g = g.join(g1[["share", "slates"]].add_suffix("_early")).join(g2[["share", "slates"]].add_suffix("_late"))
++        print(f"split at day {a.split_day:g}: {n1} early / {n2} late clicked cold slates")
++
++    # new catalogue: valid at any x_pred row's time; also the share of rows it is valid for
++    cat = pd.read_csv(os.path.join(a.new_in, "catalog.csv"), dtype={"itemID": str})
++    xt = pd.read_csv(os.path.join(a.new_in, "x_pred.csv"), usecols=["timestamp"])["timestamp"].astype(float).values
++    vf = pd.to_numeric(cat.valid_from, errors="coerce").fillna(-math.inf).values
++    vt = pd.to_numeric(cat.valid_to, errors="coerce").fillna(math.inf).values
++    import numpy as np
++    xs = np.sort(xt)
++    rows_valid = {}
++    for it, f, e in zip(cat.itemID.values, vf, vt):
++        n = int(np.searchsorted(xs, e, "left") - np.searchsorted(xs, f, "left"))   # rows with f <= t < e
++        rows_valid[it] = rows_valid.get(it, 0) + max(n, 0)
++    nw, nwb = window_of(a.new_in)
++    print(f"new round: window [{nw:.0f}, {nwb:.0f}), {cat.itemID.nunique()} catalogue items, {len(xt)} x_pred rows")
++
++    g = g[g.slates >= a.min_slates].sort_values(["share", "slates"], ascending=False)
++    g["rows_valid_new"] = [min(rows_valid.get(i, 0), len(xt)) / max(len(xt), 1) for i in g.index]
++    g["keep"] = g.rows_valid_new > 0
++    pd.set_option("display.width", 200)
++    print(f"\nitems with >= {a.min_slates} clicked cold slates, best win share first (rows_valid_new = share of the new "
++          f"round's x_pred rows at which the item is valid):")
++    print(g.head(a.top).to_string(float_format=lambda v: f"{v:.3f}"))
++    keep = [i for i in g.index[g.keep]][: a.keep]
++    print("\ncold_items (config.json settings):")
++    print(json.dumps({"cold_items": keep}))
++    return 0
++
++
++if __name__ == "__main__":
++    sys.exit(main())

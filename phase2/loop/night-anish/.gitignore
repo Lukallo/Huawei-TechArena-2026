@@ -2,3 +2,12 @@ r*/**/*.pkl
 r*/**/*.csv
 r*/**/*.parquet
 r0/harness/*.pkl
+r*/exec_*/**
+!r*/exec_*/
+!r*/exec_*/*.patch
+!r*/exec_*/RESULT.md
+!r*/exec_*/PREREG.md
+*.zip
+*.log
+r*/**/repo/
+r*/**/work/
