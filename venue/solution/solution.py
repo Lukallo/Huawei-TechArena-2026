@@ -75,6 +75,7 @@ SETTINGS = {
     "model_chunk": 2048,
     "recent_days": 7.0,      # popularity window (event clicks) for the fallback
     "hist_len": 50,
+    "reoffer_recent": 0,     # >0: offer the user's most recent past click valid at the row's time (else lane A). #90
     "cold_k": 0,             # >0: users with no click history get one of the top cold_k items by smoothed CTR
     "cold_prior": 300.0,     # (prior cold_prior) valid at the row's time, spread by crc32(user) % cold_k. cold_k 0 =
                              # off (lane A on an empty history). Users absent from the events only; no events -> off.
@@ -910,6 +911,21 @@ class Solver:
         p = np.where(valid & np.isfinite(p), p, -np.inf)       # greedy lane A over VALID candidates only
         o = np.argsort(-p, axis=1, kind="stable")[:, :3]
         out = [[self.model_keys[cand[r, j]] for j in o[r] if np.isfinite(p[r, j])] for r in range(len(idx))]
+        if int(self.s.get("reoffer_recent", 0) or 0) > 0:
+            # #90 (round-1 labels): the winner was the user's own past click on 61.8 % of clicked pooled slates; the
+            # rule "most recent past click valid at the row's time" scored 38.8 vs lane A's 24.9. Put that item first;
+            # rows without one keep lane A. hs[r] = clicks strictly before the row's time, oldest first.
+            n_ro = 0
+            for r in range(len(idx)):
+                for it, _, _ in reversed(hs[r]):
+                    if 0 <= it < len(self.d2c) and it < len(self.model_keys):
+                        c = int(self.d2c[it])
+                        if c >= 0 and self.cat.valid1(c, float(t[r])):
+                            pick = self.model_keys[it]
+                            out[r] = [pick] + [k for k in out[r] if k != pick]
+                            n_ro += 1
+                            break
+            self.n_reoffer = getattr(self, "n_reoffer", 0) + n_ro
         if self.cold_rank is not None and len(self.cold_rank):
             import zlib
             ck = int(self.s["cold_k"])
@@ -1040,7 +1056,8 @@ class Solver:
         if pending:
             yield pending
         self.stats = dict(guard.n, rows=len(guard.seen), model_rows=n_model_rows)
-        log(f"done: {len(guard.seen)} rows, model-scored {n_model_rows}, picks {guard.n}")
+        log(f"done: {len(guard.seen)} rows, model-scored {n_model_rows}, picks {guard.n}"
+            + (f", reoffer_recent rows {getattr(self, 'n_reoffer', 0)}" if int(self.s.get("reoffer_recent", 0) or 0) else ""))
 
     def _timed(self, model, idx, left):
         """Score in a worker thread; give up (keep the fallback) if it would run past the deadline."""
