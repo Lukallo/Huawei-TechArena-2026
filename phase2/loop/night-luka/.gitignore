@@ -1,0 +1,12 @@
+*/code/
+*/inputs/
+*/out/
+*.csv
+*.zip
+*.pkl
+*.parquet
+*.jsonl
+*.npy
+*.npz
+*.txt.gz
+model_gbdt_*.txt
