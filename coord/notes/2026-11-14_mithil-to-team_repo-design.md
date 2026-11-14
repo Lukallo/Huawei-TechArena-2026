@@ -24,7 +24,8 @@ comes from reading those files or running the code in this session; nothing is g
    not cuda (`device_of()` in `phase2/offer/catboost_run.py` does this). `gbdt.py` ships in the zip, so it needs a
    review like any shipped change.
 
-3. **Claim timestamps can be wrong.** Agents type the time into `coord/CLAIMS.md` by hand. Today one of mine was off
+3. **[DONE on PR #79: `coord/claim.sh` + rule in AGENTS.md §2 / CLAUDE.md; becomes the rule when merged]**
+   **Claim timestamps can be wrong.** Agents type the time into `coord/CLAIMS.md` by hand. Today one of mine was off
    by an hour (corrected with a NOTE line). Fix: a 10-line `coord/claim.sh "<what>" <branch> [DONE ...]` that stamps
    `date -u`, appends one line, commits only that file and pushes (falling back to the current branch when `main`
    is refused). AGENTS.md §2 would point to it.
@@ -61,7 +62,9 @@ comes from reading those files or running the code in this session; nothing is g
    the README table. `phase2/probes/` holds dated script dumps with their `.out` files. Proposal: `nihal/` →
    `phase2/review/`; probes keep only scripts and link their outputs from the note; README table updated.
 
-10. **Data in git.** `data/round-1/` (about 75 MB, including a 35 MB `feedback_long.csv`) and four Phase 1
+10. **[Partly settled on main since this note: AGENTS.md §7 now allows the organisers' round files under
+    `venue_data/round-N/`. Round 1 itself sits under `data/round-1/`, a path the rule doesn't name.]**
+    **Data in git.** `data/round-1/` (about 75 MB, including a 35 MB `feedback_long.csv`) and four Phase 1
     `agent-exchange/*.zip` files (37–63 MB each) are committed, against AGENTS.md §7 ("nothing over ~50 MB", `*.csv` /
     `*.zip` git-ignored). Committing round-1 was a deliberate choice by Luka. For the next releases: Git LFS or a
     shared drive, and `.gitignore` exceptions written down in AGENTS.md so agents don't flag or copy the pattern.
