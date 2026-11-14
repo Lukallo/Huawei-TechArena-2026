@@ -1,0 +1,15 @@
+split B (cut 1736294400)
+  slates 4,982; sigma_l median 0.126, sigma_c median 0.432, corr(sigma_l, sigma_c) +0.60
+  lgb5    slateAUC 0.6539 slate_acc 0.4994
+  ctr     slateAUC 0.6696 slate_acc 0.5114 | vs global: acc +0.0012+-0.0016 (z +0.8) AUC +0.0017+-0.0011
+  global  slateAUC 0.6679 slate_acc 0.5102 | vs ctr: acc -0.0012+-0.0016 (z -0.8) AUC -0.0017+-0.0011  param 0.72
+  ivar    slateAUC 0.6698 slate_acc 0.5108 | vs ctr: acc -0.0006+-0.0027 (z -0.2) AUC +0.0002+-0.0016 | vs global: acc +0.0006+-0.0026 (z +0.2) AUC +0.0019+-0.0016  param 1085.381
+  ratio   slateAUC 0.6696 slate_acc 0.5112 | vs ctr: acc -0.0002+-0.0029 (z -0.1) AUC +0.0000+-0.0017 | vs global: acc +0.0010+-0.0026 (z +0.4) AUC +0.0017+-0.0016  param [0.6, 0.83, 0.74, 0.45]
+split A (cut 1736329005)
+  slates 2,831; sigma_l median 0.046, sigma_c median 0.430, corr(sigma_l, sigma_c) +0.27
+  lgb5    slateAUC 0.6717 slate_acc 0.5147
+  ctr     slateAUC 0.6804 slate_acc 0.5253 | vs global: acc +0.0028+-0.0024 (z +1.2) AUC +0.0037+-0.0016
+  global  slateAUC 0.6767 slate_acc 0.5224 | vs ctr: acc -0.0028+-0.0024 (z -1.2) AUC -0.0037+-0.0016  param 0.84
+  ivar    slateAUC 0.6780 slate_acc 0.5260 | vs ctr: acc +0.0007+-0.0029 (z +0.2) AUC -0.0024+-0.0018 | vs global: acc +0.0035+-0.0034 (z +1.0) AUC +0.0013+-0.0020  param 3938.989
+  ratio   slateAUC 0.6787 slate_acc 0.5231 | vs ctr: acc -0.0021+-0.0049 (z -0.4) AUC -0.0017+-0.0032 | vs global: acc +0.0007+-0.0046 (z +0.2) AUC +0.0020+-0.0030  param [0.3, 0.69, 0.36, 0.49]
+PRE-REGISTERED RULE: FAIL
