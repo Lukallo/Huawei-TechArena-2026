@@ -17,12 +17,13 @@ Model: conditional logit (per-event softmax) on per-(event, item) user-history f
 Predicted slate of a test row: every item seen on that user's pooled slates, included with probability = share of
 those slates that contained it; unseen remainder of the expected slate size gets the mean never-seen utility.
 """
-import collections, math, time
+import collections, math, sys, time
 import numpy as np, pandas as pd
 
-POOLED_FROM = 1736380800      # round-1 start: events from here on are pooled multi-team slates
+POOLED_FROM = 1736380800      # round-1 start: events from here on (rounds 1, 2, ...) are pooled multi-team slates
 DAY = 86400
 ALPHA, DELTA = 1.0, 0.10
+MIN_TRAIN = 500                # fewer pooled clicked events than this: no fit, pick() returns {} (caller: mode 2)
 RAW = ['lnclk', 'relmax', 'is_top', 'shown_noclk', 'never', 'lnonclk', 'lnlost', 'uctr', 'c5', 'is_last', 'lage',
        'noclk_age', 'share', 'f_pool', 'margin0']
 FEATS = ['lnclk', 'relmax', 'is_top', 'shown_noclk', 'never', 'lnonclk', 'lnlost', 'uctr', 'c5', 'is_last',
@@ -129,6 +130,12 @@ def pick(feedback_events, catalog_validity, x_pred_rows, mode='model', warm_only
             buf.append((ts, sl, c, pooled, ours))
         for b in buf: us.update(*b)
         states[u] = us
+    npe = sum(1 for E in ev.values() for e in E if e[3]); nown = sum(1 for E in ev.values() for e in E if e[3] and e[4])
+    print(f'bestresp: own_prev covers {nown}/{npe} pooled events', file=sys.stderr, flush=True)
+    if eid < MIN_TRAIN:              # e.g. a pre-round-only sample (no pooled slates): nothing to fit, no switch
+        print(f'bestresp: {eid} pooled clicked events (< {MIN_TRAIN}): no best response, caller keeps mode 2',
+              file=sys.stderr, flush=True)
+        return {}
     tr = pd.DataFrame(rows, columns=['eid', 'item', 'y', 'first'] + RAW)
     G = dict(gsh=gsh, gcl=gcl, fsh=fsh, fcl=fcl, mg=sum(gcl.values()) / max(sum(gsh.values()), 1),
              mf=sum(fcl.values()) / max(sum(fsh.values()), 1))
