@@ -1,0 +1,77 @@
+clicked slates 33930 of 74998
+1. overall score 42.38±0.56  onslate (all rows) 100.00±0.00  onslate clicked 100.00±0.00
+
+== COLD: clicked slates 3899, users 617, our score 16.82±1.01, ours on slate 100.00±0.00
+   item 6c3e94ad on 100.0% of slates, wins 21.7% when on, wins share 21.7%
+   item 0778e6cd on 99.7% of slates, wins 48.1% when on, wins share 48.0%
+   item efb34042 on 85.0% of slates, wins 16.7% when on, wins share 14.2%
+   item e346987b on 44.6% of slates, wins 12.2% when on, wins share 5.4%
+   item 2387e0d5 on 36.1% of slates, wins 29.7% when on, wins share 10.7%
+   our pick efb34042: 3315 slates (85.0%), wins 16.65±1.14
+   our pick 6c3e94ad: 584 slates (15.0%), wins 17.81±2.21
+   0778 on slate 99.74±0.09  wins when on 48.14±1.86
+   ours=efb34042: n=3315 wins 16.65±1.14
+   ours=6c3e94ad: n=584 wins 17.81±2.17
+   we offered X on cold rows: 0.0
+   est share of cold slates where our item is ours alone (removing it changes slate): 85.0% ; X not on slate: 0.26%
+   CF naive (slate unchanged, X wins where it won): 48.01±1.79
+   CF upper (our solo wins all move to X): 62.17±1.69
+   CF mid (lost clicks to X at its non-ours share 57.7%): 56.18±1.62  (lost clicks could also go to no-click; this is a ceiling-ish mid)
+
+== SEEN, NO VALID PAST CLICK: clicked slates 764, users 221, our score 15.84±1.66, ours on slate 100.00±0.00
+   item 6c3e94ad on 100.0% of slates, wins 25.3% when on, wins share 25.3%
+   item e346987b on 100.0% of slates, wins 11.1% when on, wins share 11.1%
+   item efb34042 on 72.3% of slates, wins 17.0% when on, wins share 12.3%
+   item 34a6caf9 on 23.7% of slates, wins 35.4% when on, wins share 8.4%
+   item 3bad98ca on 20.4% of slates, wins 21.8% when on, wins share 4.5%
+   item e8761766 on 16.5% of slates, wins 23.8% when on, wins share 3.9%
+   our pick efb34042: 548 slates (71.7%), wins 16.97±2.25
+   our pick 6c3e94ad: 216 slates (28.3%), wins 12.96±2.73
+/tmp/claude-0/-home-user-Huawei-TechArena-2026/df415ef6-6351-5860-b11f-f13f5ec17ca9/scratchpad/night-anish/phase2/loop/night-anish/r3/rep_opus/analyze.py:8: RuntimeWarning: invalid value encountered in scalar divide
+  n,d=g.n.values,g.d.values; U=len(g); est=n.sum()/d.sum(); bs=[]
+/tmp/claude-0/-home-user-Huawei-TechArena-2026/df415ef6-6351-5860-b11f-f13f5ec17ca9/scratchpad/night-anish/phase2/loop/night-anish/r3/rep_opus/analyze.py:10: RuntimeWarning: invalid value encountered in divide
+  idx=rng.integers(0,U,(100,U)); bs+=list(n[idx].sum(1)/d[idx].sum(1))
+/tmp/claude-0/-home-user-Huawei-TechArena-2026/df415ef6-6351-5860-b11f-f13f5ec17ca9/scratchpad/night-anish/phase2/loop/night-anish/r3/rep_opus/analyze.py:8: RuntimeWarning: invalid value encountered in scalar divide
+  n,d=g.n.values,g.d.values; U=len(g); est=n.sum()/d.sum(); bs=[]
+/tmp/claude-0/-home-user-Huawei-TechArena-2026/df415ef6-6351-5860-b11f-f13f5ec17ca9/scratchpad/night-anish/phase2/loop/night-anish/r3/rep_opus/analyze.py:10: RuntimeWarning: invalid value encountered in divide
+  idx=rng.integers(0,U,(100,U)); bs+=list(n[idx].sum(1)/d[idx].sum(1))
+
+== WARM, our pick not a past click: clicked slates 0, users 0, our score nan±nan, ours on slate nan±nan
+
+== cold select (days1-3) / confirm (days4-5), win share over all cold clicked slates
+  top on d1-3: [('0778e6cd', 40.6), ('6c3e94ad', 23.4), ('efb34042', 17.8), ('2387e0d5', 15.0), ('e346987b', 3.2)]
+  0778e6cd: d1-3 40.55±1.91  d4-5 66.52±2.44
+  6c3e94ad: d1-3 23.43±1.61  d4-5 17.41±1.87
+  efb34042: d1-3 17.81±1.23  d4-5 5.09±0.82
+  top on d4-5: [('0778e6cd', 66.5), ('6c3e94ad', 17.4), ('e346987b', 11.0), ('efb34042', 5.1)]
+  day1 n=1256 best 2387e0d5 30.0%  0778 27.1%  2nd 0778e6cd 27.1%
+  day2 n=839 best 0778e6cd 47.8%  0778 47.8%  2nd 6c3e94ad 25.9%
+  day3 n=684 best 0778e6cd 56.3%  0778 56.3%  2nd 6c3e94ad 21.2%
+  day4 n=588 best 0778e6cd 62.6%  0778 62.6%  2nd 6c3e94ad 17.7%
+  day5 n=532 best 0778e6cd 70.9%  0778 70.9%  2nd 6c3e94ad 17.1%
+  prev-day-best rule (day, item, its share, 0778 share): [(2, '2387e0d5', np.float64(4.8), np.float64(47.8)), (3, '0778e6cd', np.float64(56.3), np.float64(56.3)), (4, '0778e6cd', np.float64(62.6), np.float64(62.6)), (5, '0778e6cd', np.float64(70.9), np.float64(70.9))]
+
+== 3. warm rows ours!=mode2: clicked slates 1282 (all rows 2098)
+   mode2 on slate 100.00±0.00  mode2 wins 39.08±2.68  ours wins 26.21±2.07  mode2 wins|on 39.08±2.68
+   our differing picks that were past clicks: 1282 / 1282 (100.0%)
+     past click: n=1282 ours wins 26.21±2.17 mode2 wins 39.08±2.71
+/tmp/claude-0/-home-user-Huawei-TechArena-2026/df415ef6-6351-5860-b11f-f13f5ec17ca9/scratchpad/night-anish/phase2/loop/night-anish/r3/rep_opus/analyze.py:8: RuntimeWarning: invalid value encountered in scalar divide
+  n,d=g.n.values,g.d.values; U=len(g); est=n.sum()/d.sum(); bs=[]
+/tmp/claude-0/-home-user-Huawei-TechArena-2026/df415ef6-6351-5860-b11f-f13f5ec17ca9/scratchpad/night-anish/phase2/loop/night-anish/r3/rep_opus/analyze.py:10: RuntimeWarning: invalid value encountered in divide
+  idx=rng.integers(0,U,(100,U)); bs+=list(n[idx].sum(1)/d[idx].sum(1))
+/tmp/claude-0/-home-user-Huawei-TechArena-2026/df415ef6-6351-5860-b11f-f13f5ec17ca9/scratchpad/night-anish/phase2/loop/night-anish/r3/rep_opus/analyze.py:8: RuntimeWarning: invalid value encountered in scalar divide
+  n,d=g.n.values,g.d.values; U=len(g); est=n.sum()/d.sum(); bs=[]
+/tmp/claude-0/-home-user-Huawei-TechArena-2026/df415ef6-6351-5860-b11f-f13f5ec17ca9/scratchpad/night-anish/phase2/loop/night-anish/r3/rep_opus/analyze.py:10: RuntimeWarning: invalid value encountered in divide
+  idx=rng.integers(0,U,(100,U)); bs+=list(n[idx].sum(1)/d[idx].sum(1))
+     other item: n=0 ours wins nan±nan mode2 wins nan±nan
+efb34042 0.778 on slate when not ours 0.0
+6c3e94ad 0.222 on slate when not ours 1.0
+efb rows: X share of non-efb clicks 0.529 n 3315
+X share by day on efb vs 6c3e rows
+o    6c3e94ad  efb34042
+day                    
+1         NaN     0.271
+2         NaN     0.478
+3         NaN     0.563
+4       0.615     0.627
+5       0.709       NaN

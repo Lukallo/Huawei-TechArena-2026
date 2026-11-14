@@ -6,7 +6,7 @@
   and his map puts it at ~0.5 pts; so not duplicated.
 - Anchor: REPRODUCED here (r0/harness/anchor_out.txt): T=4 anchor 93.06 / 57.69 / LB 53.69 (6,065 rows), round-3 policy
   LB 54.00 (dLB +0.31 SE 0.26); T=3 92.70 / 55.75 / 51.68, r3 52.44 (+0.76 SE 0.26). Placebo sd 0.24-0.25. Identical to Adarsh's Robin.
-- Running: R3 Opus replicator (r3/rep_opus), R3 Fable replicator + fresh eyes (r3/rep_fable). To replicate: cold 16.82 (0778e6cd wins 48.1 % on 3,889 cold slates); rival switch h2h -12.87 +- 3.84 (z -3.4, n 1,282). GO config cold_k = 0, so cold users get the lane A model pick.
+- Running: exec_cold (Opus, cold_items switch patch), rep_h1 (Opus, H1 warm ratio replication). Cold bomb confirmed x2 -> #149 + note on main.
 - Round-2 labels: IN at /tmp/claude-0/-home-user-Huawei-TechArena-2026/df415ef6-6351-5860-b11f-f13f5ec17ca9/scratchpad/data/r2lab (checked 22:51).
 - Data (outside the repo): /tmp/claude-0/-home-user-Huawei-TechArena-2026/df415ef6-6351-5860-b11f-f13f5ec17ca9/scratchpad/data/{r1in,r1lab,r2in,r2_ours_submitted_model_r2riv.csv}. Harness: r0/harness (Adarsh's Robin copy, paths adapted).
 - Worktree: /tmp/claude-0/-home-user-Huawei-TechArena-2026/df415ef6-6351-5860-b11f-f13f5ec17ca9/scratchpad/night-anish (branch anish/night-loop off adarsh/r3-combined 922ce245). Heartbeat cron 71066191 (7,27,47 past the hour, session-only).

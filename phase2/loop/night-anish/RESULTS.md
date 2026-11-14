@@ -41,3 +41,9 @@ Adarsh's (r0/ERRORMAP_adarsh_r0.md) rather than build a second one.
 - Random-switch control: dLB +0.17 / +0.15 but dCFV −1.09 / −1.15. Lag-1 features give the same signs.
 - **Verdicts:** tie_consensus (#147) is an artefact and a likely loss of ~0.3 per round: keep it OFF (it is 0 in the
   GO config). The round-3 rival switch: can't tell (+0.12 ± 0.17), no measurable harm.
+
+## CANDIDATE BOMB (confirmed x2): cold users, round 2 (issue #149)
+Cold 16.82 ± 1.0 on 3,899 clicked slates; `…0778e6cd` on 99.7 % of cold slates, won 48.1 ± 1.9 % (select d1-3, confirm
+d4-5 66.5 %). Gain ≥ +31 on cold rows, ≈ +3.5 to +4.5 points per round. Opus (r3/rep_opus) and Fable (r3/rep_fable).
+Rival switch (pre-registered): ours 26.2 vs mode 2 39.1 on 1,282 differing slates, −12.9 ± 3.8.
+Fable fresh eyes H1 (warm: clicks/(shows+6)): +5.07 ± 0.44 on round 2 (select +5.18, confirm +4.87): REPLICATING (r3/rep_h1).
