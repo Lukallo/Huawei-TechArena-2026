@@ -5,6 +5,7 @@ Pre-registered in PREREG.md. Same split, held-out set, lane A path and AUC rule 
 usage: eval_rank.py FULL_INPUT_DIR MARKET_DIR EXTRAS_DIR [seeds]
   env CUT (default 1736294400 = split B) = fit before / hold out from this timestamp;
   env N_PERM (default 0) > 0 adds the PREREG_CONFIRM.md control: mean over permutation seeds 1..N_PERM.
+  env STACK=1: PREREG_STACK.md instead (#89 decayed vs #91 rank-weighted vs both, 20-draw stack control).
   MARKET_DIR / EXTRAS_DIR = prepare.py on the input truncated to timestamp < CUT (run_rank.sh does all of it).
 """
 import json
@@ -34,6 +35,7 @@ def main():
     seeds = [int(s) for s in (sys.argv[4] if len(sys.argv) > 4 else "0,1,2").split(",")]
     cut = int(os.environ.get("CUT", CUT))
     n_perm = int(os.environ.get("N_PERM", "0"))
+    stack = os.environ.get("STACK", "0") == "1"
     ids = json.load(open(os.path.join(ex, "item_ids.json")))
     k2d = {k: i for i, k in enumerate(ids)}
     hist = pl.read_parquet(os.path.join(mk, "history.parquet"))
@@ -93,6 +95,13 @@ def main():
     at = lambda c: lg(c[np.maximum(cand, 0)])  # noqa: E731
     S = {"A": A, "R20": at(c20), "R5": at(c5), "Rw": at(cw), "Rw_perm": at(cwp),
          "B1": A + at(c20), "Bw": A + at(cw), "Bw_perm": A + at(cwp)}
+    if stack:                                          # PREREG_STACK.md; decay as #89 phase2/dctr/eval_dctr.py
+        tend = float(tr.timestamp.max())
+        dec = np.exp(-(tend - tr.timestamp.to_numpy(float)) / (48.0 * 3600.0))
+        S["Bd"] = A + at(ctr(dec, K_PLAIN))
+        S["Bwd"] = A + at(ctr(w_rank(rk) * dec, K_W))
+        S["Bwd_k20"] = A + at(ctr(w_rank(rk) * dec, K_PLAIN))
+        cwdps = [ctr(w_rank(np.random.default_rng(sd).permutation(rk)) * dec, K_W) for sd in range(1, 21)]
 
     ukeys = pd.Index(sorted(ev.user_id.unique()))
     uu = ukeys.get_indexer(ev.user_id)
@@ -119,6 +128,9 @@ def main():
     if n_perm:                                         # per-user counts averaged over the permutation draws
         draws = [per_user(at(c)) for c in cwps]
         P["Rw_perm20" if n_perm == 20 else f"Rw_perm{n_perm}"] = tuple(np.mean([d[i] for d in draws], 0) for i in range(4))
+    if stack:
+        draws = [per_user(A + at(c)) for c in cwdps]
+        P["Bwd_perm20"] = tuple(np.mean([d[i] for d in draws], 0) for i in range(4))
     us = np.flatnonzero(P["A"][1] > 0)
     W = np.random.default_rng(0).multinomial(len(us), np.ones(len(us)) / len(us), size=1000)
     bt = {(k, m): (W @ p[2 * m][us]) / (W @ p[2 * m + 1][us]) for k, p in P.items() for m in (0, 1)}
@@ -135,6 +147,20 @@ def main():
         print(f"  {a:>7s} - {b:<7s} {' | '.join(out)} {tag}")
         return bt[(a, 1)] - bt[(b, 1)]
 
+    if stack:
+        print("decision rules (PREREG_STACK.md; slate_acc decides; each must hold on BOTH splits):")
+        h = cmp("Bw", "Bd", "<- rule 1 head to head: #91 better iff > +2 SE, #89 better iff < -2 SE")
+        s1 = cmp("Bwd", "Bw", "<- rule 2a: > 2 SE")
+        s2 = cmp("Bwd", "Bd", "<- rule 2b: > 2 SE")
+        c3 = cmp("Bwd", "Bwd_perm20", "<- rule 3 stack control: > 2 SE")
+        print("reported:")
+        for a, b in (("Bd", "B1"), ("Bw", "B1"), ("Bwd", "B1"), ("Bwd_k20", "Bwd"), ("B1", "A")):
+            cmp(a, b)
+        z = lambda d: d.mean() / d.std()  # noqa: E731
+        r1 = "#91 better" if z(h) > 2 else ("#89 better" if z(h) < -2 else "tie")
+        print(f"SPLIT VERDICT (cut {cut}): rule 1 {r1}; rule 2 {'pass' if z(s1) > 2 and z(s2) > 2 else 'fail'}; "
+              f"rule 3 {'pass' if z(c3) > 2 else 'fail'}")
+        return
     pk = "Rw_perm20" if n_perm == 20 else f"Rw_perm{n_perm}"
     print(f"decision rules ({'PREREG_CONFIRM.md' if n_perm else 'PREREG.md'}; slate_acc decides):")
     d1 = cmp("Bw", "A", "<- rule 1: PASS iff >= +0.010 and > 2 SE")

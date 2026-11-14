@@ -36,6 +36,6 @@ print(f"split {split}: cut {cut}; truncated feedback {k:,} of {len(ev):,} events
 print(cut)
 EOF
 )
-export CUT N_PERM="${N_PERM:-0}"
+export CUT N_PERM="${N_PERM:-0}" STACK="${STACK:-0}"
 "$PY" "$REPO/venue/solution/prepare.py" "$W/trunc" "$W/market" "$W/extras" | tail -1 | cut -c1-200
 "$PY" "$HERE/eval_rank.py" "$IN" "$W/market" "$W/extras" "${SEEDS:-0,1,2}" 2>&1 | grep --line-buffered -vE '^\[(offer|gbdt)\]|UserWarning|_log_warning|Pandas4Warning|pd.read_json'
