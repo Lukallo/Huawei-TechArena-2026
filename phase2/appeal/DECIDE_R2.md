@@ -26,7 +26,7 @@ Round 2's history will span ~8 days, so lane A leaves the "short" regime (user-f
 Rule: if standard - short < -2 SE, force the short regime for round 2 (needs a reviewed setting, not yet built);
 otherwise keep the default. Also report both against round 1's within-slate AUC (0.653 seed bag).
 
-## Amendment for #112 / #113 (Nihal / nihal, 14 Nov ~14:35 UTC, committed before the round-1 labels exist)
+## Amendment for #112 / #113 (Nihal / nihal, 14 Nov 14:20 UTC, committed before the round-1 labels exist)
 **Why:** on pooled slates, duplicates merge, so a "consensus" item (offered by many teams) sits on smaller slates and
 gets a higher share even when the user picks at random. Luka's discovery run 3 showed the rule above firing on a null
 (synthetic pooled labels, click moved to a random slate item: V(B)-V(A) +0.0022 +- 0.0005, z 4.2 -> "ship alpha 1").

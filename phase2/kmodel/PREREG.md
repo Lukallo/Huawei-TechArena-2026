@@ -46,7 +46,7 @@ Tested: `python phase2/kmodel/test_decide_k.py` 13/13 (synthetic pooled slates, 
 case, JSONL labels, run_k env pass-through). Real-size timing with stand-in labels (round-1 feedback, 24,9xx clicked
 events, 75,000 rows): 33 s.
 
-## Amendment for #112 / #113 (Nihal / nihal, 14 Nov ~14:35 UTC, committed before the round-1 labels exist)
+## Amendment for #112 / #113 (Nihal / nihal, 14 Nov 14:20 UTC, committed before the round-1 labels exist)
 **#112, rule change:** the share estimator rewards consensus items on merged, smaller pooled slates even under a
 uniform-pick null (Luka's discovery run 3: k10 - k50 +0.0009 +- 0.0002 on a null, z 3.65 -> "k10").
 - Null share of item i = (sum over its clicked slates of 1/|slate|) / (its clicked slates), on the same bootstrap draws.
@@ -60,3 +60,5 @@ uniform-pick null (Luka's discovery run 3: k10 - k50 +0.0009 +- 0.0002 on a null
 `SOLUTION_APPEAL_ALPHA` / `SOLUTION_K_MODEL` on a solution.py without that SETTINGS key (the round-1 zip has no
 appeal_alpha), and alpha > 0 without item_ctr.json next to model_meta.json. To run k at alpha 1 on round 1, use the
 patched-folder recipe in phase2/appeal/DECIDE_R2.md (#113 section) and point run_k.py at that folder.
+Real-size timing after #112 (round-1 feedback as stand-in labels, 24,892 clicked events, 75,000 rows): decide_k.py 52 s,
+decide_r2.py 42 s. On round 1's 3-item slates the null share is ~1/3 for every item (null V 0.334), as expected.
