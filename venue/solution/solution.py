@@ -76,8 +76,9 @@ SETTINGS = {
     "recent_days": 7.0,      # popularity window (event clicks) for the fallback
     "hist_len": 50,
     "cold_k": 0,             # >0: users with no click history get one of the top cold_k items by smoothed CTR
-    "cold_prior": 300.0,     # (prior cold_prior) valid at the row's time, spread by crc32(user) % cold_k. 0 = off
-                             # (lane A on an empty history). phase2/appeal/COLD_R2.md
+    "cold_prior": 300.0,     # (prior cold_prior) valid at the row's time, spread by crc32(user) % cold_k. cold_k 0 =
+                             # off (lane A on an empty history). Users absent from the events only; no events -> off.
+                             # phase2/appeal/COLD_R2.md
     "appeal_alpha": 0.0,     # >0: rank by logit(lane A p) + alpha * logit(smoothed item CTR) (item_ctr.json). OFF:
                              # the independent review found the top-CTR picks do not hold out (winner's curse); see
                              # phase2/appeal/PREREG.md. Only switch on after a check on held-out argmax picks.
@@ -790,6 +791,7 @@ class Solver:
             log(f"cold: off ({type(e).__name__}: {e})")
             self.cold_rank = None
         self.hu = {}
+        self.seen_users = set()                                 # every user in the events (cold_k: never-seen only)
         t = time.time()
         self._set_popularity(None)
         log(f"fallback for {len(self.state[1])} rows, {len(self.state[2])} window edges, "
@@ -862,6 +864,7 @@ class Solver:
             if info["events"]:
                 self._set_popularity(evs)
                 self.hu = self._histories(evs)
+                self.seen_users = {u for u in evs["user"] if u is not None}
         except Exception as e:  # noqa: BLE001
             log(f"events unusable ({type(e).__name__}: {e}); cold start, build-time popularity")
         try:
@@ -910,7 +913,8 @@ class Solver:
         if self.cold_rank is not None and len(self.cold_rank):
             import zlib
             ck = int(self.s["cold_k"])
-            cold = [r for r in range(len(idx)) if not hs[r]]
+            su = self.seen_users                             # never-seen users only (COLD_R2.md); no events -> off
+            cold = [r for r in range(len(idx)) if su and users[r] not in su] if su else []
             if cold:
                 ci = self.d2c[self.cold_rank]
                 V = self.cat.valid(np.broadcast_to(ci, (len(cold), len(ci))), t[cold][:, None])
