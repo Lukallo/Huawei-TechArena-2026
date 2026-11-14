@@ -280,6 +280,48 @@ Share is averaged over 4 rounds. Median and worst are taken over the 21 worlds; 
   default. (3) `offerlib.Model` is slightly nondeterministic (an unstable sort on (user, timestamp) ties: 1 cell in 52
   differed by 0.0002 on a rerun).
 
+### C3. Full credit to duplicates, conditional on a click (13 Nov; `sweep.py --grid F`, SWEEP_PREREG.md part 5)
+
+FACTS (organisers' Phase 2 instructions, 13 Nov): score = 100 × mean over rows of P(our item chosen | a click on the
+pooled slate of all teams' valid items); every team offering the chosen item gets full credit; release = all.
+Sim: `collision="full"` (`run_round.py init --collision full`) and the expected metric `cond_share` (results.tsv and
+sweep rows). 12 worlds, all full credit + release=all: U1–U4 × {bots popular/topscore/coclick, clones clone1/clone2},
+U1 twin (clone0+clone1), U1 crowd (5 rivals: 3 bots + 2 clones), U1 bots/clones with new items 5%/round + drift 0.2.
+1500 users, 600 items, 600 requests/round, 4 rounds; select seeds 0–2, confirm 3–5, paired. 72 jobs, 18 min on 4 cores.
+Full tables: `sweep_results/F_fullcredit_s0-5.md` (rows.parquet md5 975ae005…, kept in scratch, not committed).
+
+| policy | median select / confirm | worst select / confirm (world) | R1 eligible (never < laneA − 2 SE) |
+|---|---|---|---|
+| laneA (greedy, λ=0) | 0.463 / 0.481 | 0.359 / 0.395 (U3_bots) | yes / yes |
+| laneA_mask | **0.492 / 0.533** | 0.393 / 0.426 (U1_crowd) | **NO / NO** (twin −0.093, clones −0.04) |
+| laneA_maskx *(5b, exploratory)* | 0.472 / 0.502 | **0.411 / 0.438** | never below laneA in any world |
+| recentfirst.05 | 0.459 / 0.489 | 0.366 / 0.397 | yes / no |
+| recentfirst.2 / .5 | 0.450 / 0.474, 0.444 / 0.464 | 0.38 | no |
+| laneA_mnlfull *(exploratory)* | 0.464 / 0.491 | 0.399 / 0.404 | (twin −0.16) |
+| laneA_mnlclone / laneA_2nd | 0.444 / 0.431, 0.442 / 0.427 | 0.32 / 0.27 (U2_clones) | no |
+| baseline (re-offer last) | 0.421 / 0.445 | 0.362 / 0.364 | no |
+| greedy / compete.5 / compete1 / compete_mnl | 0.37–0.41 | 0.19–0.22 (U2_clones) | no |
+
+- **R1 (pre-registered): select picks laneA, confirm picks laneA → laneA.** Every other registered policy loses
+  more than 2 SE to laneA in some world. R2 (mask vs laneA, D = median over worlds of mask − laneA) gave +0.002 /
+  −0.005, a sign flip, so its tie clause said "keep mask". The two rules disagree; R1 is the rule we were given and
+  mask fails it by 10–30 SE in the clone worlds, so **laneA_mask is no longer the safe default**.
+- **Why.** laneA_mask − laneA per world (select; confirm the same sign): +0.05..+0.10 for deterministic users
+  (U2/U3: a rejected item is truly bad), ≈ 0 for U1/U4 with bots, but −0.04 (clones), −0.013 (crowd) and −0.093 (twin).
+  Under full credit a clone's copy of our item costs nothing; masking moves us off an item that stays in the pooled
+  slate anyway, and our substitute only adds to the denominator.
+- **Part 5b (pre-registered after part 5, before running): `laneA_maskx`** = mask a rejected item only if no rival
+  ever offered it to that user (needs release=all rows). Paired vs laneA it is ≥ 0 in all 12 worlds on both halves
+  (+0.003..+0.063; twin exactly 0, as nothing is masked), eligible on both halves, median above laneA on both:
+  **5b PASS.** It is in `sweep.py` only, not in an agent. Recommendation for Luka: default = laneA_maskx if the
+  agent change can be made and tested today, else plain **laneA**. Not laneA_mask.
+- **Surprise: herding pays.** Against bots with U1/U4 users, compete_mnl scores 0.58–0.60 vs laneA 0.47: it nearly
+  copies the `topscore` bot, and a duplicate SHRINKS the pooled slate (fewer distinct items), so P(ours | click)
+  rises. Against clones the same policy collapses (0.20–0.40). Copying a predictable strong rival is now a real
+  lever; with release=all we see last round's rival offers per user. Not tested as a policy here.
+- Old metric for comparison: exp_share (credit / expected choices) ranks laneA ≈ laneA_mask (0.605 / 0.605 select).
+  cond_share ≠ exp_share mainly because full credit counts a shared item for every offerer.
+
 ## D. Design choices made in this simulator (assumptions; change them if the venue says otherwise)
 
 - **Release = own by default.** You get only your offers and whether they were chosen; a split credit and "nothing vs a

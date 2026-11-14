@@ -18,7 +18,6 @@ Every script prints its own timings and a clear verdict line.
 | `profile.sh DATA` | VM | `python -m toolkit.load DATA` | exit code |
 | `run.sh RUNG DATA OUT [--round N] [--limit S] [--fast] [--detach]` | VM | builds a self-contained bundle, then `check.sh` | `CHECK PASS/WARN/FAIL` |
 | `check.sh SUB [--limit S]` | VM | audit + `MANIFEST.md5` + isolated timed dry run + import costs + a `scores.tsv` line | `CHECK PASS/WARN/FAIL` |
-| `test_e2e.sh [DIR]` | laptop/box | the whole Plan A workflow on synthetic data | `E2E PASS/FAIL` + table |
 
 `DATA` = a folder with `history.parquet` in the market format (`event_id, user_id, item_id, timestamp, clicked`), and
 optionally `catalogue.parquet` and `dev_requests.jsonl`; a market folder (`mk/`, with `public/`) works too.
@@ -56,7 +55,7 @@ bash venue/make_tarball.sh --ref venue-v1 ~/tk_venue.tgz      # tag set by Luka/
 scp ~/tk_venue.tgz ~/tk_venue.tgz.md5 USER@VM:~               # (separate terminal, no agent in it)
 scp -r ~/work/nesto/huawei/wheelhouse USER@VM:~/wheelhouse    # 1.5 GB, 50 wheels: in the background, early
 ```
-`git clone` is a laptop-only path (development and `test_e2e.sh`). Never clone on the VM.
+`git clone` is a laptop-only path (development). Never clone on the VM.
 
 ## 1. Setup slot (Sat 11:10–11:30, target < 10 min). Plan A
 ```bash
@@ -174,9 +173,8 @@ ids are taken per round. Values must be >= 0 and known for >= 80% of offered ite
 Via run.sh it runs with `--guard`: it reads only the paths on its command line (globs expanded first, hidden folders
 skipped, symlinks out refused), the code it imports and Python itself; it writes only the `--json` file and
 `--refit-out`, which it never reads. Our own report json is skipped when it lies among the responses.
-Tests: `python venue/test_diagnose.py` (worlds U1-U4 x collision rules x mis-scaled predictors, adapter and guard
-tests, 100k timing) and `python venue/test_adversarial.py` (100 review cases: POLICY always mask, the right candidates,
-or a clear stop).
+Its tests (`venue/test_diagnose.py`, `venue/test_adversarial.py`) were removed from main in the cleanup of 14 Nov;
+read them at commit c0b370e1 (`git show c0b370e1:venue/test_diagnose.py`).
 
 ## 4. Before each deadline (freeze 30 min before)
 ```bash
@@ -225,16 +223,10 @@ organisers can help. r0 needs polars; r1/learn need numpy + polars; r2/policy/ca
 | `N_THREADS` | all cores | LightGBM / BLAS threads |
 
 ## Testing (laptop / box, never the VM)
-```bash
-VENUE_PY=~/venv/bin/python N_THREADS=2 bash venue/test_e2e.sh ~/venue_e2e
-```
-Builds the bundle with `make_tarball.sh`, verifies and unpacks it (no `.git`), and from the unpacked copy runs
-bootstrap, `profile.sh --vm`, every rung, isolated checks, the audit (must refuse a data file), `--round` naming +
-`scores.tsv`, value-ordered anytime under a 6 s limit with 20000 requests, the detach semantics, the stdlib r0lite,
-market rounds 1–4 (r2, calibrate on round-1 responses, learn, mnlclone, then mask as the counting re-run of round
-4), a mask check with released feedback as input, `--value-col`, and the parity test against the market-v3 sweep
-code (`venue/test_parity.py`: mask / mnlclone / value offers identical on ≥ 99% of requests; it runs when commit
-6b5496a2 is reachable from the source checkout). Must end `E2E PASS`.
+The Phase 2 test is `python venue/solution/test_solution.py` (build_zip.sh + check_local.py on synthetic rounds).
+The venue-v1 end-to-end harness (`test_e2e.sh`, `test_parity.py`, `test_feedback.py`, `thread_probe.sh`) was removed
+from main in the cleanup of 14 Nov; it is at tag `venue-v1` and commit c0b370e1. `venue/test_native.py` (native model
+round trip) and `venue/test_bootstrap.sh` (an external VENUE_PY is check-only) remain.
 
 ## Known gaps
 - r3 (SASRec feature) and r4 (MNL slatenet blend) are placeholders that build r2.

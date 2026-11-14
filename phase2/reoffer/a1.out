@@ -1,0 +1,7 @@
+A1 fit clicked slates n=19904 imps=59600 rc imps=38 sk imps=132 users=4849
+rank b_logctr=0.246±0.043 c_2-4=0.420±0.058 c_5-9=0.747±0.054 c_10-19=1.157±0.084 c_20+=0.000±0.000 d_reclick=1.312±0.849 e_skip=-0.567±0.204
+  M=exp(d)=3.71 [1SE 1.59, 8.68]  S=exp(e)=0.57 ±SE(e) 0.204
+  slope per rank bin (b+c): {'0-1': np.float64(0.246), '2-4': np.float64(0.666), '5-9': np.float64(0.993), '10-19': np.float64(1.403), '20+': np.float64(0.246)}
+  CTR-scale M at rank 20+: 206.32
+norank b_logctr=0.736±0.025 d_reclick=1.331±0.956 e_skip=-0.568±0.198
+  M=exp(d)=3.78 [1SE 1.45, 9.85]  S=exp(e)=0.57 ±SE(e) 0.198

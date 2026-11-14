@@ -1,0 +1,8 @@
+M_assumed=2.0 true M=1.0: rows switched 0.555 | B'-A: clones -0.0999±0.0015 | popular -0.0293±0.0005 | random -0.0335±0.0005 | spread50 -0.0184±0.0003 | half_reclick -0.0218±0.0004
+M_assumed=2.0 true M=1.5: rows switched 0.555 | B'-A: clones -0.0601±0.0010 | popular -0.0082±0.0003 | random -0.0034±0.0003 | spread50 -0.0027±0.0002 | half_reclick +0.0077±0.0003
+M_assumed=2.0 true M=2.0: rows switched 0.555 | B'-A: clones -0.0269±0.0006 | popular +0.0112±0.0003 | random +0.0231±0.0005 | spread50 +0.0122±0.0003 | half_reclick +0.0342±0.0006
+M_assumed=2.0 true M=3.0: rows switched 0.555 | B'-A: clones +0.0257±0.0007 | popular +0.0456±0.0008 | random +0.0676±0.0010 | spread50 +0.0393±0.0006 | half_reclick +0.0801±0.0012
+M_assumed=2.5 true M=1.0: rows switched 0.700 | B'-A: clones -0.1324±0.0013 | popular -0.0402±0.0004 | random -0.0471±0.0005 | spread50 -0.0257±0.0003 | half_reclick -0.0321±0.0004
+M_assumed=2.5 true M=1.5: rows switched 0.700 | B'-A: clones -0.0844±0.0009 | popular -0.0151±0.0003 | random -0.0110±0.0004 | spread50 -0.0069±0.0002 | half_reclick +0.0031±0.0004
+M_assumed=2.5 true M=2.0: rows switched 0.700 | B'-A: clones -0.0440±0.0007 | popular +0.0081±0.0004 | random +0.0210±0.0005 | spread50 +0.0107±0.0003 | half_reclick +0.0350±0.0006
+M_assumed=2.5 true M=3.0: rows switched 0.700 | B'-A: clones +0.0205±0.0007 | popular +0.0494±0.0007 | random +0.0751±0.0010 | spread50 +0.0432±0.0006 | half_reclick +0.0904±0.0011

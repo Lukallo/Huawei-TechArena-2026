@@ -1,0 +1,4 @@
+x_pred rows 75000, warm 0.813
+lane A offers that are an own past click: 0.0907 of all rows (6805); 0.1116 of warm rows; 0.1133 of rows with a valid past click
+lane A offers that are an own past skip (shown, never clicked): 0.0072 (541)
+x_pred rows with >=1 own past click valid at row time: 0.8011 (60084); mean # valid past clicks among them 4.90
