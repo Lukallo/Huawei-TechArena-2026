@@ -85,6 +85,9 @@ SETTINGS = {
     "tie_decay": 0.95,       # tie on click count -> sum(tie_decay ** user events since each click), then most recent.
                              # Drives BOTH solution.py mode 2/4 fallback picks (#126) and bestresp's default pick
                              # (#144). Default ON at 0.95 (Adarsh 14 Nov; +0.53 SE 0.20 run 8, +0.0054 Tanmai). 0 = off.
+    "tie_consensus": 0.0,    # reoffer_recent 4 (bestresp default pick): >0 breaks a tie on click count first in favour of
+                             # a tied item rivals offered on > this share of the user's earlier pooled slates (#147;
+                             # 0.7 measured +0.44 +- 0.09 in the round-2 emulation). 0 = off.
     "alt_hits": [],          # item keys of 'hit' items, best first. Rows with NO valid past click whose pick is a hit the
                              # user was already shown (never clicked) get the first listed hit they were never shown,
                              # valid at the row's time. [] = off. (round-2 labels: never-clicked items lose share with
@@ -1019,7 +1022,8 @@ class Solver:
             self.br = bestresp.pick(fb, cv, xp, mode=str(self.s.get("br_mode", "model")),
                                     delta=float(self.s.get("br_delta", 0.10)), own_prev=own,
                                     tie_decay=float(self.s.get("tie_decay", 0) or 0),
-                                    rival_thr=float(self.s.get("br_rival_thr", 0.5))) or {}
+                                    rival_thr=float(self.s.get("br_rival_thr", 0.5)),
+                                    tie_consensus=float(self.s.get("tie_consensus", 0) or 0)) or {}
             log(f"bestresp: {len(self.br)} warm rows picked from {len(fb)} events, own_prev "
                 f"{'yes' if own else 'NO'} ({time.time() - t0:.1f}s)")
         except Exception as e:  # noqa: BLE001

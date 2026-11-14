@@ -14,6 +14,9 @@ pick(feedback_events, catalog_validity, x_pred_rows, mode='model') -> {rowid: it
                     each click), then most recent click (same rule as solution.py mode 2, #126). 0 = as before.
                     Only the shipped pick changes (also the 'model'/'rival' fallback and its P baseline); training
                     features and the fit do not.
+  tie_consensus   : >0: on a tie on click count, the shipped pick first prefers a tied item whose f_pool (share of
+                    the user's earlier pooled slates where rivals offered it) is > tie_consensus, then tie_decay,
+                    then most recent (#147: joins the consensus; +0.44 +- 0.09 in the round-2 emulation). 0 = off.
   Rows whose user has no valid past click get None (caller keeps its cold-start lane), unless warm_only=False.
 
 Model: conditional logit (per-event softmax) on per-(event, item) user-history features, trained on every pooled
@@ -107,7 +110,7 @@ def _events(feedback_events, own_prev=None):
 
 
 def pick(feedback_events, catalog_validity, x_pred_rows, mode='model', warm_only=True, alpha=ALPHA, delta=DELTA,
-         own_prev=None, verbose=False, tie_decay=0.0, rival_thr=0.5):
+         own_prev=None, verbose=False, tie_decay=0.0, rival_thr=0.5, tie_consensus=0.0):
     t0 = time.time()
     ev = _events(feedback_events, own_prev)
     valid = lambda it, ts: (lambda v: v is not None and v[0] <= ts < v[1])(catalog_validity.get(it))
@@ -182,8 +185,10 @@ def pick(feedback_events, catalog_validity, x_pred_rows, mode='model', warm_only
     resid = np.maximum(0, d.sbar.values - 1 - (fs - f)) * e_new
     d['p'] = ex / (ex + tot - f * ex + resid)
     s_ship = (d.nclk + d.last_clk / 1e10).where(d.nclk > 0, -1)
-    if dec > 0:                      # rank by (nclk, dsum, last_clk), first row on a full tie (as idxmax)
-        o = np.lexsort((-np.arange(len(d)), d.last_clk.values, d.dsum.values, d.nclk.values))
+    tc = float(tie_consensus or 0)
+    if dec > 0 or tc > 0:            # rank by (nclk, [f_pool > tc], dsum, last_clk), first row on a full tie (as idxmax)
+        flag = (d.f_pool.values > tc).astype(int) if tc > 0 else np.zeros(len(d), dtype=int)
+        o = np.lexsort((-np.arange(len(d)), d.last_clk.values, d.dsum.values, flag, d.nclk.values))
         rk = np.empty(len(d)); rk[o] = np.arange(len(d))
         s_ship = pd.Series(rk, index=d.index).where(d.nclk > 0, -1)
     ship = d.loc[s_ship.groupby(r).idxmax()].set_index('rowid')
