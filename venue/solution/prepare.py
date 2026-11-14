@@ -131,7 +131,7 @@ def main():
     json.dump({"a": 20.0, "m": m, "prior_logit": float(np.log(m / (1 - m))),
                "logit": [round(float(x), 5) for x in np.log(ctr / (1 - ctr))],
                "clk": [int(x) for x in clk], "imp": [int(x) for x in imp],
-               "lclk": [int(x) for x in lclk], "lon": [int(x) for x in lon]},
+               "lclk": [int(x) for x in lclk], "lon": [round(float(x), 6) for x in lon]},
               open(os.path.join(a.extras_out, "item_ctr.json"), "w"))
     out = {"catalog_file": cf, "catalog_cols": cat.cols_used, "catalog_items": cat.n, "catalog_id_kind": cat.kind,
            "events": info, "events_skipped": n_skip, "history_rows": h.height, "users": len(users),
