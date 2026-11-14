@@ -11,3 +11,13 @@ r*/exec_*/**
 *.log
 r*/**/repo/
 r*/**/work/
+r*/review_*/**
+!r*/review_*/
+!r*/review_*/REVIEW.md
+!r*/review_*/RESULT.md
+r*/**/logs/
+r*/**/mirror/
+r*/**/orig/
+r*/**/src/
+r*/**/unz/
+r*/**/zips/
