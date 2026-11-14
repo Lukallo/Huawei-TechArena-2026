@@ -56,3 +56,12 @@ because 22 settings were tried. Details on #144.
 - Nihal's pre-registered `rival` vs mode 2 check, and #131 (did the items only we offered win?).
 - What users click during the round (#132): the pick improves about +2 per day of the round. That's the next safe gain.
 - Re-check the leaderboard: if teams 4–7 also jumped, size any round-4 bet against the exact gap to 6th.
+
+## Update ~18:35: one conditional lever (#147)
+Discovery run 11 found one safe-ish lever: **on a click-count tie, prefer the tied item rivals offered on > 70 % of the
+user's earlier slates** (one line in bestresp's default ordering, using its existing `f_pool` column).
+- **Emulation vs the round-3 policy:** +0.44 ± 0.09, positive on both splits and every day.
+- **Scope:** 2,689 round-2 rows.
+- **Where the gain comes from:** slate presence only.
+- **Not in `adarsh/r3-combined`.** Add it only if the round-2 labels show the tie_decay pick on the slate ≤ about 60–85 % of the
+  time on those rows; the three checks are on #147. If yes, it's a default-off setting I can have built and tested quickly.
