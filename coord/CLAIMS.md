@@ -61,3 +61,4 @@ so the work already in flight is visible here.
 2026-11-13 13:45 | Luka (marsellus) | Policy re-run under full credit to duplicates (ask b) | marsellus/fullcredit | DONE plain laneA (pre-registered winner); mask fails vs clones; PR opened
 2026-11-14 11:02 | Adarsh (Claude agent) | AGENTS.md §7 + .gitignore: round data from the VM may be committed (A1 answered); note with today's organiser answers | claude/sharp-gauss-3x07xy | CLAIMED
 2026-11-14 11:02 | Adarsh (Claude agent) | AGENTS.md §7 + .gitignore data exception; organiser-answers note | claude/sharp-gauss-3x07xy | DONE AGENTS.md §7, .gitignore, venue_data/README.md, coord/notes/2026-11-14_adarsh-to-team_organiser-answers.md; needs merge
+2026-11-14 11:20 | Adarsh (Claude agent) | #69 two-pass check script + run-through (phase2/offer/two_pass.py, TWO_PASS.md) | claude/sharp-gauss-3x07xy | DONE runs on a synthetic round in 1 s; not wired into lane A (step 3 of TWO_PASS.md is the #69 team's)
