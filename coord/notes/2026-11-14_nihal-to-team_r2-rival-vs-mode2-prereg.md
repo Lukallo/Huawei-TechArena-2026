@@ -41,3 +41,9 @@ Luka on #127 (18:22): the final round-2 submission is **`model_r2ad.zip`** (adar
 rule, SE and seed are unchanged. The differing-row count will be recomputed on the r2ad file and stated here before the
 labels are read. Note that A now bundles several switches (rival mode, threshold 0.7, tie_decay, alt_hits), so the test
 reads as "final submission vs plain mode 2" on the rows where they differ, not "rival mode alone".
+
+## Amendment 1 count (~18:53 UTC, still before any round-2 labels)
+`r2_ours_submitted_model_r2ad.csv` (luka/round1-labels) vs B (mode 2; cold rows take r2riv's cold item): they differ on
+**3,736 rows** (5.0 %), 333 users, 191 distinct items. (r2ad vs r2riv: 1,744 rows; those include alt_hits on cold rows,
+so the A ≠ B rows now mix warm switches with cold alt_hits rows. Section counts get reported separately at run time.)
+Run: `python -I eval_ab.py venue_data/round-2/phase-2-round-2-input <labels> r2_ours_submitted_model_r2ad.csv r2_mode2.csv`.
