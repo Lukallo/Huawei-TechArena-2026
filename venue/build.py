@@ -119,6 +119,7 @@ def train_or_reuse(a, d, timings):
     for f in data_files + code_files:
         h.update(f"{os.path.basename(f)}={md5(f) if os.path.exists(f) else '-'};".encode())
     h.update(f"VENUE_TRAIN_DAYS={os.environ.get('VENUE_TRAIN_DAYS', '').strip()};".encode())   # build-time setting
+    h.update(f"VENUE_REFIT_ALL={os.environ.get('VENUE_REFIT_ALL', '').strip()};".encode())     # build-time setting
     fp = f"{md5(os.path.join(d, 'history.parquet'))[:12]}-{h.hexdigest()[:12]}-fast{int(a.fast)}"
     ck = os.path.join(WORK, "ckpt")
     os.makedirs(ck, exist_ok=True)
