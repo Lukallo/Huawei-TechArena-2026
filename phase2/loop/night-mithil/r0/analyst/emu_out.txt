@@ -1,0 +1,18 @@
+T=4.0: all clicked test rows 6083, warm 6065  (10s)
+  own re-impl anchor agrees on 100.00% of warm rows, covers 6065
+  anchor         rows 6065 onslate 93.06 os_score 57.69 LB 53.69 (SE 0.79)
+  r3 policy      rows 6065 onslate 93.78 os_score 57.58 LB 54.00 (SE 0.81) | dLB +0.31 (SE 0.26) differ 6.1% h2h n=296 d +2.4
+  r3 tie-only    rows 6065 onslate 93.73 os_score 57.50 LB 53.90 (SE 0.80) | dLB +0.21 (SE 0.19) differ 3.1% h2h n=119 d +1.7
+  rand-tie A     rows 6065 onslate 92.63 os_score 57.40 LB 53.17 (SE 0.81) | dLB -0.51 (SE 0.28) differ 9.7% h2h n=303 d -6.6
+  rand-tie B-A   rows 6065 onslate 92.78 os_score 57.15 LB 53.03 (SE 0.81) | dLB -0.15 (SE 0.28) differ 10.0% h2h n=325 d -0.3
+  null sign-flip placebo dLB mean +0.031 sd 0.25 (200 draws)
+  wrote rows_T4.0.pkl (29s)
+T=3.0: all clicked test rows 12181, warm 12121  (9s)
+  own re-impl anchor agrees on 100.00% of warm rows, covers 12121
+  anchor         rows 12121 onslate 92.70 os_score 55.75 LB 51.68 (SE 0.61)
+  r3 policy      rows 12121 onslate 93.62 os_score 56.01 LB 52.44 (SE 0.61) | dLB +0.76 (SE 0.26) differ 7.2% h2h n=706 d +7.1
+  r3 tie-only    rows 12121 onslate 93.57 os_score 55.80 LB 52.22 (SE 0.61) | dLB +0.54 (SE 0.22) differ 4.4% h2h n=366 d +7.7
+  rand-tie A     rows 12121 onslate 91.80 os_score 55.68 LB 51.11 (SE 0.60) | dLB -0.57 (SE 0.25) differ 11.0% h2h n=724 d -5.2
+  rand-tie B-A   rows 12121 onslate 91.90 os_score 55.74 LB 51.23 (SE 0.59) | dLB +0.12 (SE 0.21) differ 11.4% h2h n=705 d +0.3
+  null sign-flip placebo dLB mean +0.010 sd 0.24 (200 draws)
+  wrote rows_T3.0.pkl (66s)
