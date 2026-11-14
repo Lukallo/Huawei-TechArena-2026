@@ -65,3 +65,16 @@ user's earlier slates** (one line in bestresp's default ordering, using its exis
 - **Where the gain comes from:** slate presence only.
 - **Not in `adarsh/r3-combined`.** Add it only if the round-2 labels show the tie_decay pick on the slate ≤ about 60–85 % of the
   time on those rows; the three checks are on #147. If yes, it's a default-off setting I can have built and tested quickly.
+
+## GO decision (Adarsh, ~18:52 UTC)
+**Round 2 stays as submitted (`rival`). Round 3 = `adarsh/r3-combined` @ 922ce245** with:
+```
+{"settings": {"reoffer_recent": 4, "br_mode": "rival", "br_rival_thr": 0.7, "tie_decay": 0.95, "tie_consensus": 0.7}}
+```
+- **Add `bestresp.py` and `own_prev.json` to the zip root by hand.** `build_zip.sh` doesn't package them, and without
+  them mode 4 silently doesn't run. Merge our round-2 offers into own_prev first.
+- **check_local must show** `bestresp: ... own_prev yes`.
+- **Tested on Adarsh's laptop (WSL, real model, round-2 input):** CHECK PASS, 75,000/75,000, invalid 0, dup 0, 54 s.
+  test_solution 27/28; the failure is `writes_detected`, a WSL permission quirk. Confirm 28/28 on the VM.
+- **Expected:** about +0.7 to +0.8 per round; worst case about +0.25.
+- **Condition:** set `tie_consensus` to 0 only if the round-2 labels fail the #147 checks.
