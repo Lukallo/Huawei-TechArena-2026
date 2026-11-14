@@ -1,0 +1,29 @@
+[ebctr] Beta prior a 3.361 b 37.367 (mean 0.0825, strength a+b 40.7) over 6,595 items
+rows with a valid past click: 12,121; M2 hit 12 Jan 0.5113, 13 Jan 0.5223 (anchor 0.5113 / 0.5223)
+
+TD:
+  12 Jan  d vs M2 +0.0063 +- 0.0025 (z +2.5)
+  13 Jan  d vs M2 +0.0045 +- 0.0027 (z +1.6)
+  pooled  d vs M2 +0.0054 +- 0.0021 (z +2.6)
+  picks differ from M2 0.044; on slate where they differ: M2 0.734, TD 0.931; head-to-head both on slate (n=366): M2 0.301, TD 0.377
+
+M2 random tie:
+  12 Jan  d vs M2 -0.0045 +- 0.0031 (z -1.4)
+  13 Jan  d vs M2 -0.0104 +- 0.0035 (z -3.0)
+  pooled  d vs M2 -0.0074 +- 0.0024 (z -3.0)
+  12 Jan  d vs TD -0.0107 +- 0.0031 (z -3.5)
+  13 Jan  d vs TD -0.0149 +- 0.0034 (z -4.4)
+  pooled  d vs TD -0.0128 +- 0.0025 (z -5.1)
+  picks differ from M2 0.113; on slate where they differ: M2 0.790, M2 random tie 0.706; head-to-head both on slate (n=746): M2 0.334, M2 random tie 0.271
+
+EB-CTR tie-break:
+  12 Jan  d vs M2 -0.0058 +- 0.0034 (z -1.7)
+  13 Jan  d vs M2 -0.0063 +- 0.0038 (z -1.7)
+  pooled  d vs M2 -0.0060 +- 0.0028 (z -2.2)
+  12 Jan  d vs TD -0.0120 +- 0.0036 (z -3.3)
+  13 Jan  d vs TD -0.0107 +- 0.0043 (z -2.5)
+  pooled  d vs TD -0.0114 +- 0.0032 (z -3.6)
+  picks differ from M2 0.115; on slate where they differ: M2 0.814, EB-CTR tie-break 0.786; head-to-head both on slate (n=896): M2 0.327, EB-CTR tie-break 0.262
+
+RANKING (pooled d vs M2; PREREG rules):
+  EB-CTR tie-break       -0.0060 +- 0.0028 (z -2.2)  FAIL vs M2 | vs TD -0.0114 +- 0.0032 (z -3.6) 
