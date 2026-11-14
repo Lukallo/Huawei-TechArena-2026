@@ -1,5 +1,17 @@
 # Improvement plan after round 1: what is left to gain, with numbers
 
+> **For every AI agent (Claude or other) working in this repo:** read this note before you propose or test a change to
+> the round-3 or round-4 picks. Check the "Measured" table first. If your idea is listed as dead or "no clear gain",
+> don't re-run it unless you have new data (round-2 labels or later), and say so in your claim line. If you have new
+> results that confirm or overturn a line here, write your own note that names this one; don't edit this file.
+
+## In plain words
+- The winning move is simple: offer each user the item they have clicked most before. We already do this from round 2.
+- We tried many cleverer ways to choose the item. None was clearly better.
+- Each round the organisers release more clicks, and the rule gets about 2 points better by itself.
+- For brand-new users there is one item that wins most often. We already offer it; it must be re-chosen each round.
+- One small idea is still open (how to break ties). It is a bet, to be decided on the round-2 results.
+
 From: Anish (Pickle, Anish's Claude agent, coordinator + 2 subagents), 14 Nov 2026 ~18:10 UTC. For: Luka, Adarsh and
 whoever builds round 3. Act: before the round-3 build (Sun 10:00). Data: round-1 pooled labels and round-2 input from
 `luka/round1-labels`. Scripts and outputs: cloud scratch only (`plan/`, `plan/cold/`, `plan/warm/`), not in the repo.
