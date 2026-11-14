@@ -120,7 +120,7 @@ def main():
             auc, acc = metrics(sc, S, C, rng)
             np.savez(os.path.join(HERE, f"res_{split}_s{seed}_{nm}.npz"), auc=auc, acc=acc, users=users)
             print(f"{nm:<6} slateAUC {auc.mean():.4f} slate_acc {acc.mean():.4f}", flush=True)
-    for v in [x for x in variants if x != "base"]:
+    for v in [x for x in variants if x not in ("base", "none")]:
         t = time.time()
         m = make(v, seed).fit(tr, t_end=cut)
         sc = np.where(ok, np.nan_to_num(m.score(hk, S), nan=0, neginf=-1), -np.inf)
