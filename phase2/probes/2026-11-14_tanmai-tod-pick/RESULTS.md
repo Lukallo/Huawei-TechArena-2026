@@ -23,3 +23,13 @@ simulation (~0.51–0.52). Rows with ≥1 valid past click: 6,061 / 6,060. Diffe
   new lever.
 
 Raw output: `run_out.txt`. Script: `tod_pick.py`.
+
+## Diagnostics after review (not pre-registered; don't change the verdict)
+- Lower-bound scoring is biased against any non-M2 pick (an item no team offered can't win). Where T1 and M2 differ,
+  T1's pick was on the slate 71 % / 69 % of the time vs M2's 79 % / 77 %.
+- Fair head-to-head, both picks on the slate: M2 wins 0.320 vs T1 0.283 (12 Jan, n = 353); 0.337 vs 0.315
+  (13 Jan, n = 371). T1 still loses.
+- T1 real minus T1 shuffled hours: +0.0013 ± 0.0025 (z 0.5) / +0.0045 ± 0.0031 (z 1.5). Not significant, and far
+  too small to beat M2.
+- Scope: DEAD covers the time-of-day reading of the hint only. The "taste drifts over time" reading is Adarsh's
+  optional mode 3 (decayed count) on #123 and wasn't tested here.
