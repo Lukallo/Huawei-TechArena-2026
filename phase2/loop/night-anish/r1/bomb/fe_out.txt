@@ -1,0 +1,1 @@
+within-user slope dP(fav wins)/d(other past click on slate) = -8.24 pts (SE 0.61), n=24971, mean k 1.40

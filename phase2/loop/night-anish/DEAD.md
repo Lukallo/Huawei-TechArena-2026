@@ -109,3 +109,5 @@ research2 #1 (hit schedule), #2 (free-ride exploration), #4 last-click 3 h overr
 - In-round momentum: P(same winner) flat 0.52-0.55 for lags 1-6
 - Cold rotation across a user's rows: -0.009 +- 0.015
 - Tie -> fewest no-click exposures: h2h +0.35/+0.44/+0.23 but LB -0.013/-0.023 (selection-shaped; unproven)
+- r1 bomb (Opus): when the predicted slate already covers the favourite (rivals f_pool >= 0.5 on both), offer the most recent click instead: dLB -1.28 +- 0.30 (T=3) / -1.98 +- 0.34 (T=4)
+- r1 bomb (Opus): crowded predicted slate (>= 2 other covered past clicks) -> most recent click: dLB -2.20 +- 0.30 / -3.17 +- 0.37

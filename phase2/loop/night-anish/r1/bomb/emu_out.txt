@@ -1,0 +1,10 @@
+T=3.0 rows 12121 r3 LB 52.44; cond1 rows 7.8% cond2 rows 11.2%
+  H1_rec_if_both_cov   onslate 93.51 LB 51.16 dLB -1.28 (SE 0.30) differ 7.8%  in-seg win new 23.3 vs r3 39.7
+  H1_ctrl_rand         onslate 93.57 LB 51.63 dLB -0.81 (SE 0.19) differ 3.8%  in-seg win new 20.9 vs r3 41.9
+  H2_crowd_rec         onslate 91.82 LB 50.24 dLB -2.20 (SE 0.30) differ 11.2%  in-seg win new 17.2 vs r3 36.9
+  H2_ctrl_rand         onslate 88.73 LB 49.21 dLB -3.23 (SE 0.29) differ 11.2%  in-seg win new 8.0 vs r3 36.9
+T=4.0 rows 6065 r3 LB 54.00; cond1 rows 7.6% cond2 rows 12.3%
+  H1_rec_if_both_cov   onslate 93.78 LB 52.02 dLB -1.98 (SE 0.34) differ 7.6%  in-seg win new 19.1 vs r3 45.2
+  H1_ctrl_rand         onslate 93.78 LB 53.01 dLB -0.99 (SE 0.21) differ 3.8%  in-seg win new 18.3 vs r3 44.3
+  H2_crowd_rec         onslate 91.67 LB 50.83 dLB -3.17 (SE 0.37) differ 12.3%  in-seg win new 13.7 vs r3 39.4
+  H2_ctrl_rand         onslate 88.67 LB 49.96 dLB -4.04 (SE 0.36) differ 12.3%  in-seg win new 6.6 vs r3 39.4

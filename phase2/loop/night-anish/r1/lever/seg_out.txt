@@ -1,0 +1,22 @@
+=== T=3.0: warm 12121, S 947 (7.8%)
+ r3 pick on-slate 21.9%  LB  13.9 (1.5) n=947  our r1 offer == pick 2.6%
+ r3 win | on slate:  63.8 (4.2) n=207;  | on slate via rivals only:  64.8 (4.5) n=182;  | our r1 offered it:  56.0 (13.8) n=25
+ rows with a high-f (>0.7) alt past click: 70.4%  (n=667)
+  alt on-slate 100.0%, fav on-slate 19.3%; nclk lead fav-alt: {0.0: 202, 1.0: 323, 2.0: 112, 3.0: 20, 4.0: 4, 5.0: 6}
+  LB fav  13.0 (1.6) n=667 | LB alt  28.0 (2.3) n=667 | dLB(alt-fav) +15.0 (3.0)
+  h2h both on slate n=129: fav 67.4 alt 8.5 d(alt-fav) -58.9 (7.3)
+  CF keep: fav win | fav on  67.4 (5.0) n=129 ; CF switch: alt win | alt on & fav off  32.7 (2.4) n=538
+   lead<=0 (rows 202): keep  66.7 (10.4) n=24 | switch  36.0 (4.3) n=178 | h2h n=24 d -50.0
+   lead<=1 (rows 525): keep  65.2 (6.8) n=89 | switch  34.6 (2.9) n=436 | h2h n=89 d -53.9
+   lead<=2 (rows 637): keep  65.0 (5.4) n=117 | switch  33.3 (2.5) n=520 | h2h n=117 d -55.6
+=== T=4.0: warm 6065, S 482 (7.9%)
+ r3 pick on-slate 24.1%  LB  18.3 (2.1) n=482  our r1 offer == pick 5.2%
+ r3 win | on slate:  75.9 (4.6) n=116;  | on slate via rivals only:  75.8 (4.9) n=91;  | our r1 offered it:  76.0 (11.8) n=25
+ rows with a high-f (>0.7) alt past click: 72.8%  (n=351)
+  alt on-slate 100.0%, fav on-slate 21.9%; nclk lead fav-alt: {0.0: 134, 1.0: 131, 2.0: 57, 3.0: 21, 4.0: 3, 5.0: 3, 6.0: 1, 7.0: 1}
+  LB fav  16.8 (2.4) n=351 | LB alt  24.8 (2.7) n=351 | dLB(alt-fav) +8.0 (4.2)
+  h2h both on slate n=77: fav 76.6 alt 5.2 d(alt-fav) -71.4 (7.0)
+  CF keep: fav win | fav on  76.6 (6.0) n=77 ; CF switch: alt win | alt on & fav off  30.3 (3.1) n=274
+   lead<=0 (rows 134): keep  76.5 (9.5) n=17 | switch  37.6 (4.7) n=117 | h2h n=17 d -64.7
+   lead<=1 (rows 265): keep  73.8 (8.6) n=42 | switch  32.7 (3.3) n=223 | h2h n=42 d -66.7
+   lead<=2 (rows 322): keep  72.1 (7.1) n=61 | switch  31.0 (3.5) n=261 | h2h n=61 d -67.2

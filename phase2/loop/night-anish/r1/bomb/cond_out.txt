@@ -1,0 +1,23 @@
+clicked rows 31587 of 75000
+  policy ours r1  on-slate 100.0  LB(score on round-1 slates) 24.90
+  policy fav      on-slate 79.1  LB(score on round-1 slates) 30.45
+  policy recent   on-slate 79.2  LB(score on round-1 slates) 30.36
+  policy second   on-slate 43.6  LB(score on round-1 slates) 12.26
+warm clicked rows, fav on slate: P(fav wins) by # other valid past clicks on slate
+            n   fav  other_past
+k_other                        
+0        4730  57.6         0.0
+1        9502  39.2        29.7
+2        7371  31.1        47.0
+3        2771  26.5        57.5
+4         597  23.8        62.1
+fav and sec both on slate: fav vs sec win by topcnt ratio
+       n    fav    sec
+nv                    
+2    904  0.381  0.305
+3   1542  0.393  0.281
+4   2065  0.363  0.282
+5   1864  0.337  0.282
+6   1843  0.285  0.270
+7   1431  0.288  0.233
+8   2228  0.303  0.248

@@ -1,0 +1,19 @@
+rows 75000 warm 80.1%  slate size 4.74  rival-distinct items 3.74
+class shares of rival item-slots (all rows) | share of rival wins | win rate per offer
+  global top5 hit                     32.9%  wins  20.2%  wr   5.2%
+  global #1 hit                       20.0%  wins  11.9%  wr   5.0%
+  other past click                    15.2%  wins  25.6%  wr  14.3%
+  fav(most-clicked)                   14.8%  wins  32.9%  wr  18.8%
+  global top20 hit                     7.8%  wins   5.6%  wr   6.1%
+  other                                5.3%  wins   2.3%  wr   3.8%
+  day-popular rival item(>5% rows)     3.4%  wins   0.9%  wr   2.2%
+  shown-never-clicked                  0.5%  wins   0.2%  wr   3.8%
+  most-recent click                    0.1%  wins   0.2%  wr  16.6%
+warm rows: per-row coverage by rivals
+  fav in rival set (rows where ours!=fav, n=47885): 86.6%
+  rec in rival set (rows where ours!=rec, n=47937): 86.7%
+  sec in rival set (rows where ours!=sec, n=47267): 38.1%
+  all valid past clicks on slate: 10.3%; n valid past 4.90
+  #past clicks among rival items: mean 1.40
+cold rows rival classes: global top20 share 0.7728915258782516
+top 8 rival items: share of rows [99.0, 76.1, 10.7, 8.5, 7.9, 7.7, 7.5, 7.2]
