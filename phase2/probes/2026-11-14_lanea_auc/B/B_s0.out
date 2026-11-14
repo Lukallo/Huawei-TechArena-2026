@@ -1,0 +1,22 @@
+seed 0, split B, cut 1736553600, test [1736553600, 1736640000)
+test one-click slates (>= 2 items): 6,202; users 3,353
+[200]	valid_0's auc: 0.762136
+shipped regime: standard; t_lo 1736294400 t_va 1736467200
+[200]	valid_0's auc: 0.762136
+copy(asof) == shipped: max |score diff| 0
+[200]	valid_0's auc: 0.754375
+   shipped  slateAUC 0.7565 slate_acc 0.5152
+   B1       slateAUC 0.7561 slate_acc 0.5094
+   ctr      slateAUC 0.6491 slate_acc 0.3536
+   mode2    slateAUC 0.7546 slate_acc 0.5176
+   B1 - shipped: AUC -0.0004 +- 0.0019 (z -0.22) | slate_acc -0.0058 +- 0.0029 (z -1.98)
+   B1 - ctr: AUC +0.1070 +- 0.0056 (z +19.13) | slate_acc +0.1558 +- 0.0092 (z +16.87)
+   B1 - mode2: AUC +0.0014 +- 0.0023 (z +0.62) | slate_acc -0.0082 +- 0.0043 (z -1.90)
+   shipped - ctr: AUC +0.1074 +- 0.0053 (z +20.28) | slate_acc +0.1616 +- 0.0090 (z +17.96)
+   shipped - mode2: AUC +0.0019 +- 0.0021 (z +0.90) | slate_acc -0.0024 +- 0.0042 (z -0.57)
+   top features shipped (best_iter 186): clicks_ago 26332, item_ctr 21324, item_clk_share 6082, item_imp_share 5657, aff_recent3 4981, aff_max 3926, hist_uniq 3849, aff_last 3490
+   top features B1 (best_iter 145): clicks_ago 27675, item_ctr 11511, item_clk_share 11194, item_imp_share 6464, aff_recent3 4276, hist_uniq 3988, aff_max 3808, aff_last 3308
+DIAG served (test candidates, whole window):  imp p10=68 p25=109 p50=1.14e+03 p75=3e+04 p90=3e+04 mean=1.24e+04 | item_ctr p10=0.0685 p25=0.0713 p50=0.0804 p75=0.127 p90=0.163 mean=0.102
+DIAG train rows shipped (as-of):              imp p10=31 p25=51 p50=76 p75=3.12e+03 p90=1.86e+04 mean=4.1e+03 | item_ctr p10=0.0559 p25=0.0755 p50=0.0941 p75=0.125 p90=0.16 mean=0.102
+DIAG train rows B1 (whole window, other users): imp p10=40 p25=67.5 p50=98.8 p75=2.99e+04 p90=3.01e+04 mean=8.16e+03 | item_ctr p10=0.0484 p25=0.0686 p50=0.0805 p75=0.113 p90=0.151 mean=0.0912
+DIAG std(item_ctr): served 0.0399; B1 train 0.0408; shipped train 0.0404

@@ -1,0 +1,3 @@
+seed 0, split B, cut 1736553600, test [1736553600, 1736640000)
+[200]	valid_0's auc: 0.754918
+CONTROL B1 split B (permuted training item ids): within-slate AUC 0.4793 +- 0.0046 on 6,202 slates

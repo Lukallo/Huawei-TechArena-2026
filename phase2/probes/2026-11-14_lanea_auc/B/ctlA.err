@@ -1,0 +1,6 @@
+[catboost_run] 174,998 events (0 duplicate, 0 bad lines), columns {'event': 'event_id', 'user': 'user_id', 'ts': 'timestamp', 'displayed': 'displayed_items', 'clicked': 'clicked_item'}
+/usr/local/lib/python3.13/site-packages/lightgbm/basic.py:2515: UserWarning: Overriding the parameters from Reference Dataset.
+  _log_warning("Overriding the parameters from Reference Dataset.")
+[gbdt] lgb on cpu: best_iter 69 in 3s
+[offer] new-item scorer weights new_pop=+1.89 new_ctr=-0.29 new_aff=+0.28 new_coplay=+0.18 new_support=-1.67 bias=-2.38
+[offer] [B1 kfold] regime standard; fit 7s; best_iter 69
