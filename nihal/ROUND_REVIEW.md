@@ -55,6 +55,15 @@ round N+1 freeze. Source: review_rN.json from nihal/review_round.py (#85) on <la
 - Top items picked over ours (times, and how many rows we offered them): ...
 - League top-10 items and how often we offered each: ...
 
+## Slates and rivals (#95 L4 / L2)
+- Slate shape: entries per slate min/median/max, distinct items per slate, share of slates with cross-team
+  duplicates, no-click share (`slates`). Round 1 baseline: 3 items (99.2 %), no duplicates, 75.1 % no click.
+- Rival overlap: share of our rows where a rival offered the same item (`rivals.overlap_share`; null if the slates
+  collapse duplicates), win rate with vs without overlap.
+- What rivals offer most, and how often we offered those items (`rivals.rival_top`).
+- Does this round's feedback hold the previous round's pooled events? `profile_round.py D --prev PREV_D` ->
+  `prev_window_events` (decides whether #95 L1 can train on them directly or has to convert labels.csv).
+
 ## What it suggests (advisory only)
 - One candidate change for round N+1, if any. It still needs the paired check on held-out feedback, check_local
   CHECK PASS and a review (#66 rules). A difference under 2 SE is noise.

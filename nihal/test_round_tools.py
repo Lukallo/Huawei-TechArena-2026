@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Self-test for nihal/ round tools on a tiny synthetic round in the organisers' format.  python nihal/test_round_tools.py"""
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -132,6 +133,47 @@ def main():
         rd = review_round.review(t / "r1", nxt, t / "ours.csv")
         check("next-round dir labels: old events cut, same numbers",
               rd["events"] == 200 and rd["ours_realised_share_given_click"] == 0.5 and rd["by_history"] == bh)
+
+        # #95 L4/L2: the first labels have no duplicates -> overlap can't be seen, and the tool says so
+        check("no duplicates: overlap None + note", rv["rivals"]["overlap_share"] is None and "note" in rv["rivals"]
+              and rv["rivals"]["duplicates_visible"] is False)
+        check("slate diag on 3-item slates", rv["slates"]["entries_per_slate"]["median"] == 3.0
+              and rv["slates"]["slates_with_duplicates_share"] == 0.0 and rv["slates"]["no_click_share"] == 0.0)
+
+        # pooled slates with cross-team duplicates: on even rows a rival also offers our item
+        plab = []
+        for r in x.itertuples():
+            i = int(r.rowid)
+            shown = ["itm_001", "itm_001", "itm_002", "itm_003"] if i % 2 == 0 else ["itm_001", "itm_002", "itm_003"]
+            pick = "itm_001" if i % 3 == 0 else ("itm_002" if i % 7 else None)
+            for it in shown:
+                plab.append((f"pev_{i}", r.user_id, r.timestamp, it, int(it == pick)))
+        pd.DataFrame(plab, columns=["event_id", "user_id", "timestamp", "itemID", "clicked"]).to_csv(t / "pooled.csv", index=False)
+        rp = review_round.review(t / "r1", t / "pooled.csv", t / "ours.csv")
+        sd, rr = rp["slates"], rp["rivals"]
+        n_noclick = sum(1 for i in range(200) if i % 3 and i % 7 == 0)
+        check("pooled slate diag", sd["entries_per_slate"] == {"min": 3, "median": 3.5, "max": 4}
+              and sd["distinct_items_per_slate"]["max"] == 3 and sd["slates_with_duplicates_share"] == 0.5
+              and abs(sd["no_click_share"] - n_noclick / 200) < 1e-4)
+        check("overlap share 0.5", rr["duplicates_visible"] and rr["overlap_share"] == 0.5)
+        ev_rows = [i for i in range(200) if i % 2 == 0 and (i % 3 == 0 or i % 7)]
+        exp_w = sum(1 for i in ev_rows if i % 3 == 0) / len(ev_rows)
+        check("win with overlap matches brute force",
+              rr["win_with_overlap"]["clicked_events"] == len(ev_rows)
+              and abs(rr["win_with_overlap"]["realised_share_given_click"] - round(exp_w, 4)) < 1e-4)
+        riv = {d["itemID"]: d["rival_entries"] for d in rr["rival_top"]}
+        check("rival entries = slate minus our one copy", rr["rival_entries"] == 500
+              and riv == {"itm_002": 200, "itm_003": 200, "itm_001": 100})
+
+        # profile --prev: does this round's feedback hold the previous round's window events?
+        r1b = t / "r1b"
+        shutil.copytree(t / "r1", r1b)
+        for f in ("feedback_long.parquet", "round_config.json"):
+            (r1b / f).unlink(missing_ok=True)
+        pd.concat([fb.astype(str), pd.read_csv(t / "pooled.csv", dtype=str)]).to_csv(r1b / "feedback_long.csv", index=False)
+        pb = profile_round.profile(r1b, prev=t / "r1")
+        check("prev-window pooled events found", pb["prev_window_events"] == 200
+              and pb["prev_window_slates"]["entries_max"] == 4 and pb["prev_window_slates"]["slates_with_duplicates_share"] == 0.5)
 
         # dump_preds on a trivial solution
         sol = t / "sol"
