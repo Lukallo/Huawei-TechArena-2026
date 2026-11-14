@@ -1,0 +1,22 @@
+{
+ "settings": {
+  "reoffer_recent": 4,
+  "br_mode": "rival",
+  "br_rival_thr": 0.7,
+  "tie_decay": 0.95,
+  "tie_consensus": 0,
+  "cold_items": [
+   "itm_notinthecatalogue",
+   7,
+   null,
+   [
+    "a"
+   ],
+   {
+    "k": 1
+   },
+   "  itm_26ec3536f5917e5e62dce7312387e0d5 ",
+   "itm_034de95054a99da3614748f30778e6cd"
+  ]
+ }
+}

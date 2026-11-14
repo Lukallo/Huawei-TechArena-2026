@@ -51,3 +51,13 @@ Fable fresh eyes H1 (warm: clicks/(shows+6)): +5.07 ± 0.44 on round 2 (select +
 mode 2 vs ours +0.49 ± 0.15; k=3 +4.14, k=12 +4.47; shuffled shows −3.16/−3.14/−2.94; exact gains on 4,024 rows, losses
 exact if rivals cover our item (favourite covered 100 % when we didn't offer it); pessimistic +5.16, optimistic ≈ +5.9.
 Gain sits in favourites shown 11–20 times without a click (pooled history); on pre-round-only history H1 = −5.40. Issue #150.
+
+## Round 3, executors (Opus): both switches built as default-off patches
+- `cold_items` (r3/exec_cold/cold_items.patch + cold_pick.py): off = identical picks on 75,000/75,000; on = all 10,020
+  cold rows get …0778e6cd (model path, no-model path, late model incl. early batches); check_local PASS on every run,
+  test_solution 28/28. cold_pick.py on round 2 outputs [0778e6cd, 2387e0d5, 6c3e94ad]. Review: running (Fable).
+- `warm_ratio_k` (r3/exec_h1/warm_ratio.patch, +86 lines solution.py): off = identical on 75,000/75,000; k 6 changes
+  18,651 warm rows, 0 cold; parity with an independent H1 61,610/61,610 (100 %); round-2 score 42.24 → 47.54,
+  **+5.30 ± 0.45** (days 1–3 +5.44, 4–5 +5.06); check_local PASS on all runs (late model 100 s: wall 164.9 s).
+  Correction to its RESULT.md: the "−6.1 / +11.2" bounds it quotes are not in the replicator's output; the replicator's
+  bounds were +5.16 (pessimistic) to ≈ +5.9. Review: running (Fable).
