@@ -180,3 +180,4 @@ so the work already in flight is visible here.
 2026-11-14 17:55 | Adarsh (Claude, coordinator) | #139 br_frac hedge switch for mode 4 (default 1.0 = unchanged), on luka/r1-final fc63d05c | adarsh/br-frac | CLAIMED
 2026-11-14 17:55 | Adarsh (Claude, coordinator) | #140 mode 4 middle settings sweep (DELTA / rival share / past-click-only), round-2 emulation; analysis only | - (issue) | CLAIMED
 2026-11-14 17:55 | Adarsh (Claude, coordinator) | #141 expected value of the mode-4 model submission by switch class (round-1 analogue win rates); analysis only | - (issue) | CLAIMED
+2026-11-14 18:00 | Nihal (nihal) | Round-2 rival vs mode 2 check: mode 2 picks on the round-2 input (bestresp 'shipped') + pre-registered comparison against our submitted model_r2riv offers, run once on the round-2 labels with the #85 review | - (note) | CLAIMED
