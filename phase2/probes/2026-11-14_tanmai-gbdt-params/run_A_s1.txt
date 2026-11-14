@@ -1,0 +1,19 @@
+split A seed 1: 4,885 held-out clicked slates, 2,925 users
+  fitted base (8s)
+  fitted V1 leaves15 (16s)
+  fitted V2 leaves63 (37s)
+  fitted V3 minleaf800 (45s)
+  fitted V4 l2_30 (52s)
+  fitted V5 lr.025x200 (62s)
+  fitted V6 bag3 (73s)
+
+split A seed 1: n=4,884 | base AUC 0.6641, slate_acc 0.5076
+| variant | dAUC | z | dslate_acc | z |
+|---|---|---|---|---|
+| V1 leaves15 | -0.0002 ± 0.0020 | -0.1 | -0.0012 ± 0.0030 | -0.4 |
+| V2 leaves63 | -0.0047 ± 0.0023 | -2.1 | -0.0088 ± 0.0036 | -2.4 |
+| V3 minleaf800 | -0.0016 ± 0.0022 | -0.7 | -0.0027 ± 0.0034 | -0.8 |
+| V4 l2_30 | -0.0015 ± 0.0020 | -0.7 | -0.0035 ± 0.0031 | -1.1 |
+| V5 lr.025x200 | -0.0019 ± 0.0020 | -1.0 | -0.0023 ± 0.0031 | -0.7 |
+| V6 bag3 | -0.0001 ± 0.0016 | -0.1 | +0.0002 ± 0.0027 | +0.1 |
+done in 73s
