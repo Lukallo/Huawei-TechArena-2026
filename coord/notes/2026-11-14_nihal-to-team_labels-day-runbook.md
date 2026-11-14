@@ -6,7 +6,8 @@ Act: at ~15:30 when the round-1 labels exist. Covers r1_ours, #85, #94, #95 stag
 
 ## 0. Needs a person (Luka): copy off the VM into the repo tree
 - `~/data/round-1/phase-2-round-1-labels.csv` -> `venue_data/round-1/phase-2-round-1-labels.csv` (commit it, AGENTS §7)
-- the **exact submitted** `model_r1.zip` -> anywhere on the laptop (`*.zip` stays out of git)
+- the **exact submitted** zip -> anywhere on the laptop (`*.zip` stays out of git). Round 1 shipped **`model_r1sf.zip`**
+  (build `luka/r1-final` 4101a6f8 = verified base + #120 `VENUE_SHORT_FIXED` on, CLAIMS 14:45), not `model_r1.zip`
 
 ## Dry run done (14:50, stand-in data, nothing recorded as a result)
 - #95 stage 2: `test_pooled_choice.py` 6/6; step 1 history on the real round-1 input: 99,998 events; steps 2-3 on stand-in
@@ -20,7 +21,7 @@ Act: at ~15:30 when the round-1 labels exist. Covers r1_ours, #85, #94, #95 stag
 ## 1. r1_ours.csv (needed by 2, 3, 4)
 ```bash
 export PYTHONWARNINGS=ignore; P=python; R1=data/round-1/phase-2-round-1-input; L=venue_data/round-1/phase-2-round-1-labels.csv
-unzip -o model_r1.zip -d ../work/sub_r1
+unzip -o model_r1sf.zip -d ../work/sub_r1                                        # the zip we submitted (#120 on)
 $P nihal/dump_preds.py ../work/sub_r1 $R1 venue_data/round-1/r1_ours.csv        # rowid,itemID; prints rows + wall s
 ```
 Check: 75,000 rows. Commit `venue_data/round-1/r1_ours.csv` to main (it's a round file derived from our own zip).
@@ -37,7 +38,8 @@ $P phase2/kmodel/run_k.py ../work/sub_r1 $R1 ../work/k_r1 --k 10,20,50
 $P phase2/kmodel/decide_k.py $R1 $L k10=../work/k_r1/preds_k10.csv k20=../work/k_r1/preds_k20.csv k50=../work/k_r1/preds_k50.csv --json ../work/k_r1/decide.json
 $P phase2/kmodel/decide_k.py $R1 $L k10=../work/k_r1/preds_k10.csv k20=../work/k_r1/preds_k20.csv k50=../work/k_r1/preds_k50.csv --null   # control: must not fire
 ```
-`preds_k50.csv` should equal `r1_ours.csv` (k_model 50 is what shipped); check before trusting the run.
+`preds_k50.csv` should equal `r1_ours.csv` (k_model 50 is what shipped); check before trusting the run. #120 is a
+build-time switch (the trained trees are in the zip), so replays of `model_r1sf.zip` keep it with no env var.
 
 ## 4. #95 L1 stage 2 (Adarsh's gate, exactly per `phase2/pooled_choice/RUN_AT_LABELS.md`, one run)
 ```bash
