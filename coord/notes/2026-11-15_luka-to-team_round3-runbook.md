@@ -62,7 +62,17 @@ scp -i techarena-ssh-key.pem -r user@89.169.97.201:~/data/round-3/phase-2-round-
 D=~/data/round-3/phase-2-round-3-input && bash ~/tk_r3/tk/venue/solution/build_zip.sh $D - --out ~/model_r3base.zip
 ```
 
-**4. Set the config:**
+**3b. Optional `alt_hits` (+0.15 ± 0.05 on round 2, both halves positive; costs about 3 minutes).** Copy the build to the laptop.
+From PowerShell in `C:\Users\luka\Documents\Huawei`:
+```
+scp -i techarena-ssh-key.pem user@89.169.97.201:~/model_r3base.zip C:\Users\luka\Documents\Huawei\
+```
+The laptop session then runs `phase2/r3prep/alt_hits_cmd.py model_r3base.zip phase-2-round-3-input` (30 s). It prints a
+step-4 command with `alt_hits` filled in, or "NOT OK", in which case use the plain step 4 below.
+What it does: known users whose past clicks have all expired get one of two popular items. If they've already seen it, they
+get the other one instead. On round 2, the unseen one won 30 % against 7 % for the one already seen.
+
+**4. Set the config** (plain version; use the printed `alt_hits` version instead if step 3b gave one):
 ```
 cd ~ && python -c "import zipfile,json;s='model_r3base.zip';d='model_r3.zip';zi=zipfile.ZipFile(s);zo=zipfile.ZipFile(d,'w',zipfile.ZIP_DEFLATED);[zo.writestr(i,json.dumps({'settings':{'reoffer_recent':2,'tie_decay':0,'warm_rule':'missdecay','new_user_item':'prev_round'}}) if i.filename=='config.json' else zi.read(i.filename)) for i in zi.infolist()];zo.close();print('ok',d)"
 ```
@@ -93,6 +103,17 @@ cd ~ && mv model_r3base.zip* ~/archive/zips/ && mv tk_r2e ~/archive/code/
 - **check_local FAIL** (invalid or duplicate rows): don't submit. The safety entry stands. See `toolkit/CHEATSHEET.md` F1–F4 / D1–D6.
 - **No round-3 data folder:** `ls ~/data`, then paste the output.
 
-## After the round-3 labels arrive (for round 4, 14:00)
-- `phase2/r3prep/score_round.py ROUND3_INPUT ROUND3_LABELS ours.csv alt1.csv ...` scores the candidate configs in seconds.
+## Round 4 (14:00): the decision takes about 5 minutes once the round-3 labels are out
+Kit on `luka/r3-build`, `phase2/r3prep/`. It was rehearsed tonight with round 2 standing in for round 3: 15 configs in 2 minutes.
+1. **VM:** after scoring, `techarena-data` again. That gives `~/data/round-3/phase-2-round-3-labels.csv`.
+2. **Laptop, PowerShell:**
+   `scp -i techarena-ssh-key.pem user@89.169.97.201:~/data/round-3/phase-2-round-3-labels.csv C:\Users\luka\Documents\Huawei\`
+3. **Laptop session:**
+   - `r4_configs.py` writes the candidates: the submitted config, the missdecay grid, ratio k4/6/8/12, alt_hits in both orders,
+     and ablations of each rule.
+   - `sweep.py <model_r3base.zip> <round-3 input> <round-3 labels> OUT configs.json` replays and scores them all.
+   - `score_round.py` flags a candidate `PASSES` only if it is above 2 SE and positive in both user halves.
+4. **Decision rule:** keep the round-3 config unless a candidate PASSES. Rebuild on the round-4 input in `~/tk_r3`, set
+   the config with the step-4 command, then check_local, check-submission, GO, submit.
+5. **Safety entry first,** as at 10:00: submit `~/model_r3.zip` the moment round 4 opens.
 - Regenerate `own_prev` only if round 4 uses mode 4. Mode 2 and the rules don't need it.
