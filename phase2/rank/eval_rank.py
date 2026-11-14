@@ -3,6 +3,8 @@ Pre-registered in PREREG.md. Same split, held-out set, lane A path and AUC rule 
 (marsellus), with slate_acc added as the primary metric.
 
 usage: eval_rank.py FULL_INPUT_DIR MARKET_DIR EXTRAS_DIR [seeds]
+  env CUT (default 1736294400 = split B) = fit before / hold out from this timestamp;
+  env N_PERM (default 0) > 0 adds the PREREG_CONFIRM.md control: mean over permutation seeds 1..N_PERM.
   MARKET_DIR / EXTRAS_DIR = prepare.py on the input truncated to timestamp < CUT (run_rank.sh does all of it).
 """
 import json
@@ -30,18 +32,20 @@ def w_rank(r):
 def main():
     full, mk, ex = sys.argv[1:4]
     seeds = [int(s) for s in (sys.argv[4] if len(sys.argv) > 4 else "0,1,2").split(",")]
+    cut = int(os.environ.get("CUT", CUT))
+    n_perm = int(os.environ.get("N_PERM", "0"))
     ids = json.load(open(os.path.join(ex, "item_ids.json")))
     k2d = {k: i for i, k in enumerate(ids)}
     hist = pl.read_parquet(os.path.join(mk, "history.parquet"))
-    assert int(hist["timestamp"].max()) < CUT, "MARKET_DIR must be prepared from the input truncated before CUT"
+    assert int(hist["timestamp"].max()) < cut, "MARKET_DIR must be prepared from the input truncated before CUT"
     nI = max(int(hist["item_id"].max()) + 1, len(ids))
     fb = pd.read_json(os.path.join(full, "feedback.jsonl"), lines=True, convert_dates=False)
     fb = fb.sort_values(["timestamp", "event_id"], kind="stable").reset_index(drop=True)
     fb["rank"] = fb.groupby("user_id").cumcount()      # past events only: known at offer time
-    tr = fb[fb.timestamp < CUT]
-    ev = fb[(fb.timestamp >= CUT) & fb.clicked_item.notna()].reset_index(drop=True)
+    tr = fb[fb.timestamp < cut]
+    ev = fb[(fb.timestamp >= cut) & fb.clicked_item.notna()].reset_index(drop=True)
 
-    # serving-style click histories (as #86): clicks before 8 Jan, last 50
+    # serving-style click histories (as #86): clicks before the cut, last 50
     H = {}
     for u, c, t in zip(tr.user_id, tr.clicked_item, tr.timestamp):
         if c is not None and c == c and c in k2d:
@@ -75,7 +79,9 @@ def main():
     c5 = ctr(np.ones(len(tr)), K_W)
     cw = ctr(w_rank(rk), K_W)
     cwp = ctr(w_rank(rng.permutation(rk)), K_W)
-    print(f"fit events {len(tr):,} (rank weight mean {w_rank(rk).mean():.3f}), held-out clicked slates {len(ev):,}")
+    cwps = [ctr(w_rank(np.random.default_rng(sd).permutation(rk)), K_W) for sd in range(1, n_perm + 1)]
+    print(f"cut {cut}: fit events {len(tr):,} (rank weight mean {w_rank(rk).mean():.3f}), "
+          f"held-out clicked slates {len(ev):,}, permutation draws {n_perm}")
 
     LA = []
     for sd in seeds:
@@ -110,6 +116,9 @@ def main():
         return auc_w, auc_t, acc_w, acc_t
 
     P = {k: per_user(v) for k, v in S.items()}
+    if n_perm:                                         # per-user counts averaged over the permutation draws
+        draws = [per_user(at(c)) for c in cwps]
+        P["Rw_perm20" if n_perm == 20 else f"Rw_perm{n_perm}"] = tuple(np.mean([d[i] for d in draws], 0) for i in range(4))
     us = np.flatnonzero(P["A"][1] > 0)
     W = np.random.default_rng(0).multinomial(len(us), np.ones(len(us)) / len(us), size=1000)
     bt = {(k, m): (W @ p[2 * m][us]) / (W @ p[2 * m + 1][us]) for k, p in P.items() for m in (0, 1)}
@@ -126,14 +135,19 @@ def main():
         print(f"  {a:>7s} - {b:<7s} {' | '.join(out)} {tag}")
         return bt[(a, 1)] - bt[(b, 1)]
 
-    print("decision rules (PREREG.md; slate_acc decides):")
+    pk = "Rw_perm20" if n_perm == 20 else f"Rw_perm{n_perm}"
+    print(f"decision rules ({'PREREG_CONFIRM.md' if n_perm else 'PREREG.md'}; slate_acc decides):")
     d1 = cmp("Bw", "A", "<- rule 1: PASS iff >= +0.010 and > 2 SE")
     d2 = cmp("Bw", "B1", "<- rule 2: replace #86's CTR iff > 2 SE")
-    d3 = cmp("Rw_perm", "R5", "<- rule 3 control: within 0 +- 1 SE")
+    if n_perm:
+        d3 = cmp("Rw", pk, "<- rule 3 control: > 2 SE")
+    else:
+        d3 = cmp("Rw_perm", "R5", "<- rule 3 control: within 0 +- 1 SE")
     print("reported:")
-    for a, b in (("Rw", "R20"), ("Rw", "R5"), ("Rw", "A"), ("B1", "A"), ("Bw_perm", "B1")):
+    for a, b in ((("Rw_perm", "R5"),) if n_perm else ()) + (("Rw", "R20"), ("Rw", "R5"), ("Rw", "A"), ("B1", "A"),
+                                                             ("Bw_perm", "B1")):
         cmp(a, b)
-    ok3 = abs(d3.mean()) <= d3.std()
+    ok3 = d3.mean() > 2 * d3.std() if n_perm else abs(d3.mean()) <= d3.std()
     r1 = d1.mean() >= 0.010 and d1.mean() > 2 * d1.std()
     r2 = d2.mean() > 2 * d2.std()
     v1 = "void" if not ok3 else ("PASS" if r1 else "FAIL")
