@@ -1,0 +1,21 @@
+[offer] window regime: short (span 2.00 d < 4 d): user-fold state, GBDT rows after the first 10%, early-stop = last 25%; state from 9,954 clicks (mean per fold in the short regime)
+[offer] GBDT rows 178,907 (train 128,804 / early-stop 50,103), positive 0.092, classes ['skip', 'play'], features 15 (3s)
+  _log_warning("Overriding the parameters from Reference Dataset.")
+[gbdt] lgb on cpu: best_iter 42 in 1s
+[gbdt] lgb on cpu: best_iter 19 in 1s
+[gbdt] lgb on cpu: best_iter 50 in 1s
+[offer] new-item scorer weights new_pop=+0.14 new_ctr=+0.10 new_aff=+0.21 new_coplay=-0.00 new_support=-0.33 bias=-2.30
+[offer] fit done in 9s; lgb best_iter 42
+fit n_seeds=3 seed0=0 in 9s; params {'num_leaves': 31, 'min_data_in_leaf': 200, 'learning_rate': 0.05, 'feature_fraction': 0.8}; best_iters [42, 19, 50]
+gbdt is gbdt_bag[0]: True
+   model_gbdt_0.txt c1e35cb07c934ccdcfd748b07dba3ddf
+   model_gbdt_1.txt 29dca7feb0e903588aeb51725474e2ce
+   model_gbdt_2.txt b359605470ec97923deff6c7d1bccbaa
+   model_gbdt_3.txt c1e35cb07c934ccdcfd748b07dba3ddf
+slates 4983; member raw-margin max|diff| vs m0: [0.0, 0.3916166468923885, 0.20985455519977902]; corr [[1.0, 0.9764, 0.981], [0.9764, 1.0, 0.9809], [0.981, 0.9809, 1.0]]
+  m0   slate_acc 0.4891  auc 0.6450
+  m1   slate_acc 0.5012  auc 0.6556
+  m2   slate_acc 0.4907  auc 0.6483
+  bag  slate_acc 0.4935  auc 0.6499
+bag - m0 (today's model): d_acc +0.0044 (SE 0.0028)  d_auc +0.0049 (SE 0.0019)
+bag - mean single member:  d_acc -0.0002 (SE 0.0018)  d_auc +0.0003 (SE 0.0011)

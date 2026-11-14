@@ -1,0 +1,16 @@
+[gbdt] lgb on cpu: best_iter 26 in 2s
+[gbdt] lgb on cpu: best_iter 4 in 1s
+[gbdt] lgb on cpu: best_iter 5 in 1s
+fit n_seeds=3 seed0=10 in 10s; params {'num_leaves': 31, 'min_data_in_leaf': 200, 'learning_rate': 0.05, 'feature_fraction': 0.8}; best_iters [26, 4, 5]
+gbdt is gbdt_bag[0]: True
+   model_gbdt_0.txt fe31e06011cef3fdc5d5f5c81b7d2008
+   model_gbdt_1.txt 257a0a48b9fea7431bbb0b7154075f7b
+   model_gbdt_2.txt 24f56dcee13a63597100e11c69e48dbe
+   model_gbdt_3.txt fe31e06011cef3fdc5d5f5c81b7d2008
+slates 4983; member raw-margin max|diff| vs m0: [0.0, 0.5425566025779291, 0.5241744316771455]; corr [[1.0, 0.9626, 0.9537], [0.9626, 1.0, 0.9338], [0.9537, 0.9338, 1.0]]
+  m0   slate_acc 0.4965  auc 0.6512
+  m1   slate_acc 0.4978  auc 0.6549
+  m2   slate_acc 0.4948  auc 0.6482
+  bag  slate_acc 0.4970  auc 0.6513
+bag - m0 (today's model): d_acc +0.0005 (SE 0.0020)  d_auc +0.0001 (SE 0.0013)
+bag - mean single member:  d_acc +0.0006 (SE 0.0021)  d_auc -0.0001 (SE 0.0014)

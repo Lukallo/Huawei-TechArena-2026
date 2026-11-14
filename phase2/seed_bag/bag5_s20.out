@@ -1,0 +1,22 @@
+[gbdt] lgb on cpu: best_iter 2 in 1s
+[gbdt] lgb on cpu: best_iter 38 in 1s
+[gbdt] lgb on cpu: best_iter 14 in 1s
+[gbdt] lgb on cpu: best_iter 19 in 1s
+[gbdt] lgb on cpu: best_iter 38 in 2s
+fit n_seeds=5 seed0=20 in 13s; params {'num_leaves': 31, 'min_data_in_leaf': 200, 'learning_rate': 0.05, 'feature_fraction': 0.8}; best_iters [2, 38, 14, 19, 38]
+gbdt is gbdt_bag[0]: True
+   model_gbdt_0.txt becf423ac65c86cc068cb94ecd0955ae
+   model_gbdt_1.txt 081ff3c27cc4ed2dc6b6dd27069ef86e
+   model_gbdt_2.txt 2012d9011250229a379b11fdc3941d8d
+   model_gbdt_3.txt 9fde5b4ca061486c25acf2cacd71afa4
+   model_gbdt_4.txt 852084ceaa80d36c84f852130e9bd851
+   model_gbdt_5.txt becf423ac65c86cc068cb94ecd0955ae
+slates 4983; member raw-margin max|diff| vs m0: [0.0, 0.8017772945452664, 0.33550142084855583, 0.4751026895949435, 0.8137249260146993]; corr [[1.0, 0.941, 0.9574, 0.9658, 0.9369], [0.941, 1.0, 0.9793, 0.9764, 0.985], [0.9574, 0.9793, 1.0, 0.9828, 0.9757], [0.9658, 0.9764, 0.9828, 1.0, 0.9739], [0.9369, 0.985, 0.9757, 0.9739, 1.0]]
+  m0   slate_acc 0.5018  auc 0.6560
+  m1   slate_acc 0.4902  auc 0.6466
+  m2   slate_acc 0.4993  auc 0.6559
+  m3   slate_acc 0.4991  auc 0.6557
+  m4   slate_acc 0.4891  auc 0.6460
+  bag  slate_acc 0.4957  auc 0.6511
+bag - m0 (today's model): d_acc -0.0061 (SE 0.0038)  d_auc -0.0049 (SE 0.0026)
+bag - mean single member:  d_acc -0.0002 (SE 0.0020)  d_auc -0.0009 (SE 0.0013)
