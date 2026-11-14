@@ -1,0 +1,22 @@
+T=3.0 lag=0: warm rows 12121, trap switched 525
+  anchor  on-slate 92.70  LB 51.68  CFV 55.79 (0.57)  mean q off-slate 56.3
+  r3      on-slate 93.62  LB 52.44  CFV 56.08 (0.58)  mean q off-slate 57.1
+  r3tc    on-slate 95.12  LB 52.83  CFV 55.75 (0.59)  mean q off-slate 59.7
+  trap    on-slate 97.22  LB 53.29  CFV 55.05 (0.59)  mean q off-slate 63.3
+  ctl     on-slate 95.40  LB 52.60  CFV 54.99 (0.59)  mean q off-slate 51.9
+  (1) r3 - anchor      differ   873 | dLB +0.76 (0.26) | h2h n=706 +7.1 (4.0) | dCFV +0.29 (0.24)  [per differing row +4.0]
+  (2) r3+tc0.7 - r3    differ   314 | dLB +0.40 (0.12) | h2h n=132 -12.1 (7.8) | dCFV -0.33 (0.11)  [per differing row -12.9]
+  (3) trap - r3        differ   525 | dLB +0.85 (0.16) | h2h n=89 -53.9 (10.8) | dCFV -1.03 (0.16)  [per differing row -23.8]
+      ctl - r3         differ   525 | dLB +0.17 (0.11) | h2h n=53 -43.4 (9.7) | dCFV -1.09 (0.13)  [per differing row -25.3]
+  calib, our offer never clicked & not global top-20: n=84 pred 5.19 real 1.19 (1.20)
+T=4.0 lag=0: warm rows 6065, trap switched 265
+  anchor  on-slate 93.06  LB 53.69  CFV 57.63 (0.74)  mean q off-slate 56.9
+  r3      on-slate 93.78  LB 54.00  CFV 57.57 (0.76)  mean q off-slate 57.4
+  r3tc    on-slate 95.73  LB 54.67  CFV 57.24 (0.76)  mean q off-slate 60.1
+  trap    on-slate 97.46  LB 54.74  CFV 56.33 (0.77)  mean q off-slate 62.5
+  ctl     on-slate 95.50  LB 54.15  CFV 56.42 (0.77)  mean q off-slate 50.5
+  (1) r3 - anchor      differ   369 | dLB +0.31 (0.26) | h2h n=296 +2.4 (4.8) | dCFV -0.07 (0.25)  [per differing row -1.1]
+  (2) r3+tc0.7 - r3    differ   180 | dLB +0.68 (0.15) | h2h n=62 -4.8 (11.4) | dCFV -0.33 (0.13)  [per differing row -11.1]
+  (3) trap - r3        differ   265 | dLB +0.74 (0.18) | h2h n=42 -66.7 (10.3) | dCFV -1.24 (0.18)  [per differing row -28.4]
+      ctl - r3         differ   265 | dLB +0.15 (0.15) | h2h n=21 -76.2 (9.9) | dCFV -1.15 (0.15)  [per differing row -26.3]
+  calib, our offer never clicked & not global top-20: n=39 pred 3.94 real 0.00 (0.00)

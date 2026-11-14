@@ -1,0 +1,22 @@
+T=3.0 lag=1: warm rows 12121, trap switched 525
+  anchor  on-slate 92.70  LB 51.68  CFV 55.69 (0.58)  mean q off-slate 55.0
+  r3      on-slate 93.62  LB 52.44  CFV 55.95 (0.58)  mean q off-slate 55.1
+  r3tc    on-slate 95.12  LB 52.83  CFV 55.72 (0.59)  mean q off-slate 59.2
+  trap    on-slate 97.22  LB 53.29  CFV 55.03 (0.59)  mean q off-slate 62.8
+  ctl     on-slate 95.40  LB 52.60  CFV 54.90 (0.59)  mean q off-slate 50.1
+  (1) r3 - anchor      differ   873 | dLB +0.76 (0.26) | h2h n=706 +7.1 (4.0) | dCFV +0.26 (0.25)  [per differing row +3.6]
+  (2) r3+tc0.7 - r3    differ   314 | dLB +0.40 (0.12) | h2h n=132 -12.1 (7.8) | dCFV -0.23 (0.11)  [per differing row -8.9]
+  (3) trap - r3        differ   525 | dLB +0.85 (0.16) | h2h n=89 -53.9 (10.8) | dCFV -0.92 (0.16)  [per differing row -21.2]
+      ctl - r3         differ   525 | dLB +0.17 (0.11) | h2h n=53 -43.4 (9.7) | dCFV -1.05 (0.13)  [per differing row -24.2]
+  calib, our offer never clicked & not global top-20: n=84 pred 5.82 real 1.19 (1.20)
+T=4.0 lag=1: warm rows 6065, trap switched 265
+  anchor  on-slate 93.06  LB 53.69  CFV 57.47 (0.74)  mean q off-slate 54.5
+  r3      on-slate 93.78  LB 54.00  CFV 57.40 (0.76)  mean q off-slate 54.7
+  r3tc    on-slate 95.73  LB 54.67  CFV 57.17 (0.76)  mean q off-slate 58.4
+  trap    on-slate 97.46  LB 54.74  CFV 56.29 (0.77)  mean q off-slate 61.2
+  ctl     on-slate 95.50  LB 54.15  CFV 56.34 (0.77)  mean q off-slate 48.7
+  (1) r3 - anchor      differ   369 | dLB +0.31 (0.26) | h2h n=296 +2.4 (4.8) | dCFV -0.07 (0.25)  [per differing row -1.1]
+  (2) r3+tc0.7 - r3    differ   180 | dLB +0.68 (0.15) | h2h n=62 -4.8 (11.4) | dCFV -0.23 (0.13)  [per differing row -7.9]
+  (3) trap - r3        differ   265 | dLB +0.74 (0.18) | h2h n=42 -66.7 (10.3) | dCFV -1.11 (0.18)  [per differing row -25.3]
+      ctl - r3         differ   265 | dLB +0.15 (0.15) | h2h n=21 -76.2 (9.9) | dCFV -1.06 (0.15)  [per differing row -24.3]
+  calib, our offer never clicked & not global top-20: n=39 pred 5.21 real 0.00 (0.00)

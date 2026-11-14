@@ -24,3 +24,20 @@ Adarsh's (r0/ERRORMAP_adarsh_r0.md) rather than build a second one.
   and the counterfactual yardstick says -31..-41 per switched row (≈ -1.3 to -1.8 points per round). A random switch
   also gains LB. **Any switch away from a low-f pick inflates LB.** Don't judge such switches by LB alone.
 - Area DONE: recoverable loss ~0 (the error map's 1.81 is not real).
+
+## Round 2, executor (Opus): an honest yardstick (CFV), and two re-scores (r2/yard/RESULT.md, PREREG.md first)
+- **CFV:** a pick on the real pooled slate is worth 1[click == pick] (exact); off the slate it is worth
+  e_i / (e_i + Σ_S e_j), a conditional logit (bestresp's 20 history features) fitted on round-1 pooled clicks before day T.
+- **Calibration on our own round-1 offers (on the slate by construction), held out:** T=3 predicted 22.1 vs realised
+  22.1; T=4 21.8 vs 21.0. Deciles within ~3 pts. Over-predicts items nobody else showed (proxy n 84/39: 5.2 vs 1.2).
+- **Paired results (T=3 | T=4), user-bootstrap SE:**
+
+| comparison | dLB | h2h (n) | dCFV |
+|---|---|---|---|
+| round-3 vs anchor | +0.76 (0.26) / +0.31 (0.26) | +7.1 (706) / +2.4 (296) | +0.29 (0.24) / −0.07 (0.25); pooled +0.12 (0.17) |
+| round-3 + tie_consensus 0.7 vs round-3 | +0.40 (0.12) / +0.68 (0.15) | −12.1 (132) / −4.8 (62) | **−0.33 (0.11) / −0.33 (0.13); pooled −0.33 (0.09)** |
+| round-1 trap vs round-3 (sanity) | +0.85 / +0.74 | −53.9 / −66.7 | −1.03 (0.16) / −1.24 (0.18) |
+
+- Random-switch control: dLB +0.17 / +0.15 but dCFV −1.09 / −1.15. Lag-1 features give the same signs.
+- **Verdicts:** tie_consensus (#147) is an artefact and a likely loss of ~0.3 per round: keep it OFF (it is 0 in the
+  GO config). The round-3 rival switch: can't tell (+0.12 ± 0.17), no measurable harm.

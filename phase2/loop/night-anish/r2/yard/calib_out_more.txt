@@ -1,0 +1,32 @@
+T=3.0 lag=0: train events 19406, test rows 12181, our offer on slate 99.99%
+  all held-out                       n= 12180 pred  22.1 real  22.1 (0.6) gap -0.0 (0.4)
+  day 3                              n=  6097 pred  22.7 real  23.1 (0.7) gap +0.5 (0.5)
+  day 4                              n=  6083 pred  21.6 real  21.0 (0.7) gap -0.5 (0.5)
+  f_o==0 (no rival showed o before)  n= 11868 pred  22.1 real  22.1 (0.6) gap -0.0 (0.4)
+  f_o==0 & o a past click            n=  9303 pred  27.3 real  27.0 (0.6) gap -0.3 (0.4)
+  f_o==0 & o never clicked           n=  2565 pred   3.2 real   4.1 (0.5) gap +0.9 (0.4)
+  0<f_o<=0.5                         n=   155 pred  21.7 real  20.6 (5.4) gap -1.1 (3.9)
+  f_o>0.5                            n=   157 pred  25.7 real  26.1 (4.9) gap +0.4 (2.8)
+  deciles (pred / real): 1/2 3/3 4/5 7/8 10/9 15/17 22/22 32/32 48/47 78/76
+  f_o==0 & past click, quintiles: 4/4 10/10 19/19 34/34 69/67
+T=3.0 lag=1: train events 19406, test rows 12181, our offer on slate 99.99%
+  all held-out                       n= 12180 pred  23.3 real  22.1 (0.6) gap -1.2 (0.4)
+  day 3                              n=  6097 pred  23.9 real  23.1 (0.7) gap -0.8 (0.5)
+  day 4                              n=  6083 pred  22.6 real  21.0 (0.7) gap -1.6 (0.5)
+  f_o==0 (no rival showed o before)  n= 11868 pred  23.2 real  22.1 (0.6) gap -1.2 (0.4)
+  f_o==0 & o a past click            n=  9303 pred  28.8 real  27.0 (0.6) gap -1.8 (0.4)
+  f_o==0 & o never clicked           n=  2565 pred   2.9 real   4.1 (0.5) gap +1.2 (0.4)
+  0<f_o<=0.5                         n=   155 pred  21.6 real  20.6 (5.4) gap -1.0 (3.8)
+  f_o>0.5                            n=   157 pred  29.1 real  26.1 (4.9) gap -2.9 (2.8)
+  deciles (pred / real): 1/2 2/3 4/6 6/8 10/10 15/15 23/23 35/32 54/47 84/76
+  f_o==0 & past click, quintiles: 4/4 9/11 19/19 37/33 75/67
+T=4.0 lag=1: train events 25504, test rows 6083, our offer on slate 100.00%
+  all held-out                       n=  6083 pred  22.4 real  21.0 (0.7) gap -1.3 (0.5)
+  day 4                              n=  6083 pred  22.4 real  21.0 (0.7) gap -1.3 (0.5)
+  f_o==0 (no rival showed o before)  n=  5906 pred  22.3 real  21.1 (0.6) gap -1.3 (0.5)
+  f_o==0 & o a past click            n=  4625 pred  27.6 real  26.2 (0.8) gap -1.4 (0.6)
+  f_o==0 & o never clicked           n=  1281 pred   3.4 real   2.7 (0.4) gap -0.7 (0.4)
+  0<f_o<=0.5                         n=   112 pred  22.4 real  20.5 (5.7) gap -1.9 (3.6)
+  f_o>0.5                            n=    65 pred  26.8 real  18.5 (5.0) gap -8.4 (4.4)
+  deciles (pred / real): 1/1 2/2 4/5 7/6 10/11 15/15 21/18 32/29 51/44 80/79
+  f_o==0 & past click, quintiles: 4/5 10/10 18/17 35/34 71/66
