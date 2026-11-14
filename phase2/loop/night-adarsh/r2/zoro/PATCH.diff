@@ -1,0 +1,26 @@
+--- venue/solution/solution.py
++++ venue/solution/solution.py
+@@ -82,6 +82,9 @@
+     "br_delta": 0.10,
+     "br_rival_thr": 0.5,     # br_mode 'rival': may only switch to items the user's rivals offered on > this share of
+                              # the user's earlier pooled slates. 0.5 = as before. #144
++    "br_on_fallback": 0,     # reoffer_recent 4: 1 = the fallback paths (no / failed / late model, deadline, early tail
++                             # rows) also offer bestresp's pick first, then the mode-2 re-offer (Q1, Franky F1:
++                             # 2.7-3.6 % of rows lost the br pick there). 0 = as before (mode-2 re-offer only).
+     "tie_decay": 0.95,       # tie on click count -> sum(tie_decay ** user events since each click), then most recent.
+                              # Drives BOTH solution.py mode 2/4 fallback picks (#126) and bestresp's default pick
+                              # (#144). Default ON at 0.95 (Adarsh 14 Nov; +0.53 SE 0.20 run 8, +0.0054 Tanmai). 0 = off.
+@@ -930,6 +933,13 @@
+     def _ro_ranked(self, r):
+         """Fallback paths: [re-offer key] for x_pred row r, else None (the Guard re-checks catalogue + validity)."""
+         ro = getattr(self, "ro_key", None)
++        if int(self.s.get("br_on_fallback", 0) or 0) and int(self.s.get("reoffer_recent", 0) or 0) >= 4:
++            br = getattr(self, "br", None)               # set by the worker; None / {} until bestresp is done
++            b = br.get(self.x["rowout"][r]) if br else None
++            if b is not None:                            # same order as score_rows: br pick, then the mode-2 pick
++                k = ro[r] if ro is not None and r < len(ro) else None
++                self.n_reoffer_fb = getattr(self, "n_reoffer_fb", 0) + 1
++                return [b] + ([k] if k is not None and k != b else [])
+         if ro is None or r >= len(ro) or ro[r] is None:
+             return None
+         self.n_reoffer_fb = getattr(self, "n_reoffer_fb", 0) + 1

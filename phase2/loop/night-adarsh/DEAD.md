@@ -89,3 +89,11 @@ research2 #1 (hit schedule), #2 (free-ride exploration), #4 last-click 3 h overr
 
 ## Night loop r1 (Nami, ties; 18 variants on tied top-count rows, T=3 / T=4 dLB vs round-3 policy)
 - New-item-first on ties 0.00 (0.15) / +0.18 (0.14) — best, noise. Fewest skips since last click -1.63 / -1.01; demote skipped 2+ -1.16 / -0.94; fewest losses -0.77 / -0.48; moved-away -0.63 / -0.26; user CTR -1.78 / -1.04; global win share LOO -0.78 / +0.03; last-day momentum -0.77 / -0.21; pooled-slate wins -0.15 / 0.00; bigger slates -0.40 / -0.23; older-first on k-k -1.74 / -1.09; exposure-controlled skip -0.24 / -0.20. Mechanism: decayed recency already holds the signal; skipped items are rival-offered, demoting them drops on-slate 93.6 -> 88-90 %. (r1/nami/RESULT.md)
+
+## Night loop r1 (Luffy, staleness; ~40 variants, T=1/T=2 frames)
+- Staleness = missing in-round clicks, not something the row timestamp can recover: day-4 LB with history ending T=1..4 = 47.1/50.9/52.8/54.0; fixed T=1, days 1-4 = 48.6/47.5/45.2/47.1 (flat, non-monotone).
+- Day-based switch to the most recent click: default wins every stale day (T=1 43/44/36/37 vs 26/22/25/24). Day-dependent rival threshold: no crossing.
+- Day-aware power-law kernel (row time - click time): best +0.04 (0.07) T=1 / -0.09 T=2; stronger kernels -0.3..-1.6 (z to -7); shuffled-time control identical.
+- Time-aware clogit over past clicks: +0.58 (0.22) fit T=2/test T=1 but no-time +0.38 and shuffled-time +0.36 -> time part ~+0.2 noise; on-slate 97-99 % / h2h -8..-16 = rival-offered artefact.
+- Mid-round new items (521 in r1): never offered by any team, 0 clicks -> unmeasurable pure bet.
+- Note: T=3/T=4 inflate absolute LB 2-4 pts vs a 5-day round, but paired dLB between policies does not depend on row date: splits stay valid for ranking.
