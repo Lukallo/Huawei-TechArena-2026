@@ -337,6 +337,24 @@ def main():
         None if res["item_types"] == ["str"] and res["rowid_types"] == ["str"] and p.get("dup_skipped") == 0 else
         f"types {res['item_types']} dup {p.get('dup_skipped')}"))
     r_ms = os.path.join(w, "r_ms")
+    def dict_slates(d):                # #93: slates as [{itemID, team}] must stop the build at prepare, loudly
+        f = os.path.join(d, "feedback.jsonl")
+        rows = [json.loads(ln) for ln in open(f) if ln.strip()]
+        for r in rows:
+            r["displayed_items"] = [{"itemID": x, "team": "t1"} for x in r["displayed_items"]]
+        open(f, "w").write("\n".join(json.dumps(r) for r in rows) + "\n")
+
+    def prep(name, d, want_fail):
+        o = os.path.join(w, "prep_" + name)
+        r = subprocess.run([PY, os.path.join(HERE, "prepare.py"), d, o + "/market", o + "/extras"],
+                           capture_output=True, text=True)
+        out = r.stdout + r.stderr
+        ok = (r.returncode != 0 and "!!" in out and "not in" in out) if want_fail else \
+            (r.returncode == 0 and "displayed_not_in_catalog" in out)
+        RESULTS.append((name, ok, {}, {}))
+        print(f"{'PASS' if ok else 'FAIL'} {name:11s} prepare exit {r.returncode}: {out.strip()[-300:]}")
+    prep("prep_shape", variant("dictslate", dict_slates), True)
+    prep("prep_ok", r_int, False)
     make_round(r_ms, "--ts", "ms", "--seed", "4")
     check("ms", z_int, r_ms)       # another world's catalogue with the int zip: unknown items go through fallback
     n_ok = sum(ok for _, ok, _, _ in RESULTS)

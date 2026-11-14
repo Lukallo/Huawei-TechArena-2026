@@ -10,6 +10,8 @@ clicked one. Cumulative snapshots are deduplicated by event_id. --events adds mo
 older release) to DATA_DIR's.
 MARKET_OUT  history.parquet (event_id, user_id, item_id, timestamp, clicked; dense int ids, epoch seconds),
             catalogue.parquet (item_id: every dense id)
+The build STOPS ("!!", exit 1) when more than PREPARE_MAX_OFFCAT (default 0.03) of the displayed impressions are not
+catalogue items: the slates changed shape and training would be on junk keys (#93; real round 1: 0.28 %).
 EXTRAS_OUT  item_ids.json   dense model id -> item key (catalogue items first, then event-only items)
             popular.json    item keys by clicks in the last 7 days, then all clicks (top 1000)
             prep.json       counts and the columns used
@@ -49,16 +51,21 @@ def main():
     idx = dict(cat.index)
     users = {}
     E, U, I, T, C = [], [], [], [], []
-    n_skip = 0
+    n_skip = n_disp = n_off = 0
+    slate_len = []
+    n_cat = len(keys)
     for e, (u, t, disp, c) in enumerate(zip(evs["user"], evs["t"].tolist(), evs["displayed"], evs["clicked"])):
         if u is None or t != t:
             n_skip += 1
             continue
         uu = users.setdefault(u, len(users))
         items = list(dict.fromkeys(disp))                  # pooled slate: an item offered by several teams once
+        n_slate = len(items)
+        slate_len.append(n_slate)
+        n_disp += n_slate
         if c is not None and c not in items:
             items.append(c)
-        for it in items:
+        for k, it in enumerate(items):
             if it not in idx:
                 j = cat.lookup(it)                         # a catalogue item spelled differently (' 1005' vs 1005)
                 if j >= 0:
@@ -66,11 +73,22 @@ def main():
                 else:
                     idx[it] = len(keys)
                     keys.append(it)
+            n_off += k < n_slate and idx[it] >= n_cat      # a displayed impression that is not a catalogue item
             E.append(e)
             U.append(uu)
             I.append(idx[it])
             T.append(int(np.floor(t)))
             C.append(1 if it == c else 0)
+    off = n_off / max(n_disp, 1)
+    max_off = float(os.environ.get("PREPARE_MAX_OFFCAT", "0.03"))
+    sl = np.array(slate_len or [0])
+    shape = {"slate_len_min_med_max": [int(sl.min()), float(np.median(sl)), int(sl.max())],
+             "displayed_not_in_catalog": round(off, 4)}
+    if off > max_off:
+        raise SystemExit(f"!! {off:.1%} of displayed impressions are not in {cf} ({n_off}/{n_disp}; limit "
+                         f"{max_off:.0%}, real round 1 was 0.28%): displayed_items changed shape? {shape} "
+                         f"first slate as read: {next((d for d in evs['displayed'] if d), [])[:4]}. Fix "
+                         f"_list_items / COLS in solution.py, or set PREPARE_MAX_OFFCAT if this is expected")
     h = pl.DataFrame({"event_id": np.array(E, np.int64), "user_id": np.array(U, np.int64),
                       "item_id": np.array(I, np.int64), "timestamp": np.array(T, np.int64),
                       "clicked": np.array(C, np.int8)}).sort(["timestamp", "event_id", "item_id"])
@@ -88,7 +106,8 @@ def main():
     json.dump(pop, open(os.path.join(a.extras_out, "popular.json"), "w"))
     out = {"catalog_file": cf, "catalog_cols": cat.cols_used, "catalog_items": cat.n, "catalog_id_kind": cat.kind,
            "events": info, "events_skipped": n_skip, "history_rows": h.height, "users": len(users),
-           "items_dense": len(keys), "clicks": int(h["clicked"].sum()),
+           "items_dense": len(keys), "clicks": int(h["clicked"].sum()), **shape,
+           "events_with_click": round(int(h["clicked"].sum()) / max(len(slate_len), 1), 4),
            "history_md5": hashlib.md5(open(os.path.join(a.market_out, "history.parquet"), "rb").read()).hexdigest()}
     json.dump(out, open(os.path.join(a.extras_out, "prep.json"), "w"), indent=1, default=str)
     print("prepare: " + json.dumps({k: v for k, v in out.items() if k != "events"}, default=str)
