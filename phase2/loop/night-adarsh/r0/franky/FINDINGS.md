@@ -1,0 +1,8 @@
+# Franky r0 — safety check of the round-3 GO build (written by the orchestrator from Franky's report; Franky's Write of this file was refused)
+1. PASS real r2 input, GO, no model: 75,000 rows, 0 dup, 0 off-catalogue, 0 invalid, 16.3 s. Defaults: pass, 2.2 s. 52,622/75,000 picks differ GO vs defaults.
+2. PASS synthetic r3 (+5 d shift, r2 feedback + one simulated pooled event per r2 row): all pass, 19 s. 20,042 picks valid_to within 24 h, 808 within 1 h; validity checked at the row's own timestamp (bestresp + Guard); 0 br picks invalid before the Guard.
+3. FAIL (rebuild) own_prev.json covers only round-1 event_ids (75k of 150k). Stale vs fresh: 2,420/74,551 br decisions change (3.2 %), switches 2,711 -> 1,753. Rebuild at round time with make_own_prev.py; log must say "own_prev covers Y/Y".
+4. PASS failure paths with a fake model (load raises, score raises first/later chunk, bestresp raises, score hangs 180.6 s, load 70 s, 300 no-history users + 30 items removed + 50 new): always 75,000 valid unique rows.
+5. PASS timing at 2.4x feedback (425k events): 39.0 s fake model / 23.0 s none; bestresp 22.5 s; a real model load > ~24 s pushes tail rows past the 60 s early window onto the fallback path. Peak RAM ~1.5 GB at 250k.
+F1 solution.py:930 `_ro_ranked` returns only ro_key (mode 2); self.br used only in score_rows (:1088): on no-model / load/score/timeout failure / deadline / early tail rows the br picks are dropped. 2,027 rows (2.7 %) on real r2, 2,711 (3.6 %) synthetic r3. Fix: return [br, ro_key[r]] when br has a pick.
+F2 stale own_prev (check 3). F3 model load > ~24 s at r3 size -> tail rows lose br (F1). F4 low: bestresp needs pandas (falls back safely). F5 low: catalogue columns hard-coded at solution.py:1010-1018 (falls back safely).
