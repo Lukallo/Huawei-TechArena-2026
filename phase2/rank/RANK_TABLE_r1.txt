@@ -1,0 +1,21 @@
+99,998 events, 5,000 users, 7,246 items, slate sizes [np.int64(1), np.int64(2), np.int64(3)], rank max 19
+
+click rate by user rank
+  rank  0-0   P(click) 0.553  (n 5,000)
+  rank  1-1   P(click) 0.491  (n 5,000)
+  rank  2-3   P(click) 0.413  (n 10,000)
+  rank  4-4   P(click) 0.347  (n 5,000)
+  rank  5-5   P(click) 0.307  (n 5,000)
+  rank  6-9   P(click) 0.238  (n 20,000)
+  rank  9-9   P(click) 0.205  (n 5,000)
+  rank 10-14  P(click) 0.165  (n 25,000)
+  rank 15-19  P(click) 0.135  (n 24,998)
+  rank 19-19  P(click) 0.124  (n 4,998)
+
+slate_acc of cross-fit item CTR on clicked full slates (chance 0.333)
+  rank  0-1   slate_acc 0.365  n  5,187  binomial SE 0.007
+  rank  2-5   slate_acc 0.434  n  7,370  binomial SE 0.006
+  rank  6-9   slate_acc 0.476  n  4,727  binomial SE 0.007
+  rank 10-19  slate_acc 0.523  n  7,475  binomial SE 0.006
+
+share of clicks at rank 0-5: 0.51

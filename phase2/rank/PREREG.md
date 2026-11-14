@@ -48,3 +48,25 @@ by rank bin.
 ## Not in this pre-registration
 The in-model changes (rank-weighted `clk` / `imp` / `iclk` features, a `user_rank` feature, a `w(r)` sample weight in
 lane A) get their own pre-registration, written after the result above and before they are run.
+
+## Result (RESULT_r1.txt): VOID by rule 3
+The run was committed after this file. The harness reproduces #86: lane A AUC 0.6530 (#86: 0.6531), R20 0.6698
+(0.6698), on the same 4,983 held-out clicked slates.
+
+| slate_acc | delta | z | rule |
+|---|---|---|---|
+| Bw − A | +0.0253 ± 0.0047 | +5.4 | rule 1 bar (+0.010, > 2 SE) met on the numbers |
+| Bw − B1 | +0.0093 ± 0.0042 | +2.2 | rule 2 (> 2 SE) met on the numbers (AUC +0.0107 ± 0.0029, z 3.7) |
+| **Rw_perm − R5** | **−0.0045 ± 0.0044** | **−1.02** | **rule 3 (within 0 ± 1 SE) missed by 0.02 SE → rules 1–2 void** |
+
+By the rules above this is **not a pass**. Nothing ships from it.
+
+### Reading, post hoc (written after seeing the result; not a decision)
+- The control fails on the side expected from noise, not from leakage. Random weights cut the counts' effective
+  sample size, so a permuted-weight CTR should be a little *worse* than an unweighted one, not equal. Rule 3 asked
+  for 0 ± 1 SE without allowing for that. `Bw_perm − B1` (−0.0112 ± 0.0037) points the same way.
+- The rank ordering does the work: `Rw` 0.5230 vs `Rw_perm` 0.5015 slate_acc (+0.0215; no paired SE printed).
+  Rank weighting also beats #86's CTR alone (`Rw − R20` +0.0118 ± 0.0048, z 2.4) and in the blend.
+- Proposed confirmation, **to be pre-registered before it runs** if Adarsh or Luka want it: an independent split
+  (#91's split A, fit the first 80 % / test the last 20 %), with the control defined as `Rw − mean over 20
+  permuted-rank draws` (must be > 2 SE), plus the same rules 1–2.
