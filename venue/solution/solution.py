@@ -80,6 +80,9 @@ SETTINGS = {
                              # 4: best response to the predicted pooled slate (bestresp.py, own_prev.json), else mode 2
     "br_mode": "model",      # reoffer_recent 4: 'model' (switch if P gain >= br_delta) or 'rival' (LB-safe variant)
     "br_delta": 0.10,
+    "br_frac": 1.0,          # reoffer_recent 4 hedge (#139): keep a bestresp switch away from its default ('shipped')
+                             # pick only on rows with md5(rowid) / 2**32 < br_frac; 1.0 = all switches (unhedged),
+                             # 0.0 = none (bestresp's 'shipped' pick everywhere)
     "cold_k": 0,             # >0: users with no click history get one of the top cold_k items by smoothed CTR
     "cold_prior": 300.0,     # (prior cold_prior) valid at the row's time, spread by crc32(user) % cold_k. cold_k 0 =
                              # off (lane A on an empty history). Users absent from the events only; no events -> off.
@@ -96,6 +99,33 @@ NULLS = {"", "none", "null", "na", "n/a", "nan", "nat", "<na>", "-", "--"}
 
 def log(msg):
     print(f"[solution {time.time() - _T_IMPORT:6.1f}s] {msg}", file=sys.stderr, flush=True)
+
+
+def br_hedge(br, ship, frac):
+    """#139: keep a bestresp switch (br pick != its default ship pick) only where md5(rowid) maps below frac, else
+    the default pick. frac >= 1 returns br itself (unhedged). Never raises: any error -> the unhedged br."""
+    try:
+        frac = float(frac)
+        if frac >= 1.0:
+            n_sw = sum(1 for k, v in br.items() if ship.get(k) is not None and v != ship.get(k))
+            log(f"br_frac {frac:g}: kept {n_sw} of {n_sw} switches")
+            return br
+        import hashlib
+        out, n_sw, n_kept = {}, 0, 0
+        for k, v in br.items():
+            d = ship.get(k)
+            if d is not None and v != d:
+                n_sw += 1
+                if int(hashlib.md5(str(k).encode("utf-8")).hexdigest()[:8], 16) / 2 ** 32 < frac:
+                    n_kept += 1
+                else:
+                    v = d
+            out[k] = v
+        log(f"br_frac {frac:g}: kept {n_kept} of {n_sw} switches")
+        return out
+    except Exception as e:  # noqa: BLE001
+        log(f"!! br_frac hedge failed ({type(e).__name__}: {e}); unhedged bestresp picks")
+        return br
 
 
 def _settings():
@@ -930,8 +960,10 @@ class Solver:
                     except (ValueError, KeyError):
                         continue
             xp = list(zip(self.x["rowout"], self.x["user"], self.x["t"].tolist()))
+            ship = {}
             self.br = bestresp.pick(fb, cv, xp, mode=str(self.s.get("br_mode", "model")),
-                                    delta=float(self.s.get("br_delta", 0.10)), own_prev=own) or {}
+                                    delta=float(self.s.get("br_delta", 0.10)), own_prev=own, ship_out=ship) or {}
+            self.br = br_hedge(self.br, ship, self.s.get("br_frac", 1.0))
             log(f"bestresp: {len(self.br)} warm rows picked from {len(fb)} events, own_prev "
                 f"{'yes' if own else 'NO'} ({time.time() - t0:.1f}s)")
         except Exception as e:  # noqa: BLE001

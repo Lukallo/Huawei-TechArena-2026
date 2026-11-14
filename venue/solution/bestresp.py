@@ -102,7 +102,7 @@ def _events(feedback_events, own_prev=None):
 
 
 def pick(feedback_events, catalog_validity, x_pred_rows, mode='model', warm_only=True, alpha=ALPHA, delta=DELTA,
-         own_prev=None, verbose=False):
+         own_prev=None, verbose=False, ship_out=None):
     t0 = time.time()
     ev = _events(feedback_events, own_prev)
     valid = lambda it, ts: (lambda v: v is not None and v[0] <= ts < v[1])(catalog_validity.get(it))
@@ -166,6 +166,8 @@ def pick(feedback_events, catalog_validity, x_pred_rows, mode='model', warm_only
     s_ship = (d.nclk + d.last_clk / 1e10).where(d.nclk > 0, -1)
     ship = d.loc[s_ship.groupby(r).idxmax()].set_index('rowid')
     ship = ship[s_ship.groupby(r).max() > -1]
+    if ship_out is not None:      # caller also wants the default ('shipped') pick, from this same call
+        ship_out.update(ship.item.to_dict())
     out = {}
     if mode == 'shipped':
         out = ship.item.to_dict()
