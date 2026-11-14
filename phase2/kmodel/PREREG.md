@@ -45,3 +45,18 @@ python phase2/kmodel/decide_k.py $D $L k10=/tmp/k_r1/preds_k10.csv k20=/tmp/k_r1
 Tested: `python phase2/kmodel/test_decide_k.py` 13/13 (synthetic pooled slates, coverage rule, neutral fill, null
 case, JSONL labels, run_k env pass-through). Real-size timing with stand-in labels (round-1 feedback, 24,9xx clicked
 events, 75,000 rows): 33 s.
+
+## Amendment for #112 / #113 (Nihal / nihal, 14 Nov ~14:35 UTC, committed before the round-1 labels exist)
+**#112, rule change:** the share estimator rewards consensus items on merged, smaller pooled slates even under a
+uniform-pick null (Luka's discovery run 3: k10 - k50 +0.0009 +- 0.0002 on a null, z 3.65 -> "k10").
+- Null share of item i = (sum over its clicked slates of 1/|slate|) / (its clicked slates), on the same bootstrap draws.
+- **New rule: a candidate is eligible iff V(k) - V(50) > 2 SE, coverage(k) >= 0.5, AND (V(k) - V(50)) -
+  (V_null(k) - V_null(50)) > 2 SE.** Highest V among eligible ships; else 50. decide_k.py reports `diff`, `null_diff`,
+  `adj_diff`, `size_adjusted_diff`, and both `eligible_uncorrected` (the old rule) and `eligible` (this rule).
+- Tested: `test_decide_k.py` 21/21, incl. a herding-only null (old rule fires at z > 8, new rule does not) and a real
+  appeal case (new rule fires).
+
+**#113, run_k.py:** exits with an error (code 3, nothing written) when an override can't take effect. That covers
+`SOLUTION_APPEAL_ALPHA` / `SOLUTION_K_MODEL` on a solution.py without that SETTINGS key (the round-1 zip has no
+appeal_alpha), and alpha > 0 without item_ctr.json next to model_meta.json. To run k at alpha 1 on round 1, use the
+patched-folder recipe in phase2/appeal/DECIDE_R2.md (#113 section) and point run_k.py at that folder.

@@ -5,6 +5,7 @@ usage: python phase2/kmodel/decide_k.py INPUT_DIR LABELS k10=preds_k10.csv k20=p
   INPUT_DIR  the round's input (x_pred.csv; feedback for the cold/warm split)
   LABELS     long CSV event_id,user_id,timestamp,itemID,clicked, or JSONL with displayed_items / clicked_item
   preds      CSV rowid,itemID (run_k.py writes them), one per setting; the name before '=' is the label
+Rule (#112, PREREG.md): eligible iff real diff > 2 SE, coverage >= 0.5 AND (real diff - uniform-pick null diff) > 2 SE.
 """
 import argparse
 import json
@@ -44,21 +45,28 @@ def item_shares(lab):
     nE, nI = len(eids), len(items)
     on = sp.csr_matrix((np.ones(len(L)), (e, i)), shape=(nE, nI))
     ck = sp.csr_matrix((L["clicked"].to_numpy(float), (e, i)), shape=(nE, nI))
+    # #112 null: if the user picked uniformly within the clicked slate, item i's expected clicks are sum 1/|slate|
+    # over its clicked slates (|slate| = distinct items; duplicates across teams are merged). Exact expectation of
+    # make_null_labels.py, no random draw.
+    sz = np.bincount(e, minlength=nE).astype(float)
+    nu = sp.csr_matrix((1.0 / sz[e], (e, i)), shape=(nE, nI))
     a0 = np.asarray(on.sum(0)).ravel(); c0 = np.asarray(ck.sum(0)).ravel()
     s_pt = np.where(a0 > 0, c0 / np.maximum(a0, 1e-12), np.nan)
     rng = np.random.default_rng(0)
-    draws = []
+    draws, nulls = [], []
     for _ in range(B // CHUNK):
         W = sp.csr_matrix(rng.multinomial(nE, np.ones(nE) / nE, size=CHUNK).astype(np.float32))
-        a = np.asarray((W @ on).todense()); c = np.asarray((W @ ck).todense())
+        a = np.asarray((W @ on).todense()); c = np.asarray((W @ ck).todense()); n = np.asarray((W @ nu).todense())
         draws.append(np.where(a > 0, c / np.maximum(a, 1e-12), np.nan))
-    return items, s_pt, np.vstack(draws), nE
+        nulls.append(np.where(a > 0, n / np.maximum(a, 1e-12), np.nan))
+    return items, s_pt, np.vstack(draws), np.vstack(nulls), nE
 
 
 def decide(input_dir, labels, preds, base="k50"):
     x = pd.read_csv(Path(input_dir) / "x_pred.csv", dtype={"rowid": str, "user_id": str})
     lab = load_labels(labels)
-    items, s_pt, s_bt, nE = item_shares(lab)
+    items, s_pt, s_bt, n_bt, nE = item_shares(lab)
+    sa_bt = s_bt / np.where(n_bt > 0, n_bt, np.nan)            # #112 size-adjusted share: null = 1 for every item
     out = {"clicked_events": int(nE), "items_on_clicked_slates": int(len(items)), "policies": {}}
     fb_users = None
     for f in ("feedback_long.csv", "feedback.jsonl"):
@@ -80,22 +88,29 @@ def decide(input_dir, labels, preds, base="k50"):
     if base not in preds:
         raise SystemExit(f"base {base!r} not among {list(preds)}")
 
-    def draws_for(name, rows=None):
+    def draws_for(name, rows=None, M=None):
         ii, cv = idx[name], cov[name]
         if rows is not None:
             ii, cv = ii[rows], cv[rows]
-        sb = np.where(cv[None, :], s_bt[:, np.maximum(ii, 0)], np.nan)
+        sb = np.where(cv[None, :], (s_bt if M is None else M)[:, np.maximum(ii, 0)], np.nan)
         return sb
 
-    bb = draws_for(base)
-    fill = np.nanmean(bb, 1)                                   # neutral fill: base policy's covered mean share
-    V = {}
+    def value(name, M, fill_):
+        sb = draws_for(name, M=M)
+        return np.where(np.isnan(sb), fill_[:, None], sb).mean(1)
+
+    fill = np.nanmean(draws_for(base), 1)                      # neutral fill: base policy's covered mean share
+    fill_n = np.nanmean(draws_for(base, M=n_bt), 1)            # same fill rule for the null and size-adjusted shares
+    fill_a = np.nanmean(draws_for(base, M=sa_bt), 1)
+    V, VN, VA = {}, {}, {}
     for name in preds:
-        sb = draws_for(name)
-        V[name] = np.where(np.isnan(sb), fill[:, None], sb).mean(1)
+        V[name] = value(name, s_bt, fill)
+        VN[name] = value(name, n_bt, fill_n)
+        VA[name] = value(name, sa_bt, fill_a)
         o = offers[name]
         vc = o.value_counts()
         rec = {"V": round(float(V[name].mean()), 5), "V_se": round(float(V[name].std()), 5),
+               "V_null": round(float(VN[name].mean()), 5), "V_size_adjusted": round(float(VA[name].mean()), 5),
                "coverage": round(float(cov[name].mean()), 4), "rows": int(o.notna().sum()),
                "distinct_offers": int(o.nunique()),
                "top_item_share": round(float(vc.iloc[0] / vc.sum()), 4) if len(vc) else None,
@@ -111,10 +126,19 @@ def decide(input_dir, labels, preds, base="k50"):
     for name in preds:
         if name == base:
             continue
-        d = V[name] - V[base]
-        ok = bool(d.mean() > 2 * d.std() and cov[name].mean() >= 0.5)
-        out["diffs_vs_base"][name] = {"diff": round(float(d.mean()), 5), "se": round(float(d.std()), 5),
-                                      "z": round(float(d.mean() / max(d.std(), 1e-12)), 2), "eligible": ok}
+        d = V[name] - V[base]                                   # real diff (appeal + herding)
+        dn = VN[name] - VN[base]                                # null diff (herding: smaller merged slates only)
+        adj = d - dn                                            # appeal beyond the null, paired draws
+        da = VA[name] - VA[base]
+        old = bool(d.mean() > 2 * d.std() and cov[name].mean() >= 0.5)
+        # #112 rule (pre-registered before the labels): appeal beyond the uniform-pick null must clear 2 SE too
+        ok = bool(old and adj.mean() > 2 * adj.std())
+        z = lambda v: round(float(v.mean() / max(v.std(), 1e-12)), 2)
+        out["diffs_vs_base"][name] = {"diff": round(float(d.mean()), 5), "se": round(float(d.std()), 5), "z": z(d),
+                                      "null_diff": round(float(dn.mean()), 5), "null_se": round(float(dn.std()), 5),
+                                      "adj_diff": round(float(adj.mean()), 5), "adj_se": round(float(adj.std()), 5),
+                                      "adj_z": z(adj), "size_adjusted_diff": round(float(da.mean()), 5),
+                                      "size_adjusted_z": z(da), "eligible_uncorrected": old, "eligible": ok}
         if ok:
             eligible.append(name)
     out["decision"] = max(eligible, key=lambda n: V[n].mean()) if eligible else base

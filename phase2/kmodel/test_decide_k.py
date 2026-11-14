@@ -79,8 +79,13 @@ def main():
         # run_k.py: one fresh process per k, SOLUTION_K_MODEL reaches the solution, --alpha passed through
         sol = t / "sol"
         sol.mkdir()
+        (sol / "item_ctr.json").write_text("{}")
         (sol / "solution.py").write_text(
             "import csv, os\n"
+            "HERE = os.path.dirname(os.path.abspath(__file__))\n"
+            "SETTINGS = {'k_model': 50, 'appeal_alpha': 0.0}\n"
+            "def model_dir():\n"
+            "    return HERE\n"
             "def predict(data_dir, batch_size=256):\n"
             "    k = os.environ.get('SOLUTION_K_MODEL'); a = os.environ.get('SOLUTION_APPEAL_ALPHA', 'none')\n"
             "    rows = list(csv.DictReader(open(os.path.join(data_dir, 'x_pred.csv'))))\n"
@@ -96,6 +101,54 @@ def main():
         r = subprocess.run([sys.executable, str(HERE / "decide_k.py"), str(t), str(t / "lab.csv"),
                             f"k10={P['k10']}", f"k50={P['k50']}"], capture_output=True, text=True)
         check("decide CLI prints the decision", r.returncode == 0 and "DECISION: k10" in r.stdout)
+
+        # #113: a round-1-style zip (no appeal_alpha in SETTINGS) must refuse --alpha, not write alpha-0 offers
+        old = t / "sol_v21"
+        old.mkdir()
+        (old / "solution.py").write_text((sol / "solution.py").read_text().replace(", 'appeal_alpha': 0.0", ""))
+        r = subprocess.run([sys.executable, str(HERE / "run_k.py"), str(old), str(t), str(t / "out_old"),
+                            "--k", "10,50", "--alpha", "1.0"], capture_output=True, text=True)
+        check("#113 --alpha on a zip without appeal_alpha: hard error, no offers written",
+              r.returncode != 0 and "appeal_alpha" in (r.stderr + r.stdout)
+              and not list((t / "out_old").glob("preds_*.csv")))
+        r = subprocess.run([sys.executable, str(HERE / "run_k.py"), str(old), str(t), str(t / "out_old2"), "--k", "10"],
+                           capture_output=True, text=True)
+        check("#113 same zip without --alpha still runs", r.returncode == 0 and (t / "out_old2" / "preds_k10.csv").exists())
+        noctr = t / "sol_noctr"
+        noctr.mkdir()
+        (noctr / "solution.py").write_text((sol / "solution.py").read_text())
+        r = subprocess.run([sys.executable, str(HERE / "run_k.py"), str(noctr), str(t), str(t / "out_nc"),
+                            "--k", "50", "--alpha", "1.0"], capture_output=True, text=True)
+        check("#113 alpha > 0 without item_ctr.json: hard error", r.returncode != 0 and "item_ctr.json" in r.stderr + r.stdout)
+
+        # #112: herding-only null. 'pop' is a consensus item on merged 2-item slates, 'rare' sits on 6-item slates;
+        # the user picks uniformly at random. The uncorrected rule says GO, the null-adjusted rule must not fire.
+        def pooled(appeal):
+            rows, r2 = [], np.random.default_rng(7)
+            for i in range(n):
+                if i % 2 == 0:
+                    shown = ["pop", f"a{i % 13}"]
+                else:
+                    shown = ["rare"] + [f"b{(i + j) % 17}" for j in range(5)]
+                w = np.ones(len(shown))
+                if i % 2 == 0:
+                    w[0] *= appeal                               # appeal > 1: 'pop' really is better; 'rare' is not
+                pick = shown[r2.choice(len(shown), p=w / w.sum())]
+                for it in shown:
+                    rows.append((f"q{i}", f"u{i % 200}", 10_000 + i, it, int(it == pick)))
+            f = t / f"pooled_{appeal}.csv"
+            pd.DataFrame(rows, columns=["event_id", "user_id", "timestamp", "itemID", "clicked"]).to_csv(f, index=False)
+            return f
+
+        Pp = {"k10": preds("pk10", "pop"), "k50": preds("pk50", "rare")}
+        nul = decide_k.decide(t, pooled(1.0), Pp)["diffs_vs_base"]["k10"]
+        check("#112 null: uncorrected rule fires (the bias is real)", nul["eligible_uncorrected"] and nul["diff"] > 0.2)
+        check("#112 null: null diff ~ the real diff (1/2 - 1/6)", abs(nul["null_diff"] - (1 / 2 - 1 / 6)) < 1e-4)
+        check("#112 null: adjusted rule does not fire", not nul["eligible"] and abs(nul["adj_z"]) < 2)
+        app = decide_k.decide(t, pooled(4.0), Pp)
+        check("#112 real appeal: adjusted rule fires", app["diffs_vs_base"]["k10"]["eligible"] and app["decision"] == "k10")
+        check("#112 size-adjusted share reported", "V_size_adjusted" in app["policies"]["k10"]
+              and app["diffs_vs_base"]["k10"]["size_adjusted_diff"] > 0)
     print(f"{PASSED}/{PASSED} passed")
 
 
