@@ -1,0 +1,19 @@
+rows with a valid past click: 12,121; M2 hit 12 Jan 0.5113, 13 Jan 0.5223 (anchor 0.5113 / 0.5223 from the tod-pick probe)
+
+TD:
+  12 Jan  d vs M2 +0.0063 +- 0.0025 (z +2.6); picks differ 0.041
+  13 Jan  d vs M2 +0.0045 +- 0.0028 (z +1.6); picks differ 0.048
+  pooled  d vs M2 +0.0054 +- 0.0021 (z +2.6); picks differ 0.044
+  head-to-head, both on slate (n=366): M2 wins 0.301, TD wins 0.377; on slate where they differ: M2 0.734, TD 0.931
+
+M3:
+  12 Jan  d vs M2 +0.0069 +- 0.0025 (z +2.7); picks differ 0.045
+  13 Jan  d vs M2 +0.0045 +- 0.0028 (z +1.6); picks differ 0.051
+  pooled  d vs M2 +0.0057 +- 0.0021 (z +2.7); picks differ 0.048
+  head-to-head, both on slate (n=396): M2 wins 0.298, M3 wins 0.381; on slate where they differ: M2 0.737, M3 0.915
+
+M2 random tie:
+  12 Jan  d vs M2 -0.0045 +- 0.0031 (z -1.5); picks differ 0.107
+  13 Jan  d vs M2 -0.0107 +- 0.0036 (z -3.0); picks differ 0.120
+  pooled  d vs M2 -0.0076 +- 0.0025 (z -3.1); picks differ 0.114
+  head-to-head, both on slate (n=746): M2 wins 0.335, M2 random tie wins 0.271; on slate where they differ: M2 0.790, M2 random tie 0.706
