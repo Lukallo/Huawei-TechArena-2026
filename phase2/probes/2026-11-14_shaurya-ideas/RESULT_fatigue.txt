@@ -1,0 +1,28 @@
+rows with a valid past click: 12,121; M2 hit 12 Jan 0.5113, 13 Jan 0.5223 (anchor 0.5113 / 0.5223)
+
+TD:
+  12 Jan  d vs M2 +0.0063 +- 0.0025 (z +2.5)
+  13 Jan  d vs M2 +0.0045 +- 0.0027 (z +1.6)
+  pooled  d vs M2 +0.0054 +- 0.0021 (z +2.6)
+  picks differ from M2 0.044; on slate where they differ: M2 0.734, TD 0.931; head-to-head both on slate (n=366): M2 0.301, TD 0.377
+
+M2 random tie:
+  12 Jan  d vs M2 -0.0045 +- 0.0031 (z -1.5)
+  13 Jan  d vs M2 -0.0106 +- 0.0035 (z -3.0)
+  pooled  d vs M2 -0.0075 +- 0.0024 (z -3.1)
+  12 Jan  d vs TD -0.0107 +- 0.0031 (z -3.4)
+  13 Jan  d vs TD -0.0150 +- 0.0034 (z -4.5)
+  pooled  d vs TD -0.0129 +- 0.0025 (z -5.1)
+  picks differ from M2 0.113; on slate where they differ: M2 0.790, M2 random tie 0.707; head-to-head both on slate (n=743): M2 0.335, M2 random tie 0.271
+
+fatigue tie-break:
+  12 Jan  d vs M2 -0.0064 +- 0.0014 (z -4.6)
+  13 Jan  d vs M2 -0.0145 +- 0.0021 (z -7.0)
+  pooled  d vs M2 -0.0105 +- 0.0014 (z -7.5)
+  12 Jan  d vs TD -0.0127 +- 0.0027 (z -4.7)
+  13 Jan  d vs TD -0.0190 +- 0.0032 (z -5.9)
+  pooled  d vs TD -0.0158 +- 0.0023 (z -6.8)
+  picks differ from M2 0.046; on slate where they differ: M2 0.942, fatigue tie-break 0.085; head-to-head both on slate (n=44): M2 0.114, fatigue tie-break 0.636
+
+RANKING (pooled d vs M2; PREREG rules):
+  fatigue tie-break      -0.0105 +- 0.0014 (z -7.5)  FAIL vs M2 | vs TD -0.0158 +- 0.0023 (z -6.8) 
