@@ -86,6 +86,14 @@ def main():
     allc = cl["item_id"].value_counts(sort=True)["item_id"].to_list()
     pop = [keys[i] for i in dict.fromkeys(rec + allc)][:1000]
     json.dump(pop, open(os.path.join(a.extras_out, "popular.json"), "w"))
+    # item appeal prior for solution.py (appeal_alpha): smoothed CTR (clicks + 20 m) / (rows + 20) per dense id, as logit
+    imp = np.bincount(h["item_id"].to_numpy(), minlength=len(keys)).astype(np.float64)
+    clk = np.bincount(h["item_id"].to_numpy(), weights=h["clicked"].to_numpy().astype(np.float64), minlength=len(keys))
+    m = float(clk.sum() / max(imp.sum(), 1.0))
+    ctr = (clk + 20.0 * m) / (imp + 20.0)
+    json.dump({"a": 20.0, "m": m, "prior_logit": float(np.log(m / (1 - m))),
+               "logit": [round(float(x), 5) for x in np.log(ctr / (1 - ctr))]},
+              open(os.path.join(a.extras_out, "item_ctr.json"), "w"))
     out = {"catalog_file": cf, "catalog_cols": cat.cols_used, "catalog_items": cat.n, "catalog_id_kind": cat.kind,
            "events": info, "events_skipped": n_skip, "history_rows": h.height, "users": len(users),
            "items_dense": len(keys), "clicks": int(h["clicked"].sum()),
