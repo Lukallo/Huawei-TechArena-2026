@@ -1,0 +1,15 @@
+seed 1, split 8020, cut 1736611672
+control (permuted training item ids, lgb): within-slate AUC 0.4989 +- 0.0030
+   lgb     slateAUC 0.7757 slate_acc 0.5339
+   mode2   slateAUC 0.7712 slate_acc 0.5244 | vs lgb: AUC -0.0045+-0.0013 (z -3.5), acc -0.0095+-0.0033 (z -2.9)
+   lgb+m2  slateAUC 0.7760 slate_acc 0.5352 | vs lgb: AUC +0.0003+-0.0005 (z +0.6), acc +0.0013+-0.0014 (z +0.9)
+seed 0, split day13, cut 1736726400
+control (permuted training item ids, lgb): within-slate AUC 0.5502 +- 0.0044
+   lgb     slateAUC 0.8125 slate_acc 0.5703
+   mode2   slateAUC 0.7910 slate_acc 0.5588 | vs lgb: AUC -0.0215+-0.0025 (z -8.7), acc -0.0115+-0.0037 (z -3.1)
+   lgb+m2  slateAUC 0.8069 slate_acc 0.5681 | vs lgb: AUC -0.0056+-0.0011 (z -5.1), acc -0.0021+-0.0020 (z -1.1)
+seed 1, split day13, cut 1736726400
+control (permuted training item ids, lgb): within-slate AUC 0.5502 +- 0.0044
+   lgb     slateAUC 0.8123 slate_acc 0.5701
+   mode2   slateAUC 0.7910 slate_acc 0.5589 | vs lgb: AUC -0.0213+-0.0023 (z -9.3), acc -0.0112+-0.0037 (z -3.0)
+   lgb+m2  slateAUC 0.8069 slate_acc 0.5686 | vs lgb: AUC -0.0054+-0.0011 (z -4.9), acc -0.0015+-0.0021 (z -0.7)

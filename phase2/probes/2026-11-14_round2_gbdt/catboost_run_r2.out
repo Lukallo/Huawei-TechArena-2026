@@ -1,0 +1,15 @@
+== /tmp/claude-0/-home-user-Huawei-TechArena-2026/d287c916-ab6b-5ae8-aaa1-536e9363e1f6/scratchpad/r2/venue_data/round-2/phase-2-round-2-input (phase2), train 139,998 / test 35,000 events, 14,215 one-click test slates, 5,000 test users; fitted {'cat': 'cat/cpu', 'xgb': 'xgb/cpu', 'lgb': 'lgb/cpu'}
+model        AUC  slateAUC   top-1  offer hit
+cat       0.7749    0.7660  0.5408     0.5718
+xgb       0.7947    0.7824  0.5469     0.5710
+lgb       0.7917    0.7813  0.5489     0.5728
+blend     0.7904    0.7784  0.5477     0.5742
+popular                     0.1240
+note: 5,000 test users had no catalogue item valid at their time: offers unfiltered
+paired cat - lgb: slateAUC -0.0153 +- 0.0013 (z -11.9), top-1 -0.0081 +- 0.0020 (z -4.1), offer hit -0.0010 +- 0.0030 (z -0.3)
+paired xgb - lgb: slateAUC +0.0011 +- 0.0007 (z +1.7), top-1 -0.0020 +- 0.0013 (z -1.5), offer hit -0.0018 +- 0.0023 (z -0.8)
+paired blend - lgb: slateAUC -0.0029 +- 0.0007 (z -4.2), top-1 -0.0012 +- 0.0013 (z -0.9), offer hit +0.0014 +- 0.0020 (z +0.7)
+same offer cat vs xgb: 0.891 of users
+sanity hist: test slateAUC 0.7813 with in-test-period clicks in histories, 0.7742 without -> FAIL (offline score is optimistic)
+sanity leak: scrambled training labels -> test slateAUC 0.5271 +- 0.0031 -> FAIL (leak)
+top features (cat): item_ctr 19, clicks_ago 14, hist_uniq 7, item_clk_share 7, item_imp_share 7, hist_len 7

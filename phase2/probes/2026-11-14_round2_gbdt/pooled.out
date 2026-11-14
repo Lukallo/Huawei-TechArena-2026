@@ -1,0 +1,20 @@
+[200]	valid_0's auc: 0.77966
+test pooled slates (one click, >= 2 items): 14,215; users 4,286; slates with a user's past-clicked item 0.988; the clicked item was a past click in 0.812 of all slates (0.822 of those with one)
+[200]	valid_0's auc: 0.779531
+control (permuted training item ids, lgb): within-slate AUC 0.4989 +- 0.0030
+-- all: 14,215 slates
+   lgb     slateAUC 0.7742 slate_acc 0.5325
+   ctr     slateAUC 0.6743 slate_acc 0.3695 | vs lgb: AUC -0.1000+-0.0041 (z -24.2), acc -0.1631+-0.0069 (z -23.8)
+   mode2   slateAUC 0.7712 slate_acc 0.5243 | vs lgb: AUC -0.0030+-0.0014 (z -2.2), acc -0.0082+-0.0032 (z -2.5)
+   lgb+m2  slateAUC 0.7744 slate_acc 0.5349 | vs lgb: AUC +0.0002+-0.0005 (z +0.4), acc +0.0023+-0.0017 (z +1.4)
+-- with a past click: 14,038 slates
+   lgb     slateAUC 0.7749 slate_acc 0.5321
+   ctr     slateAUC 0.6745 slate_acc 0.3680 | vs lgb: AUC -0.1004+-0.0042 (z -24.2), acc -0.1641+-0.0069 (z -23.8)
+   mode2   slateAUC 0.7727 slate_acc 0.5248 | vs lgb: AUC -0.0022+-0.0013 (z -1.7), acc -0.0073+-0.0032 (z -2.2)
+   lgb+m2  slateAUC 0.7751 slate_acc 0.5344 | vs lgb: AUC +0.0002+-0.0005 (z +0.4), acc +0.0024+-0.0017 (z +1.4)
+-- no past click: 177 slates
+   lgb     slateAUC 0.7216 slate_acc 0.5706
+   ctr     slateAUC 0.6561 slate_acc 0.4859 | vs lgb: AUC -0.0654+-0.0241 (z -2.7), acc -0.0847+-0.0298 (z -2.8)
+   mode2   slateAUC 0.6561 slate_acc 0.4859 | vs lgb: AUC -0.0654+-0.0241 (z -2.7), acc -0.0847+-0.0298 (z -2.8)
+   lgb+m2  slateAUC 0.7216 slate_acc 0.5706 | vs lgb: AUC +0.0000+-0.0000 (z +nan), acc +0.0000+-0.0000 (z +nan)
+top features: clicks_ago 41510, item_ctr 11692, aff_recent3 9007, in_hist 8274, item_imp_share 6140, item_clk_share 4812, aff_last 4120, aff_max 3954
