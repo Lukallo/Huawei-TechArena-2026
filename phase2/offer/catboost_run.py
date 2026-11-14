@@ -3,12 +3,14 @@
 20 %, compare the models on the SAME held-out events, write one recommended item per test user.
 
     python phase2/offer/catboost_run.py DATA_DIR [--out recs.csv] [--libs cat,lgb] [--no-blend] [--parallel]
-                                        [--device gpu] [--train-frac 0.8]
+                                        [--device gpu] [--require-gpu] [--train-frac 0.8]
 
 A runner, not a new model. Each library gets an offer.OfferModel fitted on the same rows with the same seed, so the
 SVD item vectors, co-click tables, candidates and features are identical (checked) and only the GBDT differs.
-toolkit/gbdt.py trains it: --device gpu gives CatBoost task_type=GPU on the H100 (on a GPU error it falls back to the
-CPU and logs "[gbdt] cat gpu failed"); LightGBM trains on the CPU (the PyPI wheel has no CUDA). --parallel fits the
+toolkit/gbdt.py trains it with --device gpu: CatBoost task_type=GPU and XGBoost device=cuda work with the image's
+packages; LightGBM device_type=cuda needs the CUDA build (toolkit/lgb_cuda.sh: a side venv, run this script with its
+python). Any GPU failure falls back to the CPU; the summary shows where each booster REALLY trained (read from the
+booster, see device_of) and --require-gpu stops instead of silently using the CPU. --parallel fits the
 libraries at the same time (H100: CatBoost on the GPU next to LightGBM on the CPU; on a CPU-only box it only
 oversubscribes the cores).
 Blend = one OfferModel whose gbdt_bag holds both boosters: score_raw averages their raw margins (50/50, fixed in
@@ -151,6 +153,19 @@ def fit_models(tr, cut, libs, a):
     return out
 
 
+def device_of(m):
+    """Where a toolkit.gbdt model REALLY trained, read from the booster: "gpu" or "cpu". (gbdt logs "xgb on gpu"
+    even when XGBoost found no GPU and silently trained on the CPU; its config says so.)"""
+    lib, b = m[0], m[1]
+    if lib == "cat":
+        return "gpu" if b.get_params().get("task_type") == "GPU" else "cpu"
+    if lib == "lgb":
+        return "gpu" if b.params.get("device_type") in ("cuda", "gpu") else "cpu"
+    import json
+    dev = json.loads(b.save_config())["learner"]["generic_param"].get("device", "cpu")
+    return "gpu" if dev.startswith("cuda") or dev == "gpu" else "cpu"
+
+
 def blend(models, libs):
     """50/50 blend: an OfferModel whose gbdt_bag holds every library's booster. score_raw averages their raw
     margins, and venue_offer.export_native stores a mixed bag, so the blend ships like any lane A model."""
@@ -188,6 +203,7 @@ def main():
     ap.add_argument("--no-blend", action="store_true", help="skip the blend of the libraries")
     ap.add_argument("--parallel", action="store_true", help="fit the libraries at the same time (H100)")
     ap.add_argument("--device", default="gpu", choices=["gpu", "cpu"])
+    ap.add_argument("--require-gpu", action="store_true", help="stop if any library trained on the CPU")
     ap.add_argument("--train-frac", type=float, default=0.8)
     ap.add_argument("--k", type=int, default=50, help="candidates per user before the single offer")
     ap.add_argument("--seed", type=int, default=0)
@@ -208,11 +224,12 @@ def main():
          f"{len(tr.ev_ts):,} events ({len(tr.ev_ts) / len(evs):.1%}) before t={cut}, test {len(te.ev_ts):,}")
 
     models = fit_models(tr, cut, libs, a)
-    ran = {}
-    for lib, m in models.items():
-        b = m.gbdt[1]
-        ran[lib] = f"{m.gbdt[0]}/{b.get_params().get('task_type', 'CPU') if m.gbdt[0] == 'cat' else '-'}"
+    ran = {lib: f"{m.gbdt[0]}/{device_of(m.gbdt)}" for lib, m in models.items()}
     _log(f"trained {ran} in {time.time() - t0:.0f}s")
+    cpu = [lib for lib, m in models.items() if device_of(m.gbdt) != "gpu"]
+    if a.require_gpu and cpu:
+        raise SystemExit(f"--require-gpu: {cpu} trained on the CPU ({ran}). LightGBM needs the CUDA build "
+                         "(toolkit/lgb_cuda.sh, then run with its python); else use --libs cat,xgb")
     if len(libs) > 1 and not a.no_blend:
         models["blend"] = blend(models, libs)
 
