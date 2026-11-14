@@ -1,0 +1,11 @@
+ours realised round 2: level, user-bootstrap SE (np.float64(42.396557821525406), np.float64(0.6123128362037844))
+m2_w - ours_w on warm clicked rows 0.72 0.19 -> total points 0.62 0.17
+D_w - m2_w on warm clicked rows 4.88 0.43 -> total points 4.21 0.37
+D_w - R1_w on warm clicked rows 0.09 0.2 -> total points 0.08 0.17
+seg  cold   new  warm
+day                  
+0     1.9  14.7  83.4
+1     2.2  12.3  85.5
+2     2.2  10.7  87.2
+3     2.0   9.5  88.4
+4     3.2   8.8  88.0

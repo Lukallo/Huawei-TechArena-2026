@@ -1,0 +1,92 @@
+
+===== target round 1: new users 936, rows 14040 (0.187), clicked slates 3976 (0.1259 of clicked); click rate new 0.283 vs known 0.453; mean slate 2.76
+items on new-user clicked slates (presence>=3%): item, presence%, win|present%, valid_to day, rank under [last_round,last_day,all_time,new_in_last_round,cold_state,ctr>=1000]
+   87e0d5 pres 100.0 win|pres  41.5 vt_day 5.00 clicks_last_round 25 shows 93 ranks [1, 18, 1, 1, '-', '-']
+   78e6cd pres 100.0 win|pres  37.7 vt_day 5.00 clicks_last_round 21 shows 62 ranks [4, '-', 4, 4, '-', '-']
+   a6caf9 pres  10.0 win|pres  27.4 vt_day 5.00 clicks_last_round 21 shows 73 ranks [5, '-', 5, 5, '-', '-']
+   77d82a pres   9.8 win|pres  29.0 vt_day 5.00 clicks_last_round 23 shows 74 ranks [2, '-', 2, 2, '-', '-']
+   3e0e37 pres   5.7 win|pres  21.1 vt_day 5.00 clicks_last_round 17 shows 79 ranks ['-', 14, '-', '-', '-', '-']
+   4e97be pres   5.4 win|pres  26.8 vt_day 5.00 clicks_last_round 19 shows 82 ranks [19, 1, 19, 19, '-', '-']
+   b34042 pres   5.2 win|pres  64.4 vt_day 5.00 clicks_last_round 20 shows 83 ranks [9, 8, 9, 9, '-', '-']
+   d0c80c pres   4.4 win|pres  21.3 vt_day 5.00 clicks_last_round 18 shows 73 ranks ['-', '-', '-', '-', '-', '-']
+   ab280a pres   3.6 win|pres  25.7 vt_day 5.00 clicks_last_round 20 shows 90 ranks [8, '-', 8, 8, '-', '-']
+   bf74db pres   3.6 win|pres  25.9 vt_day 5.00 clicks_last_round 19 shows 91 ranks [17, '-', 17, 17, '-', '-']
+   064804 pres   3.4 win|pres  25.2 vt_day 5.00 clicks_last_round 18 shows 57 ranks [25, '-', 25, 25, '-', '-']
+                       ranking | k=1: on%  win|on   LB (se)  h0/h1 | k=2: on% LB | k=3: on% LB | by day LB k=1 | top-3 valid at start
+                    last_round | 100.0  41.5  41.55 (1.59) 39.8/43.4 |   9.8  2.84 |   0.8  0.30 | [np.float64(45.3), np.float64(39.3), np.float64(38.8), np.float64(45.4), np.float64(35.6)] | ['87e0d5', '77d82a', 'd3c9c2']
+                      last_day |   5.4  26.8   1.43 (0.19) 1.3/1.6 |   0.0  0.00 |   0.0  0.00 | [np.float64(0.4), np.float64(1.2), np.float64(2.6), np.float64(3.0), np.float64(1.3)] | ['4e97be', 'b5e95c', '09af25']
+                       last_2d | 100.0  41.5  41.55 (1.59) 39.8/43.4 |   0.8  0.30 |   3.6  0.93 | [np.float64(45.3), np.float64(39.3), np.float64(38.8), np.float64(45.4), np.float64(35.6)] | ['87e0d5', 'd3c9c2', 'ab280a']
+                      all_time | 100.0  41.5  41.55 (1.59) 39.8/43.4 |   9.8  2.84 |   0.8  0.30 | [np.float64(45.3), np.float64(39.3), np.float64(38.8), np.float64(45.4), np.float64(35.6)] | ['87e0d5', '77d82a', 'd3c9c2']
+                       last_7d | 100.0  41.5  41.55 (1.59) 39.8/43.4 |   9.8  2.84 |   0.8  0.30 | [np.float64(45.3), np.float64(39.3), np.float64(38.8), np.float64(45.4), np.float64(35.6)] | ['87e0d5', '77d82a', 'd3c9c2']
+             new_in_last_round | 100.0  41.5  41.55 (1.59) 39.8/43.4 |   9.8  2.84 |   0.8  0.30 | [np.float64(45.3), np.float64(39.3), np.float64(38.8), np.float64(45.4), np.float64(35.6)] | ['87e0d5', '77d82a', 'd3c9c2']
+         cold_state_last_round |   0.0   0.0   0.00 (0.00) 0.0/0.0 |   0.0  0.00 |   0.0  0.00 | [np.float64(0.0), np.float64(0.0), np.float64(0.0), np.float64(0.0), np.float64(0.0)] | ['e6d16a', '25f9a7', '7117fe']
+        first_event_last_round |   0.0   0.0   0.00 (0.00) 0.0/0.0 |   0.0  0.00 |   0.0  0.00 | [np.float64(0.0), np.float64(0.0), np.float64(0.0), np.float64(0.0), np.float64(0.0)] | ['7117fe', 'e6d16a', '747df2']
+           last_day_cold_state |   0.0   0.0   0.00 (0.00) 0.0/0.0 |   0.0  0.00 |   0.0  0.00 | [np.float64(0.0), np.float64(0.0), np.float64(0.0), np.float64(0.0), np.float64(0.0)] | ['849631', 'e0128b', 'fac58a']
+    ctr_last_round_shows>=1000 |   0.0   0.0   0.00 (0.00) 0.0/0.0 |   0.0  0.00 |   0.0  0.00 | [np.float64(0.0), np.float64(0.0), np.float64(0.0), np.float64(0.0), np.float64(0.0)] | []
+      ctr_last_round_shows>=50 | 100.0  37.7  37.68 (1.47) 40.0/35.3 |   3.4  0.86 |   9.8  2.84 | [np.float64(42.7), np.float64(39.2), np.float64(35.1), np.float64(28.8), np.float64(34.8)] | ['78e6cd', '064804', '77d82a']
+           cold_ctr_shows>=300 |   0.0   0.0   0.00 (0.00) 0.0/0.0 |   0.0  0.00 |   0.0  0.00 | [np.float64(0.0), np.float64(0.0), np.float64(0.0), np.float64(0.0), np.float64(0.0)] | []
+scenario: item missing from the catalogue (last_round ranking, k=1 after dropping):
+   drop []: on 100.0  win|on  41.5  LB 41.55 (1.59)
+   drop ['87e0d5']: on   9.8  win|on  29.0  LB 2.84 (0.25)
+   drop ['77d82a']: on 100.0  win|on  41.5  LB 41.55 (1.59)
+   drop ['87e0d5', '77d82a']: on   0.8  win|on  38.7  LB 0.30 (0.09)
+   restricted to items valid the whole round: on 100.0 LB 41.55
+   top-10 last_round: valid_to day [('87e0d5', 5.0), ('77d82a', 5.0), ('d3c9c2', 5.0), ('78e6cd', 5.0), ('a6caf9', 5.0), ('d9a3f8', 5.0), ('d5779b', 2.8), ('ab280a', 5.0), ('b34042', 5.0), ('e9b17e', 5.0)]
+   k=1 by slate size (n, win%): [(np.int64(2), 973, np.float64(50.1)), (np.int64(3), 3003, np.float64(38.8))]
+   k=1 by user row index 0,1-2,3-5,6-9,10-14: [np.float64(50.5), np.float64(40.8), np.float64(39.3), np.float64(39.8), np.float64(40.5)]
+
+===== target round 2: new users 668, rows 10020 (0.134), clicked slates 3899 (0.1149 of clicked); click rate new 0.389 vs known 0.462; mean slate 3.65
+items on new-user clicked slates (presence>=3%): item, presence%, win|present%, valid_to day, rank under [last_round,last_day,all_time,new_in_last_round,cold_state,ctr>=1000]
+   3e94ad pres 100.0 win|pres  21.7 vt_day 5.00 clicks_last_round 197 shows 1318 ranks [7, 4, 7, 14, 7, 1]
+   78e6cd pres  99.7 win|pres  48.1 vt_day 5.00 clicks_last_round 4086 shows 75000 ranks [2, 2, 2, 2, 2, 5]
+   b34042 pres  85.0 win|pres  16.7 vt_day 3.88 clicks_last_round 827 shows 5783 ranks [3, 3, 3, 3, 5, 2]
+   46987b pres  44.6 win|pres  12.2 vt_day 5.00 clicks_last_round 45 shows 68 ranks [30, 23, '-', '-', '-', '-']
+   87e0d5 pres  36.1 win|pres  29.7 vt_day 1.13 clicks_last_round 4749 shows 74982 ranks [1, 1, 1, 1, 1, 4]
+                       ranking | k=1: on%  win|on   LB (se)  h0/h1 | k=2: on% LB | k=3: on% LB | by day LB k=1 | top-3 valid at start
+                    last_round | 100.0  48.7  48.70 (1.59) 49.8/47.4 |  84.8 17.11 |  36.1  7.05 | [np.float64(30.0), np.float64(46.7), np.float64(56.3), np.float64(62.6), np.float64(70.9)] | ['87e0d5', '78e6cd', 'b34042']
+                      last_day | 100.0  48.7  48.70 (1.59) 49.8/47.4 |  99.7 19.77 |  85.0 17.80 | [np.float64(30.0), np.float64(46.7), np.float64(56.3), np.float64(62.6), np.float64(70.9)] | ['87e0d5', '78e6cd', 'b34042']
+                       last_2d | 100.0  48.7  48.70 (1.59) 49.8/47.4 |  84.8 17.11 |  36.1  7.05 | [np.float64(30.0), np.float64(46.7), np.float64(56.3), np.float64(62.6), np.float64(70.9)] | ['87e0d5', '78e6cd', 'b34042']
+                      all_time | 100.0  48.7  48.70 (1.59) 49.8/47.4 |  84.8 17.11 |  36.1  7.05 | [np.float64(30.0), np.float64(46.7), np.float64(56.3), np.float64(62.6), np.float64(70.9)] | ['87e0d5', '78e6cd', 'b34042']
+                       last_7d | 100.0  48.7  48.70 (1.59) 49.8/47.4 |  84.8 17.11 |  36.1  7.05 | [np.float64(30.0), np.float64(46.7), np.float64(56.3), np.float64(62.6), np.float64(70.9)] | ['87e0d5', '78e6cd', 'b34042']
+             new_in_last_round | 100.0  48.7  48.70 (1.59) 49.8/47.4 |  84.8 17.11 |  36.1  7.05 | [np.float64(30.0), np.float64(46.7), np.float64(56.3), np.float64(62.6), np.float64(70.9)] | ['87e0d5', '78e6cd', 'b34042']
+         cold_state_last_round | 100.0  48.7  48.70 (1.59) 49.8/47.4 |  35.8 10.00 |   0.0  0.00 | [np.float64(30.0), np.float64(46.7), np.float64(56.3), np.float64(62.6), np.float64(70.9)] | ['87e0d5', '78e6cd', 'a6caf9']
+        first_event_last_round | 100.0  48.7  48.70 (1.59) 49.8/47.4 |  35.8 10.00 |   0.0  0.00 | [np.float64(30.0), np.float64(46.7), np.float64(56.3), np.float64(62.6), np.float64(70.9)] | ['87e0d5', '78e6cd', '77d82a']
+           last_day_cold_state | 100.0  16.8  16.82 (1.03) 16.1/17.7 | 100.0 31.93 |  85.0 35.80 | [np.float64(19.8), np.float64(19.0), np.float64(12.7), np.float64(11.9), np.float64(17.1)] | ['b34042', '87e0d5', '3e94ad']
+    ctr_last_round_shows>=1000 | 100.0  21.7  21.70 (1.48) 20.0/23.6 |  85.0 14.16 |  15.0 10.49 | [np.float64(23.0), np.float64(25.9), np.float64(21.2), np.float64(17.7), np.float64(17.1)] | ['3e94ad', 'b34042', 'd9a3f8']
+      ctr_last_round_shows>=50 |  44.6  12.2   5.44 (0.58) 5.9/4.9 |   0.0  0.00 |   0.0  0.00 | [np.float64(0.0), np.float64(2.6), np.float64(9.8), np.float64(10.0), np.float64(12.0)] | ['46987b', '7a18a3', 'f9663f']
+           cold_ctr_shows>=300 |   0.0   0.0   0.00 (0.00) 0.0/0.0 |   0.0  0.00 | 100.0 48.70 | [np.float64(0.0), np.float64(0.0), np.float64(0.0), np.float64(0.0), np.float64(0.0)] | ['a6caf9', '77d82a', '87e0d5']
+scenario: item missing from the catalogue (last_round ranking, k=1 after dropping):
+   drop []: on 100.0  win|on  48.7  LB 48.70 (1.59)
+   drop ['87e0d5']: on  99.7  win|on  48.1  LB 48.01 (1.81)
+   drop ['78e6cd']: on  85.0  win|on  20.9  LB 17.80 (0.91)
+   drop ['87e0d5', '78e6cd']: on  85.0  win|on  16.7  LB 14.16 (1.00)
+   restricted to items valid the whole round: on 99.7 LB 48.01
+   top-10 last_round: valid_to day [('87e0d5', 1.13), ('78e6cd', 5.0), ('b34042', 3.88), ('77d82a', 5.0), ('a6caf9', 5.0), ('ab280a', 5.0), ('3e94ad', 5.0), ('3e0e37', 5.0), ('4e97be', 5.0), ('d3c9c2', 5.0)]
+   k=1 by slate size (n, win%): [(np.int64(3), 1347, np.float64(58.0)), (np.int64(4), 2551, np.float64(43.8))]
+   k=1 by user row index 0,1-2,3-5,6-9,10-14: [np.float64(26.8), np.float64(33.7), np.float64(44.3), np.float64(56.5), np.float64(71.6)]
+
+===== round-3 candidates (history = feedback + round-2 labels). alive = valid_to == end of round 2 in the round-2 catalogue
+                    last_round: [('78e6cd', 3674, 'alive'), ('3e94ad', 2313, 'alive'), ('46987b', 1764, 'alive'), ('b34042', 1650, 'EXPIRED'), ('87e0d5', 812, 'EXPIRED'), ('77d82a', 574, 'alive')]
+                      last_day: [('78e6cd', 3674, 'alive'), ('3e94ad', 2313, 'alive'), ('46987b', 1764, 'alive'), ('a6caf9', 500, 'alive'), ('77d82a', 574, 'alive'), ('4e97be', 315, 'alive')]
+                       last_2d: [('78e6cd', 3674, 'alive'), ('3e94ad', 2313, 'alive'), ('46987b', 1764, 'alive'), ('77d82a', 574, 'alive'), ('a6caf9', 500, 'alive'), ('b34042', 1650, 'EXPIRED')]
+                      all_time: [('78e6cd', 3674, 'alive'), ('87e0d5', 812, 'EXPIRED'), ('3e94ad', 2313, 'alive'), ('b34042', 1650, 'EXPIRED'), ('46987b', 1764, 'alive'), ('77d82a', 574, 'alive')]
+                       last_7d: [('78e6cd', 3674, 'alive'), ('3e94ad', 2313, 'alive'), ('87e0d5', 812, 'EXPIRED'), ('b34042', 1650, 'EXPIRED'), ('46987b', 1764, 'alive'), ('77d82a', 574, 'alive')]
+             new_in_last_round: [('78e6cd', 3674, 'alive'), ('3e94ad', 2313, 'alive'), ('b34042', 1650, 'EXPIRED'), ('87e0d5', 812, 'EXPIRED'), ('46987b', 1764, 'alive')]
+         cold_state_last_round: [('b34042', 1650, 'EXPIRED'), ('78e6cd', 3674, 'alive'), ('3e94ad', 2313, 'alive'), ('87e0d5', 812, 'EXPIRED'), ('46987b', 1764, 'alive'), ('051eae', 66, 'alive')]
+        first_event_last_round: [('b34042', 1650, 'EXPIRED'), ('78e6cd', 3674, 'alive'), ('87e0d5', 812, 'EXPIRED'), ('3e94ad', 2313, 'alive')]
+           last_day_cold_state: [('78e6cd', 3674, 'alive'), ('051eae', 66, 'alive'), ('ad98ca', 74, 'alive'), ('d91549', 39, 'alive'), ('46987b', 1764, 'alive'), ('77d82a', 574, 'alive')]
+    ctr_last_round_shows>=1000: [('4e97be', 315, 'alive'), ('ab280a', 314, 'alive'), ('77d82a', 574, 'alive'), ('78e6cd', 3674, 'alive'), ('a6caf9', 500, 'alive'), ('87e0d5', 812, 'EXPIRED')]
+      ctr_last_round_shows>=50: [('d3c508', 32, 'alive'), ('0458c4', 30, 'alive'), ('be8939', 29, 'alive'), ('d73f8e', 36, 'alive'), ('aa152b', 30, 'alive'), ('6e362e', 24, 'alive')]
+           cold_ctr_shows>=300: [('87e0d5', 812, 'EXPIRED'), ('78e6cd', 3674, 'alive'), ('b34042', 1650, 'EXPIRED'), ('3e94ad', 2313, 'alive'), ('46987b', 1764, 'alive')]
+new users of round 2: their clicks by day (top-4 items share of new-user clicks):
+   day 0 1256 [('87e0d5', 30.0), ('78e6cd', 27.1), ('3e94ad', 23.0), ('b34042', 19.8)]
+   day 1 839 [('78e6cd', 47.8), ('3e94ad', 25.9), ('b34042', 19.0), ('87e0d5', 4.8)]
+   day 2 684 [('78e6cd', 56.3), ('3e94ad', 21.2), ('b34042', 12.7), ('46987b', 9.8)]
+   day 3 588 [('78e6cd', 62.6), ('3e94ad', 17.7), ('46987b', 10.0), ('b34042', 9.7)]
+   day 4 532 [('78e6cd', 70.9), ('3e94ad', 17.1), ('46987b', 12.0)]
+ALL users round 2: clicks by day top-4 share:
+   day 0 8524 [('3e94ad', 9.0), ('b34042', 8.8), ('87e0d5', 8.5), ('78e6cd', 6.9)]
+   day 1 6813 [('78e6cd', 10.9), ('3e94ad', 7.6), ('b34042', 6.2), ('46987b', 5.4)]
+   day 2 6410 [('78e6cd', 12.0), ('3e94ad', 6.5), ('46987b', 5.4), ('b34042', 4.3)]
+   day 3 6164 [('78e6cd', 12.9), ('3e94ad', 5.1), ('46987b', 4.6), ('b34042', 3.4)]
+   day 4 6021 [('78e6cd', 13.0), ('3e94ad', 4.9), ('46987b', 4.9), ('a6caf9', 2.9)]

@@ -1,0 +1,51 @@
+COLD (known, no valid past click): rows 3370 (4.49%), users 273, click rate 22.7%, clicked rows 764 (2.25% of clicked)
+  never clicked anything: rows 2070, clicked 496; had clicks, none valid now: rows 1300, clicked 268
+  of the expired-click rows: favourite never in the round catalogue 12.0%, expired mid-round 88.0%; cold rows by day [447, 649, 721, 697, 856]
+  mean slate size 4.70; size-1 share 0.0%
+ [ALL cold] n 764
+                             ours as submitted (lane-A model): on 100.0  win|on  22.6  LB 22.64 (2.52)  h0/h1 23.2/22.1
+              new-user item (top last-round clicks valid now): on   0.0  win|on   0.0  LB  0.00 (0.00)  h0/h1 0.0/0.0
+               top last-round clicks never shown to this user: on  63.6  win|on  24.9  LB 15.84 (2.27)  h0/h1 16.8/15.0
+           top last-round clicks shown < 3 times to this user: on  69.9  win|on  19.1  LB 13.35 (1.76)  h0/h1 13.5/13.2
+              top smoothed CTR (top-60 by clicks) never shown: on 100.0  win|on  11.1  LB 11.13 (1.74)  h0/h1 8.6/13.5
+             co-click substitute (users who clicked my items): on  43.8  win|on  27.5  LB 12.04 (1.99)  h0/h1 14.1/10.2
+                valid item shown to the user the fewest times: on  47.4  win|on  22.7  LB 10.73 (2.04)  h0/h1 10.3/11.2
+     most present items: (item, presence%, win|present%, last-round click rank) [('3e94ad', 100.0, 25.3, 7), ('46987b', 100.0, 11.1, 30), ('b34042', 72.3, 17.0, 3), ('a6caf9', 23.7, 35.4, 5), ('ad98ca', 20.4, 21.8, 78), ('761766', 16.5, 23.8, 19)]
+     hindsight best single item: ('3e94ad', 25.3)
+ [never clicked] n 496
+                             ours as submitted (lane-A model): on 100.0  win|on  24.0  LB 23.99 (3.19)  h0/h1 25.2/22.6
+              new-user item (top last-round clicks valid now): on   0.0  win|on   0.0  LB  0.00 (0.00)  h0/h1 0.0/0.0
+               top last-round clicks never shown to this user: on  66.1  win|on  27.4  LB 18.15 (3.04)  h0/h1 18.8/17.4
+           top last-round clicks shown < 3 times to this user: on  71.0  win|on  19.9  LB 14.11 (2.25)  h0/h1 15.4/12.6
+              top smoothed CTR (top-60 by clicks) never shown: on 100.0  win|on  11.7  LB 11.69 (2.03)  h0/h1 9.8/13.9
+             co-click substitute (users who clicked my items): on  66.1  win|on  27.4  LB 18.15 (3.04)  h0/h1 18.8/17.4
+                valid item shown to the user the fewest times: on  43.8  win|on  24.0  LB 10.48 (2.45)  h0/h1 10.9/10.0
+     most present items: (item, presence%, win|present%, last-round click rank) [('3e94ad', 100.0, 26.0, 7), ('46987b', 100.0, 11.7, 30), ('b34042', 78.6, 18.5, 3), ('a6caf9', 26.4, 27.5, 5), ('ad98ca', 15.9, 19.0, 78), ('761766', 13.5, 22.4, 19)]
+     hindsight best single item: ('3e94ad', 26.0)
+ [expired clicks] n 268
+                             ours as submitted (lane-A model): on 100.0  win|on  20.1  LB 20.15 (3.92)  h0/h1 18.3/21.3
+              new-user item (top last-round clicks valid now): on   0.0  win|on   0.0  LB  0.00 (0.00)  h0/h1 0.0/0.0
+               top last-round clicks never shown to this user: on  59.0  win|on  19.6  LB 11.57 (2.96)  h0/h1 11.5/11.6
+           top last-round clicks shown < 3 times to this user: on  67.9  win|on  17.6  LB 11.94 (2.68)  h0/h1 8.7/14.0
+              top smoothed CTR (top-60 by clicks) never shown: on 100.0  win|on  10.1  LB 10.07 (2.49)  h0/h1 5.8/12.8
+             co-click substitute (users who clicked my items): on   2.6  win|on  28.6  LB  0.75 (0.54)  h0/h1 1.9/0.0
+                valid item shown to the user the fewest times: on  54.1  win|on  20.7  LB 11.19 (3.24)  h0/h1 8.7/12.8
+     most present items: (item, presence%, win|present%, last-round click rank) [('3e94ad', 100.0, 23.9, 7), ('46987b', 100.0, 10.1, 30), ('b34042', 60.4, 13.6, 3), ('ad98ca', 28.7, 24.7, 78), ('761766', 22.0, 25.4, 19), ('a6caf9', 18.7, 56.0, 5)]
+     hindsight best single item: ('3e94ad', 23.9)
+
+STALE WARM (last feedback event >= 5 days before the round = pre-round only): clicked rows 2799 (8.25% of clicked), users 312; valid past clicks per row mean 5.16; m2 pick clicks==1 share 98.4%
+                                 m2 (clicks, tie most recent): on 100.0  win|on  35.0  LB 34.98 (1.87)  h0/h1 35.3/34.6
+                                                            D: on 100.0  win|on  35.0  LB 35.01 (1.87)  h0/h1 35.3/34.6
+                      clicks, tie -> global last-round clicks: on  79.7  win|on  35.1  LB 27.97 (1.84)  h0/h1 29.0/26.8
+                clicks, tie -> global last-round smoothed CTR: on  92.8  win|on  33.2  LB 30.80 (1.96)  h0/h1 27.8/34.3
+                  clicks, tie -> global all-time smoothed CTR: on  91.2  win|on  35.0  LB 31.94 (1.93)  h0/h1 28.1/36.4
+                                  clicks, tie -> OLDEST click: on  54.6  win|on  35.1  LB 19.15 (1.73)  h0/h1 16.9/21.7
+                                 raw clicks/shows, tie recent: on 100.0  win|on  35.0  LB 34.98 (1.88)  h0/h1 35.3/34.6
+                                                new-user item: on   0.1  win|on  25.0  LB  0.04 (0.04)  h0/h1 0.1/0.0
+                                            ours as submitted: on 100.0  win|on  35.0  LB 35.05 (1.80)  h0/h1 34.3/36.0
+     valid past clicks 1.0: n 66 m2 win 93.9 slate 2.08
+     valid past clicks 2.0: n 238 m2 win 47.9 slate 2.90
+     valid past clicks 3.0: n 422 m2 win 42.2 slate 3.09
+     valid past clicks 4.0: n 2073 m2 win 30.1 slate 3.76
+ users new in round 1 (r1 only): clicked rows 3626 (10.7%), m2 45.8 D 50.9 R1 49.6 differ 17.1% slate 3.66
+ r1 + pre: clicked rows 22844 (67.3%), m2 48.7 D 54.2 R1 54.2 differ 26.5% slate 3.09

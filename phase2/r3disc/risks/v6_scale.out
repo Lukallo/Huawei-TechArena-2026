@@ -1,0 +1,22 @@
+round 1 official 27.17
+  micro over clicked slates 24.9 | macro over users (users with >=1 click) 24.83 | macro over days 24.78 | wins / all rows 10.49 | macro users, all 5000 (0 if no click) 23.67
+  excluding size-1 slates 24.9 | only slates with >=3 items 24.06 | ours on slate (clicked rows) 99.99 | ours on slate (all rows) 99.99
+  known users only 22.5 | new only 41.55 | first half of round (day<=1) 28.18 | days 2-4 22.54 | hash halves [np.float64(24.19), np.float64(25.62)]
+  P(click on ours | ours shown) over ALL rows incl. no-click 10.49 | clicked rows 31587 rows 75000
+    days [0,1) 30.88    days [0,2) 28.18    days [0,3) 26.67    days [1,5) 23.30    days [2,5) 22.54    days [3,5) 22.08    days [4,5) 21.03
+round 2 official 48.53
+  micro over clicked slates 42.4 | macro over users (users with >=1 click) 47.67 | macro over days 42.61 | wins / all rows 19.18 | macro users, all 5000 (0 if no click) 46.25
+  excluding size-1 slates 33.21 | only slates with >=3 items 27.92 | ours on slate (clicked rows) 100.0 | ours on slate (all rows) 100.0
+  known users only 45.72 | new only 16.82 | first half of round (day<=1) 40.97 | days 2-4 43.58 | hash halves [np.float64(42.35), np.float64(42.44)]
+  P(click on ours | ours shown) over ALL rows incl. no-click 19.18 | clicked rows 33932 rows 75000
+    days [0,1) 39.52    days [0,2) 40.97    days [0,3) 41.41    days [1,5) 43.36    days [2,5) 43.58    days [3,5) 44.15    days [4,5) 43.71
+
+round 2: carried items 7448 expire mid-round 0.0842
+  round-1 clicks [0,1): n 5130 expire 8.5%
+  round-1 clicks [1,5): n 1040 expire 9.0%
+  round-1 clicks [5,20): n 1042 expire 7.0%
+  round-1 clicks [20,100): n 224 expire 10.3%
+  round-1 clicks [100,1000000000.0): n 12 expire 16.7%
+  top-30 by round-1 clicks: expired in round 2: 4 of 30; top-10: 2 ; expiry days of those: [1.13, 3.88, 3.67, 0.02]
+round 1: items valid from start 7298 expire mid-round 0.0504 ; top-30 by pre-round clicks expired: 2
+assumed round-3 mid-round expiry base rate per carried item: 0.084 (r2) / 0.05 (r1)

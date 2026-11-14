@@ -1,0 +1,32 @@
+events 249998 users 6604 events/user max 50 q50 35.0
+clicks per user: max 42 q50/q90/q99 [13.0, 25.0, 34.0] ; users with > 50 clicks (pipeline hist_len = 50): 0 ; > 40: 4
+distinct displayed items per user q50/q99/max [68.0, 81.0, 98.0]
+
+[all known users] n 6604: warm 95.4%, cold 4.6% (never clicked 1.7%, all clicks expired 2.9%)
+   all-time favourite no longer alive: 15.6% of users
+   warm: D != m2 10.9%, R1 != m2 12.5%, D != R1 5.1%, A != m2 8.9%; top-click margin 0: 17.7%, 1: 17.2%, >=3: 53.9%; one valid past click only 13.8%
+   warm: last event age (days before round 3) <1: 73.6%, 1-5: 2.5%, 5-10 (round 1): 14.7%, >=10 (pre-round): 9.3%
+   m2 pick concentration: top-5 items [('78e6cd', 13.4), ('3e94ad', 6.0), ('46987b', 3.3), ('77d82a', 2.0), ('a6caf9', 1.8)] distinct picks 2284
+   D pick concentration: top-5 items [('78e6cd', 11.9), ('3e94ad', 6.0), ('46987b', 3.7), ('a6caf9', 1.8), ('77d82a', 1.8)] distinct picks 2417
+
+[users in round-2 x_pred] n 5000: warm 95.8%, cold 4.2% (never clicked 1.3%, all clicks expired 2.9%)
+   all-time favourite no longer alive: 14.5% of users
+   warm: D != m2 9.9%, R1 != m2 11.9%, D != R1 5.6%, A != m2 7.8%; top-click margin 0: 8.1%, 1: 16.1%, >=3: 63.9%; one valid past click only 15.3%
+   warm: last event age (days before round 3) <1: 96.8%, 1-5: 3.2%, 5-10 (round 1): 0.0%, >=10 (pre-round): 0.0%
+   m2 pick concentration: top-5 items [('78e6cd', 14.8), ('3e94ad', 7.6), ('46987b', 4.3), ('77d82a', 2.1), ('a6caf9', 2.0)] distinct picks 1867
+   D pick concentration: top-5 items [('78e6cd', 13.4), ('3e94ad', 7.5), ('46987b', 4.8), ('a6caf9', 2.1), ('77d82a', 2.0)] distinct picks 1970
+
+[known users NOT in round-2 x_pred] n 1604: warm 94.2%, cold 5.8% (never clicked 2.8%, all clicks expired 3.0%)
+   all-time favourite no longer alive: 19.1% of users
+   warm: D != m2 14.2%, R1 != m2 14.4%, D != R1 3.6%, A != m2 12.3%; top-click margin 0: 48.0%, 1: 20.8%, >=3: 22.1%; one valid past click only 9.0%
+   warm: last event age (days before round 3) <1: 0.0%, 1-5: 0.0%, 5-10 (round 1): 61.4%, >=10 (pre-round): 38.6%
+   m2 pick concentration: top-5 items [('78e6cd', 9.1), ('77d82a', 1.5), ('a6caf9', 1.0), ('3e94ad', 0.8), ('ab280a', 0.7)] distinct picks 975
+   D pick concentration: top-5 items [('78e6cd', 7.2), ('77d82a', 1.3), ('ab280a', 1.0), ('3e94ad', 1.0), ('a6caf9', 1.0)] distinct picks 1019
+
+known users who never clicked: 110; shown 78e6cd >= 5 times without a click: 87.3%; never shown it: 12.7%
+all known users: shown 78e6cd at least once 86.0%, clicked it 29.6%
+  78e6cd: alive at end of round 2 True; users with D pick = it 750, m2 pick 847
+  3e94ad: alive at end of round 2 True; users with D pick = it 376, m2 pick 375
+  46987b: alive at end of round 2 True; users with D pick = it 232, m2 pick 207
+  77d82a: alive at end of round 2 True; users with D pick = it 114, m2 pick 123
+  a6caf9: alive at end of round 2 True; users with D pick = it 116, m2 pick 111

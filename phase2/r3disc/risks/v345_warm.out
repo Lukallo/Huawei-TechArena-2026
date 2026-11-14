@@ -1,0 +1,121 @@
+
+================ T=0 (realised: state = round-2 feedback) rows 75000, clicked 33932; warm clicked 29269 (86.3%), cold 2.25%, new 11.49%
+[V3] rule levels on warm clicked rows (LB, on-slate%): {'m2': (np.float64(47.04), np.float64(100.0)), 'D': (np.float64(51.92), np.float64(99.8)), 'R1': (np.float64(51.83), np.float64(99.8)), 'A': (np.float64(51.7), np.float64(99.9))} ours 46.32
+[V3] edge vs a rival playing X on warm clicked rows (LB diff, user-bootstrap SE):  D-m2 +4.88 (0.43) | R1-m2 +4.79 (0.43) | D-R1 +0.09 (0.20) | A-m2 +4.65 (0.41)
+     D != m2: 22.9% of warm clicked rows (20.5% of all warm rows); D on slate 99.1%, m2 on slate 100.0%; both on: n 6639, D wins 41.1 vs m2 19.4; neither wins 39.4
+     R1 != m2: 22.9% of warm clicked rows (20.6% of all warm rows); R1 on slate 99.3%, m2 on slate 100.0%; both on: n 6652, R1 wins 41.7 vs m2 20.6; neither wins 37.7
+     D != R1: 6.1% of warm clicked rows (5.0% of all warm rows); D on slate 98.2%, R1 on slate 98.8%; both on: n 1725, D wins 32.7 vs R1 30.8; neither wins 36.5
+     all three agree: 74.1% of warm clicked rows, pick wins 56.2%, mean slate 2.84; slate size 1 share 21.5%
+     D pick by slate size (n, win%): [(1, 4668, np.float64(100.0)), (2, 6119, np.float64(58.9)), (3, 6291, np.float64(44.3)), (4, 5885, np.float64(37.5)), (5, 4106, np.float64(32.0)), (6, 2200, np.float64(28.0))]
+[V4] by day: n, m2 LB, D LB, D-m2, D on%, D!=m2 share
+     day 0 (horizon 0): n 7106 m2 43.3 D 49.0 D-m2 +5.69 (0.47) R1-m2 +5.64 (0.48) D on 99.6 differ 20.3
+     day 1 (horizon 1): n 5827 m2 47.5 D 52.2 D-m2 +4.70 (0.58) R1-m2 +4.51 (0.61) D on 99.7 differ 22.6
+     day 2 (horizon 2): n 5588 m2 47.5 D 51.6 D-m2 +4.04 (0.62) R1-m2 +4.31 (0.62) D on 99.9 differ 23.9
+     day 3 (horizon 3): n 5452 m2 49.7 D 54.2 D-m2 +4.48 (0.68) R1-m2 +4.46 (0.68) D on 100.0 differ 23.6
+     day 4 (horizon 4): n 5296 m2 48.3 D 53.6 D-m2 +5.27 (0.76) R1-m2 +4.78 (0.77) D on 99.9 differ 24.8
+[V4] by user staleness at the state cut (days since the user's last feedback event):
+     stale [0,0.5) d: n 20563 (70.3%) m2 47.8 D 53.0 D-m2 +5.28 (0.53) R1-m2 +5.07 (0.54) differ 24.0
+     stale [0.5,1) d: n 4869 (16.6%) m2 50.5 D 56.6 D-m2 +6.12 (1.34) R1-m2 +5.98 (1.30) differ 30.8
+     stale [1,2) d: n 1024 (3.5%) m2 49.1 D 53.4 D-m2 +4.30 (2.17) R1-m2 +6.54 (2.65) differ 22.0
+     stale [5,99) d: n 2799 (9.6%) m2 35.0 D 35.0 D-m2 +0.04 (0.04) R1-m2 +0.04 (0.04) differ 0.8
+[V4] by age of the last click on the m2 pick (days before the cut) x day group: m2 win% / D win% (n)
+     age [0,1):  days[0,1) 54.8/57.9 (3432)  days[1,3) 60.1/62.1 (5251)  days[3,5) 59.9/62.0 (4678)
+     age [1,2):  days[0,1) 39.3/45.9 (1397)  days[1,3) 42.6/48.2 (2180)  days[3,5) 47.9/51.5 (2101)
+     age [2,5):  days[0,1) 23.8/37.0 (1452)  days[1,3) 34.1/42.1 (2551)  days[3,5) 39.4/49.5 (2564)
+     age [5,99):  days[0,1) 36.4/38.4 (825)  days[1,3) 33.0/37.5 (1433)  days[3,5) 31.8/38.1 (1405)
+[V4] by exposures since last click on the m2 pick: since, n, m2 win, D win
+     [(0.0, 12977, '57.2', '58.3'), (1.0, 4006, '55.2', '57.6'), (2.0, 2412, '47.8', '50.4'), (3.0, 1598, '43.9', '49.9'), (4.0, 1516, '36.6', '44.0'), (5.0, 1161, '30.6', '37.0'), (6.0, 916, '30.7', '41.8'), (7.0, 774, '31.3', '40.7'), (8.0, 3909, '21.7', '38.7')]
+[V5] rows of users with a valid favourite at the cut: 62775; favourite expired by the row: 8579 (13.67%), users 875 of 4185; by day [0.82, 12.77, 16.2, 17.6, 21.08]
+     after expiry: still warm (next-best past click) 86.4% of those rows, became cold 13.6%
+     next-best after expiry, clicked rows n 3508 (10.34% of all clicked): m2 on 100.0 win 41.0; D on 100.0 win 49.8; ours 39.7
+     same users BEFORE expiry: n 2152 m2 win 41.4 (users without expiry: 48.5); click rate after expiry 43.5 vs before 47.3
+     cost of NOT switching at expiry (offer scores 0): 4.24 points of total; cost of expiry itself vs no-expiry users: 0.77
+     PIPELINE CHECK (submitted round-2 offers): valid at row time 100.000%; on rows after the favourite expired, our offer == expired favourite: 0 of 8579; before expiry ours == favourite 97.0%
+     users whose all-time favourite is not in the round catalogue: rows 1620 (2.16% of rows), of which warm 90.4% cold 9.6%; warm clicked m2 win 38.2 vs other warm 47.3
+
+================ T=1 (emulation: state += round-2 events before day 1) rows 59869, clicked 25408; warm clicked 24546 (96.6%), cold 2.94%, new 0.46%
+[V3] rule levels on warm clicked rows (LB, on-slate%): {'m2': (np.float64(58.4), np.float64(99.5)), 'D': (np.float64(60.63), np.float64(97.6)), 'R1': (np.float64(60.85), np.float64(97.1)), 'A': (np.float64(60.32), np.float64(97.9))} ours 44.48
+[V3] edge vs a rival playing X on warm clicked rows (LB diff, user-bootstrap SE):  D-m2 +2.22 (0.40) | R1-m2 +2.45 (0.45) | D-R1 -0.22 (0.21) | A-m2 +1.92 (0.38)
+     D != m2: 15.9% of warm clicked rows (15.0% of all warm rows); D on slate 87.5%, m2 on slate 100.0%; both on: n 3408, D wins 47.9 vs m2 26.5; neither wins 25.5
+     R1 != m2: 20.4% of warm clicked rows (18.4% of all warm rows); R1 on slate 87.8%, m2 on slate 99.8%; both on: n 4396, R1 wins 47.2 vs m2 28.2; neither wins 24.6
+     D != R1: 6.2% of warm clicked rows (5.0% of all warm rows); D on slate 96.9%, R1 on slate 89.3%; both on: n 1330, D wins 32.9 vs R1 41.1; neither wins 25.9
+     all three agree: 78.8% of warm clicked rows, pick wins 66.1%, mean slate 3.13; slate size 1 share 17.2%
+     D pick by slate size (n, win%): [(1, 3344, np.float64(99.6)), (2, 4446, np.float64(63.1)), (3, 5783, np.float64(58.2)), (4, 5835, np.float64(55.0)), (5, 3283, np.float64(43.0)), (6, 1855, np.float64(40.8))]
+[V4] by day: n, m2 LB, D LB, D-m2, D on%, D!=m2 share
+     day 1 (horizon 0): n 6591 m2 58.9 D 61.0 D-m2 +2.12 (0.49) R1-m2 +2.81 (0.57) D on 97.6 differ 14.4
+     day 2 (horizon 1): n 6220 m2 58.9 D 61.2 D-m2 +2.28 (0.49) R1-m2 +2.19 (0.55) D on 97.5 differ 15.5
+     day 3 (horizon 2): n 5985 m2 58.5 D 60.9 D-m2 +2.41 (0.62) R1-m2 +2.46 (0.68) D on 97.6 differ 16.5
+     day 4 (horizon 3): n 5750 m2 57.2 D 59.3 D-m2 +2.09 (0.58) R1-m2 +2.31 (0.68) D on 97.6 differ 17.2
+[V4] by user staleness at the state cut (days since the user's last feedback event):
+     stale [0,0.5) d: n 18961 (77.2%) m2 59.5 D 61.4 D-m2 +1.87 (0.41) R1-m2 +1.94 (0.47) differ 14.6
+     stale [0.5,1) d: n 4735 (19.3%) m2 55.8 D 58.1 D-m2 +2.37 (1.02) R1-m2 +3.06 (1.11) differ 18.0
+     stale [1,2) d: n 760 (3.1%) m2 47.9 D 58.9 D-m2 +11.05 (3.67) R1-m2 +12.11 (3.76) differ 33.9
+[V4] by age of the last click on the m2 pick (days before the cut) x day group: m2 win% / D win% (n)
+     age [0,1):  days[1,2) 64.8/65.6 (4795)  days[2,3) 65.7/66.8 (4484)  days[3,5) 63.8/64.4 (8189)
+     age [1,2):  days[1,2) 50.9/52.0 (879)  days[2,3) 47.9/48.9 (814)  days[3,5) 47.0/50.0 (1559)
+     age [2,5):  days[1,2) 36.0/46.1 (798)  days[2,3) 36.5/45.1 (791)  days[3,5) 42.6/51.5 (1639)
+     age [5,99):  days[1,2) 31.9/39.5 (119)  days[2,3) 29.0/42.0 (131)  days[3,5) 38.8/44.8 (348)
+[V4] by exposures since last click on the m2 pick: since, n, m2 win, D win
+     [(0.0, 11193, '67.6', '68.1'), (1.0, 4914, '60.4', '61.0'), (2.0, 2417, '53.3', '55.2'), (3.0, 1389, '50.0', '55.5'), (4.0, 916, '49.5', '52.3'), (5.0, 731, '42.0', '45.0'), (6.0, 505, '42.2', '45.3'), (7.0, 477, '36.3', '48.6'), (8.0, 2004, '33.9', '44.1')]
+[V5] rows of users with a valid favourite at the cut: 57722; favourite expired by the row: 9070 (15.71%), users 1088 of 4831; by day [10.86, 13.88, 15.55, 22.55]
+     after expiry: still warm (next-best past click) 72.1% of those rows, became cold 27.9%
+     next-best after expiry, clicked rows n 2873 (11.31% of all clicked): m2 on 99.4 win 46.7; D on 95.6 win 51.1; ours 36.1
+     same users BEFORE expiry: n 1341 m2 win 49.4 (users without expiry: 60.6); click rate after expiry 37.5 vs before 34.6
+     cost of NOT switching at expiry (offer scores 0): 5.29 points of total; cost of expiry itself vs no-expiry users: 1.57
+
+================ T=2 (emulation: state += round-2 events before day 2) rows 44885, clicked 18595; warm clicked 18304 (98.4%), cold 1.54%, new 0.02%
+[V3] rule levels on warm clicked rows (LB, on-slate%): {'m2': (np.float64(64.11), np.float64(99.5)), 'D': (np.float64(65.01), np.float64(97.7)), 'R1': (np.float64(64.94), np.float64(97.5)), 'A': (np.float64(64.81), np.float64(98.5))} ours 44.14
+[V3] edge vs a rival playing X on warm clicked rows (LB diff, user-bootstrap SE):  D-m2 +0.90 (0.34) | R1-m2 +0.83 (0.39) | D-R1 +0.07 (0.26) | A-m2 +0.70 (0.32)
+     D != m2: 11.7% of warm clicked rows (11.6% of all warm rows); D on slate 84.8%, m2 on slate 100.0%; both on: n 1811, D wins 46.3 vs m2 29.2; neither wins 24.5
+     R1 != m2: 16.6% of warm clicked rows (15.5% of all warm rows); R1 on slate 87.5%, m2 on slate 99.9%; both on: n 2653, R1 wins 45.3 vs m2 32.8; neither wins 22.0
+     D != R1: 6.8% of warm clicked rows (5.7% of all warm rows); D on slate 95.4%, R1 on slate 91.2%; both on: n 1084, D wins 39.9 vs R1 41.6; neither wins 18.5
+     all three agree: 82.6% of warm clicked rows, pick wins 70.3%, mean slate 3.25; slate size 1 share 15.6%
+     D pick by slate size (n, win%): [(1, 2373, np.float64(99.3)), (2, 3164, np.float64(66.6)), (3, 4296, np.float64(62.8)), (4, 4575, np.float64(62.3)), (5, 2451, np.float64(49.5)), (6, 1445, np.float64(46.9))]
+[V4] by day: n, m2 LB, D LB, D-m2, D on%, D!=m2 share
+     day 2 (horizon 0): n 6339 m2 64.7 D 66.0 D-m2 +1.31 (0.39) R1-m2 +1.55 (0.48) D on 98.1 differ 10.6
+     day 3 (horizon 1): n 6095 m2 64.8 D 65.2 D-m2 +0.39 (0.47) R1-m2 +0.41 (0.56) D on 97.6 differ 11.9
+     day 4 (horizon 2): n 5870 m2 62.8 D 63.7 D-m2 +0.97 (0.47) R1-m2 +0.49 (0.55) D on 97.5 differ 12.6
+[V4] by user staleness at the state cut (days since the user's last feedback event):
+     stale [0,0.5) d: n 13982 (76.4%) m2 65.1 D 65.5 D-m2 +0.49 (0.36) R1-m2 +0.34 (0.45) differ 10.8
+     stale [0.5,1) d: n 3402 (18.6%) m2 61.0 D 63.6 D-m2 +2.59 (0.84) R1-m2 +2.53 (1.02) differ 14.9
+     stale [1,2) d: n 911 (5.0%) m2 61.6 D 61.7 D-m2 +0.11 (1.27) R1-m2 +1.21 (1.88) differ 11.6
+[V4] by age of the last click on the m2 pick (days before the cut) x day group: m2 win% / D win% (n)
+     age [0,1):  days[2,3) 69.8/70.0 (4500)  days[3,5) 69.6/69.6 (8299)
+     age [1,2):  days[2,3) 59.0/61.1 (1181)  days[3,5) 55.4/57.1 (2204)
+     age [2,5):  days[2,3) 40.9/48.9 (562)  days[3,5) 42.3/46.4 (1138)
+     age [5,99):  days[2,3) 36.5/37.5 (96)  days[3,5) 46.6/47.5 (324)
+[V4] by exposures since last click on the m2 pick: since, n, m2 win, D win
+     [(0.0, 8492, '72.6', '72.5'), (1.0, 3630, '63.1', '63.8'), (2.0, 1925, '63.5', '65.1'), (3.0, 1097, '57.0', '58.2'), (4.0, 779, '49.7', '53.7'), (5.0, 547, '52.8', '53.9'), (6.0, 413, '40.4', '47.2'), (7.0, 291, '43.3', '45.7'), (8.0, 1130, '40.8', '44.1')]
+[V5] rows of users with a valid favourite at the cut: 42988; favourite expired by the row: 2106 (4.90%), users 524 of 4797; by day [0.82, 2.91, 10.93]
+     after expiry: still warm (next-best past click) 70.9% of those rows, became cold 29.1%
+     next-best after expiry, clicked rows n 648 (3.48% of all clicked): m2 on 99.2 win 46.5; D on 93.1 win 47.8; ours 38.4
+     same users BEFORE expiry: n 754 m2 win 52.5 (users without expiry: 65.3); click rate after expiry 35.0 vs before 28.5
+     cost of NOT switching at expiry (offer scores 0): 1.62 points of total; cost of expiry itself vs no-expiry users: 0.66
+
+================ T=3 (emulation: state += round-2 events before day 3) rows 29840, clicked 12185; warm clicked 12074 (99.1%), cold 0.91%, new 0.00%
+[V3] rule levels on warm clicked rows (LB, on-slate%): {'m2': (np.float64(66.66), np.float64(99.3)), 'D': (np.float64(67.28), np.float64(97.7)), 'R1': (np.float64(66.69), np.float64(97.2)), 'A': (np.float64(66.7), np.float64(98.4))} ours 44.48
+[V3] edge vs a rival playing X on warm clicked rows (LB diff, user-bootstrap SE):  D-m2 +0.61 (0.31) | R1-m2 +0.02 (0.41) | D-R1 +0.59 (0.26) | A-m2 +0.03 (0.31)
+     D != m2: 9.5% of warm clicked rows (10.2% of all warm rows); D on slate 82.6%, m2 on slate 99.9%; both on: n 947, D wins 48.3 vs m2 30.4; neither wins 21.3
+     R1 != m2: 14.7% of warm clicked rows (14.3% of all warm rows); R1 on slate 84.9%, m2 on slate 99.8%; both on: n 1507, R1 wins 45.3 vs m2 36.1; neither wins 18.6
+     D != R1: 6.2% of warm clicked rows (5.6% of all warm rows); D on slate 96.8%, R1 on slate 88.2%; both on: n 648, D wins 44.8 vs R1 40.1; neither wins 15.1
+     all three agree: 84.9% of warm clicked rows, pick wins 71.7%, mean slate 3.29; slate size 1 share 14.5%
+     D pick by slate size (n, win%): [(1, 1512, np.float64(98.4)), (2, 2078, np.float64(68.5)), (3, 2991, np.float64(67.4)), (4, 2875, np.float64(65.9)), (5, 1628, np.float64(52.3)), (6, 990, np.float64(45.5))]
+[V4] by day: n, m2 LB, D LB, D-m2, D on%, D!=m2 share
+     day 3 (horizon 0): n 6139 m2 67.9 D 68.2 D-m2 +0.24 (0.38) R1-m2 -0.37 (0.47) D on 97.7 differ 9.5
+     day 4 (horizon 1): n 5935 m2 65.4 D 66.4 D-m2 +0.99 (0.41) R1-m2 +0.44 (0.58) D on 97.7 differ 9.5
+[V4] by user staleness at the state cut (days since the user's last feedback event):
+     stale [0,0.5) d: n 9032 (74.8%) m2 66.7 D 67.8 D-m2 +1.06 (0.34) R1-m2 +0.32 (0.47) differ 9.2
+     stale [0.5,1) d: n 2572 (21.3%) m2 66.9 D 66.8 D-m2 -0.12 (0.82) R1-m2 -0.43 (0.93) differ 10.1
+     stale [1,2) d: n 459 (3.8%) m2 64.3 D 60.1 D-m2 -4.14 (2.39) R1-m2 -3.27 (2.52) differ 13.3
+[V4] by age of the last click on the m2 pick (days before the cut) x day group: m2 win% / D win% (n)
+     age [0,1):  days[3,4) 72.8/72.9 (4365)  days[3,5) 71.8/72.0 (8500)
+     age [1,2):  days[3,4) 59.4/59.4 (1117)  days[3,5) 57.8/58.3 (2187)
+     age [2,5):  days[3,4) 49.9/54.4 (557)  days[3,5) 48.9/54.0 (1092)
+     age [5,99):  days[3,4) 50.0/39.0 (100)  days[3,5) 49.8/46.8 (295)
+[V4] by exposures since last click on the m2 pick: since, n, m2 win, D win
+     [(0.0, 5547, '74.4', '74.5'), (1.0, 2433, '67.5', '67.3'), (2.0, 1194, '62.3', '63.7'), (3.0, 797, '55.0', '55.6'), (4.0, 528, '54.7', '58.5'), (5.0, 382, '54.7', '55.8'), (6.0, 284, '59.2', '62.7'), (7.0, 249, '50.2', '51.8'), (8.0, 660, '46.5', '48.8')]
+[V5] rows of users with a valid favourite at the cut: 28876; favourite expired by the row: 1515 (5.25%), users 443 of 4843; by day [1.2, 9.2]
+     after expiry: still warm (next-best past click) 68.0% of those rows, became cold 32.0%
+     next-best after expiry, clicked rows n 412 (3.38% of all clicked): m2 on 99.0 win 46.6; D on 96.6 win 49.8; ours 35.7
+     same users BEFORE expiry: n 321 m2 win 55.5 (users without expiry: 67.7); click rate after expiry 30.4 vs before 27.3
+     cost of NOT switching at expiry (offer scores 0): 1.58 points of total; cost of expiry itself vs no-expiry users: 0.71

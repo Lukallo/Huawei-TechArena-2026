@@ -1,0 +1,88 @@
+== 1. files, config, schema
+[PASS] round_config keys identical to previous round (new: [], gone: [])
+[PASS] /format_version: 3 (previous 3)
+[PASS] /catalog_policy: 'available_in_round_window' (previous 'available_in_round_window')
+[PASS] /n_rows: 75000 (previous 75000)
+[PASS] /x_pred_file: 'x_pred.csv' (previous 'x_pred.csv')
+[PASS] /catalog_file: 'catalog.csv' (previous 'catalog.csv')
+[PASS] /canonical_rule: 'every dataset ships in redundant encodings of one canonical source; if encodings ever disagree, the canonical file wins' (previous 'every dataset ships in redundant encodings of one canonical source; if encodings ever disagree, the canonical file wins')
+[PASS] window [1736812800, 1737244800] starts where the previous one ended (1736812800)
+[PASS] window length 5.0 days (previous 5.0)
+[PASS] same file names as previous round: ['catalog.csv', 'catalog.parquet', 'feedback.jsonl', 'feedback_long.csv', 'feedback_long.parquet', 'round_config.json', 'x_pred.csv', 'x_pred.parquet']
+[PASS] sha256 x_pred.csv
+[PASS] sha256 x_pred.parquet
+[PASS] sha256 catalog.csv
+[PASS] sha256 catalog.parquet
+[PASS] sha256 feedback.jsonl
+[PASS] sha256 feedback_long.csv
+[PASS] sha256 feedback_long.parquet
+[PASS] x_pred columns ['rowid', 'user_id', 'timestamp']
+[PASS] catalog columns ['itemID', 'valid_from', 'valid_to']
+[PASS] x_pred.parquet columns/dtypes ['str', 'str', 'int64'] (previous ['str', 'str', 'int64'])
+[PASS] x_pred.parquet rows == csv rows (75000)
+[PASS] catalog.parquet columns/dtypes ['str', 'int64', 'int64'] (previous ['str', 'int64', 'int64'])
+[PASS] catalog.parquet rows == csv rows (8006)
+[PASS] x_pred timestamps are integer seconds
+[PASS] rowid format r2_000001 (previous r1_000001)
+[PASS] id lengths user {36} item {36}
+== 2. feedback
+[PASS] jsonl key sets {('clicked_item', 'displayed_items', 'event_id', 'timestamp', 'user_id'): 174998}
+[PASS] all feedback before the window (max 1736812799, window start 1736812800); events 174998
+[PASS] event_id unique
+[PASS] clicked item is in displayed items
+[PASS] slates non-empty, no duplicate items
+[PASS] events inside the previous round window: 75000 (expected 75000: one per previous x_pred row)
+[PASS] duplicate (user, timestamp) events: 9 (round 1: 8, round 2: 9)
+[PASS] feedback event set == previous labels event set (174998 vs 174998)
+[PASS] clicks identical to previous labels
+[INFO] previous-round slate size mean 4.74 (round 1: 4.74, round 2: 3.04); click rate 0.421
+== 3. x_pred
+[PASS] rows 75000
+[PASS] rowid unique
+[PASS] users 5000, rows per user 15..15
+[PASS] all row times inside the window
+[PASS] duplicate (user, timestamp) rows: 1 (rounds 1-2: 1 each)
+[PASS] rows sorted by time
+[PASS] rows by day [15131, 14984, 15045, 14764, 15076]
+[PASS] users with NO feedback: 668 (13.4% of rows; round 1: 936 / 18.7%, round 2: 668 / 13.4%) -> the new-user rule covers this share
+[INFO] known users: in previous x_pred 3998 (round 2: 3998); last event < 1 d: 88.8%, 1-5 d: 3.5%, 5-10 d: 7.7%, >= 10 d: 0.0% (stale users: favourite wins ~35 % instead of ~48 %)
+== 4. catalogue
+[PASS] itemID unique (8006 items; previous 7819)
+[PASS] no nulls, valid_from < valid_to
+[PASS] validity clipped to the window (as in rounds 1-2); if not, the meaning of valid_to changed
+[PASS] items expiring mid-round 7.8% (round 1: 4.7%, round 2: 7.8%); items arriving mid-round 7.0% (6.7% / 7.0%; nobody offered one in round 2)
+[PASS] items alive at the end of the previous round carried over: 7448 / 7448 (round 1 -> 2: 7448 / 7448)
+[PASS] items that expired last round and came back: 0
+[PASS] carried items are valid from the window start
+[INFO] validity edges inside the window: 1186
+== 5. new-user item (most-clicked item of the previous round valid at the row time)
+                   last_round: [('87e0d5', 4749, 'valid 0.00-1.13d'), ('78e6cd', 4086, 'valid 0.00-5.00d'), ('b34042', 827, 'valid 0.00-3.88d'), ('77d82a', 656, 'valid 0.00-5.00d'), ('a6caf9', 436, 'valid 0.00-5.00d')]
+                     last_day: [('87e0d5', 654, 'valid 0.00-1.13d'), ('78e6cd', 601, 'valid 0.00-5.00d'), ('b34042', 200, 'valid 0.00-3.88d'), ('3e94ad', 115, 'valid 0.00-5.00d'), ('77d82a', 113, 'valid 0.00-5.00d')]
+         new_users_last_round: [('87e0d5', 1652, 'valid 0.00-1.13d'), ('78e6cd', 1498, 'valid 0.00-5.00d'), ('b34042', 132, 'valid 0.00-3.88d'), ('77d82a', 113, 'valid 0.00-5.00d'), ('a6caf9', 109, 'valid 0.00-5.00d')]
+                     all_time: [('87e0d5', 4774, 'valid 0.00-1.13d'), ('78e6cd', 4107, 'valid 0.00-5.00d'), ('b34042', 847, 'valid 0.00-3.88d'), ('77d82a', 679, 'valid 0.00-5.00d'), ('a6caf9', 457, 'valid 0.00-5.00d')]
+[PASS] all four rankings agree on the top item 87e0d5
+[PASS] top item 87e0d5 is in the catalogue
+[WARN] top item valid for the whole round (valid_to day 1.13); if not, the fallback takes over at expiry
+[PASS] top item had mass exposure last round (74982 shows, 4749 clicks); low-exposure items do not transfer
+       new-user offer over the round (item, from day, last-round clicks, shows): [('87e0d5', 0.0, 4749, 74982), ('78e6cd', 1.13, 4086, 75000)]
+[PASS] every item in that sequence had >= 1000 shows last round
+== 6. known users: state at the round start
+[INFO] rows: warm 82.1% (round 2: 82.1), cold 4.5% (4.5), new 13.4% (13.4)
+[PASS] warm rows where rule D differs from most-clicked: 20.5% (round 2 realised 20.5%; predicted for round 3 ~10%); (c+1)/(s+14) differs 20.6%; D vs (c+1)/(s+14) 5.0%
+[INFO] warm rows after the round-start favourite expired (pipeline must offer the next best): 12.0% (round 2: 11.9% of warm rows)
+[PASS] max clicks of one user in the feedback: 27 (solution.py hist_len = 50 truncates longer histories)
+[INFO] click events on items not in this catalogue: 3.8% (round 1: 0.3%, round 2: 3.8%)
+== 7. submission file
+[PASS] columns ['rowid', 'itemID']
+[PASS] one offer per x_pred row (75000)
+[WARN] same row order as x_pred
+[PASS] every offer is a catalogue item
+[PASS] every offer valid at the row time (100.000%)
+[FAIL] new-user rows offering the most-clicked previous-round item valid at the row: 0.0% of 10020 rows
+[INFO] new-user rows: offered items [('b34042', 7794), ('3e94ad', 2226)]
+[INFO] warm rows: offer == D pick 75.8%, == most-clicked 95.3%, == (c+1)/(s+14) pick 75.8%, a valid past click of the user 100.0%
+[INFO] cold rows (3370): offers the user was already shown >= 3 times without a click: 0.0% (should be ~0); top offers [('3e94ad', 1778), ('b34042', 1592)]
+[INFO] offer concentration: distinct items 1750, top-5 [('b34042', 14.2), ('78e6cd', 11.3), ('3e94ad', 6.2), ('87e0d5', 2.6), ('77d82a', 1.4)]
+[INFO] users whose offer changes within the round: 32.9% (should be about the share of users with an expiring pick; round 2 submitted: 26%)
+
+DONE in 8s: PASS 60, INFO 11, WARN 2, FAIL 1

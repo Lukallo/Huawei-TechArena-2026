@@ -1,0 +1,49 @@
+round_config keys identical: True ; differing values (excl sha): [('/round_id', 1, 2), ('/window[0]', 1736380800, 1736812800), ('/window[1]', 1736812800, 1737244800), ('/files/catalog[0]/rows', 7819, 8006), ('/files/catalog[1]/rows', 7819, 8006), ('/files/feedback[0]/rows', 99998, 174998), ('/files/feedback[1]/rows', 299095, 654443), ('/files/feedback[2]/rows', 299095, 654443)]
+1 x_pred csv cols ['rowid', 'user_id', 'timestamp'] pq cols ['rowid', 'user_id', 'timestamp'] pq dtypes ['str', 'str', 'int64'] pq rows 75000
+1 catalog csv cols ['itemID', 'valid_from', 'valid_to'] pq cols ['itemID', 'valid_from', 'valid_to'] pq dtypes ['str', 'int64', 'int64'] pq rows 7819
+1 feedback_long csv cols ['event_id', 'user_id', 'timestamp', 'itemID', 'clicked'] pq cols ['event_id', 'user_id', 'timestamp', 'itemID', 'clicked'] pq dtypes ['str', 'str', 'int64', 'str', 'int8'] pq rows 299095
+1 jsonl key sets {('clicked_item', 'displayed_items', 'event_id', 'timestamp', 'user_id'): 99998}
+2 x_pred csv cols ['rowid', 'user_id', 'timestamp'] pq cols ['rowid', 'user_id', 'timestamp'] pq dtypes ['str', 'str', 'int64'] pq rows 75000
+2 catalog csv cols ['itemID', 'valid_from', 'valid_to'] pq cols ['itemID', 'valid_from', 'valid_to'] pq dtypes ['str', 'int64', 'int64'] pq rows 8006
+2 feedback_long csv cols ['event_id', 'user_id', 'timestamp', 'itemID', 'clicked'] pq cols ['event_id', 'user_id', 'timestamp', 'itemID', 'clicked'] pq dtypes ['str', 'str', 'int64', 'str', 'int8'] pq rows 654443
+2 jsonl key sets {('clicked_item', 'displayed_items', 'event_id', 'timestamp', 'user_id'): 174998}
+
+== round 1 window [1736380800, 1736812800]
+x_pred rows 75000 users 5000 rows/user {'min': 15.0, '50%': 15.0, 'max': 15.0} dup user-ts 1 dup rowid 0
+  t in window 1.0 rows by day [14838, 15128, 15027, 15019, 14988] sorted by t True rowid sorted True
+  within-user gap between rows (h): q10/50/90 [0.8, 5.4, 17.1] min gap s 0.0 user span days q10/50/90 [3.81, 4.44, 4.82] user first-row day dist [4848, 149, 3]
+  labels matched 1.0 clicked share 0.42116 slate size mean 4.73796
+  feedback events 99998 users 5000 ts range 1736121600 1736380797 by period pre/r1/r2 [99998, 0, 0]
+  dup (user,ts) in feedback 8 clicked not in displayed 0 dup items inside a slate 0 empty slates 0
+  x_pred users with no feedback 936 rows share 0.1872 feedback users not in x_pred 936
+  catalogue 7819 dup itemID 0 vf==W0 0.9334 vt==W1 0.9526 vf<W0 0 vt>W1 0 vf>=vt 0 null 0
+  feedback items 7246 of which in catalogue 7222 ; clicked events whose item is in catalogue 0.9971
+  valid_to day hist [0-1,1-2,2-3,3-4,4-5,=5] [52, 52, 69, 90, 108, 7448] valid_from hist [=0,0-1,..4-5] [7299, 97, 108, 110, 109, 96]
+  itemID lengths {36: 7819} user id lengths {36: 75000} rowid ex r1_000001
+
+== round 2 window [1736812800, 1737244800]
+x_pred rows 75000 users 5000 rows/user {'min': 15.0, '50%': 15.0, 'max': 15.0} dup user-ts 1 dup rowid 0
+  t in window 1.0 rows by day [15131, 14984, 15045, 14764, 15076] sorted by t True rowid sorted True
+  within-user gap between rows (h): q10/50/90 [0.8, 5.4, 17.1] min gap s 0.0 user span days q10/50/90 [3.87, 4.46, 4.82] user first-row day dist [4858, 139, 3]
+  labels matched 1.0 clicked share 0.45242666666666664 slate size mean 3.04076
+  feedback events 174998 users 5936 ts range 1736121600 1736812799 by period pre/r1/r2 [99998, 75000, 0]
+  dup (user,ts) in feedback 9 clicked not in displayed 0 dup items inside a slate 0 empty slates 0
+  x_pred users with no feedback 668 rows share 0.1336 feedback users not in x_pred 1604
+  catalogue 8006 dup itemID 0 vf==W0 0.9303 vt==W1 0.9216 vf<W0 0 vt>W1 0 vf>=vt 0 null 0
+  feedback items 7246 of which in catalogue 6857 ; clicked events whose item is in catalogue 0.9618
+  valid_to day hist [0-1,1-2,2-3,3-4,4-5,=5] [126, 115, 133, 126, 128, 7378] valid_from hist [=0,0-1,..4-5] [7448, 109, 119, 114, 113, 103]
+  itemID lengths {36: 8006} user id lengths {36: 75000} rowid ex r2_000001
+
+x_pred users in both rounds 3998 r2 only 1002
+r2 x_pred users by history: {'r1+pre': 3242, 'r1 only': 756, 'new': 668, 'pre only': 334}
+r1 x_pred users by history: {'pre': 4064, 'new': 936}
+round-1 labels events 174998 rows 654443 | round-2 feedback_long events 174998 rows 654443 same event set True
+round-2 labels events 249998 rows 882500 -> expected round-3 feedback.jsonl rows 249998 feedback_long rows 882500 ts max 1737244798
+
+catalogue r1 7819 alive at r1 end 7448 carried to r2 7448 ; expired in r1 but in r2 0 ; r2 items not in r1 558
+  top-5 round-1-clicked: alive at end 5, of those in r2 catalogue 5
+  top-20 round-1-clicked: alive at end 20, of those in r2 catalogue 20
+  top-50 round-1-clicked: alive at end 49, of those in r2 catalogue 49
+  top-200 round-1-clicked: alive at end 194, of those in r2 catalogue 194
+  carried items: r2 valid_from==W0 1.0 r2 valid_to==W1 share 0.916 vs r1 items overall vt==W1 0.953
+  top-5 r1-clicked items: r1 valid_to day, r2 valid_to day: [('87e0d5', 4749, 5.0, 1.13), ('78e6cd', 4086, 5.0, 5.0), ('b34042', 827, 5.0, 3.88), ('77d82a', 656, 5.0, 5.0), ('a6caf9', 436, 5.0, 5.0)]
