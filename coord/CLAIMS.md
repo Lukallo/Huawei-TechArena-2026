@@ -60,3 +60,4 @@ so the work already in flight is visible here.
 2026-11-13 13:45 | Luka (marsellus) | Phase 2 real format: solution.py + guard + model.zip + check_local (asks a, c) + cheat sheet (d) | marsellus/venue-v2 | DONE PR #59 @ 979ec2ef; 3 independent reviews (last: safe to submit); test_solution 23/23; check_local PASS, 0 invalid/dup/off-catalogue
 2026-11-13 13:45 | Luka (marsellus) | Policy re-run under full credit to duplicates (ask b) | marsellus/fullcredit | DONE plain laneA (pre-registered winner); mask fails vs clones; PR opened
 2026-11-14 11:15 | marsellus (agent) | repo cleanup: delete dead code/docs not used by venue build, CI tests or cheat sheet; no moves of live files | marsellus/cleanup | CLAIMED
+2026-11-14 11:31 | marsellus (agent) | repo cleanup | marsellus/cleanup | DONE PR #78: 16 dead files deleted (-2232 lines), 3 docs re-pointed; CI 4/4, test_solution 28/28, e2e CHECK PASS on main and branch; venue-v2.1 fingerprint unchanged
