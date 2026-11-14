@@ -75,7 +75,8 @@ SETTINGS = {
     "model_chunk": 2048,
     "recent_days": 7.0,      # popularity window (event clicks) for the fallback
     "hist_len": 50,
-    "reoffer_recent": 0,     # >0: offer the user's most recent past click valid at the row's time (else lane A). #90
+    "reoffer_recent": 0,     # 1: offer the user's most recent past click valid at the row's time; 2: the user's most-
+                             # clicked valid item, tie -> most recent (else lane A). 0 = off. #90, round-1 labels
     "cold_k": 0,             # >0: users with no click history get one of the top cold_k items by smoothed CTR
     "cold_prior": 300.0,     # (prior cold_prior) valid at the row's time, spread by crc32(user) % cold_k. cold_k 0 =
                              # off (lane A on an empty history). Users absent from the events only; no events -> off.
@@ -915,16 +916,28 @@ class Solver:
             # #90 (round-1 labels): the winner was the user's own past click on 61.8 % of clicked pooled slates; the
             # rule "most recent past click valid at the row's time" scored 38.8 vs lane A's 24.9. Put that item first;
             # rows without one keep lane A. hs[r] = clicks strictly before the row's time, oldest first.
+            # Mode 1 = most recent valid past click. Mode 2 = the user's MOST-CLICKED valid item, tie -> most recent
+            # click (round-1 labels, emulated round 2 with 4 days of round-1 history: +9.4 (SE 0.6) lower bound over
+            # mode 1; click count dominates: on-slate win 18 % at 1 click, 50 % at 3, 74 % at 5+).
+            mode = int(self.s.get("reoffer_recent", 0) or 0)
             n_ro = 0
             for r in range(len(idx)):
-                for it, _, _ in reversed(hs[r]):
+                best, best_key = None, None
+                cnt, last = {}, {}
+                for k, (it, _, _) in enumerate(hs[r]):
+                    cnt[it] = cnt.get(it, 0) + 1
+                    last[it] = k
+                order = sorted(cnt, key=lambda i: (cnt[i], last[i]), reverse=True) if mode >= 2 else \
+                    [it for it, _, _ in reversed(hs[r])]
+                for it in order:
                     if 0 <= it < len(self.d2c) and it < len(self.model_keys):
                         c = int(self.d2c[it])
                         if c >= 0 and self.cat.valid1(c, float(t[r])):
-                            pick = self.model_keys[it]
-                            out[r] = [pick] + [k for k in out[r] if k != pick]
-                            n_ro += 1
+                            best = self.model_keys[it]
                             break
+                if best is not None:
+                    out[r] = [best] + [k for k in out[r] if k != best]
+                    n_ro += 1
             self.n_reoffer = getattr(self, "n_reoffer", 0) + n_ro
         if self.cold_rank is not None and len(self.cold_rank):
             import zlib
