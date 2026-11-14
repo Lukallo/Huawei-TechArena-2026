@@ -1,5 +1,5 @@
 # STATE — night loop, Adarsh (orchestrator session in the Claude desktop app)
-- Updated: 2026-11-14 22:20 UTC
+- Updated: 2026-11-14 21:55 UTC (heartbeat; free RAM 2.5 GB, no r2 labels)
 - Round: 1. dry = 0. Fable: allowed on all §6 triggers (Adarsh 21:50). Next Fable fresh-eyes round: round 4 (every 4th) or after 2 dry rounds.
 - Areas: follow the error map (Adarsh). Board: #148.
 - Running: Nami (lever, Opus) r1 warm tied counts; Luffy (bomb, Opus) r1 staleness; Franky (Opus) r0 safety check (still running).
