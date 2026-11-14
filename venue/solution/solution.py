@@ -76,7 +76,10 @@ SETTINGS = {
     "recent_days": 7.0,      # popularity window (event clicks) for the fallback
     "hist_len": 50,
     "reoffer_recent": 0,     # 1: offer the user's most recent past click valid at the row's time; 2: the user's most-
-                             # clicked valid item, tie -> most recent (else lane A). 0 = off. #90, round-1 labels
+                             # clicked valid item, tie -> most recent (else lane A). 0 = off. #90, round-1 labels.
+                             # 4: best response to the predicted pooled slate (bestresp.py, own_prev.json), else mode 2
+    "br_mode": "model",      # reoffer_recent 4: 'model' (switch if P gain >= br_delta) or 'rival' (LB-safe variant)
+    "br_delta": 0.10,
     "cold_k": 0,             # >0: users with no click history get one of the top cold_k items by smoothed CTR
     "cold_prior": 300.0,     # (prior cold_prior) valid at the row's time, spread by crc32(user) % cold_k. cold_k 0 =
                              # off (lane A on an empty history). Users absent from the events only; no events -> off.
@@ -869,6 +872,8 @@ class Solver:
                 self.seen_users = {u for u in evs["user"] if u is not None}
         except Exception as e:  # noqa: BLE001
             log(f"events unusable ({type(e).__name__}: {e}); cold start, build-time popularity")
+        if int(self.s.get("reoffer_recent", 0) or 0) >= 4:
+            self._bestresp(info.get("files") if "info" in locals() and info else None)
         try:
             t = time.time()
             if self.hook is not None and getattr(self.hook, "LOAD_DELAY_S", 0):
@@ -882,6 +887,56 @@ class Solver:
             log(f"model loaded in {time.time() - t:.1f}s ({box['model'].n_items} items) from {self.mdir}")
         except BaseException as e:  # noqa: BLE001  (ImportError: lightgbm / offer missing)
             box["err"] = f"{type(e).__name__}: {e}"
+
+    def _bestresp(self, files):
+        """reoffer_recent 4: best response to the predicted pooled slate (bestresp.py next to this file). Fills
+        self.br = {rowid text: item key} for warm rows. Any failure -> log, self.br = {} (mode 2 then applies)."""
+        self.br = {}
+        try:
+            t0 = time.time()
+            if HERE not in sys.path:
+                sys.path.insert(0, HERE)
+            import bestresp
+            seen, fb = set(), []
+            for f in files or []:
+                with open(f, encoding="utf-8") as fh:
+                    for line in fh:
+                        line = line.strip()
+                        if not line:
+                            continue
+                        try:
+                            e = json.loads(line)
+                        except ValueError:
+                            continue
+                        k = e.get("event_id")
+                        if k in seen:
+                            continue
+                        seen.add(k)
+                        if e.get("user_id") is not None and e.get("timestamp") is not None:
+                            e["displayed_items"] = list(e.get("displayed_items") or [])
+                            fb.append(e)
+            op = os.path.join(HERE, "own_prev.json")
+            own = json.load(open(op)) if os.path.exists(op) else None
+            cv = {}
+            with open(self.cat_file if getattr(self, "cat_file", None) else os.path.join(self.data_dir, "catalog.csv"),
+                      newline="", encoding="utf-8-sig") as fh:
+                rd = csv.DictReader(fh)
+                for row in rd:
+                    try:
+                        a = float(row.get("valid_from") or "-inf")
+                        b = row.get("valid_to")
+                        b = float(b) if b not in (None, "", "null", "NaN", "nan") else float("inf")
+                        cv[row["itemID"]] = (a, b)
+                    except (ValueError, KeyError):
+                        continue
+            xp = list(zip(self.x["rowout"], self.x["user"], self.x["t"].tolist()))
+            self.br = bestresp.pick(fb, cv, xp, mode=str(self.s.get("br_mode", "model")),
+                                    delta=float(self.s.get("br_delta", 0.10)), own_prev=own) or {}
+            log(f"bestresp: {len(self.br)} warm rows picked from {len(fb)} events, own_prev "
+                f"{'yes' if own else 'NO'} ({time.time() - t0:.1f}s)")
+        except Exception as e:  # noqa: BLE001
+            self.br = {}
+            log(f"!! bestresp failed ({type(e).__name__}: {e}); reoffer mode 2 instead")
 
     def score_rows(self, m, idx):
         """Ranked candidate keys (best first, valid at the row's time only) for rows idx; [] = use the fallback."""
@@ -935,6 +990,13 @@ class Solver:
                         if c >= 0 and self.cat.valid1(c, float(t[r])):
                             best = self.model_keys[it]
                             break
+                if mode >= 4 and getattr(self, "br", None):
+                    b = self.br.get(self.x["rowout"][idx[r]])
+                    if b is not None and b != best:      # Guard re-checks catalogue + validity; mode-2 pick stays 2nd
+                        head = [b] + ([best] if best is not None else [])
+                        out[r] = head + [k for k in out[r] if k not in head]
+                        n_ro += 1
+                        continue
                 if best is not None:
                     out[r] = [best] + [k for k in out[r] if k != best]
                     n_ro += 1

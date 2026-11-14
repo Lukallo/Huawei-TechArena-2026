@@ -41,6 +41,8 @@ VENUE_WORK="$WORK" "$PY" "$REPO/venue/build.py" r2 "$SW/market" "$SW/bundle" $FA
   || { echo "== build_zip: TRAINING FAILED"; exit 1; }
 ST="$SW/stage"; mkdir -p "$ST/toolkit"
 cp "$HERE/solution.py" "$ST/"
+cp "$HERE/bestresp.py" "$ST/"                                   # reoffer_recent 4 (best response); unused otherwise
+[ -f "$HERE/own_prev.json" ] && cp "$HERE/own_prev.json" "$ST/" # our previous-round offers by event_id
 cp "$REPO/venue/agents/venue_offer.py" "$REPO/phase2/offer/offer.py" "$ST/"
 cp "$REPO/toolkit/__init__.py" "$REPO/toolkit/gbdt.py" "$ST/toolkit/"
 cp "$SW/bundle/model_meta.json" "$SW/bundle/model_state.npz" "$ST/"
