@@ -71,3 +71,4 @@ so the work already in flight is visible here.
 2026-11-14 11:53 | marsellus (agent) | #70 Rocchio skip-aware user taste in lane A (switch, default off), paired gate on held-out round-1 feedback | marsellus/rocchio | CLAIMED
 2026-11-14 11:55 | marsellus (agent) | #70 Rocchio skip-aware taste | marsellus/rocchio | DEAD pre-registered stage-1 screen: skip-aware taste -0.0105+-0.0036 within-slate AUC vs click-only (z -2.9), equal to a shuffled-skip control; phase2/rocchio/PREREG.md @ efe86d46
 2026-11-14 11:56 | Adarsh (Claude) | #69 real-data check only (no port code; Shaurya ports): round-1 sizing + spectrum + current vs fine-tuned vs sphere vectors held out with phase2/offer/two_pass.py; result as a note | coord/notes (+ PR #67 script) | CLAIMED
+2026-11-14 11:58 | Shaurya (claude) | #74 yield the model's rows in order of top-item p(click), highest first; guard + dedupe unchanged | shaurya/confident-first | CLAIMED
