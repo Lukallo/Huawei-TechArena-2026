@@ -1,0 +1,15 @@
+clicked slates 24886
+rc: clicked slates with exactly one such item n=68  P(chosen=it)=0.662 (user-boot SE 0.055)  expected from item CTR=0.391  chance=0.333
+  by gap since last exposure (h):
+              mean  size
+gap_h                   
+(0, 6]    0.750000    16
+(6, 24]   0.666667    24
+(24, 48]  0.619048    21
+(48, 72]  0.571429     7
+sk: clicked slates with exactly one such item n=228  P(chosen=it)=0.241 (user-boot SE 0.028)  expected from item CTR=0.319  chance=0.333
+cond. logit  b_reclick=1.215 (se 0.147) mult=3.37 | b_skip=-0.419 (se 0.159) mult=0.66 | b_logw=0.835 (se 0.015)
+days1-2 b= [ 1.355 -0.565  0.696] se= [0.34  0.284 0.019] n rc imps 38
+day3 b= [ 1.008 -0.182  1.47 ] se= [0.399 0.251 0.043] n rc imps 30
+shuffled-user control: P(chosen | "prior-clicked")=0.481 n=27 ; P(chosen | "prior-skipped")=0.331 n=284
+x_pred rows with >=1 own past-clicked item valid at row time: 0.801 ; mean #valid clicked items 4.90 ; mean best-clicked item smoothed CTR 0.146

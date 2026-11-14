@@ -1,0 +1,59 @@
+
+== A 80/20: fit < 2025-01-08 09:36:42.200000048, test [2025-01-08 09:36:42.200000048, 2025-01-09 00:00:00) clicked slates 2831; base ctr_n20 acc 0.5249 auc 0.6804
+  tau= Noneh n=  50  d_acc +0.0018 (0.0025)  d_auc +0.0002 (0.0016)
+  tau= Noneh n= 100  d_acc +0.0004 (0.0031)  d_auc -0.0002 (0.0020)
+  tau=   24h n=  20  d_acc +0.0058 (0.0071)  d_auc +0.0094 (0.0050)
+  tau=   36h n=  20  d_acc +0.0079 (0.0060)  d_auc +0.0112 (0.0042)
+  tau=   48h n=  20  d_acc +0.0076 (0.0053)  d_auc +0.0093 (0.0037)
+  tau=   72h n=  20  d_acc +0.0102 (0.0046)  d_auc +0.0091 (0.0030)
+  tau=   96h n=  20  d_acc +0.0064 (0.0041)  d_auc +0.0068 (0.0027)
+  tau=   48h n=  10  d_acc +0.0055 (0.0054)  d_auc +0.0086 (0.0038)
+  tau=   48h n=  50  d_acc +0.0069 (0.0056)  d_auc +0.0100 (0.0038)
+  tau=   48h n= 100  d_acc +0.0094 (0.0057)  d_auc +0.0121 (0.0038)
+  tau=   72h n=  50  d_acc +0.0113 (0.0048)  d_auc +0.0098 (0.0032)
+  CONTROL permuted-time tau=48 #0  d_acc -0.0094 (0.0051)  d_auc -0.0068 (0.0035)
+  CONTROL permuted-time tau=48 #1  d_acc +0.0007 (0.0050)  d_auc -0.0027 (0.0033)
+  CONTROL permuted-time tau=48 #2  d_acc -0.0060 (0.0051)  d_auc -0.0036 (0.0034)
+
+== B fit 6-7, test 8: fit < 2025-01-08 00:00:00, test [2025-01-08 00:00:00, 2025-01-09 00:00:00) clicked slates 4983; base ctr_n20 acc 0.5113 auc 0.6696
+  tau= Noneh n=  50  d_acc +0.0008 (0.0019)  d_auc +0.0005 (0.0012)
+  tau= Noneh n= 100  d_acc +0.0020 (0.0025)  d_auc +0.0013 (0.0016)
+  tau=   24h n=  20  d_acc +0.0142 (0.0054)  d_auc +0.0146 (0.0036)
+  tau=   36h n=  20  d_acc +0.0132 (0.0047)  d_auc +0.0124 (0.0031)
+  tau=   48h n=  20  d_acc +0.0118 (0.0040)  d_auc +0.0103 (0.0026)
+  tau=   72h n=  20  d_acc +0.0102 (0.0032)  d_auc +0.0082 (0.0021)
+  tau=   96h n=  20  d_acc +0.0096 (0.0028)  d_auc +0.0080 (0.0019)
+  tau=   48h n=  10  d_acc +0.0072 (0.0039)  d_auc +0.0073 (0.0026)
+  tau=   48h n=  50  d_acc +0.0118 (0.0040)  d_auc +0.0107 (0.0027)
+  tau=   48h n= 100  d_acc +0.0098 (0.0041)  d_auc +0.0107 (0.0027)
+  tau=   72h n=  50  d_acc +0.0106 (0.0034)  d_auc +0.0081 (0.0023)
+  CONTROL permuted-time tau=48 #0  d_acc -0.0078 (0.0041)  d_auc -0.0078 (0.0025)
+  CONTROL permuted-time tau=48 #1  d_acc -0.0084 (0.0040)  d_auc -0.0043 (0.0026)
+  CONTROL permuted-time tau=48 #2  d_acc -0.0096 (0.0037)  d_auc -0.0061 (0.0024)
+
+== C fit 6, test 8 (gap 1 day): fit < 2025-01-07 00:00:00, test [2025-01-08 00:00:00, 2025-01-09 00:00:00) clicked slates 4983; base ctr_n20 acc 0.4425 auc 0.6061
+  tau= Noneh n=  50  d_acc +0.0011 (0.0017)  d_auc +0.0012 (0.0011)
+  tau=   24h n=  20  d_acc +0.0076 (0.0039)  d_auc +0.0089 (0.0026)
+  tau=   48h n=  20  d_acc +0.0033 (0.0028)  d_auc +0.0057 (0.0018)
+  tau=   72h n=  20  d_acc +0.0021 (0.0023)  d_auc +0.0048 (0.0015)
+  CONTROL permuted-time tau=48 #0  d_acc +0.0012 (0.0030)  d_auc -0.0004 (0.0020)
+  CONTROL permuted-time tau=48 #1  d_acc -0.0012 (0.0030)  d_auc -0.0003 (0.0020)
+  CONTROL permuted-time tau=48 #2  d_acc -0.0025 (0.0030)  d_auc -0.0019 (0.0020)
+
+== split B: held-out lift of top-K (wins / equal-strength expected wins), paired user bootstrap vs pop
+  K=  5 pop(cold path)   lift 2.143  diff vs pop +0.000 (0.000)  n_app 28
+  K=  5 ctr_n20          lift 1.833  diff vs pop -0.310 (0.443)  n_app 18
+  K=  5 dctr48_n20       lift 2.160  diff vs pop +0.017 (0.315)  n_app 25
+  K=  5 dctr48_n50       lift 2.125  diff vs pop -0.018 (0.251)  n_app 24
+  K= 20 pop(cold path)   lift 2.018  diff vs pop +0.000 (0.000)  n_app 110
+  K= 20 ctr_n20          lift 1.770  diff vs pop -0.248 (0.201)  n_app 61
+  K= 20 dctr48_n20       lift 1.883  diff vs pop -0.135 (0.143)  n_app 94
+  K= 20 dctr48_n50       lift 2.053  diff vs pop +0.034 (0.136)  n_app 95
+  K= 50 pop(cold path)   lift 1.825  diff vs pop +0.000 (0.000)  n_app 279
+  K= 50 ctr_n20          lift 1.813  diff vs pop -0.012 (0.108)  n_app 182
+  K= 50 dctr48_n20       lift 1.803  diff vs pop -0.022 (0.095)  n_app 228
+  K= 50 dctr48_n50       lift 1.835  diff vs pop +0.010 (0.089)  n_app 242
+  K=100 pop(cold path)   lift 1.794  diff vs pop +0.000 (0.000)  n_app 528
+  K=100 ctr_n20          lift 1.737  diff vs pop -0.056 (0.070)  n_app 354
+  K=100 dctr48_n20       lift 1.739  diff vs pop -0.055 (0.065)  n_app 402
+  K=100 dctr48_n50       lift 1.770  diff vs pop -0.024 (0.056)  n_app 456
