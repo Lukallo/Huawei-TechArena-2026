@@ -1,0 +1,23 @@
+new users: 668 users, 10020 rows (13.4 % of rows), click rate 38.9 % (known users 46.2 %)
+new users, clicked slates. win|present %: [before first in-round click] / [after, item = user's first click] / [after, item != first click]
+    r1rank6:  20.3 (n=617) /  71.8 (n=695) /   8.6 (n=2587)   first-click share 20.3 %
+    r1rank1:  27.1 (n=617) /  85.1 (n=1225) /  32.4 (n=2047)   first-click share 27.1 %
+    r1rank2:  26.9 (n=613) /  48.3 (n=549) /   5.7 (n=2153)   first-click share 26.7 %
+    r1rank0:  27.1 (n=569) /  75.1 (n=249) /  12.9 (n=588)   first-click share 25.0 %
+   r1rank29:  42.9 (n=14) /   0.0 (n=2) /  12.0 (n=1722)   first-click share 1.0 %
+repeat-of-previous-click rate among later clicked slates: 73.0 %
+round-2 clicks by users NEW in round 2 (top 6): label, clicks, valid-to day in round-2 catalogue (5.0 = alive at round end)
+   [('r1rank1', 1872, 5.0), ('r1rank6', 846, 5.0), ('r1rank2', 552, 3.88), ('r1rank0', 417, 1.13), ('r1rank29', 212, 5.0)]
+round-2 clicks, all users (top 6): [('r1rank1', 3674, 5.0), ('r1rank6', 2313, 5.0), ('r1rank29', 1764, 5.0), ('r1rank2', 1650, 3.88), ('r1rank0', 812, 1.13), ('r1rank3', 574, 5.0)]
+
+known users without a valid past click: 764 clicked slates
+                        ours (submitted) on 100.0% win|on  22.6 LB 22.64 d vs ours  +0.00 (0.00) halves  23.2/ 22.1
+     top r1 hit never shown to this user on  63.6% win|on  24.9 LB 15.84 d vs ours  -6.81 (1.55) halves  16.8/ 15.0
+     2nd r1 hit never shown to this user on  39.0% win|on  25.2 LB  9.82 d vs ours -12.83 (2.81) halves   9.7/  9.9
+          top r1 hit shown <= 2x to user on  69.9% win|on  19.1 LB 13.35 d vs ours  -9.29 (2.62) halves  13.5/ 13.2
+          top r1 hit shown <= 5x to user on  69.9% win|on  19.1 LB 13.35 d vs ours  -9.29 (2.62) halves  13.5/ 13.2
+   top r1 hit with CTR>=10%, never shown on  80.9% win|on  25.9 LB 20.94 d vs ours  -1.70 (0.67) halves  21.6/ 20.3
+   top r1 hit with CTR>=10%, shown <= 5x on 100.0% win|on  15.8 LB 15.84 d vs ours  -6.81 (2.08) halves  17.8/ 14.0
+share of their slate entries already shown to the user before: 26.1 %; winner already shown before: 31.4 %
+prior shows of winner: mean 0.32, share with >=5 shows 0.0 %; losers: mean 0.29, >=5 shows 0.0 %
+win|present by prior shows of the item to this user (0, 1-2, 3-6, 7+): [(2580, 20.3), (1008, 23.8), (0, 0.0), (0, 0.0)]

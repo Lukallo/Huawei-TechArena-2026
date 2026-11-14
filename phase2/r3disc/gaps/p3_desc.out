@@ -1,0 +1,56 @@
+items shown on > 50,000 of the 75,000 round-1 rows (a rival offered them to everybody): 2
+warm clicked rows 29271; mode is an always-shown round-1 item on 17.1 %
+                 n  mode_win  alt_differs  alt_win
+mode_always                                       
+False        24252      48.4         28.7     53.3
+True          5019      40.7         38.5     47.2
+
+mode win rate by the mode item's own record (misses = exposures without a click on it):
+mm   (-1, 0]  (0, 1]  (1, 2]  (2, 4]  (4, 8]  (8, 12]  (12, 100]
+mn                                                              
+1.0     44.0    41.0    38.0    42.0     7.0     56.0       19.0
+2.0     63.0    52.0    30.0    25.0    22.0     20.0       19.0
+3.0     78.0    80.0    58.0    38.0    56.0     29.0       27.0
+4.0     83.0    55.0   100.0    45.0    73.0     37.0       29.0
+5.0    100.0    82.0   100.0     NaN    85.0     45.0        NaN
+6.0    100.0   100.0    99.0    98.0    80.0     63.0        NaN
+mm   (-1, 0]  (0, 1]  (1, 2]  (2, 4]  (4, 8]  (8, 12]  (12, 100]
+mn                                                              
+1.0   4839.0   397.0    48.0    19.0    27.0      9.0     1174.0
+2.0    587.0   284.0   194.0   175.0    40.0     92.0     3118.0
+3.0    100.0   165.0    53.0    86.0    27.0   1024.0     2879.0
+4.0    154.0    76.0    11.0    29.0    15.0   3193.0       56.0
+5.0      9.0    17.0     4.0     NaN    26.0   2409.0        NaN
+6.0    134.0   148.0   288.0   752.0  3678.0   2935.0        NaN
+
+mode win rate by exposures since its last click:
+ms          0.0       1.0       2.0       3.0       4.0       5.0      6.0      7.0       8.0
+size  12977.000  4006.000  2412.000  1598.000  1518.000  1161.000  916.000  774.000  3909.000
+mean      0.572     0.552     0.478     0.439     0.367     0.306    0.307    0.313     0.217
+
+rows where ANOTHER past click wins: 12604 (43.1 % of warm). Winner vs the most-clicked item:
+                         winner has fewer misses:  75.8 %
+                       winner has higher n/shows:  75.1 %
+                    winner clicked more recently:  15.4 %
+     winner fewer exposures since its last click:  59.9 %
+           winner same click count as mode (tie):  28.3 %
+        winner has more round-1 clicks than mode:   0.9 %
+               winner has h2h record > 0 vs mode:  28.3 %
+                                  winner h2h < 0:   4.6 %
+                    mode is an always-shown item:  14.3 %
+                  winner is an always-shown item:   1.2 %
+          n - 0.2*miss picks exactly this winner:  27.7 %
+
+n - 0.2*miss vs mode, by number of distinct valid past clicks (LB, off-slate = loss):
+np_           1       2       3       4       5       6       7       8
+n        1803.0  2812.0  3318.0  3939.0  4270.0  3890.0  3223.0  6016.0
+mode       69.5    52.0    44.7    46.1    42.1    42.9    45.1    47.2
+alt        69.5    57.6    52.9    54.4    48.8    47.4    49.5    50.0
+differs     0.0    27.3    37.8    34.8    36.7    33.0    31.3    27.3
+gain        0.0     5.7     8.3     8.3     6.7     4.4     4.4     2.8
+by day:
+day        0       1       2       3       4
+n     7106.0  5827.0  5588.0  5452.0  5298.0
+mode    43.3    47.5    47.5    49.7    48.3
+alt     50.5    52.5    51.6    54.1    53.2
+gain     7.2     5.0     4.0     4.4     4.9

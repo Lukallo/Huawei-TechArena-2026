@@ -1,0 +1,111 @@
+
+######## EMULATION T = day 1: test clicked rows 25410, segments {'warm': 24548, 'new': 116, 'nopast': 746}
+WARM emu T=1; rows 24548; base mode2 (n, recent): on 99.5%  LB 58.41. dLB = rule LB - base LB in points of this subset (off-slate = loss)
+                            rule    on%  win|on     LB    dLB    se  dLB h0  dLB h1 differs%  where differs: on-slate%, rule vs base win on those
+               mode2 (n, recent)   99.5   58.68  58.41  +0.00  0.00   +0.00   +0.00      0.0   on   0.0%  rule   0.0 vs base   0.0
+                     most recent   96.8   59.58  57.69  -0.72  0.49   -0.95   -0.48     24.8   on  89.1%  rule  40.4 vs base  36.5
+          beta (n+0.5)/(shows+2)   81.8   62.48  51.10  -7.31  0.66   -7.38   -7.24     44.3   on  59.8%  rule  44.7 vs base  33.0
+            beta (n+1)/(shows+4)   86.4   62.95  54.38  -4.03  0.64   -4.50   -3.56     39.9   on  67.0%  rule  44.7 vs base  33.0
+            beta (n+1)/(shows+8)   94.7   62.96  59.64  +1.23  0.51   +0.83   +1.64     29.0   on  83.3%  rule  45.4 vs base  30.6
+            beta (n+0)/(shows+1)   82.5   62.57  51.61  -6.79  0.65   -6.93   -6.66     43.3   on  60.6%  rule  45.0 vs base  32.5
+            beta (n+0)/(shows+2)   90.7   63.17  57.32  -1.09  0.59   -1.51   -0.66     35.0   on  74.8%  rule  45.4 vs base  32.1
+            beta (n+0)/(shows+4)   95.5   62.96  60.11  +1.71  0.50   +1.30   +2.12     28.1   on  85.4%  rule  45.8 vs base  30.7
+            beta (n+0)/(shows+8)   97.4   62.48  60.82  +2.42  0.45   +2.15   +2.68     20.7   on  89.3%  rule  46.8 vs base  29.2
+                   n - 0.05*miss   98.2   59.93  58.84  +0.43  0.21   +0.83   +0.02      5.0   on  72.0%  rule  45.9 vs base  23.2
+                    n - 0.1*miss   97.9   61.60  60.34  +1.93  0.38   +1.99   +1.87     13.6   on  88.1%  rule  47.2 vs base  26.6
+                    n - 0.2*miss   96.9   62.47  60.56  +2.15  0.43   +1.90   +2.40     20.8   on  87.3%  rule  45.6 vs base  27.9
+                    n - 0.3*miss   94.5   62.80  59.37  +0.97  0.51   +0.40   +1.54     27.6   on  81.8%  rule  44.9 vs base  29.7
+                    n - 0.5*miss   90.3   62.68  56.58  -1.83  0.60   -1.95   -1.71     35.4   on  73.7%  rule  44.1 vs base  32.6
+                   n - 0.75*miss   83.2   62.66  52.12  -6.29  0.66   -6.35   -6.23     42.9   on  61.8%  rule  44.2 vs base  33.1
+                    n - 1.0*miss   80.6   61.68  49.68  -8.73  0.70   -8.50   -8.95     46.4   on  59.0%  rule  43.8 vs base  34.1
+                  n - 0.25*skips   98.3   60.74  59.72  +1.32  0.30   +1.25   +1.38      9.1   on  86.4%  rule  47.3 vs base  25.8
+                  n - 0.25*blank   97.2   61.81  60.07  +1.66  0.39   +1.57   +1.75     16.8   on  86.0%  rule  45.4 vs base  27.6
+                   n - 0.5*skips   97.3   61.97  60.30  +1.89  0.40   +1.66   +2.13     17.4   on  87.0%  rule  46.1 vs base  27.5
+                   n - 0.5*blank   94.1   62.36  58.66  +0.26  0.53   +0.26   +0.25     26.9   on  79.8%  rule  44.2 vs base  30.0
+                   n - 1.0*skips   94.2   62.15  58.54  +0.13  0.50   -0.44   +0.70     27.0   on  80.1%  rule  43.7 vs base  31.9
+                   n - 1.0*blank   88.1   61.61  54.28  -4.13  0.63   -3.95   -4.31     37.3   on  69.4%  rule  43.1 vs base  33.0
+                 n/(1+0.1*since)   98.3   60.25  59.23  +0.83  0.30   +0.94   +0.71      8.0   on  84.9%  rule  47.1 vs base  28.8
+                n/(1+0.25*since)   97.5   61.62  60.06  +1.65  0.39   +1.88   +1.41     14.7   on  85.9%  rule  47.1 vs base  27.4
+                 n/(1+0.5*since)   96.4   61.96  59.72  +1.32  0.44   +1.43   +1.20     20.6   on  84.8%  rule  44.9 vs base  29.9
+                 n/(1+1.0*since)   94.5   61.97  58.59  +0.18  0.50   +0.08   +0.29     25.3   on  80.3%  rule  44.1 vs base  31.4
+         n_old + 0.5*n_lastround   99.6   56.26  56.06  -2.35  0.33   -1.96   -2.74      9.7   on  99.9%  rule  23.7 vs base  47.9
+         n_old + 1.5*n_lastround   99.5   59.34  59.04  +0.63  0.20   +0.50   +0.75      2.8   on  97.8%  rule  53.8 vs base  30.0
+           n_old + 2*n_lastround   99.2   60.46  59.95  +1.54  0.29   +1.19   +1.90      8.0   on  95.2%  rule  50.5 vs base  28.0
+           n_old + 3*n_lastround   98.9   60.73  60.04  +1.63  0.33   +1.39   +1.88     12.1   on  94.5%  rule  46.5 vs base  29.5
+           n_old + 5*n_lastround   98.8   60.86  60.11  +1.70  0.37   +1.23   +2.18     15.1   on  94.9%  rule  46.0 vs base  31.4
+    h2h: n + (beat-lost vs mode)   99.0   61.16  60.52  +2.11  0.32   +1.79   +2.44     11.5   on  95.0%  rule  48.6 vs base  26.8
+   h2h: n + 2(beat-lost vs mode)   98.5   61.42  60.51  +2.10  0.37   +1.84   +2.35     16.8   on  94.0%  rule  45.6 vs base  29.2
+
+######## EMULATION T = day 2: test clicked rows 18597, segments {'warm': 18306, 'nopast': 287, 'new': 4}
+WARM emu T=2; rows 18306; base mode2 (n, recent): on 99.5%  LB 64.12. dLB = rule LB - base LB in points of this subset (off-slate = loss)
+                            rule    on%  win|on     LB    dLB    se  dLB h0  dLB h1 differs%  where differs: on-slate%, rule vs base win on those
+               mode2 (n, recent)   99.5   64.43  64.12  +0.00  0.00   +0.00   +0.00      0.0   on   0.0%  rule   0.0 vs base   0.0
+                     most recent   98.0   63.36  62.08  -2.04  0.46   -2.56   -1.51     21.2   on  92.8%  rule  35.0 vs base  41.0
+          beta (n+0.5)/(shows+2)   77.3   68.06  52.60 -11.52  0.65  -11.74  -11.29     40.6   on  45.2%  rule  45.5 vs base  34.8
+            beta (n+1)/(shows+4)   83.7   67.91  56.87  -7.25  0.57   -7.10   -7.40     35.3   on  55.3%  rule  45.2 vs base  35.5
+            beta (n+1)/(shows+8)   94.3   66.88  63.04  -1.08  0.47   -0.65   -1.50     23.7   on  77.7%  rule  44.0 vs base  34.8
+            beta (n+0)/(shows+1)   78.6   67.88  53.37 -10.75  0.64  -10.87  -10.63     39.3   on  46.8%  rule  45.5 vs base  35.1
+            beta (n+0)/(shows+2)   89.5   67.55  60.48  -3.63  0.51   -3.67   -3.60     29.9   on  66.6%  rule  45.1 vs base  35.8
+            beta (n+0)/(shows+4)   95.3   66.66  63.56  -0.56  0.46   -0.50   -0.61     22.5   on  81.3%  rule  44.1 vs base  34.8
+            beta (n+0)/(shows+8)   97.5   66.46  64.82  +0.70  0.37   +0.72   +0.69     16.5   on  87.9%  rule  44.8 vs base  33.4
+                   n - 0.05*miss   98.5   64.95  64.00  -0.11  0.19   +0.24   -0.47      4.1   on  76.2%  rule  41.2 vs base  34.9
+                    n - 0.1*miss   98.5   65.78  64.82  +0.70  0.30   +0.94   +0.47      9.9   on  90.3%  rule  43.3 vs base  31.1
+                    n - 0.2*miss   97.0   66.47  64.48  +0.36  0.40   +0.32   +0.41     16.6   on  84.8%  rule  44.0 vs base  33.0
+                    n - 0.3*miss   94.0   66.73  62.72  -1.40  0.45   -1.27   -1.52     22.6   on  75.4%  rule  43.5 vs base  34.7
+                    n - 0.5*miss   88.4   66.66  58.94  -5.17  0.55   -4.90   -5.45     31.0   on  64.2%  rule  42.2 vs base  37.3
+                   n - 0.75*miss   79.3   67.62  53.61 -10.50  0.62  -10.41  -10.60     40.0   on  49.3%  rule  43.7 vs base  36.7
+                    n - 1.0*miss   74.9   67.09  50.26 -13.86  0.67  -13.81  -13.91     44.0   on  44.0%  rule  43.4 vs base  37.0
+                  n - 0.25*skips   98.6   65.70  64.79  +0.68  0.25   +0.70   +0.66      7.8   on  88.6%  rule  43.9 vs base  29.2
+                  n - 0.25*blank   97.2   65.72  63.86  -0.25  0.35   -0.30   -0.20     13.5   on  82.6%  rule  42.5 vs base  34.5
+                   n - 0.5*skips   97.6   66.14  64.53  +0.41  0.36   +0.20   +0.63     14.0   on  85.9%  rule  42.7 vs base  32.0
+                   n - 0.5*blank   92.7   65.93  61.09  -3.02  0.45   -2.82   -3.22     23.2   on  70.5%  rule  41.8 vs base  36.7
+                   n - 1.0*skips   92.7   66.68  61.84  -2.27  0.45   -2.49   -2.05     22.9   on  70.4%  rule  41.8 vs base  34.9
+                   n - 1.0*blank   85.8   65.65  56.31  -7.80  0.55   -7.19   -8.41     33.6   on  59.2%  rule  41.6 vs base  38.1
+                 n/(1+0.1*since)   98.7   65.61  64.73  +0.61  0.24   +0.69   +0.54      6.1   on  85.9%  rule  44.9 vs base  27.2
+                n/(1+0.25*since)   97.8   66.11  64.65  +0.54  0.33   +0.23   +0.84     11.5   on  84.9%  rule  43.9 vs base  30.5
+                 n/(1+0.5*since)   96.4   65.78  63.41  -0.71  0.40   -1.33   -0.09     16.5   on  81.0%  rule  40.8 vs base  34.5
+                 n/(1+1.0*since)   94.4   66.06  62.37  -1.75  0.44   -2.20   -1.29     21.0   on  75.7%  rule  40.8 vs base  34.7
+         n_old + 0.5*n_lastround   99.6   61.69  61.47  -2.65  0.37   -2.10   -3.20     10.7   on  99.9%  rule  25.4 vs base  50.2
+         n_old + 1.5*n_lastround   99.4   65.00  64.62  +0.51  0.18   +0.44   +0.58      3.6   on  97.5%  rule  45.0 vs base  29.2
+           n_old + 2*n_lastround   99.3   65.34  64.90  +0.78  0.25   +0.73   +0.83      6.7   on  97.2%  rule  44.5 vs base  31.0
+           n_old + 3*n_lastround   99.1   65.21  64.61  +0.49  0.30   +0.36   +0.63      9.8   on  95.3%  rule  41.9 vs base  34.3
+           n_old + 5*n_lastround   98.9   65.38  64.67  +0.56  0.32   +0.05   +1.06     11.5   on  94.7%  rule  42.7 vs base  34.5
+    h2h: n + (beat-lost vs mode)   98.8   65.60  64.84  +0.72  0.27   +0.67   +0.77      8.9   on  92.3%  rule  44.2 vs base  31.6
+   h2h: n + 2(beat-lost vs mode)   98.3   65.71  64.57  +0.45  0.32   +0.16   +0.75     12.9   on  90.3%  rule  42.6 vs base  32.7
+
+######## EMULATION T = day 3: test clicked rows 12187, segments {'warm': 12076, 'nopast': 111}
+WARM emu T=3; rows 12076; base mode2 (n, recent): on 99.3%  LB 66.67. dLB = rule LB - base LB in points of this subset (off-slate = loss)
+                            rule    on%  win|on     LB    dLB    se  dLB h0  dLB h1 differs%  where differs: on-slate%, rule vs base win on those
+               mode2 (n, recent)   99.3   67.11  66.67  +0.00  0.00   +0.00   +0.00      0.0   on   0.0%  rule   0.0 vs base   0.0
+                     most recent   98.2   66.57  65.39  -1.28  0.46   -2.01   -0.56     19.8   on  93.9%  rule  37.8 vs base  40.2
+          beta (n+0.5)/(shows+2)   74.8   71.70  53.65 -13.02  0.72  -14.29  -11.75     38.8   on  36.6%  rule  46.9 vs base  35.6
+            beta (n+1)/(shows+4)   81.7   70.83  57.86  -8.81  0.66  -10.09   -7.54     33.3   on  46.8%  rule  45.4 vs base  37.2
+            beta (n+1)/(shows+8)   94.1   69.21  65.15  -1.52  0.50   -2.24   -0.79     20.1   on  74.0%  rule  45.6 vs base  36.6
+            beta (n+0)/(shows+1)   76.4   71.26  54.46 -12.21  0.72  -13.56  -10.88     37.7   on  39.1%  rule  47.1 vs base  35.4
+            beta (n+0)/(shows+2)   88.0   70.02  61.63  -5.04  0.59   -6.29   -3.80     27.3   on  58.3%  rule  45.5 vs base  37.1
+            beta (n+0)/(shows+4)   95.1   69.09  65.70  -0.97  0.49   -1.68   -0.26     19.3   on  77.7%  rule  45.8 vs base  36.7
+            beta (n+0)/(shows+8)   97.3   68.54  66.67  +0.00  0.41   -0.68   +0.68     14.6   on  85.6%  rule  45.5 vs base  36.0
+                   n - 0.05*miss   98.8   67.22  66.42  -0.25  0.21   -0.03   -0.46      3.3   on  83.5%  rule  38.3 vs base  39.5
+                    n - 0.1*miss   98.6   67.78  66.80  +0.13  0.31   -0.13   +0.40      8.1   on  90.1%  rule  42.6 vs base  36.3
+                    n - 0.2*miss   96.8   68.55  66.34  -0.33  0.41   -1.06   +0.40     14.2   on  81.8%  rule  43.1 vs base  35.8
+                    n - 0.3*miss   93.4   69.16  64.56  -2.11  0.50   -2.94   -1.29     20.2   on  70.2%  rule  44.0 vs base  37.1
+                    n - 0.5*miss   86.1   69.62  59.92  -6.75  0.61   -7.80   -5.70     29.5   on  54.9%  rule  43.0 vs base  39.2
+                   n - 0.75*miss   76.6   70.66  54.12 -12.55  0.72  -13.99  -11.11     38.6   on  40.9%  rule  43.1 vs base  40.0
+                    n - 1.0*miss   71.4   70.20  50.13 -16.54  0.77  -17.92  -15.16     43.8   on  36.1%  rule  42.2 vs base  40.5
+                  n - 0.25*skips   98.6   67.66  66.73  +0.06  0.28   -0.27   +0.38      6.6   on  88.8%  rule  42.3 vs base  34.9
+                  n - 0.25*blank   96.8   68.01  65.83  -0.84  0.37   -1.56   -0.12     11.8   on  78.3%  rule  42.3 vs base  38.0
+                   n - 0.5*skips   97.4   68.67  66.85  +0.18  0.38   -0.95   +1.31     12.2   on  83.3%  rule  44.2 vs base  33.0
+                   n - 0.5*blank   92.5   68.06  62.95  -3.72  0.51   -4.48   -2.96     20.7   on  66.8%  rule  41.6 vs base  39.6
+                   n - 1.0*skips   91.6   70.25  64.38  -2.29  0.53   -3.20   -1.37     21.0   on  63.1%  rule  45.0 vs base  34.8
+                   n - 1.0*blank   83.2   67.60  56.23 -10.44  0.66  -11.28   -9.60     33.2   on  51.2%  rule  39.4 vs base  42.1
+                 n/(1+0.1*since)   98.7   68.04  67.12  +0.46  0.22   +0.43   +0.48      4.4   on  84.2%  rule  48.5 vs base  27.7
+                n/(1+0.25*since)   98.0   68.80  67.39  +0.72  0.30   +0.71   +0.73      8.9   on  84.3%  rule  48.0 vs base  29.2
+                 n/(1+0.5*since)   96.8   68.78  66.55  -0.12  0.35   -0.33   +0.08     14.6   on  82.2%  rule  44.4 vs base  33.3
+                 n/(1+1.0*since)   95.4   68.65  65.51  -1.16  0.42   -1.73   -0.60     18.9   on  79.2%  rule  42.8 vs base  34.9
+         n_old + 0.5*n_lastround   99.5   64.99  64.66  -2.01  0.33   -1.81   -2.22      8.8   on  99.7%  rule  26.4 vs base  49.2
+         n_old + 1.5*n_lastround   99.3   67.27  66.79  +0.12  0.19   -0.03   +0.26      2.9   on  97.7%  rule  40.2 vs base  35.0
+           n_old + 2*n_lastround   99.1   67.74  67.16  +0.49  0.24   +0.12   +0.86      5.4   on  96.1%  rule  45.2 vs base  33.2
+           n_old + 3*n_lastround   99.1   67.95  67.32  +0.65  0.29   +0.00   +1.29      7.4   on  95.9%  rule  46.1 vs base  34.1
+           n_old + 5*n_lastround   99.0   67.87  67.17  +0.51  0.30   -0.13   +1.14      8.7   on  95.5%  rule  45.1 vs base  36.0
+    h2h: n + (beat-lost vs mode)   98.7   68.26  67.38  +0.71  0.31   +0.12   +1.31      7.9   on  92.0%  rule  47.5 vs base  32.2
+   h2h: n + 2(beat-lost vs mode)   98.2   68.36  67.10  +0.43  0.36   -0.35   +1.21     11.5   on  89.7%  rule  45.8 vs base  34.5
