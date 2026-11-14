@@ -80,6 +80,8 @@ SETTINGS = {
                              # 4: best response to the predicted pooled slate (bestresp.py, own_prev.json), else mode 2
     "br_mode": "model",      # reoffer_recent 4: 'model' (switch if P gain >= br_delta) or 'rival' (LB-safe variant)
     "br_delta": 0.10,
+    "br_calib": False,       # reoffer_recent 4: recalibrate P of added candidates on our own past offers (calib_br)
+    "br_fpool_fix": False,   # reoffer_recent 4: rival frequency excludes slates where WE offered the item
     "alt_hits": [],          # item keys of 'hit' items, best first. Rows with NO valid past click whose pick is a hit the
                              # user was already shown (never clicked) get the first listed hit they were never shown,
                              # valid at the row's time. [] = off. (round-2 labels: never-clicked items lose share with
@@ -944,7 +946,9 @@ class Solver:
                         continue
             xp = list(zip(self.x["rowout"], self.x["user"], self.x["t"].tolist()))
             self.br = bestresp.pick(fb, cv, xp, mode=str(self.s.get("br_mode", "model")),
-                                    delta=float(self.s.get("br_delta", 0.10)), own_prev=own) or {}
+                                    delta=float(self.s.get("br_delta", 0.10)), own_prev=own,
+                                    calib=bool(self.s.get("br_calib", False)),
+                                    fpool_fix=bool(self.s.get("br_fpool_fix", False))) or {}
             log(f"bestresp: {len(self.br)} warm rows picked from {len(fb)} events, own_prev "
                 f"{'yes' if own else 'NO'} ({time.time() - t0:.1f}s)")
         except Exception as e:  # noqa: BLE001
