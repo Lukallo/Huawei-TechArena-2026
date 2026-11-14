@@ -1,0 +1,29 @@
+[mnl] trained on 9,846 events (10-11 Jan, >= 2 candidates), 58,857 candidate rows; weights (standardised): log1p cnt -0.009, dec +0.651, log1p days since last -0.512, logit eb +0.144, log1p rej +0.502
+rows with a valid past click: 12,121; M2 hit 12 Jan 0.5113, 13 Jan 0.5223 (anchor 0.5113 / 0.5223)
+
+TD:
+  12 Jan  d vs M2 +0.0063 +- 0.0025 (z +2.5)
+  13 Jan  d vs M2 +0.0045 +- 0.0027 (z +1.6)
+  pooled  d vs M2 +0.0054 +- 0.0021 (z +2.6)
+  picks differ from M2 0.044; on slate where they differ: M2 0.734, TD 0.931; head-to-head both on slate (n=366): M2 0.301, TD 0.377
+
+M2 random tie:
+  12 Jan  d vs M2 -0.0045 +- 0.0031 (z -1.5)
+  13 Jan  d vs M2 -0.0107 +- 0.0035 (z -3.1)
+  pooled  d vs M2 -0.0076 +- 0.0024 (z -3.1)
+  12 Jan  d vs TD -0.0107 +- 0.0031 (z -3.4)
+  13 Jan  d vs TD -0.0152 +- 0.0034 (z -4.5)
+  pooled  d vs TD -0.0130 +- 0.0025 (z -5.1)
+  picks differ from M2 0.113; on slate where they differ: M2 0.790, M2 random tie 0.707; head-to-head both on slate (n=745): M2 0.334, M2 random tie 0.270
+
+MNL choice model:
+  12 Jan  d vs M2 +0.0074 +- 0.0040 (z +1.9)
+  13 Jan  d vs M2 +0.0091 +- 0.0042 (z +2.1)
+  pooled  d vs M2 +0.0083 +- 0.0032 (z +2.6)
+  12 Jan  d vs TD +0.0012 +- 0.0037 (z +0.3)
+  13 Jan  d vs TD +0.0046 +- 0.0041 (z +1.1)
+  pooled  d vs TD +0.0029 +- 0.0031 (z +0.9)
+  picks differ from M2 0.127; on slate where they differ: M2 0.651, MNL choice model 0.977; head-to-head both on slate (n=990): M2 0.367, MNL choice model 0.290
+
+RANKING (pooled d vs M2; PREREG rules):
+  MNL choice model       +0.0083 +- 0.0032 (z +2.6)  PASS vs M2 | vs TD +0.0029 +- 0.0031 (z +0.9) 
