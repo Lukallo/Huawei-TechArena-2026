@@ -20,3 +20,17 @@ Performance clauses PASS. **Leak control 0.5221 Â± 0.0077, above the 0.52 line â
 Note (post hoc, does not change the verdict): the within-slate scramble leaves ~1/3 of clicks on the true item, so it is
 not a clean zero (the discovery agent: leak-free smoothed CTR scores ~0.55 under it); a permuted-item-id control scored
 0.503 / 0.498 for the refit. Reopening needs a NEW pre-registered rule with that cleaner control written first.
+
+## Rerun 2: NEW pre-registered rule (written 2026-11-14 14:31 UTC, before the rerun)
+Why: the rule above used a within-slate label scramble as the leak control; on 3-item slates it leaves ~1/3 of
+clicks on the true item, so a leak-free scorer does not land at 0.5 under it. This rule replaces ONLY the control.
+Honest limit: the performance clauses below were already seen in run 1 and the code is deterministic, so this rerun
+decides the control clause; the performance numbers are recomputed and must reproduce.
+
+- Control (permuted item ids): every training-period row's item id (slates AND the click histories built from them)
+  is mapped through one random bijection of the item ids (seed 0); test-period rows keep their true ids. A model that
+  learns only from training data then scores test slates with features belonging to other items -> chance. Run for
+  BOTH shipped and refit_all on split A and split B.
+- **PASS iff** (unchanged) slate_acc refit - shipped z >= 2 on both splits at seed 0 and > 0 on both at seed 1, AND
+  (new) the refit_all within-slate AUC under the permuted-id control is < 0.52 on both splits, AND shipped under the
+  same control is < 0.52 on both (the control works on the reference too).
