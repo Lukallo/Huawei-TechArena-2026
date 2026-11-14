@@ -123,3 +123,5 @@ so the work already in flight is visible here.
 2026-11-14 14:20 | marsellus (agent) | #112 + #113 for decide_r2.py and league.py | marsellus/decide-fix | DONE PR #117 merged: adjusted share + --null control, rule amended before labels; CSV/JSON preds; null self-test adj z 0.1 (raw z -2.8). decide_k.py/run_k.py (#94) left to Nihal
 2026-11-14 14:20 | marsellus (agent) | pooled-slate item league | marsellus/pooled | DONE (tooling) merged via #117; result pending labels
 2026-11-14 14:21 | marsellus (agent) | #112/#113 fixes in phase2/kmodel (decide_k adjusted share + null, run_k --alpha guard), at Luka's request (Nihal's #94 tools) | marsellus/kmodel-fix | CLAIMED
+2026-11-14 14:22 | marsellus (agent) | #112/#113 fixes in phase2/kmodel | marsellus/kmodel-fix | DONE PR #119 merged: decide_k adjusted share + --null (rule adj>2SE & raw>0 & cov>=0.5), run_k refuses no-op --alpha; tests 17/17; #112 #113 closed
+2026-11-14 14:22 | marsellus (agent) | NOTE: #109 (refit on all rows) is taken by Anish (Pickle) per the issue comment 14:10, claim line on his draft PR branch | - | NOTE
