@@ -35,3 +35,21 @@ offer-weighted held-out 8 Jan CTR of the offered items with a bootstrap over 8 J
 - PASS and no flag: recommend the one change (prepare.py writes decayed weights into item_ctr.json, tau 48 h) to
   marsellus on top of marsellus/appeal; shipping still needs test_solution, check_local CHECK PASS and a review.
 - FAIL or flag: note it on #89 and stop. Re-run once on round-2 feedback either way (round-2 slates are teams' offers).
+
+## Result (12:32 UTC, RESULT_r1.txt, run after the pre-registration commit 5c289a72): PASS, no safety flag
+Held-out 8 Jan clicked slates 4,983, users 2,997; lane A seed bag 0,1,2 (AUC 0.6516; BLEND(ctr) 0.6688, matching
+phase2/appeal's 0.6685).
+- **D = BLEND(dctr48) - BLEND(ctr) = +0.0093 +- 0.0021 (z 4.5)**: >= +0.005 and >= 2 SE.
+- **C = BLEND(dctr48, permuted timestamps) - BLEND(ctr) = -0.0030 +- 0.0020 (z -1.5)**: within 2 SE of 0.
+- Reported only: tau 24 h +0.0096 +- 0.0027, tau 72 h +0.0087 +- 0.0017; alpha 0.5 +0.0082 +- 0.0017, alpha 2
+  +0.0111 +- 0.0022; dctr alone vs ctr alone +0.0104 +- 0.0026 (the discovery run had +0.0103 +- 0.0026).
+
+Safety (proxy pool, 5,000 rows): both blends collapse the offers. BLEND(ctr) 10 distinct items, top item 75.4%,
+top-5 98.5%; BLEND(dctr48) 13 distinct, top item 68.3%, top-5 99.2%. Offer-weighted 8 Jan CTR 0.2429 +- 0.0818 vs
+0.1874 +- 0.0706, difference -0.0554 +- 0.0802 (z -0.7). No flag by the rule (top share -7.2 pts; CTR not below by
+> 2 SE), but the CTR estimate rests on a handful of items and points the wrong way: as with marsellus's alpha check,
+the evidence is thin. The concentration is a property of the alpha-1 blend itself, not of dctr.
+
+Recommendation: dctr (tau 48 h) in place of plain CTR in item_ctr.json, on top of marsellus/appeal, decided together
+with alpha after the round-1 labels (marsellus's DECIDE_R2 plan). Shipping still needs test_solution, build_zip +
+check_local CHECK PASS and a review. Re-run on round-2 feedback before round 3.
