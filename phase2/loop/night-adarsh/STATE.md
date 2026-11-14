@@ -1,8 +1,8 @@
 # STATE — night loop, Adarsh (orchestrator session in the Claude desktop app)
-- Updated: 2026-11-14 21:58 UTC
+- Updated: 2026-11-14 22:05 UTC
 - Round: 0 (anchor + error map). dry = 0. Fable: allowed on all §6 triggers (Adarsh 21:50).
 - Areas: follow the error map (Adarsh). Board: #148.
-- Running: Robin (analyst, Opus) on r0 — reproduce anchor, error map.
+- Running: Robin (analyst, Opus) r0 anchor + error map; Franky (Opus) r0 safety check of the round-3 GO build (board TAKING safety).
 - Anchor: shipped rule (most-clicked, tie->recent) target on-slate 93.06 / LB 53.69 at T=4 — NOT YET REPRODUCED.
 - Round-3 policy anchor: TBD (Robin).
 - Round-2 labels: not in repo (checked 21:58). Our r2 offers file is in (r2_ours_submitted_model_r2riv.csv).

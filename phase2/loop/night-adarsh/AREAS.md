@@ -3,3 +3,4 @@ Rule: work the largest untaken error-map row; done = 2 dry rounds (one Fable) or
 | area | status | rounds | result |
 |---|---|---|---|
 | (from error map, round 0) | - | - | - |
+| safety | TAKING (Franky r0) | 0 | - |
