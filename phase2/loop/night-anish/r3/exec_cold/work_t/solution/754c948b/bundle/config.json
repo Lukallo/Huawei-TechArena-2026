@@ -1,0 +1,10 @@
+{
+ "k": 20,
+ "policy": "argmax",
+ "lam": 0.5,
+ "calib": null,
+ "value": null,
+ "chunk": 2000,
+ "limit_s": 60.0,
+ "margin": 0.15
+}

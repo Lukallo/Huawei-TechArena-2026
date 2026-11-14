@@ -1,0 +1,39 @@
+{
+ "catalog_file": "/tmp/claude-0/-home-user-Huawei-TechArena-2026/df415ef6-6351-5860-b11f-f13f5ec17ca9/scratchpad/night-anish/phase2/loop/night-anish/r3/exec_cold/work_t/r_int/catalog.csv",
+ "catalog_cols": {
+  "item": "itemID",
+  "valid_from": "valid_from",
+  "valid_to": "valid_to"
+ },
+ "catalog_items": 255,
+ "catalog_id_kind": "str",
+ "events": {
+  "files": [
+   "/tmp/claude-0/-home-user-Huawei-TechArena-2026/df415ef6-6351-5860-b11f-f13f5ec17ca9/scratchpad/night-anish/phase2/loop/night-anish/r3/exec_cold/work_t/r_int/feedback.jsonl"
+  ],
+  "events": 15388,
+  "duplicates": 0,
+  "bad_lines": 0,
+  "cols": {
+   "event": "event_id",
+   "user": "user_id",
+   "ts": "timestamp",
+   "displayed": "displayed_items",
+   "clicked": "clicked_item"
+  }
+ },
+ "events_skipped": 0,
+ "history_rows": 153880,
+ "users": 1179,
+ "items_dense": 255,
+ "clicks": 9652,
+ "shape": {
+  "slate_len_min": 10,
+  "slate_len_median": 10.0,
+  "slate_len_max": 10,
+  "click_share": 0.6272,
+  "offcat_recent": 0.0,
+  "offcat_all": 0.0
+ },
+ "history_md5": "d81cad37bdd808ba8dd9e0247047e70e"
+}

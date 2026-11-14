@@ -1,0 +1,32 @@
+{
+ "round": 2,
+ "reference_time": 1737936000,
+ "files": {
+  "catalog": {
+   "canonical": "catalog.csv",
+   "sha256": {
+    "catalog.csv": "290b59764cc699cf883a53d0ae427b1298fb706bec4262215a2f9053410439d7"
+   }
+  },
+  "feedback": {
+   "canonical": "feedback.jsonl",
+   "sha256": {
+    "feedback.jsonl": "bc077eb98b94d5dd3f7623e8618d7ebad2fcc8fb4b43bf3f8b9de696b7359d3e"
+   }
+  },
+  "feedback_long": {
+   "canonical": "feedback_long.csv",
+   "sha256": {
+    "feedback_long.csv": "d6e03842ff91a6fd2b9ea71a94ce02020a0381b14b1bdb662823fe396f9242b5",
+    "feedback_long.parquet": "b983ac4ebaec2abfee3b8502b0b9070ebc42cdda2c0bd8c4310ead28c03284c0"
+   },
+   "alternate": "feedback_long.parquet"
+  },
+  "x_pred": {
+   "canonical": "x_pred.csv",
+   "sha256": {
+    "x_pred.csv": "761b810003bf6631dcf31446344843cb0e1c436473fdfd27aa369f145c140bb0"
+   }
+  }
+ }
+}

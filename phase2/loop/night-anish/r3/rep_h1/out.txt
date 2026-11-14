@@ -1,0 +1,22 @@
+base ours score 42.37842617152962 warm share of clicked rows 0.8625699970527557
+H1 k=3 vs ours | all +4.14±0.52 | sel d1-3 +4.69±0.53 | conf d4-5 +3.15±0.72 | warm-only score +4.80±0.60
+H1 k=6 vs ours | all +5.16±0.45 | sel d1-3 +5.26±0.45 | conf d4-5 +5.00±0.62 | warm-only score +5.99±0.52
+H1 k=12 vs ours | all +4.47±0.37 | sel d1-3 +4.26±0.37 | conf d4-5 +4.83±0.52 | warm-only score +5.18±0.43
+mode2 vs ours | all +0.49±0.15 | sel d1-3 +0.36±0.15 | conf d4-5 +0.71±0.22 | warm-only score +0.56±0.17
+H1 k6 vs mode2: +4.68 ± 0.43
+SHUFFLED shows k=6 (seed0) | all -3.16±0.40 | sel d1-3 -2.81±0.39 | conf d4-5 -3.77±0.55 | warm-only score -3.66±0.46
+SHUFFLED shows k=6 (seed1) | all -3.14±0.38 | sel d1-3 -3.02±0.37 | conf d4-5 -3.37±0.53 | warm-only score -3.65±0.44
+SHUFFLED shows k=6 (seed2) | all -2.94±0.39 | sel d1-3 -2.68±0.39 | conf d4-5 -3.41±0.53 | warm-only score -3.41±0.45
+H1 item on slate (warm rows): 0.991  H1==ours share warm: 0.703  mode==ours: 0.966
+clicked warm rows H1!=ours: 9952, of which H1 on slate 9687; win H1 0.415 vs ours 0.224
+H1!=ours & H1 NOT on slate: 265 rows; ours wins there 0.392 (counted as loss)
+rival coverage est of our item on diff rows: n with estimate 2298/9952, mean 0.209, share>=0.5 0.049
+on diff rows, ours == mode2 item: 0.872
+naive gain rows 4024, loss rows 2272 -> +5.16 pts
+optimistic (uncovered losses flip to H1): +11.18
+pessimistic (gains kept only where ours rival-covered): -6.09
+/tmp/claude-0/-home-user-Huawei-TechArena-2026/df415ef6-6351-5860-b11f-f13f5ec17ca9/scratchpad/night-anish/phase2/loop/night-anish/r3/rep_h1/analyze.py:124: RuntimeWarning: Mean of empty slice
+  line.append(f'[{lo+0.5:.0f},{hi-0.5:.0f}] n={int((b&m).sum())} switch={(r!=o)[b].mean():.2f} gain_pts={100*dd[b].sum()/N:+.2f} perrow={100*dd[b&m].mean():+.1f}')
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+BINS fav shows-without-click: [0,0] n=5823 switch=0.05 gain_pts=-0.01 perrow=-0.0 ; [1,2] n=1685 switch=0.17 gain_pts=+0.06 perrow=+1.1 ; [3,5] n=1494 switch=0.05 gain_pts=+0.12 perrow=+2.7 ; [6,10] n=6919 switch=0.08 gain_pts=+0.39 perrow=+1.9 ; [11,20] n=13346 switch=0.56 gain_pts=+4.61 perrow=+11.7 ; [21,1000000000] n=0 switch=nan gain_pts=+0.00 perrow=+nan

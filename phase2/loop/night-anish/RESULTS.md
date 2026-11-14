@@ -47,3 +47,7 @@ Cold 16.82 ± 1.0 on 3,899 clicked slates; `…0778e6cd` on 99.7 % of cold slate
 d4-5 66.5 %). Gain ≥ +31 on cold rows, ≈ +3.5 to +4.5 points per round. Opus (r3/rep_opus) and Fable (r3/rep_fable).
 Rival switch (pre-registered): ours 26.2 vs mode 2 39.1 on 1,282 differing slates, −12.9 ± 3.8.
 Fable fresh eyes H1 (warm: clicks/(shows+6)): +5.07 ± 0.44 on round 2 (select +5.18, confirm +4.87): REPLICATING (r3/rep_h1).
+**H1 CONFIRMED (Opus r3/rep_h1, own code):** +5.16 ± 0.45 (select +5.26, confirm +5.00 ± 0.62); vs mode 2 +4.68 ± 0.43;
+mode 2 vs ours +0.49 ± 0.15; k=3 +4.14, k=12 +4.47; shuffled shows −3.16/−3.14/−2.94; exact gains on 4,024 rows, losses
+exact if rivals cover our item (favourite covered 100 % when we didn't offer it); pessimistic +5.16, optimistic ≈ +5.9.
+Gain sits in favourites shown 11–20 times without a click (pooled history); on pre-round-only history H1 = −5.40. Issue #150.

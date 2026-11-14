@@ -4,3 +4,7 @@
 [solution    2.0s] events: 174998 (0 duplicate event_ids dropped, 0 bad lines) from ['feedback.jsonl'] cols {'event': 'event_id', 'user': 'user_id', 'ts': 'timestamp', 'displayed': 'displayed_items', 'clicked': 'clicked_item'} (1.6s)
 [solution    2.7s] reoffer precompute: mode 4, tie_decay 0.95: 61610 of 75000 rows have a valid past click (0.5s)
 bestresp: own_prev covers 75000/75000 pooled events
+[solution   19.7s] bestresp: 61610 warm rows picked from 174998 events, own_prev yes (17.0s)
+[solution   20.3s] model loaded in 0.5s (8395 items) from /tmp/claude-0/-home-user-Huawei-TechArena-2026/df415ef6-6351-5860-b11f-f13f5ec17ca9/scratchpad/night-anish/phase2/loop/night-anish/r3/exec_cold/unz/today
+[solution   20.3s] rows left 75000 (warm 62910); deadline in 160s
+[solution   43.9s] done: 75000 rows, model-scored 75000, picks {'model': 75000, 'next_best': 0, 'fallback': 0, 'rescan': 0, 'none_valid': 0, 'dup_skipped': 0}, reoffer_recent rows 61610 (model path) + 0 (fallback path)
