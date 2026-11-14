@@ -551,15 +551,17 @@ class OfferModel:
     def __init__(self, dim=12, row_pow=0.5, col_pow=0.5, train_days=3.0, val_days=1.0, use_neg=False,
                  gbdt_params=None, k_recent=10, k_cooc=10, prior_n=20.0, seed=0, device="gpu", max_rounds=3000,
                  lib="auto", extra=EXTRA_DEFAULT, heads="binary", replay_mode="strict", new_items=True,
-                 new_window_days=2.0, k_new=5, meta=None, early_stop=100, shuffle_groups=(), n_seeds=1, refit_all=False):
+                 new_window_days=2.0, k_new=5, meta=None, early_stop=100, shuffle_groups=(), n_seeds=1,
+                 short_fixed_rounds=0):
         """n_seeds: seed bag of the GBDT (seeds seed .. seed+n_seeds-1, same rows); scores average the raw margins.
-        refit_all: after early stopping, refit each bag member on ALL GBDT rows (train + early-stop) for
-        round(best_iter * n_all / n_train) trees, so the most recent rows are trained on (#109). Default off."""
+        short_fixed_rounds: >0 = in the SHORT regime only, no early stopping and the GBDT sees every row (0 = off)."""
         self.cfg = dict(dim=dim, row_pow=row_pow, col_pow=col_pow, train_days=train_days, val_days=val_days,
                         use_neg=use_neg, k_recent=k_recent, k_cooc=k_cooc, prior_n=prior_n, seed=seed, n_seeds=n_seeds,
                         extra=tuple(extra), heads=heads, replay_mode=replay_mode, new_items=new_items,
                         new_window_days=new_window_days, k_new=k_new, early_stop=early_stop,
-                        shuffle_groups=tuple(shuffle_groups), refit_all=bool(refit_all))
+                        shuffle_groups=tuple(shuffle_groups))
+        if short_fixed_rounds:                      # only stored when on, so the default model is byte-identical
+            self.cfg["short_fixed_rounds"] = int(short_fixed_rounds)
         assert heads in ("binary", "typed") and replay_mode in ("strict", "history")
         assert all(g in GROUPS for g in extra), f"unknown feature group in {extra}"
         self.gbdt_params = gbdt_params or dict(num_leaves=31, min_data_in_leaf=200, learning_rate=0.05,
@@ -869,19 +871,22 @@ class OfferModel:
         if typed and len(self.classes) == 2:
             yk = (yk == 1).astype(F32)                               # binary on the second class
         self.task = task
-        self.gbdt_bag = [gbdt.fit(X[~va], yk[~va], X[va], yk[va], task=task, lib=self.lib, device=self.device,
-                                  params=self.gbdt_params, rounds=self.max_rounds, early_stop=self.cfg["early_stop"],
-                                  seed=self.cfg["seed"] + j, num_class=len(self.classes) if task == "multiclass" else None)
-                         for j in range(max(1, int(self.cfg.get("n_seeds", 1))))]
-        if self.cfg.get("refit_all"):                                # #109: the early-stop rows are the most recent
-            n_tr = max(1, int((~va).sum()))
-            for j, m in enumerate(self.gbdt_bag):
-                n = max(1, int(round(m[2] * len(yk) / n_tr)))
-                self.gbdt_bag[j] = gbdt.fit(X, yk, task=task, lib=self.lib, device=self.device,
-                                            params=dict(self.gbdt_params, n=n), seed=self.cfg["seed"] + j,
-                                            num_class=len(self.classes) if task == "multiclass" else None)
-                _log(f"refit_all: member {j} refitted on all {len(yk):,} rows, {n} trees (early stop said {m[2]})")
-            self.fit_info["refit_all"] = True
+        nfix = int(self.cfg.get("short_fixed_rounds", 0) or 0)
+        if fold_mode and nfix > 0:
+            # short regime + short_fixed_rounds (discovery run 3, r2ready lever): no early stopping, train on EVERY GBDT
+            # row incl. the last 25 % (the positive rate drifts inside a short window, so the latest rows matter most).
+            # Held out on round 1 (fit 6-7 Jan, test 8 Jan, 8 seeds): +0.0159 +- 0.0028 within-slate AUC.
+            _log(f"short_fixed_rounds={nfix}: no early stopping, GBDT trained on all {len(y):,} rows")
+            self.gbdt_bag = [gbdt.fit(X, yk, None, None, task=task, lib=self.lib, device=self.device,
+                                      params={**self.gbdt_params, "n": nfix}, seed=self.cfg["seed"] + j,
+                                      num_class=len(self.classes) if task == "multiclass" else None)
+                             for j in range(max(1, int(self.cfg.get("n_seeds", 1))))]
+        else:
+            self.gbdt_bag = [gbdt.fit(X[~va], yk[~va], X[va], yk[va], task=task, lib=self.lib, device=self.device,
+                                      params=self.gbdt_params, rounds=self.max_rounds, early_stop=self.cfg["early_stop"],
+                                      seed=self.cfg["seed"] + j,
+                                      num_class=len(self.classes) if task == "multiclass" else None)
+                             for j in range(max(1, int(self.cfg.get("n_seeds", 1))))]
         self.gbdt = self.gbdt_bag[0]
         # 3) new-item scorer weights: every GBDT row's item treated as new, recent window before t_lo
         if self.new is not None:

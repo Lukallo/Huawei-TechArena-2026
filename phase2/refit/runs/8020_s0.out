@@ -1,8 +1,0 @@
-== split 8020 cut 1736329005 seed 0 permute False: train 79,998 events, one-click test slates 2,831, users 2,074
-  {'shipped': {'trees': 55, 'train': 155035, 'es': 60095}, 'refit_off': {'trees': 55, 'train': 155035, 'es': 60095}, 'refit_all': {'trees': 76, 'train': 155035, 'es': 60095}}
-  refit_all=False identical to shipped on every slate: True
-scorer               slate_acc          slateAUC   | acc - shipped              | AUC - shipped
-shipped        0.5129 +- 0.0093   0.6702 +- 0.0071   | +0.0000 +- 0.0000 (z +nan) | +0.0000 +- 0.0000 (z +nan)
-refit_off      0.5129 +- 0.0093   0.6702 +- 0.0071   | +0.0000 +- 0.0000 (z +nan) | +0.0000 +- 0.0000 (z +nan)
-refit_all      0.5260 +- 0.0093   0.6788 +- 0.0070   | +0.0131 +- 0.0056 (z +2.4) | +0.0087 +- 0.0041 (z +2.1)
-(18s)
