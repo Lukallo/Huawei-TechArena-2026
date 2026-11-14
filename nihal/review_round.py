@@ -18,6 +18,9 @@ Reports:
         the slate, and our REALISED share given click (fraction of clicked events where the user picked our item)
       - the same split by the user's history in ROUND_INPUT_DIR: cold (never seen), seen_no_click, 1-5, 6-20, 21+ clicks
       - where we lose: the items users picked instead of ours, and for the league's top items how often we offered them
+      - rivals (#95 L2): how often a rival offered our item too (only visible if the slates keep cross-team
+        duplicates), win rate with vs without overlap, and the items rivals offer most and how often we offer them
+  - slates (#95 L4, always): entries and distinct items per slate, cross-team duplicate share, no-click share
     The official score is the simulator's EXPECTED probability, so the realised share is a noisy estimate of it,
     not the score itself. Advisory only: nothing ships without the paired check + check_local + review.
 """
@@ -93,6 +96,28 @@ def history_group(x, fb):
     return g
 
 
+def _mmm(s):
+    return {"min": int(s.min()), "median": float(s.median()), "max": int(s.max())} if len(s) else None
+
+
+def slate_diagnostics(lab):
+    """#95 L4: slate shape from the raw label rows (before any dedupe). Cross-team duplicates show up as the same
+    item more than once in one event's slate, if the organisers keep them."""
+    per = lab.groupby("event_id")
+    entries = per.size()
+    distinct = per["itemID"].nunique()
+    clicked = per["clicked"].max()
+    return {
+        "events": int(len(entries)),
+        "entries_per_slate": _mmm(entries),
+        "distinct_items_per_slate": _mmm(distinct),
+        "slates_with_duplicates_share": round(float((entries > distinct).mean()), 4),
+        "duplicate_entries_share": round(float(1 - distinct.sum() / entries.sum()), 4),
+        "no_click_share": round(float((clicked == 0).mean()), 4),
+        "slate_size_hist": {str(k): int(v) for k, v in distinct.value_counts().sort_index().items()},
+    }
+
+
 def _share_stats(j, clicked_events):
     """j: one row per matched x_pred row with event_id, on_slate (bool), picked_ours (bool)."""
     jc = j[j["event_id"].isin(clicked_events)]
@@ -112,6 +137,7 @@ def review(data_dir, labels_path, ours_path=None, top=20):
     out["click_rate"] = round(float(ev_click.mean()), 4)
     sizes = lab.groupby("event_id")["itemID"].nunique()
     out["slate_size"] = {"min": int(sizes.min()), "median": float(sizes.median()), "max": int(sizes.max())}
+    out["slates"] = slate_diagnostics(lab)
 
     clicked_events = set(ev_click[ev_click == 1].index)
     in_clicked = lab[lab["event_id"].isin(clicked_events)]
@@ -171,7 +197,42 @@ def review(data_dir, labels_path, ours_path=None, top=20):
         out["league_top_we_offered"] = [{"itemID": r["itemID"], "clicks": r["clicks"],
                                          "rows_we_offered_it": int(offered.get(r["itemID"], 0))}
                                         for r in out["league_top"]]
+        out["rivals"] = rival_overlap(lab, j, clicked_events, offered, top)
     return out
+
+
+def rival_overlap(lab, j, clicked_events, offered, top=20):
+    """#95 L2 measurement: rivals' slate = pooled slate minus our one entry. Overlap = a rival offered our item too,
+    visible only as a second copy of it in the slate (if the organisers collapse duplicates, it can't be seen)."""
+    copies = lab.groupby(["event_id", "itemID"]).size().rename("copies").reset_index()
+    any_dups = bool((copies["copies"] > 1).any())
+    jj = j.merge(copies, left_on=["event_id", "our_item"], right_on=["event_id", "itemID"], how="left",
+                 suffixes=("", "_c"))
+    jj["copies"] = jj["copies"].fillna(0).astype(int)
+    on = jj[jj["on_slate"]]
+    res = {"duplicates_visible": any_dups}
+    if any_dups:
+        on = on.assign(overlap=on["copies"] >= 2)
+        res["overlap_share"] = round(float(on["overlap"].mean()), 4) if len(on) else None
+        res["win_with_overlap"] = _share_stats(on[on["overlap"]], clicked_events)
+        res["win_without_overlap"] = _share_stats(on[~on["overlap"]], clicked_events)
+    else:
+        res["overlap_share"] = None
+        res["note"] = ("no item appears twice in any slate: the pooled slates collapse duplicates, so whether a rival "
+                       "also offered our item can't be seen from the labels")
+    # what rivals offer on the events we were matched to: all entries minus our own one copy
+    ev = set(j["event_id"])
+    allc = lab[lab["event_id"].isin(ev)]["itemID"].value_counts()
+    ours_on = on["our_item"].value_counts()
+    riv = allc.subtract(ours_on, fill_value=0)
+    riv = riv[riv > 0].sort_values(ascending=False)
+    res["rival_entries"] = int(riv.sum())
+    res["rival_distinct_items"] = int(len(riv))
+    res["rival_top"] = [{"itemID": i, "rival_entries": int(n), "rows_we_offered_it": int(offered.get(i, 0))}
+                        for i, n in riv.head(top).items()]
+    topset = set(riv.head(top).index)
+    res["our_rows_on_rival_top_share"] = round(float(j["our_item"].isin(topset).mean()), 4) if len(j) else None
+    return res
 
 
 def main(argv=None):
