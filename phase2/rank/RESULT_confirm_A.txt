@@ -1,0 +1,30 @@
+split A: cut 1736329005; truncated feedback 79,998 of 99,998 events
+prepare: {"catalog_file": "/root/ta-work/r91A/trunc/catalog.csv", "catalog_cols": {"item": "itemID", "valid_from": "valid_from", "valid_to": "valid_to"}, "catalog_items": 7819, "catalog_id_kind": "str
+cut 1736329005: fit events 79,998 (rank weight mean 0.812), held-out clicked slates 2,831, permutation draws 20
+seed 0: lane A fit+score 4s
+seed 1: lane A fit+score 3s
+seed 2: lane A fit+score 3s
+held-out clicked slates scored 2,831, users 2,074
+  score    slate_acc     AUC
+  A           0.5115  0.6684
+  R20         0.5253  0.6807
+  R5          0.5217  0.6768
+  Rw          0.5383  0.6935
+  Rw_perm     0.5115  0.6653
+  B1          0.5256  0.6794
+  Bw          0.5359  0.6916
+  Bw_perm     0.5207  0.6723
+  Rw_perm20    0.5132  0.6695
+decision rules (PREREG_CONFIRM.md; slate_acc decides):
+       Bw - A       slate_acc +0.0243 +- 0.0059 (z +4.1) | AUC +0.0232 +- 0.0041 (z +5.6) <- rule 1: PASS iff >= +0.010 and > 2 SE
+       Bw - B1      slate_acc +0.0102 +- 0.0049 (z +2.1) | AUC +0.0122 +- 0.0034 (z +3.6) <- rule 2: replace #86's CTR iff > 2 SE
+       Rw - Rw_perm20 slate_acc +0.0253 +- 0.0052 (z +4.8) | AUC +0.0241 +- 0.0037 (z +6.6) <- rule 3 control: > 2 SE
+reported:
+  Rw_perm - R5      slate_acc -0.0103 +- 0.0056 (z -1.8) | AUC -0.0116 +- 0.0037 (z -3.1) 
+       Rw - R20     slate_acc +0.0131 +- 0.0062 (z +2.1) | AUC +0.0128 +- 0.0043 (z +3.0) 
+       Rw - R5      slate_acc +0.0167 +- 0.0060 (z +2.8) | AUC +0.0167 +- 0.0041 (z +4.1) 
+       Rw - A       slate_acc +0.0269 +- 0.0073 (z +3.7) | AUC +0.0252 +- 0.0051 (z +5.0) 
+       B1 - A       slate_acc +0.0142 +- 0.0045 (z +3.1) | AUC +0.0110 +- 0.0033 (z +3.3) 
+  Bw_perm - B1      slate_acc -0.0049 +- 0.0047 (z -1.1) | AUC -0.0071 +- 0.0031 (z -2.2) 
+VERDICT: control OK; rule 1 PASS; rule 2 REPLACE #86 CTR
+EXIT=0
