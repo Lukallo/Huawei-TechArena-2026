@@ -143,7 +143,7 @@ rejected or skipped from us (baked into the bundle at build time from `--feedbac
 maximises value × p) · `mnlclone` (switch rule: a clone/twin takes our best item, so offer the uncontested 2nd/3rd when
 MNL credit says so) · `policy` r2 + MNL expected credit vs heuristic rivals · `calibrate` r2 + Platt/isotonic map
 fitted on released responses · `learn` IPS bandit over offer rules · `r3`/`r4` NOT built (they build r2 and say so).
-`mask` and `mnlclone` are ports of the market-v3 sweep code; `venue/test_parity.py` checks they pick the same offers.
+`mask` and `mnlclone` are ports of the market-v3 sweep code; `venue/test_parity.py` (removed 14 Nov, at commit c0b370e1) checked they pick the same offers.
 
 **Run.**
 ```bash
@@ -269,8 +269,8 @@ bash venue/run.sh diagnose ~/walk/mk/released/us --model $B --requests ~/walk/mk
 bash venue/run.sh mask ~/walk/mk/public ~/walk/subs --round 2 --limit 60 --feedback ~/walk/mk/released/us
 #   the do: line (--subs ~/walk/subs added); prints "mask: baked 678 pairs for 678 users from 1000 of our rows (label self)"
 ```
-Self-test: `cd ~/walk/venue && python venue/test_diagnose.py --quick` (87 s; ends `DIAGNOSE TEST PASS (0 failed of ~67
-gated checks)`). `python venue/test_adversarial.py` runs the 100 review cases (POLICY always mask, ~2 min).
+Self-tests `venue/test_diagnose.py` and `venue/test_adversarial.py` were removed from main on 14 Nov (venue-v1 path);
+they are at commit c0b370e1.
 
 **On the day.** Point it at ONE copy of the release: our harness's `released/` holds four copies of the rows under
 release=all; reading all of them makes it stop (`DIAGNOSE STOPPED: … the request key is ambiguous`). Any failure prints

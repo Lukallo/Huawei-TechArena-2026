@@ -61,6 +61,4 @@ Variable-size slates (mask), optional item ids and history; losses `mnl` (K+1-wa
 - `CHEATSHEET.md`: four printable pages (rules and simulator facts, gate, commands per role, time budget).
 - `AI_DRIVER_PROMPTS.md`: copy-paste prompts for the AI-assistant driver, one per round moment (Tanmai).
 - `PHASE2_CODE_MAP.md`: plain-English map of `toolkit/`, `phase2/` and `rehearsal/`, and which file to look at when (Tanmai).
-- `REHEARSAL.md`: the timed 4-round rehearsal plan and box-time request.
 - `PACKAGE_REQUEST.md`: our record. The email Luka sends is ops `drafts/2026-11-08_huawei-phase2-accept.md`.
-- `build_wheelhouse.sh`: an offline wheelhouse (Python 3.12, manylinux) for a VM without internet.
