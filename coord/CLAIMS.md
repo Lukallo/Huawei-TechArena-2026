@@ -142,3 +142,4 @@ so the work already in flight is visible here.
 2026-11-14 14:17 | marsellus (agent) | #112 + #113 for decide_r2.py and phase2/pooled/league.py (size-adjusted share + null control; CSV preds input). Not decide_k.py (#94, Nihal) | marsellus/decide-fix | CLAIMED
 2026-11-14 14:20 | marsellus (agent) | #112 + #113 for decide_r2.py and league.py | marsellus/decide-fix | DONE PR #117 merged: adjusted share + --null control, rule amended before labels; CSV/JSON preds; null self-test adj z 0.1 (raw z -2.8). decide_k.py/run_k.py (#94) left to Nihal
 2026-11-14 14:20 | marsellus (agent) | pooled-slate item league | marsellus/pooled | DONE (tooling) merged via #117; result pending labels
+2026-11-14 14:21 | Mithil Mudholkar (claude) | #109 refit lane A GBDT on all rows after early stopping: OfferModel setting (default off) + pre-registered paired check on round 1 + tests + check_local | claude/blissful-hawking-vw73z7 | CLAIMED
