@@ -120,9 +120,15 @@ def main():
     clk = np.bincount(h["item_id"].to_numpy(), weights=h["clicked"].to_numpy().astype(np.float64), minlength=len(keys))
     m = float(clk.sum() / max(imp.sum(), 1.0))
     ctr = (clk + 20.0 * m) / (imp + 20.0)
+    # league (cold_score "league"): appearances on CLICKED slates and clicks there = share given click, the score's unit
+    ev_clk = h.group_by("event_id").agg(pl.col("clicked").max().alias("any"))
+    hc = h.join(ev_clk, on="event_id").filter(pl.col("any") == 1)
+    lon = np.bincount(hc["item_id"].to_numpy(), minlength=len(keys)).astype(np.float64)
+    lclk = np.bincount(hc["item_id"].to_numpy(), weights=hc["clicked"].to_numpy().astype(np.float64), minlength=len(keys))
     json.dump({"a": 20.0, "m": m, "prior_logit": float(np.log(m / (1 - m))),
                "logit": [round(float(x), 5) for x in np.log(ctr / (1 - ctr))],
-               "clk": [int(x) for x in clk], "imp": [int(x) for x in imp]},
+               "clk": [int(x) for x in clk], "imp": [int(x) for x in imp],
+               "lclk": [int(x) for x in lclk], "lon": [int(x) for x in lon]},
               open(os.path.join(a.extras_out, "item_ctr.json"), "w"))
     out = {"catalog_file": cf, "catalog_cols": cat.cols_used, "catalog_items": cat.n, "catalog_id_kind": cat.kind,
            "events": info, "events_skipped": n_skip, "history_rows": h.height, "users": len(users),
