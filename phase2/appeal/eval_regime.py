@@ -6,6 +6,7 @@ R0 = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 sys.path[:0] = [R0, os.path.join(R0, "phase2", "offer"), os.path.join(R0, "venue", "agents")]
 import polars as pl, offer
 fb = pd.read_json(sys.argv[1], lines=True, convert_dates=False, dtype={"user_id": str, "event_id": str})
+fb = fb.drop_duplicates("event_id", keep="last")
 seeds = [int(s) for s in (sys.argv[2] if len(sys.argv) > 2 else "0,1").split(",")]
 day = 86400; cut = (int(fb.timestamp.max()) // day) * day
 tr, ev = fb[fb.timestamp < cut], fb[(fb.timestamp >= cut) & fb.clicked_item.notna()].reset_index(drop=True)
@@ -23,7 +24,7 @@ import venue_offer as vo
 def fit(seed, train_days):
     orig = offer.OfferModel.__init__
     def init(self, *a, **k):
-        k.setdefault("train_days", train_days); orig(self, *a, **k)
+        k["train_days"] = train_days; orig(self, *a, **k)
     offer.OfferModel.__init__ = init
     try:
         return vo.fit_model(hist, [], nI, seed=seed)
@@ -61,4 +62,4 @@ us = np.flatnonzero(R["standard"][1] > 0)
 Wb = np.random.default_rng(0).multinomial(len(us), np.ones(len(us)) / len(us), size=1000)
 bt = {k: (Wb @ w[us]) / (Wb @ n[us]) for k, (w, n) in R.items()}
 for k, (w, n) in R.items(): print(f"{k:9s} AUC {w[us].sum() / n[us].sum():.4f}")
-d = bt["standard"] - bt["short"]; print(f"standard - short: {d.mean():+.4f} +- {d.std():.4f} (z {d.mean() / d.std():.1f})")
+d = bt["standard"] - bt["short"]; print(f"standard - short: {d.mean():+.4f} +- {d.std():.4f} (z {d.mean() / max(d.std(), 1e-12):.1f})")
