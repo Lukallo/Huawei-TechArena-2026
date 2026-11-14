@@ -28,6 +28,9 @@ import polars as pl  # noqa: E402
 
 import solution as S  # noqa: E402
 
+RECENT_S = 86400.0      # the off-catalogue guard looks at the last day of feedback only
+MAX_OFFCAT = 0.20       # above this share of unknown displayed ids there: stop (env PREPARE_MAX_OFFCAT overrides)
+
 
 def main():
     ap = argparse.ArgumentParser()
@@ -47,15 +50,21 @@ def main():
             raise SystemExit(f"!! events have no {k} field (looked for {S.COLS['events'][k]}); found {info['cols']}")
     keys = list(cat.keys)
     idx = dict(cat.index)
+    n_cat = len(keys)                                      # dense ids < n_cat are catalogue items
     users = {}
     E, U, I, T, C = [], [], [], [], []
     n_skip = 0
+    tt = [t for t in evs["t"].tolist() if t == t]
+    t_recent = (max(tt) - RECENT_S) if tt else float("inf")
+    n_recent = n_recent_off = n_all_off = 0
+    slate_len = []
     for e, (u, t, disp, c) in enumerate(zip(evs["user"], evs["t"].tolist(), evs["displayed"], evs["clicked"])):
         if u is None or t != t:
             n_skip += 1
             continue
         uu = users.setdefault(u, len(users))
         items = list(dict.fromkeys(disp))                  # pooled slate: an item offered by several teams once
+        slate_len.append(len(items))
         if c is not None and c not in items:
             items.append(c)
         for it in items:
@@ -66,11 +75,31 @@ def main():
                 else:
                     idx[it] = len(keys)
                     keys.append(it)
+            off = idx[it] >= n_cat
+            n_all_off += off
+            if t >= t_recent:
+                n_recent += 1
+                n_recent_off += off
             E.append(e)
             U.append(uu)
             I.append(idx[it])
             T.append(int(np.floor(t)))
             C.append(1 if it == c else 0)
+    # Shape guard (#93): if displayed_items / clicked_item change format (dicts, prefixed ids, ...), every slate entry
+    # becomes an unknown key and the model trains on junk WITHOUT failing. Old events naturally hold expired items
+    # (feedback is cumulative), so measure only the last RECENT_S of feedback. Round 1: 0.17 % off-catalogue there.
+    offcat_recent = n_recent_off / n_recent if n_recent else 0.0
+    max_off = float(os.environ.get("PREPARE_MAX_OFFCAT", MAX_OFFCAT))
+    sl = np.array(slate_len or [0])
+    shape = {"slate_len_min": int(sl.min()), "slate_len_median": float(np.median(sl)), "slate_len_max": int(sl.max()),
+             "click_share": round(sum(c is not None for c in evs["clicked"]) / max(len(evs["clicked"]), 1), 4),
+             "offcat_recent": round(offcat_recent, 4), "offcat_all": round(n_all_off / max(len(I), 1), 4)}
+    if offcat_recent > max_off:
+        ex = [k for k in keys[n_cat:n_cat + 3]]
+        raise SystemExit(f"!! {offcat_recent:.1%} of displayed items in the last {RECENT_S / 3600:.0f} h of feedback "
+                         f"are not in the catalogue (limit {max_off:.0%}; round 1 had 0.17 %): the event or catalogue "
+                         f"id format changed. Unknown ids look like {ex}. Fix COLS / the reader (cheat sheet D1); "
+                         f"PREPARE_MAX_OFFCAT=1 overrides. {shape}")
     h = pl.DataFrame({"event_id": np.array(E, np.int64), "user_id": np.array(U, np.int64),
                       "item_id": np.array(I, np.int64), "timestamp": np.array(T, np.int64),
                       "clicked": np.array(C, np.int8)}).sort(["timestamp", "event_id", "item_id"])
@@ -97,7 +126,7 @@ def main():
               open(os.path.join(a.extras_out, "item_ctr.json"), "w"))
     out = {"catalog_file": cf, "catalog_cols": cat.cols_used, "catalog_items": cat.n, "catalog_id_kind": cat.kind,
            "events": info, "events_skipped": n_skip, "history_rows": h.height, "users": len(users),
-           "items_dense": len(keys), "clicks": int(h["clicked"].sum()),
+           "items_dense": len(keys), "clicks": int(h["clicked"].sum()), "shape": shape,
            "history_md5": hashlib.md5(open(os.path.join(a.market_out, "history.parquet"), "rb").read()).hexdigest()}
     json.dump(out, open(os.path.join(a.extras_out, "prep.json"), "w"), indent=1, default=str)
     print("prepare: " + json.dumps({k: v for k, v in out.items() if k != "events"}, default=str)
