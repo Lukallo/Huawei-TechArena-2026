@@ -78,3 +78,16 @@ user's earlier slates** (one line in bestresp's default ordering, using its exis
   test_solution 27/28; the failure is `writes_detected`, a WSL permission quirk. Confirm 28/28 on the VM.
 - **Expected:** about +0.7 to +0.8 per round; worst case about +0.25.
 - **Condition:** set `tie_consensus` to 0 only if the round-2 labels fail the #147 checks.
+
+## Update ~18:58 UTC: `tie_consensus` OFF (replaces the 0.7 in the GO config above)
+Round-3 config:
+```
+{"settings": {"reoffer_recent": 4, "br_mode": "rival", "br_rival_thr": 0.7, "tie_decay": 0.95, "tie_consensus": 0}}
+```
+- **Why:** #147's +0.44 needs rivals who *don't* offer the user's recent click, which is how round-1 rivals behaved.
+  We expect everyone to copy the recent-click re-offer now. That leaves only the head-to-head of about −4 % on 3.6 % of
+  rows, so EV is 0 to −0.15.
+- **Turn it on (0.7) only if** the round-2 labels show the tie_decay pick was off the slate on ≤ ~60 % of the rows
+  where the rule fires (#147 check 1).
+- **Code default** is already 0.0 on `adarsh/r3-combined`.
+- **Round 2** (`model_r2riv`, from `luka/r1-final`) has no tie_consensus code, so it is off there.
