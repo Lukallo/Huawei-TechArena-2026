@@ -1,0 +1,29 @@
+  fitted base (13s) regime short (span 
+  fitted base+SF (22s) regime short (span 
+  fitted oof (32s) regime short (span 
+  fitted oof+SF (41s) regime short (span 
+  fitted shuf (51s) regime short (span 
+  fitted shuf+SF (67s) regime short (span 
+
+split A: cut 1736294513 end None; held-out clicked slates 4,885, users 2,925
+| scorer | slate_acc | within-slate AUC |
+|---|---|---|
+| CTR20 | 0.5107 ± 0.0070 | 0.6695 ± 0.0054 |
+| base | 0.4950 ± 0.0074 | 0.6523 ± 0.0056 |
+| base+SF | 0.5054 ± 0.0070 | 0.6649 ± 0.0054 |
+| oof | 0.5058 ± 0.0070 | 0.6656 ± 0.0053 |
+| oof+SF | 0.5064 ± 0.0072 | 0.6645 ± 0.0055 |
+| shuf | 0.3128 ± 0.0066 | 0.4834 ± 0.0058 |
+| shuf+SF | 0.3134 ± 0.0064 | 0.4854 ± 0.0057 |
+
+| paired diff | slate_acc | z | AUC | z |
+|---|---|---|---|---|
+| oof - base | +0.0108 ± 0.0054 | +2.0 | +0.0133 ± 0.0037 | +3.6 |
+| oof+SF - base+SF | +0.0010 ± 0.0052 | +0.2 | -0.0004 ± 0.0037 | -0.1 |
+| oof+SF - base | +0.0115 ± 0.0056 | +2.0 | +0.0122 ± 0.0040 | +3.0 |
+| base+SF - base | +0.0104 ± 0.0042 | +2.5 | +0.0125 ± 0.0030 | +4.2 |
+| shuf - base | -0.1822 ± 0.0100 | -18.3 | -0.1689 ± 0.0079 | -21.3 |
+| shuf+SF - base+SF | -0.1920 ± 0.0099 | -19.5 | -0.1795 ± 0.0080 | -22.4 |
+| oof+SF - CTR20 | -0.0043 ± 0.0041 | -1.1 | -0.0050 ± 0.0027 | -1.8 |
+| base - CTR20 | -0.0158 ± 0.0050 | -3.2 | -0.0171 ± 0.0034 | -5.0 |
+done in 67s
