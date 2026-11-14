@@ -1,0 +1,10 @@
+split A seed 0: shipped acc 0.5118 AUC 0.6702 (6s) | refit acc 0.5253 AUC 0.6788 (6s) | refit - shipped: acc +0.0134 +- 0.0055 (z +2.4), AUC +0.0087 +- 0.0039 (z +2.2)
+split A seed 1: shipped acc 0.5097 AUC 0.6664 (6s) | refit acc 0.5207 AUC 0.6767 (7s) | refit - shipped: acc +0.0110 +- 0.0059 (z +1.9), AUC +0.0103 +- 0.0042 (z +2.5)
+split B seed 0: shipped acc 0.4957 AUC 0.6526 (5s) | refit acc 0.5091 AUC 0.6648 (6s) | refit - shipped: acc +0.0134 +- 0.0044 (z +3.1), AUC +0.0122 +- 0.0032 (z +3.8)
+split B seed 1: shipped acc 0.5027 AUC 0.6562 (5s) | refit acc 0.5089 AUC 0.6647 (5s) | refit - shipped: acc +0.0062 +- 0.0038 (z +1.6), AUC +0.0085 +- 0.0027 (z +3.1)
+permuted-id control, split A, shipped: within-slate AUC 0.5076 +- 0.0076
+permuted-id control, split A, refit: within-slate AUC 0.5034 +- 0.0076
+permuted-id control, split B, shipped: within-slate AUC 0.4951 +- 0.0056
+permuted-id control, split B, refit: within-slate AUC 0.4976 +- 0.0055
+performance clauses: PASS; control clause: PASS
+PRE-REGISTERED RULE (rerun 2): PASS

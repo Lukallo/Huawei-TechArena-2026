@@ -34,3 +34,9 @@ decides the control clause; the performance numbers are recomputed and must repr
 - **PASS iff** (unchanged) slate_acc refit - shipped z >= 2 on both splits at seed 0 and > 0 on both at seed 1, AND
   (new) the refit_all within-slate AUC under the permuted-id control is < 0.52 on both splits, AND shipped under the
   same control is < 0.52 on both (the control works on the reference too).
+
+### Rerun 2 result (2026-11-14 14:33 UTC): **PASS** (refit_all_check_rerun2.out)
+- Performance (reproduced run 1 exactly): refit − shipped slate_acc A +0.0134 ± 0.0055 (z 2.4), B +0.0134 ± 0.0044 (z 3.1);
+  seed 1 A +0.0110, B +0.0062; within-slate AUC +0.0087 / +0.0122 / +0.0103 / +0.0085.
+- Permuted-id control, within-slate AUC: A shipped 0.5076, refit 0.5034; B shipped 0.4951, refit 0.4976 (all < 0.52).
+- Next before VENUE_REFIT_ALL=1 can ship: build_zip + check_local PASS with the switch on, tests, independent review.
