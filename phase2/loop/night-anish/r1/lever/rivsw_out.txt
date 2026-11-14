@@ -20,3 +20,49 @@
    lead<=0 (rows 134): keep  76.5 (9.5) n=17 | switch  37.6 (4.7) n=117 | h2h n=17 d -64.7
    lead<=1 (rows 265): keep  73.8 (8.6) n=42 | switch  32.7 (3.3) n=223 | h2h n=42 d -66.7
    lead<=2 (rows 322): keep  72.1 (7.1) n=61 | switch  31.0 (3.5) n=261 | h2h n=61 d -67.2
+=== T=3.0: switched rows 414 (3.4%)
+/tmp/claude-0/-home-user-Huawei-TechArena-2026/df415ef6-6351-5860-b11f-f13f5ec17ca9/scratchpad/night-anish/phase2/loop/night-anish/r1/lever/seg.py:8: RuntimeWarning: Mean of empty slice
+  def mean_se(U, x): return f'{x.mean()*100:5.1f} ({boot(U, x):.1f}) n={len(x)}'
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/tmp/claude-0/-home-user-Huawei-TechArena-2026/df415ef6-6351-5860-b11f-f13f5ec17ca9/scratchpad/night-anish/phase2/loop/night-anish/r1/lever/seg.py:7: RuntimeWarning: invalid value encountered in scalar divide
+  return np.std([(lambda s: s[0] / s[1])(g[rng.integers(0, len(g), len(g))].sum(0)) for _ in range(B)]) * 100
+ ship f=0  n=287 ship on 100% r3 on 100% | dLB(r3-ship) rows +1.4 (5.7) -> overall +0.03 | h2h n=287 d +1.4 | CF keep ship|ship on  35.2 (3.0) n=287 ; CF switch r3|r3 on & ship off   nan (nan) n=0
+/tmp/claude-0/-home-user-Huawei-TechArena-2026/df415ef6-6351-5860-b11f-f13f5ec17ca9/scratchpad/night-anish/phase2/loop/night-anish/r1/lever/seg.py:8: RuntimeWarning: Mean of empty slice
+  def mean_se(U, x): return f'{x.mean()*100:5.1f} ({boot(U, x):.1f}) n={len(x)}'
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/tmp/claude-0/-home-user-Huawei-TechArena-2026/df415ef6-6351-5860-b11f-f13f5ec17ca9/scratchpad/night-anish/phase2/loop/night-anish/r1/lever/seg.py:7: RuntimeWarning: invalid value encountered in scalar divide
+  return np.std([(lambda s: s[0] / s[1])(g[rng.integers(0, len(g), len(g))].sum(0)) for _ in range(B)]) * 100
+ 0<f<=0.5  n=6 ship on 0% r3 on 100% | dLB(r3-ship) rows +83.3 (40.8) -> overall +0.04 | h2h n=0 d +0.0 | CF keep ship|ship on   nan (nan) n=0 ; CF switch r3|r3 on & ship off  83.3 (40.8) n=6
+/tmp/claude-0/-home-user-Huawei-TechArena-2026/df415ef6-6351-5860-b11f-f13f5ec17ca9/scratchpad/night-anish/phase2/loop/night-anish/r1/lever/seg.py:8: RuntimeWarning: Mean of empty slice
+  def mean_se(U, x): return f'{x.mean()*100:5.1f} ({boot(U, x):.1f}) n={len(x)}'
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/tmp/claude-0/-home-user-Huawei-TechArena-2026/df415ef6-6351-5860-b11f-f13f5ec17ca9/scratchpad/night-anish/phase2/loop/night-anish/r1/lever/seg.py:7: RuntimeWarning: invalid value encountered in scalar divide
+  return np.std([(lambda s: s[0] / s[1])(g[rng.integers(0, len(g), len(g))].sum(0)) for _ in range(B)]) * 100
+ f>0.5     n=121 ship on 100% r3 on 100% | dLB(r3-ship) rows +14.9 (8.7) -> overall +0.15 | h2h n=121 d +14.9 | CF keep ship|ship on  26.4 (5.4) n=121 ; CF switch r3|r3 on & ship off   nan (nan) n=0
+=== T=4.0: switched rows 224 (3.7%)
+/tmp/claude-0/-home-user-Huawei-TechArena-2026/df415ef6-6351-5860-b11f-f13f5ec17ca9/scratchpad/night-anish/phase2/loop/night-anish/r1/lever/seg.py:8: RuntimeWarning: Mean of empty slice
+  def mean_se(U, x): return f'{x.mean()*100:5.1f} ({boot(U, x):.1f}) n={len(x)}'
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/tmp/claude-0/-home-user-Huawei-TechArena-2026/df415ef6-6351-5860-b11f-f13f5ec17ca9/scratchpad/night-anish/phase2/loop/night-anish/r1/lever/seg.py:7: RuntimeWarning: invalid value encountered in scalar divide
+  return np.std([(lambda s: s[0] / s[1])(g[rng.integers(0, len(g), len(g))].sum(0)) for _ in range(B)]) * 100
+ ship f=0  n=163 ship on 100% r3 on 100% | dLB(r3-ship) rows +0.6 (6.2) -> overall +0.02 | h2h n=163 d +0.6 | CF keep ship|ship on  37.4 (3.7) n=163 ; CF switch r3|r3 on & ship off   nan (nan) n=0
+/tmp/claude-0/-home-user-Huawei-TechArena-2026/df415ef6-6351-5860-b11f-f13f5ec17ca9/scratchpad/night-anish/phase2/loop/night-anish/r1/lever/seg.py:8: RuntimeWarning: Mean of empty slice
+  def mean_se(U, x): return f'{x.mean()*100:5.1f} ({boot(U, x):.1f}) n={len(x)}'
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/tmp/claude-0/-home-user-Huawei-TechArena-2026/df415ef6-6351-5860-b11f-f13f5ec17ca9/scratchpad/night-anish/phase2/loop/night-anish/r1/lever/seg.py:7: RuntimeWarning: invalid value encountered in scalar divide
+  return np.std([(lambda s: s[0] / s[1])(g[rng.integers(0, len(g), len(g))].sum(0)) for _ in range(B)]) * 100
+ 0<f<=0.5  n=3 ship on 0% r3 on 100% | dLB(r3-ship) rows +33.3 (17.9) -> overall +0.02 | h2h n=0 d +0.0 | CF keep ship|ship on   nan (nan) n=0 ; CF switch r3|r3 on & ship off  33.3 (17.9) n=3
+/tmp/claude-0/-home-user-Huawei-TechArena-2026/df415ef6-6351-5860-b11f-f13f5ec17ca9/scratchpad/night-anish/phase2/loop/night-anish/r1/lever/seg.py:8: RuntimeWarning: Mean of empty slice
+  def mean_se(U, x): return f'{x.mean()*100:5.1f} ({boot(U, x):.1f}) n={len(x)}'
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/tmp/claude-0/-home-user-Huawei-TechArena-2026/df415ef6-6351-5860-b11f-f13f5ec17ca9/scratchpad/night-anish/phase2/loop/night-anish/r1/lever/seg.py:7: RuntimeWarning: invalid value encountered in scalar divide
+  return np.std([(lambda s: s[0] / s[1])(g[rng.integers(0, len(g), len(g))].sum(0)) for _ in range(B)]) * 100
+ f>0.5     n=58 ship on 100% r3 on 100% | dLB(r3-ship) rows +6.9 (11.2) -> overall +0.07 | h2h n=58 d +6.9 | CF keep ship|ship on  34.5 (7.0) n=58 ; CF switch r3|r3 on & ship off   nan (nan) n=0
+
+[exited with code 0]

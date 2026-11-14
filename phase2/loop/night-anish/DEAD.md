@@ -111,3 +111,4 @@ research2 #1 (hit schedule), #2 (free-ride exploration), #4 last-click 3 h overr
 - Tie -> fewest no-click exposures: h2h +0.35/+0.44/+0.23 but LB -0.013/-0.023 (selection-shaped; unproven)
 - r1 bomb (Opus): when the predicted slate already covers the favourite (rivals f_pool >= 0.5 on both), offer the most recent click instead: dLB -1.28 +- 0.30 (T=3) / -1.98 +- 0.34 (T=4)
 - r1 bomb (Opus): crowded predicted slate (>= 2 other covered past clicks) -> most recent click: dLB -2.20 +- 0.30 / -3.17 +- 0.37
+- r1 lever (Opus): row-1 low-f favourite -> high-f past click switch when the count lead <= k: LB +0.43..+0.85 (passes the LB bar!) but h2h -54/-67 (n 89/42), counterfactual -31..-41 per switched row; LB artefact. A random-other-past-click control also gains LB (+0.03..+0.25)

@@ -20,7 +20,8 @@ def alt_table(t, d, thr=0.7):
     c = c[c.item != c.r3].sort_values(['rowid', 'nclk', 'f_pool', 'dsum'], ascending=[True, False, False, False])
     return c.groupby('rowid').first()[['item', 'nclk', 'f_pool', 'p']]
 
-for Td in [float(a) for a in sys.argv[1:]]:
+def main():
+  for Td in [float(a) for a in sys.argv[1:]]:
     t, d = load(Td)
     nk = d.set_index(['rowid', 'item']).nclk; pp = d.set_index(['rowid', 'item']).p
     t['n3'] = [nk.get((a, b), 0) for a, b in zip(t.rowid, t.r3)]
@@ -51,3 +52,5 @@ for Td in [float(a) for a in sys.argv[1:]]:
         kk = k & g; ss = s_ & g
         print(f'   lead<={lead} (rows {g.sum()}): keep {mean_se(Ua[kk], fw[kk])} | switch {mean_se(Ua[ss], aw[ss])} | h2h n={(b&g).sum()} d {(aw[b&g].mean()-fw[b&g].mean())*100 if (b&g).sum() else 0:+.1f}')
     pd.to_pickle(S, L + f'S_T{Td}.pkl')
+
+if __name__ == '__main__': main()
