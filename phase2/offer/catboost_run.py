@@ -32,7 +32,11 @@ Reported on the test 20 %, per model:
     (+ "most clicked in training");
   * offer hit: at each test user's first test event, the single offer (same candidates for every model) is an item
     that user clicks later in the test window;
-  * paired differences vs LightGBM (same events / users) with standard errors, and how often the models agree.
+  * paired differences vs LightGBM (same slates / users) with standard errors, and how often the models agree.
+    Within-slate AUC is the measure to read on the organisers' data (3-item slates, 7.8k catalogue: the offer hit is
+    ~0 for every model; coord/notes/2026-11-14_marsellus-to-team_round1-data-facts.md).
+At a time when no catalogue item is valid (round 1: the catalogue opens with x_pred, after the feedback), offers
+are not filtered and the summary says how many users that was.
 The CSV (--out) holds the blend's offer (else the first library's): user_id, timestamp, item_id, p_click,
 clicked_in_test, plus item_<model> for every model.
 """
@@ -180,14 +184,15 @@ def evaluate(m, hs, S, Y, ok, one, hs_u, cand, t_u, cat, users, later):
     P = m.score(hs, S)
     auc = valid.AUC(Y[ok], P[ok])()
     mixed = [r for r in range(len(S)) if 0 < Y[r][ok[r]].sum() < ok[r].sum()]
-    wauc = float(np.mean([valid.AUC(Y[r][ok[r]], P[r][ok[r]])() for r in mixed])) if mixed else float("nan")
+    per = np.array([valid.AUC(Y[r][ok[r]], P[r][ok[r]])() for r in mixed])      # same slates for every model
+    wauc = float(per.mean()) if len(per) else float("nan")
     top1 = (Y[one, np.argmax(P[one], 1)] == 1).astype(float)
     offer.set_model(m)
     sc = offer.score(hs_u, cand)
     pick = offer.policy(sc, cand)
     p_pick = np.max(np.where(np.isfinite(sc), sc, 0), 1)
     hit = np.array([any(i == p and t >= tt for i, t in later.get(int(u), ())) for u, p, tt in zip(users, pick, t_u)])
-    return dict(auc=auc, wauc=wauc, top1=top1, pick=pick, p=p_pick, hit=hit.astype(float))
+    return dict(auc=auc, wauc=wauc, per=per, top1=top1, pick=pick, p=p_pick, hit=hit.astype(float))
 
 
 def paired(d):
@@ -244,8 +249,14 @@ def main():
     hs_u, t_u, users = [hs[e] for e in fe], te.ev_ts[fe], te.ev_user[fe]
     offer.set_model(models[libs[0]])
     cand = offer.candidates(hs_u, a.k)                      # candidates do not depend on the GBDT
-    if cat is not None:                                     # only catalogue items valid at the user's time
-        cand = np.where(cat.valid(np.where(cand < cat.n, cand, -1), t_u[:, None]), cand, -1)
+    n_unfiltered = 0
+    if cat is not None:                                     # only catalogue items valid at the user's time ...
+        some = np.array([cat.valid(np.arange(cat.n), float(t)).any() for t in t_u])
+        ok_c = cat.valid(np.where(cand < cat.n, cand, -1), t_u[:, None])
+        cand = np.where(ok_c | ~some[:, None], cand, -1)    # ... unless NO item is valid then (e.g. round 1: the
+        n_unfiltered = int((~some).sum())                   # catalogue opens with x_pred, after the feedback)
+        if n_unfiltered:
+            _log(f"{n_unfiltered:,} of {len(t_u):,} test users: no catalogue item valid at their time; offers unfiltered")
     later = {}
     c1 = te.clicked == 1
     for u, i, t in zip(te.ev_user[te.event[c1]], te.item[c1], te.ev_ts[te.event[c1]]):
@@ -271,10 +282,13 @@ def main():
     for n, r in R.items():
         lines.append(f"{n:<8}{r['auc']:>8.4f}{r['wauc']:>10.4f}{r['top1'].mean():>8.4f}{r['hit'].mean():>11.4f}")
     lines.append(f"{'popular':<8}{'':>8}{'':>10}{top1_pop:>8.4f}")
+    if n_unfiltered:
+        lines.append(f"note: {n_unfiltered:,} test users had no catalogue item valid at their time: offers unfiltered")
     base = "lgb" if "lgb" in R else libs[-1]
     for n in R:
         if n != base:
-            lines.append(f"paired {n} - {base}: top-1 {paired(R[n]['top1'] - R[base]['top1'])}, "
+            lines.append(f"paired {n} - {base}: slateAUC {paired(R[n]['per'] - R[base]['per'])}, "
+                         f"top-1 {paired(R[n]['top1'] - R[base]['top1'])}, "
                          f"offer hit {paired(R[n]['hit'] - R[base]['hit'])}")
     if len(libs) > 1:
         lines.append(f"same offer {libs[0]} vs {libs[1]}: {np.mean(R[libs[0]]['pick'] == R[libs[1]]['pick']):.3f} of users")
