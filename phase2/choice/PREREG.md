@@ -34,3 +34,19 @@ Within-slate AUC on 8 Jan clicked slates, all users, paired user bootstrap 1,000
 - PASS: stage 2 = retrain on pooled round-1 events once the labels land (#85 tools give the slate shape first), and
   the same gate on held-out pooled events. Wiring into solution.py is a later, separate decision with review.
 - FAIL: note it on #95; the features or the setup don't beat decayed CTR on round 1, so stage 2 needs a reason.
+
+## Result (13:07 UTC, RESULT_r1.txt, run after the pre-registration commit a6c353e1): FAIL (DEAD for stage 1)
+Train 6,879 clicked 7 Jan slates (20,593 rows); test 4,983 clicked 8 Jan slates, 2,997 users.
+- **CHOICE - decayed CTR alone = -0.0143 +- 0.0038 (z -3.8)**: below the baseline, not above it. FAIL.
+- Control (shuffled labels) AUC 0.537, -0.143 vs baseline: behaves as it should, so the gap isn't a harness bug.
+- Reported only: decayed CTR alone 0.6802 vs plain CTR 0.6698 (+0.0104 +- 0.0026, same as phase2/dctr). Without user
+  features CHOICE is -0.0292 vs baseline; with them +0.0149 +- 0.0037 over that (user rank matters, as #91 says).
+  The user x item features got zero gain. Feature gain: dctr 805, hours since first seen 192, ctr 157, user
+  impressions 104. Every user-history group is below the baseline (0 clicks 0.666 vs 0.690, 1-5 0.664 vs 0.679,
+  6+ 0.672 vs 0.681).
+
+Caveat, not a rescue: early stopping on ndcg@1 stopped at iteration 2 (seed 0), so with one day of 3-item slates the
+ranker barely trained and mostly re-expresses dctr. That's a limit of this setup on round-1 data. Stage 2 on pooled
+round-1 events (bigger slates, every team's offer) would need its own reason and its own pre-registration: e.g. more
+training days, a pairwise-AUC early-stop metric, and dctr as a fixed offset rather than a feature to relearn.
+No tuning was done after seeing this result.
