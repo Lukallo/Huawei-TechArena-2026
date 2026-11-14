@@ -1,0 +1,10 @@
+== dim 8, 18 epochs
+bias           slateAUC 0.6670  slate_acc 0.5096  | vs CTR: AUC -0.0026 +- 0.0025 (z -1.0), acc -0.0010 +- 0.0037 (z -0.3)  [train loss 0.9104]
+tower          slateAUC 0.6713  slate_acc 0.5134  | vs CTR: AUC +0.0018 +- 0.0024 (z +0.7), acc +0.0028 +- 0.0034 (z +0.8)  [train loss 0.9102]
+shuf           slateAUC 0.6713  slate_acc 0.5136  | vs CTR: AUC +0.0018 +- 0.0025 (z +0.7), acc +0.0030 +- 0.0036 (z +0.8)  [train loss 0.9102]
+dot            slateAUC 0.4969  slate_acc 0.3354  | vs CTR: AUC -0.1727 +- 0.0081 (z -21.2), acc -0.1752 +- 0.0101 (z -17.3)  [train loss 0.9382]
+== dim 32, 18 epochs
+bias           slateAUC 0.6670  slate_acc 0.5096  | vs CTR: AUC -0.0026 +- 0.0025 (z -1.0), acc -0.0010 +- 0.0037 (z -0.3)  [train loss 0.9104]
+tower          slateAUC 0.6717  slate_acc 0.5136  | vs CTR: AUC +0.0022 +- 0.0024 (z +0.9), acc +0.0030 +- 0.0035 (z +0.9)  [train loss 0.9102]
+shuf           slateAUC 0.6712  slate_acc 0.5132  | vs CTR: AUC +0.0017 +- 0.0024 (z +0.7), acc +0.0026 +- 0.0036 (z +0.7)  [train loss 0.9102]
+dot            slateAUC 0.5038  slate_acc 0.3410  | vs CTR: AUC -0.1657 +- 0.0079 (z -21.0), acc -0.1696 +- 0.0098 (z -17.2)  [train loss 0.9382]
