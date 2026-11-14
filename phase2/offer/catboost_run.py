@@ -3,7 +3,7 @@
 20 %, compare the models on the SAME held-out events, write one recommended item per test user.
 
     python phase2/offer/catboost_run.py DATA_DIR [--out recs.csv] [--libs cat,lgb] [--no-blend] [--parallel]
-                                        [--device gpu] [--require-gpu] [--train-frac 0.8] [--tune N]
+                                        [--device gpu] [--require-gpu] [--train-frac 0.8] [--tune N] [--sanity]
 
 A runner, not a new model. Each library gets an offer.OfferModel fitted on the same rows with the same seed, so the
 SVD item vectors, co-click tables, candidates and features are identical (checked) and only the GBDT differs.
@@ -173,9 +173,10 @@ TUNE_SPACE = dict(depth=[4, 5, 6, 7, 8, 10], learning_rate=[0.02, 0.03, 0.05, 0.
 # feature_fraction stays 1.0: CatBoost's rsm is CPU-only, so with it a CPU-tuned config would not be the GPU model
 
 
-def slate_auc(m, fit_rows, q_rows):
-    """Per-slate within-slate AUC of model m on q_rows (histories as-of from fit_rows + q_rows' history field)."""
-    clicks, negs = offer.logs_from_rows(fit_rows, q_rows)
+def slate_auc(m, fit_rows, q_rows, query_hist=True):
+    """Per-slate within-slate AUC of model m on q_rows (histories as-of from fit_rows + q_rows' history field;
+    query_hist=False: from fit_rows only, i.e. no clicks from inside the query period)."""
+    clicks, negs = offer.logs_from_rows(fit_rows, q_rows if query_hist else None)
     hs = offer.histories_from_logs(clicks, negs, q_rows.ev_user, q_rows.ev_ts)
     S, Y = slates(q_rows)
     P = m.score(hs, S)
@@ -212,6 +213,39 @@ def tune(tr, a):
         _log(f"tune {k:>2}: val slateAUC {sa.mean():.4f}  trees {m.gbdt[2]:>4}  {time.time() - t:.0f}s  {c}")
     res.sort(key=lambda r: -r[0])
     return res[0][2], res
+
+
+def sanity(rows, cut, a):
+    """Two controls on the shipped setup (LightGBM, lane A defaults); prints PASS / FAIL per check.
+    leak : clicks of every TRAINING slate moved to a random item of the same slate, every history rebuilt from that
+           scrambled table (Phase 2 format) -> the test within-slate AUC must be ~0.5 (< 0.52). Higher = test
+           information reaches the model somewhere.
+    hist : test histories without clicks from inside the test period (the real round has none: feedback ends before
+           the prediction window) -> must be within 0.005 of the normal score, else the offline number is optimistic."""
+    tr = rows.subset_events(np.flatnonzero(rows.ev_ts < cut))
+    te = rows.subset_events(np.flatnonzero(rows.ev_ts >= cut))
+    m = offer.OfferModel(lib="lgb", device=a.device, seed=a.seed, max_rounds=a.max_rounds).fit(tr, t_end=cut)
+    full, no_q = slate_auc(m, tr, te).mean(), slate_auc(m, tr, te, query_hist=False).mean()
+    out = [f"sanity hist: test slateAUC {full:.4f} with in-test-period clicks in histories, {no_q:.4f} without "
+           f"-> {'PASS' if abs(full - no_q) < 0.005 else 'FAIL (offline score is optimistic)'}"]
+    rng = np.random.default_rng(a.seed)
+    y = rows.clicked.astype(np.int64)
+    in_tr = rows.ev_ts[rows.event] < cut
+    o = np.lexsort((rng.random(len(y)), rows.event))
+    sz = np.bincount(rows.event, minlength=len(rows.ev_ts))
+    for e0, n in zip(np.r_[0, np.cumsum(sz)[:-1]], sz):
+        idx = o[e0:e0 + n]
+        if n and in_tr[idx[0]]:
+            y[idx] = y[idx][rng.permutation(n)]
+    r2 = rows_from_long(rows.event, rows.ev_user[rows.event], rows.item, rows.ev_ts[rows.event], y,
+                        rows.n_users, rows.n_items)
+    tr2 = r2.subset_events(np.flatnonzero(r2.ev_ts < cut))
+    te2 = r2.subset_events(np.flatnonzero(r2.ev_ts >= cut))
+    m2 = offer.OfferModel(lib="lgb", device=a.device, seed=a.seed, max_rounds=a.max_rounds).fit(tr2, t_end=cut)
+    sa = slate_auc(m2, tr2, te2, query_hist=False)
+    out.append(f"sanity leak: scrambled training labels -> test slateAUC {sa.mean():.4f} +- "
+               f"{sa.std(ddof=1) / np.sqrt(len(sa)):.4f} -> {'PASS' if sa.mean() < 0.52 else 'FAIL (leak)'}")
+    return out
 
 
 def device_of(m):
@@ -266,6 +300,8 @@ def main():
     ap.add_argument("--parallel", action="store_true", help="fit the libraries at the same time (H100)")
     ap.add_argument("--device", default="gpu", choices=["gpu", "cpu"])
     ap.add_argument("--require-gpu", action="store_true", help="stop if any library trained on the CPU")
+    ap.add_argument("--sanity", action="store_true",
+                    help="also run the leak and history controls (see sanity()); Phase 2 format only")
     ap.add_argument("--tune", type=int, default=0, metavar="N",
                     help="tune CatBoost: N configs (incl. lane A's default) on an inner validation slice, then the "
                          "pre-registered test vs the shipped LightGBM (PREREG); forces --libs cat,lgb")
@@ -370,6 +406,11 @@ def main():
         ok_ = z0 >= 2 and d1.mean() > 0
         lines.append(f"PRE-REGISTERED TEST: tuned cat - shipped lgb, test slateAUC seed {a.seed}: {paired(d0)}; "
                      f"seed {a.seed + 1}: {paired(d1)}  ->  {'PASS' if ok_ else 'FAIL (LightGBM stays)'}")
+    if a.sanity:
+        if fmt != "phase2":
+            lines.append("sanity: skipped (the leak control rebuilds histories: Phase 2 format only)")
+        else:
+            lines += sanity(rows, cut, a)
     imp = gbdt.importance(models[libs[0]].gbdt, models[libs[0]].features, top=6)
     lines += [f"top features ({libs[0]}): " + ", ".join(f"{n} {g:.0f}" for n, g in imp),
               f"offers from '{final}' -> {a.out}   total {time.time() - t0:.0f}s"]
