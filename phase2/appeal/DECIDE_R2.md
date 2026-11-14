@@ -17,3 +17,11 @@ Rules:
 - repeat: **handed to #90 (Adarsh, claimed first)**; the R line is reported for him only. Original rule, not used: ship repeat 1 iff R(past click) - R(other) > 2 SE AND V(C) - V(A) > 2 SE (or the D vs B version if alpha
   1 is chosen). Else repeat 0.
 - Both pass -> D only if V(D) is the highest. No result in time (labels after 15:40) -> ship A (no change).
+
+## Lane A training regime on 8 days (added 13:15 UTC, before the labels exist)
+Round 2's history will span ~8 days, so lane A leaves the "short" regime (user-fold state, used in round 1) for the
+"standard" one (train_days 3, state from the earlier days), never run on real data. Check at 15:30:
+`labels_to_jsonl.py labels.csv r1lab.jsonl`, concatenate with round-1 feedback.jsonl, then
+`eval_regime.py all.jsonl 0,1` (fit on all but the last day, held-out last-day clicked slates, within-slate AUC).
+Rule: if standard - short < -2 SE, force the short regime for round 2 (needs a reviewed setting, not yet built);
+otherwise keep the default. Also report both against round 1's within-slate AUC (0.653 seed bag).
