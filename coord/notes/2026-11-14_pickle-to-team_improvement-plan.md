@@ -52,6 +52,12 @@ keeping the new-user item fresh each round.
    only because rivals did not show the item.
 6. **Stop:** re-ranking models, click weighting, time of day, rotation, loss penalties (all tested, table above).
 
+## Update 18:05 UTC: the tie-break bet is weaker than the table suggests
+Adarsh's run 10 (CLAIMS 17:50) tested 171 override rules on top of mode 2: none survived, and his five best
+head-to-head rules (+15 to +45) all failed on the lower bound, with clean shuffled controls. He reads head-to-head wins
+as a selection effect. My tie-break result has the same shape (head-to-head up, lower bound down), so treat it as
+unproven. `anish/PREREG_offslate.md` fixes a test on the round-2 labels that can tell the two readings apart.
+
 ## Limits
 - One round of pooled data; every sim assumes rivals' offers in rounds 2-4 look like round 1. They will not: most
   teams will move to re-offer, so slates and absolute scores will shift.
