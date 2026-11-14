@@ -24,3 +24,12 @@ next run. Source: `data/round-1/phase-2-round-1-input/` (Luka's commit 1362a123)
 - **User taste is weak, item appeal is strong:** click-only SVD taste ranks held-out slates at AUC 0.551; an item-only
   smoothed CTR reaches 0.670 (#73). For #69 (vectors) and #71 (exposure): compare against an item-CTR baseline, not
   only against the current vectors.
+
+## CORRECTION 12:40 UTC: re-offering past clicks is NOT worthless
+My first bullet ("users almost never re-click... re-offer the last click will score ~0") was wrong. Re-clicks are rare
+because the platform rarely re-shows a clicked item, not because users avoid repeats. When an item the user already
+clicked is shown again, it is clicked **25.4%** of the time (n = 177 impressions) vs **8.3%** for items not clicked before
+(n = 298,918). Small n, about 5 SE, possibly selection-biased by how the platform re-showed items.
+Today's lane A offers a past click on 9.1% of round-1 rows; 80% of rows have a past click valid at that time.
+Also: the click rate falls by day (0.39, 0.21, 0.15 on 6, 7, 8 Jan) for new items too, so it isn't repeat fatigue.
+#72 (Tanmai): the "most recent click" baseline is worth running after all.
