@@ -77,3 +77,13 @@ Lt = L[L.late].copy()
 if len(Lt):
     Lt["age_h"] = (Lt.timestamp - Lt.itemID.map(vf)) / 3600
     print(Lt.groupby(pd.cut(Lt.age_h, [-1, 6, 24, 48, 120])).clicked.agg(["mean", "size"]))
+
+# ---- our most-offered items in round 1 (A) vs the top-20 a300 set: realised share given click, all users ----
+pa = x.rowid.map(dict(json.load(open(preds["A"])))).value_counts()
+print("our top offered items in round 1 (rows, realised share given click, n on clicked slates):")
+for k, v in pa.head(8).items():
+    m_ = L.itemID.values == k
+    print(f"  {k[-6:]} rows {v:6d} share {L.clicked[m_].mean() if m_.any() else float('nan'):.4f} n {int(m_.sum())}"
+          f"  in top-20 a300: {k in top20}")
+m_ = L.itemID.isin(top20).values; print(f"  top-20 a300 set: share {L.clicked[m_].mean():.4f} n {int(m_.sum())}")
+print(f"  all items: share {L.clicked.mean():.4f} n {len(L)}")

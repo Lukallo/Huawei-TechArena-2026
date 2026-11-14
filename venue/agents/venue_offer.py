@@ -10,6 +10,7 @@ Only numpy / polars / the copied offer.py are needed at inference.
 """
 from __future__ import annotations
 
+import os
 import numpy as np
 
 HEUR = {"last": 0.6, "recent5": 0.15, "pop10": 0.25, "co5": 0.15}   # same prior as offerlib.HEUR
@@ -45,7 +46,14 @@ def fit_model(hist, req, n_items, max_rounds=3000, device="cpu", seed=0):
     rows = offer.Rows(np.array([emap[e] for e in hist["event_id"].to_list()]), hist["item_id"].to_numpy(),
                       hist["clicked"].to_numpy().astype(np.int8), ev_user, ev_ts, np.array(ptr),
                       np.array(hi, np.int64), np.array(ht, np.int64), max_u + 1, n_items)
-    return offer.OfferModel(max_rounds=max_rounds, device=device, seed=seed).fit(rows)
+    # VENUE_TRAIN_DAYS (build time only): lane A's GBDT window. Default 3.0 (offer.py). A large value (e.g. 99) forces the
+    # "short" user-fold regime that round 1 used, if the 8-day "standard" regime checks worse (phase2/appeal/DECIDE_R2.md).
+    kw = {}
+    td = os.environ.get("VENUE_TRAIN_DAYS", "").strip()
+    if td:
+        kw["train_days"] = float(td)
+        print(f"[venue_offer] VENUE_TRAIN_DAYS={kw['train_days']:g}", flush=True)
+    return offer.OfferModel(max_rounds=max_rounds, device=device, seed=seed, **kw).fit(rows)
 
 
 NATIVE_FILES = ("model_meta.json", "model_state.npz")      # plus model_gbdt_<k>.txt / .json / .cbm per booster
