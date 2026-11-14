@@ -1,0 +1,23 @@
+R2 known clicked rows 30033; with md 29269
+by user's past clicks ncl (rows with a valid past click)
+  ncl 1-1                        n   469 users   97 | md hit  67.2 on 100.0 | c1 hit   4.3 on  15.1 | c1-md -62.90 (7.50) pts-of-all -0.982 | both-on  +0.00 n71 | h0/h1 -58.4/-66.5 early/late -50.6/-76.3
+  ncl 2-2                        n   884 users  155 | md hit  56.2 on 100.0 | c1 hit   3.4 on  14.9 | c1-md -52.83 (5.24) pts-of-all -1.555 | both-on -10.61 n132 | h0/h1 -53.6/-52.2 early/late -42.5/-62.2
+  ncl 3-3                        n  1123 users  188 | md hit  43.2 on  99.9 | c1 hit   6.9 on  19.2 | c1-md -36.33 (3.46) pts-of-all -1.359 | both-on  -7.87 n216 | h0/h1 -38.6/-33.0 early/late -34.4/-38.1
+  ncl 1-3                        n  2476 users  440 | md hit  52.4 on 100.0 | c1 hit   5.1 on  16.9 | c1-md -47.25 (2.78) pts-of-all -3.896 | both-on  -7.40 n419 | h0/h1 -46.5/-48.0 early/late -40.5/-53.6
+  ncl 4-5                        n  2953 users  450 | md hit  42.7 on 100.0 | c1 hit   4.1 on  19.7 | c1-md -38.57 (2.06) pts-of-all -3.792 | both-on -19.76 n582 | h0/h1 -39.4/-37.7 early/late -36.6/-40.2
+  ncl 6-10                       n  9035 users 1322 | md hit  43.3 on  99.5 | c1 hit   7.4 on  17.6 | c1-md -35.95 (1.06) pts-of-all -10.815 | both-on  -5.47 n1571 | h0/h1 -36.0/-35.9 early/late -35.6/-36.2
+  ncl 11-999                     n 14805 users 1874 | md hit  58.9 on  99.9 | c1 hit   6.6 on  13.8 | c1-md -52.28 (1.05) pts-of-all -25.772 | both-on  -1.87 n2030 | h0/h1 -52.0/-52.6 early/late -53.6/-51.3
+by clicks on md item (mdc)
+  mdc 1-1                        n  9716 users 1370 | md hit  41.8 on  99.6 | c1 hit   2.7 on  13.1 | c1-md -39.08 (1.27) pts-of-all -12.643 | both-on -19.68 n1250 | h0/h1 -38.9/-39.3 early/late -36.7/-40.7
+  mdc 2-2                        n  3170 users  507 | md hit  45.2 on  99.5 | c1 hit   4.2 on  14.4 | c1-md -41.07 (2.12) pts-of-all -4.335 | both-on -13.90 n446 | h0/h1 -42.4/-39.7 early/late -41.5/-40.7
+  mdc 3-999                      n 16383 users 2545 | md hit  59.2 on 100.0 | c1 hit   9.2 on  17.7 | c1-md -50.04 (1.01) pts-of-all -27.297 | both-on  +1.31 n2906 | h0/h1 -50.0/-50.1 early/late -50.1/-50.0
+thin x mdc=1
+  ncl1-3 & mdc=1                 n  2214 users  377 | md hit  52.5 on 100.0 | c1 hit   3.1 on  13.6 | c1-md -49.41 (3.08) pts-of-all -3.643 | both-on -10.33 n300 | h0/h1 -48.7/-50.1 early/late -43.0/-55.2
+  ncl1-3 & mdc>=2                n   262 users   78 | md hit  51.5 on 100.0 | c1 hit  22.5 on  45.4 | c1-md -29.01 (7.27) pts-of-all -0.253 | both-on  +0.00 n119 | h0/h1 -29.2/-28.8 early/late -22.1/-37.6
+  mdc=1 & md not in last-5d top50? (c1 differs) n  9477 users 1315 | md hit  41.9 on  99.6 | c1 hit   1.8 on  10.9 | c1-md -40.07 (1.29) pts-of-all -12.643 | both-on -24.33 n1011 | h0/h1 -40.1/-40.1 early/late -37.5/-41.8
+by row index, thin (ncl<=3)
+  ncl<=3 k 0-0                   n   302 users  302 | md hit  38.7 on 100.0 | c1 hit   3.0 on  18.5 | c1-md -35.76 (2.93) pts-of-all -0.360 | both-on  -7.14 n56 | h0/h1 -37.7/-33.8 early/late -35.8/+nan
+  ncl<=3 k 1-4                   n   772 users  353 | md hit  47.0 on  99.9 | c1 hit   4.8 on  16.3 | c1-md -42.23 (2.97) pts-of-all -1.085 | both-on  -7.94 n126 | h0/h1 -41.4/-43.1 early/late -41.2/-57.1
+  ncl<=3 k 5-14                  n  1402 users  356 | md hit  58.3 on 100.0 | c1 hit   5.8 on  16.9 | c1-md -52.50 (3.48) pts-of-all -2.451 | both-on  -7.17 n237 | h0/h1 -51.3/-53.7 early/late -45.8/-53.5
+[side, other loop's lane] known, no valid past click: lane-A pick not available here; c1 hit
+  n 764 c1 hit 0.0 on 0.0

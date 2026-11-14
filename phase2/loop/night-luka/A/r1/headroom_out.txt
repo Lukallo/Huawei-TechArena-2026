@@ -1,0 +1,7 @@
+headroom per row (mean qbest - q_r3), share of rows where r3 is not the argmax, by click-propensity quintile
+ q0: clicked gap 0.264 | no-click gap 0.223 | r3 not argmax 50.1% | argmax kind among those: {'never shown': 76.6, 'past click': 15.3, 'shown': 8.1}
+ q1: clicked gap 0.245 | no-click gap 0.137 | r3 not argmax 42.4% | argmax kind among those: {'past click': 53.4, 'never shown': 40.7, 'shown': 5.9}
+ q2: clicked gap 0.220 | no-click gap 0.107 | r3 not argmax 39.8% | argmax kind among those: {'past click': 65.8, 'never shown': 31.1, 'shown': 3.1}
+ q3: clicked gap 0.178 | no-click gap 0.084 | r3 not argmax 37.1% | argmax kind among those: {'past click': 84.3, 'never shown': 14.3, 'shown': 1.5}
+ q4: clicked gap 0.143 | no-click gap 0.073 | r3 not argmax 36.0% | argmax kind among those: {'past click': 91.0, 'never shown': 8.6, 'shown': 0.4}
+total headroom pts (official, all rows): 16.37 of which no-click rows 7.38

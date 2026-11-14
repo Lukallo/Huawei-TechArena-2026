@@ -1,0 +1,34 @@
+== per-day diff vs ref (pts) ==
+  miss_m0.1_d0.2      +0.63  +0.12  -0.02  +0.08  +0.15
+  miss_m0.2_d0.1      +1.70  +0.29  +0.03  -0.24  -0.40
+  miss_m0.2_d0.2      +1.85  +0.16  -0.41  -0.68  -0.95
+  miss_m0.05_d0.2     -0.53  -0.54  -0.56  -0.28  -0.37
+  miss_m0.3_d0.1      +1.78  -0.47  -1.44  -1.67  -1.43
+  k4                  +1.87  +0.13  -0.17  -0.49  -0.85
+  k6                  +1.26  +0.46  +0.34  +0.16  -0.17
+  k8                  -0.06  -0.15  +0.17  +0.02  -0.45
+  k12                 -0.57  -0.18  +0.08  -0.13  -0.22
+  mode2_only_warm     -4.74  -4.02  -3.53  -3.96  -4.63
+  no_new_user_rule    -1.50  -3.42  -4.65  -4.83  -4.75
+  altA                +0.13  +0.28  +0.20  +0.15  +0.00
+  altB                +0.13  +0.28  +0.20  +0.15  +0.00
+  miss_m0.05_d0.05    -1.71  -1.69  -0.94  -1.25  -1.69
+  miss_m0.05_d0.1     -1.27  -1.06  -0.72  -0.92  -1.46
+  miss_m0.1_d0.05     -0.54  -0.28  +0.02  -0.15  -0.38
+  miss_m0.2_d0.05     +1.33  +0.25  +0.17  -0.21  -0.40
+  miss_m0_d0.1        -2.77  -2.51  -1.98  -2.60  -2.47
+  miss_m0.1_d0        -0.49  -0.31  +0.02  +0.11  -0.17
+
+== random user split 50/50 (B=1000): select on A (rule incl. random sub-halves of A both > 0), confirm on B ==
+  r4   2SE+halves                 switch  71.4%  P(conf<0|switch)  14.7%  mean conf|switch +0.092  E[gain] +0.066
+  r4   2.5SE+halves               switch  32.1%  P(conf<0|switch)  17.8%  mean conf|switch +0.046  E[gain] +0.015
+  r4   3SE+halves                 switch   4.9%  P(conf<0|switch)  26.5%  mean conf|switch -0.005  E[gain] -0.000
+  r4   2.5SE+halves pick-by-LB    switch  32.1%  P(conf<0|switch)  16.8%  mean conf|switch +0.047  E[gain] +0.015
+  r4   2SE+halves+gain>=0.3       switch  25.3%  P(conf<0|switch)  41.5%  mean conf|switch +0.031  E[gain] +0.008
+  r4   argmax                     switch 100.0%  P(conf<0|switch)  11.5%  mean conf|switch +0.272  E[gain] +0.272
+  wide 2SE+halves                 switch  72.3%  P(conf<0|switch)  14.0%  mean conf|switch +0.097  E[gain] +0.070
+  wide 2.5SE+halves               switch  27.8%  P(conf<0|switch)  14.4%  mean conf|switch +0.058  E[gain] +0.016
+  wide 3SE+halves                 switch   3.5%  P(conf<0|switch)  34.3%  mean conf|switch -0.044  E[gain] -0.002
+  wide 2.5SE+halves pick-by-LB    switch  27.8%  P(conf<0|switch)  13.3%  mean conf|switch +0.061  E[gain] +0.017
+  wide 2SE+halves+gain>=0.3       switch  25.4%  P(conf<0|switch)  39.8%  mean conf|switch +0.036  E[gain] +0.009
+  wide argmax                     switch 100.0%  P(conf<0|switch)  10.5%  mean conf|switch +0.277  E[gain] +0.277

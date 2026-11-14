@@ -1,0 +1,6 @@
+candidate | clicks last5d | per day: on-slate share, mean q (0 if off), realised win on clicked rows
+itm_80aaf0d0c7b07f6e4f37baa26c3e94ad | 197 | r3-pick rows 0 | ALL on 1.00 q 0.225 | d0: 1.00/0.217 d1: 1.00/0.244 d2: 1.00/0.222 d3: 1.00/0.205 d4: 1.00/0.238
+itm_ec1704e050af0e1a5138d716efb34042 | 827 | r3-pick rows 0 | ALL on 0.78 q 0.171 | d0: 1.00/0.223 d1: 1.00/0.253 d2: 1.00/0.205 d3: 0.89/0.174 d4: 0.00/0.000
+itm_7ad0c193ba7c002a8af2147ae346987b | 45 | r3-pick rows 0 | ALL on 0.60 q 0.109 | d0: 0.01/0.002 d1: 0.25/0.052 d2: 0.76/0.142 d3: 0.98/0.154 d4: 1.00/0.195
+itm_034de95054a99da3614748f30778e6cd | 4086 | r3-pick rows 7726 | ALL on 1.00 q 0.428 | d0: 0.99/0.268 d1: 0.99/0.410 d2: 1.00/0.431 d3: 1.00/0.467 d4: 1.00/0.567
+itm_26ec3536f5917e5e62dce7312387e0d5 | 4749 | r3-pick rows 2294 | ALL on 0.23 q 0.067 | d0: 1.00/0.291 d1: 0.14/0.042 d2: 0.00/0.000 d3: 0.00/0.000 d4: 0.00/0.000

@@ -1,0 +1,39 @@
+# Area C results (rule drift between rounds; what to re-tune at 14:00)
+
+## Round 1 (night 15 Nov)
+Files: C/hitlib.py (loader, same join as score_round.py), C/r2/stability.py -> C/r2/stability.txt (round 2, 20 configs:
+r4dry p_* + sweep_r2 extras; reused, nothing re-run). Diffs are realised pts vs the r3 config (ref = missdecay m0.1 d0.1), SE = user-cluster.
+
+### Q1 selection stability on round 2
+Day split (select -> confirm), winner of the select part:
+| split | select winner | select diff (SE) | confirm diff (SE) | confirm rank | rule (2SE+halves) would |
+|---|---|---|---|---|---|
+| d01 -> d234 | miss_m0.2_d0.2 | +1.10 (0.28) | **-0.67 (0.35)** | 13/19 | switch to it -> loses |
+| d012 -> d34 | miss_m0.2_d0.1 | +0.77 (0.26) | **-0.32 (0.34)** | 10/19 | switch to it -> loses |
+| d234 -> d01 | k6 | +0.12 (0.30) | +0.90 (0.26) | 4/19 | switch to altA -> +0.20 (0.07) |
+| d34 -> d012 | m0.1_d0.2 | +0.11 (0.20) | +0.28 (0.16) | 6/19 | switch to altA -> +0.20 (0.07) |
+| md5 half h0 -> h1 | k6 | +0.29 (0.34) | +0.66 (0.34) | 1/19 | keep ref |
+| h1 -> h0 | k6 | +0.66 (0.34) | +0.29 (0.34) | 1/19 | keep ref |
+- Across the 14 near-ref configs (|diff|<1), select-vs-confirm correlation of diffs: **day splits -0.32 / -0.14, user halves +0.56**.
+  Including the big ablations (mode2_only, no_new_user, m0) it is 0.79-0.95: ablations transfer, fine-tuning does not.
+- Early days favour heavier miss penalty / faster decay (m0.2, d0.2, k4); later days punish them (m0.3_d0.1: +0.78 -> -1.51).
+  This is a horizon effect (rows further from the feedback cutoff), not noise: the optimal warm knob depends on days-since-cutoff.
+  Round 4 has the same 5-day horizon structure, so a full-round fit is the right target, but the knob is fragile to the day mix.
+- User bootstrap of the day-split decision (B=400): rule 2SE+halves switches in ~99-100 % of resamples (altA or a missdecay
+  variant always clears 2SE on the select days), and the switch then loses on the confirm days in 63-85 % (mean -0.19 .. -0.43).
+  Adding "both early/late sub-splits of the select data positive" cuts the loss to -0.05 .. -0.31, still negative.
+- Only altA/altB (+0.15, SE 0.05; d01 +0.20 / d234 +0.12; d012 +0.20 / d34 +0.07) is positive everywhere.
+
+### Q2 null calibration (sign-flip per user of all candidates' diffs, full round 2, B=2000)
+| rule | family false PASS, 13 r4 cands | 19 wide cands | single cand |
+|---|---|---|---|
+| 2SE + both halves (current) | **17.0 %** | **20.4 %** | 1.5-2.7 % |
+| 2.5SE + halves | 4.5 % | 6.1 % | 0.1-0.6 % |
+| 3SE + halves | 0.8 % | 1.3 % | <= 0.1 % |
+| + both day splits positive | no change (binds only when diff is already > 2SE) | | |
+- The current rule falsely passes about 1 in 5 times over the full candidate set. 2.5 SE gives ~5 %, 3 SE ~1 %.
+- Real round 2 under every SE threshold up to 3: only altA/altB pass. A minimum-gain floor of 0.2-0.3 would block altA too.
+- Caveat: the sign-flip null is exchangeable noise. The random tie-break null (real tie structure) is still queued.
+
+### Q3 round 1 -> round 2
+Running: C/r1/sweep (same 20 configs on round-1 input, scored on round-1 labels).
