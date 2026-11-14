@@ -1,0 +1,115 @@
+#!/usr/bin/env python3
+"""Self-test for nihal/ round tools on a tiny synthetic round in the organisers' format.  python nihal/test_round_tools.py"""
+import os
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import profile_round  # noqa: E402
+import review_round  # noqa: E402
+
+PASSED = 0
+
+
+def check(name, cond):
+    global PASSED
+    if not cond:
+        raise SystemExit(f"FAIL {name}")
+    PASSED += 1
+    print(f"ok   {name}")
+
+
+def make_round(d, seed=0, n_items=30, n_events=400, n_rows=200, delist=()):
+    rng = np.random.default_rng(seed)
+    d.mkdir(parents=True)
+    items = [f"itm_{i:03d}" for i in range(n_items)]
+    vf = np.full(n_items, 1000)
+    vt = np.full(n_items, 5000).astype(float)
+    vt[5] = 2500                                         # item 5 delisted mid-window
+    cat = pd.DataFrame({"itemID": items, "valid_from": vf, "valid_to": vt})
+    cat = cat[~cat.itemID.isin(delist)]
+    cat.to_csv(d / "catalog.csv", index=False)
+    rows = []
+    for e in range(n_events):
+        u = f"usr_{rng.integers(50)}"
+        ts = int(rng.integers(1000, 2000))
+        shown = rng.choice(items[:20], 5, replace=False)
+        click = rng.random() < 0.6
+        pick = shown[0] if click else None
+        for it in shown:
+            rows.append((f"tevt_{seed}_{e}", u, ts, it, int(it == pick)))
+    fb = pd.DataFrame(rows, columns=["event_id", "user_id", "timestamp", "itemID", "clicked"])
+    fb.to_csv(d / "feedback_long.csv", index=False)
+    try:
+        fb.to_parquet(d / "feedback_long.parquet")     # the VM has pyarrow; without it the tools fall back to CSV
+    except ImportError:
+        pass
+    x = pd.DataFrame({"rowid": [str(i) for i in range(n_rows)],
+                      "user_id": [f"usr_{rng.integers(80)}" for _ in range(n_rows)],
+                      "timestamp": rng.integers(2000, 3000, n_rows)})
+    x.loc[0, "timestamp"] = 6000                         # no item valid -> zero-valid row
+    x.to_csv(d / "x_pred.csv", index=False)
+    return cat, fb, x
+
+
+def main():
+    with tempfile.TemporaryDirectory() as t:
+        t = Path(t)
+        cat, fb, x = make_round(t / "r1", seed=1)
+        make_round(t / "r2", seed=2, delist=("itm_029",))
+
+        p = profile_round.profile(t / "r1")
+        check("rows", p["x_pred_rows"] == 200)
+        check("zero-valid row counted", p["rows_with_zero_valid"] == 1)
+        check("cold share in (0,1)", 0 < p["cold_row_share"] < 1)
+        check("never-displayed share = 10/30", abs(p["catalog_never_displayed_share"] - 10 / 30) < 1e-3)
+        check("valid count matches brute force",
+              all(profile_round.valid_counts(cat, [ts])[0] ==
+                  int(((cat.valid_from <= ts) & (cat.valid_to > ts)).sum()) for ts in (999, 1000, 2499, 2500, 4999, 5000)))
+        p2 = profile_round.profile(t / "r2", prev=t / "r1")
+        check("churn delisted 1", p2["churn"] == {"added": 0, "delisted": 1, "kept": 29})
+
+        # labels for round 1 x_pred: one event per row, our item always shown, user picks our item on half the rows
+        lab, ours = [], []
+        for r in x.itertuples():
+            our = "itm_001"
+            shown = [our, "itm_002", "itm_003"]
+            pick = our if int(r.rowid) % 2 == 0 else "itm_002"
+            for it in shown:
+                lab.append((f"lev_{r.rowid}", r.user_id, r.timestamp, it, int(it == pick)))
+            ours.append((r.rowid, our))
+        pd.DataFrame(lab, columns=["event_id", "user_id", "timestamp", "itemID", "clicked"]).to_csv(t / "labels.csv", index=False)
+        pd.DataFrame(ours, columns=["rowid", "itemID"]).to_csv(t / "ours.csv", index=False)
+        rv = review_round.review(t / "r1", t / "labels.csv", t / "ours.csv")
+        check("events", rv["events"] == 200)
+        check("click rate 1", rv["click_rate"] == 1.0)
+        check("our item always on slate", rv["ours_on_slate_share"] == 1.0)
+        check("realised share 0.5", rv["ours_realised_share_given_click"] == 0.5)
+        check("league top = itm_001 or itm_002", rv["league_top"][0]["itemID"] in ("itm_001", "itm_002"))
+
+        # dump_preds on a trivial solution
+        sol = t / "sol"
+        sol.mkdir()
+        (sol / "solution.py").write_text(
+            "import csv\n"
+            "def predict(data_dir, batch_size=256):\n"
+            "    rows = list(csv.DictReader(open(data_dir + '/x_pred.csv')))\n"
+            "    for i in range(0, len(rows), batch_size):\n"
+            "        yield [(r['rowid'], 'itm_001') for r in rows[i:i + batch_size]]\n")
+        res = subprocess.run([sys.executable, str(HERE / "dump_preds.py"), str(sol), str(t / "r1"), str(t / "p.csv"),
+                              "--batch-size", "64"], capture_output=True, text=True)
+        check("dump_preds runs", res.returncode == 0)
+        check("dump_preds rows", len(pd.read_csv(t / "p.csv")) == 200)
+        res = subprocess.run([sys.executable, str(HERE / "profile_round.py"), str(t / "r1")], capture_output=True, text=True)
+        check("profile CLI runs", res.returncode == 0 and '"x_pred_rows": 200' in res.stdout)
+    print(f"{PASSED}/{PASSED} passed")
+
+
+if __name__ == "__main__":
+    main()
