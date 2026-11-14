@@ -5,3 +5,5 @@ ctr    slateAUC 0.6743 slate_acc 0.3694
 mode2  slateAUC 0.7712 slate_acc 0.5244
 [offer] window regime: standard; state from 23,397 clicks (mean per fold in the short regime)
 [offer] GBDT rows 209,110 (train 138,603 / early-stop 70,507), positive 0.090, classes ['skip', 'play'], features 15 (4s)
+/usr/local/lib/python3.13/site-packages/lightgbm/basic.py:2515: UserWarning: Overriding the parameters from Reference Dataset.
+  _log_warning("Overriding the parameters from Reference Dataset.")
