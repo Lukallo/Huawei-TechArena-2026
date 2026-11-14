@@ -1,4 +1,5 @@
 # Lane A vs item appeal on held-out round-1 slates (marsellus, 14 Nov 2026 12:10 UTC, before any result)
+> Clock note: the UTC times written in this file were estimates that ran 10-30 min ahead of the real clock. The git commit times are authoritative; each section was committed before the result it describes was run.
 
 Why: #73/#70 found item-only smoothed CTR ranks held-out slates at within-slate AUC 0.670 vs click-only user taste
 0.551. Lane A has item_ctr features but trains in the "short" regime on 3 days (user-fold state). Is lane A better than
