@@ -59,3 +59,4 @@ so the work already in flight is visible here.
 2026-11-13 12:05 | Luka (marsellus) | Policy re-run under full credit to duplicates, conditional on click (ask b) | marsellus/fullcredit | CLAIMED
 2026-11-13 13:45 | Luka (marsellus) | Phase 2 real format: solution.py + guard + model.zip + check_local (asks a, c) + cheat sheet (d) | marsellus/venue-v2 | DONE PR #59 @ 979ec2ef; 3 independent reviews (last: safe to submit); test_solution 23/23; check_local PASS, 0 invalid/dup/off-catalogue
 2026-11-13 13:45 | Luka (marsellus) | Policy re-run under full credit to duplicates (ask b) | marsellus/fullcredit | DONE plain laneA (pre-registered winner); mask fails vs clones; PR opened
+2026-11-14 11:02 | Adarsh (Claude agent) | AGENTS.md §7 + .gitignore: round data from the VM may be committed (A1 answered); note with today's organiser answers | claude/sharp-gauss-3x07xy | CLAIMED
