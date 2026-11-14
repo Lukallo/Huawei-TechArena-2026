@@ -237,3 +237,22 @@ What the fitted policies agree on:
 - **≤ 3 clicks with a single valid past click:** blockbuster 1 (23.7) beats the re-offer (18.6), but n is only 97.
 
 **Recommendation:** turn tie_decay on. Don't ship the cell table.
+
+## Addendum 18:45: learned per-row pick (LightGBM) among on-slate-safe candidates: DEAD
+**Setup.**
+- Candidates: the top-10 popular items, own past clicks shown on ≥ 90 % of the user's pooled slates, plus the mode-2 and tie_decay picks.
+- 23 features, P(candidate wins), argmax.
+- Train: history < 11 Jan → 11 Jan clicks. Test: history < 12 Jan → 12–13 Jan clicks. Also user-half cross-fit.
+
+**Raw result:** +1.30 ± 0.25 vs tie_decay (+1.83 vs mode 2). Cross-fit +1.26 / +1.58. Shuffled-label control −39.
+
+**It's an artefact:**
+- On the switched rows (9.4 %), the tie_decay pick was on the slate only 47.8 % of the time.
+- **Both picks on the slate: learned 26.7 ± 2.4 vs tie_decay 34.3 ± 2.5.**
+- Crediting tie_decay's off-slate picks at its on-slate rate gives **−0.38 ± 0.23**.
+- Letting it switch only where the tie_decay pick is rival-offered (fair by construction) gives **+0.09 ± 0.17**.
+- Same failure as Adarsh's run-8 ranker. In the real game our offer is always on the slate, so "avoid picks rivals don't offer" earns nothing.
+
+**The popular-item switches:** 86 rows, 20.9 vs 3.5. Too few to matter, and they share the same off-slate problem.
+
+**Conclusion:** round-start features carry no fair signal beyond count + decayed tie-break about which own click or popular item wins a given row. The remaining errors look like per-row noise in the user's choice: the hindsight-best fixed item per user is 47–52 and we're at 52. Edges have to come from in-round state (round-3 labels give exposures inside the round), or from items that only we offer (mode 4, once the round-2 labels are in).
