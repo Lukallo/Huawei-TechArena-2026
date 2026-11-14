@@ -80,6 +80,11 @@ SETTINGS = {
                              # 4: best response to the predicted pooled slate (bestresp.py, own_prev.json), else mode 2
     "br_mode": "model",      # reoffer_recent 4: 'model' (switch if P gain >= br_delta) or 'rival' (LB-safe variant)
     "br_delta": 0.10,
+    "br_rival_thr": 0.5,     # br_mode 'rival': may only switch to items the user's rivals offered on > this share of
+                             # the user's earlier pooled slates. 0.5 = as before. #144
+    "tie_decay": 0.0,        # reoffer_recent 4 (bestresp default pick): >0 breaks a tie on click count by sum(tie_decay
+                             # ** user events since each click), then most recent; same rule as #126's mode 2. 0 = as
+                             # before (most-clicked valid, tie -> most recent). #144
     "cold_k": 0,             # >0: users with no click history get one of the top cold_k items by smoothed CTR
     "cold_prior": 300.0,     # (prior cold_prior) valid at the row's time, spread by crc32(user) % cold_k. cold_k 0 =
                              # off (lane A on an empty history). Users absent from the events only; no events -> off.
@@ -931,7 +936,9 @@ class Solver:
                         continue
             xp = list(zip(self.x["rowout"], self.x["user"], self.x["t"].tolist()))
             self.br = bestresp.pick(fb, cv, xp, mode=str(self.s.get("br_mode", "model")),
-                                    delta=float(self.s.get("br_delta", 0.10)), own_prev=own) or {}
+                                    delta=float(self.s.get("br_delta", 0.10)), own_prev=own,
+                                    tie_decay=float(self.s.get("tie_decay", 0) or 0),
+                                    rival_thr=float(self.s.get("br_rival_thr", 0.5))) or {}
             log(f"bestresp: {len(self.br)} warm rows picked from {len(fb)} events, own_prev "
                 f"{'yes' if own else 'NO'} ({time.time() - t0:.1f}s)")
         except Exception as e:  # noqa: BLE001

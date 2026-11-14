@@ -7,9 +7,13 @@ pick(feedback_events, catalog_validity, x_pred_rows, mode='model') -> {rowid: it
   x_pred_rows     : iterable of (rowid, user_id, timestamp)
   mode            : 'model'   -> argmax over candidates of P(o chosen | predicted rival slate + o), switch away from
                                  the shipped pick only if the gain >= DELTA (default 0.10)
-                    'rival'   -> same, but may only switch to items the user's rivals offered on > 50 % of the
-                                 user's earlier pooled slates (lower-bound-safe variant)
+                    'rival'   -> same, but may only switch to items the user's rivals offered on > rival_thr
+                                 (default 0.5) of the user's earlier pooled slates (lower-bound-safe variant)
                     'shipped' -> most-clicked valid past click, tie -> most recent click (reference)
+  tie_decay       : >0: the shipped (default) pick breaks a tie on click count by sum(tie_decay ** user events since
+                    each click), then most recent click (same rule as solution.py mode 2, #126). 0 = as before.
+                    Only the shipped pick changes (also the 'model'/'rival' fallback and its P baseline); training
+                    features and the fit do not.
   Rows whose user has no valid past click get None (caller keeps its cold-start lane), unless warm_only=False.
 
 Model: conditional logit (per-event softmax) on per-(event, item) user-history features, trained on every pooled
@@ -17,7 +21,7 @@ Model: conditional logit (per-event softmax) on per-(event, item) user-history f
 Predicted slate of a test row: every item seen on that user's pooled slates, included with probability = share of
 those slates that contained it; unseen remainder of the expected slate size gets the mean never-seen utility.
 """
-import collections, math, sys, time
+import bisect, collections, math, sys, time
 import numpy as np, pandas as pd
 
 POOLED_FROM = 1736380800      # round-1 start: events from here on (rounds 1, 2, ...) are pooled multi-team slates
@@ -103,7 +107,7 @@ def _events(feedback_events, own_prev=None):
 
 
 def pick(feedback_events, catalog_validity, x_pred_rows, mode='model', warm_only=True, alpha=ALPHA, delta=DELTA,
-         own_prev=None, verbose=False):
+         own_prev=None, verbose=False, tie_decay=0.0, rival_thr=0.5):
     t0 = time.time()
     ev = _events(feedback_events, own_prev)
     valid = lambda it, ts: (lambda v: v is not None and v[0] <= ts < v[1])(catalog_validity.get(it))
@@ -151,8 +155,14 @@ def pick(feedback_events, catalog_validity, x_pred_rows, mode='model', warm_only
     # ---- candidates per x_pred row
     crow = []
     empty = UState()
+    dec = float(tie_decay or 0)
     for rowid, u, ts in x_pred_rows:
         ts = int(ts); us = states.get(u, empty)
+        if dec > 0:                  # user events strictly between each click and the row's time (#126's count)
+            E = ev.get(u, ()); evt = [e[0] for e in E]; nb = bisect.bisect_left(evt, ts); ds = {}
+            for (cts, _, c, _, _) in E:
+                if c is not None and cts < ts:
+                    ds[c] = ds.get(c, 0.0) + dec ** max(0, nb - bisect.bisect_right(evt, cts))
         past = [it for it, d in us.st.items() if d[1] > 0 and valid(it, ts)]
         if warm_only and not past: continue
         cands = list(dict.fromkeys(past + [it for it, d in us.st.items() if d[4] > 0 and d[1] == 0 and valid(it, ts)]
@@ -161,9 +171,10 @@ def pick(feedback_events, catalog_validity, x_pred_rows, mode='model', warm_only
         sbar = float(np.mean(us.pool_sizes)) if us.pool_sizes else 4.7
         for it, f in zip(cands, item_feats(us, cands, ts)):
             d = us.st.get(it)
-            crow.append((rowid, it, 0, 0, d[1] if d else 0, d[3] if d else 0, sbar) + f)
+            crow.append((rowid, it, 0, 0, d[1] if d else 0, d[3] if d else 0, sbar,
+                         ds.get(it, 0.0) if dec > 0 else 0.0) + f)
     if not crow: return {}
-    d = pd.DataFrame(crow, columns=['rowid', 'item', 'y', 'first', 'nclk', 'last_clk', 'sbar'] + RAW)
+    d = pd.DataFrame(crow, columns=['rowid', 'item', 'y', 'first', 'nclk', 'last_clk', 'sbar', 'dsum'] + RAW)
     d = _global(d, G, loo=False)
     v = util(d[FEATS].values.astype(float))
     f = d.f_pool.values; ex = np.exp(alpha * v); r = d.rowid.values
@@ -171,13 +182,17 @@ def pick(feedback_events, catalog_validity, x_pred_rows, mode='model', warm_only
     resid = np.maximum(0, d.sbar.values - 1 - (fs - f)) * e_new
     d['p'] = ex / (ex + tot - f * ex + resid)
     s_ship = (d.nclk + d.last_clk / 1e10).where(d.nclk > 0, -1)
+    if dec > 0:                      # rank by (nclk, dsum, last_clk), first row on a full tie (as idxmax)
+        o = np.lexsort((-np.arange(len(d)), d.last_clk.values, d.dsum.values, d.nclk.values))
+        rk = np.empty(len(d)); rk[o] = np.arange(len(d))
+        s_ship = pd.Series(rk, index=d.index).where(d.nclk > 0, -1)
     ship = d.loc[s_ship.groupby(r).idxmax()].set_index('rowid')
     ship = ship[s_ship.groupby(r).max() > -1]
     out = {}
     if mode == 'shipped':
         out = ship.item.to_dict()
     else:
-        elig = (d.f_pool > 0.5) if mode == 'rival' else pd.Series(True, index=d.index)
+        elig = (d.f_pool > rival_thr) if mode == 'rival' else pd.Series(True, index=d.index)
         s = d.p.where(elig, -1)
         best = d.loc[s.groupby(r).idxmax()].set_index('rowid')
         for rid, b in best.iterrows():
