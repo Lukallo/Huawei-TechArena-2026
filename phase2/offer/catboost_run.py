@@ -1,12 +1,19 @@
 #!/usr/bin/env python3
-"""Lane A with CatBoost: train on the first 80 % of a data folder (by time), test on the last 20 %, and write one
-recommended item per test user.
+"""Lane A, CatBoost vs LightGBM vs their blend: train on the first 80 % of a data folder (by time), test on the last
+20 %, compare the models on the SAME held-out events, write one recommended item per test user.
 
-    python phase2/offer/catboost_run.py DATA_DIR [--out recs.csv] [--device gpu] [--lib cat] [--train-frac 0.8]
+    python phase2/offer/catboost_run.py DATA_DIR [--out recs.csv] [--libs cat,lgb] [--no-blend] [--parallel]
+                                        [--device gpu] [--train-frac 0.8]
 
-This is a runner, not a new model. The model is offer.OfferModel (candidates + p(click) GBDT + single-offer policy,
-see offer.py). toolkit/gbdt.py trains it, with CatBoost forced by --lib cat. On the H100, --device gpu gives
-CatBoost task_type=GPU. On any GPU error it falls back to the CPU and logs "[gbdt] cat gpu failed".
+A runner, not a new model. Each library gets an offer.OfferModel fitted on the same rows with the same seed, so the
+SVD item vectors, co-click tables, candidates and features are identical (checked) and only the GBDT differs.
+toolkit/gbdt.py trains it: --device gpu gives CatBoost task_type=GPU on the H100 (on a GPU error it falls back to the
+CPU and logs "[gbdt] cat gpu failed"); LightGBM trains on the CPU (the PyPI wheel has no CUDA). --parallel fits the
+libraries at the same time (H100: CatBoost on the GPU next to LightGBM on the CPU; on a CPU-only box it only
+oversubscribes the cores).
+Blend = one OfferModel whose gbdt_bag holds both boosters: score_raw averages their raw margins (50/50, fixed in
+advance, not tuned on the test 20 %), and venue_offer.export_native / load_native store and read a mixed bag
+(.cbm + .txt), so a blend ships through the existing zip path.
 
 DATA_DIR formats, detected in this order:
   * Phase 1: train.csv with history_item_ids / history_timestamps / clicked (make_synth.py, phase1/).
@@ -17,15 +24,18 @@ DATA_DIR formats, detected in this order:
 
 Split: events sorted by time; the first --train-frac go to training, the rest are the test. Test histories are
 rebuilt as-of from the training labels + the test events' own history field, so test labels never reach the model.
-Reported on the test 20 %:
+Reported on the test 20 %, per model:
   * AUC of p(click) over every shown item, and within-slate AUC (the ranking a single offer needs);
-  * slate top-1: how often the item the user chose is the model's top item on the slate it was shown, against
-    "most clicked in training" and a random pick;
-  * offer hit: at each test user's first test event, the single offer (catalogue-valid when there is a
-    catalogue) is an item that user clicks later in the test window, against offering the most popular item.
-The CSV (--out) holds that offer: user_id, timestamp, item_id, p_click, clicked_in_test.
+  * slate top-1: how often the item the user chose is the model's top item on the slate it was shown
+    (+ "most clicked in training");
+  * offer hit: at each test user's first test event, the single offer (same candidates for every model) is an item
+    that user clicks later in the test window;
+  * paired differences vs LightGBM (same events / users) with standard errors, and how often the models agree.
+The CSV (--out) holds the blend's offer (else the first library's): user_id, timestamp, item_id, p_click,
+clicked_in_test, plus item_<model> for every model.
 """
 import argparse
+import copy
 import csv
 import os
 import sys
@@ -123,17 +133,67 @@ def slates(rows):
     return S, Y
 
 
+def fit_models(tr, cut, libs, a):
+    """One OfferModel per GBDT library, same rows / seed, so the SVD vectors, co-click tables and features are
+    identical (checked) and only the GBDT differs. --parallel runs the fits in threads (meant for the H100: CatBoost
+    on the GPU next to LightGBM on the CPU; on a CPU-only box both fight for the same cores)."""
+    def one(lib):
+        return lib, offer.OfferModel(lib=lib, device=a.device, seed=a.seed, max_rounds=a.max_rounds).fit(tr, t_end=cut)
+    if a.parallel and len(libs) > 1:
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(len(libs)) as ex:
+            out = dict(ex.map(one, libs))
+    else:
+        out = dict(map(one, libs))
+    ref = out[libs[0]]
+    for lib in libs[1:]:
+        assert np.array_equal(out[lib].st["V"], ref.st["V"]), "SVD item vectors differ between fits: not a paired test"
+    return out
+
+
+def blend(models, libs):
+    """50/50 blend: an OfferModel whose gbdt_bag holds every library's booster. score_raw averages their raw
+    margins, and venue_offer.export_native stores a mixed bag, so the blend ships like any lane A model."""
+    m = copy.copy(models[libs[0]])
+    m.gbdt_bag = [models[lib].gbdt for lib in libs]
+    m.gbdt = m.gbdt_bag[0]
+    return m
+
+
+def evaluate(m, hs, S, Y, ok, one, hs_u, cand, t_u, cat, users, later):
+    """Per-model numbers on the SAME test slates / users: AUCs, per-event top-1 hit (paired), the per-user offer."""
+    P = m.score(hs, S)
+    auc = valid.AUC(Y[ok], P[ok])()
+    mixed = [r for r in range(len(S)) if 0 < Y[r][ok[r]].sum() < ok[r].sum()]
+    wauc = float(np.mean([valid.AUC(Y[r][ok[r]], P[r][ok[r]])() for r in mixed])) if mixed else float("nan")
+    top1 = (Y[one, np.argmax(P[one], 1)] == 1).astype(float)
+    offer.set_model(m)
+    sc = offer.score(hs_u, cand)
+    pick = offer.policy(sc, cand)
+    p_pick = np.max(np.where(np.isfinite(sc), sc, 0), 1)
+    hit = np.array([any(i == p and t >= tt for i, t in later.get(int(u), ())) for u, p, tt in zip(users, pick, t_u)])
+    return dict(auc=auc, wauc=wauc, top1=top1, pick=pick, p=p_pick, hit=hit.astype(float))
+
+
+def paired(d):
+    se = d.std(ddof=1) / np.sqrt(len(d)) if len(d) > 1 else float("nan")
+    return f"{d.mean():+.4f} +- {se:.4f} (z {d.mean() / se if se > 0 else float('nan'):+.1f})"
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("data")
     ap.add_argument("--out", default="recommendations.csv")
-    ap.add_argument("--lib", default="cat", choices=["cat", "xgb", "lgb", "auto"])
+    ap.add_argument("--libs", default="cat,lgb", help="GBDT libraries, comma-separated (cat, lgb, xgb)")
+    ap.add_argument("--no-blend", action="store_true", help="skip the blend of the libraries")
+    ap.add_argument("--parallel", action="store_true", help="fit the libraries at the same time (H100)")
     ap.add_argument("--device", default="gpu", choices=["gpu", "cpu"])
     ap.add_argument("--train-frac", type=float, default=0.8)
     ap.add_argument("--k", type=int, default=50, help="candidates per user before the single offer")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--max-rounds", type=int, default=3000)
     a = ap.parse_args()
+    libs = [x for x in a.libs.split(",") if x]
     t0 = time.time()
 
     rows, ukeys, ikeys, cat, fmt = load(a.data)
@@ -147,68 +207,64 @@ def main():
     _log(f"{fmt}: {len(evs):,} labelled events, {rows.n_users:,} users, {rows.n_items:,} items; train "
          f"{len(tr.ev_ts):,} events ({len(tr.ev_ts) / len(evs):.1%}) before t={cut}, test {len(te.ev_ts):,}")
 
-    m = offer.OfferModel(lib=a.lib, device=a.device, seed=a.seed, max_rounds=a.max_rounds).fit(tr, t_end=cut)
-    offer.set_model(m)
-    lib, booster = m.gbdt[0], m.gbdt[1]
-    ran_on = booster.get_params().get("task_type", "CPU") if lib == "cat" else a.device
-    _log(f"trained {lib} on {ran_on}, {m.gbdt[2]} trees, in {time.time() - t0:.0f}s")
+    models = fit_models(tr, cut, libs, a)
+    ran = {}
+    for lib, m in models.items():
+        b = m.gbdt[1]
+        ran[lib] = f"{m.gbdt[0]}/{b.get_params().get('task_type', 'CPU') if m.gbdt[0] == 'cat' else '-'}"
+    _log(f"trained {ran} in {time.time() - t0:.0f}s")
+    if len(libs) > 1 and not a.no_blend:
+        models["blend"] = blend(models, libs)
 
     # held-out histories: training labels + the test events' history field, never the test labels
     clicks, negs = offer.logs_from_rows(tr, te)
     hs = offer.histories_from_logs(clicks, negs, te.ev_user, te.ev_ts)
-
     S, Y = slates(te)
-    P = m.score(hs, S)
     ok = S >= 0
-    auc = valid.AUC(Y[ok], P[ok])()
-    mixed = [r for r in range(len(S)) if 0 < Y[r][ok[r]].sum() < ok[r].sum()]
-    wauc = float(np.mean([valid.AUC(Y[r][ok[r]], P[r][ok[r]])() for r in mixed])) if mixed else float("nan")
     one = np.flatnonzero(Y.sum(1) == 1)
-    pop = np.bincount(tr.item[tr.clicked == 1], minlength=rows.n_items).astype(float)
-    pop_s = np.where(ok, pop[np.where(ok, S, 0)] + 1e-9 * np.random.default_rng(a.seed).random(S.shape), -np.inf)
-    top1 = (Y[one, np.argmax(P[one], 1)] == 1).mean()
-    top1_pop = (Y[one, np.argmax(pop_s[one], 1)] == 1).mean()
-    top1_rand = (1.0 / ok[one].sum(1)).mean()
-
-    # one offer per test user, at the user's first test event
+    # one offer per test user, at the user's first test event; same candidates for every model
     _, fe = np.unique(te.ev_user, return_index=True)
-    hs_u = [hs[e] for e in fe]
-    t_u = te.ev_ts[fe]
-    cand = offer.candidates(hs_u, a.k)
+    hs_u, t_u, users = [hs[e] for e in fe], te.ev_ts[fe], te.ev_user[fe]
+    offer.set_model(models[libs[0]])
+    cand = offer.candidates(hs_u, a.k)                      # candidates do not depend on the GBDT
     if cat is not None:                                     # only catalogue items valid at the user's time
         cand = np.where(cat.valid(np.where(cand < cat.n, cand, -1), t_u[:, None]), cand, -1)
-    sc = offer.score(hs_u, cand)
-    pick = offer.policy(sc, cand)
-    p_pick = np.max(np.where(np.isfinite(sc), sc, 0), 1)
     later = {}
     c1 = te.clicked == 1
     for u, i, t in zip(te.ev_user[te.event[c1]], te.item[c1], te.ev_ts[te.event[c1]]):
         later.setdefault(int(u), []).append((int(i), int(t)))
-    hit = np.array([any(i == p and t >= tt for i, t in later.get(int(u), ())) for u, p, tt in
-                    zip(te.ev_user[fe], pick, t_u)])
-    order = np.argsort(-pop, kind="stable")
-    if cat is not None:
-        pop_pick = [next((int(i) for i in order if i < cat.n and cat.valid1(int(i), float(tt))), -1) for tt in t_u]
-    else:
-        pop_pick = [int(order[0])] * len(t_u)
-    hit_pop = np.array([any(i == p and t >= tt for i, t in later.get(int(u), ())) for u, p, tt in
-                        zip(te.ev_user[fe], pop_pick, t_u)])
+    R = {name: evaluate(m, hs, S, Y, ok, one, hs_u, cand, t_u, cat, users, later) for name, m in models.items()}
 
+    pop = np.bincount(tr.item[tr.clicked == 1], minlength=rows.n_items).astype(float)
+    pop_s = np.where(ok, pop[np.where(ok, S, 0)] + 1e-9 * np.random.default_rng(a.seed).random(S.shape), -np.inf)
+    top1_pop = (Y[one, np.argmax(pop_s[one], 1)] == 1).mean()
+
+    final = "blend" if "blend" in R else libs[0]
     with open(a.out, "w", newline="") as f:
         w = csv.writer(f)
-        w.writerow(["user_id", "timestamp", "item_id", "p_click", "clicked_in_test"])
-        for u, t, p, q, h in zip(te.ev_user[fe], t_u, pick, p_pick, hit):
-            w.writerow([ukeys[u], int(t), ikeys[p] if p >= 0 else "", f"{q:.4f}", int(h)])
+        w.writerow(["user_id", "timestamp", "item_id", "p_click", "clicked_in_test"] + [f"item_{n}" for n in R])
+        for k, (u, t) in enumerate(zip(users, t_u)):
+            p = R[final]["pick"][k]
+            w.writerow([ukeys[u], int(t), ikeys[p] if p >= 0 else "", f"{R[final]['p'][k]:.4f}",
+                        int(R[final]["hit"][k])] + [ikeys[r["pick"][k]] if r["pick"][k] >= 0 else "" for r in R.values()])
 
-    imp = gbdt.importance(m.gbdt, m.features, top=8)
-    print(f"\n== {a.data} ({fmt}), {lib} on {ran_on}, train {len(tr.ev_ts):,} / test {len(te.ev_ts):,} events\n"
-          f"p(click) AUC            {auc:.4f}   within-slate AUC {wauc:.4f}\n"
-          f"slate top-1 (chosen)    {top1:.4f}   most-clicked {top1_pop:.4f}   random {top1_rand:.4f}   "
-          f"({len(one):,} test slates with one click)\n"
-          f"offer hit (1 per user)  {hit.mean():.4f}   most-popular offer {hit_pop.mean():.4f}   "
-          f"({len(fe):,} test users)\n"
-          f"top features            " + ", ".join(f"{n} {g:.0f}" for n, g in imp) + "\n"
-          f"recommendations         {a.out}   total {time.time() - t0:.0f}s")
+    lines = [f"\n== {a.data} ({fmt}), train {len(tr.ev_ts):,} / test {len(te.ev_ts):,} events, "
+             f"{len(one):,} one-click test slates, {len(fe):,} test users; fitted {ran}",
+             f"{'model':<8}{'AUC':>8}{'slateAUC':>10}{'top-1':>8}{'offer hit':>11}"]
+    for n, r in R.items():
+        lines.append(f"{n:<8}{r['auc']:>8.4f}{r['wauc']:>10.4f}{r['top1'].mean():>8.4f}{r['hit'].mean():>11.4f}")
+    lines.append(f"{'popular':<8}{'':>8}{'':>10}{top1_pop:>8.4f}")
+    base = "lgb" if "lgb" in R else libs[-1]
+    for n in R:
+        if n != base:
+            lines.append(f"paired {n} - {base}: top-1 {paired(R[n]['top1'] - R[base]['top1'])}, "
+                         f"offer hit {paired(R[n]['hit'] - R[base]['hit'])}")
+    if len(libs) > 1:
+        lines.append(f"same offer {libs[0]} vs {libs[1]}: {np.mean(R[libs[0]]['pick'] == R[libs[1]]['pick']):.3f} of users")
+    imp = gbdt.importance(models[libs[0]].gbdt, models[libs[0]].features, top=6)
+    lines += [f"top features ({libs[0]}): " + ", ".join(f"{n} {g:.0f}" for n, g in imp),
+              f"offers from '{final}' -> {a.out}   total {time.time() - t0:.0f}s"]
+    print("\n".join(lines))
 
 
 if __name__ == "__main__":
