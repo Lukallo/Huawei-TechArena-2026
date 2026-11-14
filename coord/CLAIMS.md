@@ -62,3 +62,4 @@ so the work already in flight is visible here.
 2026-11-14 11:15 | marsellus (agent) | repo cleanup: delete dead code/docs not used by venue build, CI tests or cheat sheet; no moves of live files | marsellus/cleanup | CLAIMED
 2026-11-14 11:31 | marsellus (agent) | repo cleanup | marsellus/cleanup | DONE PR #78: 16 dead files deleted (-2232 lines), 3 docs re-pointed; CI 4/4, test_solution 28/28, e2e CHECK PASS on main and branch; venue-v2.1 fingerprint unchanged
 2026-11-14 11:38 | Tanmai (Claude) | #72 baselines on real round-1 feedback: lane A vs most-recent click vs recent-first vs popularity, held out by time, split by history length | tanmai/baselines | CLAIMED
+2026-11-14 11:43 | Nihal (nihal) | Real-data round tools: profile_round.py at round open, review_round.py on released labels, dump_preds.py, + Claude Code handoff (nihal/) | nihal/round-tools | CLAIMED
