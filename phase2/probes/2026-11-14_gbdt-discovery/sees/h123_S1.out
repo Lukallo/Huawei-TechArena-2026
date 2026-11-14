@@ -1,0 +1,15 @@
+== split S1: train events 79998, test events 20000, test clicked 2831
+inner-split slate_acc: {'ctr5': np.float64(0.5029), 'ctr10': np.float64(0.5045), 'ctr20': np.float64(0.5076), 'ctr50': np.float64(0.5115), 'ctr100': np.float64(0.5139), 'A_2': np.float64(0.5053), 'B_2': np.float64(0.5072), 'C_2_0.5': np.float64(0.508), 'C_2_2': np.float64(0.5064), 'C_2_8': np.float64(0.5064), 'A_5': np.float64(0.5096), 'B_5': np.float64(0.5115), 'C_5_0.5': np.float64(0.5084), 'C_5_2': np.float64(0.5115), 'C_5_8': np.float64(0.5131), 'A_10': np.float64(0.5111), 'B_10': np.float64(0.5146), 'C_10_0.5': np.float64(0.5111), 'C_10_2': np.float64(0.5135), 'C_10_8': np.float64(0.5142), 'A_20': np.float64(0.5142), 'B_20': np.float64(0.5158), 'C_20_0.5': np.float64(0.5111), 'C_20_2': np.float64(0.5142), 'C_20_8': np.float64(0.5142), 'A_40': np.float64(0.5127), 'B_40': np.float64(0.5174), 'C_40_0.5': np.float64(0.5119), 'C_40_2': np.float64(0.5123), 'C_40_8': np.float64(0.5146), 'npmle': np.float64(0.5127)}
+chosen on inner: A_20 B_40 C_40_8 ctr100
+TEST (8489 rows in clicked slates):
+  ctr100         slate_acc 0.5249 +- 0.0092 | vs ctr20: +0.0004 +- 0.0031 (z +0.1)
+  A_20           slate_acc 0.5249 +- 0.0092 | vs ctr20: +0.0004 +- 0.0038 (z +0.1)
+  B_40           slate_acc 0.5224 +- 0.0092 | vs ctr20: -0.0021 +- 0.0048 (z -0.4)
+  C_40_8         slate_acc 0.5207 +- 0.0091 | vs ctr20: -0.0039 +- 0.0049 (z -0.8)
+  Cshuf_40_8     slate_acc 0.5214 +- 0.0090 | vs ctr20: -0.0032 +- 0.0042 (z -0.8)
+  npmle          slate_acc 0.5256 +- 0.0092 | vs ctr20: +0.0011 +- 0.0027 (z +0.4)
+  npmle_shuf     slate_acc 0.3366 +- 0.0091 | vs ctr20: -0.1879 +- 0.0128 (z -14.7)
+ attribution / control (paired):
+  B_40           slate_acc 0.5224 +- 0.0092 | vs A_20: -0.0025 +- 0.0040 (z -0.6)
+  C_40_8         slate_acc 0.5207 +- 0.0091 | vs A_20: -0.0042 +- 0.0040 (z -1.1)
+  Cshuf_40_8     slate_acc 0.5214 +- 0.0090 | vs A_20: -0.0035 +- 0.0020 (z -1.8)

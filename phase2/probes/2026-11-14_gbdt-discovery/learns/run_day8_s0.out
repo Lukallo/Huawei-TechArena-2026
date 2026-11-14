@@ -1,0 +1,25 @@
+[catboost_run] 99,998 events (0 duplicate, 0 bad lines), columns {'event': 'event_id', 'user': 'user_id', 'ts': 'timestamp', 'displayed': 'displayed_items', 'clicked': 'clicked_item'}
+== split day8 cut 1736294400 seed 0 scramble False: train 66,504 events, test 33,494, one-click test slates 4,982, users 2,997
+[offer] window regime: short (span 2.00 d < 4 d): user-fold state, GBDT rows after the first 10%, early-stop = last 25%; state from 9,954 clicks (mean per fold in the short regime)
+[offer] GBDT rows 178,907 (train 128,807 / early-stop 50,100), positive 0.092, classes ['skip', 'play'], features 15 (2s)
+[gbdt] lgb on cpu: best_iter 25 in 2s
+[offer] new-item scorer weights new_pop=+0.04 new_ctr=+0.11 new_aff=+0.28 new_coplay=-0.00 new_support=-0.29 bias=-2.31
+[offer] fit done in 4s; lgb best_iter 25
+[gbdt] lgb on cpu: best_iter 25 in 2s
+  [base] {'rows': 178907, 'tr': 128807, 'es': 50100, 'pos': 0.09207577258348465, 'best': 25}  top: item_ctr 8722, item_clk_share 2155, item_imp_share 1105, aff_rank 618, aff_last 515
+[gbdt] lgb on cpu: best_iter 11 in 1s
+  [kfold] {'rows': 178907, 'tr': 128807, 'es': 50100, 'pos': 0.09207577258348465, 'best': 11}  top: item_ctr 6269, item_clk_share 1039, item_imp_share 664, hist_len 522, aff_rank 300
+[gbdt] lgb on cpu: best_iter 33 in 1s
+  [clicked] {'rows': 49324, 'tr': 40317, 'es': 9007, 'pos': 0.33397534489631653, 'best': 33}  top: item_ctr 2444, item_clk_share 2043, item_imp_share 1077, aff_rank 689, aff_last 659
+[gbdt] lgb on cpu: best_iter 25 in 1s
+[gbdt] lgb on cpu: best_iter 35 in 0s
+  [refit] {'rows': 178907, 'tr': 128807, 'es': 50100, 'pos': 0.09207577258348465, 'best': 25, 'refit_trees': 35}  top: item_ctr 19037, item_clk_share 3844, item_imp_share 2358, aff_rank 630, aff_last 609
+scorer                         slate_acc          slateAUC   | acc - ctr20            | acc - shipped          | AUC - shipped
+ctr20                    0.5114 +- 0.0071   0.6696 +- 0.0054   | +0.0000 +- 0.0000 (z +nan) | +0.0159 +- 0.0046 (z +3.5) | +0.0170 +- 0.0034 (z +5.0)
+pop                      0.4843 +- 0.0069   0.6401 +- 0.0053   | -0.0271 +- 0.0061 (z -4.4) | -0.0112 +- 0.0067 (z -1.7) | -0.0125 +- 0.0049 (z -2.6)
+shipped                  0.4956 +- 0.0072   0.6526 +- 0.0056   | -0.0159 +- 0.0046 (z -3.5) | +0.0000 +- 0.0000 (z +nan) | +0.0000 +- 0.0000 (z +nan)
+base                     0.4956 +- 0.0072   0.6526 +- 0.0056   | -0.0159 +- 0.0046 (z -3.5) | +0.0000 +- 0.0000 (z +nan) | +0.0000 +- 0.0000 (z +nan)
+kfold                    0.5086 +- 0.0073   0.6676 +- 0.0054   | -0.0028 +- 0.0039 (z -0.7) | +0.0130 +- 0.0052 (z +2.5) | +0.0150 +- 0.0037 (z +4.0)
+clicked                  0.5044 +- 0.0073   0.6596 +- 0.0055   | -0.0070 +- 0.0046 (z -1.5) | +0.0088 +- 0.0049 (z +1.8) | +0.0070 +- 0.0033 (z +2.1)
+refit                    0.5094 +- 0.0072   0.6648 +- 0.0055   | -0.0020 +- 0.0034 (z -0.6) | +0.0138 +- 0.0044 (z +3.2) | +0.0122 +- 0.0031 (z +3.9)
+(24s)

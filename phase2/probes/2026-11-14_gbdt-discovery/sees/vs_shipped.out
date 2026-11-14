@@ -1,0 +1,4 @@
+shipped LGB slate_acc 0.5118 wAUC 0.6702
+smoothed CTR n=20  slate_acc 0.5245 | minus shipped: slate_acc +0.0127 +- 0.0059, wAUC +0.0102 +- 0.0045
+H1 appeal C        slate_acc 0.5207 | minus shipped: slate_acc +0.0088 +- 0.0066, wAUC +0.0086 +- 0.0046
+H1 appeal A        slate_acc 0.5249 | minus shipped: slate_acc +0.0131 +- 0.0063, wAUC +0.0096 +- 0.0047
