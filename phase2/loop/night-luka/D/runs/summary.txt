@@ -1,1 +1,3 @@
 c0_base R3 ROWS 75000 WALL 24.4 | CHECK PASS  75000/75000 rows, invalid 0 (+0 at times with no valid item at all), dup 0, not-in-catalogue 0, first batch 4.8s, wall 27.2s (timeout 240s), writes outside /tmp 0
+c0_base R3A ROWS 75000 WALL 25.4 | CHECK PASS  75000/75000 rows, invalid 0 (+0 at times with no valid item at all), dup 0, not-in-catalogue 0, first batch 5.9s, wall 28.2s (timeout 240s), writes outside /tmp 0
+c1_clicked_expired R3 ROWS 75000 WALL 26.9 | CHECK PASS  75000/75000 rows, invalid 0 (+0 at times with no valid item at all), dup 0, not-in-catalogue 0, first batch 6.0s, wall 27.7s (timeout 240s), writes outside /tmp 0

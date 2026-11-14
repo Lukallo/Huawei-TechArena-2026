@@ -1,8 +1,7 @@
 # Area A queue
-1. Propensity-conditioned missdecay params (m, d) or tie rule for LOW-propensity known users (light clickers weigh 3.6x
-   more on the official scale than on clicks). New angle vs DEAD grid: split by predicted p, judged on official scale.
-   Select on user half 0 + days 0-1, confirm on the other half / days 2-4 (prereg first).
-2. Low-propensity warm rows where r3's pick has a single past click (1-click items): does 'most recent click' vs
-   'most-clicked' differ by propensity? (cheap check before 1.)
-3. (low) Day-0 new-user item choice: 26ec vs 034de on d0 (q .291 vs .268) - tiny, likely noise.
-Done: Q1 AUC; Q2 four generic alternatives (FAIL).
+1. (low) Low-propensity warm rows with only 1-click candidates: recency vs count tie-break - mostly covered by A3's d grid; expect null.
+2. (low) Day-0 new-user item choice: 26ec vs 034de on d0 (q .291 vs .268) - tiny, likely noise.
+3. Idea needed: remaining no-click headroom (7.4 official pts) is (a) other past click of the user (learned rankers DEAD,
+   m/d split DEAD) and (b) new users' idiosyncratic choice among 4 field-consensus items (unobservable from input).
+   Area A looks exhausted unless a new input signal for (b) turns up.
+Done: A1 Q1 AUC; A2 four generic alternatives FAIL; A3 propensity-split missdecay FAIL.

@@ -29,3 +29,14 @@ with lower mean q than CONS (0.11-0.23 vs 0.43 for itm_034de...) -> idiosyncrati
 Theory note: official value per row is P(chosen | slate, click); the click probability does not enter the per-row argmax,
 so a propensity-conditioned switch can only help if the r3 ranking is miscalibrated in that stratum. Data say it isn't
 for these alternatives.
+
+## A3 (round 2) Propensity-split missdecay (m,d) for low-propensity known users only -> FAIL
+Scripts r2/md_split.py (exact re-implementation of r3 missdecay: matches p_miss on 100.00 % of 61,610 warm rows), r2/select_out.txt,
+r2/select_grid.csv, r2/PREREG.md, r2/confirm_out.txt.
+Grid: 32 variants = {rate40 (history click rate < 0.294), p40 (r1->r2 click model p < 0.552)} x m{0,.05,.2,.4} x d{0,.05,.2,.4};
+~25.8k rows in each low group; everyone else keeps r3.
+Select cell (half 0, days 0-1), official-scale diff: best +0.040 (SE .052) [p40 m.05 d.2]; median -0.46; 31/32 <= +0.034.
+  Larger m raises realised (up to +0.39, SE .23) but lowers official (-0.75, SE .20): on-slate share of changed picks drops to ~77 %.
+Confirm (half 1, days 2-4) of p40 m.05 d.2: official -0.150 (SE .064), realised -0.205 (SE .099); pooled -0.074 (.037) / -0.056 (.055);
+  h0 -0.02, h1 -0.13, d01 -0.03, d24 -0.11. Shuffled-user control (same #users, random known users): -0.55 (.14) confirm.
+Verdict: FAIL (below probe bar on select; negative on confirm). The r3 m=.1,d=.1 is also locally best for light users.
