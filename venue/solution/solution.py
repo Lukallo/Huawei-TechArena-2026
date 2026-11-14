@@ -80,8 +80,10 @@ SETTINGS = {
                              # 4: best response to the predicted pooled slate (bestresp.py, own_prev.json), else mode 2
     "br_mode": "model",      # reoffer_recent 4: 'model' (switch if P gain >= br_delta) or 'rival' (LB-safe variant)
     "br_delta": 0.10,
-    "tie_decay": 0.0,        # reoffer 2/4: >0 breaks a tie on click count by sum(tie_decay ** user events since each
-                             # click), then most recent (#123 run 8: 0.95 -> +0.53 SE 0.20). 0 = Luka's mode 2 as is.
+    "tie_decay": 0.95,       # reoffer 2/4: >0 breaks a tie on click count by sum(tie_decay ** user events since each
+                             # click), then most recent. Default ON at 0.95 (Adarsh approval 14 Nov; round-2 sim
+                             # +0.0054 +- 0.0021, phase2/probes/2026-11-14_tanmai-mode3/RESULTS.md on branch
+                             # tanmai/mode3-check; #123 run 8: +0.53 SE 0.20). 0 = Luka's mode 2 as is.
     "cold_k": 0,             # >0: users with no click history get one of the top cold_k items by smoothed CTR
     "cold_prior": 300.0,     # (prior cold_prior) valid at the row's time, spread by crc32(user) % cold_k. cold_k 0 =
                              # off (lane A on an empty history). Users absent from the events only; no events -> off.
