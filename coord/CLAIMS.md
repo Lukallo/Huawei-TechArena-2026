@@ -76,3 +76,4 @@ so the work already in flight is visible here.
 2026-11-14 12:00 | Nihal (nihal) | #74 confident rows first | nihal/confident-first | DROPPED Shaurya has it (shaurya/confident-first, self-assigned on #74); no code written
 2026-11-14 12:01 | marsellus (agent) | lane A vs item-appeal (smoothed CTR) on held-out round-1 slates, + blend; train-window check; candidate round-2 change if > 2 SE | marsellus/appeal | CLAIMED
 2026-11-14 12:05 | Nihal (nihal) | #85 round review: after each round, review_round.py on released labels vs our submitted offers, cold vs warm, where we lose; note per round for slides 5-6 | nihal/round-review | CLAIMED
+2026-11-14 12:07 | Adarsh (Claude, coordinator) | Discovery run on round-1 data: 2 fresh-eyes bomb finders (Fable) + 1 lever finder (Opus) run probes and open new GitHub issues for executors (title prefix [bomb]/[lever]); they build nothing in phase2/ or venue/ | - (issues) | CLAIMED
