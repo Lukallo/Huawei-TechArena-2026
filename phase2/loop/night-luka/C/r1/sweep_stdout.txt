@@ -6,3 +6,58 @@ miss_m0.05_d0.2          ok  22.9s
 miss_m0.3_d0.1           ok  24.1s
 k4                       ok  23.5s
 k6                       ok  24.3s
+k8                       ok  24.0s
+k12                      ok  25.6s
+mode2_only_warm          ok  23.2s
+no_new_user_rule         ok  23.7s
+altA                     ok  23.6s
+altB                     ok  23.4s
+miss_m0.05_d0.05         ok  22.7s
+miss_m0.05_d0.1          ok  23.2s
+miss_m0.1_d0.05          ok  22.6s
+miss_m0.2_d0.05          ok  22.9s
+miss_m0_d0.1             ok  23.8s
+miss_m0.1_d0             ok  24.0s
+x_pred rows matched 75002 / 75000, clicked 31587, new-user clicked rows 3976
+p_ref.csv                    all  35.72  new  41.55  known  34.88  diff +0.00 (SE 0.00) halves +0.00/+0.00
+p_miss_m0.1_d0.2.csv         all  35.72  new  41.55  known  34.88  diff +0.00 (SE 0.00) halves +0.00/+0.00
+p_miss_m0.2_d0.1.csv         all  35.72  new  41.55  known  34.88  diff +0.00 (SE 0.00) halves +0.00/+0.00
+p_miss_m0.2_d0.2.csv         all  35.72  new  41.55  known  34.88  diff +0.00 (SE 0.00) halves +0.00/+0.00
+p_miss_m0.05_d0.2.csv        all  35.72  new  41.55  known  34.88  diff +0.00 (SE 0.00) halves +0.00/+0.00
+p_miss_m0.3_d0.1.csv         all  35.72  new  41.55  known  34.88  diff +0.00 (SE 0.00) halves +0.00/+0.00
+p_k4.csv                     all  35.72  new  41.55  known  34.88  diff +0.00 (SE 0.00) halves +0.00/+0.00
+p_k6.csv                     all  35.72  new  41.55  known  34.88  diff +0.00 (SE 0.00) halves +0.00/+0.00
+p_k8.csv                     all  35.72  new  41.55  known  34.88  diff +0.00 (SE 0.00) halves +0.00/+0.00
+p_k12.csv                    all  35.72  new  41.55  known  34.88  diff +0.00 (SE 0.00) halves +0.00/+0.00
+p_mode2_only_warm.csv        all  35.70  new  41.55  known  34.86  diff -0.02 (SE 0.05) halves -0.06/+0.02
+p_no_new_user_rule.csv       all  30.91  new   3.32  known  34.88  diff -4.81 (SE 0.29) halves -4.69/-4.93
+p_altA.csv                   all  35.72  new  41.55  known  34.88  diff +0.00 (SE 0.00) halves +0.00/+0.00
+p_altB.csv                   all  35.72  new  41.55  known  34.88  diff +0.00 (SE 0.00) halves +0.00/+0.00
+p_miss_m0.05_d0.05.csv       all  35.72  new  41.55  known  34.88  diff +0.00 (SE 0.00) halves +0.00/+0.00
+p_miss_m0.05_d0.1.csv        all  35.72  new  41.55  known  34.88  diff +0.00 (SE 0.00) halves +0.00/+0.00
+p_miss_m0.1_d0.05.csv        all  35.72  new  41.55  known  34.88  diff +0.00 (SE 0.00) halves +0.00/+0.00
+p_miss_m0.2_d0.05.csv        all  35.72  new  41.55  known  34.88  diff +0.00 (SE 0.00) halves +0.00/+0.00
+p_miss_m0_d0.1.csv           all  35.70  new  41.55  known  34.86  diff -0.02 (SE 0.04) halves -0.08/+0.04
+p_miss_m0.1_d0.csv           all  35.72  new  41.55  known  34.88  diff +0.00 (SE 0.00) halves +0.00/+0.00
+
+configs:
+  ref: {"reoffer_recent": 2, "tie_decay": 0, "warm_rule": "missdecay", "new_user_item": "prev_round"}
+  miss_m0.1_d0.2: {"reoffer_recent": 2, "tie_decay": 0, "new_user_item": "prev_round", "warm_rule": "missdecay", "warm_m": 0.1, "warm_d": 0.2}
+  miss_m0.2_d0.1: {"reoffer_recent": 2, "tie_decay": 0, "new_user_item": "prev_round", "warm_rule": "missdecay", "warm_m": 0.2, "warm_d": 0.1}
+  miss_m0.2_d0.2: {"reoffer_recent": 2, "tie_decay": 0, "new_user_item": "prev_round", "warm_rule": "missdecay", "warm_m": 0.2, "warm_d": 0.2}
+  miss_m0.05_d0.2: {"reoffer_recent": 2, "tie_decay": 0, "new_user_item": "prev_round", "warm_rule": "missdecay", "warm_m": 0.05, "warm_d": 0.2}
+  miss_m0.3_d0.1: {"reoffer_recent": 2, "tie_decay": 0, "new_user_item": "prev_round", "warm_rule": "missdecay", "warm_m": 0.3, "warm_d": 0.1}
+  k4: {"reoffer_recent": 2, "tie_decay": 0, "new_user_item": "prev_round", "warm_rule": "ratio", "warm_a": 0.0, "warm_b": 4.0}
+  k6: {"reoffer_recent": 2, "tie_decay": 0, "new_user_item": "prev_round", "warm_rule": "ratio", "warm_a": 0.0, "warm_b": 6.0}
+  k8: {"reoffer_recent": 2, "tie_decay": 0, "new_user_item": "prev_round", "warm_rule": "ratio", "warm_a": 0.0, "warm_b": 8.0}
+  k12: {"reoffer_recent": 2, "tie_decay": 0, "new_user_item": "prev_round", "warm_rule": "ratio", "warm_a": 0.0, "warm_b": 12.0}
+  mode2_only_warm: {"reoffer_recent": 2, "tie_decay": 0, "new_user_item": "prev_round"}
+  no_new_user_rule: {"reoffer_recent": 2, "tie_decay": 0, "warm_rule": "missdecay"}
+  altA: {"reoffer_recent": 2, "tie_decay": 0, "warm_rule": "missdecay", "new_user_item": "prev_round", "alt_hits": ["itm_26ec3536f5917e5e62dce7312387e0d5", "itm_c3cccd873a08aaa66149ec12de77d82a"]}
+  altB: {"reoffer_recent": 2, "tie_decay": 0, "warm_rule": "missdecay", "new_user_item": "prev_round", "alt_hits": ["itm_c3cccd873a08aaa66149ec12de77d82a", "itm_26ec3536f5917e5e62dce7312387e0d5"]}
+  miss_m0.05_d0.05: {"reoffer_recent": 2, "tie_decay": 0, "new_user_item": "prev_round", "warm_rule": "missdecay", "warm_m": 0.05, "warm_d": 0.05}
+  miss_m0.05_d0.1: {"reoffer_recent": 2, "tie_decay": 0, "new_user_item": "prev_round", "warm_rule": "missdecay", "warm_m": 0.05, "warm_d": 0.1}
+  miss_m0.1_d0.05: {"reoffer_recent": 2, "tie_decay": 0, "new_user_item": "prev_round", "warm_rule": "missdecay", "warm_m": 0.1, "warm_d": 0.05}
+  miss_m0.2_d0.05: {"reoffer_recent": 2, "tie_decay": 0, "new_user_item": "prev_round", "warm_rule": "missdecay", "warm_m": 0.2, "warm_d": 0.05}
+  miss_m0_d0.1: {"reoffer_recent": 2, "tie_decay": 0, "new_user_item": "prev_round", "warm_rule": "missdecay", "warm_m": 0.0, "warm_d": 0.1}
+  miss_m0.1_d0: {"reoffer_recent": 2, "tie_decay": 0, "new_user_item": "prev_round", "warm_rule": "missdecay", "warm_m": 0.1, "warm_d": 0.0}

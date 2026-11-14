@@ -51,5 +51,18 @@ decline monotonically with days since cutoff. The full-round winner is set by th
 - Real round 2 under every SE threshold up to 3: only altA/altB pass. A minimum-gain floor of 0.2-0.3 would block altA too.
 - Caveat: the sign-flip null is exchangeable noise. The random tie-break null (real tie structure) is still queued.
 
-### Q3 round 1 -> round 2
-Running: C/r1/sweep (same 20 configs on round-1 input, scored on round-1 labels).
+### Q3 round 1 -> round 2 (C/r1/sweep/RESULTS.txt, C/r1/depth.txt)
+- Same 20 configs on round-1 input, scored on round-1 labels: ref 35.72 realised.
+  - All 18 warm/alt variants: diff **exactly 0.00**.
+  - mode2_only_warm and m0: -0.02 (0.05). no_new_user_rule: -4.81 (0.29).
+- The cause is not few users: 3771/5000 x_pred users have >= 2 distinct clicked items. The pre-round history has no repeats or
+  misses for the ranking to act on. The warm rule changes 366 rows on round 1 against 12.7k (missdecay), 16.7k (k6) and
+  18.2k (m0.2_d0.1) on round 2.
+- Implication: no knob could be chosen on round 1, and the only cross-round transfer we will ever have is round 2 -> round 3,
+  tested tomorrow at 13:00. **k6 / m0.2_d0.1 / alt_hits are pre-registered from round 2**, so their round-3 result is
+  out-of-sample confirmation. History deepens again in round 4, so the effect sizes should grow.
+- transfer.py (C/r1/) is left unrun: with all r1 diffs at 0 it is degenerate.
+
+### Deliverables
+- C/DECISION_RULE.md (v1).
+- C/score_round_v2.py, tested on round 2: C/r2/score_v2_test.txt. Only altA PASSes; k6 z 2.0, m0.2_d0.1 fails on d234/d34.
