@@ -1,18 +1,25 @@
 #!/usr/bin/env python3
 """Review a finished round from the released labels (the pooled slates of all teams and the simulated users' picks).
 
-  python nihal/review_round.py ~/data/round-N/phase-2-round-N-input ~/data/round-N/phase-2-round-N-labels.csv \
-         [--ours preds.csv] [--top 20] [--json OUT.json]
+  python nihal/review_round.py ROUND_INPUT_DIR LABELS [--ours preds.csv] [--top 20] [--json OUT.json]
 
-labels.csv is long format: event_id,user_id,timestamp,itemID,clicked (one row per displayed item).
+ROUND_INPUT_DIR is the round's own input (x_pred.csv + the feedback we trained on); it defines user history.
+LABELS is any of (the organisers' labels format was not published in advance, so all are accepted):
+  - long CSV: event_id,user_id,timestamp,itemID,clicked (one row per displayed item), optionally with rowid
+  - JSONL: event_id,user_id,timestamp,displayed_items,clicked_item (null = no click), optionally with rowid
+  - the NEXT round's input directory: its cumulative feedback, cut to this round's window from round_config.json
 --ours is a CSV rowid,itemID of what our model.zip yielded on that round's x_pred (make it with nihal/dump_preds.py).
 
 Reports:
   - events, click rate, slate size (distinct items pooled across teams)
   - item league table: times displayed, clicks, share given click = clicks / clicked events where it was on the slate
-  - with --ours: rows matched to label events (by user_id + timestamp), how often our item is on the slate, and our
-    REALISED share given click (fraction of clicked events where the user picked our item). The official score is
-    the simulator's EXPECTED probability, so this is a noisy estimate of it, not the score itself.
+  - with --ours:
+      - rows matched to label events (by rowid if LABELS has one, else user_id + timestamp), how often our item is on
+        the slate, and our REALISED share given click (fraction of clicked events where the user picked our item)
+      - the same split by the user's history in ROUND_INPUT_DIR: cold (never seen), seen_no_click, 1-5, 6-20, 21+ clicks
+      - where we lose: the items users picked instead of ours, and for the league's top items how often we offered them
+    The official score is the simulator's EXPECTED probability, so the realised share is a noisy estimate of it,
+    not the score itself. Advisory only: nothing ships without the paired check + check_local + review.
 """
 import argparse
 import json
@@ -20,9 +27,85 @@ from pathlib import Path
 
 import pandas as pd
 
+HISTORY_BINS = [("cold", None), ("seen_no_click", 0), ("1-5", 5), ("6-20", 20), ("21+", float("inf"))]
+
+
+def _long_from_events(ev):
+    """JSONL-style events (displayed_items list, clicked_item) -> long format."""
+    keep = [c for c in ("event_id", "user_id", "timestamp", "rowid") if c in ev.columns]
+    lg = ev[keep + ["displayed_items", "clicked_item"]].explode("displayed_items").rename(columns={"displayed_items": "itemID"})
+    lg = lg.dropna(subset=["itemID"])
+    lg["clicked"] = (lg["itemID"] == lg["clicked_item"]).astype(int)
+    return lg.drop(columns="clicked_item")
+
+
+def _read_feedback_dir(d):
+    d = Path(d)
+    if (d / "feedback_long.parquet").exists():
+        return pd.read_parquet(d / "feedback_long.parquet")
+    if (d / "feedback_long.csv").exists():
+        return pd.read_csv(d / "feedback_long.csv", dtype={"event_id": str, "user_id": str, "itemID": str})
+    ev = pd.read_json(d / "feedback.jsonl", lines=True, convert_dates=False, dtype={"event_id": str, "user_id": str})
+    return _long_from_events(ev)
+
+
+def round_window(data_dir):
+    cfg = Path(data_dir) / "round_config.json"
+    if cfg.exists():
+        w = json.load(open(cfg)).get("window")
+        if w and len(w) == 2:
+            return int(w[0]), int(w[1])
+    return None
+
+
+def load_labels(labels, data_dir):
+    p = Path(labels)
+    if p.is_dir():
+        lab = _read_feedback_dir(p)
+        w = round_window(data_dir)
+        if w is None:
+            raise SystemExit(f"LABELS is a directory but {data_dir}/round_config.json has no window to cut it with")
+        lab = lab[(lab["timestamp"] >= w[0]) & (lab["timestamp"] < w[1])]
+        if lab.empty:
+            raise SystemExit(f"no events in {p} fall inside this round's window {w}")
+    elif p.suffix in (".jsonl", ".json"):
+        lab = _long_from_events(pd.read_json(p, lines=True, convert_dates=False,
+                                             dtype={"event_id": str, "user_id": str, "rowid": str}))
+    else:
+        lab = pd.read_csv(p, dtype={"event_id": str, "user_id": str, "itemID": str, "rowid": str})
+    for c in ("event_id", "user_id", "itemID"):
+        lab[c] = lab[c].astype(str)
+    if "rowid" in lab.columns:
+        lab["rowid"] = lab["rowid"].astype(str)
+    lab["clicked"] = lab["clicked"].fillna(0).astype(int)
+    return lab
+
+
+def history_group(x, fb):
+    """Label each x_pred row by the user's click history in the round's input feedback."""
+    clicks = fb.groupby("user_id")["clicked"].sum()
+    n = x["user_id"].map(clicks)                                  # NaN = never seen
+    g = pd.Series("21+", index=x.index)
+    g[n <= 20] = "6-20"
+    g[n <= 5] = "1-5"
+    g[n == 0] = "seen_no_click"
+    g[n.isna()] = "cold"
+    return g
+
+
+def _share_stats(j, clicked_events):
+    """j: one row per matched x_pred row with event_id, on_slate (bool), picked_ours (bool)."""
+    jc = j[j["event_id"].isin(clicked_events)]
+    return {
+        "rows": int(len(j)),
+        "on_slate_share": round(float(j["on_slate"].mean()), 4) if len(j) else None,
+        "clicked_events": int(len(jc)),
+        "realised_share_given_click": round(float(jc["picked_ours"].mean()), 4) if len(jc) else None,
+    }
+
 
 def review(data_dir, labels_path, ours_path=None, top=20):
-    lab = pd.read_csv(labels_path, dtype={"event_id": str, "user_id": str, "itemID": str})
+    lab = load_labels(labels_path, data_dir)
     out = {}
     ev_click = lab.groupby("event_id")["clicked"].max()
     out["events"] = int(len(ev_click))
@@ -45,19 +128,49 @@ def review(data_dir, labels_path, ours_path=None, top=20):
 
     if ours_path:
         x = pd.read_csv(Path(data_dir) / "x_pred.csv", dtype={"rowid": str, "user_id": str})
+        x["history"] = history_group(x, _read_feedback_dir(data_dir).astype({"user_id": str}))
         ours = pd.read_csv(ours_path, dtype={"rowid": str, "itemID": str}).rename(columns={"itemID": "our_item"})
         ours = ours.merge(x, on="rowid", how="left")
-        events = lab.drop_duplicates("event_id")[["event_id", "user_id", "timestamp"]]
-        m = ours.merge(events, on=["user_id", "timestamp"], how="inner").drop_duplicates("rowid")
+        if "rowid" in lab.columns:
+            events = lab.drop_duplicates("event_id")[["event_id", "rowid"]]
+            m = ours.merge(events, on="rowid", how="inner")
+            out["ours_match_key"] = "rowid"
+        else:
+            events = lab.drop_duplicates("event_id")[["event_id", "user_id", "timestamp"]]
+            m = ours.merge(events, on=["user_id", "timestamp"], how="inner")
+            out["ours_match_key"] = "user_id+timestamp"
+        m = m.drop_duplicates("rowid")
         out["ours_rows"] = int(len(ours))
         out["ours_matched_to_events"] = int(len(m))
-        slate = lab[["event_id", "itemID", "clicked"]]
+
+        slate = lab[["event_id", "itemID", "clicked"]].drop_duplicates(["event_id", "itemID"])
         j = m.merge(slate, left_on=["event_id", "our_item"], right_on=["event_id", "itemID"], how="left")
-        out["ours_on_slate_share"] = round(float(j["itemID"].notna().mean()), 4) if len(j) else None
-        jc = j[j["event_id"].isin(clicked_events)]
-        out["ours_clicked_events"] = int(len(jc))
-        out["ours_realised_share_given_click"] = round(float((jc["clicked"] == 1).mean()), 4) if len(jc) else None
+        j["on_slate"] = j["itemID"].notna()
+        j["picked_ours"] = j["clicked"].fillna(0).astype(int) == 1
+        s = _share_stats(j, clicked_events)
+        out["ours_on_slate_share"] = s["on_slate_share"]
+        out["ours_clicked_events"] = s["clicked_events"]
+        out["ours_realised_share_given_click"] = s["realised_share_given_click"]
         out["ours_distinct_items"] = int(ours["our_item"].nunique())
+
+        out["by_history"] = {}
+        for name, _ in HISTORY_BINS:
+            g = j[j["history"] == name]
+            out["by_history"][name] = {"x_pred_rows": int((x["history"] == name).sum()), **_share_stats(g, clicked_events)}
+
+        # where we lose: clicked events where we were on the slate but the user picked something else
+        lost = j[j["event_id"].isin(clicked_events) & j["on_slate"] & ~j["picked_ours"]]
+        picks = lab[lab["clicked"] == 1][["event_id", "itemID"]].rename(columns={"itemID": "picked"})
+        lost = lost[["event_id", "our_item", "history"]].merge(picks, on="event_id", how="inner")
+        out["lost_events"] = int(len(lost))
+        offered = ours["our_item"].value_counts()
+        won_instead = lost["picked"].value_counts().head(top)
+        out["lost_to_top"] = [{"itemID": i, "times_picked_over_ours": int(n), "rows_we_offered_it": int(offered.get(i, 0))}
+                              for i, n in won_instead.items()]
+        out["lost_by_history"] = {k: int(v) for k, v in lost["history"].value_counts().items()}
+        out["league_top_we_offered"] = [{"itemID": r["itemID"], "clicks": r["clicks"],
+                                         "rows_we_offered_it": int(offered.get(r["itemID"], 0))}
+                                        for r in out["league_top"]]
     return out
 
 
