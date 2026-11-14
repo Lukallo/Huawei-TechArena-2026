@@ -94,6 +94,42 @@ def beta_mom(imp, clk, min_imp):
     return m * s, (1 - m) * s
 
 
+def repeat_quality(ctx, lo=None, hi=None, kmax=10, strength=5.0):
+    """PREREG2 helper (Benson et al. 2016 style), fitted on data strictly before 12 Jan. Training events: clicked
+    pooled events in [lo, hi) whose winner is among the user's as-of valid past clicks.
+    Returns f (k -> share the winner is the k-th most recent distinct past click, add-one smoothed, k capped at kmax)
+    and q (item -> Beta-smoothed share of wins when it was a candidate; prior mean = global rate, strength 5)."""
+    lo = T0 + DAY if lo is None else lo
+    hi = CUT if hi is None else hi
+    tr = ctx.fb.filter((pl.col("timestamp") >= lo) & (pl.col("timestamp") < hi))
+    sl = tr.group_by("event_id").agg(pl.col("user_id").first(), pl.col("timestamp").first(),
+                                     pl.col("itemID").filter(pl.col("clicked") == 1).first().alias("won"))
+    sl = sl.filter(pl.col("won").is_not_null())
+    kc = np.ones(kmax + 1)                     # add-one; index 1..kmax
+    kc[0] = 0
+    wins, avail = defaultdict(float), defaultdict(float)
+    n = 0
+    for u, t, won in zip(sl["user_id"].to_list(), sl["timestamp"].to_list(), sl["won"].to_list()):
+        f = ctx.feats(u, t, t)
+        if won not in f:
+            continue
+        n += 1
+        order = sorted(f, key=lambda i: -f[i]["last"])
+        kc[min(order.index(won) + 1, kmax)] += 1
+        for i in f:
+            avail[i] += 1
+        wins[won] += 1
+    fk = kc / kc.sum()
+    g = sum(wins.values()) / max(sum(avail.values()), 1)
+    q = {i: (wins[i] + strength * g) / (avail[i] + strength) for i in avail}
+    return {"f": fk, "q": q, "q_prior": g, "n": n, "kmax": kmax}
+
+
+def recency_rank(f):
+    """item -> 1-based rank of its last click among the user's valid past clicks (1 = most recent)."""
+    return {i: r + 1 for r, i in enumerate(sorted(f, key=lambda i: -f[i]["last"]))}
+
+
 def load_policies():
     pols = []
     for p in sorted(glob.glob(os.path.join(HERE, "policy_*.py"))):
@@ -110,6 +146,7 @@ def main():
                                                                        pl.col("clicked").cast(pl.Int8))
     ctx = Ctx(fb, pl.read_parquet(cat_p))
     ctx.beta_mom, ctx.CUT, ctx.DAY = beta_mom, CUT, DAY
+    ctx.repeat_quality, ctx.recency_rank = repeat_quality, recency_rank
     pols = load_policies()
     for p in pols:
         if hasattr(p, "prepare"):
@@ -133,8 +170,11 @@ def main():
         c = sorted(i for i in f if f[i]["cnt"] == top)
         pk["M2 random tie"] = c[rng.integers(len(c))]
         for p in pols:
-            pk[p.NAME] = max(f, key=lambda i: p.key(i, f[i], ctx))
+            pk[p.NAME] = p.pick(u, t, f, ctx) if hasattr(p, "pick") else max(f, key=lambda i: p.key(i, f[i], ctx))
         rows.append((int((t - CUT) // DAY), u, {k: v == won for k, v in pk.items()}, pk, set(items)))
+    for p in pols:
+        if hasattr(p, "report"):
+            p.report(ctx, rows)
     print(f"rows with a valid past click: {len(rows):,}; M2 hit 12 Jan "
           f"{np.mean([r[2]['M2'] for r in rows if r[0] == 0]):.4f}, 13 Jan "
           f"{np.mean([r[2]['M2'] for r in rows if r[0] == 1]):.4f} (anchor 0.5113 / 0.5223)")
@@ -178,6 +218,30 @@ def main():
     for e, k, s, ok, et, st, over in sorted(summary, reverse=True):
         print(f"  {k:<22} {e:+.4f} +- {s:.4f} (z {e / s:+.1f})  {'PASS' if ok else 'FAIL'} vs M2 | "
               f"vs TD {et:+.4f} +- {st:.4f} (z {et / st if st else 0:+.1f}) {'-> propose over TD' if ok and over else ''}")
+
+    # PREREG2: fair head-to-head = rows where BOTH picks are on the historical slate (equal picks count 0)
+    def fair(a, b):
+        m = np.array([(r[3][a] in r[4]) and (r[3][b] in r[4]) for r in rows])
+        dl = np.array([float(r[2][a]) - float(r[2][b]) for r in rows])
+        if not m.any():
+            return float("nan"), float("nan"), 0, 0
+        est = dl[m].mean()
+        se = np.std([(w[m] * dl[m]).sum() / max(w[m].sum(), 1) for w in W])
+        differ = int(sum(1 for r, mm in zip(rows, m) if mm and r[3][a] != r[3][b]))
+        return est, se, int(m.sum()), differ
+
+    print("\nFAIR HEAD-TO-HEAD (PREREG2: both picks on slate; decides with the team metric vs TD >= -1 SE):")
+    fair_rows = []
+    for e, k, s, ok, et, st, over in summary:
+        fe, fs, n_both, n_diff = fair(k, "TD")
+        fm, fms, _, _ = fair(k, "M2")
+        promising = fe > 2 * fs and et >= -st
+        strong = promising and et > 2 * st
+        fair_rows.append((fe, k, fs, n_both, n_diff, fm, fms, et, st, promising, strong))
+    for fe, k, fs, n_both, n_diff, fm, fms, et, st, promising, strong in sorted(fair_rows, reverse=True):
+        print(f"  {k:<22} fair vs TD {fe:+.4f} +- {fs:.4f} (z {fe / fs if fs else 0:+.1f}; rows {n_both:,}, picks differ "
+              f"{n_diff:,}) | fair vs M2 {fm:+.4f} +- {fms:.4f} | team metric vs TD {et:+.4f} +- {st:.4f} -> "
+              f"{'STRONG' if strong else ('PROMISING' if promising else 'no')}")
 
 
 if __name__ == "__main__":
