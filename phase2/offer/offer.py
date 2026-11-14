@@ -315,13 +315,15 @@ def asof_count(key_ev, t_ev, key_q, t_q):
     return np.searchsorted(ke, key_q * scale + (t_q - tmin), side="left") - lo
 
 
-def item_vectors(u, i, n_users, n_items, dim=12, row_pow=0.5, col_pow=0.5, seed=0):
+def item_vectors(u, i, n_users, n_items, dim=12, row_pow=0.5, col_pow=0.5, seed=0, log_counts=False):
     """Truncated SVD of the binary user x item click matrix, rows damped by n_u^-row_pow and columns by
-    n_i^-col_pow -> (n_items, dim) unit vectors (zero rows for items without clicks)."""
+    n_i^-col_pow -> (n_items, dim) unit vectors (zero rows for items without clicks).
+    log_counts: cell weight 1 + log(n_ui clicks) instead of 1 (Phase 1 build_ft.py)."""
     import scipy.sparse as sp
     from scipy.sparse.linalg import svds
     X = sp.csr_matrix((np.ones(len(u), np.float64), (u, i)), shape=(n_users, n_items))
-    X.data[:] = 1.0                      # binary (the constructor summed duplicates)
+    X.sum_duplicates()
+    X.data[:] = 1.0 + np.log(X.data) if log_counts else 1.0   # the constructor summed duplicates into counts
     rn = np.asarray(X.sum(1)).ravel()
     X = sp.diags(1 / np.power(np.maximum(rn, 1), row_pow)) @ X
     cn = np.asarray(X.sum(0)).ravel()
@@ -342,6 +344,175 @@ def item_vectors(u, i, n_users, n_items, dim=12, row_pow=0.5, col_pow=0.5, seed=
     V = vt.T * np.sqrt(s)
     nrm = np.linalg.norm(V, axis=1, keepdims=True)
     return np.where(nrm > 1e-9, V / np.maximum(nrm, 1e-12), 0).astype(F32)
+
+
+# ---------------------------------------------------------------- #69: Phase 1 two-pass vectors
+# SVD init (K 14, log counts, row 0.4 / col 0.35) -> within-slate softmax fine-tune with a no-click option
+# (port of phase1/softmax_ft.finetune) -> centre, top-8 PCA, unit length (phase1/pipeline.py SPH).
+# Phase 2 differences: open-ended ids, slates of any size (padded with -1), several clicks per slate, slates
+# without a click, users without history (their query is 0, so only the item biases see those slates).
+
+class Slates:
+    """Training slates for the fine-tune. cand (n, K) item ids padded with -1; pos (n,) index of the chosen item,
+    K = the no-click option; hist (n, hl) clicks before the slate, oldest first, padded with -1 on the left;
+    user, ts (n,) of the slate. A slate with c clicks gives c examples: each click against the unclicked items."""
+
+    def __init__(self, cand, pos, hist, user, ts):
+        self.cand, self.pos, self.hist, self.user, self.ts = cand, pos, hist, user, ts
+
+    def __len__(self):
+        return len(self.pos)
+
+    def subset(self, m):
+        return Slates(self.cand[m], self.pos[m], self.hist[m], self.user[m], self.ts[m])
+
+
+def slates_from_rows(rows: Rows, hl=HL, max_k=64, no_click=True):
+    """Labelled events of rows -> Slates (history = rows.history, i.e. clicks strictly before the event)."""
+    lab = rows.clicked >= 0
+    ev, it, y = rows.event[lab], rows.item[lab], rows.clicked[lab] > 0
+    o = np.lexsort((np.arange(len(ev)), ev))
+    ev, it, y = ev[o], it[o], y[o]
+    if not len(ev):
+        z = np.zeros((0, 1), np.int64)
+        return Slates(z, np.zeros(0, np.int64), np.zeros((0, hl), np.int64), np.zeros(0, np.int64), np.zeros(0, np.int64))
+    ue, start, size = np.unique(ev, return_index=True, return_counts=True)
+    K = int(min(size.max(), max_k))
+    slot = np.arange(len(ev)) - np.repeat(start, size)
+    keep = slot < K                                  # oversized slates: first max_k shown items
+    C = np.full((len(ue), K), -1, np.int64)
+    Y = np.zeros((len(ue), K), bool)
+    r = np.repeat(np.arange(len(ue)), size)
+    C[r[keep], slot[keep]] = it[keep]
+    Y[r[keep], slot[keep]] = y[keep]
+    # histories: last hl clicks before each event
+    a, b = rows.hist_ptr[ue], rows.hist_ptr[ue + 1]
+    n_h = np.minimum(b - a, hl)
+    Hh = np.full((len(ue), hl), -1, np.int64)
+    hr = np.repeat(np.arange(len(ue)), n_h)
+    hc = np.arange(n_h.sum()) - np.repeat(np.cumsum(n_h) - n_h, n_h)          # 0 .. n_h-1
+    Hh[hr, hl - n_h[hr] + hc] = rows.hist_item[np.repeat(b - n_h, n_h) + hc]
+    # one example per click (other clicks masked out), plus one no-click example per clickless slate
+    nclk = Y.sum(1)
+    er, ec = np.nonzero(Y)
+    Cx = C[er].copy()
+    Cx[Y[er] & (np.arange(K)[None, :] != ec[:, None])] = -1
+    ex = [(Cx, ec.astype(np.int64), er)]
+    if no_click:
+        e0 = np.flatnonzero(nclk == 0)
+        ex.append((C[e0], np.full(len(e0), K, np.int64), e0))
+    cand = np.concatenate([x[0] for x in ex])
+    pos = np.concatenate([x[1] for x in ex])
+    src = np.concatenate([x[2] for x in ex])
+    return Slates(cand, pos, Hh[src], rows.ev_user[ue][src], rows.ev_ts[ue][src])
+
+
+def _scatter_rows(idx, vals, n):
+    """Sum rows of vals (m, d) into (n, d) by idx (dtype of vals)."""
+    out = np.empty((n, vals.shape[1]), vals.dtype)
+    for j in range(vals.shape[1]):
+        out[:, j] = np.bincount(idx, weights=vals[:, j], minlength=n)
+    return out
+
+
+def slate_loss_grad(V, b, b0, C, h, pos, reg=0.0):
+    """Mean within-slate softmax NLL of one batch and its gradients (gV, gb, gb0).
+    z_j = mean_h(V[h]) . V[j] + b[j] over the shown items (C >= 0), z_none = b0; pos K = no click."""
+    B, K = C.shape
+    NI = len(V)
+    okc, ok = C >= 0, h >= 0
+    Cc, hc = np.maximum(C, 0), np.maximum(h, 0)
+    cnt = np.maximum(ok.sum(1, keepdims=True), 1).astype(V.dtype)
+    q = (V[hc] * ok[..., None]).sum(1) / cnt                           # B x d (0 without history)
+    Vc = V[Cc]                                                         # B x K x d
+    z = np.where(okc, np.einsum("bd,bkd->bk", q, Vc) + b[Cc], -np.inf)
+    z = np.concatenate([z, np.broadcast_to(np.asarray(b0, V.dtype).reshape(1, 1), (B, 1))], 1)
+    z = z - z.max(1, keepdims=True)
+    p = np.exp(z)
+    p /= p.sum(1, keepdims=True)
+    loss = -np.log(p[np.arange(B), pos] + 1e-12).sum() / B
+    g = p
+    g[np.arange(B), pos] -= 1
+    g /= B
+    gs = g[:, :K] * okc                                                # padded slots carry no gradient
+    gq = np.einsum("bk,bkd->bd", gs, Vc)
+    cf, hf = Cc[okc], hc[ok]
+    gV = _scatter_rows(cf, (gs[..., None] * q[:, None, :])[okc], NI)
+    gV += _scatter_rows(hf, np.repeat(gq / cnt, ok.sum(1), axis=0), NI)
+    if reg:
+        gV += (reg / B) * V * np.bincount(np.concatenate([cf, hf]), minlength=NI)[:, None]
+    gb = np.bincount(cf, weights=gs[okc], minlength=NI)
+    return loss, gV.astype(V.dtype), gb.astype(V.dtype), np.array([g[:, K].sum()], V.dtype)
+
+
+def finetune_slates(V0, sl: Slates, epochs=8, batch=None, lr=0.003, reg=1e-4, scale=3.0, seed=0, log=None):
+    """Within-slate softmax fine-tune of item vectors (phase1/softmax_ft.finetune with padding + no-click), Adam.
+    batch None: about 50 steps an epoch, 256 .. 20,000 (Phase 1 used 20,000 on millions of slates; on tens of
+    thousands that is 2 steps an epoch and the vectors barely move). Returns (V, b, b0, last epoch mean loss)."""
+    log = log or _log
+    batch = int(np.clip(len(sl) // 50, 256, 20_000)) if batch is None else int(batch)
+    rng = np.random.default_rng(seed)
+    V = (V0 * scale).astype(F32).copy()
+    b = np.zeros(len(V), F32)
+    b0 = np.zeros(1, F32)
+    params = [V, b, b0]
+    m1 = [np.zeros_like(p) for p in params]
+    m2 = [np.zeros_like(p) for p in params]
+    t, n = 0, len(sl)
+    loss = float("nan")
+    for ep in range(epochs):
+        order = rng.permutation(n)
+        tot = 0.0
+        for s in range(0, n, batch):
+            r = order[s:s + batch]
+            lb, *grads = slate_loss_grad(V, b, b0, sl.cand[r], sl.hist[r], sl.pos[r], reg)
+            tot += lb * len(r)
+            t += 1
+            a = lr * np.sqrt(1 - 0.999 ** t) / (1 - 0.9 ** t)
+            for p_, g_, ma, va in zip(params, grads, m1, m2):
+                ma *= 0.9; ma += 0.1 * g_
+                va *= 0.999; va += 0.001 * g_ * g_
+                p_ -= a * ma / (np.sqrt(va) + 1e-8)
+        loss = tot / max(n, 1)
+        log(f"  softmax-ft epoch {ep + 1}/{epochs}: loss {loss:.4f} ({n:,} examples)")
+    return V, b, float(b0[0]), loss
+
+
+def sphere_project(V, d=8):
+    """Centre the item vectors (items that have one), keep the top-d principal components, unit length.
+    Returns (n_items, d) and the normalised singular-value spectrum of the centred vectors (for the spectrum check)."""
+    has = np.linalg.norm(V, axis=1) > 1e-9
+    out = np.zeros((len(V), d), F32)
+    if has.sum() <= 1:
+        return out, np.zeros(0)
+    Vc = V[has] - V[has].mean(0)
+    _, s, wt = np.linalg.svd(Vc.astype(np.float64), full_matrices=False)
+    k = min(d, wt.shape[0])
+    Vs = Vc @ wt[:k].T
+    out[has, :k] = Vs / np.maximum(np.linalg.norm(Vs, axis=1, keepdims=True), 1e-9)
+    return out, s / max(s.sum(), 1e-12)
+
+
+def two_pass_vectors(cu, ci, n_users, n_items, sl: Slates, mode="sphere", k_svd=14, row_pow=0.4, col_pow=0.35,
+                     epochs=8, lr=0.003, reg=1e-4, sph_dim=8, seed=0):
+    """#69 item vectors from clicks (cu, ci) and training slates sl (already cut to the window).
+    mode 'ft': fine-tuned, unit length (k_svd dims); 'sphere': fine-tuned, centred, top sph_dim PCs, unit length.
+    Too few slates: the SVD init is returned as-is (projected for 'sphere'). Returns (V, info)."""
+    V0 = item_vectors(cu, ci, n_users, n_items, k_svd, row_pow, col_pow, seed, log_counts=True)
+    info = {"n_slates": len(sl)}
+    V = V0
+    if len(sl) >= 50 and np.abs(V0).sum() > 0:
+        V, _, _, loss = finetune_slates(V0, sl, epochs=epochs, lr=lr, reg=reg, seed=seed)
+        info["ft_loss"] = float(loss)
+        V[np.linalg.norm(V0, axis=1) <= 1e-9] = 0    # items never clicked keep no vector (cold items -> NewItemScorer)
+    else:
+        _log(f"two_pass_vectors: {len(sl)} slates, skipping the fine-tune")
+    if mode == "sphere":
+        V, spec = sphere_project(V, sph_dim)
+        info["spectrum"] = [round(float(x), 4) for x in spec[:16]]
+        _log(f"two_pass_vectors: spectrum (share of singular-value mass) {info['spectrum']}")
+        return V, info
+    return _unit(V).astype(F32) * (np.linalg.norm(V, axis=1, keepdims=True) > 1e-9), info
 
 
 def coclick(u, i, n_users, n_items, top=20):
@@ -551,13 +722,17 @@ class OfferModel:
     def __init__(self, dim=12, row_pow=0.5, col_pow=0.5, train_days=3.0, val_days=1.0, use_neg=False,
                  gbdt_params=None, k_recent=10, k_cooc=10, prior_n=20.0, seed=0, device="gpu", max_rounds=3000,
                  lib="auto", extra=EXTRA_DEFAULT, heads="binary", replay_mode="strict", new_items=True,
-                 new_window_days=2.0, k_new=5, meta=None, early_stop=100, shuffle_groups=(), n_seeds=1):
-        """n_seeds: seed bag of the GBDT (seeds seed .. seed+n_seeds-1, same rows); scores average the raw margins."""
+                 new_window_days=2.0, k_new=5, meta=None, early_stop=100, shuffle_groups=(), n_seeds=1, vectors="svd",
+                 ft=None):
+        """n_seeds: seed bag of the GBDT (seeds seed .. seed+n_seeds-1, same rows); scores average the raw margins.
+        vectors: 'svd' (default: dim / row_pow / col_pow binary SVD), 'ft' or 'sphere' (#69 two-pass recipe,
+        two_pass_vectors; ft = its keyword overrides, e.g. dict(epochs=8, sph_dim=8))."""
+        assert vectors in ("svd", "ft", "sphere"), vectors
         self.cfg = dict(dim=dim, row_pow=row_pow, col_pow=col_pow, train_days=train_days, val_days=val_days,
                         use_neg=use_neg, k_recent=k_recent, k_cooc=k_cooc, prior_n=prior_n, seed=seed, n_seeds=n_seeds,
                         extra=tuple(extra), heads=heads, replay_mode=replay_mode, new_items=new_items,
                         new_window_days=new_window_days, k_new=k_new, early_stop=early_stop,
-                        shuffle_groups=tuple(shuffle_groups))
+                        shuffle_groups=tuple(shuffle_groups), vectors=vectors, ft=dict(ft or {}))
         assert heads in ("binary", "typed") and replay_mode in ("strict", "history")
         assert all(g in GROUPS for g in extra), f"unknown feature group in {extra}"
         self.gbdt_params = gbdt_params or dict(num_leaves=31, min_data_in_leaf=200, learning_rate=0.05,
@@ -577,6 +752,8 @@ class OfferModel:
         self.__dict__.update(d)
         self.cfg.setdefault("extra", ())
         self.cfg.setdefault("heads", "binary")
+        self.cfg.setdefault("vectors", "svd")
+        self.cfg.setdefault("ft", {})
         self.cfg.setdefault("k_new", 0)
         self.__dict__.setdefault("new", None)
         self.__dict__.setdefault("classes", [SKIP, PLAY])
@@ -584,13 +761,22 @@ class OfferModel:
         self.__dict__.setdefault("task", "binary")
 
     # ---------------------------------------------------------------- state (vectors + stats) from a window
-    def _state(self, cu, ci, ct, imp_item, imp_ts, imp_clk, n_users, n_items, t_end):
-        """All model state from clicks / impressions with ts < t_end."""
+    def _state(self, cu, ci, ct, imp_item, imp_ts, imp_clk, n_users, n_items, t_end, slates=None):
+        """All model state from clicks / impressions with ts < t_end (slates: training Slates, cut here too)."""
         c = ct < t_end
         m = imp_ts < t_end
         st = {}
-        st["V"] = item_vectors(cu[c], ci[c], n_users, n_items, self.cfg["dim"], self.cfg["row_pow"],
-                               self.cfg["col_pow"], self.cfg["seed"])
+        if self.cfg.get("vectors", "svd") == "svd":
+            st["V"] = item_vectors(cu[c], ci[c], n_users, n_items, self.cfg["dim"], self.cfg["row_pow"],
+                                   self.cfg["col_pow"], self.cfg["seed"])
+        else:
+            sl = slates.subset(slates.ts < t_end) if slates is not None else Slates(
+                np.zeros((0, 1), np.int64), np.zeros(0, np.int64), np.zeros((0, HL), np.int64),
+                np.zeros(0, np.int64), np.zeros(0, np.int64))
+            kw = dict(self.cfg.get("ft") or {})
+            kw.setdefault("seed", self.cfg["seed"])
+            st["V"], info = two_pass_vectors(cu[c], ci[c], n_users, n_items, sl, self.cfg["vectors"], **kw)
+            self.vec_info = getattr(self, "vec_info", []) + [dict(info, t_end=int(t_end))]
         st["cooc_keys"], st["cooc_val"], st["nb"] = coclick(cu[c], ci[c], n_users, n_items)
         st["clk"] = np.bincount(ci[c], minlength=n_items).astype(F32)
         st["imp"] = np.bincount(imp_item[m], minlength=n_items).astype(F32)
@@ -800,16 +986,18 @@ class OfferModel:
         t_lo, t_va, regime = self._windows(int(r_ts[lab].min()) if lab.any() else t_end - DAY, t_end)
         imp_item, imp_ts, imp_clk = rows.item[lab], r_ts[lab], rows.clicked[lab].astype(F32)
         n_users, n_items = rows.n_users, rows.n_items
+        sl = slates_from_rows(rows) if self.cfg.get("vectors", "svd") != "svd" else None
         # 1) state from data before the GBDT window (standard), or per user fold from the other fold (short)
         fold_mode = regime != "standard"
         if fold_mode:
             imp_user = rows.ev_user[rows.event[lab]]
             sts = [self._state(cu[cu % 2 != f], ci[cu % 2 != f], ct[cu % 2 != f], imp_item[imp_user % 2 != f],
-                               imp_ts[imp_user % 2 != f], imp_clk[imp_user % 2 != f], n_users, n_items, t_end)
+                               imp_ts[imp_user % 2 != f], imp_clk[imp_user % 2 != f], n_users, n_items, t_end,
+                               None if sl is None else sl.subset(sl.user % 2 != f))
                    for f in (0, 1)]
             st0 = sts[0]
         else:
-            st0 = self._state(cu, ci, ct, imp_item, imp_ts, imp_clk, n_users, n_items, t_lo)
+            st0 = self._state(cu, ci, ct, imp_item, imp_ts, imp_clk, n_users, n_items, t_lo, sl)
             sts = [st0, st0]
         # 2) GBDT rows: events in [t_lo, t_end) with labels; as-of item counts and as-of histories
         ev = np.flatnonzero((rows.ev_ts >= t_lo) & (rows.ev_ts < t_end))
@@ -877,7 +1065,7 @@ class OfferModel:
             self._fit_new(st0, cu, ci, ct, cr, rows, t_lo, np.concatenate(ev_list), sub, hb_all,
                           np.concatenate(it_list), _is_pos(y))
         # 4) refit state on the whole window for inference
-        self.st = self._state(cu, ci, ct, imp_item, imp_ts, imp_clk, n_users, n_items, t_end)
+        self.st = self._state(cu, ci, ct, imp_item, imp_ts, imp_clk, n_users, n_items, t_end, sl)
         self.n_items, self.n_users, self.t_end = n_items, n_users, t_end
         if self.new is not None:
             c = ct < t_end
