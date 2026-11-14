@@ -1,0 +1,5 @@
+[catboost_run] 174,998 events (0 duplicate, 0 bad lines), columns {'event': 'event_id', 'user': 'user_id', 'ts': 'timestamp', 'displayed': 'displayed_items', 'clicked': 'clicked_item'}
+seed 1, split A, cut 1736611672, test end None
+test slates 14,215, users 4,286
+ctr    slateAUC 0.6743 slate_acc 0.3694
+mode2  slateAUC 0.7712 slate_acc 0.5243

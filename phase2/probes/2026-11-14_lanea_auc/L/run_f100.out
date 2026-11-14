@@ -12,3 +12,15 @@ ctr    slateAUC 0.6743 slate_acc 0.3694
 [offer] GBDT rows 209,110 (train 138,603 / early-stop 70,507), positive 0.090, classes ['skip', 'play'], features 15 (2s)
 /usr/local/lib/python3.13/site-packages/lightgbm/basic.py:2515: UserWarning: Overriding the parameters from Reference Dataset.
   _log_warning("Overriding the parameters from Reference Dataset.")
+[200]	valid_0's auc: 0.77966
+[gbdt] lgb on cpu: best_iter 212 in 7s
+[offer] new-item scorer weights new_pop=+1.86 new_ctr=-0.28 new_aff=+0.27 new_coplay=+0.19 new_support=-1.65 bias=-2.38
+[offer] fit done in 10s; lgb best_iter 212
+ship s0 slateAUC 0.7742 slate_acc 0.5325 trees 212 regime: standard (12s)
+[offer] window regime: standard; state from 23,397 clicks (mean per fold in the short regime)
+[offer] GBDT rows 209,110 (train 138,603 / early-stop 70,507), positive 0.090, classes ['skip', 'play'], features 15 (2s)
+[200]	valid_0's auc: 0.779574
+[gbdt] lgb on cpu: best_iter 204 in 5s
+[offer] new-item scorer weights new_pop=+1.88 new_ctr=-0.29 new_aff=+0.27 new_coplay=+0.19 new_support=-1.66 bias=-2.38
+[offer] fit done in 8s; lgb best_iter 204
+ship s1 slateAUC 0.7757 slate_acc 0.5339 trees 204 regime: standard (10s)
