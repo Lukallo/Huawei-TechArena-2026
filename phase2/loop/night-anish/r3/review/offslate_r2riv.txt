@@ -1,0 +1,17 @@
+clicked slates matched: 33,932; our pick on the slate 100.00% (must be ~100 %)
+replay score, all rows: 42.38 +- 0.56
+  cold                       n  3,899  score 16.82 +- 1.05
+  seen, no valid past click  n    764  score 15.84 +- 1.67
+  warm                       n 29,269  score 46.48 +- 0.67
+warm rows: our pick = mode 2 on 95.6%; differs on 1,282
+  same pick:    score 47.41 +- 0.65  (n 27,987)
+  differ, OURS: wins 26.21 +- 2.16  (exact: our item is on every one of these slates)
+  differ, mode 2: on the slate 100.0%; lower bound 39.08
+  PRE-REGISTERED: rows where mode 2's item is also on the slate (n 1,282): ours 26.21 vs mode 2 39.08, diff -12.87 +- 3.84 (z -3.4)
+  rows where mode 2's item is NOT on the slate (n 0): ours wins nan
+cold rows, items on >= 100 clicked slates (item, slates, win rate when on the slate, valid_to):
+    ('0778e6cd', 3889, 0.481, 1737244800)
+    ('2387e0d5', 1406, 0.297, 1736910800)
+    ('6c3e94ad', 3899, 0.217, 1737244800)
+    ('efb34042', 3315, 0.167, 1737148114)
+    ('e346987b', 1738, 0.122, 1737244800)
