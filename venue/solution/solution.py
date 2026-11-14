@@ -790,6 +790,8 @@ class Solver:
                         lc, lo = np.asarray(a["lclk"], np.float64), np.asarray(a["lon"], np.float64)
                         if len(lc) == len(lo) == len(clk):
                             kk = float(self.s.get("cold_league_k", 100.0))
+                            if not kk > 0:                           # NaN / <= 0: a meaningless ranking
+                                raise ValueError(f"cold_league_k {kk} must be > 0")
                             s0 = float(lc.sum() / max(lo.sum(), 1.0))
                             sc = np.where(self.d2c >= 0, (lc + kk * s0) / (lo + kk), -1.0)
                             how = "league share given click, k %g" % kk
