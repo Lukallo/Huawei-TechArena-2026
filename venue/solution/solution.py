@@ -79,6 +79,9 @@ SETTINGS = {
     "cold_prior": 300.0,     # (prior cold_prior) valid at the row's time, spread by crc32(user) % cold_k. cold_k 0 =
                              # off (lane A on an empty history). Users absent from the events only; no events -> off.
                              # phase2/appeal/COLD_R2.md
+    "cold_score": "ctr",     # cold_k ranking: "ctr" = (clk + p m) / (imp + p), p = cold_prior; "league" = share given a
+    "cold_league_k": 100.0,  # click on the slates the item was on, (lclk + k s0) / (lon + k), k = cold_league_k
+                             # (phase2/pooled/PREREG.md). Unknown value or missing fields -> "ctr".
     "appeal_alpha": 0.0,     # >0: rank by logit(lane A p) + alpha * logit(smoothed item CTR) (item_ctr.json). OFF:
                              # the independent review found the top-CTR picks do not hold out (winner's curse); see
                              # phase2/appeal/PREREG.md. Only switch on after a check on held-out argmax picks.
@@ -782,9 +785,17 @@ class Solver:
                     pr = float(self.s.get("cold_prior", 300.0))
                     m = float(clk.sum() / max(imp.sum(), 1.0))
                     sc = np.where(self.d2c >= 0, (clk + pr * m) / (imp + pr), -1.0)
+                    how = "CTR prior %g" % pr
+                    if str(self.s.get("cold_score", "ctr")) == "league" and "lclk" in a and "lon" in a:
+                        lc, lo = np.asarray(a["lclk"], np.float64), np.asarray(a["lon"], np.float64)
+                        if len(lc) == len(lo) == len(clk):
+                            kk = float(self.s.get("cold_league_k", 100.0))
+                            s0 = float(lc.sum() / max(lo.sum(), 1.0))
+                            sc = np.where(self.d2c >= 0, (lc + kk * s0) / (lo + kk), -1.0)
+                            how = "league share given click, k %g" % kk
                     self.cold_rank = np.argsort(-sc, kind="stable")[: max(1000, 4 * ck)]
                     self.cold_rank = self.cold_rank[sc[self.cold_rank] >= 0]
-                    log(f"cold: top-{ck} smoothed CTR (prior {pr:g}) for users with no history")
+                    log(f"cold: top-{ck} by {how} for never-seen users")
                 else:
                     log("cold: item_ctr.json has no usable clk/imp; off")
         except Exception as e:  # noqa: BLE001
