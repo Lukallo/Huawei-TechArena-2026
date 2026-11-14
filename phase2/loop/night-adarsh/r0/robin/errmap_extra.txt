@@ -1,0 +1,50 @@
+T=1.0: calibrated EST (off-slate = 0.91 x p) overall 49.80 vs LB 46.80
+                                 n   ours    anc      on    est      p
+seg                                                                   
+cold (no history)              126  37.30   0.00  100.00  37.30    NaN
+history, clicks all expired      8  62.50   0.00  100.00  62.50    NaN
+history, never clicked         333  25.53   0.00  100.00  25.53    NaN
+warm 1-click user              949  54.90  54.90   89.15  62.06  60.78
+warm clear favourite         14327  54.06  54.06   96.96  55.95  55.45
+warm tied top count           9179  35.52  35.65   91.03  39.98  31.68
+                                   n   ours    anc      on    est      p
+riv                                                                     
+no r3 pick                       467  29.34   0.00  100.00  29.34    NaN
+rivals agree (f>0.5)           15560  49.88  49.83   98.75  50.40  41.35
+rivals never offered our pick   7834  46.20  46.11   95.19  48.44  54.70
+rivals sometimes (0<f<=0.5)     1061  13.67  16.21   25.54  60.03  66.89
+             n   ours    anc     on    est      p
+stale                                            
+stale 0d  6539  48.16  47.55  95.31  50.71  48.48
+stale 1d  6202  47.19  46.53  94.16  50.45  47.23
+stale 2d  6098  44.97  44.39  94.51  47.96  45.88
+stale 3d  6083  46.77  46.62  94.11  50.02  45.23
+rivals-sometimes: share where r3 pick == our r1 offer 0.015
+T=3.0: calibrated EST (off-slate = 0.91 x p) overall 56.03 vs LB 52.25
+                                n   ours    anc      on    est      p
+seg                                                                  
+history, clicks all expired     1   0.00   0.00  100.00   0.00    NaN
+history, never clicked         59  15.25   0.00  100.00  15.25    NaN
+warm 1-click user              93  17.20  17.20   46.24  52.61  60.23
+warm clear favourite         9731  57.86  57.71   96.45  60.10  60.19
+warm tied top count          2297  30.91  27.51   83.54  40.02  41.94
+                                  n   ours    anc      on    est      p
+riv                                                                    
+no r3 pick                       60  15.00   0.00  100.00  15.00    NaN
+rivals agree (f>0.5)           8215  55.97  54.79   99.88  56.05  54.93
+rivals never offered our pick  2959  54.95  54.75   99.22  55.41  59.15
+rivals sometimes (0<f<=0.5)     947  13.94  15.10   21.86  60.45  64.84
+             n   ours    anc     on    est      p
+stale                                            
+stale 0d  6098  51.85  50.82  93.87  55.56  57.04
+stale 1d  6083  52.65  52.03  93.44  56.50  56.43
+rivals-sometimes: share where r3 pick == our r1 offer 0.026
+r2 seg x riv rows %:
+riv                          no r3 pick  rivals agree (f>0.5)  rivals never offered our pick  rivals sometimes (0<f<=0.5)
+seg                                                                                                                      
+cold (no history)                 13.36                  0.00                           0.00                         0.00
+history, clicks all expired        1.73                  0.00                           0.00                         0.00
+history, never clicked             2.76                  0.00                           0.00                         0.00
+warm 1-click user                  0.00                  0.30                           0.34                         1.02
+warm clear favourite               0.00                 38.75                          14.86                         5.77
+warm tied top count                0.00                  6.32                           8.36                         6.43

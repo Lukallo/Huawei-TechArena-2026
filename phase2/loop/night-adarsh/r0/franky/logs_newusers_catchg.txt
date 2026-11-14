@@ -1,0 +1,11 @@
+[solution    0.2s] predict('d_r3b', batch_size=256) settings {'budget_s': 200.0, 'margin_s': 20.0, 'early_s': 60.0, 'early_every_s': 2.0, 'k_model': 50, 'k_pop': 10, 'top_m': 256, 'model_chunk': 2048, 'recent_days': 7.0, 'hist_len': 50, 'reoffer_recent': 4, 'br_mode': 'rival', 'br_delta': 0.1, 'br_rival_thr': 0.7, 'tie_decay': 0.95, 'tie_consensus': 0, 'alt_hits': [], 'cold_k': 0, 'cold_prior': 300.0, 'appeal_alpha': 0.0, 'id_output': 'str', 'rowid_output': 'str'}
+[solution    0.4s] catalog 8026 items, 8026 rows -> 8026 merged windows, ids as str; x_pred 75000 rows, rowids as str (0.3s)
+[solution    0.5s] fallback for 75000 rows, 1181 window edges, 0 rows at a time with no valid item (0.02s)
+[solution    3.1s] events: 249998 (0 duplicate event_ids dropped, 0 bad lines) from ['feedback.jsonl'] cols {'event': 'event_id', 'user': 'user_id', 'ts': 'timestamp', 'displayed': 'displayed_items', 'clicked': 'clicked_item'} (2.6s)
+[solution    4.1s] reoffer precompute: mode 4, tie_decay 0.95: 50132 of 75000 rows have a valid past click (0.7s)
+bestresp: own_prev covers 150000/150000 pooled events
+[solution   15.3s] bestresp: 50132 warm rows picked from 249998 events, own_prev yes (11.2s)
+[solution   15.4s] model loaded in 0.0s (7906 items) from C:\ta\night-adarsh\phase2\loop\night-adarsh\r0\franky\sol_fake
+[solution   15.4s] rows left 75000 (warm 70500); deadline in 165s
+[solution   18.5s] done: 75000 rows, model-scored 75000, picks {'model': 75000, 'next_best': 0, 'fallback': 0, 'rescan': 0, 'none_valid': 0, 'dup_skipped': 0}, reoffer_recent rows 50132 (model path) + 0 (fallback path)
+RESULT {"rows": 75000, "dup": 0, "off_cat": 0, "invalid": 0, "missing": 0, "extra": 0, "types": [["str", "str"]], "wall": 18.5, "first_batch": 15.5, "out": "out_newusers.csv"}

@@ -1,0 +1,58 @@
+# DEAD_SEED — dead ideas from C:/ta/harness/phase2/r2disc/*/IDEAS.md not already in DEAD.md (Robin, round 0)
+Numbers are dLB vs the shipped rule (mode 2) or vs mode 4 as stated, (SE), splits as in the source. Source folder in [].
+
+## Re-offer scoring among past clicks
+- Hawkes kernel sum exp(-age/6d): +0.70/+0.49/+0.07 (T=2/3/4), gain -> 0 at T=4, on-slate only [papers #1]. (Same mechanism as tie_decay, already built.)
+- Geometric decay over click index (TIFU-KNN) r=0.85-0.98: +0.58/+0.67/+0.13, ~0 at T=4 [papers #2]. (= tie_decay family.)
+- ACT-R base-level activation ln sum a^-d: +0.48/+0.17/-0.18 [papers #3].
+- Recency-rank power law sum (k+1)^-d: d=0.1 +0.20/+0.18/+0.02; d=1 -2.56/-2.67/-3.97 [papers].
+- RepeatNet last-click bonus n+b*[last]: b=1 -2.08/-1.50/-1.58; b=2 -3.2..-3.9 [papers]. Last-3-clicks bonus b=0.5: +0.18/+0.51/-0.03 [papers].
+- ACT-R spacing (distinct click-days): -0.19/-0.14/+0.05; days-first -0.32/-0.44/-0.12 [papers].
+- Tie -> oldest first click: -3.53/-1.78/-1.29 [papers].
+- Most clicks among last 5, then count: -0.35 (0.24) T=4 / +0.61 (0.17) T=2 [pick #1]. count + last-5 count: +0.02 / +0.65, sign unstable [pick #1].
+- count + current streak length: -1.68 (0.30) / -2.15 (0.27) [pick #1].
+- Round-1 clicks first, then count: 0.00 (0.16) / +0.19 (0.11) [pick #1].
+- Tie -> item global round-1 win share: -0.23 (0.32) / -1.79 (0.31) [pick #1]; ceiling run: -0.34 (0.26) T=3 / +0.15 (0.27) T=4 [ceiling #2].
+- count - 0.15 x losses / tie -> fewest losses: -0.61 (0.20) / -0.69 (0.16) [pick #1].
+- Tie -> slate coverage: -0.44 (0.25) / -0.41 (0.29) [ceiling #2]. count + 10 x global win rate: -0.92 (0.32) / -0.51 (0.32) [ceiling #2].
+- Top count 1 -> lane A: -0.14 (0.16) / -0.12 (0.13) [ceiling #2]. Top <= 2 -> best consensus item: -6.39 (0.35) / -3.72 (0.33) [ceiling #2].
+- Tiny logistic scorer with switch margin: dLB -0.73 (3->4) .. -1.41 (4->3); dEST +0.3..+0.7 is model-valued [pick #2].
+- Larger logistic (21 history features): dLB -3.8 .. -8.4, probabilities unstable across splits [pick #3].
+- "Most-clicked among items rivals always offered (>75 %)": +0.91 (0.28) T=4 LB but h2h 7.1 vs 70.7 (n=99): LB artefact [pick #4].
+
+## Choice model / mode 4 variants
+- RICH features (+item, +interaction, 43 feats): dLB vs mode 4 -3.90 (0.34) T=4 / -3.77 (0.28) T=3 [model2].
+- Times-seen features: LL worse frozen; seen+staleness lags 0+1: h2h vs mode 4 -18.0 (5.7) at T=3 [model2].
+- Training lags 0+1: +0.35 / -0.16 dLB, dEST +0.31 (0.08) / +0.11 (0.05) — model-valued, tiny [model2].
+- LightGBM listwise (rank_xendcg): test LL -1.184..-1.200 vs -1.119 clogit; worse [model2].
+- L2 = 10/100, binned one-hots of count/relmax/f: no change (< 0.0005 LL) [model2].
+- Ratio objective with no-click outside option, lambda 0-0.58, delta 0-0.10: best +0.17 (0.11) T=4 / -0.13 (0.09) T=3 vs mode 4; lambda 0 -0.76 (0.30) [ratio].
+- BAN_SHOWN (never switch to shown-never-clicked item): LB 48.00 vs 47.96 (T=4), 46.96 vs 46.96 (T=3) [switch].
+- Delta curve 0.05-0.125: flat; segment-specific delta and per-candidate calibration: within SE [switch].
+- Exposures-since-last-click feature with frozen history: adds nothing [switch].
+- warm_only=False for cold rows (model's cold picks): same item up to 12 rows, never-clicked win share decays 14.5 -> 4.8 % [switch (c)].
+- tie_decay 0.95 inside mode 4 (model mode): dLB +0.02 (0.08) T=4 / +0.21 (0.09) T=3, h0 h2h -4.0, dEST ~0 [upgrade A]. (Mode-2-level td is in the round-3 policy.)
+
+## Dynamic state / rollout
+- State table W[clicks, exposures] as the warm pick: dLB -4.2 / -3.0 / -4.2 (T=4/3/2) [research2 A, #3].
+- Gate the hit by favourite's state value W <= 0.35 instead of click count: +5 / +6 / +20 vs +18 / +38 / +27 for the click gate [research2 B].
+- Target dormant users by days since last click: -14.5 .. +3.3, no gain within one-click users [research2 C].
+- Catalogue metadata as hit finder: nothing usable [research2 D].
+- Rollout with sampled clicks: top-1 -1.9 (0.2) at 3-day horizon vs frozen; simulated exposures alone -3.7 top-1 [rollout].
+- Hours-since-previous-row feature on frozen state: top-1 55.55 vs 57.72 (worse) [rollout §3].
+- Item age since valid_from: +0.4..+1.6 top-1 but a day-of-round trend, coefficient flips, P explodes to 0.66-0.74 vs 0.42 [rollout §3]. (Retest only with round-2 labels.)
+- Lag-matched training snapshots: top-1 within +-0.8, nothing robust [rollout §3]. (Retest with round-2 labels.)
+- Fresh-state oracle fed real in-round clicks: only +0.0/+1.1/+2.4 top-1 at 1/2/3 days [rollout] (bounds every rollout idea).
+
+## Rivals / hedge
+- Scenario hedge q (assume rivals offer most-recent/most-clicked with prob q): -0.2..+0.15 simulated; replay dEST -0.3..-0.6 (2-3 SE) at T=3 [rivals].
+- Rotate to a different item on later rows for the pre-round favourite: win rate rises 0.32 -> 0.43 over rows, no case [rivals fatigue].
+
+## Weak-history / hits
+- Hit rotation for 1-click users (override mode 4): h2h +15 (11) / +32 (10) at T=2 but fails 2 SE on half 0, dEST sign flips (-6.5 / -11.2 chain at T=2) [hitrot #2].
+- first2 hit rule on both segments: dEST -1.4 (0.7) / -2.9 (0.6) at T=2 [hitrot].
+- Hit for users with top count 2+ clicks: -6.0 (2.8) at 2 clicks, -23.7 at 3, -41 at 4+ (T=2) [nohist].
+- Pre-round CTR as hit identifier: corr 0.05 with round-1 win share [nohist].
+
+## Not dead (do not list as dead): bestresp rival mode (shipped), nohist ideas 1-3 / hitrot no-click rows (proposed or shipped as alt_hits),
+research2 #1 (hit schedule), #2 (free-ride exploration), #4 last-click 3 h override (untested, <= +0.1), ceiling #1 hot fresh item (bet).

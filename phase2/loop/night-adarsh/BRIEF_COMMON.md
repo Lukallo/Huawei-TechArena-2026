@@ -10,7 +10,9 @@
 
 ## Anchor (every probe reports a paired difference against the round-3 policy)
 - Shipped rule (most-clicked valid past click, tie -> most recent), T=4: on-slate 93.06 %, LB 53.69 (phase2/r2disc/bestresp/IDEAS.md).
-- Round-3 policy at T=4 / T=3: TBD by Robin in round 0 (see STATE.md).
+- Round-3 policy (rival thr 0.7 + tie_decay 0.95), REPRODUCED by Robin r0: T=4 on-slate 93.78 / os 57.58 / LB 54.00 (dLB vs anchor +0.31, SE 0.26); T=3 93.62 / 56.01 / 52.44 (+0.76, SE 0.26). Nulls ~0 (sign-flip placebo sd 0.25 = bootstrap SE).
+- Ready-made harness (use it, don't rebuild): C:/ta/night-adarsh/phase2/loop/night-adarsh/r0/robin/HARNESS.md — ev.pkl, emu_r3.py (`metrics()` gives paired dLB with SE), bestresp_r3.py, rows_T{1,2,3,4}.0.pkl per-row tables. Import from there; don't write into that folder.
+- Error map: r0/robin/ERRORMAP.md.
 
 ## Data (absolute paths, read-only; never copy into git)
 - Round-1 input: C:/ta/data/r1in/ (catalog.csv/parquet, feedback.jsonl, feedback_long.*, x_pred.*, round_config.json)

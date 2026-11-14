@@ -1,10 +1,10 @@
 # STATE — night loop, Adarsh (orchestrator session in the Claude desktop app)
-- Updated: 2026-11-14 22:05 UTC
-- Round: 0 (anchor + error map). dry = 0. Fable: allowed on all §6 triggers (Adarsh 21:50).
+- Updated: 2026-11-14 22:20 UTC
+- Round: 1. dry = 0. Fable: allowed on all §6 triggers (Adarsh 21:50). Next Fable fresh-eyes round: round 4 (every 4th) or after 2 dry rounds.
 - Areas: follow the error map (Adarsh). Board: #148.
-- Running: Robin (analyst, Opus) r0 anchor + error map; Franky (Opus) r0 safety check of the round-3 GO build (board TAKING safety).
-- Anchor: shipped rule (most-clicked, tie->recent) target on-slate 93.06 / LB 53.69 at T=4 — NOT YET REPRODUCED.
-- Round-3 policy anchor: TBD (Robin).
+- Running: Nami (lever, Opus) r1 warm tied counts; Luffy (bomb, Opus) r1 staleness; Franky (Opus) r0 safety check (still running).
+- Anchor: REPRODUCED (Robin r0): shipped T=4 93.06 / 57.69 / LB 53.69 (6,065 rows); T=3 92.70 / 55.75 / 51.68.
+- Round-3 policy: T=4 LB 54.00 (dLB +0.31 SE 0.26), T=3 LB 52.44 (+0.76 SE 0.26); placebo sd 0.25. Error map top: rival-f 0-0.5 1.81 (LB artefact), ties 1.18, staleness ~1.1, clear fav 0.66, cold 0.
 - Round-2 labels: not in repo (checked 21:58). Our r2 offers file is in (r2_ours_submitted_model_r2riv.csv).
 - Infra: worktree C:/ta/night-adarsh (branch adarsh/night-loop @ r3-combined 922ce245); data C:/ta/data; harness copy C:/ta/harness (luka/r3 phase2/r2disc + r3prep, main nihal/); keep-awake PID 6844 (C:/ta/keepawake/keepawake.ps1, ends Sun 17:00) + app keep-awake; heartbeat cron 7,27,47.
 - Free RAM at start 3.4 GB of 15.7; cap 3 agents, < 3 GB each.

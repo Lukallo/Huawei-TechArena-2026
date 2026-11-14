@@ -1,0 +1,49 @@
+emu T=1 clicked rows 24922 r3 LB(all clicked) 46.80 taste ceilings by w {0: np.float64(48.61), 0.5: np.float64(53.84), 1: np.float64(54.38), 2: np.float64(54.16), 1000: np.float64(53.68)} oracle 78.57
+emu T=3 clicked rows 12181 r3 LB(all clicked) 52.25 taste ceilings by w {0: np.float64(52.27), 0.5: np.float64(54.13), 1: np.float64(54.11), 2: np.float64(53.68), 1000: np.float64(51.65)} oracle 81.57
+r1 T=0 cold (no history): rows 3976 ours 41.55 best single item/day 41.55 in-round LOO 56.51
+r1 T=0 history, never clicked: rows 83 ours 34.94 best single item/day 45.78 in-round LOO 63.86
+r1 T=0 history, clicks all expired: rows 19 ours 36.84 best single item/day 47.37 in-round LOO 68.42
+              frame    dim                        segment   rows  share  onslate   ours     se  ceil_taste   best_w  ceil_item    ceil  ceil_oracle   lost  r2_share  lost_r2w
+0           emu T=1    seg              cold (no history)    126   0.51   100.00  37.30   5.46       43.65      0.5      42.86   42.86         0.00   0.03     13.36      0.74
+1           emu T=1    seg    history, clicks all expired      8   0.03   100.00  62.50  21.11       50.00      0.5      75.00   75.00         0.00   0.00      1.73      0.22
+2           emu T=1    seg         history, never clicked    333   1.34   100.00  25.53   3.50       24.92      0.5      28.53   28.53         0.00   0.04      2.76      0.08
+3           emu T=1    seg              warm 1-click user    949   3.81    89.15  54.90   2.48       57.43        1      30.56   57.43        54.90   0.10      1.66      0.04
+4           emu T=1    seg           warm clear favourite  14327  57.49    96.96  54.06   0.72       58.92        1      12.41   58.92        83.84   2.80     59.38      2.89
+5           emu T=1    seg            warm tied top count   9179  36.83    91.03  35.52   0.90       48.19      0.5      12.78   48.19        76.79   4.67     21.11      2.67
+6           emu T=1  stale                       stale 0d   6539  26.24    95.31  48.16   0.71       55.30        1      15.51   55.30        81.54   1.87     20.17      1.44
+7           emu T=1  stale                       stale 1d   6202  24.89    94.16  47.19   0.77       53.93        1      14.03   53.93        78.96   1.68     19.98      1.35
+8           emu T=1  stale                       stale 2d   6098  24.47    94.51  44.97   0.79       53.94        2      13.71   53.94        75.57   2.19     20.06      1.80
+9           emu T=1  stale                       stale 3d   6083  24.41    94.11  46.77   0.83       54.43        1      10.75   54.43        78.00   1.87     19.69      1.51
+10          emu T=1     vt                     no r3 pick    467   1.87   100.00  29.34   2.72       30.41      0.5      30.84   30.84         0.00   0.03     17.85      0.27
+11          emu T=1     vt              pick expires 1-3d  12095  48.53    94.22  46.40   0.67       54.32        1      13.62   54.32        78.65   3.84     33.34      2.64
+12          emu T=1     vt               pick expires <1d   6189  24.83    93.97  46.89   0.82       54.76        1      10.62   54.76        79.14   1.95     19.98      1.57
+13          emu T=1     vt              pick expires >=3d   6171  24.76    95.30  48.81   0.77       55.92        1      15.20   55.92        83.80   1.76     28.82      2.05
+14          emu T=1    riv                     no r3 pick    467   1.87   100.00  29.34   2.77       30.41      0.5      30.84   30.84         0.00   0.03     17.85      0.27
+15          emu T=1    riv           rivals agree (f>0.5)  15560  62.43    98.75  49.88   0.73       56.50        1      13.16   56.50        82.21   4.13     45.37      3.00
+16          emu T=1    riv  rivals never offered our pick   7834  31.43    95.19  46.20   0.95       53.82        1      18.46   53.82        77.13   2.40     23.56      1.80
+17          emu T=1    riv    rivals sometimes (0<f<=0.5)   1061   4.26    25.54  13.67   1.38       39.40     1000      10.46   39.40        70.50   1.10     13.22      3.40
+18          emu T=1     sw                     no r3 pick    467   1.87   100.00  29.34   2.87       30.41      0.5      30.84   30.84         0.00   0.03       NaN       NaN
+19          emu T=1     sw                   r3 != anchor   1059   4.25    88.29  29.08   2.52       49.29      0.5       9.92   49.29        81.49   0.86       NaN       NaN
+20          emu T=1     sw                    r3 = anchor  23396  93.88    94.71  47.95   0.59       55.14        1      13.46   55.14        80.01   6.75       NaN       NaN
+21          emu T=3    seg    history, clicks all expired      1   0.01   100.00   0.00    NaN        0.00        0     100.00  100.00         0.00   0.01      1.73      1.73
+22          emu T=3    seg         history, never clicked     59   0.48   100.00  15.25   4.40        3.39        0      32.20   32.20         0.00   0.08      2.76      0.47
+23          emu T=3    seg              warm 1-click user     93   0.76    46.24  17.20   4.56       24.73        2      24.73   24.73        17.20   0.06      1.66      0.13
+24          emu T=3    seg           warm clear favourite   9731  79.89    96.45  57.86   0.66       58.97      0.5      12.33   58.97        84.24   0.89     59.38      0.66
+25          emu T=3    seg            warm tied top count   2297  18.86    83.54  30.91   1.26       36.48        1      11.23   36.48        75.01   1.05     21.11      1.18
+26          emu T=3  stale                       stale 0d   6098  50.06    93.87  51.85   0.78       53.94        2      13.71   53.94        81.11   1.04     20.17      0.42
+27          emu T=3  stale                       stale 1d   6083  49.94    93.44  52.65   0.74       54.89      0.5      10.75   54.89        82.03   1.12     19.98      0.45
+28          emu T=3     vt                     no r3 pick     60   0.49   100.00  15.00   5.02        3.33        0      31.67   31.67         0.00   0.08     17.85      2.98
+29          emu T=3     vt              pick expires 1-3d   6004  49.29    93.87  52.20   0.88       54.43        2      13.72   54.43        81.56   1.10     33.34      0.74
+30          emu T=3     vt               pick expires <1d   6117  50.22    93.38  52.67   0.77       54.96      0.5      10.74   54.96        82.38   1.15     19.98      0.46
+31          emu T=3    riv                     no r3 pick     60   0.49   100.00  15.00   4.88        3.33        0      31.67   31.67         0.00   0.08     17.85      2.98
+32          emu T=3    riv           rivals agree (f>0.5)   8215  67.44    99.88  55.97   0.77       57.38      0.5      11.95   57.38        84.54   0.95     45.37      0.64
+33          emu T=3    riv  rivals never offered our pick   2959  24.29    99.22  54.95   1.24       55.53      0.5      17.54   55.53        79.76   0.14     23.56      0.14
+34          emu T=3    riv    rivals sometimes (0<f<=0.5)    947   7.77    21.86  13.94   1.52       27.67     1000      12.25   27.67        66.63   1.07     13.22      1.81
+35          emu T=3     sw                     no r3 pick     60   0.49   100.00  15.00   4.19        3.33        0      31.67   31.67         0.00   0.08       NaN       NaN
+36          emu T=3     sw                   r3 != anchor    873   7.17    96.33  37.46   2.06       42.27      0.5       9.39   42.27        84.77   0.34       NaN       NaN
+37          emu T=3     sw                    r3 = anchor  11248  92.34    93.41  53.60   0.66       55.35        1      12.49   55.35        81.76   1.62       NaN       NaN
+38  r1 realised T=0    seg              cold (no history)   3976  12.59   100.00  41.55   1.49       56.51  inround      41.55   41.55          NaN   0.00     13.36      0.00
+39  r1 realised T=0    seg    history, clicks all expired     19   0.06   100.00  36.84  20.24       68.42  inround      47.37   47.37          NaN   0.01      1.73      0.18
+40  r1 realised T=0    seg         history, never clicked     83   0.26   100.00  34.94   9.44       63.86  inround      45.78   45.78          NaN   0.03      2.76      0.30
+41  r1 realised T=0    seg       warm (r1 policy, not r3)  27509  87.09   100.00  22.45   0.51       54.76  inround      11.12   54.76          NaN  28.13       NaN       NaN
+r2 x_pred rows 75000 r3 warm picks 61610
