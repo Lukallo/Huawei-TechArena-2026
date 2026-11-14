@@ -1,0 +1,6 @@
+# loop scratch that must not be committed: code copies, data pickles, big outputs
+r*/*/pr/
+*.pkl
+*.parquet
+*.jsonl
+own_prev.json
