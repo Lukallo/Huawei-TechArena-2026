@@ -97,3 +97,7 @@ research2 #1 (hit schedule), #2 (free-ride exploration), #4 last-click 3 h overr
 - Time-aware clogit over past clicks: +0.58 (0.22) fit T=2/test T=1 but no-time +0.38 and shuffled-time +0.36 -> time part ~+0.2 noise; on-slate 97-99 % / h2h -8..-16 = rival-offered artefact.
 - Mid-round new items (521 in r1): never offered by any team, 0 clicks -> unmeasurable pure bet.
 - Note: T=3/T=4 inflate absolute LB 2-4 pts vs a 5-day round, but paired dLB between policies does not depend on row date: splits stay valid for ranking.
+
+## Night loop r2 (Luffy, warm clear favourites; 3,710 binned cells + 7 hand rules, select T=2, confirm T=3/T=4)
+- Fragile-favourite switches (to runner-up or most recent): every bin with n >= 40 on all splits keeps the favourite ahead; misses spread (runner-up 13.7 %, other past 12.8 %, shown-never 5.9 %, never-seen 9.8 %).
+- A margin-1 + newer runner-up + fav skipped: -1.98 / -1.43 / -1.34; B near-tie c2/c1 > 0.67 + newer runner-up: -0.18 / -0.02 / -0.18 (h2h +5.0, 218 rows); C most recent after 2+ clicks + 2+ fav skips: -0.42 / -1.51 / -2.00; D-G trend/entropy/share/solo-familiar <= +0.01. 141 positive T=2 cells sum -257 / -741 rows on T=3 / T=4. (r2/luffy/RESULT.md)

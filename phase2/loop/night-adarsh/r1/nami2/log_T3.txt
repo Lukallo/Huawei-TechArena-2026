@@ -1,0 +1,44 @@
+T=3.0: test rows with history 12181 Counter({'sim': 12121, 'nev': 59, 'exp': 1}) (0s)
+  [nev] rows 59 users 48 base(r1 offer) LB 15.25 (SE 5.20) best item/day hindsight 32.20
+    hit1d           onslate 100.0 LB 15.25 dLB  +0.00 (SE 0.00) z +0.00 changed  0.0% h2h n=0 d +nan
+    hitAll          onslate 100.0 LB 15.25 dLB  +0.00 (SE 0.00) z +0.00 changed  0.0% h2h n=0 d +nan
+    hitWR           onslate   0.0 LB  0.00 dLB -15.25 (SE 5.20) z -2.93 changed 100.0% h2h n=0 d +nan
+    hit_unseen      onslate 100.0 LB 15.25 dLB  +0.00 (SE 0.00) z +0.00 changed  0.0% h2h n=0 d +nan
+    glob_onslate1d  onslate 100.0 LB 15.25 dLB  +0.00 (SE 0.00) z +0.00 changed  0.0% h2h n=0 d +nan
+    riv_u           onslate 100.0 LB  6.78 dLB  -8.47 (SE 6.33) z -1.34 changed 100.0% h2h n=59 d -8.5
+    riv_u_x_wr      onslate 100.0 LB  6.78 dLB  -8.47 (SE 6.33) z -1.34 changed 100.0% h2h n=59 d -8.5
+    riv_u_x_pop     onslate 100.0 LB  6.78 dLB  -8.47 (SE 6.33) z -1.34 changed 100.0% h2h n=59 d -8.5
+    hit_if_shown    onslate 100.0 LB  6.78 dLB  -8.47 (SE 6.33) z -1.34 changed 100.0% h2h n=59 d -8.5
+    co_click        onslate 100.0 LB 15.25 dLB  +0.00 (SE 0.00) z +0.00 changed  0.0% h2h n=0 d +nan
+    co_click_norm   onslate 100.0 LB 15.25 dLB  +0.00 (SE 0.00) z +0.00 changed  0.0% h2h n=0 d +nan
+    successor       onslate 100.0 LB 15.25 dLB  +0.00 (SE 0.00) z +0.00 changed  0.0% h2h n=0 d +nan
+    co_x_riv        onslate 100.0 LB 15.25 dLB  +0.00 (SE 0.00) z +0.00 changed  0.0% h2h n=0 d +nan
+  [exp] rows 1 users 1 base(r1 offer) LB 0.00 (SE 0.00) best item/day hindsight 100.00
+    hit1d           onslate 100.0 LB  0.00 dLB  +0.00 (SE 0.00) z +0.00 changed 100.0% h2h n=1 d +0.0
+    hitAll          onslate 100.0 LB  0.00 dLB  +0.00 (SE 0.00) z +0.00 changed 100.0% h2h n=1 d +0.0
+    hitWR           onslate   0.0 LB  0.00 dLB  +0.00 (SE 0.00) z +0.00 changed 100.0% h2h n=0 d +nan
+    hit_unseen      onslate 100.0 LB  0.00 dLB  +0.00 (SE 0.00) z +0.00 changed  0.0% h2h n=0 d +nan
+    glob_onslate1d  onslate 100.0 LB  0.00 dLB  +0.00 (SE 0.00) z +0.00 changed 100.0% h2h n=1 d +0.0
+    riv_u           onslate 100.0 LB  0.00 dLB  +0.00 (SE 0.00) z +0.00 changed 100.0% h2h n=1 d +0.0
+    riv_u_x_wr      onslate 100.0 LB  0.00 dLB  +0.00 (SE 0.00) z +0.00 changed 100.0% h2h n=1 d +0.0
+    riv_u_x_pop     onslate 100.0 LB  0.00 dLB  +0.00 (SE 0.00) z +0.00 changed 100.0% h2h n=1 d +0.0
+    hit_if_shown    onslate 100.0 LB  0.00 dLB  +0.00 (SE 0.00) z +0.00 changed 100.0% h2h n=1 d +0.0
+    co_click        onslate 100.0 LB  0.00 dLB  +0.00 (SE 0.00) z +0.00 changed 100.0% h2h n=1 d +0.0
+    co_click_norm   onslate   0.0 LB  0.00 dLB  +0.00 (SE 0.00) z +0.00 changed 100.0% h2h n=0 d +nan
+    successor       onslate 100.0 LB  0.00 dLB  +0.00 (SE 0.00) z +0.00 changed 100.0% h2h n=1 d +0.0
+    co_x_riv        onslate 100.0 LB  0.00 dLB  +0.00 (SE 0.00) z +0.00 changed 100.0% h2h n=1 d +0.0
+  [sim] rows 12121 users 4095 base(r1 offer) LB 22.12 (SE 0.54) best item/day hindsight 12.22
+    hit1d           onslate  92.3 LB  3.78 dLB -18.34 (SE 0.58) z -31.53 changed 93.7% h2h n=10430 d -19.1
+    hitAll          onslate  92.6 LB  3.56 dLB -18.55 (SE 0.58) z -31.98 changed 93.1% h2h n=10388 d -19.4
+    hitWR           onslate   0.0 LB  0.00 dLB -22.12 (SE 0.54) z -40.72 changed 100.0% h2h n=0 d +nan
+    hit_unseen      onslate  34.1 LB  4.09 dLB -18.03 (SE 0.59) z -30.75 changed 83.5% h2h n=2132 d -4.0
+    glob_onslate1d  onslate  92.6 LB  3.55 dLB -18.57 (SE 0.58) z -32.05 changed 93.1% h2h n=10385 d -19.4
+    riv_u           onslate  88.3 LB  3.18 dLB -18.94 (SE 0.58) z -32.83 changed 99.7% h2h n=10665 d -18.9
+    riv_u_x_wr      onslate  87.7 LB  3.14 dLB -18.98 (SE 0.58) z -32.86 changed 99.7% h2h n=10604 d -18.9
+    riv_u_x_pop     onslate  91.8 LB  3.55 dLB -18.57 (SE 0.58) z -31.91 changed 96.4% h2h n=10697 d -18.8
+    hit_if_shown    onslate  88.4 LB  3.23 dLB -18.88 (SE 0.58) z -32.73 changed 99.6% h2h n=10668 d -18.9
+    co_click        onslate  90.1 LB  3.55 dLB -18.57 (SE 0.58) z -32.17 changed 94.5% h2h n=10249 d -19.4
+    co_click_norm   onslate  47.9 LB  2.18 dLB -19.94 (SE 0.56) z -35.49 changed 96.1% h2h n=5335 d -18.9
+    successor       onslate  83.6 LB  3.60 dLB -18.52 (SE 0.58) z -31.67 changed 94.8% h2h n=9513 d -19.1
+    co_x_riv        onslate  91.8 LB  3.61 dLB -18.51 (SE 0.59) z -31.62 changed 96.4% h2h n=10694 d -18.8
+  done T=3.0 (37s)

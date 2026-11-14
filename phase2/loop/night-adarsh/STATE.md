@@ -1,8 +1,8 @@
 # STATE — night loop, Adarsh (orchestrator session in the Claude desktop app)
 - Updated: 2026-11-14 21:55 UTC (heartbeat; free RAM 2.5 GB, no r2 labels)
-- Round: 2. dry = 1 (r1 finders Nami ties + Luffy staleness both empty; Q1 is an r0 safety fix, not counted). Fable: all §6 triggers. At dry=2 next bomb finder = Fable fresh eyes (Daredevil); fresh-eyes also due round 4.
+- Round: 2->3. dry = 1 pending Nami r1b (r2 bomb finder Luffy empty). Daredevil = §6 Fable fresh eyes (3 Opus finder rounds empty). Next Fable: reframe (Doctor Strange) if dry hits 4; scheduled fresh eyes round 4.
 - Areas: follow the error map (Adarsh). Board: #148.
-- Running: Nami r1b no-valid-click (Opus); Zoro Q1 br_on_fallback (Opus); Luffy r2 clear favourites short history (Opus).
+- Running: Nami r1b no-valid-click (Opus); Zoro Q1 br_on_fallback (Opus); Daredevil r3 Fable fresh eyes (blind brief r3/daredevil/BRIEF_FRESH.md).
 - Anchor: REPRODUCED (Robin r0): shipped T=4 93.06 / 57.69 / LB 53.69 (6,065 rows); T=3 92.70 / 55.75 / 51.68.
 - Round-3 policy: T=4 LB 54.00 (dLB +0.31 SE 0.26), T=3 LB 52.44 (+0.76 SE 0.26); placebo sd 0.25. Error map top: rival-f 0-0.5 1.81 (LB artefact), ties 1.18, staleness ~1.1, clear fav 0.66, cold 0.
 - Round-2 labels: not in repo (checked 21:58). Our r2 offers file is in (r2_ours_submitted_model_r2riv.csv).

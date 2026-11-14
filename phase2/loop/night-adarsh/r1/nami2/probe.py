@@ -33,6 +33,8 @@ for Td in [float(a) for a in sys.argv[1:]] or [3.0]:
     T = R0 + int(Td * DAY); t0 = time.time()
     clk = collections.defaultdict(list)          # user -> [(item, ts)]
     shown = collections.defaultdict(collections.Counter)   # user -> item -> times on slate (excl our own offer)
+    shownA = collections.defaultdict(collections.Counter)  # user -> item -> times on slate (incl our own offer)
+    pop6 = collections.Counter()
     nsl = collections.Counter(); nhist = collections.Counter()
     pop1 = collections.Counter(); popA = collections.Counter(); sh1 = collections.Counter(); shA = collections.Counter()
     item_users = collections.defaultdict(set)
@@ -42,12 +44,14 @@ for Td in [float(a) for a in sys.argv[1:]] or [3.0]:
             if ts < T:
                 nhist[u] += 1; nsl[u] += 1
                 for i in sl:
+                    shownA[u][i] += 1
                     if i != ours: shown[u][i] += 1
                     shA[i] += 1
                     if ts >= T - DAY: sh1[i] += 1
                 if c:
                     clk[u].append((c, ts)); popA[c] += 1; item_users[c].add(u)
                     if ts >= T - DAY: pop1[c] += 1
+                    if ts >= T - DAY // 4: pop6[c] += 1
             elif r1 and c is not None:
                 test.append((rowid, u, ts, frozenset(sl), c, ours))
     # successor: for users who clicked e, what they clicked after their last click on e (history only)
@@ -73,7 +77,8 @@ for Td in [float(a) for a in sys.argv[1:]] or [3.0]:
                         cnt[j] += w[e]
             co_cache[key] = cnt
         return co_cache[key]
-    gl_items = list(popA)                          # candidate pool: items with any history click
+    top = lambda C, k=300: [i for i, _ in C.most_common(k)]
+    gl_items = list(dict.fromkeys(top(popA) + top(pop1) + top(sh1) + top(shA)))   # candidate pool (+ user-specific below)
     rows = []
     for rowid, u, ts, sl, c, ours in test:
         if nhist[u] == 0: continue
@@ -87,34 +92,52 @@ for Td in [float(a) for a in sys.argv[1:]] or [3.0]:
     P = collections.defaultdict(dict)
     for r in rows:
         mine = {i for i, _ in clk[r.u]}
-        cand = [j for j in gl_items if j not in mine and valid(j, r.ts)]
-        if not cand: continue
         su = shown[r.u]; n = max(nsl[r.u], 1)
+        extra = list(su)
+        if r.seg != 'nev':
+            items = tuple(sorted(mine)); cc = co(r.u, items)
+            sc = collections.Counter()
+            for e in mine: sc.update(succ(e))
+            extra += top(cc, 200) + top(sc, 200)
+        cand = [j for j in dict.fromkeys(gl_items + extra) if j not in mine and valid(j, r.ts)]
+        if not cand: continue
         hit = argmax(cand, lambda j: (pop1[j], popA[j]))
         P['hit1d'][r.rowid] = hit
         P['hitAll'][r.rowid] = argmax(cand, lambda j: (popA[j], pop1[j]))
         P['hitWR'][r.rowid] = argmax([j for j in cand if shA[j] >= 50] or cand, lambda j: (wr(j), pop1[j]))
         ns = [j for j in cand if su[j] == 0]
         P['hit_unseen'][r.rowid] = argmax(ns, lambda j: (pop1[j], popA[j])) if ns else hit
+        sa = shownA[r.u]; nsa = [j for j in cand if sa[j] == 0]
+        P['hit_unseenA'][r.rowid] = argmax(nsa, lambda j: (pop1[j], popA[j])) if nsa else hit
+        for k in (1, 2, 4):     # alt_hits-like: user shown the hit >= k times without a click -> best hit not shown
+            P[f'hit2_if_seen{k}'][r.rowid] = (argmax(nsa, lambda j: (pop1[j], popA[j])) if nsa else hit) if sa[hit] >= k else hit
+            ord2 = sorted(cand, key=lambda j: (pop1[j], popA[j]), reverse=True)[:5]
+            nxt = [j for j in ord2 if sa[j] < k]
+            P[f'nexthit_if_seen{k}'][r.rowid] = nxt[0] if nxt else hit
+        P['hit6h'][r.rowid] = argmax(cand, lambda j: (pop6[j], pop1[j]))
+        P['ctr1d'][r.rowid] = argmax([j for j in cand if sh1[j] >= 200] or cand, lambda j: ((pop1[j] + 1) / (sh1[j] + 20), pop1[j]))
+        P['hit_x_onslate'][r.rowid] = argmax(cand, lambda j: (pop1[j] * (su[j] + 1) / (n + 1), popA[j]))
         P['glob_onslate1d'][r.rowid] = argmax(cand, lambda j: (sh1[j], pop1[j]))
         P['riv_u'][r.rowid] = argmax(cand, lambda j: (su[j], pop1[j]))          # most shown to the user (dead-pick control)
         P['riv_u_x_wr'][r.rowid] = argmax(cand, lambda j: (su[j] / n * wr(j), pop1[j]))
         P['riv_u_x_pop'][r.rowid] = argmax(cand, lambda j: ((su[j] + 0.5) / (n + 1) * (pop1[j] + 1), popA[j]))
         P['hit_if_shown'][r.rowid] = argmax([j for j in cand if su[j] > 0] or cand, lambda j: (pop1[j], popA[j]))
         if r.seg != 'nev':
-            items = tuple(sorted(mine))
-            cc = co(r.u, items)
             P['co_click'][r.rowid] = argmax(cand, lambda j: (cc[j], pop1[j])) if any(cc[j] for j in cand) else hit
             P['co_click_norm'][r.rowid] = argmax(cand, lambda j: (cc[j] / (len(item_users[j]) + 5) ** 0.5, pop1[j])) if any(cc[j] for j in cand) else hit
-            sc = collections.Counter()
-            for e in mine: sc.update(succ(e))
             P['successor'][r.rowid] = argmax(cand, lambda j: (sc[j], pop1[j])) if any(sc[j] for j in cand) else hit
             P['co_x_riv'][r.rowid] = argmax(cand, lambda j: ((cc[j] + 1) * (su[j] + 0.5) * (pop1[j] + 1), popA[j]))
     # evaluation
     df = pd.DataFrame(rows)
+    df['hit'] = [P['hit1d'].get(x, o) for x, o in zip(df.rowid, df.ours)]
+    df['mine'] = [{i for i, _ in clk[u]} for u in df.u]
+    df['cl_out'] = [c not in m for c, m in zip(df.click, df.mine)]
+    print(f'  r1 offer == hit1d on nev {np.mean((df.ours == df.hit)[df.seg == "nev"])*100:.1f}% exp {np.mean((df.ours == df.hit)[df.seg == "exp"])*100:.1f}% sim {np.mean((df.ours == df.hit)[df.seg == "sim"])*100:.1f}%; sim click outside past clicks {df.cl_out[df.seg == "sim"].mean()*100:.1f}%')
+    df.loc[df.seg == 'sim', 'ours'] = df.loc[df.seg == 'sim', 'hit']   # sim baseline = the day hit (lane A proxy)
+    df['seg2'] = np.where((df.seg == 'sim') & df.cl_out, 'sim_out', df.seg)
     base_won = (df.ours == df.click).values
-    for seg in ['nev', 'exp', 'sim']:
-        m = (df.seg == seg).values
+    for seg in ['nev', 'exp', 'sim', 'sim_out']:
+        m = ((df.seg == seg) | (df.seg2 == seg)).values
         if m.sum() == 0: continue
         d = df[m]; U = d.u.values; bw = base_won[m]
         day = (d.ts - R0) // DAY

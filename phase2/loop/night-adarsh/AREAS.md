@@ -8,4 +8,5 @@ Rule: work the largest untaken error-map row; done = 2 dry rounds (one Fable) or
 | rival-f 0-0.5 (1.81 pts, LB artefact) | parked until round-2 labels | - | - |
 | cold users | at feasible ceiling (0 pts) | - | - |
 | history but no valid past click (4.5 % rows, ~0.5 pts) | TAKING (Nami r1b) | 1 | - |
-| warm clear favourite, short history (0.66 T=3 / 2.89 T=1) | TAKING (Luffy r2) | 2 | - |
+| warm clear favourite, short history (0.66 T=3 / 2.89 T=1) | 1 dry Opus round (Luffy r2: 3,710 cells, fav best in every bin) | 2 | 0 |
+| whole problem, blind (Fable fresh eyes) | TAKING (Daredevil r3) | 3 | - |

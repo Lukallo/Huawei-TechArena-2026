@@ -1,0 +1,11 @@
+[solution    0.2s] predict('../../r0/franky/d_r2', batch_size=256) settings {'budget_s': 200.0, 'margin_s': 20.0, 'early_s': 60.0, 'early_every_s': 2.0, 'k_model': 50, 'k_pop': 10, 'top_m': 256, 'model_chunk': 2048, 'recent_days': 7.0, 'hist_len': 50, 'reoffer_recent': 4, 'br_mode': 'rival', 'br_delta': 0.1, 'br_rival_thr': 0.7, 'br_on_fallback': 0, 'tie_decay': 0.95, 'tie_consensus': 0, 'alt_hits': [], 'cold_k': 0, 'cold_prior': 300.0, 'appeal_alpha': 0.0, 'id_output': 'str', 'rowid_output': 'str'}
+[solution    0.4s] catalog 8006 items, 8006 rows -> 8006 merged windows, ids as str; x_pred 75000 rows, rowids as str (0.2s)
+[solution    0.4s] fallback for 75000 rows, 1186 window edges, 0 rows at a time with no valid item (0.01s)
+[solution    1.9s] events: 174998 (0 duplicate event_ids dropped, 0 bad lines) from ['feedback.jsonl'] cols {'event': 'event_id', 'user': 'user_id', 'ts': 'timestamp', 'displayed': 'displayed_items', 'clicked': 'clicked_item'} (1.5s)
+[solution    2.4s] reoffer precompute: mode 4, tie_decay 0.95: 61610 of 75000 rows have a valid past click (0.5s)
+bestresp: own_prev covers 75000/75000 pooled events
+[solution   13.4s] bestresp: 61610 warm rows picked from 174998 events, own_prev yes (10.9s)
+[solution   13.4s] MODEL UNAVAILABLE (FileNotFoundError: no model_meta.json next to solution.py, in a sub-folder or one level up); fallback for every row
+[solution   13.4s] rows left 75000 (warm 0); deadline in 167s
+[solution   13.6s] done: 75000 rows, model-scored 0, picks {'model': 61610, 'next_best': 0, 'fallback': 13390, 'rescan': 0, 'none_valid': 0, 'dup_skipped': 0}, reoffer_recent rows 0 (model path) + 61610 (fallback path)
+RESULT {"rows": 75000, "dup": 0, "off_cat": 0, "invalid": 0, "missing": 0, "extra": 0, "types": [["str", "str"]], "wall": 13.6, "first_batch": 13.4, "out": "out_a_noflag.csv"}
