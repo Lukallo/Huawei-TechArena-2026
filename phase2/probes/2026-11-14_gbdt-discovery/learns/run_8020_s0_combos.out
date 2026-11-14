@@ -7,3 +7,24 @@
 [gbdt] lgb on cpu: best_iter 55 in 3s
 [offer] new-item scorer weights new_pop=+0.20 new_ctr=+0.13 new_aff=+0.20 new_coplay=-0.01 new_support=-0.39 bias=-2.41
 [offer] fit done in 6s; lgb best_iter 55
+[gbdt] lgb on cpu: best_iter 55 in 2s
+[gbdt] lgb on cpu: best_iter 76 in 1s
+  [refit] {'rows': 215130, 'tr': 155035, 'es': 60095, 'pos': 0.08359596878290176, 'best': 55, 'refit_trees': 76}  top: item_ctr 30288, item_clk_share 6018, item_imp_share 4019, aff_rank 1679, hist_len 1193
+[gbdt] lgb on cpu: best_iter 3 in 1s
+[gbdt] lgb on cpu: best_iter 4 in 0s
+  [kfold+refit] {'rows': 215130, 'tr': 155035, 'es': 60095, 'pos': 0.08359596878290176, 'best': 3, 'refit_trees': 4}  top: item_ctr 5751, item_clk_share 1404, hist_len 508, item_imp_share 455, aff_rank 142
+[gbdt] lgb on cpu: best_iter 34 in 1s
+[gbdt] lgb on cpu: best_iter 42 in 0s
+  [clicked+refit] {'rows': 53846, 'tr': 44091, 'es': 9755, 'pos': 0.33398953080177307, 'best': 34, 'refit_trees': 42}  top: item_ctr 6565, item_clk_share 5292, item_imp_share 2059, aff_rank 1084, aff_max 693
+[gbdt] lgb on cpu: best_iter 4 in 0s
+[gbdt] lgb on cpu: best_iter 5 in 0s
+  [kfold+clicked+refit] {'rows': 53846, 'tr': 44091, 'es': 9755, 'pos': 0.33398953080177307, 'best': 4, 'refit_trees': 5}  top: item_ctr 5050, item_clk_share 884, item_imp_share 421, aff_rank 161, hist_len 110
+scorer                         slate_acc          slateAUC   | acc - ctr20            | acc - shipped          | AUC - shipped
+ctr20                    0.5256 +- 0.0095   0.6804 +- 0.0070   | +0.0000 +- 0.0000 (z +nan) | +0.0127 +- 0.0059 (z +2.1) | +0.0102 +- 0.0045 (z +2.3)
+pop                      0.4924 +- 0.0091   0.6484 +- 0.0069   | -0.0332 +- 0.0078 (z -4.3) | -0.0205 +- 0.0083 (z -2.5) | -0.0218 +- 0.0060 (z -3.7)
+shipped                  0.5129 +- 0.0093   0.6702 +- 0.0071   | -0.0127 +- 0.0059 (z -2.1) | +0.0000 +- 0.0000 (z +nan) | +0.0000 +- 0.0000 (z +nan)
+refit                    0.5260 +- 0.0093   0.6788 +- 0.0070   | +0.0004 +- 0.0045 (z +0.1) | +0.0131 +- 0.0056 (z +2.4) | +0.0087 +- 0.0041 (z +2.1)
+kfold+refit              0.5249 +- 0.0094   0.6787 +- 0.0070   | -0.0007 +- 0.0049 (z -0.1) | +0.0120 +- 0.0067 (z +1.8) | +0.0086 +- 0.0046 (z +1.8)
+clicked+refit            0.5260 +- 0.0093   0.6827 +- 0.0069   | +0.0004 +- 0.0056 (z +0.1) | +0.0131 +- 0.0066 (z +2.0) | +0.0125 +- 0.0044 (z +2.8)
+kfold+clicked+refit      0.5228 +- 0.0093   0.6814 +- 0.0069   | -0.0028 +- 0.0055 (z -0.5) | +0.0099 +- 0.0065 (z +1.5) | +0.0112 +- 0.0046 (z +2.4)
+(26s)
