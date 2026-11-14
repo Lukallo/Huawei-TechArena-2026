@@ -1,0 +1,25 @@
+events 99998 items 7246 cutA 79998 cutB 66504 test clicked A 2831
+in catalogue: 0.9966878277670439  test-row items unseen in fit: 0.005536576746377665
+CTR20 slate_acc A 0.5245496291063229 +- 0.009541188801406855
+  ORACLE all-data ctr20 (leaky)      slate_acc 0.6326 | vs base +0.1081 +- 0.0065 (z +16.6)
+  ORACLE test-only ctr20 (leaky)     slate_acc 0.8061 | vs base +0.2815 +- 0.0109 (z +25.9)
+split-half corr of ctr20 (items imp>=20): 0.34355672891268907 n 4564
+imp quantiles [ 0.   4.  10.  31.5 54.  64.  76.  93. ] clk q [ 0.  1.  2.  5.  8. 14. 22.]
+pooled CTR by imp decile: [np.float64(0.0931), np.float64(0.0909), np.float64(0.0878), np.float64(0.0966), np.float64(0.0932), np.float64(0.0936), np.float64(0.0897), np.float64(0.0919), np.float64(0.0904), np.float64(0.094)]
+validity duration h quantiles [4.58333333e-02 1.20000000e+02 1.20000000e+02 1.20000000e+02
+ 1.20000000e+02 1.20000000e+02 1.20000000e+02] valid_from uniq 1
+pooled CTR by duration decile: [np.float64(0.102), np.float64(0.0), np.float64(0.0), np.float64(0.0), np.float64(0.0), np.float64(0.0), np.float64(0.0), np.float64(0.0), np.float64(0.0), np.float64(0.0917)]
+pooled CTR in-catalogue vs not: 0.09222549788433232 0.08868894601542417 n not 24
+valid_from h quantiles [0. 0. 0. 0. 0. 0. 0. 0. 0. 0. 0.]
+pooled CTR by valid_from decile: [np.float64(0.0), np.float64(0.0), np.float64(0.0), np.float64(0.0), np.float64(0.0), np.float64(0.0), np.float64(0.0), np.float64(0.0), np.float64(0.0), np.float64(0.0922)]
+corr of ctr20 between co-shown items (slot0 vs slot1): -0.0058889894872857585
+co-shown pair (slot0,slot1) repeat counts: uniq 78760 of 79304 max 3 mean 1.0069070594210259
+corr log imp between co-shown: 0.44687073959934814
+corr(imp-in-clicked-slates share, ctr): 0.6524240032519781
+first-seen h quantiles [ 0.   1.5 13.8 46.7 57.4]
+day0 vs day1 raw ctr corr 0.288 n 3896 imp corr 0.855
+day1 vs day2 raw ctr corr 0.426 n 3893 imp corr 0.848
+day0 vs day2 raw ctr corr 0.285 n 3834 imp corr 0.832
+user click-rate quantiles [0.    0.111 0.176 0.267 0.375 0.471 0.917]
+click rate by event idx [np.float64(0.553), np.float64(0.491), np.float64(0.446), np.float64(0.38), np.float64(0.347), np.float64(0.307), np.float64(0.277), np.float64(0.253), np.float64(0.218), np.float64(0.205), np.float64(0.188), np.float64(0.17), np.float64(0.155), np.float64(0.159), np.float64(0.145), np.float64(0.128), np.float64(0.129), np.float64(0.108), np.float64(0.138), np.float64(0.132)]
+events per day [33234 33270 33494] ev idx mean per day [np.float64(3.1), np.float64(9.5), np.float64(15.8)]

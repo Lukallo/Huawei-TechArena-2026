@@ -1,0 +1,7 @@
+== split B inner; eval idx range 3 18 mean 10.8
+  idx [0,3): rows 44825 g 0.1662 zvar 1.11 true sd 0.0365 CV 0.220   | ctr20 from this band only        slate_acc 0.3929 | vs base -0.0830 +- 0.0111 (z -7.5)
+  idx [3,6): rows 44701 g 0.1153 zvar 1.27 true sd 0.0485 CV 0.420   | ctr20 from this band only        slate_acc 0.4398 | vs base -0.0361 +- 0.0118 (z -3.1)
+  idx [6,10): rows 51319 g 0.0797 zvar 1.37 true sd 0.0451 CV 0.566   | ctr20 from this band only        slate_acc 0.4390 | vs base -0.0370 +- 0.0110 (z -3.3)
+  idx [10,20): rows 18219 g 0.0487 zvar 1.45 true sd 0.0494 CV 1.015   | ctr20 from this band only        slate_acc 0.4132 | vs base -0.0628 +- 0.0127 (z -4.9)
+  top-ctr item: predicted share (ctr-proportional) vs actual win rate by quintile: [(np.float64(0.369), np.float64(0.366)), (np.float64(0.404), np.float64(0.425)), (np.float64(0.436), np.float64(0.492)), (np.float64(0.472), np.float64(0.525)), (np.float64(0.543), np.float64(0.567))]
+    gamma 0.5: mean loglik -1.0542;    gamma 1: mean loglik -1.0335;    gamma 1.5: mean loglik -1.0343;    gamma 2: mean loglik -1.0535;    gamma 3: mean loglik -1.1350;    gamma 4: mean loglik -1.2572;    gamma 6: mean loglik -1.5712;
