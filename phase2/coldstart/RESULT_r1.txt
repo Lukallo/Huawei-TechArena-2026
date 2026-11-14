@@ -1,0 +1,14 @@
+fit slates 66504, eval slates 33494, items 7246, global ctr 0.1001, b0 2.038
+P0_clicks   M(top50) = 0.1356  (impr 1254)  boot sd 0.0095
+P1_ctr      M(top50) = 0.1372  (impr 802)  boot sd 0.0122
+P2_logit    M(top50) = 0.1123  (impr 472)  boot sd 0.0144
+C_shuffled  M(top50) = 0.0645  (impr 698)  boot sd 0.0094
+P1_ctr - P0: +0.0018 +- 0.0114 (z 0.2)
+P2_logit - P0: -0.0230 +- 0.0155 (z -1.5)
+C_shuffled - P0: -0.0713 +- 0.0123 (z -5.8)
+P1_ctr - C : +0.0731 +- 0.0148 (z 5.0)
+P2_logit - C : +0.0483 +- 0.0171 (z 2.8)
+P0_clicks   within-slate AUC 0.6301
+P1_ctr      within-slate AUC 0.6698
+P2_logit    within-slate AUC 0.6681
+C_shuffled  within-slate AUC 0.4995
