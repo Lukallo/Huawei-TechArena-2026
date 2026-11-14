@@ -46,3 +46,34 @@ a0 = np.bincount(L.e[~L.past], minlength=nE).astype(float); c0 = np.bincount(L.e
 r1 = (W @ c1) / (W @ a1); r0 = (W @ c0) / (W @ a0); d = r1 - r0
 print(f"R(past click) {c1.sum()/max(a1.sum(),1):.4f} (n {int(a1.sum())})  R(other) {c0.sum()/a0.sum():.4f} (n {int(a0.sum())})  "
       f"diff {d.mean():+.4f} +- {d.std():.4f} (z {d.mean()/d.std():.1f})")
+
+# ---- new users and late-arrival items (COLD_R2.md) ----
+cat = pd.read_csv(inp.rstrip("/") + "/catalog.csv", dtype={"itemID": str})
+seenU = set(fb.user_id); L["newu"] = ~L.user_id.isin(seenU)
+fl = fb.explode("displayed_items")
+it = fl.groupby("displayed_items").size().rename("imp").to_frame().join(
+    fb[fb.clicked_item.notna()].groupby("clicked_item").size().rename("clk")).fillna(0)
+mm = it.clk.sum() / it.imp.sum(); it["s300"] = (it.clk + 300 * mm) / (it.imp + 300)
+top20 = list(it.s300.sort_values(ascending=False).index[:20])
+gave = x[~x.user_id.isin(seenU)].rowid.map(dict(json.load(open(preds["A"])))).value_counts().index[0]
+def grp_share(mask_rows, sel):
+    m = mask_rows & L.itemID.isin(sel).values
+    a = np.bincount(L.e[m], minlength=nE).astype(float); c = np.bincount(L.e[m], L.clicked[m], minlength=nE)
+    return a, c
+for lab_, um in (("new users", L.newu.values), ("all users", np.ones(len(L), bool))):
+    a1, c1 = grp_share(um, top20); a0, c0 = grp_share(um, [gave])
+    r1 = (W @ c1) / (W @ a1); r0 = (W @ c0) / (W @ a0); d = r1 - r0
+    print(f"[{lab_}] top-20 a300 share {c1.sum()/max(a1.sum(),1):.4f} (n {int(a1.sum())}) vs our item {gave[-6:]} "
+          f"{c0.sum()/max(a0.sum(),1):.4f} (n {int(a0.sum())}): diff {np.nanmean(d):+.4f} +- {np.nanstd(d):.4f}")
+w0 = cat.valid_from.min(); late = set(cat.itemID[cat.valid_from > w0])
+vf = cat.set_index("itemID").valid_from
+L["late"] = L.itemID.isin(late)
+a1 = np.bincount(L.e[L.late], minlength=nE).astype(float); c1 = np.bincount(L.e[L.late], L.clicked[L.late], minlength=nE)
+a0 = np.bincount(L.e[~L.late], minlength=nE).astype(float); c0 = np.bincount(L.e[~L.late], L.clicked[~L.late], minlength=nE)
+d = (W @ c1) / (W @ a1) - (W @ c0) / (W @ a0)
+print(f"late-arrival items share {c1.sum()/max(a1.sum(),1):.4f} (n {int(a1.sum())}) vs others {c0.sum()/a0.sum():.4f}: "
+      f"diff {np.nanmean(d):+.4f} +- {np.nanstd(d):.4f}")
+Lt = L[L.late].copy()
+if len(Lt):
+    Lt["age_h"] = (Lt.timestamp - Lt.itemID.map(vf)) / 3600
+    print(Lt.groupby(pd.cut(Lt.age_h, [-1, 6, 24, 48, 120])).clicked.agg(["mean", "size"]))

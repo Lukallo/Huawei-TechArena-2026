@@ -92,7 +92,8 @@ def main():
     m = float(clk.sum() / max(imp.sum(), 1.0))
     ctr = (clk + 20.0 * m) / (imp + 20.0)
     json.dump({"a": 20.0, "m": m, "prior_logit": float(np.log(m / (1 - m))),
-               "logit": [round(float(x), 5) for x in np.log(ctr / (1 - ctr))]},
+               "logit": [round(float(x), 5) for x in np.log(ctr / (1 - ctr))],
+               "clk": [int(x) for x in clk], "imp": [int(x) for x in imp]},
               open(os.path.join(a.extras_out, "item_ctr.json"), "w"))
     out = {"catalog_file": cf, "catalog_cols": cat.cols_used, "catalog_items": cat.n, "catalog_id_kind": cat.kind,
            "events": info, "events_skipped": n_skip, "history_rows": h.height, "users": len(users),

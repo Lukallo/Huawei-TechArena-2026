@@ -75,6 +75,9 @@ SETTINGS = {
     "model_chunk": 2048,
     "recent_days": 7.0,      # popularity window (event clicks) for the fallback
     "hist_len": 50,
+    "cold_k": 0,             # >0: users with no click history get one of the top cold_k items by smoothed CTR
+    "cold_prior": 300.0,     # (prior cold_prior) valid at the row's time, spread by crc32(user) % cold_k. 0 = off
+                             # (lane A on an empty history). phase2/appeal/COLD_R2.md
     "appeal_alpha": 0.0,     # >0: rank by logit(lane A p) + alpha * logit(smoothed item CTR) (item_ctr.json). OFF:
                              # the independent review found the top-CTR picks do not hold out (winner's curse); see
                              # phase2/appeal/PREREG.md. Only switch on after a check on held-out argmax picks.
@@ -767,6 +770,25 @@ class Solver:
         except Exception as e:  # noqa: BLE001  (never block the model on the prior)
             log(f"appeal: off ({type(e).__name__}: {e})")
             self.appeal = None
+        self.cold_rank = None                                   # model ids, best smoothed CTR first (in catalogue)
+        try:
+            ck = int(self.s.get("cold_k", 0) or 0)
+            ap = os.path.join(self.mdir, "item_ctr.json") if self.mdir else ""
+            if ck > 0 and ap and os.path.exists(ap):
+                a = json.load(open(ap))
+                clk, imp = np.asarray(a["clk"], np.float64), np.asarray(a["imp"], np.float64)
+                if len(clk) == len(imp) == len(self.model_keys) and len(self.d2c) == len(clk):
+                    pr = float(self.s.get("cold_prior", 300.0))
+                    m = float(clk.sum() / max(imp.sum(), 1.0))
+                    sc = np.where(self.d2c >= 0, (clk + pr * m) / (imp + pr), -1.0)
+                    self.cold_rank = np.argsort(-sc, kind="stable")[: max(1000, 4 * ck)]
+                    self.cold_rank = self.cold_rank[sc[self.cold_rank] >= 0]
+                    log(f"cold: top-{ck} smoothed CTR (prior {pr:g}) for users with no history")
+                else:
+                    log("cold: item_ctr.json has no usable clk/imp; off")
+        except Exception as e:  # noqa: BLE001
+            log(f"cold: off ({type(e).__name__}: {e})")
+            self.cold_rank = None
         self.hu = {}
         t = time.time()
         self._set_popularity(None)
@@ -885,6 +907,18 @@ class Solver:
         p = np.where(valid & np.isfinite(p), p, -np.inf)       # greedy lane A over VALID candidates only
         o = np.argsort(-p, axis=1, kind="stable")[:, :3]
         out = [[self.model_keys[cand[r, j]] for j in o[r] if np.isfinite(p[r, j])] for r in range(len(idx))]
+        if self.cold_rank is not None and len(self.cold_rank):
+            import zlib
+            ck = int(self.s["cold_k"])
+            cold = [r for r in range(len(idx)) if not hs[r]]
+            if cold:
+                ci = self.d2c[self.cold_rank]
+                V = self.cat.valid(np.broadcast_to(ci, (len(cold), len(ci))), t[cold][:, None])
+                for j, r in enumerate(cold):
+                    ok = self.cold_rank[V[j]][:ck]
+                    if len(ok):
+                        pick = self.model_keys[int(ok[zlib.crc32(str(users[r]).encode()) % len(ok)])]
+                        out[r] = [pick] + [k for k in out[r] if k != pick]
         if self.hook is not None and hasattr(self.hook, "ranked"):
             out = self.hook.ranked(out, self, idx)
         return out
