@@ -1,0 +1,66 @@
+split B: cut 1736294400; truncated feedback 66,504 of 99,998 events
+prepare: {"catalog_file": "/root/ta-work/stack/trunc/catalog.csv", "catalog_cols": {"item": "itemID", "valid_from": "valid_from", "valid_to": "valid_to"}, "catalog_items": 7819, "catalog_id_kind": "st
+cut 1736294400: fit events 66,504 (rank weight mean 0.774), held-out clicked slates 4,983, permutation draws 0
+seed 0: lane A fit+score 3s
+seed 1: lane A fit+score 3s
+seed 2: lane A fit+score 2s
+held-out clicked slates scored 4,983, users 2,997
+  score    slate_acc     AUC
+  A           0.4965  0.6530
+  R20         0.5111  0.6698
+  R5          0.5059  0.6658
+  Rw          0.5230  0.6813
+  Rw_perm     0.5015  0.6614
+  B1          0.5123  0.6695
+  Bw          0.5216  0.6801
+  Bw_perm     0.5011  0.6620
+  Bd          0.5204  0.6775
+  Bwd         0.5232  0.6806
+  Bwd_k20     0.5254  0.6810
+  Bwd_perm20    0.5143  0.6724
+decision rules (PREREG_STACK.md; slate_acc decides; each must hold on BOTH splits):
+       Bw - Bd      slate_acc +0.0014 +- 0.0033 (z +0.4) | AUC +0.0027 +- 0.0023 (z +1.2) <- rule 1 head to head: #91 better iff > +2 SE, #89 better iff < -2 SE
+      Bwd - Bw      slate_acc +0.0016 +- 0.0029 (z +0.5) | AUC +0.0005 +- 0.0018 (z +0.3) <- rule 2a: > 2 SE
+      Bwd - Bd      slate_acc +0.0030 +- 0.0037 (z +0.8) | AUC +0.0032 +- 0.0025 (z +1.3) <- rule 2b: > 2 SE
+      Bwd - Bwd_perm20 slate_acc +0.0090 +- 0.0031 (z +2.9) | AUC +0.0082 +- 0.0021 (z +3.9) <- rule 3 stack control: > 2 SE
+reported:
+       Bd - B1      slate_acc +0.0079 +- 0.0031 (z +2.6) | AUC +0.0080 +- 0.0020 (z +3.9) 
+       Bw - B1      slate_acc +0.0093 +- 0.0042 (z +2.2) | AUC +0.0107 +- 0.0029 (z +3.7) 
+      Bwd - B1      slate_acc +0.0109 +- 0.0047 (z +2.3) | AUC +0.0112 +- 0.0032 (z +3.5) 
+  Bwd_k20 - Bwd     slate_acc +0.0022 +- 0.0022 (z +1.0) | AUC +0.0003 +- 0.0016 (z +0.2) 
+       B1 - A       slate_acc +0.0160 +- 0.0038 (z +4.2) | AUC +0.0164 +- 0.0026 (z +6.2) 
+SPLIT VERDICT (cut 1736294400): rule 1 tie; rule 2 fail; rule 3 pass
+EXIT=0
+split A: cut 1736329005; truncated feedback 79,998 of 99,998 events
+prepare: {"catalog_file": "/root/ta-work/stackA/trunc/catalog.csv", "catalog_cols": {"item": "itemID", "valid_from": "valid_from", "valid_to": "valid_to"}, "catalog_items": 7819, "catalog_id_kind": "s
+cut 1736329005: fit events 79,998 (rank weight mean 0.812), held-out clicked slates 2,831, permutation draws 0
+seed 0: lane A fit+score 3s
+seed 1: lane A fit+score 3s
+seed 2: lane A fit+score 3s
+held-out clicked slates scored 2,831, users 2,074
+  score    slate_acc     AUC
+  A           0.5115  0.6684
+  R20         0.5253  0.6807
+  R5          0.5217  0.6768
+  Rw          0.5383  0.6935
+  Rw_perm     0.5115  0.6653
+  B1          0.5256  0.6794
+  Bw          0.5359  0.6916
+  Bw_perm     0.5207  0.6723
+  Bd          0.5344  0.6888
+  Bwd         0.5426  0.6962
+  Bwd_k20     0.5366  0.6909
+  Bwd_perm20    0.5313  0.6860
+decision rules (PREREG_STACK.md; slate_acc decides; each must hold on BOTH splits):
+       Bw - Bd      slate_acc +0.0014 +- 0.0044 (z +0.3) | AUC +0.0028 +- 0.0030 (z +0.9) <- rule 1 head to head: #91 better iff > +2 SE, #89 better iff < -2 SE
+      Bwd - Bw      slate_acc +0.0067 +- 0.0038 (z +1.8) | AUC +0.0046 +- 0.0024 (z +1.9) <- rule 2a: > 2 SE
+      Bwd - Bd      slate_acc +0.0081 +- 0.0045 (z +1.8) | AUC +0.0074 +- 0.0031 (z +2.4) <- rule 2b: > 2 SE
+      Bwd - Bwd_perm20 slate_acc +0.0113 +- 0.0036 (z +3.2) | AUC +0.0102 +- 0.0024 (z +4.2) <- rule 3 stack control: > 2 SE
+reported:
+       Bd - B1      slate_acc +0.0088 +- 0.0042 (z +2.1) | AUC +0.0093 +- 0.0028 (z +3.3) 
+       Bw - B1      slate_acc +0.0102 +- 0.0049 (z +2.1) | AUC +0.0122 +- 0.0034 (z +3.6) 
+      Bwd - B1      slate_acc +0.0169 +- 0.0056 (z +3.0) | AUC +0.0167 +- 0.0039 (z +4.3) 
+  Bwd_k20 - Bwd     slate_acc -0.0061 +- 0.0029 (z -2.1) | AUC -0.0053 +- 0.0020 (z -2.7) 
+       B1 - A       slate_acc +0.0142 +- 0.0045 (z +3.1) | AUC +0.0110 +- 0.0033 (z +3.3) 
+SPLIT VERDICT (cut 1736329005): rule 1 tie; rule 2 fail; rule 3 pass
+EXIT=0
