@@ -83,7 +83,7 @@ scored no better than lane A).
   and that holds for every CTR smoothing tried (z −3.1 to −4.5). Popularity and taste reproduce Adarsh's numbers.
   This matches Mithil's discovery run in #109 (default lane A below CTR by 0.013–0.016 on two other splits).
   Script: `tanmai/slate_acc_laneA.py` (branch `tanmai/slate-acc`).
-- **Why, and the fix that was actually submitted (discovery run 6, Tanmai, 15:40):** the gap is a train/serve
+- **Why, and the fix that was actually submitted (discovery run 6, Tanmai, 15:00):** the gap is a train/serve
   mismatch. Lane A's GBDT learns from item click stats counted only up to each training event (thin: within-slate
   AUC 0.57), but at prediction time it gets the full-window stats (AUC 0.67), so it under-weights its best feature.
   Luka's **#120 (VENUE_SHORT_FIXED)** fixes this for the short round-1 data, and **round 1 was submitted with it**
