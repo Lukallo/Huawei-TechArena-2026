@@ -218,3 +218,22 @@ Win if on slate, clicks (rows) × skips (columns), %. Row counts are in `out_cut
 `map.py`, plus `core.py` / `expand.py` / `modes.py` / `drift.py` / `zones.py`, are in this session's scratch folder (not committed, per the handoff).
 Outputs: `out_cut3.md` (round-2 emulation), `out_cut0.md` (strict round 1), `out_modes3.md`. Ask Shaurya if you need them.
 Run: `python -I expand.py R2_INPUT R1_CATALOG 3|0`; `python -I modes.py R2_INPUT R1_CATALOG R1_INPUT_DIR r1_ours_submitted_model_r1sf.csv 3` (needs `bestresp.py` from `luka/r1-final` on the path).
+
+## Addendum 18:25: tuned per-segment policy (pre-registered 18:15, claim line on the same branch)
+**Setup.**
+- Cells: history depth {≤ 3, 4–6, 7+ clicks} × margin {0, 1, 2+} × whether the pick's click/shown ratio ≥ the 2nd item's.
+- Actions per cell: mode 2, tie_decay, the user's 2nd item, blockbuster 1, blockbuster 2.
+- Fit on one half, test on the other.
+
+| split | tuned vs mode 2 | tuned vs tie_decay |
+|---|---|---|
+| user halves (cross-fit) | **+0.73 ± 0.21** | +0.19 ± 0.15 |
+| day 12 → 13 | +0.92 ± 0.30 | +0.48 ± 0.25 |
+
+**Verdict:** it passes the bar vs mode 2, but **almost all of it is tie_decay**. The extra on top (+0.2 to +0.5) is under 2 SE.
+
+What the fitted policies agree on:
+- **Ties:** the most-recent tie-break is wrong when the pick has the better click/shown ratio (mode 2 25–26 vs tie_decay 30–31 vs 2nd item 29). This is the "rivals show it more, so it's on the slate" effect again, so treat it with suspicion.
+- **≤ 3 clicks with a single valid past click:** blockbuster 1 (23.7) beats the re-offer (18.6), but n is only 97.
+
+**Recommendation:** turn tie_decay on. Don't ship the cell table.
