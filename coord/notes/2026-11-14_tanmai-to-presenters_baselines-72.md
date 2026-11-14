@@ -1,9 +1,9 @@
 # #72 Baselines on real feedback: what it is, for the presenters
 
-From: Tanmai (with Claude), 14 Nov 2026, 11:50; updated 14:37. For the presenters: Anish, Adarsh, Shaurya.
+From: Tanmai (with Claude), 14 Nov 2026, 11:50; updated 14:42. For the presenters: Anish, Adarsh, Shaurya.
 Feeds deck slide 5 (#76).
-**Status: DONE (14 Nov).** Results below are final for round-1 data and safe to present. The 14:37 update lines the
-findings up with the team's later round-1 results (#69 note, marsellus's data-facts correction, #90); present the
+**Status: DONE (14 Nov).** Results below are final for round-1 data and safe to present. The 14:42 update lines the
+findings up with the team's later round-1 results (#69 note, marsellus's data-facts correction, #90) and adds lane A vs CTR on the within-slate test; present the
 "Slide-ready findings" below, not the earlier wording.
 
 ## One-line version for the slide
@@ -67,8 +67,24 @@ scored no better than lane A).
 - **Within-slate test (#69 note, Adarsh):** asking "among the 3 items shown, does the scorer rank the clicked one
   first?" (`slate_acc`, chance 0.334) does separate scorers: **smoothed item CTR 0.503**, popularity 0.485, lane A's
   SVD-12 taste vectors 0.376, "item in the user's last 20 clicks" 0.338. On real data, item appeal (CTR/popularity)
-  carries most of the signal and user taste very little. Whether lane A's **full** model (taste + CTR features in the
-  GBDT) beats plain CTR on that test was not measured by #72; that's the open question Adarsh flagged.
+  carries most of the signal and user taste very little.
+- **Lane A's full model vs CTR on that test (#72 follow-up, Tanmai, answering Adarsh's #69 question):** same split,
+  4,885 held-out slates, lane A trained exactly like the submission on data before the cut:
+
+  | scorer | slate_acc |
+  |---|---|
+  | chance | 0.334 |
+  | **smoothed item CTR** (prior 20) | **0.511 ± 0.007** |
+  | **lane A full model** (submission) | **0.489 ± 0.007** |
+  | popularity | 0.485 ± 0.007 |
+  | lane A taste vectors only | 0.375 ± 0.007 |
+
+  **Lane A − CTR = −0.022 ± 0.005 (z −4.4):** plain CTR ranks the clicked item first more often than our model,
+  and that holds for every CTR smoothing tried (z −3.1 to −4.5). Popularity and taste reproduce Adarsh's numbers.
+  This matches Mithil's discovery run in #109 (shipped lane A below CTR by 0.013–0.016 on two other splits). The
+  team's fixes for it were tested and not adopted: blending CTR in (#86 appeal_alpha, decided OFF) and refitting
+  the GBDT on all rows (#109, marked DEAD on its PR). Script: `tanmai/slate_acc_laneA.py` (branch `tanmai/slate-acc`).
+  Caveat: this ranks within logged 3-item slates; the live game adds rivals' offers, so it's a strong hint, not proof.
 - **Repeat clicks (marsellus's 12:40 correction, #90):** only 0.3% of held-out clicks were repeats, but that's
   because the platform rarely re-shows a clicked item. When it does, the user clicks it about 3 times as often as
   expected (25.4% vs 8.3%, n = 177). #90 tested "re-offer the user's own past click" against a pre-registered bar
@@ -78,8 +94,9 @@ scored no better than lane A).
 **Slide-ready findings:**
 1. First test of lane A against simple rules on real data: on our exact-pick test, no policy is separable (all
    differences under 2 SE), so we kept lane A and changed nothing because of it.
-2. The test that does separate scorers (within-slate, #69) says item appeal beats user taste on round-1 data
-   (CTR 0.503 vs taste vectors 0.376). That's where the team's round-2 work went (#89, #91, #105).
+2. The test that does separate scorers (within-slate) says item appeal beats user taste on round-1 data, and
+   plain item CTR even edges out our full model (0.511 vs 0.489, z −4.4). That's why the team's round-2 work went
+   into item-side signal (#89, #91, #105).
 3. "Re-offer recent clicks", our best Phase 1 trick, is not a round-2 change: repeats are rare (0.3% of clicks),
    and the targeted test (#90) failed its bar. The effect when a past click *is* re-shown is real but small-n.
 
@@ -94,10 +111,15 @@ Full table with paired differences: comment on issue #72 and PR #84.
   too, so "re-offer recent clicks" stayed out.
 - **"Lane A scored lowest, isn't that bad?"** Its gap to the best rule is 1.3 standard errors, under our 2 SE bar:
   with only 3 to 7 hits in ~5,000 rows for each policy, that's well within chance.
-- **"So is lane A better than simple rules or not?"** On the strict exact-pick test, they can't be told apart. On the
-  within-slate test, plain item CTR beats lane A's taste vectors on their own (#69); the full model against CTR
-  wasn't measured. Don't claim lane A beats the simple rules.
+- **"So is lane A better than simple rules or not?"** No. On the strict exact-pick test, they can't be told apart.
+  On the within-slate test, plain item CTR ranks slates slightly better than our full model (0.511 vs 0.489,
+  4.4 SE), level with popularity. Don't claim lane A beats the simple rules. The honest line: "on round-1 data the
+  signal is item appeal; our model learned it but no better than a click-rate table, and the fixes we tried
+  didn't pass our tests in time."
+- **"Then why not submit plain CTR?"** It was tested as a blend (#86) and decided OFF after review (winner's-curse
+  risk when you always offer the top-CTR item, and the live game has rivals in the slate). One change per round
+  and never risk a zero.
 - **"Didn't users re-click items in Phase 1?"** In the real data a re-shown past click is clicked ~3× more than
   expected, but re-showing is rare and the test of exploiting it (#90) didn't pass.
 
-Tracking: issue #72, claim in `coord/CLAIMS.md`, branch `tanmai/baselines`.
+Tracking: issue #72, claim in `coord/CLAIMS.md`, branches `tanmai/baselines` (merged, PR #84) and `tanmai/slate-acc`.
