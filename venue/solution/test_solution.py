@@ -195,6 +195,16 @@ def unit():
     open(os.path.join(td, "round_config.json"), "w").write("{not json")
     assert S.canonical_files(td) == []
     shutil.rmtree(td)
+    # cold_idx_weight (#105): item "1" clicked by 3 users at their first event (weight 3 x 1), item "2" once by a user
+    # at their 16th event (weight 4): index-weighted popularity ranks "2" first; raw clicks would rank "1" first
+    cat2 = S.Catalog({"itemID": ["1", "2", "3"], "valid_from": ["0", "0", "0"], "valid_to": ["", "", ""]})
+    sv = S.Solver.__new__(S.Solver)
+    sv.cat, sv.s = cat2, dict(S.SETTINGS)
+    evs = {"user": ["a", "b", "c"] + ["d"] * 16, "t": np.array([5.0, 6, 7] + list(range(10, 26)), float),
+           "clicked": ["1", "1", "1"] + [None] * 15 + ["2"]}
+    T2, best2, has2 = sv._idx_popularity(evs)
+    k2 = S.bisect.bisect_right(T2, 30.0) - 1
+    assert cat2.keys[best2[k2]] == "2" and has2[cat2.index["2"]] and not has2[cat2.index["3"]], (T2, best2, has2)
     print("PASS guard_unit  (catalogue windows / duplicate / fallback order; per-value timestamps; ids; sweep line)")
     RESULTS.append(("guard_unit", True, {}, {}))
 
@@ -277,6 +287,8 @@ def main():
         if f.endswith(".jsonl"):
             os.remove(os.path.join(r_cold, f))
     check("cold", z_int, r_cold)
+    check("cold_idx_on", z_int, r_int, env=["SOLUTION_COLD_IDX_WEIGHT=1"], expect=lambda res, p: model_rows(res, p) or (
+        None if re.search(r"cold_idx_weight: [1-9]\d* never-seen rows", res["log_tail"]) else "no cold_idx picks"))
     r_str, z_str = os.path.join(w, "r_str"), os.path.join(w, "str.zip")
     make_round(r_str, "--string-ids", "--ts", "iso", "--seed", "3")
     build(r_str, z_str)

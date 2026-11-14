@@ -79,6 +79,9 @@ SETTINGS = {
     "cold_prior": 300.0,     # (prior cold_prior) valid at the row's time, spread by crc32(user) % cold_k. cold_k 0 =
                              # off (lane A on an empty history). Users absent from the events only; no events -> off.
                              # phase2/appeal/COLD_R2.md
+    "cold_idx_weight": 0,    # 1: never-seen users get first the top item valid at the row's time by clicks weighted
+                             # sqrt(user event index + 1) (recent_days window, then all), index from the user's earlier
+                             # events. Only when cold_k is off. 0 = off (pick-for-pick main). phase2/cold_idx/RESULTS.md
     "appeal_alpha": 0.0,     # >0: rank by logit(lane A p) + alpha * logit(smoothed item CTR) (item_ctr.json). OFF:
                              # the independent review found the top-CTR picks do not hold out (winner's curse); see
                              # phase2/appeal/PREREG.md. Only switch on after a check on held-out argmax picks.
@@ -676,6 +679,12 @@ def read_events(paths):
     return {"event": ev, "user": us, "t": to_seconds(ts), "displayed": disp, "clicked": clk}, info
 
 
+def pd_codes(vals):
+    """Integer code per distinct value (None is a value), first-seen order."""
+    m = {}
+    return [m.setdefault(v, len(m)) for v in vals]
+
+
 # ------------------------------------------------------------------------------------------------- guard
 class Guard:
     """The yield path: one item per rowid, never the same yielded rowid value twice, every item in the catalogue and
@@ -790,6 +799,7 @@ class Solver:
         except Exception as e:  # noqa: BLE001
             log(f"cold: off ({type(e).__name__}: {e})")
             self.cold_rank = None
+        self.cold_pop = None                                    # cold_idx_weight: (edges T, best ci, ci has weight)
         self.hu = {}
         self.seen_users = set()                                 # every user in the events (cold_k: never-seen only)
         t = time.time()
@@ -824,6 +834,36 @@ class Solver:
         k = np.searchsorted(T, self.x["t"], "right") - 1
         fb = np.where(k >= 0, best[np.clip(k, 0, max(len(best) - 1, 0))] if len(best) else -1, -1)
         self.state = (pop_ci, fb, T.tolist(), best.tolist(), int(pop_ci[0]))   # one atomic swap (worker refresh)
+
+    def _idx_popularity(self, evs):
+        """Clicks weighted sqrt(idx + 1), idx = the clicking user's event index (events of that user before it, by
+        time): a user's first clicks are close to item-agnostic. Same windows / order as _set_popularity."""
+        n = self.cat.n
+        us = evs["user"]
+        ts = np.asarray(evs["t"], np.float64)
+        ne = len(us)
+        uid = np.array(pd_codes(us), np.int64)
+        tsf = np.where(np.isfinite(ts), ts, -np.inf)
+        o = np.lexsort((np.arange(ne), tsf, uid))
+        us_o = uid[o]
+        start = np.r_[0, np.flatnonzero(us_o[1:] != us_o[:-1]) + 1] if ne else np.zeros(0, np.int64)
+        first = np.repeat(start, np.diff(np.r_[start, ne])) if ne else np.zeros(0, np.int64)
+        idx = np.empty(ne, np.float64)
+        idx[o] = np.arange(ne) - first
+        w = np.sqrt(idx + 1.0)
+        ci = np.array([self.cat.lookup(k) for k in evs["clicked"]], np.int64)
+        ok = ci >= 0
+        recent, total = np.zeros(n), np.zeros(n)
+        np.add.at(total, ci[ok], w[ok])
+        fin = np.isfinite(ts) & ok
+        if fin.any():
+            rec = fin & (ts >= ts[fin].max() - float(self.s["recent_days"]) * 86400)
+            np.add.at(recent, ci[rec], w[rec])
+        pop = np.lexsort((np.arange(n), -total, -recent)).astype(np.int64)
+        rank = np.empty(n, np.int64)
+        rank[pop] = np.arange(n)
+        T, best = self.cat.first_valid_by_time(rank)
+        return T.tolist(), best.tolist(), (total > 0).tolist()
 
     def _histories(self, evs):
         """Per-user click arrays (dense model ids, seconds), for as-of histories."""
@@ -865,6 +905,14 @@ class Solver:
                 self._set_popularity(evs)
                 self.hu = self._histories(evs)
                 self.seen_users = {u for u in evs["user"] if u is not None}
+                if int(self.s.get("cold_idx_weight", 0) or 0) > 0:
+                    try:
+                        self.cold_pop = self._idx_popularity(evs)
+                        log(f"cold_idx_weight: index-weighted popularity for never-seen users "
+                            f"({len(self.cold_pop[0])} window edges)")
+                    except Exception as e:  # noqa: BLE001  (never block the model on this)
+                        log(f"cold_idx_weight: off ({type(e).__name__}: {e})")
+                        self.cold_pop = None
         except Exception as e:  # noqa: BLE001
             log(f"events unusable ({type(e).__name__}: {e}); cold start, build-time popularity")
         try:
@@ -923,6 +971,21 @@ class Solver:
                     if len(ok):
                         pick = self.model_keys[int(ok[zlib.crc32(str(users[r]).encode()) % len(ok)])]
                         out[r] = [pick] + [k for k in out[r] if k != pick]
+        if self.cold_pop is not None and self.cold_rank is None:
+            try:
+                T, best, has = self.cold_pop
+                su = self.seen_users                         # never-seen users only; no events -> off
+                for r in range(len(idx)):
+                    if su and users[r] not in su:
+                        k = bisect.bisect_right(T, float(t[r])) - 1
+                        b = best[k] if k >= 0 else -1
+                        if b >= 0 and has[b] and self.cat.valid1(b, float(t[r])):
+                            pick = self.cat.keys[b]
+                            out[r] = [pick] + [k2 for k2 in out[r] if k2 != pick]
+                            self.n_cold_idx = getattr(self, "n_cold_idx", 0) + 1
+            except Exception as e:  # noqa: BLE001
+                log(f"cold_idx_weight: off ({type(e).__name__}: {e})")
+                self.cold_pop = None
         if self.hook is not None and hasattr(self.hook, "ranked"):
             out = self.hook.ranked(out, self, idx)
         return out
@@ -1040,6 +1103,9 @@ class Solver:
         if pending:
             yield pending
         self.stats = dict(guard.n, rows=len(guard.seen), model_rows=n_model_rows)
+        if int(self.s.get("cold_idx_weight", 0) or 0) > 0:
+            log(f"cold_idx_weight: {getattr(self, 'n_cold_idx', 0)} never-seen rows ranked by index-weighted clicks"
+                f"{'' if self.cold_pop is not None else ' (off now)'}")
         log(f"done: {len(guard.seen)} rows, model-scored {n_model_rows}, picks {guard.n}")
 
     def _timed(self, model, idx, left):
