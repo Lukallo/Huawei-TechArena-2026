@@ -970,8 +970,10 @@ class Solver:
             rk = [x for h in hold for x in h[2]]
             hold, hold_t0 = [], None
             o = np.argsort(-cf, kind="stable")         # ties keep the warm-first row order; -inf (no valid pick) last
-            emit(ix[o], [rk[j] for j in o])
+            ix, rk = ix[o], [rk[j] for j in o]
             n_flush += 1
+            for b0 in range(0, len(ix), batch_size):   # batch-sized emits, as before (a failure mid-flush -> _rescue)
+                emit(ix[b0:b0 + batch_size], rk[b0:b0 + batch_size])
 
         def drain():
             nonlocal pending
