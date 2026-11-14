@@ -50,7 +50,9 @@ fi
 [ -x "$DST/bin/python" ] || "$BASE_PY" -m venv "$DST"
 P="$DST/bin/python"
 SITE="$("$P" -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])')"
-echo "$BASE_SITE" > "$SITE/_scoring_venv.pth"      # after the side venv's own site-packages: its lightgbm wins
+# site.addsitedir (not a bare path line) so the scoring venv's own .pth files (editable installs etc.) are processed
+# too; it appends after the side venv's own site-packages, so the side venv's lightgbm still wins
+echo "import site; site.addsitedir('$BASE_SITE')" > "$SITE/_scoring_venv.pth"
 # --target: pip installs into the side venv only and never touches (uninstalls) the scoring venv's lightgbm
 T=$(date +%s)
 "$P" -m pip install -q --no-deps --no-binary lightgbm --target "$SITE" --upgrade "lightgbm==$VER" \

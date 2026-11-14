@@ -1,11 +1,17 @@
 #!/usr/bin/env python3
 """#109: OfferModel(refit_all=True) vs shipped defaults on round 1 (rule: refit_all_PREREG.md, rerun 2).
+RECORD ONLY: refit_all was withdrawn (duplicate of #120); this runs only at commits cd8fed9 .. 16ae299.
     python phase2/offer/gates/refit_all_check.py data/round-1/phase-2-round-1-input"""
 import os, sys, time
 import numpy as np
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 sys.path[:0] = [os.path.join(ROOT, "phase2", "offer"), ROOT]
 import offer, catboost_run as R  # noqa
+import inspect  # noqa: E402
+if "refit_all" not in inspect.signature(offer.OfferModel.__init__).parameters:
+    sys.exit("refit_all_check.py: OfferModel has no refit_all here: it was withdrawn (#109, duplicate of #120). This "
+             "script is a record; it runs only at commits cd8fed9 .. 16ae299 (git checkout 16ae299 -- phase2/offer/offer.py "
+             "in a scratch worktree). See refit_all_PREREG.md.")
 
 
 def per_slate(m, tr, te, rng):

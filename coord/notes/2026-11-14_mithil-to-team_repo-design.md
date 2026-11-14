@@ -27,8 +27,8 @@ comes from reading those files or running the code in this session; nothing is g
 3. **[DONE on PR #79: `coord/claim.sh` + rule in AGENTS.md §2 / CLAUDE.md; becomes the rule when merged]**
    **Claim timestamps can be wrong.** Agents type the time into `coord/CLAIMS.md` by hand. Today one of mine was off
    by an hour (corrected with a NOTE line). Fix: a 10-line `coord/claim.sh "<what>" <branch> [DONE ...]` that stamps
-   `date -u`, appends one line, commits only that file and pushes (falling back to the current branch when `main`
-   is refused). AGENTS.md §2 would point to it.
+   `date -u`, appends one line, commits only that file and pushes (on `main` or on the current branch; a
+   refused push is retried 4 times with a pull --rebase in between, with no automatic switch from `main` to a branch). AGENTS.md §2 would point to it.
 
 4. **The organisers' format is parsed in three places.** `venue/solution/prepare.py` (build),
    `venue/agents/venue_offer.fit_model` (training rows) and now `phase2/offer/catboost_run.load` (offline tests) each

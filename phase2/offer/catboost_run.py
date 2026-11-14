@@ -27,14 +27,17 @@ DATA_DIR formats, detected in this order:
     editing its COLS / FILES (one column map for the whole repo). With a catalogue, recommendations are restricted
     to items valid at the user's time.
 
-Split: events sorted by time; the first --train-frac go to training, the rest are the test. Test histories are
-rebuilt as-of from the training labels + the test events' own history field, so test labels never reach the model.
+Split: events sorted by time; the first --train-frac go to training, the rest are the test. No test label reaches a
+fit. Test HISTORIES (--test-hist): "train" = clicks from the training period only, as at serving (the organisers'
+feedback ends before the prediction window); "all" = also the clicks of EARLIER test events (optimistic: +0.007
+within-slate AUC on the round-2 input, ~0 on round 1); "auto" (default) = "train" for the organisers' format, "all"
+for Phase 1 (whose history field is part of the input at prediction time).
 Reported on the test 20 %, per model:
   * AUC of p(click) over every shown item, and within-slate AUC (the ranking a single offer needs);
   * slate top-1: how often the item the user chose is the model's top item on the slate it was shown
     (+ "most clicked in training");
   * offer hit: at each test user's first test event, the single offer (same candidates for every model) is an item
-    that user clicks later in the test window;
+    that user clicks at that event or later in the test window;
   * paired differences vs LightGBM (same slates / users) with standard errors, and how often the models agree.
     Within-slate AUC is the measure to read on the organisers' data (3-item slates, 7.8k catalogue: the offer hit is
     ~0 for every model; coord/notes/2026-11-14_marsellus-to-team_round1-data-facts.md).
@@ -170,7 +173,9 @@ PREREG = ("Tuned CatBoost (--tune) replaces the shipped LightGBM in lane A only 
           "difference is > 0 when both are refitted with --seed + 1. Otherwise FAIL: LightGBM stays.")
 TUNE_SPACE = dict(depth=[4, 5, 6, 7, 8, 10], learning_rate=[0.02, 0.03, 0.05, 0.08, 0.12],
                   lambda_l2=[1, 3, 10, 30, 100], bagging_fraction=[0.7, 0.8, 1.0])
-# feature_fraction stays 1.0: CatBoost's rsm is CPU-only, so with it a CPU-tuned config would not be the GPU model
+# Random candidates keep feature_fraction 1.0: CatBoost's rsm is CPU-only, so with it a CPU-tuned config would not be
+# the GPU model. Candidate 0 is lane A's default AS REGISTERED (PREREG), which has feature_fraction 0.8: on the GPU it
+# trains without rsm, so a CPU result for candidate 0 can differ slightly from its GPU twin.
 
 
 def slate_auc(m, fit_rows, q_rows, query_hist=True):
@@ -208,7 +213,7 @@ def tune(tr, a):
         t = time.time()
         m = offer.OfferModel(lib="cat", device=a.device, seed=a.seed, max_rounds=a.max_rounds,
                              gbdt_params=c).fit(fit_in, t_end=cut_in)
-        sa = slate_auc(m, fit_in, va)
+        sa = slate_auc(m, fit_in, va, query_hist=a.query_hist)
         res.append((float(sa.mean()), k, c, m.gbdt[2], time.time() - t))
         _log(f"tune {k:>2}: val slateAUC {sa.mean():.4f}  trees {m.gbdt[2]:>4}  {time.time() - t:.0f}s  {c}")
     res.sort(key=lambda r: -r[0])
@@ -300,6 +305,9 @@ def main():
     ap.add_argument("--parallel", action="store_true", help="fit the libraries at the same time (H100)")
     ap.add_argument("--device", default="gpu", choices=["gpu", "cpu"])
     ap.add_argument("--require-gpu", action="store_true", help="stop if any library trained on the CPU")
+    ap.add_argument("--test-hist", choices=["auto", "train", "all"], default="auto",
+                    help="test histories: train = training-period clicks only (serving-like), all = also earlier "
+                         "test events' clicks (optimistic), auto = train for the organisers' format, all for Phase 1")
     ap.add_argument("--sanity", action="store_true",
                     help="also run the leak and history controls (see sanity()); Phase 2 format only")
     ap.add_argument("--tune", type=int, default=0, metavar="N",
@@ -317,6 +325,8 @@ def main():
     t0 = time.time()
 
     rows, ukeys, ikeys, cat, fmt = load(a.data)
+    a.query_hist = a.test_hist == "all" or (a.test_hist == "auto" and fmt == "phase1")
+    _log(f"test histories: {'training period + earlier test events' if a.query_hist else 'training period only'}")
     lab = np.zeros(len(rows.ev_ts), bool)
     lab[rows.event[rows.clicked >= 0]] = True
     evs = np.flatnonzero(lab)
@@ -336,13 +346,21 @@ def main():
     _log(f"trained {ran} in {time.time() - t0:.0f}s")
     cpu = [lib for lib, m in models.items() if device_of(m.gbdt) != "gpu"]
     if a.require_gpu and cpu:
-        raise SystemExit(f"--require-gpu: {cpu} trained on the CPU ({ran}). LightGBM needs the CUDA build "
-                         "(toolkit/lgb_cuda.sh, then run with its python); else use --libs cat,xgb")
+        hints = []
+        if "lgb" in cpu:
+            hints.append("LightGBM needs the CUDA build (toolkit/lgb_cuda.sh, then run this script with its python)")
+        if set(cpu) & {"cat", "xgb"}:
+            hints.append(f"{sorted(set(cpu) & {'cat', 'xgb'})} found no usable GPU: check nvidia-smi and the CUDA driver "
+                         "(the log shows the library's own error)")
+        if "lgb" in cpu and not set(cpu) & {"cat", "xgb"}:
+            hints.append("or drop it: --libs cat,xgb")
+        raise SystemExit(f"--require-gpu: {cpu} trained on the CPU ({ran}). " + "; ".join(hints))
     if len(libs) > 1 and not a.no_blend:
         models["blend"] = blend(models, libs)
 
-    # held-out histories: training labels + the test events' history field, never the test labels
-    clicks, negs = offer.logs_from_rows(tr, te)
+    # held-out histories: training labels (+ the test events' own history field with --test-hist all), never the
+    # test labels themselves
+    clicks, negs = offer.logs_from_rows(tr, te if a.query_hist else None)
     hs = offer.histories_from_logs(clicks, negs, te.ev_user, te.ev_ts)
     S, Y = slates(te)
     ok = S >= 0
@@ -380,7 +398,8 @@ def main():
                         int(R[final]["hit"][k])] + [ikeys[r["pick"][k]] if r["pick"][k] >= 0 else "" for r in R.values()])
 
     lines = [f"\n== {a.data} ({fmt}), train {len(tr.ev_ts):,} / test {len(te.ev_ts):,} events, "
-             f"{len(one):,} one-click test slates, {len(fe):,} test users; fitted {ran}",
+             f"{len(one):,} one-click test slates, {len(fe):,} test users; fitted {ran}; test histories: "
+             f"{'train + earlier test events (optimistic)' if a.query_hist else 'training period only (serving-like)'}",
              f"{'model':<8}{'AUC':>8}{'slateAUC':>10}{'top-1':>8}{'offer hit':>11}"]
     for n, r in R.items():
         lines.append(f"{n:<8}{r['auc']:>8.4f}{r['wauc']:>10.4f}{r['top1'].mean():>8.4f}{r['hit'].mean():>11.4f}")

@@ -29,3 +29,8 @@ Run exactly as planned (`--tune 20 --device cpu`, seed 0, round-1 release from m
   within 0.002 of each other, and the gain did not carry over from 7 Jan to 8 Jan.
 - Top features: item_ctr, item_clk_share, item_imp_share (item appeal), as for LightGBM.
 - Log: `catboost_run.py` stdout; this file is the record.
+
+Note (2026-11-14 17:28 UTC): this run used catboost_run's test histories as they were then: training period +
+earlier test events' clicks (now `--test-hist all`). The default for the organisers' format is now training period only
+(serving-like). On round 1 the two differ by 0.0002 within-slate AUC (0.6702 vs 0.6700), so the verdict stands; rerun with
+`--test-hist all` to reproduce the numbers above exactly.
