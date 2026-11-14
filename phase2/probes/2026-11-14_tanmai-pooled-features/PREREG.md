@@ -33,3 +33,15 @@ Splits: `8020` (last 20 % of events by time) and `day13` (test = 13 Jan). Seeds 
 Anchor check: base must reproduce Mithil's lgb slateAUC (0.7742 on 8020 / 0.8125 on day13 at seed 0) within ±0.003,
 else the run is void. Three variants are tested; condition 2 guards against a chance pass.
 PASS → report on #123 / to Luka as a build-setting candidate (needs a build switch + check_local before shipping).
+
+## Amendment before any run (after Mithil's review on PR #136; no variant has been run)
+- **Split `day13` dropped as a pass condition.** Its permuted-item-id control came out at 0.550 in Mithil's
+  `pooled_replicates.out` (cause unknown), so a pass there could partly be that artefact.
+- **Split B is now Mithil's: fit on events before 11 Jan 00:00 UTC, test on 11 Jan** (his control 0.479–0.506;
+  definition in `phase2/probes/2026-11-14_lanea_auc/PREREG.md` on `claude/blissful-hawking-vw73z7`).
+  Split A stays `8020`.
+- **Permuted control added to the bar:** for each split, the permuted-item-id control (as in `pooled.py`) must be
+  within 0.5 ± 0.02; if not, that split's result is reported but can't pass.
+- `day13` is still run and reported for comparison with Mithil's numbers, but doesn't count.
+- No overlap with Mithil's executor (decayed click count, "is most-clicked" flag); `whole` / `skip` stay ours.
+Everything else (variants, metric, anchor, seeds, conditions 1–3 applied to splits A and B) is unchanged.
