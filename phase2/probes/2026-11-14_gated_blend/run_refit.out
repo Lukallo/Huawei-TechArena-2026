@@ -1,0 +1,8 @@
+clicked test slates 4,982, users 2,997; LightGBM refit (#109)
+user-bin share of slates (fit-period clicks 0 | 1-2 | 3-5 | 6+): [0.019 0.16  0.531 0.29 ]
+lgb     slateAUC 0.6639  slate_acc 0.5062 | vs ctr: AUC -0.0056+-0.0023 (z -2.4) acc -0.0046+-0.0035 (z -1.3)
+ctr     slateAUC 0.6696  slate_acc 0.5108 | vs lgb: AUC +0.0056+-0.0023 (z +2.4) acc +0.0046+-0.0035 (z +1.3)
+global  slateAUC 0.6686  slate_acc 0.5108 | vs lgb: AUC +0.0046+-0.0020 (z +2.3) acc +0.0046+-0.0030 (z +1.5) | vs ctr: AUC -0.0010+-0.0010 (z -1.0) acc +0.0000+-0.0015 (z +0.0)  w(CTR) [0.74]
+user    slateAUC 0.6686  slate_acc 0.5106 | vs lgb: AUC +0.0046+-0.0018 (z +2.6) acc +0.0044+-0.0026 (z +1.7) | vs ctr: AUC -0.0010+-0.0013 (z -0.8) acc -0.0002+-0.0021 (z -0.1)  w(CTR) [0.82, 0.48, 0.53, 0.64]
+item    slateAUC 0.6692  slate_acc 0.5149 | vs lgb: AUC +0.0052+-0.0020 (z +2.6) acc +0.0086+-0.0028 (z +3.1) | vs ctr: AUC -0.0004+-0.0017 (z -0.2) acc +0.0040+-0.0027 (z +1.5)  w(CTR) [0.57, 0.37, 0.49, 0.44]
+both    slateAUC 0.6665  slate_acc 0.5078 | vs lgb: AUC +0.0026+-0.0020 (z +1.3) acc +0.0016+-0.0029 (z +0.5) | vs ctr: AUC -0.0030+-0.0018 (z -1.6) acc -0.0030+-0.0030 (z -1.0)  w(CTR) [0.49, 0.31, 0.49, 0.29, 0.64, 0.6, 0.46, 0.37, 0.64, 0.39, 0.52, 0.72, 0.56, 0.35, 0.64, 0.18]
