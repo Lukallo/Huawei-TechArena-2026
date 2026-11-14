@@ -37,6 +37,11 @@ PASS only if all hold:
 Six variants are tested, so one false pass at seed 0 is plausible by chance; condition 2 is the guard. A PASS is
 reported as a [lever] issue (default-off setting, independent review needed). Anything else is reported, not shipped.
 
+## Amendment before any run (same session, no results seen)
+Split B changed to **fit on 6 Jan, test on 7 Jan clicked slates with history**. The 8 Jan cut (1736294400) is only
+113 s from split A's cut (1736294513), so "A and B" would be nearly the same test. 6→7 Jan is a genuinely different
+period (Adarsh's run 2 used it). Everything else unchanged.
+
 ## Not in scope
 Training-split fractions and refit_all (Adarsh's 14:59 sweep), CTR features (#89/#91), objectives (lambdarank DEAD),
 CatBoost (#68).
