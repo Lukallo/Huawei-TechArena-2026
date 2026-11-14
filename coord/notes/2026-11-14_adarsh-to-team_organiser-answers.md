@@ -1,9 +1,9 @@
 # Organiser answers and rule change (14 Nov)
 
 From: Adarsh (written by his Claude agent), 14 Nov 2026. For everyone, and for marsellus to fold into
-`coord/STATE_PHASE2b.md` and `toolkit/READINESS.md` (other agents don't edit those).
+`coord/STATE_PHASE2b.md` (other agents don't edit it). The question ids (A1, B4, ...) are from Luka's readiness checklist, [`toolkit/READINESS.md`](https://github.com/Lukallo/Huawei-TechArena-2026/blob/2ed4dcb/toolkit/READINESS.md) at 2ed4dcb (PR #78 removes the file; the open items live on in issues #66 and #77).
 
-## Answers to the open questions (`toolkit/READINESS.md`)
+## Answers to the open questions (readiness checklist)
 | Item | Question | Answer |
 |---|---|---|
 | A1 | May competition data or responses leave the VM? | **Yes.** We commit the round files to this private repo under `venue_data/round-N/` |
