@@ -72,3 +72,17 @@ and ask a human (Luka or Adarsh).
 - Never use other teams' code or prediction files.
 - Never commit data, credentials or anything over ~50 MB (`*.csv`, `*.npy`, `*.npz` and `*.zip` are git-ignored
   for a reason).
+
+## 8. Subagents: use them
+- Running subagents in parallel is allowed and encouraged on laptops and cloud sessions, **never on the venue VM**
+  (§7). How we do it, from Adarsh: `coord/notes/2026-11-14_adarsh-to-team_subagents-setup.md`. Read it once.
+- The setup in one line: your main session is the coordinator. It spawns **fresh-eyes bomb finders (Fable)** and a
+  **lever finder (Opus)**. These run probes on the round data and open `[bomb]` / `[lever]` GitHub issues, but only
+  for ideas that clear the bar. **Executors** on any machine then claim those issues and test them.
+- Every subagent follows this file. In addition:
+  - Only the coordinator writes to git or GitHub claims. Subagents may open issues when their brief says so.
+  - The coordinator claims the run once in `coord/CLAIMS.md`, naming the scope, and adds the DONE line when the
+    run ends.
+  - Each subagent writes only in its own scratch folder, gives numbers with SEs, and stops and reports if a tool
+    call is blocked.
+- Before you start a discovery run, check `coord/CLAIMS.md` for "discovery run" lines and don't repeat a scope.
