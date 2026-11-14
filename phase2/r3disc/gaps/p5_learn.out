@@ -1,0 +1,56 @@
+=== A) realised round 2, history = feedback; GBM trained on the other user half
+test half 0: rows 14608, mode2 LB 47.30
+                      GBM margin 0 on  91.0  win|on  54.67  LB  49.74  dLB  +2.44 (0.92)  differs  45.7%, of which on-slate  80.3%: rule  39.1 vs mode  23.9
+                   GBM margin 0.03 on  92.8  win|on  54.10  LB  50.20  dLB  +2.90 (0.84)  differs  38.7%, of which on-slate  81.4%: rule  39.8 vs mode  22.9
+                   GBM margin 0.06 on  94.9  win|on  53.57  LB  50.81  dLB  +3.50 (0.79)  differs  33.1%, of which on-slate  84.4%: rule  40.7 vs mode  22.1
+                    GBM margin 0.1 on  97.2  win|on  52.72  LB  51.24  dLB  +3.94 (0.72)  differs  25.7%, of which on-slate  89.0%: rule  42.1 vs mode  20.7
+                      n - 0.1*miss on  99.9  win|on  52.54  LB  52.48  dLB  +5.18 (0.59)  differs  20.5%, of which on-slate  99.4%: rule  43.8 vs mode  18.3
+                      n - 0.2*miss on  98.9  win|on  53.11  LB  52.55  dLB  +5.24 (0.77)  differs  32.3%, of which on-slate  96.7%: rule  40.3 vs mode  22.0
+      h2h: n + (beat-lost vs mode) on  99.8  win|on  49.70  LB  49.62  dLB  +2.32 (0.42)  differs  10.5%, of which on-slate  98.6%: rule  41.2 vs mode  18.5
+                  n/(1+0.25*since) on  98.8  win|on  51.67  LB  51.04  dLB  +3.74 (0.61)  differs  20.5%, of which on-slate  94.1%: rule  41.7 vs mode  20.3
+                    n - 0.25*skips on  99.7  win|on  49.19  LB  49.03  dLB  +1.73 (0.39)  differs   9.8%, of which on-slate  96.7%: rule  40.3 vs mode  21.0
+test half 1: rows 14663, mode2 LB 46.79
+                      GBM margin 0 on  93.0  win|on  53.61  LB  49.86  dLB  +3.07 (0.75)  differs  37.3%, of which on-slate  81.2%: rule  40.3 vs mode  23.2
+                   GBM margin 0.03 on  94.3  win|on  53.18  LB  50.13  dLB  +3.34 (0.70)  differs  32.5%, of which on-slate  82.4%: rule  40.8 vs mode  22.4
+                   GBM margin 0.06 on  95.7  win|on  52.31  LB  50.05  dLB  +3.26 (0.64)  differs  28.0%, of which on-slate  84.6%: rule  40.3 vs mode  21.9
+                    GBM margin 0.1 on  97.2  win|on  51.74  LB  50.27  dLB  +3.48 (0.58)  differs  21.7%, of which on-slate  86.9%: rule  42.2 vs mode  20.7
+                      n - 0.1*miss on  99.9  win|on  50.98  LB  50.92  dLB  +4.13 (0.53)  differs  18.0%, of which on-slate  99.4%: rule  41.2 vs mode  18.0
+                      n - 0.2*miss on  99.1  win|on  52.43  LB  51.99  dLB  +5.20 (0.66)  differs  28.5%, of which on-slate  97.0%: rule  40.7 vs mode  20.6
+      h2h: n + (beat-lost vs mode) on 100.0  win|on  48.71  LB  48.69  dLB  +1.90 (0.35)  differs   7.8%, of which on-slate  99.4%: rule  39.4 vs mode  15.1
+                  n/(1+0.25*since) on  98.9  win|on  49.51  LB  48.95  dLB  +2.16 (0.54)  differs  19.1%, of which on-slate  94.1%: rule  35.3 vs mode  20.8
+                    n - 0.25*skips on  99.7  win|on  48.90  LB  48.77  dLB  +1.98 (0.34)  differs   7.9%, of which on-slate  96.6%: rule  44.0 vs mode  17.7
+
+=== B) transfer (round-3 procedure inside round 2)
+T = day 1: train rows 7106 (days < T, hist = feedback), test warm rows 24548 (hist = feedback + r2 < T), mode2 LB 58.41
+            GBM(transfer) margin 0 on  92.9  win|on  61.08  LB  56.76  dLB  -1.65 (0.58)  differs  33.2%, of which on-slate  80.0%: rule  40.1 vs mode  35.2
+         GBM(transfer) margin 0.03 on  93.7  win|on  61.24  LB  57.40  dLB  -1.01 (0.54)  differs  30.3%, of which on-slate  80.7%: rule  40.8 vs mode  34.5
+         GBM(transfer) margin 0.06 on  94.4  win|on  61.16  LB  57.72  dLB  -0.68 (0.53)  differs  27.0%, of which on-slate  80.9%: rule  41.6 vs mode  34.6
+          GBM(transfer) margin 0.1 on  96.0  win|on  61.03  LB  58.56  dLB  +0.15 (0.49)  differs  22.9%, of which on-slate  84.3%: rule  42.5 vs mode  33.9
+    GBM in-regime cross-half m0.03 on  94.7  LB  59.90  dLB  +1.50 (0.43)   [not available a priori: reference only]
+                      n - 0.1*miss on  97.9  win|on  61.60  LB  60.34  dLB  +1.93 (0.38)  differs  13.6%, of which on-slate  88.1%: rule  47.2 vs mode  26.6
+                      n - 0.2*miss on  96.9  win|on  62.47  LB  60.56  dLB  +2.15 (0.43)  differs  20.8%, of which on-slate  87.3%: rule  45.6 vs mode  27.9
+      h2h: n + (beat-lost vs mode) on  99.0  win|on  61.16  LB  60.52  dLB  +2.11 (0.32)  differs  11.5%, of which on-slate  95.0%: rule  48.6 vs mode  26.8
+                  n/(1+0.25*since) on  97.5  win|on  61.62  LB  60.06  dLB  +1.65 (0.39)  differs  14.7%, of which on-slate  85.9%: rule  47.1 vs mode  27.4
+                    n - 0.25*skips on  98.3  win|on  60.74  LB  59.72  dLB  +1.32 (0.30)  differs   9.1%, of which on-slate  86.4%: rule  47.3 vs mode  25.8
+T = day 2: train rows 12933 (days < T, hist = feedback), test warm rows 18306 (hist = feedback + r2 < T), mode2 LB 64.12
+            GBM(transfer) margin 0 on  91.7  win|on  67.33  LB  61.72  dLB  -2.40 (0.45)  differs  23.9%, of which on-slate  67.1%: rule  43.2 vs mode  35.0
+         GBM(transfer) margin 0.03 on  92.7  win|on  67.17  LB  62.27  dLB  -1.85 (0.42)  differs  20.7%, of which on-slate  67.1%: rule  43.9 vs mode  34.0
+         GBM(transfer) margin 0.06 on  93.9  win|on  67.07  LB  62.97  dLB  -1.14 (0.40)  differs  17.5%, of which on-slate  67.8%: rule  45.6 vs mode  32.5
+          GBM(transfer) margin 0.1 on  95.3  win|on  66.84  LB  63.72  dLB  -0.39 (0.36)  differs  14.1%, of which on-slate  70.4%: rule  48.1 vs mode  31.4
+    GBM in-regime cross-half m0.03 on  94.8  LB  64.22  dLB  +0.11 (0.39)   [not available a priori: reference only]
+                      n - 0.1*miss on  98.5  win|on  65.78  LB  64.82  dLB  +0.70 (0.30)  differs   9.9%, of which on-slate  90.3%: rule  43.3 vs mode  31.1
+                      n - 0.2*miss on  97.0  win|on  66.47  LB  64.48  dLB  +0.36 (0.40)  differs  16.6%, of which on-slate  84.8%: rule  44.0 vs mode  33.0
+      h2h: n + (beat-lost vs mode) on  98.8  win|on  65.60  LB  64.84  dLB  +0.72 (0.27)  differs   8.9%, of which on-slate  92.3%: rule  44.2 vs mode  31.6
+                  n/(1+0.25*since) on  97.8  win|on  66.11  LB  64.65  dLB  +0.54 (0.33)  differs  11.5%, of which on-slate  84.9%: rule  43.9 vs mode  30.5
+                    n - 0.25*skips on  98.6  win|on  65.70  LB  64.79  dLB  +0.68 (0.25)  differs   7.8%, of which on-slate  88.6%: rule  43.9 vs mode  29.2
+T = day 3: train rows 18521 (days < T, hist = feedback), test warm rows 12076 (hist = feedback + r2 < T), mode2 LB 66.67
+            GBM(transfer) margin 0 on  91.5  win|on  70.09  LB  64.17  dLB  -2.50 (0.49)  differs  20.6%, of which on-slate  62.0%: rule  45.6 vs mode  35.0
+         GBM(transfer) margin 0.03 on  92.9  win|on  69.81  LB  64.86  dLB  -1.81 (0.43)  differs  17.6%, of which on-slate  63.2%: rule  46.7 vs mode  34.6
+         GBM(transfer) margin 0.06 on  93.7  win|on  69.66  LB  65.29  dLB  -1.38 (0.41)  differs  15.4%, of which on-slate  63.4%: rule  47.5 vs mode  33.6
+          GBM(transfer) margin 0.1 on  94.8  win|on  69.65  LB  66.04  dLB  -0.63 (0.37)  differs  12.5%, of which on-slate  63.7%: rule  50.8 vs mode  31.2
+    GBM in-regime cross-half m0.03 on  95.4  LB  66.50  dLB  -0.17 (0.35)   [not available a priori: reference only]
+                      n - 0.1*miss on  98.6  win|on  67.78  LB  66.80  dLB  +0.13 (0.31)  differs   8.1%, of which on-slate  90.1%: rule  42.6 vs mode  36.3
+                      n - 0.2*miss on  96.8  win|on  68.55  LB  66.34  dLB  -0.33 (0.41)  differs  14.2%, of which on-slate  81.8%: rule  43.1 vs mode  35.8
+      h2h: n + (beat-lost vs mode) on  98.7  win|on  68.26  LB  67.38  dLB  +0.71 (0.31)  differs   7.9%, of which on-slate  92.0%: rule  47.5 vs mode  32.2
+                  n/(1+0.25*since) on  98.0  win|on  68.80  LB  67.39  dLB  +0.72 (0.30)  differs   8.9%, of which on-slate  84.3%: rule  48.0 vs mode  29.2
+                    n - 0.25*skips on  98.6  win|on  67.66  LB  66.73  dLB  +0.06 (0.28)  differs   6.6%, of which on-slate  88.8%: rule  42.3 vs mode  34.9

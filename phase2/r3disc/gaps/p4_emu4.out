@@ -1,0 +1,7 @@
+
+######## EMULATION T = day 4: test clicked rows 6023, segments {'warm': 5957, 'nopast': 66}
+WARM emu T=4; rows 5957; base mode2 (n, recent): on 99.0%  LB 67.67. dLB = rule LB - base LB in points of this subset (off-slate = loss)
+                            rule    on%  win|on     LB    dLB    se  dLB h0  dLB h1 differs%  where differs: on-slate%, rule vs base win on those
+               mode2 (n, recent)   99.0   68.33  67.67  +0.00  0.00   +0.00   +0.00      0.0   on   0.0%  rule   0.0 vs base   0.0
+                    n - 0.1*miss   98.2   69.52  68.27  +0.60  0.39   +0.47   +0.74      7.2   on  88.3%  rule  47.6 vs base  31.5
+    h2h: n + (beat-lost vs mode)   98.5   69.89  68.81  +1.14  0.40   +0.64   +1.65      7.2   on  92.0%  rule  52.2 vs base  29.8

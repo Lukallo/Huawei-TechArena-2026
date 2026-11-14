@@ -1,0 +1,99 @@
+
+=== realised: warm clicked rows 29271 of 33934; mode2 on 100.0% LB 47.05
+                                   mode2 on 100.0 LB  47.05 dLB +0.00 (0.00) halves +0.00/+0.00 EST +0.00 differs  0.0% on   0.0%:  0.0 vs  0.0
+                         A  n - 0.1*miss on  99.9 LB  51.70 dLB +4.65 (0.39) halves +5.18/+4.13 EST +4.69 differs 19.2% on  99.4%: 42.5 vs 18.2
+                         A2 n - 0.2*miss on  99.0 LB  52.27 dLB +5.22 (0.50) halves +5.24/+5.20 EST +5.53 differs 30.4% on  96.8%: 40.5 vs 21.4
+                              B  n + h2h on  99.9 LB  49.15 dLB +2.11 (0.26) halves +2.32/+1.90 EST +2.14 differs  9.2% on  98.9%: 40.5 vs 17.0
+                     C  n/(1+0.25*since) on  98.8 LB  49.99 dLB +2.95 (0.41) halves +3.74/+2.16 EST +3.31 differs 19.8% on  94.1%: 38.6 vs 20.5
+         D  (n - 0.1*miss)/(1+0.1*since) on  99.8 LB  51.86 dLB +4.81 (0.42) halves +5.18/+4.44 EST +4.88 differs 22.6% on  99.1%: 41.0 vs 19.4
+                   E  n + h2h - 0.1*miss on  98.9 LB  51.67 dLB +4.62 (0.45) halves +4.95/+4.30 EST +4.99 differs 26.6% on  95.8%: 40.3 vs 20.8
+               F  n + 0.5*h2h - 0.1*miss on  99.9 LB  51.72 dLB +4.67 (0.40) halves +5.18/+4.17 EST +4.71 differs 20.2% on  99.4%: 42.0 vs 18.7
+              G  (n + h2h)/(1+0.1*since) on  99.6 LB  50.77 dLB +3.72 (0.38) halves +3.91/+3.54 EST +3.85 differs 19.1% on  97.9%: 39.9 vs 19.3
+   H  (n + h2h - 0.1*miss)/(1+0.1*since) on  98.5 LB  51.79 dLB +4.75 (0.48) halves +5.13/+4.36 EST +5.24 differs 29.7% on  94.8%: 40.2 vs 21.3
+           I  n - 0.1*skips - 0.05*blank on  99.9 LB  48.83 dLB +1.79 (0.24) halves +2.05/+1.52 EST +1.81 differs  8.5% on  99.2%: 39.3 vs 18.0
+                       J  n - 0.25*skips on  99.7 LB  48.90 dLB +1.86 (0.26) halves +1.73/+1.98 EST +1.95 differs  8.8% on  96.7%: 41.9 vs 19.5
+                 K  n + h2h - 0.25*skips on  99.3 LB  50.02 dLB +2.98 (0.36) halves +3.11/+2.84 EST +3.21 differs 17.6% on  95.9%: 39.9 vs 21.1
+
+=== emu T=1: warm clicked rows 24548 of 25410; mode2 on 99.5% LB 58.41
+                                   mode2 on  99.5 LB  58.41 dLB +0.00 (0.00) halves +0.00/+0.00 EST +0.00 differs  0.0% on   0.0%:  0.0 vs  0.0
+                         A  n - 0.1*miss on  97.9 LB  60.34 dLB +1.93 (0.38) halves +1.99/+1.87 EST +2.54 differs 13.6% on  88.1%: 47.2 vs 26.6
+                         A2 n - 0.2*miss on  96.9 LB  60.56 dLB +2.15 (0.43) halves +1.90/+2.40 EST +3.11 differs 20.8% on  87.3%: 45.6 vs 27.9
+                              B  n + h2h on  99.0 LB  60.52 dLB +2.11 (0.32) halves +1.79/+2.44 EST +2.34 differs 11.5% on  95.0%: 48.6 vs 26.8
+                     C  n/(1+0.25*since) on  97.5 LB  60.06 dLB +1.65 (0.39) halves +1.88/+1.41 EST +2.43 differs 14.7% on  85.9%: 47.1 vs 27.4
+         D  (n - 0.1*miss)/(1+0.1*since) on  97.6 LB  60.63 dLB +2.22 (0.41) halves +2.14/+2.31 EST +2.98 differs 15.8% on  87.5%: 48.0 vs 26.6
+                   E  n + h2h - 0.1*miss on  97.4 LB  60.82 dLB +2.41 (0.45) halves +2.34/+2.49 EST +3.23 differs 20.6% on  89.3%: 46.4 vs 28.1
+               F  n + 0.5*h2h - 0.1*miss on  97.9 LB  60.91 dLB +2.50 (0.41) halves +2.53/+2.46 EST +3.12 differs 16.3% on  89.9%: 47.8 vs 26.4
+              G  (n + h2h)/(1+0.1*since) on  97.7 LB  60.74 dLB +2.33 (0.39) halves +2.15/+2.51 EST +3.03 differs 17.0% on  89.2%: 47.6 vs 27.1
+   H  (n + h2h - 0.1*miss)/(1+0.1*since) on  96.9 LB  60.75 dLB +2.34 (0.47) halves +2.15/+2.53 EST +3.34 differs 22.0% on  87.9%: 46.8 vs 28.3
+           I  n - 0.1*skips - 0.05*blank on  98.0 LB  59.19 dLB +0.79 (0.25) halves +1.24/+0.33 EST +1.39 differs  6.6% on  76.3%: 48.5 vs 23.8
+                       J  n - 0.25*skips on  98.3 LB  59.72 dLB +1.32 (0.30) halves +1.25/+1.38 EST +1.79 differs  9.1% on  86.4%: 47.3 vs 25.8
+                 K  n + h2h - 0.25*skips on  97.8 LB  60.71 dLB +2.30 (0.39) halves +2.29/+2.31 EST +2.96 differs 17.7% on  90.0%: 46.5 vs 27.5
+   winner class %: {'mode': 58.4, 'other past click': 35.8, 'seen, never clicked': 4.0, 'never shown to user': 1.8}
+   by top-click margin: share %, mode win %: {0: (17.8, np.float64(39.3)), 1: (29.1, np.float64(47.2)), 2: (17.8, np.float64(57.1)), 3: (10.0, np.float64(64.1)), 4: (6.5, np.float64(74.1)), 5: (18.9, np.float64(86.5))}
+
+=== emu T=2: warm clicked rows 18306 of 18597; mode2 on 99.5% LB 64.12
+                                   mode2 on  99.5 LB  64.12 dLB +0.00 (0.00) halves +0.00/+0.00 EST +0.00 differs  0.0% on   0.0%:  0.0 vs  0.0
+                         A  n - 0.1*miss on  98.5 LB  64.82 dLB +0.70 (0.30) halves +0.94/+0.47 EST +1.04 differs  9.9% on  90.3%: 43.3 vs 31.1
+                         A2 n - 0.2*miss on  97.0 LB  64.48 dLB +0.36 (0.40) halves +0.32/+0.41 EST +1.25 differs 16.6% on  84.8%: 44.0 vs 33.0
+                              B  n + h2h on  98.8 LB  64.84 dLB +0.72 (0.27) halves +0.67/+0.77 EST +0.96 differs  8.9% on  92.3%: 44.2 vs 31.6
+                     C  n/(1+0.25*since) on  97.8 LB  64.65 dLB +0.54 (0.33) halves +0.23/+0.84 EST +1.14 differs 11.5% on  84.9%: 43.9 vs 30.5
+         D  (n - 0.1*miss)/(1+0.1*since) on  97.7 LB  65.01 dLB +0.90 (0.33) halves +1.06/+0.73 EST +1.55 differs 11.7% on  84.8%: 46.3 vs 29.2
+                   E  n + h2h - 0.1*miss on  97.6 LB  64.66 dLB +0.54 (0.36) halves +0.41/+0.67 EST +1.19 differs 15.7% on  88.1%: 43.3 vs 32.9
+               F  n + 0.5*h2h - 0.1*miss on  98.2 LB  65.12 dLB +1.01 (0.32) halves +1.06/+0.95 EST +1.47 differs 12.3% on  89.5%: 45.0 vs 30.5
+              G  (n + h2h)/(1+0.1*since) on  98.1 LB  64.68 dLB +0.57 (0.33) halves +0.36/+0.78 EST +1.07 differs 12.3% on  88.2%: 43.0 vs 31.4
+   H  (n + h2h - 0.1*miss)/(1+0.1*since) on  96.9 LB  64.35 dLB +0.23 (0.37) halves +0.05/+0.41 EST +1.15 differs 16.5% on  83.9%: 43.5 vs 32.2
+           I  n - 0.1*skips - 0.05*blank on  98.4 LB  64.50 dLB +0.38 (0.23) halves +0.51/+0.25 EST +0.78 differs  5.8% on  81.1%: 45.5 vs 29.7
+                       J  n - 0.25*skips on  98.6 LB  64.79 dLB +0.68 (0.25) halves +0.70/+0.66 EST +0.99 differs  7.8% on  88.6%: 43.9 vs 29.2
+                 K  n + h2h - 0.25*skips on  98.0 LB  64.64 dLB +0.52 (0.32) halves +0.44/+0.61 EST +1.03 differs 14.0% on  89.4%: 42.6 vs 32.2
+   winner class %: {'mode': 64.1, 'other past click': 31.6, 'seen, never clicked': 3.0, 'never shown to user': 1.2}
+   by top-click margin: share %, mode win %: {0: (14.4, np.float64(43.6)), 1: (22.3, np.float64(46.5)), 2: (16.2, np.float64(59.7)), 3: (12.3, np.float64(68.4)), 4: (9.1, np.float64(73.5)), 5: (25.6, np.float64(88.4))}
+
+=== emu T=3: warm clicked rows 12076 of 12187; mode2 on 99.3% LB 66.67
+                                   mode2 on  99.3 LB  66.67 dLB +0.00 (0.00) halves +0.00/+0.00 EST +0.00 differs  0.0% on   0.0%:  0.0 vs  0.0
+                         A  n - 0.1*miss on  98.6 LB  66.80 dLB +0.13 (0.31) halves -0.13/+0.40 EST +0.41 differs  8.1% on  90.1%: 42.6 vs 36.3
+                         A2 n - 0.2*miss on  96.8 LB  66.34 dLB -0.33 (0.41) halves -1.06/+0.40 EST +0.56 differs 14.2% on  81.8%: 43.1 vs 35.8
+                              B  n + h2h on  98.7 LB  67.38 dLB +0.71 (0.31) halves +0.12/+1.31 EST +0.95 differs  7.9% on  92.0%: 47.5 vs 32.2
+                     C  n/(1+0.25*since) on  98.0 LB  67.39 dLB +0.72 (0.30) halves +0.71/+0.73 EST +1.26 differs  8.9% on  84.3%: 48.0 vs 29.2
+         D  (n - 0.1*miss)/(1+0.1*since) on  97.7 LB  67.31 dLB +0.64 (0.32) halves +0.35/+0.93 EST +1.27 differs  9.5% on  82.7%: 48.3 vs 30.3
+                   E  n + h2h - 0.1*miss on  97.6 LB  66.79 dLB +0.12 (0.38) halves -0.70/+0.94 EST +0.73 differs 13.3% on  87.2%: 44.4 vs 35.7
+               F  n + 0.5*h2h - 0.1*miss on  98.0 LB  67.08 dLB +0.41 (0.35) halves -0.30/+1.11 EST +0.89 differs 10.9% on  87.9%: 45.7 vs 34.4
+              G  (n + h2h)/(1+0.1*since) on  98.0 LB  67.59 dLB +0.92 (0.33) halves +0.40/+1.44 EST +1.46 differs 10.0% on  86.5%: 49.7 vs 30.4
+   H  (n + h2h - 0.1*miss)/(1+0.1*since) on  96.8 LB  66.64 dLB -0.03 (0.39) halves -0.73/+0.66 EST +0.89 differs 14.5% on  82.5%: 45.7 vs 34.4
+           I  n - 0.1*skips - 0.05*blank on  98.8 LB  66.79 dLB +0.12 (0.26) halves +0.13/+0.10 EST +0.32 differs  4.5% on  86.7%: 42.9 vs 33.9
+                       J  n - 0.25*skips on  98.6 LB  66.73 dLB +0.06 (0.28) halves -0.27/+0.38 EST +0.31 differs  6.6% on  88.8%: 42.3 vs 34.9
+                 K  n + h2h - 0.25*skips on  98.0 LB  66.88 dLB +0.22 (0.37) halves -0.61/+1.04 EST +0.69 differs 12.0% on  88.7%: 43.8 vs 34.6
+   winner class %: {'mode': 66.7, 'other past click': 29.9, 'seen, never clicked': 2.5, 'never shown to user': 0.9}
+   by top-click margin: share %, mode win %: {0: (11.2, np.float64(41.7)), 1: (17.6, np.float64(46.6)), 2: (15.0, np.float64(56.9)), 3: (11.1, np.float64(64.0)), 4: (9.4, np.float64(70.8)), 5: (35.6, np.float64(88.3))}
+
+=== emu T=4: warm clicked rows 5957 of 6023; mode2 on 99.0% LB 67.67
+                                   mode2 on  99.0 LB  67.67 dLB +0.00 (0.00) halves +0.00/+0.00 EST +0.00 differs  0.0% on   0.0%:  0.0 vs  0.0
+                         A  n - 0.1*miss on  98.2 LB  68.27 dLB +0.60 (0.39) halves +0.47/+0.74 EST +0.92 differs  7.2% on  88.3%: 47.6 vs 31.5
+                         A2 n - 0.2*miss on  96.5 LB  67.99 dLB +0.32 (0.49) halves -0.03/+0.67 EST +1.32 differs 12.5% on  79.5%: 48.8 vs 32.0
+                              B  n + h2h on  98.5 LB  68.81 dLB +1.14 (0.40) halves +0.64/+1.65 EST +1.38 differs  7.2% on  92.0%: 52.2 vs 29.8
+                     C  n/(1+0.25*since) on  97.7 LB  67.97 dLB +0.30 (0.46) halves -0.03/+0.64 EST +0.80 differs 10.4% on  87.1%: 46.3 vs 34.8
+         D  (n - 0.1*miss)/(1+0.1*since) on  97.4 LB  68.79 dLB +1.12 (0.40) halves +1.04/+1.21 EST +1.85 differs  8.2% on  80.2%: 55.3 vs 24.4
+                   E  n + h2h - 0.1*miss on  97.5 LB  68.54 dLB +0.87 (0.50) halves +0.90/+0.84 EST +1.48 differs 11.6% on  86.9%: 49.5 vs 32.4
+               F  n + 0.5*h2h - 0.1*miss on  97.8 LB  68.39 dLB +0.72 (0.45) halves +0.57/+0.88 EST +1.22 differs  9.4% on  86.7%: 49.3 vs 31.6
+              G  (n + h2h)/(1+0.1*since) on  97.9 LB  68.98 dLB +1.31 (0.44) halves +1.04/+1.58 EST +1.79 differs  8.7% on  86.9%: 52.9 vs 27.1
+   H  (n + h2h - 0.1*miss)/(1+0.1*since) on  96.6 LB  68.47 dLB +0.81 (0.52) halves +0.70/+0.91 EST +1.83 differs 12.0% on  79.7%: 52.5 vs 29.7
+           I  n - 0.1*skips - 0.05*blank on  98.6 LB  68.04 dLB +0.37 (0.29) halves +0.10/+0.64 EST +0.54 differs  3.9% on  88.5%: 48.1 vs 30.8
+                       J  n - 0.25*skips on  98.5 LB  68.42 dLB +0.76 (0.35) halves +0.23/+1.28 EST +0.96 differs  5.7% on  90.9%: 49.8 vs 29.3
+                 K  n + h2h - 0.25*skips on  97.8 LB  68.41 dLB +0.74 (0.48) halves +0.20/+1.28 EST +1.22 differs 10.2% on  87.8%: 48.6 vs 31.6
+   winner class %: {'mode': 67.7, 'other past click': 28.8, 'seen, never clicked': 2.4, 'never shown to user': 1.1}
+   by top-click margin: share %, mode win %: {0: (8.6, np.float64(43.0)), 1: (16.2, np.float64(46.4)), 2: (12.2, np.float64(54.9)), 3: (10.5, np.float64(58.6)), 4: (8.9, np.float64(67.8)), 5: (43.6, np.float64(86.2))}
+
+=== SUMMARY dLB (se) [EST] vs mode2, warm rows; EST values off-slate picks at 0.8 x the win rate of differing on-slate picks
+                                    rule               realised                emu T=1                emu T=2                emu T=3                emu T=4
+                                   mode2 +0.00 (0.00) [+0.00] +0.00 (0.00) [+0.00] +0.00 (0.00) [+0.00] +0.00 (0.00) [+0.00] +0.00 (0.00) [+0.00]
+                         A  n - 0.1*miss +4.65 (0.39) [+4.69] +1.93 (0.38) [+2.54] +0.70 (0.30) [+1.04] +0.13 (0.31) [+0.41] +0.60 (0.39) [+0.92]
+                         A2 n - 0.2*miss +5.22 (0.50) [+5.53] +2.15 (0.43) [+3.11] +0.36 (0.40) [+1.25] -0.33 (0.41) [+0.56] +0.32 (0.49) [+1.32]
+                              B  n + h2h +2.11 (0.26) [+2.14] +2.11 (0.32) [+2.34] +0.72 (0.27) [+0.96] +0.71 (0.31) [+0.95] +1.14 (0.40) [+1.38]
+                     C  n/(1+0.25*since) +2.95 (0.41) [+3.31] +1.65 (0.39) [+2.43] +0.54 (0.33) [+1.14] +0.72 (0.30) [+1.26] +0.30 (0.46) [+0.80]
+         D  (n - 0.1*miss)/(1+0.1*since) +4.81 (0.42) [+4.88] +2.22 (0.41) [+2.98] +0.90 (0.33) [+1.55] +0.64 (0.32) [+1.27] +1.12 (0.40) [+1.85]
+                   E  n + h2h - 0.1*miss +4.62 (0.45) [+4.99] +2.41 (0.45) [+3.23] +0.54 (0.36) [+1.19] +0.12 (0.38) [+0.73] +0.87 (0.50) [+1.48]
+               F  n + 0.5*h2h - 0.1*miss +4.67 (0.40) [+4.71] +2.50 (0.41) [+3.12] +1.01 (0.32) [+1.47] +0.41 (0.35) [+0.89] +0.72 (0.45) [+1.22]
+              G  (n + h2h)/(1+0.1*since) +3.72 (0.38) [+3.85] +2.33 (0.39) [+3.03] +0.57 (0.33) [+1.07] +0.92 (0.33) [+1.46] +1.31 (0.44) [+1.79]
+   H  (n + h2h - 0.1*miss)/(1+0.1*since) +4.75 (0.48) [+5.24] +2.34 (0.47) [+3.34] +0.23 (0.37) [+1.15] -0.03 (0.39) [+0.89] +0.81 (0.52) [+1.83]
+           I  n - 0.1*skips - 0.05*blank +1.79 (0.24) [+1.81] +0.79 (0.25) [+1.39] +0.38 (0.23) [+0.78] +0.12 (0.26) [+0.32] +0.37 (0.29) [+0.54]
+                       J  n - 0.25*skips +1.86 (0.26) [+1.95] +1.32 (0.30) [+1.79] +0.68 (0.25) [+0.99] +0.06 (0.28) [+0.31] +0.76 (0.35) [+0.96]
+                 K  n + h2h - 0.25*skips +2.98 (0.36) [+3.21] +2.30 (0.39) [+2.96] +0.52 (0.32) [+1.03] +0.22 (0.37) [+0.69] +0.74 (0.48) [+1.22]

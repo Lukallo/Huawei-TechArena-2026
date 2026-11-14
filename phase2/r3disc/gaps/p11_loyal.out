@@ -1,0 +1,102 @@
+
+=== REALISED round 2 (history = feedback): warm clicked rows 29271; mode2 LB 47.05
+                             mode2 on 100.0 LB  47.05 dLB +0.00 (0.00) halves +0.00/+0.00 differs  0.0% on   0.0%:  0.0 vs  0.0
+           D (n-0.1m)/(1+0.1since) on  99.8 LB  51.92 dLB +4.88 (0.43) halves +5.22/+4.53 differs 22.9% on  99.1%: 41.1 vs 19.4
+    mode of last 3 clicks (then n) on  97.5 LB  45.93 dLB -1.12 (0.25) halves -0.88/-1.36 differs  7.9% on  68.8%: 30.9 vs 28.4
+    mode of last 5 clicks (then n) on  98.3 LB  46.30 dLB -0.75 (0.21) halves -0.53/-0.97 differs  5.4% on  69.3%: 32.2 vs 30.0
+    mode of last 8 clicks (then n) on  99.4 LB  46.64 dLB -0.41 (0.14) halves -0.10/-0.72 differs  2.6% on  76.8%: 27.3 vs 34.3
+              g0.8: decayed clicks on  98.2 LB  46.52 dLB -0.53 (0.24) halves -0.33/-0.73 differs  7.1% on  74.8%: 30.2 vs 26.6
+               g0.8: dc - 0.1*miss on  96.5 LB  50.32 dLB +3.27 (0.47) halves +3.57/+2.97 differs 29.5% on  88.1%: 38.4 vs 21.9
+             g0.8: dc/(1+0.1since) on  96.9 LB  47.98 dLB +0.94 (0.37) halves +0.96/+0.91 differs 16.5% on  81.4%: 35.9 vs 21.0
+              g0.9: decayed clicks on  99.6 LB  46.68 dLB -0.37 (0.14) halves -0.09/-0.64 differs  2.9% on  87.8%: 25.8 vs 34.1
+               g0.9: dc - 0.1*miss on  98.9 LB  51.25 dLB +4.21 (0.42) halves +4.57/+3.84 differs 22.0% on  94.8%: 40.9 vs 19.4
+             g0.9: dc/(1+0.1since) on  98.9 LB  48.83 dLB +1.78 (0.32) halves +2.05/+1.51 differs 12.2% on  90.6%: 37.5 vs 18.1
+             g0.95: decayed clicks on  99.8 LB  46.66 dLB -0.39 (0.13) halves -0.31/-0.46 differs  2.4% on  91.4%: 22.9 vs 36.5
+              g0.95: dc - 0.1*miss on  99.7 LB  51.59 dLB +4.55 (0.42) halves +5.00/+4.09 differs 19.3% on  98.7%: 42.4 vs 18.2
+            g0.95: dc/(1+0.1since) on  99.4 LB  48.81 dLB +1.77 (0.31) halves +2.03/+1.50 differs 10.9% on  94.8%: 38.0 vs 18.8
+       0.5*n + 0.5*g0.9 - 0.1*miss on  99.9 LB  51.61 dLB +4.57 (0.42) halves +4.99/+4.15 differs 19.1% on  99.4%: 42.2 vs 17.9
+
+=== EMULATION T = day 1: warm clicked rows 24548; mode2 LB 58.41
+                             mode2 on  99.5 LB  58.41 dLB +0.00 (0.00) halves +0.00/+0.00 differs  0.0% on   0.0%:  0.0 vs  0.0
+           D (n-0.1m)/(1+0.1since) on  97.6 LB  60.63 dLB +2.22 (0.40) halves +2.14/+2.31 differs 15.9% on  87.5%: 47.9 vs 26.5
+    mode of last 3 clicks (then n) on  98.5 LB  59.62 dLB +1.21 (0.35) halves +0.55/+1.88 differs 13.8% on  92.3%: 46.5 vs 32.6
+    mode of last 5 clicks (then n) on  99.0 LB  58.70 dLB +0.29 (0.30) halves +0.36/+0.23 differs  9.7% on  93.9%: 40.9 vs 35.0
+    mode of last 8 clicks (then n) on  99.2 LB  58.16 dLB -0.25 (0.21) halves -0.03/-0.47 differs  4.3% on  91.7%: 36.5 vs 38.8
+              g0.8: decayed clicks on  98.9 LB  59.71 dLB +1.30 (0.33) halves +1.10/+1.50 differs 12.0% on  94.9%: 44.1 vs 30.6
+               g0.8: dc - 0.1*miss on  97.1 LB  60.01 dLB +1.60 (0.48) halves +1.21/+1.99 differs 26.4% on  90.9%: 43.1 vs 31.4
+             g0.8: dc/(1+0.1since) on  98.4 LB  59.79 dLB +1.39 (0.39) halves +0.87/+1.90 differs 16.4% on  92.7%: 42.5 vs 30.3
+              g0.9: decayed clicks on  99.4 LB  58.99 dLB +0.59 (0.26) halves +1.06/+0.11 differs  5.2% on  97.6%: 44.4 vs 31.5
+               g0.9: dc - 0.1*miss on  98.0 LB  60.66 dLB +2.25 (0.43) halves +1.95/+2.55 differs 20.4% on  92.6%: 44.2 vs 28.8
+             g0.9: dc/(1+0.1since) on  98.6 LB  59.96 dLB +1.56 (0.34) halves +1.36/+1.75 differs 11.8% on  92.0%: 45.3 vs 27.5
+             g0.95: decayed clicks on  99.5 LB  58.37 dLB -0.04 (0.18) halves +0.31/-0.38 differs  3.0% on  97.4%: 35.0 vs 34.5
+              g0.95: dc - 0.1*miss on  98.2 LB  60.71 dLB +2.30 (0.40) halves +2.24/+2.35 differs 16.3% on  91.4%: 46.0 vs 27.3
+            g0.95: dc/(1+0.1since) on  98.5 LB  59.77 dLB +1.36 (0.33) halves +1.39/+1.33 differs  9.5% on  89.1%: 48.1 vs 27.4
+       0.5*n + 0.5*g0.9 - 0.1*miss on  98.2 LB  60.69 dLB +2.28 (0.40) halves +2.29/+2.27 differs 15.5% on  91.0%: 46.6 vs 26.9
+
+=== EMULATION T = day 2: warm clicked rows 18306; mode2 LB 64.12
+                             mode2 on  99.5 LB  64.12 dLB +0.00 (0.00) halves +0.00/+0.00 differs  0.0% on   0.0%:  0.0 vs  0.0
+           D (n-0.1m)/(1+0.1since) on  97.7 LB  65.01 dLB +0.90 (0.34) halves +1.06/+0.73 differs 11.7% on  84.8%: 46.3 vs 29.2
+    mode of last 3 clicks (then n) on  98.7 LB  64.60 dLB +0.49 (0.34) halves -0.17/+1.15 differs 12.5% on  93.5%: 44.4 vs 35.8
+    mode of last 5 clicks (then n) on  99.1 LB  64.35 dLB +0.23 (0.29) halves -0.28/+0.75 differs 10.4% on  95.2%: 42.5 vs 37.1
+    mode of last 8 clicks (then n) on  99.2 LB  64.19 dLB +0.08 (0.26) halves -0.03/+0.19 differs  5.7% on  93.8%: 42.1 vs 38.4
+              g0.8: decayed clicks on  99.1 LB  64.83 dLB +0.71 (0.30) halves +0.45/+0.98 differs 10.7% on  95.4%: 43.6 vs 34.2
+               g0.8: dc - 0.1*miss on  97.3 LB  63.71 dLB -0.41 (0.44) halves -0.98/+0.16 differs 21.8% on  89.8%: 40.7 vs 36.7
+             g0.8: dc/(1+0.1since) on  98.4 LB  64.33 dLB +0.22 (0.34) halves -0.36/+0.80 differs 13.3% on  91.7%: 41.1 vs 34.6
+              g0.9: decayed clicks on  99.5 LB  64.76 dLB +0.64 (0.25) halves +0.72/+0.57 differs  5.7% on  97.3%: 44.9 vs 32.3
+               g0.9: dc - 0.1*miss on  98.0 LB  64.50 dLB +0.39 (0.38) halves -0.04/+0.82 differs 16.2% on  90.5%: 41.6 vs 34.0
+             g0.9: dc/(1+0.1since) on  98.6 LB  64.92 dLB +0.81 (0.31) halves +0.41/+1.21 differs  9.8% on  90.8%: 44.5 vs 31.3
+             g0.95: decayed clicks on  99.5 LB  64.31 dLB +0.19 (0.19) halves +0.01/+0.37 differs  3.3% on  98.7%: 40.6 vs 33.8
+              g0.95: dc - 0.1*miss on  98.2 LB  64.66 dLB +0.55 (0.37) halves +0.27/+0.82 differs 13.2% on  90.0%: 42.5 vs 32.9
+            g0.95: dc/(1+0.1since) on  98.6 LB  65.00 dLB +0.88 (0.28) halves +0.70/+1.07 differs  7.6% on  88.1%: 46.7 vs 28.1
+       0.5*n + 0.5*g0.9 - 0.1*miss on  98.3 LB  64.71 dLB +0.59 (0.36) halves +0.39/+0.79 differs 12.3% on  89.9%: 42.4 vs 32.3
+
+=== EMULATION T = day 3: warm clicked rows 12076; mode2 LB 66.67
+                             mode2 on  99.3 LB  66.67 dLB +0.00 (0.00) halves +0.00/+0.00 differs  0.0% on   0.0%:  0.0 vs  0.0
+           D (n-0.1m)/(1+0.1since) on  97.7 LB  67.28 dLB +0.61 (0.31) halves +0.30/+0.93 differs  9.5% on  82.6%: 48.2 vs 30.4
+    mode of last 3 clicks (then n) on  98.7 LB  67.29 dLB +0.62 (0.35) halves +0.20/+1.04 differs 11.9% on  94.4%: 46.4 vs 36.0
+    mode of last 5 clicks (then n) on  98.9 LB  67.23 dLB +0.56 (0.33) halves -0.35/+1.47 differs 10.3% on  95.2%: 45.0 vs 35.6
+    mode of last 8 clicks (then n) on  99.2 LB  66.88 dLB +0.22 (0.22) halves -0.25/+0.68 differs  5.5% on  96.4%: 42.7 vs 36.3
+              g0.8: decayed clicks on  99.0 LB  67.29 dLB +0.62 (0.32) halves -0.13/+1.37 differs 10.0% on  96.2%: 44.4 vs 35.0
+               g0.8: dc - 0.1*miss on  97.1 LB  66.74 dLB +0.07 (0.46) halves -0.86/+0.99 differs 20.0% on  88.5%: 43.9 vs 36.1
+             g0.8: dc/(1+0.1since) on  98.5 LB  67.58 dLB +0.91 (0.35) halves +0.32/+1.50 differs 12.3% on  92.9%: 45.3 vs 32.6
+              g0.9: decayed clicks on  99.2 LB  67.09 dLB +0.42 (0.22) halves -0.23/+1.07 differs  5.6% on  96.7%: 44.2 vs 34.4
+               g0.9: dc - 0.1*miss on  98.0 LB  66.94 dLB +0.27 (0.39) halves -0.60/+1.14 differs 14.8% on  90.9%: 43.4 vs 36.0
+             g0.9: dc/(1+0.1since) on  98.7 LB  67.65 dLB +0.98 (0.28) halves +0.43/+1.52 differs  8.5% on  92.2%: 48.4 vs 31.0
+             g0.95: decayed clicks on  99.3 LB  66.74 dLB +0.07 (0.16) halves -0.35/+0.50 differs  2.8% on  97.9%: 40.2 vs 36.6
+              g0.95: dc - 0.1*miss on  98.2 LB  67.39 dLB +0.72 (0.35) halves -0.17/+1.60 differs 11.7% on  90.0%: 45.4 vs 33.4
+            g0.95: dc/(1+0.1since) on  98.7 LB  67.39 dLB +0.72 (0.23) halves +0.48/+0.96 differs  6.1% on  88.5%: 48.5 vs 29.3
+       0.5*n + 0.5*g0.9 - 0.1*miss on  98.2 LB  67.29 dLB +0.62 (0.34) halves -0.03/+1.27 differs 10.9% on  89.5%: 45.7 vs 33.7
+
+=== EMULATION T = day 4: warm clicked rows 5957; mode2 LB 67.67
+                             mode2 on  99.0 LB  67.67 dLB +0.00 (0.00) halves +0.00/+0.00 differs  0.0% on   0.0%:  0.0 vs  0.0
+           D (n-0.1m)/(1+0.1since) on  97.4 LB  68.79 dLB +1.12 (0.36) halves +1.04/+1.21 differs  8.3% on  80.0%: 55.1 vs 24.2
+    mode of last 3 clicks (then n) on  98.4 LB  68.29 dLB +0.62 (0.48) halves -0.60/+1.85 differs 12.1% on  94.4%: 47.5 vs 37.9
+    mode of last 5 clicks (then n) on  98.5 LB  68.46 dLB +0.79 (0.40) halves +0.13/+1.45 differs  9.5% on  94.5%: 47.9 vs 34.6
+    mode of last 8 clicks (then n) on  98.8 LB  68.10 dLB +0.44 (0.32) halves +0.20/+0.67 differs  5.6% on  95.2%: 45.9 vs 33.3
+              g0.8: decayed clicks on  98.6 LB  68.96 dLB +1.29 (0.42) halves +0.33/+2.26 differs  9.6% on  95.6%: 50.5 vs 32.4
+               g0.8: dc - 0.1*miss on  96.5 LB  68.09 dLB +0.42 (0.55) halves -0.07/+0.91 differs 18.5% on  86.0%: 46.7 vs 35.0
+             g0.8: dc/(1+0.1since) on  98.1 LB  68.42 dLB +0.76 (0.45) halves +0.17/+1.35 differs 12.4% on  92.3%: 46.9 vs 35.0
+              g0.9: decayed clicks on  98.8 LB  68.74 dLB +1.07 (0.34) halves +0.20/+1.95 differs  5.6% on  96.1%: 53.5 vs 29.2
+               g0.9: dc - 0.1*miss on  97.3 LB  68.79 dLB +1.12 (0.49) halves +0.60/+1.65 differs 13.9% on  87.7%: 48.9 vs 31.9
+             g0.9: dc/(1+0.1since) on  98.3 LB  68.98 dLB +1.31 (0.37) halves +0.57/+2.05 differs  8.9% on  92.3%: 51.1 vs 29.3
+             g0.95: decayed clicks on  99.1 LB  68.19 dLB +0.52 (0.24) halves +0.03/+1.01 differs  2.9% on  98.8%: 50.9 vs 31.6
+              g0.95: dc - 0.1*miss on  97.8 LB  68.93 dLB +1.26 (0.40) halves +0.67/+1.85 differs 10.1% on  87.7%: 51.0 vs 28.8
+            g0.95: dc/(1+0.1since) on  98.3 LB  68.84 dLB +1.18 (0.31) halves +0.60/+1.75 differs  6.3% on  89.1%: 53.3 vs 25.6
+       0.5*n + 0.5*g0.9 - 0.1*miss on  97.8 LB  68.91 dLB +1.24 (0.40) halves +0.80/+1.68 differs  9.5% on  86.9%: 51.3 vs 27.8
+
+=== SUMMARY dLB (se): realised | T=1 | T=2 | T=3 | T=4
+                             mode2 +0.00 (0.00) | +0.00 (0.00) | +0.00 (0.00) | +0.00 (0.00) | +0.00 (0.00)
+           D (n-0.1m)/(1+0.1since) +4.88 (0.43) | +2.22 (0.40) | +0.90 (0.34) | +0.61 (0.31) | +1.12 (0.36)
+    mode of last 3 clicks (then n) -1.12 (0.25) | +1.21 (0.35) | +0.49 (0.34) | +0.62 (0.35) | +0.62 (0.48)
+    mode of last 5 clicks (then n) -0.75 (0.21) | +0.29 (0.30) | +0.23 (0.29) | +0.56 (0.33) | +0.79 (0.40)
+    mode of last 8 clicks (then n) -0.41 (0.14) | -0.25 (0.21) | +0.08 (0.26) | +0.22 (0.22) | +0.44 (0.32)
+              g0.8: decayed clicks -0.53 (0.24) | +1.30 (0.33) | +0.71 (0.30) | +0.62 (0.32) | +1.29 (0.42)
+               g0.8: dc - 0.1*miss +3.27 (0.47) | +1.60 (0.48) | -0.41 (0.44) | +0.07 (0.46) | +0.42 (0.55)
+             g0.8: dc/(1+0.1since) +0.94 (0.37) | +1.39 (0.39) | +0.22 (0.34) | +0.91 (0.35) | +0.76 (0.45)
+              g0.9: decayed clicks -0.37 (0.14) | +0.59 (0.26) | +0.64 (0.25) | +0.42 (0.22) | +1.07 (0.34)
+               g0.9: dc - 0.1*miss +4.21 (0.42) | +2.25 (0.43) | +0.39 (0.38) | +0.27 (0.39) | +1.12 (0.49)
+             g0.9: dc/(1+0.1since) +1.78 (0.32) | +1.56 (0.34) | +0.81 (0.31) | +0.98 (0.28) | +1.31 (0.37)
+             g0.95: decayed clicks -0.39 (0.13) | -0.04 (0.18) | +0.19 (0.19) | +0.07 (0.16) | +0.52 (0.24)
+              g0.95: dc - 0.1*miss +4.55 (0.42) | +2.30 (0.40) | +0.55 (0.37) | +0.72 (0.35) | +1.26 (0.40)
+            g0.95: dc/(1+0.1since) +1.77 (0.31) | +1.36 (0.33) | +0.88 (0.28) | +0.72 (0.23) | +1.18 (0.31)
+       0.5*n + 0.5*g0.9 - 0.1*miss +4.57 (0.42) | +2.28 (0.40) | +0.59 (0.36) | +0.62 (0.34) | +1.24 (0.40)

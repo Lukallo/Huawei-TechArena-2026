@@ -1,0 +1,15 @@
+pre-round: distinct clicked items 5607 top-5 click counts [25, 23, 21, 21, 21] max shows 112
+round-1 clicked slates of users new in round 1: 3976 mean slate 2.755281690140845
+rule: #1 pre-round-clicked item valid at row -> on-slate 100.0 %, win|on 41.5 %, LB 41.55
+rule: #2 pre-round-clicked item valid at row -> on-slate 9.8 %, win|on 29.0 %, LB 2.84
+rule: #3 pre-round-clicked item valid at row -> on-slate 0.8 %, win|on 38.7 %, LB 0.30
+round-1 new-user winners: (pre-round click rank, pre clicks, presence, wins, win|present %, in r2 catalogue, r2 valid_to day)
+   0 25 3976 1652 41.5 True 1.13 r1 valid 0.0 5.0
+   3 21 3976 1498 37.7 True 5.0 r1 valid 0.0 5.0
+   8 20 205 132 64.4 True 3.88 r1 valid 0.0 5.0
+   1 23 390 113 29.0 True 5.0 r1 valid 0.0 5.0
+   4 21 398 109 27.4 True 5.0 r1 valid 0.0 5.0
+   18 19 213 57 26.8 True 5.0 r1 valid 0.0 5.0
+items present on > 90 % of new-user round-1 slates: 2
+top-10 round-1 clicked items: in round-2 catalogue / valid to end of round 2: [(0, True, 1.13), (1, True, 5.0), (2, True, 3.88), (3, True, 5.0), (4, True, 5.0), (5, True, 5.0), (6, True, 5.0), (7, True, 5.0), (8, True, 5.0), (9, True, 5.0)]
+catalogue: round-1 items 7819 round-2 items 8006 in both 7448 r2 items arriving mid-round 558 expiring mid-round 628

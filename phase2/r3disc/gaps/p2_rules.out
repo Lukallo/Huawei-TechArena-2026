@@ -1,0 +1,40 @@
+round-1 events 355348 users new in round 1 936 their round-1 clicks 3976
+top items by clicks of users new in round 1:  [('r1rank0', 1652, 14040, '42% win|present on clicked'), ('r1rank1', 1498, 14040, '38% win|present on clicked'), ('r1rank2', 132, 514, '64% win|present on clicked'), ('r1rank3', 113, 943, '29% win|present on clicked'), ('r1rank4', 109, 943, '27% win|present on clicked'), ('r1rank8', 57, 866, '27% win|present on clicked'), ('r1rank7', 48, 936, '21% win|present on clicked'), ('r1rank11', 37, 794, '21% win|present on clicked')]
+top by first-event clicks of new users:  [('r1rank0', 276, 936), ('r1rank1', 257, 936), ('r1rank3', 5, 15), ('r1rank4', 4, 31), ('r1rank11', 1, 1), ('r1rank37', 1, 1)]
+
+=== new: 3899 clicked slates (11.49 % of clicked rows). ours 16.82
+                                          rule    on%  win|on     LB d vs ours    se  LB h0  LB h1  LB by day 0..4 | total-score gain (LB)
+                              ours (submitted)  100.0   16.82  16.82     +0.00  0.00  16.06  17.68   19.8  19.0  12.7  11.9  17.1 | +0.00
+                   top r1 clicks, valid at row  100.0   48.70  48.70    +31.88  2.20  49.83  47.44   30.0  46.7  56.3  62.6  70.9 | +3.66
+                   2nd r1 clicks, valid at row   84.8   20.18  17.11     +0.28  0.97  17.03  17.19   27.1  21.7  12.7   9.7   0.0 | +0.03
+                   3rd r1 clicks, valid at row   36.1   19.56   7.05     -9.77  0.63   7.18   6.91   19.8   3.1   0.0   0.0   0.0 | -1.12
+              top r1 clicks, valid whole round   99.7   48.14  48.01    +31.19  2.41  49.44  46.41   27.1  47.8  56.3  62.6  70.9 | +3.58
+      top clicks of r1-NEW users, valid at row  100.0   48.70  48.70    +31.88  2.20  49.83  47.44   30.0  46.7  56.3  62.6  70.9 | +3.66
+ top clicks of r1-NEW users, valid whole round   99.7   48.14  48.01    +31.19  2.41  49.44  46.41   27.1  47.8  56.3  62.6  70.9 | +3.58
+        top first-event clicks of r1-new users  100.0   48.70  48.70    +31.88  2.20  49.83  47.44   30.0  46.7  56.3  62.6  70.9 | +3.66
+                top no-prior-click-user clicks  100.0   48.70  48.70    +31.88  2.20  49.83  47.44   30.0  46.7  56.3  62.6  70.9 | +3.66
+          top win|present among r1-new (>=200)  100.0   24.65  24.65     +7.82  0.74  24.07  25.30   19.8  19.0  12.7  15.1  70.9 | +0.90
+                       top r1 CTR (>=50 shows)   44.6   12.20   5.44    -11.39  1.14   5.92   4.90    0.0   2.6   9.8  10.0  12.0 | -1.31
+[reference] best single item per day, hindsight                 48.94
+
+=== nopast: 764 clicked slates (2.25 % of clicked rows). ours 22.64
+                                          rule    on%  win|on     LB d vs ours    se  LB h0  LB h1  LB by day 0..4 | total-score gain (LB)
+                              ours (submitted)  100.0   22.64  22.64     +0.00  0.00  23.24  22.08   38.9  25.2  20.3  17.7  11.9 | +0.00
+                   top r1 clicks, valid at row    0.0    0.00   0.00    -22.64  2.42   0.00   0.00    0.0   0.0   0.0   0.0   0.0 | -0.51
+                   2nd r1 clicks, valid at row   53.5   13.69   7.33    -15.31  2.60   6.49   8.12    0.0  10.2  11.6   8.1   7.8 | -0.34
+                   3rd r1 clicks, valid at row   39.9   40.00  15.97     -6.68  3.00  15.41  16.50   32.1   4.8   7.2  10.5  20.7 | -0.15
+              top r1 clicks, valid whole round    0.0    0.00   0.00    -22.64  2.42   0.00   0.00    0.0   0.0   0.0   0.0   0.0 | -0.51
+      top clicks of r1-NEW users, valid at row    0.0    0.00   0.00    -22.64  2.42   0.00   0.00    0.0   0.0   0.0   0.0   0.0 | -0.51
+ top clicks of r1-NEW users, valid whole round    0.0    0.00   0.00    -22.64  2.42   0.00   0.00    0.0   0.0   0.0   0.0   0.0 | -0.51
+        top first-event clicks of r1-new users    0.0    0.00   0.00    -22.64  2.42   0.00   0.00    0.0   0.0   0.0   0.0   0.0 | -0.51
+                top no-prior-click-user clicks    0.0    0.00   0.00    -22.64  2.42   0.00   0.00    0.0   0.0   0.0   0.0   0.0 | -0.51
+          top win|present among r1-new (>=200)   72.3   17.03  12.30    -10.34  2.37  13.24  11.42   32.1  11.6  11.6   7.3   0.0 | -0.23
+                       top r1 CTR (>=50 shows)  100.0   11.13  11.13    -11.52  3.23   8.65  13.45   13.0  17.0   8.7  11.3   6.7 | -0.26
+                  user's most-shown valid item    0.0    0.00   0.00    -22.64  2.42   0.00   0.00    0.0   0.0   0.0   0.0   0.0 | -0.51
+                    user's most recently shown    0.0    0.00   0.00    -22.64  2.42   0.00   0.00    0.0   0.0   0.0   0.0   0.0 | -0.51
+                user's seen item, fewest shows   22.8   28.16   6.41    -16.23  3.04   7.84   5.08    0.6   4.8   7.2   8.1  10.9 | -0.37
+               user's seen item, top r1 clicks    0.0    0.00   0.00    -22.64  2.42   0.00   0.00    0.0   0.0   0.0   0.0   0.0 | -0.51
+                  user's seen item, top r1 CTR   33.6   19.46   6.54    -16.10  3.38   5.95   7.11    8.0   6.1   8.7   6.5   4.1 | -0.36
+        user's seen item, most blank exposures    0.0    0.00   0.00    -22.64  2.42   0.00   0.00    0.0   0.0   0.0   0.0   0.0 | -0.51
+                  user's seen item, most skips    1.8    0.00   0.00    -22.64  2.42   0.00   0.00    0.0   0.0   0.0   0.0   0.0 | -0.51
+[reference] best single item per day, hindsight                 27.49

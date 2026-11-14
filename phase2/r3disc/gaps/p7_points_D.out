@@ -1,0 +1,50 @@
+clicked rows 33934. ours 42.40; mode2 on warm (others as submitted) 43.02; NEW=top hit + WARM=n-0.1*miss + NOPAST=ours: LB 50.84
+  new policy - ours: +8.44 (0.52) total-score points; user halves +9.18 / +7.69
+  new policy - mode2: +7.81 (0.49) total-score points; user halves +8.53 / +7.09
+
+POINTS-AVAILABLE TABLE (all numbers exact on realised slates; pick off-slate = loss).
+share = % of clicked rows; ours/mode2/rule = win %; on = rule pick on slate %; gain = share x (rule - ours) in total-score points;
+ceiling = share x (class ceiling - ours), class ceiling = winner is a valid past click of the user (warm).
+                   segment  share   ours  mode2   rule    on%   gain    se  ceil% ceiling
+                       ALL 100.00  42.40  43.02  50.84   99.8  +8.44  0.52   91.5   49.07
+                       new  11.49  16.82  16.82  48.70  100.0  +3.66  0.32  100.0    9.56
+                    nopast   2.25  22.64  22.64  22.64  100.0  +0.00  0.00  100.0    1.74
+                      warm  86.26  46.32  47.05  51.86   99.8  +4.77  0.38   90.1   37.77
+                new, day 0   3.70  19.82  19.82  30.02  100.0  +0.38  0.10  100.0    2.97
+                new, day 1   2.47  18.95  18.95  46.72  100.0  +0.69  0.09  100.0    2.00
+                new, day 2   2.02  12.72  12.72  56.29  100.0  +0.88  0.09  100.0    1.76
+                new, day 3   1.73  11.90  11.90  62.59  100.0  +0.88  0.09  100.0    1.53
+                new, day 4   1.57  17.11  17.11  70.86  100.0  +0.84  0.09  100.0    1.30
+               warm, day 0  20.94  43.02  43.30  48.90   99.6  +1.23  0.11   87.0    9.20
+               warm, day 1  17.17  46.64  47.50  52.09   99.7  +0.93  0.11   89.5    7.37
+               warm, day 2  16.47  46.67  47.55  51.65   99.9  +0.82  0.11   90.6    7.23
+               warm, day 3  16.07  48.72  49.69  54.11  100.0  +0.87  0.12   92.4    7.02
+               warm, day 4  15.61  47.57  48.32  53.47   99.9  +0.92  0.12   92.1    6.95
+       warm, past clicks 1   3.04  65.66  65.66  65.66  100.0  +0.00  0.00   65.7    0.00
+       warm, past clicks 2   3.89  45.83  46.21  50.91  100.0  +0.20  0.10   72.0    1.02
+       warm, past clicks 3   4.76  38.04  38.17  46.03   99.9  +0.38  0.12   79.1    1.95
+       warm, past clicks 4   5.36  30.73  31.23  42.66   99.9  +0.64  0.13   80.1    2.65
+       warm, past clicks 5   5.61  30.90  31.79  41.04   99.9  +0.57  0.13   84.8    3.02
+       warm, past clicks 6   6.60  30.80  31.21  37.37   99.6  +0.43  0.13   88.7    3.82
+       warm, past clicks 7   6.24  33.27  33.65  43.75   99.6  +0.65  0.12   90.6    3.58
+      warm, past clicks 8+  50.76  52.95  53.89  56.70   99.8  +1.90  0.25   95.8   21.72
+  warm, distinct clicked 1   5.31  69.50  69.50  69.50  100.0  +0.00  0.00   69.5    0.00
+  warm, distinct clicked 2   8.29  51.71  51.96  57.18  100.0  +0.45  0.12   78.1    2.19
+  warm, distinct clicked 3   9.78  43.40  44.67  52.23   99.9  +0.86  0.16   86.5    4.21
+  warm, distinct clicked 4  11.61  45.49  46.08  53.39   99.9  +0.92  0.16   91.9    5.39
+  warm, distinct clicked 5  12.58  41.80  42.11  48.29   99.7  +0.82  0.16   92.2    6.34
+ warm, distinct clicked 6+  38.69  44.44  45.41  48.90   99.7  +1.72  0.24   95.2   19.64
+  warm, top-click margin 0  25.05  30.90  31.58  38.67   99.8  +1.95  0.25   87.5   14.19
+  warm, top-click margin 1  21.25  36.58  37.33  47.14   99.5  +2.24  0.28   85.7   10.43
+  warm, top-click margin 2  11.70  39.92  40.23  42.72   99.7  +0.33  0.11   87.3    5.54
+  warm, top-click margin 3   7.36  49.84  50.92  50.88  100.0  +0.08  0.03   94.2    3.26
+  warm, top-click margin 4   5.02  55.96  57.08  57.08  100.0  +0.06  0.03   95.5    1.98
+ warm, top-click margin 5+  15.88  83.73  84.51  84.51  100.0  +0.12  0.05   98.6    2.36
+warm, clicked in round 1=0  10.79  33.33  33.31  37.97  100.0  +0.50  0.15   91.3    6.26
+warm, clicked in round 1=1  75.46  48.18  49.01  53.84   99.8  +4.27  0.36   89.9   31.51
+              slate size 1  13.76 100.00 100.00 100.00  100.0  +0.00  0.00  100.0    0.00
+              slate size 2  18.04  53.19  54.94  58.96   99.9  +1.04  0.19   97.8    8.04
+              slate size 3  22.74  36.97  37.50  46.61   99.8  +2.19  0.22   94.1   13.00
+              slate size 4  25.91  26.52  26.90  38.91   99.7  +3.21  0.27   88.8   16.12
+              slate size 5  12.67  21.33  22.02  31.02   99.8  +1.23  0.17   79.9    7.42
+             slate size 6+   6.88  15.45  15.50  26.58   99.5  +0.77  0.15   80.6    4.49
