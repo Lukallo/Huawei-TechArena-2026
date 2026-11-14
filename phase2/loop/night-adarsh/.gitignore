@@ -5,3 +5,5 @@
 *.npz
 *.gz
 *.jsonl
+r*/**/*.json
+r*/**/sol*/
