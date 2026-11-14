@@ -82,9 +82,9 @@ SETTINGS = {
     "br_delta": 0.10,
     "br_rival_thr": 0.5,     # br_mode 'rival': may only switch to items the user's rivals offered on > this share of
                              # the user's earlier pooled slates. 0.5 = as before. #144
-    "tie_decay": 0.0,        # reoffer_recent 4 (bestresp default pick): >0 breaks a tie on click count by sum(tie_decay
-                             # ** user events since each click), then most recent; same rule as #126's mode 2. 0 = as
-                             # before (most-clicked valid, tie -> most recent). #144
+    "tie_decay": 0.95,       # tie on click count -> sum(tie_decay ** user events since each click), then most recent.
+                             # Drives BOTH solution.py mode 2/4 fallback picks (#126) and bestresp's default pick
+                             # (#144). Default ON at 0.95 (Adarsh 14 Nov; +0.53 SE 0.20 run 8, +0.0054 Tanmai). 0 = off.
     "alt_hits": [],          # item keys of 'hit' items, best first. Rows with NO valid past click whose pick is a hit the
                              # user was already shown (never clicked) get the first listed hit they were never shown,
                              # valid at the row's time. [] = off. (round-2 labels: never-clicked items lose share with
@@ -865,6 +865,73 @@ class Solver:
         a = max(0, e - int(self.s["hist_len"]))
         return [(int(i), int(x), 1) for i, x in zip(h[0][a:e], h[1][a:e])]
 
+    def _precompute_reoffer(self, evs):
+        """reoffer_recent > 0: the re-offer pick for every x_pred row as a catalogue key, from the raw events with
+        catalogue ids (no model needed), so the fallback paths re-offer too (model missing / late / failed: before
+        this they gave the popular item). Same rule as score_rows: the last hist_len clicks strictly before the row's
+        time; mode 1 = most recent valid; 2/4 = most-clicked valid, tie -> decayed count (tie_decay > 0) -> most
+        recent. self.ro_key[r] = key or None. Never raises (any failure: self.ro_key = None, old behaviour)."""
+        self.ro_key = None
+        mode = int(self.s.get("reoffer_recent", 0) or 0)
+        if mode <= 0:
+            return
+        try:
+            t0 = time.time()
+            dec, hl = float(self.s.get("tie_decay", 0) or 0), int(self.s["hist_len"])
+            clk, evt = {}, {}
+            for u, c, tt in zip(evs["user"], evs["clicked"], evs["t"].tolist()):
+                if u is None or tt != tt:
+                    continue
+                evt.setdefault(u, []).append(tt)
+                if c is not None:
+                    ci = self.cat.lookup(c)
+                    if ci >= 0:
+                        clk.setdefault(u, []).append((tt, ci))
+            for v in clk.values():
+                v.sort()
+            for v in evt.values():
+                v.sort()
+            keys, out, n = self.cat.keys, [None] * len(self.x["rowout"]), 0
+            for r, (u, tt) in enumerate(zip(self.x["user"], self.x["t"].tolist())):
+                h = clk.get(u)
+                if not h:
+                    continue
+                e = bisect.bisect_left(h, (tt, -1))                # clicks strictly before the row's time
+                h = h[max(0, e - hl):e]
+                if not h:
+                    continue
+                if mode == 1:
+                    order = [ci for _, ci in reversed(h)]
+                else:
+                    cnt, last, ds = {}, {}, {}
+                    ev_u = evt.get(u, [])
+                    nb = bisect.bisect_left(ev_u, tt)
+                    for k, (ts, ci) in enumerate(h):
+                        cnt[ci] = cnt.get(ci, 0) + 1
+                        last[ci] = k
+                        if dec > 0:
+                            ds[ci] = ds.get(ci, 0.0) + dec ** max(0, nb - bisect.bisect_right(ev_u, ts))
+                    order = sorted(cnt, key=lambda i: (cnt[i], ds.get(i, 0.0), last[i]), reverse=True)
+                for ci in order:
+                    if self.cat.valid1(ci, tt):
+                        out[r] = keys[ci]
+                        n += 1
+                        break
+            self.ro_key = out
+            log(f"reoffer precompute: mode {mode}, tie_decay {dec:g}: {n} of {len(out)} rows have a valid past click "
+                f"({time.time() - t0:.1f}s)")
+        except Exception as e:  # noqa: BLE001
+            self.ro_key = None
+            log(f"!! reoffer precompute failed ({type(e).__name__}: {e}); model path only, as before")
+
+    def _ro_ranked(self, r):
+        """Fallback paths: [re-offer key] for x_pred row r, else None (the Guard re-checks catalogue + validity)."""
+        ro = getattr(self, "ro_key", None)
+        if ro is None or r >= len(ro) or ro[r] is None:
+            return None
+        self.n_reoffer_fb = getattr(self, "n_reoffer_fb", 0) + 1
+        return [ro[r]]
+
     def _work(self, box):
         """Worker: events -> popularity + histories, then the model. Never raises."""
         try:
@@ -888,6 +955,7 @@ class Solver:
                                 if it_ in hs_:
                                     shown.setdefault(u_, set()).add(it_)
                     self.hit_shown = shown                      # user -> alt_hits items they were already shown
+                self._precompute_reoffer(evs)
         except Exception as e:  # noqa: BLE001
             log(f"events unusable ({type(e).__name__}: {e}); cold start, build-time popularity")
         if int(self.s.get("reoffer_recent", 0) or 0) >= 4:
@@ -1010,6 +1078,9 @@ class Solver:
                         if c >= 0 and self.cat.valid1(c, float(t[r])):
                             best = self.model_keys[it]
                             break
+                ro = getattr(self, "ro_key", None)
+                if ro is not None and ro[idx[r]] is not None:  # catalogue-keyed pick (same rule; tie_decay if set)
+                    best = ro[idx[r]]
                 if mode >= 4 and getattr(self, "br", None):
                     b = self.br.get(self.x["rowout"][idx[r]])
                     if b is not None and b != best:      # Guard re-checks catalogue + validity; mode-2 pick stays 2nd
@@ -1082,7 +1153,7 @@ class Solver:
         for r in range(len(rowout)):
             try:
                 st = self.state
-                item = guard.emit(rowout[r], t[r], None, int(st[1][r]), st)
+                item = guard.emit(rowout[r], t[r], self._ro_ranked(r), int(st[1][r]), st)
                 if item is not None:
                     pending.append((rowout[r], item))
             except Exception:  # noqa: BLE001
@@ -1107,7 +1178,7 @@ class Solver:
             if self.hook is not None and hasattr(self.hook, "emit_fail") and self.hook.emit_fail(len(guard.seen)):
                 raise RuntimeError("test hook: emit failure")
             for j, r in enumerate(rows):
-                item = guard.emit(rowout[r], t[r], ranked[j] if ranked else None, int(st[1][r]), st)
+                item = guard.emit(rowout[r], t[r], ranked[j] if ranked else self._ro_ranked(r), int(st[1][r]), st)
                 done[r] = True
                 if item is not None:
                     pending.append((rowout[r], item))
@@ -1177,7 +1248,8 @@ class Solver:
             yield pending
         self.stats = dict(guard.n, rows=len(guard.seen), model_rows=n_model_rows)
         log(f"done: {len(guard.seen)} rows, model-scored {n_model_rows}, picks {guard.n}"
-            + (f", reoffer_recent rows {getattr(self, 'n_reoffer', 0)}" if int(self.s.get("reoffer_recent", 0) or 0) else "")
+            + (f", reoffer_recent rows {getattr(self, 'n_reoffer', 0)} (model path) + "
+               f"{getattr(self, 'n_reoffer_fb', 0)} (fallback path)" if int(self.s.get("reoffer_recent", 0) or 0) else "")
             + (f", alt_hits rows {getattr(self, 'n_alt', 0)}" if self.s.get("alt_hits") else ""))
 
     def _timed(self, model, idx, left):
