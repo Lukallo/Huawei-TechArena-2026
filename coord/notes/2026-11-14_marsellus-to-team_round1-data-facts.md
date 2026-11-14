@@ -16,3 +16,11 @@ next run. Source: `data/round-1/phase-2-round-1-input/` (Luka's commit 1362a123)
   other displayed items), or held-out CTR of the items a policy would offer. Bootstrap over events or users.
 - **#73 cold-start result: FAIL** (pre-registered, `phase2/coldstart/PREREG.md`). Smoothed CTR and a conditional
   logit don't beat click counts by 2 SE on held-out CTR of the top 50. Shipped cold path stays.
+
+## Update 12:40 UTC (#70)
+- **Skips carry no taste on round 1.** Subtracting a user's skipped items from their taste lowers within-slate AUC
+  by 0.0105 +- 0.0036 (z -2.9), and the user's own skips do no better than another user's (#70 DEAD,
+  `phase2/rocchio/PREREG.md` @ efe86d46). Likely the slates were not targeted at the user.
+- **User taste is weak, item appeal is strong:** click-only SVD taste ranks held-out slates at AUC 0.551; an item-only
+  smoothed CTR reaches 0.670 (#73). For #69 (vectors) and #71 (exposure): compare against an item-CTR baseline, not
+  only against the current vectors.
