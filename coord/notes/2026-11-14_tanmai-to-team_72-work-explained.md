@@ -3,6 +3,13 @@
 From: Tanmai (with Claude), 14 Nov 2026. For: anyone who wants the plain-language version of #72, its follow-up
 and discovery run 6. Presenters: use `coord/notes/2026-11-14_tanmai-to-presenters_baselines-72.md` for slide wording.
 
+> **Update 16:15: the round-1 labels reversed one conclusion.** I concluded "re-offering recent clicks is not a
+> round-2 change". The real round-1 results showed the opposite: in the live slates, the winning item was the
+> user's own past click 61.8 % of the time, and "offer the most recent past click" replays at 38.79 against our
+> 24.90 (we scored 27.17, 8th). It's the round-2 change (Luka's `reoffer_recent`). My test missed it because the
+> organisers' round-1 slates almost never re-showed a clicked item; in the real game, rival teams' offers do.
+> Sources: Luka's comment on #90 (15:45), marsellus's round-1 labels decisions note.
+
 ## The question
 "Is our model (lane A) actually better than the simplest possible strategies, on the organisers' REAL data?"
 Every earlier number for lane A came from synthetic data, and in Phase 1 a one-line rule ("re-offer the user's
@@ -39,9 +46,9 @@ loses to a simple rule.
 
 ## What it means (the one-liners)
 - On my test, **no policy could be told apart** from any other, lane A included. So we kept lane A.
-- "Re-offer recent clicks", our best Phase 1 trick, is **not a round-2 change**: recent-first didn't beat lane A,
-  and the team's targeted test of it (#90) failed its bar too.
-- **No round-2 change from #72**, on purpose: our team rule is to change only what clearly lost, and nothing did.
+- At the time, "re-offer recent clicks" looked like no win: recent-first didn't beat lane A here, and #90's test on
+  the organiser slates failed. **The round-1 labels reversed this** (see the update at the top).
+- So my test was right that nothing separated *on those logs*; the logs just couldn't show the biggest effect.
 
 ## How it fits with the team's other results (don't overclaim)
 - My test is very strict (match the exact item out of 7,843), so everyone scores ~0.1%. It can't rank policies.
@@ -49,7 +56,8 @@ loses to a simple rule.
   separate them: plain item CTR 0.503, lane A's taste vectors alone 0.376. So on real data, item appeal matters
   more than user taste. Lane A's *full* model vs CTR is the follow-up below.
 - Repeat clicks are rare (0.3%) because the platform rarely re-shows a clicked item. When it does, users click it
-  ~3× more than expected (marsellus's correction, #90). But the test of using that (#90) failed, so it's off for now.
+  ~3× more than expected (marsellus's correction, #90). #90's test on the organiser slates failed, but the round-1
+  labels confirmed it strongly, so it's the round-2 change.
 - So never say "lane A beats the simple rules". Say "they couldn't be told apart on our test, so we kept lane A".
 
 ## Follow-up: I answered Adarsh's question (lane A's full model vs plain CTR)
@@ -79,8 +87,9 @@ click-rate table? I ran it on exactly his split (4,885 slates; my popularity and
 ## Likely questions
 - **"Lane A scored lowest, isn't that bad?"** No: the gap is 1.3 standard errors with only a handful of hits per
   policy. By the rule we fixed in advance, that's chance.
-- **"But #90 says re-clicks are 3× more likely?"** Yes, when a past click is re-shown. That's rare, and #90's own
-  test of exploiting it failed its bar, so the decision (no recent-first in round 2) is the same.
+- **"Your test said no re-offer, but round 2 re-offers. Why?"** My test used the organisers' slates, which rarely
+  re-showed past clicks. The round-1 labels (pooled slates with every team's offer) showed users pick their own
+  past click most of the time, so the team switched it on. The labels beat my offline test.
 - **"Is lane A better than plain CTR?"** No, level at best. The default build lost (0.489 vs 0.511, 4.4 SE) because
   of a training bug; with the fixes (#120 submitted, #109 passed but off) it's level with CTR, within noise.
 - **"Which lane A did you test?"** The one on `tanmai/baselines` (venue-v2.1 defaults). PR #103 says current main's
