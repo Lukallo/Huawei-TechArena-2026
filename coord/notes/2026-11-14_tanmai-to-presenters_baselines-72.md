@@ -1,6 +1,6 @@
 # #72 Baselines on real feedback: what it is, for the presenters
 
-From: Tanmai (with Claude), 14 Nov 2026, 11:50; updated 16:11 (round-1 labels). For the presenters: Anish, Adarsh,
+From: Tanmai (with Claude), 14 Nov 2026, 11:50; updated 18:47 (round-2 submission: mode 4). For the presenters: Anish, Adarsh,
 Shaurya. Feeds deck slide 5 (#76).
 **Status: DONE, with one conclusion REVERSED by the round-1 labels (16:11).** #72's offline test said "re-offering
 recent clicks is not a round-2 change". The real round-1 results say the opposite: re-offering the user's own past
@@ -19,8 +19,17 @@ Sources: Luka's 15:45 comment on #90 (labels joined to x_pred, 75,000/75,000 row
   "most recent valid past click" **38.79**, "user's most-clicked item" 38.93, ours 24.90. The round-1 leader scored
   38.05, about the same as the most-recent-click rule. marsellus's independent replay: 24.90 → at least 35.70.
   These are replays, not official scores.
-- **Round-2 change:** Luka's `reoffer_recent` switch (offer the most recent past click still valid at the row's
-  time, else lane A), reviewed SAFE on #90. Confirm with Luka that it's in the round-2 submission before saying so.
+- **What round 2 actually shipped (Luka on #66, confirmed):** submitted 17:05 as `model_r2m4.zip`
+  (`luka/r1-final` @ fc63d05, config `{"reoffer_recent": 4}`), "mode 4":
+  - warm users (82 % of rows): the user's **most-clicked** valid past item (tie: most recent click), not just the
+    most recent one;
+  - plus a **best response**: a choice model trained on the round-1 pooled choices predicts each user's rival slate
+    and switches to the item most likely to win against it (26.6 % of rows);
+  - cold users: lane A.
+  Emulated round 2 (replays, not official scores): most-recent ~44, most-clicked ~54, mode 4 estimated +1 to +3 on
+  top. Team review (#123) calls mode 4 a real bet: worst case about −5, best case about +2.3 vs plain most-clicked.
+  **Say on stage (Luka's wording):** "re-offer the user's most-clicked past item, plus a best response to the
+  predicted competing slate", and present the numbers as replays until the round-2 score is out.
 - **Why #72's offline test missed it:** it used the organisers' 3-item round-1 slates, which almost never re-showed
   a clicked item (0.3 % of clicks were repeats). In the live game, rival teams' offers put past clicks into the
   slate, and users pick them. The log of organiser slates couldn't show that; only the pooled labels could.
@@ -120,7 +129,8 @@ that** (see the top section): the test's organiser slates couldn't show the effe
   expected (25.4% vs 8.3%, n = 177). #90 tested "re-offer the user's own past click" against a pre-registered bar
   and it **failed** (gain −0.020 ± 0.041 on the 126 slates with a repeat) on the organiser slates. **The round-1
   pooled labels then confirmed it strongly** (past click won 61.8 % of clicked slates; most-recent-click rule
-  replays at 38.79 vs our 24.90), so it's the round-2 change (`reoffer_recent`). See the top section.
+  replays at 38.79 vs our 24.90), so re-offering past clicks is the round-2 change (shipped as mode 4: most-clicked
+  past item plus a best response). See the top section.
 
 **Slide-ready findings (rewritten 16:11 after the round-1 labels):**
 1. Before round 1 we tested lane A against simple rules on the organisers' logged slates. Nothing could be told
@@ -129,9 +139,9 @@ that** (see the top section): the test's organiser slates couldn't show the effe
    model even lost to a plain click-rate table (0.489 vs 0.511, z −4.4) because of a train/serve mismatch, which
    Luka's #120 fixed for round 1.
 3. **The live round-1 results overturned our offline view of repeats.** In the pooled slates, the winning item was
-   the user's own past click 61.8 % of the time. "Offer the most recent past click" replays at 38.79 against our
-   24.90 (we scored 27.17, 8th; the leader 38.05). So re-offering recent clicks, our best Phase 1 trick, is the
-   round-2 change.
+   the user's own past click 61.8 % of the time. Re-offering a past click replays at about 39 against our 24.90
+   (we scored 27.17, 8th; the leader 38.05). So round 2 re-offers **the user's most-clicked past item, plus a best
+   response to the predicted competing slate** (mode 4, submitted 17:05).
 4. **Lesson:** offline logs built from the organisers' slates couldn't show what happens when rival teams fill the
    slate. We now decide on the pooled labels, with rules written down before we look.
 
@@ -142,9 +152,9 @@ Full table with paired differences: comment on issue #72 and PR #84.
 - **"Why compare to such simple rules?"** They're the bar any model must clear. In Phase 1 and on public data they were
   surprisingly strong.
 - **"What did you change because of it?"** For round 1, nothing: offline, no strategy was clearly better. For
-  round 2, the live labels showed re-offering the user's most recent past click wins most often (replay 38.79 vs
-  our 24.90), so that's the round-2 change. Our offline test was right that nothing separated *on those logs*; the
-  logs just couldn't show the effect.
+  round 2, the live labels showed re-offering the user's own past click wins most often (replay ~39 vs our 24.90),
+  so round 2 offers the user's most-clicked past item plus a best response to the predicted competing slate.
+  Our offline test was right that nothing separated *on those logs*; the logs just couldn't show the effect.
 - **"Why did your test miss the biggest effect?"** It used the organisers' round-1 slates, which almost never
   re-showed a clicked item (0.3 % of clicks were repeats). In the real game, rivals' offers put past clicks in the
   slate (86.6 % of slates had one), and when present it won 71.4 % of the time.
