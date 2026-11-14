@@ -7,3 +7,28 @@ mode2  slateAUC 0.7546 slate_acc 0.5176
 [offer] GBDT rows 228,595 (train 160,641 / early-stop 67,954), positive 0.080, classes ['skip', 'play'], features 15 (2s)
 /usr/local/lib/python3.13/site-packages/lightgbm/basic.py:2515: UserWarning: Overriding the parameters from Reference Dataset.
   _log_warning("Overriding the parameters from Reference Dataset.")
+[200]	valid_0's auc: 0.760907
+[gbdt] lgb on cpu: best_iter 149 in 4s
+[offer] new-item scorer weights new_pop=+0.77 new_ctr=-0.04 new_aff=+0.20 new_coplay=+0.19 new_support=-0.59 bias=-2.51
+[offer] fit done in 7s; lgb best_iter 149
+ship   slateAUC 0.7557 slate_acc 0.5148 best_iter 149 (7s); 15 features: aff_mean,aff_max,aff_last,aff_recent3,aff_rank,in_hist,clicks_ago,hist_len,hist_uniq,cooc_sum,cooc_norm,item_clk_share,item_imp_share,item_ctr,item_has_vec
+       gain top8: clicks_ago 26585, item_ctr 19680, item_clk_share 6530, aff_recent3 4683, item_imp_share 4482, in_hist 4054, aff_max 3767, hist_uniq 3302
+[offer] window regime: standard; state from 19,909 clicks (mean per fold in the short regime)
+[offer] GBDT rows 228,595 (train 160,641 / early-stop 67,954), positive 0.080, classes ['skip', 'play'], features 15 (2s)
+[R] lambdarank: rank groups train 11,647 (42,773 rows of 160,641), early-stop 6,539 (30,727 rows of 67,954)
+[gbdt] lgb on cpu: best_iter 12 in 1s
+[offer] new-item scorer weights new_pop=+0.77 new_ctr=-0.04 new_aff=+0.20 new_coplay=+0.19 new_support=-0.59 bias=-2.51
+[offer] fit done in 4s; lgb best_iter 12
+R1     slateAUC 0.7602 slate_acc 0.5179 best_iter 12 (4s); 15 features: aff_mean,aff_max,aff_last,aff_recent3,aff_rank,in_hist,clicks_ago,hist_len,hist_uniq,cooc_sum,cooc_norm,item_clk_share,item_imp_share,item_ctr,item_has_vec
+       gain top8: in_hist 6968, item_ctr 6334, aff_last 2571, clicks_ago 2307, item_clk_share 2048, item_imp_share 2008, aff_recent3 1349, aff_mean 1126
+       TREES KEPT 12; rank_info {'tr_rows': 42773, 'tr_groups': 11647, 'va_rows': 30727, 'va_groups': 6539, 'tr_rows_all': 160641, 'va_rows_all': 67954}
+[offer] window regime: standard; state from 19,909 clicks (mean per fold in the short regime)
+[offer] GBDT rows 228,595 (train 160,641 / early-stop 67,954), positive 0.080, classes ['skip', 'play'], features 15 (2s)
+[R] rank_xendcg: rank groups train 11,647 (42,773 rows of 160,641), early-stop 6,539 (30,727 rows of 67,954)
+[200]	valid_0's ndcg@1: 0.520722
+[gbdt] lgb on cpu: best_iter 102 in 1s
+[offer] new-item scorer weights new_pop=+0.77 new_ctr=-0.04 new_aff=+0.20 new_coplay=+0.19 new_support=-0.59 bias=-2.51
+[offer] fit done in 4s; lgb best_iter 102
+R2     slateAUC 0.7537 slate_acc 0.5161 best_iter 102 (5s); 15 features: aff_mean,aff_max,aff_last,aff_recent3,aff_rank,in_hist,clicks_ago,hist_len,hist_uniq,cooc_sum,cooc_norm,item_clk_share,item_imp_share,item_ctr,item_has_vec
+       gain top8: item_ctr 1210, clicks_ago 963, item_clk_share 513, item_imp_share 491, aff_recent3 269, aff_last 242, in_hist 229, aff_max 218
+       TREES KEPT 102; rank_info {'tr_rows': 42773, 'tr_groups': 11647, 'va_rows': 30727, 'va_groups': 6539, 'tr_rows_all': 160641, 'va_rows_all': 67954}

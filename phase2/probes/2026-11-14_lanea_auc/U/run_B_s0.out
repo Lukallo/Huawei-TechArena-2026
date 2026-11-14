@@ -1,0 +1,9 @@
+[catboost_run] 174,998 events (0 duplicate, 0 bad lines), columns {'event': 'event_id', 'user': 'user_id', 'ts': 'timestamp', 'displayed': 'displayed_items', 'clicked': 'clicked_item'}
+seed 0, split B, cut 1736553600, test end 1736640000
+test slates 6,202, users 3,353
+ctr    slateAUC 0.6491 slate_acc 0.3536
+mode2  slateAUC 0.7546 slate_acc 0.5176
+[offer] window regime: standard; state from 19,909 clicks (mean per fold in the short regime)
+[offer] GBDT rows 228,595 (train 160,641 / early-stop 67,954), positive 0.080, classes ['skip', 'play'], features 15 (4s)
+/usr/local/lib/python3.13/site-packages/lightgbm/basic.py:2515: UserWarning: Overriding the parameters from Reference Dataset.
+  _log_warning("Overriding the parameters from Reference Dataset.")
