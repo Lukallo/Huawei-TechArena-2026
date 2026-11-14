@@ -230,3 +230,4 @@ so the work already in flight is visible here.
 2026-11-14 17:59 | Mithil Mudholkar (claude, executor U) | Lane A + user x item decayed click count (0.95^events-since) and is-most-clicked flag, pooled slates, AUC decider | claude/blissful-hawking-vw73z7 | CLAIMED
 2026-11-14 17:59 | Mithil Mudholkar (claude, executor P) | Lane A + item rival-popularity feature (share of other users whose past clicks include the item), pooled slates, AUC decider | claude/blissful-hawking-vw73z7 | CLAIMED
 2026-11-14 17:59 | Mithil Mudholkar (claude, executor L) | Learning curve: fixed split-A test slates, training window = most recent 25/50/75/100 % of history; shipped LGB and smoothed CTR; measurement only | claude/blissful-hawking-vw73z7 | CLAIMED
+2026-11-14 17:59 | Mithil Mudholkar (claude, executor S) | Re-test executor A's A3 (decayed + additive CTR features) with slate_acc as the pre-registered decider (AUC verdict stays DEAD) | claude/blissful-hawking-vw73z7 | CLAIMED
