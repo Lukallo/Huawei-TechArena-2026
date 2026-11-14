@@ -19,6 +19,9 @@ and ask a human (Luka or Adarsh).
 ## 2. Claim before you work
 - Pick something that nobody has claimed. If your idea overlaps a live claim, don't start it. Ask the claimer,
   or ask Luka or Adarsh.
+- **`CLAIMS.md` on `main` is not the whole picture.** Before you start on a GitHub issue, read its comments and the
+  open PRs that mention it: a claim made on a branch or in an issue comment doesn't show on `main` (14 Nov: #109 was
+  built three times, as #111, #120 and #79, because each builder checked only `main`).
 - Add **one line** at the bottom of `coord/CLAIMS.md` (append only, never edit or delete other lines):
   `YYYY-MM-DD HH:MM | <your name> (<agent name, if an agent>) | <what, in one sentence> | <branch> | CLAIMED`
 - **Write every claims line with `coord/claim.sh`, never by hand.** It stamps the UTC time from the clock, checks the
