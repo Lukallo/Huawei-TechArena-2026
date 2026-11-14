@@ -117,6 +117,17 @@ def scramble(rows, cut, seed=0):
                              rows.n_users, rows.n_items)
 
 
+def permute_items(rows, cut, seed=0):
+    """Post-hoc control (the prereg scramble keeps 1/3 of the clicks on the true item, so plain CTR still scores
+    0.55 under it): item ids of the TRAINING rows relabelled by one random permutation, test rows untouched,
+    histories rebuilt. No legitimate signal links train to test; anything above chance is a leak."""
+    perm = np.random.default_rng(seed).permutation(rows.n_items)
+    in_tr = rows.ev_ts[rows.event] < cut
+    item = np.where(in_tr, perm[rows.item], rows.item)
+    return CR.rows_from_long(rows.event, rows.ev_user[rows.event], item, rows.ev_ts[rows.event],
+                             rows.clicked.astype(np.int64), rows.n_users, rows.n_items)
+
+
 def boot(d, users, B=1000, seed=0):
     """mean and user-bootstrap SE of per-slate values d."""
     u, inv = np.unique(users, return_inverse=True)
@@ -135,13 +146,15 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("data"); ap.add_argument("--split", default="8020"); ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--variants", default="base,kfold,clicked,refit")
-    ap.add_argument("--scramble", action="store_true"); ap.add_argument("--kfold", type=int, default=5)
+    ap.add_argument("--scramble", action="store_true"); ap.add_argument("--permute", action="store_true"); ap.add_argument("--kfold", type=int, default=5)
     a = ap.parse_args()
     rows, *_ = CR.load(a.data)
     evs = np.argsort(rows.ev_ts, kind="stable")
     cut = int(rows.ev_ts[evs[int(0.8 * len(evs))]]) if a.split == "8020" else 1736294400   # 8 Jan 2025 00:00 UTC
     if a.scramble:
         rows = scramble(rows, cut, a.seed)
+    if a.permute:
+        rows = permute_items(rows, cut, a.seed); a.scramble = True
     tr = rows.subset_events(np.flatnonzero(rows.ev_ts < cut)); te = rows.subset_events(np.flatnonzero(rows.ev_ts >= cut))
     clicks, negs = offer.logs_from_rows(tr, None if a.scramble else te)
     hs = offer.histories_from_logs(clicks, negs, te.ev_user, te.ev_ts)

@@ -1,0 +1,24 @@
+[catboost_run] 99,998 events (0 duplicate, 0 bad lines), columns {'event': 'event_id', 'user': 'user_id', 'ts': 'timestamp', 'displayed': 'displayed_items', 'clicked': 'clicked_item'}
+== split day8 cut 1736294400 seed 0 scramble True: train 66,504 events, test 33,494, one-click test slates 4,982, users 2,997
+[offer] window regime: short (span 2.00 d < 4 d): user-fold state, GBDT rows after the first 10%, early-stop = last 25%; state from 9,954 clicks (mean per fold in the short regime)
+[offer] GBDT rows 178,907 (train 128,807 / early-stop 50,100), positive 0.092, classes ['skip', 'play'], features 15 (2s)
+/usr/local/lib/python3.13/site-packages/lightgbm/basic.py:2515: UserWarning: Overriding the parameters from Reference Dataset.
+  _log_warning("Overriding the parameters from Reference Dataset.")
+[200]	valid_0's auc: 0.512751
+[gbdt] lgb on cpu: best_iter 182 in 4s
+[offer] new-item scorer weights new_pop=-0.12 new_ctr=+0.04 new_aff=+0.27 new_coplay=+0.00 new_support=-0.12 bias=-2.30
+[offer] fit done in 6s; lgb best_iter 182
+[200]	valid_0's auc: 0.512751
+[gbdt] lgb on cpu: best_iter 182 in 3s
+[gbdt] lgb on cpu: best_iter 253 in 2s
+  [refit] {'rows': 178907, 'tr': 128807, 'es': 50100, 'pos': 0.09207577258348465, 'best': 182, 'refit_trees': 253}  top: item_ctr 11440, item_clk_share 9798, item_imp_share 8419, aff_rank 4032, aff_last 3740
+[gbdt] lgb on cpu: best_iter 2 in 1s
+[gbdt] lgb on cpu: best_iter 3 in 0s
+  [kfold+refit] {'rows': 178907, 'tr': 128807, 'es': 50100, 'pos': 0.09207577258348465, 'best': 2, 'refit_trees': 3}  top: hist_len 176, hist_uniq 152, aff_rank 123, item_ctr 111, aff_last 96
+scorer                         slate_acc          slateAUC   | acc - ctr20            | acc - shipped          | AUC - shipped
+ctr20                    0.3856 +- 0.0070   0.5553 +- 0.0057   | +0.0000 +- 0.0000 (z +nan) | +0.0638 +- 0.0100 (z +6.4) | +0.0606 +- 0.0084 (z +7.2)
+pop                      0.3697 +- 0.0068   0.5420 +- 0.0053   | -0.0159 +- 0.0062 (z -2.6) | +0.0480 +- 0.0099 (z +4.8) | +0.0472 +- 0.0081 (z +5.8)
+shipped                  0.3218 +- 0.0065   0.4947 +- 0.0057   | -0.0638 +- 0.0100 (z -6.4) | +0.0000 +- 0.0000 (z +nan) | +0.0000 +- 0.0000 (z +nan)
+refit                    0.3310 +- 0.0065   0.4987 +- 0.0056   | -0.0546 +- 0.0098 (z -5.6) | +0.0092 +- 0.0075 (z +1.2) | +0.0040 +- 0.0063 (z +0.6)
+kfold+refit              0.3585 +- 0.0070   0.5170 +- 0.0054   | -0.0271 +- 0.0088 (z -3.1) | +0.0367 +- 0.0095 (z +3.9) | +0.0223 +- 0.0077 (z +2.9)
+(23s)
