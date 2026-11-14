@@ -1,0 +1,22 @@
+== split A seed 0: 14,215 slates, 4,286 users
+  ship  AUC 0.7742+-0.0033 acc 0.5325+-0.0060
+  A3    AUC 0.7767+-0.0033 acc 0.5381+-0.0059 | vs ship acc +0.0056+-0.0021 (z +2.60) AUC +0.0025+-0.0010 (z +2.41) | vs ctr acc +0.1687 (z +24.5) AUC +0.1025 (z +25.7) | vs mode2 acc +0.0137 (z +4.4) AUC +0.0055 (z +3.9)
+  ctr   AUC 0.6743+-0.0042 acc 0.3694+-0.0060
+  mode2 AUC 0.7712+-0.0033 acc 0.5244+-0.0059
+== split A seed 1: 14,215 slates, 4,286 users
+  ship  AUC 0.7757+-0.0034 acc 0.5339+-0.0061
+  A3    AUC 0.7755+-0.0034 acc 0.5387+-0.0060 | vs ship acc +0.0049+-0.0024 (z +2.00) AUC -0.0001+-0.0012 (z -0.12) | vs ctr acc +0.1693 (z +24.5) AUC +0.1013 (z +24.4) | vs mode2 acc +0.0144 (z +4.4) AUC +0.0043 (z +2.9)
+  ctr   AUC 0.6743+-0.0040 acc 0.3694+-0.0060
+  mode2 AUC 0.7712+-0.0034 acc 0.5243+-0.0061
+== split B seed 0: 6,202 slates, 3,353 users
+  ship  AUC 0.7565+-0.0046 acc 0.5152+-0.0076
+  A3    AUC 0.7562+-0.0047 acc 0.5213+-0.0076 | vs ship acc +0.0061+-0.0030 (z +2.01) AUC -0.0004+-0.0017 (z -0.21) | vs ctr acc +0.1677 (z +19.0) AUC +0.1071 (z +19.9) | vs mode2 acc +0.0037 (z +0.9) AUC +0.0015 (z +0.7)
+  ctr   AUC 0.6491+-0.0055 acc 0.3536+-0.0078
+  mode2 AUC 0.7546+-0.0047 acc 0.5176+-0.0078
+== split B seed 1: 6,202 slates, 3,353 users
+  ship  AUC 0.7557+-0.0045 acc 0.5148+-0.0076
+  A3    AUC 0.7570+-0.0045 acc 0.5224+-0.0078 | vs ship acc +0.0076+-0.0029 (z +2.58) AUC +0.0014+-0.0017 (z +0.81) | vs ctr acc +0.1688 (z +19.9) AUC +0.1080 (z +20.3) | vs mode2 acc +0.0048 (z +1.2) AUC +0.0024 (z +1.0)
+  ctr   AUC 0.6491+-0.0053 acc 0.3536+-0.0075
+  mode2 AUC 0.7546+-0.0045 acc 0.5176+-0.0079
+control A3 within-slate AUC: {'A': 0.4887, 'B': 0.4726}
+RULE S (A3, decider slate_acc): clause1 (z>=2 on A and B, seed 0) True; clause2 (>0 on both, seed 1) True; clause3 (control<0.52 both) True -> PASS

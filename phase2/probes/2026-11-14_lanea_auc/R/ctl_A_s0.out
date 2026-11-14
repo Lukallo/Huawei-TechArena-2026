@@ -1,0 +1,14 @@
+[catboost_run] 174,998 events (0 duplicate, 0 bad lines), columns {'event': 'event_id', 'user': 'user_id', 'ts': 'timestamp', 'displayed': 'displayed_items', 'clicked': 'clicked_item'}
+seed 0, split A, cut 1736611672, test end None
+test slates 14,215, users 4,286
+Traceback (most recent call last):
+  File "/home/user/Huawei-TechArena-2026/phase2/probes/2026-11-14_lanea_auc/R/laneR_rank.py", line 148, in <module>
+    main()
+    ~~~~^^
+  File "/home/user/Huawei-TechArena-2026/phase2/probes/2026-11-14_lanea_auc/R/laneR_rank.py", line 125, in main
+    m = make(v, seed).fit(tr, t_end=cut)
+        ~~~~^^^^^^^^^
+  File "/home/user/Huawei-TechArena-2026/phase2/probes/2026-11-14_lanea_auc/R/laneR_rank.py", line 74, in make
+    return offer.OfferModel(**kw) if variant == "ship" else RankOffer(objective=OBJS[variant], **kw)
+                                                                                ~~~~^^^^^^^^^
+KeyError: 'none'

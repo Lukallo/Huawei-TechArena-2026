@@ -1,0 +1,7 @@
+[catboost_run] 174,998 events (0 duplicate, 0 bad lines), columns {'event': 'event_id', 'user': 'user_id', 'ts': 'timestamp', 'displayed': 'displayed_items', 'clicked': 'clicked_item'}
+f 0.25: cut 1736611672, n_pool 139,998, window start 1736410194 (2025-01-09 08:09 UTC), days 2.33, events 35,000; organiser (<9 Jan) 0 click-rate nan, pooled 35,000 click-rate 0.430
+   day 01-09: events 9,838 click-rate 0.441
+   day 01-10: events 15,128 click-rate 0.432
+   day 01-11: events 10,034 click-rate 0.415
+test slates 14,215, users 4,286
+ctr    slateAUC 0.7094 slate_acc 0.4448
