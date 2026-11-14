@@ -26,6 +26,9 @@ Act: before the round-3 build (Sun 10:00). Details and checklist: issue #149; bo
   points on the round. All of the switched picks were the user's other past clicks. The pre-registered rule says round 3
   should offer the mode-2 pick; the GO config's `br_mode: rival` at thr 0.7 makes fewer switches but is the same idea.
 - **`tie_consensus` (#147) should stay OFF**: a yardstick that doesn't reward slate presence puts it at −0.33 ± 0.09.
-- **Being replicated now (not confirmed):** a warm-row rule that ranks past clicks by clicks / (shows + 6), in line
-  with the organisers' fatigue hint, measured at +5.1 ± 0.4 on round 2 by one agent. It contradicts round-1 emulations,
-  so it gets a second, independent check (exactness bounds, shuffled control) before anyone acts on it.
+- **CONFIRMED since (23:20, issue #150): warm users, rank past clicks by clicks / (shows + 6).** +5.16 ± 0.45 points on
+  round 2 vs our offer (select days 1–3 +5.26, confirm days 4–5 +5.00 ± 0.62), +4.68 vs plain mode 2; Fable and Opus
+  agree with their own code; a shuffled-shows control loses −3.0. Shows = times the item was on the user's earlier slates.
+  It only works now that the history holds pooled slates (on pre-round history only it is −5.4, which is why round-1
+  emulations killed it). A default-off `warm_ratio_k` switch (6 = on) is being built. **Together with the cold fix,
+  about +8.5 points per round on round-2 data.** Both are human decisions for round 3.
