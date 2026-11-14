@@ -3,7 +3,7 @@
 20 %, compare the models on the SAME held-out events, write one recommended item per test user.
 
     python phase2/offer/catboost_run.py DATA_DIR [--out recs.csv] [--libs cat,lgb] [--no-blend] [--parallel]
-                                        [--device gpu] [--require-gpu] [--train-frac 0.8]
+                                        [--device gpu] [--require-gpu] [--train-frac 0.8] [--tune N]
 
 A runner, not a new model. Each library gets an offer.OfferModel fitted on the same rows with the same seed, so the
 SVD item vectors, co-click tables, candidates and features are identical (checked) and only the GBDT differs.
@@ -16,6 +16,9 @@ oversubscribes the cores).
 Blend = one OfferModel whose gbdt_bag holds both boosters: score_raw averages their raw margins (50/50, fixed in
 advance, not tuned on the test 20 %), and venue_offer.export_native / load_native store and read a mixed bag
 (.cbm + .txt), so a blend ships through the existing zip path.
+
+--tune N (#68): tunes CatBoost on an inner validation slice of the training 80 % only, then runs the PRE-REGISTERED
+test (PREREG below, printed first) against the shipped LightGBM on the untouched test 20 %, at two seeds.
 
 DATA_DIR formats, detected in this order:
   * Phase 1: train.csv with history_item_ids / history_timestamps / clicked (make_synth.py, phase1/).
@@ -139,12 +142,13 @@ def slates(rows):
     return S, Y
 
 
-def fit_models(tr, cut, libs, a):
+def fit_models(tr, cut, libs, a, params=None, seed=None):
     """One OfferModel per GBDT library, same rows / seed, so the SVD vectors, co-click tables and features are
     identical (checked) and only the GBDT differs. --parallel runs the fits in threads (meant for the H100: CatBoost
     on the GPU next to LightGBM on the CPU; on a CPU-only box both fight for the same cores)."""
     def one(lib):
-        return lib, offer.OfferModel(lib=lib, device=a.device, seed=a.seed, max_rounds=a.max_rounds).fit(tr, t_end=cut)
+        return lib, offer.OfferModel(lib=lib, device=a.device, seed=a.seed if seed is None else seed,
+                                     max_rounds=a.max_rounds, gbdt_params=(params or {}).get(lib)).fit(tr, t_end=cut)
     if a.parallel and len(libs) > 1:
         from concurrent.futures import ThreadPoolExecutor
         with ThreadPoolExecutor(len(libs)) as ex:
@@ -155,6 +159,59 @@ def fit_models(tr, cut, libs, a):
     for lib in libs[1:]:
         assert np.array_equal(out[lib].st["V"], ref.st["V"]), "SVD item vectors differ between fits: not a paired test"
     return out
+
+
+# ------------------------------------------------------------------------------------------------- tuning (#68)
+PREREG = ("Tuned CatBoost (--tune) replaces the shipped LightGBM in lane A only if: the config is chosen ONLY on the "
+          "inner validation slice (the last 20 % of the training 80 % by time; lane A fitted on the rest), by mean "
+          "within-slate AUC; candidate 0 is lane A's default CatBoost config; then the chosen config and the shipped "
+          "LightGBM (lane A default parameters) are refitted on the whole training 80 % and evaluated ONCE on the test "
+          "20 %. PASS iff paired within-slate AUC (cat - lgb, same test slates) has z >= 2 at --seed AND the same "
+          "difference is > 0 when both are refitted with --seed + 1. Otherwise FAIL: LightGBM stays.")
+TUNE_SPACE = dict(depth=[4, 5, 6, 7, 8, 10], learning_rate=[0.02, 0.03, 0.05, 0.08, 0.12],
+                  lambda_l2=[1, 3, 10, 30, 100], bagging_fraction=[0.7, 0.8, 1.0])
+# feature_fraction stays 1.0: CatBoost's rsm is CPU-only, so with it a CPU-tuned config would not be the GPU model
+
+
+def slate_auc(m, fit_rows, q_rows):
+    """Per-slate within-slate AUC of model m on q_rows (histories as-of from fit_rows + q_rows' history field)."""
+    clicks, negs = offer.logs_from_rows(fit_rows, q_rows)
+    hs = offer.histories_from_logs(clicks, negs, q_rows.ev_user, q_rows.ev_ts)
+    S, Y = slates(q_rows)
+    P = m.score(hs, S)
+    ok = S >= 0
+    return np.array([valid.AUC(Y[r][ok[r]], P[r][ok[r]])() for r in range(len(S))
+                     if 0 < Y[r][ok[r]].sum() < ok[r].sum()])
+
+
+def tune(tr, a):
+    """Random search over TUNE_SPACE on the inner split of the training rows. Never sees the test 20 %."""
+    evs = np.argsort(tr.ev_ts, kind="stable")
+    cut_in = int(tr.ev_ts[evs[int(0.8 * len(evs))]])
+    fit_in = tr.subset_events(np.flatnonzero(tr.ev_ts < cut_in))
+    va = tr.subset_events(np.flatnonzero(tr.ev_ts >= cut_in))
+    rng = np.random.default_rng(a.seed)
+    base = offer.OfferModel().gbdt_params                  # lane A default (what --libs cat used before)
+    cfgs = [dict(base)]
+    seen = set()
+    while len(cfgs) < a.tune:
+        c = {k: v[rng.integers(len(v))] for k, v in TUNE_SPACE.items()}
+        key = tuple(sorted(c.items()))
+        if key not in seen:
+            seen.add(key)
+            cfgs.append(dict(c, feature_fraction=1.0))
+    _log(f"tune: {len(cfgs)} configs, inner fit {len(fit_in.ev_ts):,} events < t={cut_in}, validation "
+         f"{len(va.ev_ts):,} events")
+    res = []
+    for k, c in enumerate(cfgs):
+        t = time.time()
+        m = offer.OfferModel(lib="cat", device=a.device, seed=a.seed, max_rounds=a.max_rounds,
+                             gbdt_params=c).fit(fit_in, t_end=cut_in)
+        sa = slate_auc(m, fit_in, va)
+        res.append((float(sa.mean()), k, c, m.gbdt[2], time.time() - t))
+        _log(f"tune {k:>2}: val slateAUC {sa.mean():.4f}  trees {m.gbdt[2]:>4}  {time.time() - t:.0f}s  {c}")
+    res.sort(key=lambda r: -r[0])
+    return res[0][2], res
 
 
 def device_of(m):
@@ -209,12 +266,18 @@ def main():
     ap.add_argument("--parallel", action="store_true", help="fit the libraries at the same time (H100)")
     ap.add_argument("--device", default="gpu", choices=["gpu", "cpu"])
     ap.add_argument("--require-gpu", action="store_true", help="stop if any library trained on the CPU")
+    ap.add_argument("--tune", type=int, default=0, metavar="N",
+                    help="tune CatBoost: N configs (incl. lane A's default) on an inner validation slice, then the "
+                         "pre-registered test vs the shipped LightGBM (PREREG); forces --libs cat,lgb")
     ap.add_argument("--train-frac", type=float, default=0.8)
     ap.add_argument("--k", type=int, default=50, help="candidates per user before the single offer")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--max-rounds", type=int, default=3000)
     a = ap.parse_args()
     libs = [x for x in a.libs.split(",") if x]
+    if a.tune:
+        libs = ["cat", "lgb"]
+        print("PRE-REGISTERED: " + PREREG, flush=True)
     t0 = time.time()
 
     rows, ukeys, ikeys, cat, fmt = load(a.data)
@@ -228,7 +291,11 @@ def main():
     _log(f"{fmt}: {len(evs):,} labelled events, {rows.n_users:,} users, {rows.n_items:,} items; train "
          f"{len(tr.ev_ts):,} events ({len(tr.ev_ts) / len(evs):.1%}) before t={cut}, test {len(te.ev_ts):,}")
 
-    models = fit_models(tr, cut, libs, a)
+    params, tune_res = None, None
+    if a.tune:
+        best, tune_res = tune(tr, a)
+        params = {"cat": best}
+    models = fit_models(tr, cut, libs, a, params)
     ran = {lib: f"{m.gbdt[0]}/{device_of(m.gbdt)}" for lib, m in models.items()}
     _log(f"trained {ran} in {time.time() - t0:.0f}s")
     cpu = [lib for lib, m in models.items() if device_of(m.gbdt) != "gpu"]
@@ -292,6 +359,17 @@ def main():
                          f"offer hit {paired(R[n]['hit'] - R[base]['hit'])}")
     if len(libs) > 1:
         lines.append(f"same offer {libs[0]} vs {libs[1]}: {np.mean(R[libs[0]]['pick'] == R[libs[1]]['pick']):.3f} of users")
+    if a.tune:
+        lines.append("tuning (inner validation only, best first):")
+        for v, k, c, trees, sec in tune_res[:5]:
+            lines.append(f"  cfg {k:>2}{' (lane A default)' if k == 0 else ''}: val slateAUC {v:.4f}, {trees} trees, {c}")
+        d0 = R["cat"]["per"] - R["lgb"]["per"]
+        z0 = d0.mean() / (d0.std(ddof=1) / np.sqrt(len(d0)))
+        m1 = fit_models(tr, cut, libs, a, params, seed=a.seed + 1)
+        d1 = slate_auc(m1["cat"], tr, te) - slate_auc(m1["lgb"], tr, te)
+        ok_ = z0 >= 2 and d1.mean() > 0
+        lines.append(f"PRE-REGISTERED TEST: tuned cat - shipped lgb, test slateAUC seed {a.seed}: {paired(d0)}; "
+                     f"seed {a.seed + 1}: {paired(d1)}  ->  {'PASS' if ok_ else 'FAIL (LightGBM stays)'}")
     imp = gbdt.importance(models[libs[0]].gbdt, models[libs[0]].features, top=6)
     lines += [f"top features ({libs[0]}): " + ", ".join(f"{n} {g:.0f}" for n, g in imp),
               f"offers from '{final}' -> {a.out}   total {time.time() - t0:.0f}s"]
