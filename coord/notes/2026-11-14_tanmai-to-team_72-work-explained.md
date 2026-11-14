@@ -3,7 +3,7 @@
 From: Tanmai (with Claude), 14 Nov 2026. For: anyone who wants the plain-language version of #72, its follow-up
 and discovery run 6. Presenters: use `coord/notes/2026-11-14_tanmai-to-presenters_baselines-72.md` for slide wording.
 
-> **Update 16:15: the round-1 labels reversed one conclusion.** I concluded "re-offering recent clicks is not a
+> **Update 16:11: the round-1 labels reversed one conclusion.** I concluded "re-offering recent clicks is not a
 > round-2 change". The real round-1 results showed the opposite: in the live slates, the winning item was the
 > user's own past click 61.8 % of the time, and "offer the most recent past click" replays at 38.79 against our
 > 24.90 (we scored 27.17, 8th). It's the round-2 change (Luka's `reoffer_recent`). My test missed it because the

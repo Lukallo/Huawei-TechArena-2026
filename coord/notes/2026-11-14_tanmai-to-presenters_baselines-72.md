@@ -1,11 +1,11 @@
 # #72 Baselines on real feedback: what it is, for the presenters
 
-From: Tanmai (with Claude), 14 Nov 2026, 11:50; updated 16:15 (round-1 labels). For the presenters: Anish, Adarsh,
+From: Tanmai (with Claude), 14 Nov 2026, 11:50; updated 16:11 (round-1 labels). For the presenters: Anish, Adarsh,
 Shaurya. Feeds deck slide 5 (#76).
-**Status: DONE, with one conclusion REVERSED by the round-1 labels (16:15).** #72's offline test said "re-offering
+**Status: DONE, with one conclusion REVERSED by the round-1 labels (16:11).** #72's offline test said "re-offering
 recent clicks is not a round-2 change". The real round-1 results say the opposite: re-offering the user's own past
 click is the biggest effect in the game. Read the section right below first, and present the "Slide-ready
-findings" further down (rewritten at 16:15), not any earlier wording.
+findings" further down (rewritten at 16:11), not any earlier wording.
 
 ## Round-1 labels (16:00): what the live game showed
 Sources: Luka's 15:45 comment on #90 (labels joined to x_pred, 75,000/75,000 rows; our offers replayed from
@@ -122,7 +122,7 @@ that** (see the top section): the test's organiser slates couldn't show the effe
   pooled labels then confirmed it strongly** (past click won 61.8 % of clicked slates; most-recent-click rule
   replays at 38.79 vs our 24.90), so it's the round-2 change (`reoffer_recent`). See the top section.
 
-**Slide-ready findings (rewritten 16:15 after the round-1 labels):**
+**Slide-ready findings (rewritten 16:11 after the round-1 labels):**
 1. Before round 1 we tested lane A against simple rules on the organisers' logged slates. Nothing could be told
    apart there, so we kept lane A.
 2. The test that does separate scorers on those logs (within-slate) said item appeal beats user taste. Our default
