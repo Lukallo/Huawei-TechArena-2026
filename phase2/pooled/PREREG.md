@@ -16,3 +16,7 @@ Decision (round 2 cold_k ranking): adopt the label-league ranking (L0 or L1, whi
 2-fold) only if its CONFIRM share at K=20 beats F0 at K=20 by > 2 SE AND beats U by > 0. K stays 20 (pre-registered
 in COLD_R2.md). Wiring: prepare.py would weight clicks/impressions from the pooled round-1 events (already in round-2
 feedback) - no new switch; if adopted, a small reviewed change to how cold_rank is scored. Otherwise cold_k stays as is.
+
+## AMENDMENT 14:30 UTC, before the labels (#112): every share here is the ADJUSTED share, clicks / sum of 1/|slate|
+(1.0 = random pick), for the league scores and for the CONFIRM metric, so consensus items don't win by herding.
+League prior k now counts in units of 1/|slate|. Decision rule otherwise unchanged.
