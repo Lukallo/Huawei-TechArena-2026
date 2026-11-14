@@ -45,7 +45,7 @@ cp "$REPO/venue/agents/venue_offer.py" "$REPO/phase2/offer/offer.py" "$ST/"
 cp "$REPO/toolkit/__init__.py" "$REPO/toolkit/gbdt.py" "$ST/toolkit/"
 cp "$SW/bundle/model_meta.json" "$SW/bundle/model_state.npz" "$ST/"
 cp "$SW/bundle"/model_gbdt_* "$ST/" 2>/dev/null
-cp "$SW/extras/item_ids.json" "$SW/extras/popular.json" "$ST/"
+cp "$SW/extras/item_ids.json" "$SW/extras/popular.json" "$SW/extras/item_ctr.json" "$ST/"
 "$PY" - "$ST" "$SW" "$REPO" <<'EOF' || { echo "== build_zip: ASSEMBLE FAILED"; exit 1; }
 import hashlib, json, os, subprocess, sys
 st, sw, repo = sys.argv[1:4]

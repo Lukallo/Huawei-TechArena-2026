@@ -1,0 +1,26 @@
+A1 fit clicked slates n=19904 imps=59600 rc imps=38 sk imps=132 users=4849
+   bootstrap IQR/1.349 SE: {'b_logctr': np.float64(0.046), 'c_2-4': np.float64(0.058), 'c_5-9': np.float64(0.054), 'c_10+': np.float64(0.082), 'd_reclick': np.float64(0.328), 'e_skip': np.float64(0.171)}
+   model-based SE: {'b_logctr': np.float64(0.04), 'c_2-4': np.float64(0.056), 'c_5-9': np.float64(0.057), 'c_10+': np.float64(0.078), 'd_reclick': np.float64(0.357), 'e_skip': np.float64(0.215)}
+rank b_logctr=0.246±0.043 c_2-4=0.420±0.058 c_5-9=0.747±0.054 c_10+=1.157±0.084 d_reclick=1.312±0.849 e_skip=-0.567±0.204
+  M=exp(d)=3.71 [1SE 1.59, 8.68]  S=exp(e)=0.57 ±SE(e) 0.204
+  slope per rank bin (b+c): {'0-1': np.float64(0.246), '2-4': np.float64(0.666), '5-9': np.float64(0.993), '10+': np.float64(1.403)}
+  CTR-scale M at rank 10+ (exp(d/slope)): 2.55; at d-1SE 1.39
+   bootstrap IQR/1.349 SE: {'b_logctr': np.float64(0.027), 'd_reclick': np.float64(0.331), 'e_skip': np.float64(0.162)}
+   model-based SE: {'b_logctr': np.float64(0.021), 'd_reclick': np.float64(0.353), 'e_skip': np.float64(0.212)}
+norank b_logctr=0.736±0.025 d_reclick=1.331±0.956 e_skip=-0.568±0.198
+  M=exp(d)=3.78 [1SE 1.45, 9.85]  S=exp(e)=0.57 ±SE(e) 0.198
+A2 all: n=4982 users=2997 acc base=0.511 treat=0.511 gain=-0.0005 ± 0.0010 (-0.5 SE)
+A2 repeat: n=126 users=124 acc base=0.567 treat=0.548 gain=-0.0198 ± 0.0406 (-0.5 SE)
+A2 rc: n=30 users=30 acc base=0.633 treat=0.633 gain=+0.0000 ± 0.1178 (+0.0 SE)
+A2 sk_only: n=96 users=95 acc base=0.547 treat=0.521 gain=-0.0260 ± 0.0377 (-0.7 SE)
+A2-control all: n=4982 users=3220 acc base=0.511 treat=0.510 gain=-0.0008 ± 0.0009 (-0.9 SE)
+A2-control repeat: n=132 users=131 acc base=0.462 treat=0.432 gain=-0.0303 ± 0.0363 (-0.8 SE)
+A2-control rc: n=9 users=9 acc base=0.444 treat=0.667 gain=+0.2222 ± 0.2097 (+1.1 SE)
+A2-control sk_only: n=123 users=122 acc base=0.463 treat=0.415 gain=-0.0488 ± 0.0343 (-1.4 SE)
+A2 bars: {'repeat_gain_ge_015': False, 'repeat_ge_2se': False, 'overall_nonneg': False, 'control_vanishes': True} FAIL
+   bootstrap IQR/1.349 SE: {'b_logctr': np.float64(0.028), 'c_2-4': np.float64(0.037), 'c_5-9': np.float64(0.057), 'c_10+': np.float64(0.041), 'd_gap0-6': np.float64(0.652), 'd_gap6-24': np.float64(0.493), 'd_gap24-48': np.float64(0.376), 'd_gap48-1000000000.0': np.float64(0.985), 'e_skip': np.float64(0.156)}
+   model-based SE: {'b_logctr': np.float64(0.034), 'c_2-4': np.float64(0.047), 'c_5-9': np.float64(0.048), 'c_10+': np.float64(0.048), 'd_gap0-6': np.float64(0.589), 'd_gap6-24': np.float64(0.458), 'd_gap24-48': np.float64(0.476), 'd_gap48-1000000000.0': np.float64(0.872), 'e_skip': np.float64(0.164)}
+A3 gap 0-6 h: d=1.545±1.123 M=4.69 [1.53,14.41] n rc imps=16
+A3 gap 6-24 h: d=1.265±0.513 M=3.54 [2.12,5.92] n rc imps=24
+A3 gap 24-48 h: d=0.992±0.373 M=2.70 [1.86,3.92] n rc imps=21
+A3 gap 48-1000000000.0 h: d=0.847±1.668 M=2.33 [0.44,12.37] n rc imps=7

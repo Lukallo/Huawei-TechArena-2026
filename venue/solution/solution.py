@@ -75,6 +75,13 @@ SETTINGS = {
     "model_chunk": 2048,
     "recent_days": 7.0,      # popularity window (event clicks) for the fallback
     "hist_len": 50,
+    "cold_k": 0,             # >0: users with no click history get one of the top cold_k items by smoothed CTR
+    "cold_prior": 300.0,     # (prior cold_prior) valid at the row's time, spread by crc32(user) % cold_k. cold_k 0 =
+                             # off (lane A on an empty history). Users absent from the events only; no events -> off.
+                             # phase2/appeal/COLD_R2.md
+    "appeal_alpha": 0.0,     # >0: rank by logit(lane A p) + alpha * logit(smoothed item CTR) (item_ctr.json). OFF:
+                             # the independent review found the top-CTR picks do not hold out (winner's curse); see
+                             # phase2/appeal/PREREG.md. Only switch on after a check on held-out argmax picks.
     "id_output": ID_OUTPUT,
     "rowid_output": ROWID_OUTPUT,
 }
@@ -748,7 +755,43 @@ class Solver:
                 self.k2d_alias = {}
                 for i, k in enumerate(self.model_keys):
                     self.k2d_alias.setdefault(id_key(k), i)
+        self.appeal = None                                      # (n_model_items,) logit smoothed CTR, prior last
+        try:
+            ap = os.path.join(self.mdir, "item_ctr.json") if self.mdir else ""
+            if float(self.s.get("appeal_alpha", 0) or 0) > 0 and ap and os.path.exists(ap):
+                a = json.load(open(ap))
+                v = np.asarray(a["logit"], np.float64)
+                if len(v) != len(self.model_keys):
+                    log(f"appeal: item_ctr.json has {len(v)} values for {len(self.model_keys)} items; off")
+                elif not np.isfinite(v).all():
+                    log("appeal: item_ctr.json has non-finite values; off")
+                else:
+                    self.appeal = np.append(v, float(a["prior_logit"]))
+                    log(f"appeal: item CTR prior for {len(v)} items, alpha {self.s['appeal_alpha']}")
+        except Exception as e:  # noqa: BLE001  (never block the model on the prior)
+            log(f"appeal: off ({type(e).__name__}: {e})")
+            self.appeal = None
+        self.cold_rank = None                                   # model ids, best smoothed CTR first (in catalogue)
+        try:
+            ck = int(self.s.get("cold_k", 0) or 0)
+            ap = os.path.join(self.mdir, "item_ctr.json") if self.mdir else ""
+            if ck > 0 and ap and os.path.exists(ap):
+                a = json.load(open(ap))
+                clk, imp = np.asarray(a["clk"], np.float64), np.asarray(a["imp"], np.float64)
+                if len(clk) == len(imp) == len(self.model_keys) and len(self.d2c) == len(clk):
+                    pr = float(self.s.get("cold_prior", 300.0))
+                    m = float(clk.sum() / max(imp.sum(), 1.0))
+                    sc = np.where(self.d2c >= 0, (clk + pr * m) / (imp + pr), -1.0)
+                    self.cold_rank = np.argsort(-sc, kind="stable")[: max(1000, 4 * ck)]
+                    self.cold_rank = self.cold_rank[sc[self.cold_rank] >= 0]
+                    log(f"cold: top-{ck} smoothed CTR (prior {pr:g}) for users with no history")
+                else:
+                    log("cold: item_ctr.json has no usable clk/imp; off")
+        except Exception as e:  # noqa: BLE001
+            log(f"cold: off ({type(e).__name__}: {e})")
+            self.cold_rank = None
         self.hu = {}
+        self.seen_users = set()                                 # every user in the events (cold_k: never-seen only)
         t = time.time()
         self._set_popularity(None)
         log(f"fallback for {len(self.state[1])} rows, {len(self.state[2])} window edges, "
@@ -821,6 +864,7 @@ class Solver:
             if info["events"]:
                 self._set_popularity(evs)
                 self.hu = self._histories(evs)
+                self.seen_users = {u for u in evs["user"] if u is not None}
         except Exception as e:  # noqa: BLE001
             log(f"events unusable ({type(e).__name__}: {e}); cold start, build-time popularity")
         try:
@@ -853,6 +897,11 @@ class Solver:
             o = np.argsort(~V, axis=1, kind="stable")[:, :kp]
             cand = np.hstack([cand, np.where(np.take_along_axis(V, o, 1), td[o], -1)])
         p = np.asarray(m.score(hs, cand), np.float64)
+        if self.appeal is not None:                          # rank only: logit(p) + alpha * logit(item CTR)
+            pc = np.clip(p, 1e-6, 1 - 1e-6)
+            na = len(self.appeal) - 1
+            z = np.log(pc / (1 - pc)) + float(self.s["appeal_alpha"]) * self.appeal[np.where((cand >= 0) & (cand < na), cand, na)]
+            p = np.where(np.isfinite(p), z, -np.inf)          # keep score()'s "-inf = unscorable" marker
         inr = (cand >= 0) & (cand < len(self.d2c))
         ci = np.where(inr, self.d2c[np.where(inr, cand, 0)], -1) if len(self.d2c) else np.full(cand.shape, -1)
         valid = self.cat.valid(ci, t[:, None])
@@ -861,6 +910,19 @@ class Solver:
         p = np.where(valid & np.isfinite(p), p, -np.inf)       # greedy lane A over VALID candidates only
         o = np.argsort(-p, axis=1, kind="stable")[:, :3]
         out = [[self.model_keys[cand[r, j]] for j in o[r] if np.isfinite(p[r, j])] for r in range(len(idx))]
+        if self.cold_rank is not None and len(self.cold_rank):
+            import zlib
+            ck = int(self.s["cold_k"])
+            su = self.seen_users                             # never-seen users only (COLD_R2.md); no events -> off
+            cold = [r for r in range(len(idx)) if su and users[r] not in su] if su else []
+            if cold:
+                ci = self.d2c[self.cold_rank]
+                V = self.cat.valid(np.broadcast_to(ci, (len(cold), len(ci))), t[cold][:, None])
+                for j, r in enumerate(cold):
+                    ok = self.cold_rank[V[j]][:ck]
+                    if len(ok):
+                        pick = self.model_keys[int(ok[zlib.crc32(str(users[r]).encode()) % len(ok)])]
+                        out[r] = [pick] + [k for k in out[r] if k != pick]
         if self.hook is not None and hasattr(self.hook, "ranked"):
             out = self.hook.ranked(out, self, idx)
         return out
