@@ -79,8 +79,8 @@ SETTINGS = {
     "cold_prior": 300.0,     # (prior cold_prior) valid at the row's time, spread by crc32(user) % cold_k. cold_k 0 =
                              # off (lane A on an empty history). Users absent from the events only; no events -> off.
                              # phase2/appeal/COLD_R2.md
-    "cold_score": "ctr",     # cold_k ranking: "ctr" = (clk + p m) / (imp + p), p = cold_prior; "league" = share given a
-    "cold_league_k": 100.0,  # click on the slates the item was on, (lclk + k s0) / (lon + k), k = cold_league_k
+    "cold_score": "ctr",     # cold_k ranking: "ctr" = (clk + p m) / (imp + p), p = cold_prior; "league" = adjusted share
+    "cold_league_k": 100.0,  # given a click: (lclk + k s0) / (lon + k), lon = sum of 1/|slate| (#112), k = cold_league_k
                              # (phase2/pooled/PREREG.md). Unknown value or missing fields -> "ctr".
     "appeal_alpha": 0.0,     # >0: rank by logit(lane A p) + alpha * logit(smoothed item CTR) (item_ctr.json). OFF:
                              # the independent review found the top-CTR picks do not hold out (winner's curse); see
