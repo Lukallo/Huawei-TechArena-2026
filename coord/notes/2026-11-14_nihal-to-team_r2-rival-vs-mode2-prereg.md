@@ -1,13 +1,13 @@
 # Pre-registration: did round 2's rival mode beat plain mode 2? (written before the round-2 labels)
 
-From: Nihal (nihal), 14 Nov 2026 18:10 UTC, before any round-2 labels exist. For: Luka, Adarsh (round-3 decision).
-Claim 18:00. Follows discovery run 9 (`2026-11-14_nihal-to-team_discovery-run-9.md`), which could not confirm full
+From: Nihal (nihal), 14 Nov 2026 ~17:58 UTC (commit time is the record), before any round-2 labels exist. For: Luka, Adarsh (round-3 decision).
+Claim line 18:00 (written ~17:56). Follows discovery run 9 (`2026-11-14_nihal-to-team_discovery-run-9.md`), which could not confirm full
 mode 4 against mode 2 on round-1 labels. Our final round-2 submission is `model_r2riv` (mode 4, `br_mode` rival).
 
 ## What is being compared
 - **A (played):** `venue_data/round-2/r2_ours_submitted_model_r2riv.csv` (luka/round1-labels fa208d99).
 - **B (not played):** mode 2 = `bestresp.pick(..., mode='shipped')` on the round-2 input, with own_prev = our
-  round-1 offers. Cold rows keep A's item. Computed 18:05 (laptop: `work/r2prep/r2_mode2.csv`, `make_mode2.py`).
+  round-1 offers. Cold rows keep A's item. Computed ~17:57 (laptop: `work/r2prep/r2_mode2.csv`, `make_mode2.py`).
 - **They differ on 2,098 rows** (2.8 % of rows; 174 users; 147 distinct switch items). A equals mode 2 on 96.6 % of
   warm rows. So the most rival mode can move the round-2 score is a few tenths of a point. This test is about which
   rule to use in round 3, not about round 2's score.
