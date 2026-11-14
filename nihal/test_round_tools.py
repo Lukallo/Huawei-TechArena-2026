@@ -93,6 +93,46 @@ def main():
         check("realised share 0.5", rv["ours_realised_share_given_click"] == 0.5)
         check("league top = itm_001 or itm_002", rv["league_top"][0]["itemID"] in ("itm_001", "itm_002"))
 
+        # history split: x users usr_0..79, feedback users usr_0..49 -> rows of usr_50+ are cold
+        seen = set(fb["user_id"])
+        n_cold = int((~x["user_id"].isin(seen)).sum())
+        bh = rv["by_history"]
+        check("history groups cover every matched row", sum(g["rows"] for g in bh.values()) == rv["ours_matched_to_events"])
+        check("cold rows = users never in feedback", bh["cold"]["x_pred_rows"] == n_cold and n_cold > 0)
+        clicks = fb.groupby("user_id")["clicked"].sum()
+        exp = {"seen_no_click": int((x["user_id"].map(clicks) == 0).sum()),
+               "1-5": int(x["user_id"].map(clicks).between(1, 5).sum())}
+        check("seen_no_click and 1-5 counts match brute force",
+              bh["seen_no_click"]["x_pred_rows"] == exp["seen_no_click"] and bh["1-5"]["x_pred_rows"] == exp["1-5"])
+        check("match key user_id+timestamp", rv["ours_match_key"] == "user_id+timestamp")
+
+        # where we lose: odd rows picked itm_002, which we never offered
+        check("lost events = odd rows", rv["lost_events"] == 100)
+        check("lost to itm_002, never offered",
+              rv["lost_to_top"][0] == {"itemID": "itm_002", "times_picked_over_ours": 100, "rows_we_offered_it": 0})
+        check("lost_by_history sums", sum(rv["lost_by_history"].values()) == 100)
+
+        # same labels as JSONL with rowid -> rowid matching, same numbers
+        labdf = pd.read_csv(t / "labels.csv", dtype=str)
+        evs = []
+        for eid, g in labdf.groupby("event_id", sort=False):
+            pick = g.loc[g.clicked == "1", "itemID"]
+            evs.append({"event_id": eid, "rowid": eid[4:], "user_id": g.user_id.iloc[0], "timestamp": int(g.timestamp.iloc[0]),
+                        "displayed_items": list(g.itemID), "clicked_item": pick.iloc[0] if len(pick) else None})
+        pd.DataFrame(evs).to_json(t / "labels.jsonl", orient="records", lines=True)
+        rj = review_round.review(t / "r1", t / "labels.jsonl", t / "ours.csv")
+        check("jsonl labels: rowid match, same share",
+              rj["ours_match_key"] == "rowid" and rj["ours_realised_share_given_click"] == 0.5 and rj["lost_events"] == 100)
+
+        # labels taken from the NEXT round's cumulative feedback, cut to this round's window
+        (t / "r1" / "round_config.json").write_text('{"window": [2000, 7000]}')
+        nxt = t / "next"
+        nxt.mkdir()
+        pd.concat([fb.astype(str), labdf]).to_csv(nxt / "feedback_long.csv", index=False)
+        rd = review_round.review(t / "r1", nxt, t / "ours.csv")
+        check("next-round dir labels: old events cut, same numbers",
+              rd["events"] == 200 and rd["ours_realised_share_given_click"] == 0.5 and rd["by_history"] == bh)
+
         # dump_preds on a trivial solution
         sol = t / "sol"
         sol.mkdir()
