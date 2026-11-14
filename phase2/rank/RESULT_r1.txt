@@ -1,0 +1,28 @@
+truncated feedback: 66,504 of 99,998 events before 1736294400
+prepare: {"catalog_file": "/root/ta-work/r91/trunc/catalog.csv", "catalog_cols": {"item": "itemID", "valid_from": "valid_from", "valid_to": "valid_to"}, "catalog_items": 7819, "catalog_id_kind": "str"
+fit events 66,504 (rank weight mean 0.774), held-out clicked slates 4,983
+seed 0: lane A fit+score 4s
+seed 1: lane A fit+score 4s
+seed 2: lane A fit+score 3s
+held-out clicked slates scored 4,983, users 2,997
+  score    slate_acc     AUC
+  A           0.4965  0.6530
+  R20         0.5111  0.6698
+  R5          0.5059  0.6658
+  Rw          0.5230  0.6813
+  Rw_perm     0.5015  0.6614
+  B1          0.5123  0.6695
+  Bw          0.5216  0.6801
+  Bw_perm     0.5011  0.6620
+decision rules (PREREG.md; slate_acc decides):
+       Bw - A       slate_acc +0.0253 +- 0.0047 (z +5.4) | AUC +0.0271 +- 0.0033 (z +8.2) <- rule 1: PASS iff >= +0.010 and > 2 SE
+       Bw - B1      slate_acc +0.0093 +- 0.0042 (z +2.2) | AUC +0.0107 +- 0.0029 (z +3.7) <- rule 2: replace #86's CTR iff > 2 SE
+  Rw_perm - R5      slate_acc -0.0045 +- 0.0044 (z -1.0) | AUC -0.0045 +- 0.0030 (z -1.5) <- rule 3 control: within 0 +- 1 SE
+reported:
+       Rw - R20     slate_acc +0.0118 +- 0.0048 (z +2.4) | AUC +0.0116 +- 0.0033 (z +3.5) 
+       Rw - R5      slate_acc +0.0170 +- 0.0048 (z +3.6) | AUC +0.0155 +- 0.0033 (z +4.7) 
+       Rw - A       slate_acc +0.0266 +- 0.0055 (z +4.8) | AUC +0.0283 +- 0.0039 (z +7.2) 
+       B1 - A       slate_acc +0.0160 +- 0.0038 (z +4.2) | AUC +0.0164 +- 0.0026 (z +6.2) 
+  Bw_perm - B1      slate_acc -0.0112 +- 0.0037 (z -3.0) | AUC -0.0074 +- 0.0026 (z -2.9) 
+VERDICT: control FAILED (rules 1-2 void); rule 1 void; rule 2 void   [label as printed by the first version: "rule 1 FAIL; rule 2 no change"; fixed in eval_rank.py, numbers unchanged]
+EXIT=0

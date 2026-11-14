@@ -52,8 +52,14 @@ def main():
         P = {"k10": preds("k10", "good"), "k20": preds("k20", "never_shown"), "k50": preds("k50", "bad")}
         out = decide_k.decide(t, t / "lab.csv", P)
         pol, dif = out["policies"], out["diffs_vs_base"]
-        check("V(good) ~ 0.6 share given click (no-click drawn independently)", abs(pol["k10"]["V"] - 0.6) < 0.06)
-        check("V(bad) lower than V(good)", pol["k50"]["V"] < pol["k10"]["V"] - 0.3)
+        rawp = out["raw"]["policies"]
+        check("raw V(good) ~ 0.6 share given click (no-click drawn independently)", abs(rawp["k10"] - 0.6) < 0.06)
+        check("adj V(good) ~ 1.8 (= 0.6 x 3-item slates; 1.0 = random pick, #112)", abs(pol["k10"]["V"] - 1.8) < 0.2)
+        check("V(bad) lower than V(good)", pol["k50"]["V"] < pol["k10"]["V"] - 0.9)
+        # #112 null control: random pick within each slate -> the rule must not fire
+        outn = decide_k.decide(t, t / "lab.csv", P, null=True)
+        check("null labels: decision stays k50", outn["decision"] == "k50")
+        check("null labels: adj V(good) ~ 1.0", abs(outn["policies"]["k10"]["V"] - 1.0) < 0.2)
         check("coverage: good 1.0, never_shown 0.0", pol["k10"]["coverage"] == 1.0 and pol["k20"]["coverage"] == 0.0)
         check("uncovered policy gets the base's neutral fill", abs(pol["k20"]["V"] - pol["k50"]["V"]) < 1e-9)
         check("k10 eligible, k20 not (coverage)", dif["k10"]["eligible"] and not dif["k20"]["eligible"])
@@ -86,6 +92,12 @@ def main():
             "    rows = list(csv.DictReader(open(os.path.join(data_dir, 'x_pred.csv'))))\n"
             "    for i in range(0, len(rows), batch_size):\n"
             "        yield [(r['rowid'], f'itm_k{k}_a{a}') for r in rows[i:i + batch_size]]\n")
+        r = subprocess.run([sys.executable, str(HERE / "run_k.py"), str(sol), str(t), str(t / "out"),
+                            "--k", "10,50", "--alpha", "1.0"], capture_output=True, text=True)
+        check("run_k refuses --alpha on a solution without appeal_alpha / item_ctr.json (#113)",
+              r.returncode != 0 and "cannot take effect" in (r.stderr + r.stdout))
+        (sol / "solution.py").write_text((sol / "solution.py").read_text() + 'SETTINGS = {"appeal_alpha": 0.0}\n')
+        (sol / "item_ctr.json").write_text("{}")
         r = subprocess.run([sys.executable, str(HERE / "run_k.py"), str(sol), str(t), str(t / "out"),
                             "--k", "10,50", "--alpha", "1.0"], capture_output=True, text=True)
         check("run_k runs", r.returncode == 0 and "FAILED" not in r.stdout)
