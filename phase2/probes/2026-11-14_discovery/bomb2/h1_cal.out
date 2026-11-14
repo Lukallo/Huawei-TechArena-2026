@@ -1,0 +1,26 @@
+mean CTR d12 0.1001 d3 0.0497
+ML beta-binomial prior strength: days1-2 A=46.1 ; all data A=39.3
+rank prior A=  5.0 top-  1: predicted ratio 4.09 ; day-3 raw CTR ratio to mean 0.00 (SE 10.06, n imps 2)
+rank prior A=  5.0 top-  5: predicted ratio 3.91 ; day-3 raw CTR ratio to mean 1.44 (SE 1.11, n imps 14)
+rank prior A=  5.0 top- 20: predicted ratio 3.69 ; day-3 raw CTR ratio to mean 1.47 (SE 0.55, n imps 96)
+rank prior A=  5.0 top-100: predicted ratio 3.11 ; day-3 raw CTR ratio to mean 2.25 (SE 0.21, n imps 994)
+rank prior A= 20.0 top-  1: predicted ratio 2.85 ; day-3 raw CTR ratio to mean 0.00 (SE 1.34, n imps 15)
+rank prior A= 20.0 top-  5: predicted ratio 2.80 ; day-3 raw CTR ratio to mean 3.03 (SE 1.06, n imps 73)
+rank prior A= 20.0 top- 20: predicted ratio 2.62 ; day-3 raw CTR ratio to mean 2.39 (SE 0.39, n imps 303)
+rank prior A= 20.0 top-100: predicted ratio 2.30 ; day-3 raw CTR ratio to mean 2.32 (SE 0.16, n imps 1778)
+rank prior A= 46.1 top-  1: predicted ratio 2.28 ; day-3 raw CTR ratio to mean 5.49 (SE 2.24, n imps 22)
+rank prior A= 46.1 top-  5: predicted ratio 2.24 ; day-3 raw CTR ratio to mean 3.09 (SE 0.85, n imps 104)
+rank prior A= 46.1 top- 20: predicted ratio 2.10 ; day-3 raw CTR ratio to mean 2.99 (SE 0.33, n imps 411)
+rank prior A= 46.1 top-100: predicted ratio 1.88 ; day-3 raw CTR ratio to mean 2.32 (SE 0.16, n imps 2028)
+rank prior A=100.0 top-  1: predicted ratio 1.81 ; day-3 raw CTR ratio to mean 5.29 (SE 2.37, n imps 19)
+rank prior A=100.0 top-  5: predicted ratio 1.78 ; day-3 raw CTR ratio to mean 3.09 (SE 0.88, n imps 104)
+rank prior A=100.0 top- 20: predicted ratio 1.69 ; day-3 raw CTR ratio to mean 3.10 (SE 0.37, n imps 428)
+rank prior A=100.0 top-100: predicted ratio 1.55 ; day-3 raw CTR ratio to mean 2.28 (SE 0.15, n imps 2206)
+/tmp/claude-0/-home-user-Huawei-TechArena-2026/7acc5e0f-9f89-56e7-9057-aca95d7ac721/scratchpad/probes/bomb2/h1_cal.py:25: UserWarning: Boolean Series key will be reindexed to match DataFrame index.
+  ck=f[(day<2)&(f.clicked==1)].groupby('itemID').size().rename('nclk')
+/tmp/claude-0/-home-user-Huawei-TechArena-2026/7acc5e0f-9f89-56e7-9057-aca95d7ac721/scratchpad/probes/bomb2/h1_cal.py:26: UserWarning: Boolean Series key will be reindexed to match DataFrame index.
+  d3=f[(day==2)&(f.k==0)].join(ck,on='itemID');
+click-weighted day-3 fresh CTR ratio of items clicked on d1-2: 1.36
+/tmp/claude-0/-home-user-Huawei-TechArena-2026/7acc5e0f-9f89-56e7-9057-aca95d7ac721/scratchpad/probes/bomb2/h1_cal.py:29: UserWarning: Boolean Series key will be reindexed to match DataFrame index.
+  m['r']=(m.s+p12*20)/(m.n+20); uc=f[(day<2)&(f.clicked==1)].join(m[['r','s3','n3']],on='itemID').dropna().sort_values('r',ascending=False).drop_duplicates('user_id')
+per-user best-clicked item: day-3 raw CTR ratio 1.90 (pooled over 4847 users; includes the mechanical d12 selection only)

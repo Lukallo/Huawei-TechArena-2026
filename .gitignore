@@ -19,3 +19,10 @@ adx/
 data_v4/
 phase1/box/final/up/
 phase1/box/final/repro_*.csv
+# Phase 2 round data from the venue VM may be committed (AGENTS.md §7, Adarsh 14 Nov)
+!venue_data/
+!venue_data/**/
+!venue_data/**/*.csv
+!venue_data/**/*.parquet
+!venue_data/**/*.jsonl
+!venue_data/**/*.json

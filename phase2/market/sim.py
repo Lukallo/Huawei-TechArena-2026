@@ -103,7 +103,7 @@ V3_DEFAULTS = dict(typed=False, skip_base=0.25, skip_slope=3.0, new_items=0, new
                    choice_model="mnl", pos_bonus=0.0, collision="split", offer_fatigue=0.0, crowding=0.0,
                    item_value_sigma=0.0)
 CHOICE_MODELS = ("mnl", "hard", "threshold")
-COLLISIONS = ("split", "first", "none", "fastest")
+COLLISIONS = ("split", "first", "none", "fastest", "full")
 
 
 # ------------------------------------------------------------------ world
@@ -345,11 +345,14 @@ class World:
     def credit_weights(self, offers, own, rank, latency):
         """(n, A) share of the credit a slot gets when its item is chosen. split: 1/owners (v2). first: the slot
         listed first among the item's offerers. fastest: the offerer with the lowest latency (ties: listing order,
-        which is seeded random). none: a duplicated item earns nobody anything."""
+        which is seeded random). none: a duplicated item earns nobody anything. full (organisers' Phase 2 rule, 13 Nov):
+        every offerer of the chosen item gets its full credit, no split."""
         rule = self.opt("collision")
         valid = offers >= 0
         if rule == "split":
             return valid / np.maximum(own, 1)
+        if rule == "full":
+            return valid.astype(float)
         if rule == "none":
             return (valid & (own == 1)).astype(float)
         lat = np.zeros(offers.shape[1]) if latency is None else np.asarray(latency, float)
@@ -577,6 +580,10 @@ def market_step(w, req, offers, meta, seed, r, release="own", tag="", latency=No
     exp_choices = float(R["exp_choices"].sum())
     rows = {}
     valid = O >= 0
+    # cond_share (organisers' Phase 2 score, 13 Nov): mean over rows (and session steps) of P(our item chosen |
+    # a click on the pooled slate) = expected credit of the row / expected (non-skip) choices of the row. Expected
+    # values, no sampling. A row where no click is possible (deterministic users) counts 0.
+    ec = R["exp_choices"]                                           # (S, n)
     for a_idx, a in enumerate(agents):
         div = np.maximum(own[:, a_idx], 1)
         wv = R["win"][:, :, a_idx] * R["value"][:, :, a_idx]
@@ -586,11 +593,15 @@ def market_step(w, req, offers, meta, seed, r, release="own", tag="", latency=No
         else:
             credit = float((wv * R["weight"][:, a_idx]).sum())
             exp_credit = float((R["exp_win"][:, :, a_idx] * R["weight"][:, a_idx]).sum())
+        wslot = (1.0 / div) if split else R["weight"][:, a_idx]
+        row_cred = R["exp_win"][:, :, a_idx] * wslot                 # (S, n)
+        cond = float(np.where(ec > 1e-12, row_cred / np.maximum(ec, 1e-12), 0.0).mean())
         n_off = int(valid[:, a_idx].sum())
         rows[a] = dict(round=r, agent=a, n_req=n, credit=round(credit, 2), share=round(credit / max(n_choice, 1), 4),
                        click_rate=round(credit / n, 4),
                        exp_share=round(exp_credit / max(exp_choices, 1e-9), 4),
                        exp_click_rate=round(exp_credit / n, 4), choice_rate=round(n_choice / n, 4), tag=tag,
+                       cond_share=round(cond, 5),
                        collide=round(float(((own[:, a_idx] >= 2) & valid[:, a_idx]).sum()) / max(n_off, 1), 4))
     typed = bool(w.opt("typed"))
     parts = []
@@ -660,7 +671,7 @@ sys.path.insert(0, _REPO)
 from rehearsal.score import _have, _kill_token  # noqa: E402  (same stray-process killer as the rehearsal)
 
 RES_COLS = ["round", "agent", "kind", "status", "elapsed_s", "n_req", "n_offers", "n_invalid", "credit", "share",
-            "click_rate", "exp_share", "exp_click_rate", "choice_rate", "tag"]
+            "click_rate", "exp_share", "exp_click_rate", "choice_rate", "tag", "cond_share"]
 
 
 def init_market(mdir, seed=0, users=2000, items=1000, n_req=1000, rivals=("popular", "recent", "coclick"),
@@ -891,7 +902,7 @@ def run_round(mdir, r, subs, limit=None, cores=0, retry=False, tag="", verbose=T
 
 def print_results(res):
     cols = ["round", "agent", "kind", "status", "elapsed_s", "n_offers", "n_invalid", "share", "click_rate",
-            "exp_share", "exp_click_rate", "choice_rate"]
+            "exp_share", "exp_click_rate", "choice_rate", "cond_share"]
     print("\t".join(cols))
     for row in res:
         print("\t".join(str(row[c]) for c in cols))

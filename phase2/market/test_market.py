@@ -302,6 +302,33 @@ def v3_tests(tmp):
         else:
             check("collision fastest: the faster duplicate offerer (b) takes all the credit",
                   rw["a"]["credit"] == 0 and rw["b"]["credit"] > 0)
+    # full credit (organisers' Phase 2 rule, 13 Nov): every offerer of the chosen item gets credit 1; the score is
+    # cond_share = mean over rows of P(our item chosen | a click), expected values over the distinct pooled items
+    wx, req, (rw, lg, _) = step(dict(collision="full"), dup)
+    cw = lg.filter(pl.col("agent").is_in(["a", "b"]))["credit_w"]
+    check("collision full: every duplicate offerer is credited in full (no split)",
+          (cw == 1).all() and rw["a"]["credit"] == rw["b"]["credit"] > 0 and
+          rw["a"]["cond_share"] == rw["b"]["cond_share"])
+    pa_ = lg.filter(pl.col("agent") == "a").sort("request_id")["p_item"].to_numpy()
+    pc_ = lg.filter(pl.col("agent") == "c").sort("request_id")["p_item"].to_numpy()
+    ia = lg.filter(pl.col("agent") == "a").sort("request_id")["item_id"].to_numpy()
+    ic = lg.filter(pl.col("agent") == "c").sort("request_id")["item_id"].to_numpy()
+    den = pa_ + np.where(ic != ia, pc_, 0.0)                     # expected clicks over the DISTINCT pooled items
+    want = float(np.where(den > 0, pa_ / np.maximum(den, 1e-12), 0).mean())
+    check("collision full: cond_share = mean over rows of p(ours) / p(any click), no-click mass excluded",
+          np.isclose(rw["a"]["cond_share"], want, atol=1e-4) and rw["a"]["cond_share"] > rw["a"]["exp_click_rate"],
+          f"{rw['a']['cond_share']} vs {want:.5f}")
+    solo = lambda req: {"a": np.arange(len(req)) % 100, "b": np.full(len(req), -1),          # noqa: E731
+                        "c": (np.arange(len(req)) * 7 + 3) % 120}
+    _, _, (rs, _, _) = step(dict(collision="full"), solo)
+    check("collision full: a duplicate does not dilute (a's cond_share with b duplicating == with b silent)",
+          np.isclose(rs["a"]["cond_share"], rw["a"]["cond_share"], atol=1e-9))
+    alone = lambda req: {"a": np.arange(len(req)) % 100, "b": np.full(len(req), -1), "c": np.full(len(req), -1)}  # noqa
+    _, _, (r1_, _, _) = step(dict(collision="full"), alone)
+    check("collision full: a lone offerer has cond_share 1 (conditional on a click)", r1_["a"]["cond_share"] == 1.0)
+    _, _, (rsp, _, _) = step(dict(collision="split"), dup)
+    check("cond_share under split: a duplicate halves the credit", np.isclose(rsp["a"]["cond_share"],
+                                                                               rw["a"]["cond_share"] / 2, atol=1e-4))
     wx, req, (rw, lg, _) = step({}, dup, value_sigma=0.7)
     chf = lg.filter((pl.col("agent") == "c") & (pl.col("chosen_item") == pl.col("item_id")))
     want = float((wx.value[chf["item_id"].to_numpy()] / chf["owners"].to_numpy()).sum())

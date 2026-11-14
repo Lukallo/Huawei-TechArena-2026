@@ -70,8 +70,12 @@ and ask a human (Luka or Adarsh).
   Agents work on laptops; people type every VM command. VM command history is monitored.
 - Never submit or upload anything to the organisers. Luka does that.
 - Never use other teams' code or prediction files.
-- Never commit data, credentials or anything over ~50 MB (`*.csv`, `*.npy`, `*.npz` and `*.zip` are git-ignored
-  for a reason).
+- Never commit credentials (the SSH key, the team/portal link, passwords) or anything over ~50 MB.
+- **Phase 2 round data is the one data exception** (Adarsh, 14 Nov 2026: the organisers allow data to leave the VM).
+  A person copies a round's files off the VM and commits them under `venue_data/round-N/` (the CSV/parquet/JSONL
+  files there are not git-ignored), so laptops and agents can work on the real data. Only in this private repo, only
+  the organisers' round files, each under ~50 MB. Never push them anywhere public. All other data (Phase 1 data,
+  caches, `*.npy`, `*.npz`, `*.zip`) stays out of git.
 
 ## 8. Subagents: use them
 - Running subagents in parallel is allowed and encouraged on laptops and cloud sessions, **never on the venue VM**
