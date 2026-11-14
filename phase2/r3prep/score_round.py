@@ -2,7 +2,7 @@
 paired difference vs the FIRST file with a user-bootstrap SE, and the split new / known users.
 Usage: score_round.py ROUND_INPUT_DIR LABELS_CSV PRED1.csv [PRED2.csv ...]
 Checked on round 2: r2ad 42.40, r3 missdecay 50.74 (matches the official-scale agent)."""
-import sys, json, numpy as np, pandas as pd
+import sys, json, hashlib, numpy as np, pandas as pd
 inp, labf, preds = sys.argv[1], sys.argv[2], sys.argv[3:]
 lab = pd.read_csv(labf, dtype={"timestamp": np.int64})
 x = pd.read_csv(f"{inp}/x_pred.csv", dtype={"timestamp": np.int64})
@@ -24,5 +24,8 @@ for f in preds:
     idx = np.random.default_rng(0).integers(0, len(g), (400, len(g)))
     se = (g[idx].sum(1) / len(m) * 100).std()
     nw = m.new.to_numpy()
+    hf = m.user_id.map(lambda u: int(hashlib.md5(u.encode()).hexdigest(), 16) % 2).to_numpy()
+    h0, h1 = d[hf == 0].mean() * 100, d[hf == 1].mean() * 100
+    flag = "  <-- PASSES (>2 SE, both halves +)" if d.mean() * 100 > 2 * se and h0 > 0 and h1 > 0 and se > 0 else ""
     print(f"{f.replace(chr(92),'/').split('/')[-1]:28s} all {h.mean()*100:6.2f}  new {h[nw].mean()*100:6.2f}  known {h[~nw].mean()*100:6.2f}"
-          f"  diff {d.mean()*100:+.2f} (SE {se:.2f})")
+          f"  diff {d.mean()*100:+.2f} (SE {se:.2f}) halves {h0:+.2f}/{h1:+.2f}{flag}")
