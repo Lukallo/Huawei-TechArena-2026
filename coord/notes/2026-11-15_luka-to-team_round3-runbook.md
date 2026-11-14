@@ -112,8 +112,14 @@ Kit on `luka/r3-build`, `phase2/r3prep/`. It was rehearsed tonight with round 2 
    - `r4_configs.py` writes the candidates: the submitted config, the missdecay grid, ratio k4/6/8/12, alt_hits in both orders,
      and ablations of each rule.
    - `sweep.py <model_r3base.zip> <round-3 input> <round-3 labels> OUT configs.json` replays and scores them all.
-   - `score_round.py` flags a candidate `PASSES` only if it is above 2 SE and positive in both user halves.
-4. **Decision rule:** keep the round-3 config unless a candidate PASSES. Rebuild on the round-4 input in `~/tk_r3`, set
-   the config with the step-4 command, then check_local, check-submission, GO, submit.
+   - Score with `phase2/loop/night-luka/C/score_round_v2.py` (branch `luka/night-loop`). It adds day splits and a `--z` threshold.
+4. **Decision rule** (night loop, area C: `C/DECISION_RULE.md`). On round 2, "2 SE + both halves" falsely passed 17 % of the
+   time on noise, and the configs that won the early days lost the late days. Keep the round-3 config unless one of these holds:
+   - **A candidate already chosen on round 2** (k6, m0.2_d0.1, alt_hits, or a combination) is > 2 SE on round 3, positive in
+     both user halves AND positive in all four day parts (days 0-1, 2-4, 0-2, 3-4). Round 3 is an out-of-sample test of these.
+   - **A new winner found on round 3** is > 2.5 SE (3 SE if the gain is < 0.3), passes the same split checks, and was not
+     negative on round 2.
+   Then rebuild on the round-4 input in `~/tk_r3`, set the config with the step-4 command, and run check_local,
+   check-submission, GO, submit.
 5. **Safety entry first,** as at 10:00: submit `~/model_r3.zip` the moment round 4 opens.
 - Regenerate `own_prev` only if round 4 uses mode 4. Mode 2 and the rules don't need it.
