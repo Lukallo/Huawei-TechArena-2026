@@ -48,3 +48,10 @@ Undo the cold switch: `sed -i 's/"cold_k": 20,/"cold_k": 0,/' ~/tk/venue/solutio
 ## Rules
 - Anything fails or looks odd: keep the step-2 submission (the last good upload counts) and paste the output.
 - Freeze 30 min before the deadline. Copy `~/data/round-2/` off the VM after the round (venue_data/round-2/).
+
+## Update 14:40 UTC: stay on venue-v2.3
+Main has moved on since v2.3 (#74 row ordering, #92, #93 off-catalogue build stop). Main's defaults still give the same
+picks, but #74 delays the first yielded batch from 2.7 s to 23.7 s (against the organisers' "yield as you compute" hint),
+and #93 can stop the build if round 2's catalogue drops many items shown on 13 Jan (override `PREPARE_MAX_OFFCAT=1`).
+**Keep venue-v2.3 on the VM for round 2.** If a switch the labels confirm needs new code, marsellus sends a bundle
+built for that purpose; don't build one from main.

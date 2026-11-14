@@ -1,11 +1,14 @@
 # #72 Baselines on real feedback: what it is, for the presenters
 
-From: Tanmai (with Claude), 14 Nov 2026, 11:50. For: Anish and anyone presenting. Feeds deck slide 5 (#76).
-**Status: DONE (14 Nov).** Results below are final for round-1 data and safe to present.
+From: Tanmai (with Claude), 14 Nov 2026, 11:50; updated 14:42. For the presenters: Anish, Adarsh, Shaurya.
+Feeds deck slide 5 (#76).
+**Status: DONE (14 Nov).** Results below are final for round-1 data and safe to present. The 14:42 update lines the
+findings up with the team's later round-1 results (#69 note, marsellus's data-facts correction, #90) and adds lane A vs CTR on the within-slate test; present the
+"Slide-ready findings" below, not the earlier wording.
 
 ## One-line version for the slide
 "Before tuning anything, we checked our model against the simplest strategies on the organisers' real data,
-using a time-based hold-out and the official scoring rule, split by how much history each user has."
+using a time-based hold-out, split by how much history each user has."
 
 ## Why we did it
 - Every number we had for lane A (SVD taste + co-click candidates + LightGBM click model) came from **synthetic** data.
@@ -17,8 +20,10 @@ using a time-based hold-out and the official scoring rule, split by how much his
 1. **Time split.** Round-1 feedback (who was shown what, who clicked what) is cut by time: the older part is used to
    fit, the newest part is held out. Never a random split: the organisers score on *future* data, so we test on the future too.
 2. **Each policy picks ONE item** per held-out event, using only data from before that event.
-3. **Scored with the official rule:** a policy gets credit when its item is the one the user chose, among events where
-   the user clicked something. If two policies pick the same item, both get full credit (as in the real scoring).
+3. **Scored like the official rule, offline:** a policy gets credit when its item is the one the user chose, among
+   events where the user clicked something. If two policies pick the same item, both get full credit (as in the real
+   scoring). Offline, the pick has to match the clicked item out of the whole 7,843-item catalogue, which is much
+   stricter than the live game, where our item competes in a slate of a few offers.
 4. **Policies compared:**
    - lane A (our `venue-v2.1` submission)
    - most recent click
@@ -32,6 +37,8 @@ using a time-based hold-out and the official scoring rule, split by how much his
 ## Honest limits (good Q&A answers)
 - It's an offline estimate: in the real game our offer changes what the user sees, which a log can't show.
 - It only uses round-1 data, so small groups (e.g. 20+ clicks) may be too noisy to call.
+- The catalogue-wide exact-pick score is ~0.1% for every policy, so it can't separate them (marsellus's round-1 note
+  warned about exactly this). A within-slate measure separates scorers much better; see "How it fits" below.
 
 ## Results
 Real round-1 feedback, last 24 h held out: 4,983 click rows from 2,997 users. Lane A = our submission
@@ -51,16 +58,47 @@ Columns are users' click-history length.
 Lane A vs the best simple rule (popular): +0.0008 ± 0.0006 overall (1.3 SE), 1.1 SE for 1–5, 0.6 SE for 6–20.
 None reaches 2 SE, so by our pre-set rule every gap is noise. (No user had more than 20 clicks.)
 
-**What it means:** on the organisers' real round-1 data, nothing we tried beats anything else. Lane A, the simple
-rules and the recent-first mix all pick the exact item the user clicked about 1 time in 1,000, and every gap is
-smaller than 2 standard errors. So **we changed nothing for round 2 because of this test**, and in particular did
-not switch to "re-offer recent clicks": only 0.3% of held-out clicks were repeats, so the Phase 1 repeat effect
-isn't there in the real data.
+**What it means:** on this measure, nothing separates: lane A, the simple rules and the recent-first mix all pick
+the exact item the user clicked about 1 time in 1,000, and every gap is smaller than 2 standard errors. So **we
+changed nothing for round 2 because of this test**, and did not switch to "re-offer recent clicks" (recent-first
+scored no better than lane A).
+
+### How it fits with the team's other round-1 results
+- **Within-slate test (#69 note, Adarsh):** asking "among the 3 items shown, does the scorer rank the clicked one
+  first?" (`slate_acc`, chance 0.334) does separate scorers: **smoothed item CTR 0.503**, popularity 0.485, lane A's
+  SVD-12 taste vectors 0.376, "item in the user's last 20 clicks" 0.338. On real data, item appeal (CTR/popularity)
+  carries most of the signal and user taste very little.
+- **Lane A's full model vs CTR on that test (#72 follow-up, Tanmai, answering Adarsh's #69 question):** same split,
+  4,885 held-out slates, lane A trained exactly like the submission on data before the cut:
+
+  | scorer | slate_acc |
+  |---|---|
+  | chance | 0.334 |
+  | **smoothed item CTR** (prior 20) | **0.511 ± 0.007** |
+  | **lane A full model** (submission) | **0.489 ± 0.007** |
+  | popularity | 0.485 ± 0.007 |
+  | lane A taste vectors only | 0.375 ± 0.007 |
+
+  **Lane A − CTR = −0.022 ± 0.005 (z −4.4):** plain CTR ranks the clicked item first more often than our model,
+  and that holds for every CTR smoothing tried (z −3.1 to −4.5). Popularity and taste reproduce Adarsh's numbers.
+  This matches Mithil's discovery run in #109 (shipped lane A below CTR by 0.013–0.016 on two other splits). The
+  team's fixes for it were tested and not adopted: blending CTR in (#86 appeal_alpha, decided OFF) and refitting
+  the GBDT on all rows (#109, marked DEAD on its PR). Script: `tanmai/slate_acc_laneA.py` (branch `tanmai/slate-acc`).
+  Caveat: this ranks within logged 3-item slates; the live game adds rivals' offers, so it's a strong hint, not proof.
+- **Repeat clicks (marsellus's 12:40 correction, #90):** only 0.3% of held-out clicks were repeats, but that's
+  because the platform rarely re-shows a clicked item. When it does, the user clicks it about 3 times as often as
+  expected (25.4% vs 8.3%, n = 177). #90 tested "re-offer the user's own past click" against a pre-registered bar
+  and it **failed** (gain −0.020 ± 0.041 on the 126 slates with a repeat), so it's **DEAD for now**; lane A already
+  re-offers a past click on 9.1% of rows. Re-measure on later rounds' feedback.
 
 **Slide-ready findings:**
-1. First test of lane A on real data: it is not beaten by any simple rule (all differences are noise).
-2. Re-offering recent clicks, our best Phase 1 trick, has no support in the real data (0.3% repeat clicks).
-3. Exact-pick hit rate is ~0.1% for everyone, so round-1 logs alone can't rank strategies; the live rounds decide.
+1. First test of lane A against simple rules on real data: on our exact-pick test, no policy is separable (all
+   differences under 2 SE), so we kept lane A and changed nothing because of it.
+2. The test that does separate scorers (within-slate) says item appeal beats user taste on round-1 data, and
+   plain item CTR even edges out our full model (0.511 vs 0.489, z −4.4). That's why the team's round-2 work went
+   into item-side signal (#89, #91, #105).
+3. "Re-offer recent clicks", our best Phase 1 trick, is not a round-2 change: repeats are rare (0.3% of clicks),
+   and the targeted test (#90) failed its bar. The effect when a past click *is* re-shown is real but small-n.
 
 Full table with paired differences: comment on issue #72 and PR #84.
 
@@ -69,9 +107,19 @@ Full table with paired differences: comment on issue #72 and PR #84.
 - **"Why compare to such simple rules?"** They're the bar any model must clear. In Phase 1 and on public data they were
   surprisingly strong.
 - **"What did you change because of it?"** Nothing, on purpose: no strategy was clearly better, and our rule is to
-  change only what clearly lost. The test did stop us from adopting "re-offer recent clicks", which looked good in
-  Phase 1 but has no support in the real data.
+  change only what clearly lost. Recent-first didn't beat lane A here, and the targeted repeat test (#90) failed
+  too, so "re-offer recent clicks" stayed out.
 - **"Lane A scored lowest, isn't that bad?"** Its gap to the best rule is 1.3 standard errors, under our 2 SE bar:
   with only 3 to 7 hits in ~5,000 rows for each policy, that's well within chance.
+- **"So is lane A better than simple rules or not?"** No. On the strict exact-pick test, they can't be told apart.
+  On the within-slate test, plain item CTR ranks slates slightly better than our full model (0.511 vs 0.489,
+  4.4 SE), level with popularity. Don't claim lane A beats the simple rules. The honest line: "on round-1 data the
+  signal is item appeal; our model learned it but no better than a click-rate table, and the fixes we tried
+  didn't pass our tests in time."
+- **"Then why not submit plain CTR?"** It was tested as a blend (#86) and decided OFF after review (winner's-curse
+  risk when you always offer the top-CTR item, and the live game has rivals in the slate). One change per round
+  and never risk a zero.
+- **"Didn't users re-click items in Phase 1?"** In the real data a re-shown past click is clicked ~3× more than
+  expected, but re-showing is rare and the test of exploiting it (#90) didn't pass.
 
-Tracking: issue #72, claim in `coord/CLAIMS.md`, branch `tanmai/baselines`.
+Tracking: issue #72, claim in `coord/CLAIMS.md`, branches `tanmai/baselines` (merged, PR #84) and `tanmai/slate-acc`.

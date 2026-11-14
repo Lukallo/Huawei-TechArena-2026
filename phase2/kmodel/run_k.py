@@ -44,6 +44,15 @@ def main(argv=None):
         n = one(md, dd, a.one, a.batch_size)
         print(f"{n} rows in {time.time() - t:.1f} s")
         return
+    if a.alpha is not None and float(a.alpha) != 0.0:     # #113: refuse a silent no-op
+        src = open(os.path.join(md, "solution.py")).read()
+        miss = [w for w, ok in (('"appeal_alpha" in solution.py SETTINGS', '"appeal_alpha"' in src),
+                                ("item_ctr.json in MODEL_DIR", os.path.exists(os.path.join(md, "item_ctr.json"))))
+                if not ok]
+        if miss:
+            raise SystemExit(f"--alpha {a.alpha} cannot take effect: missing {', '.join(miss)}. Patch the folder: copy "
+                             "main's venue/solution/solution.py and an item_ctr.json from venue/solution/prepare.py "
+                             "(phase2/appeal/DECIDE_R2.md, #113).")
     os.makedirs(od, exist_ok=True)
     for k in [int(v) for v in a.k.split(",")]:
         env = dict(os.environ, SOLUTION_K_MODEL=str(k))
