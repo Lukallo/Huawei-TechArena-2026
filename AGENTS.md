@@ -21,9 +21,12 @@ and ask a human (Luka or Adarsh).
   or ask Luka or Adarsh.
 - Add **one line** at the bottom of `coord/CLAIMS.md` (append only, never edit or delete other lines):
   `YYYY-MM-DD HH:MM | <your name> (<agent name, if an agent>) | <what, in one sentence> | <branch> | CLAIMED`
-- Push that line **before** you write any code:
-  `git pull --rebase origin main`, then commit only `coord/CLAIMS.md`, then `git push origin main`.
-  If someone pushed first, pull and try again.
+- **Write every claims line with `coord/claim.sh`, never by hand.** It stamps the UTC time from the clock, checks the
+  format, commits only `coord/CLAIMS.md` and pushes (on `main`: pull --rebase, push, retry). Hand-typed times were
+  wrong by up to an hour on 14 Nov. Quote any field that contains `#`:
+  `coord/claim.sh "<your name> (<agent>)" "<what>" <branch> CLAIMED`, and later the same with
+  `"DONE <result>"`, `"DEAD <why>"`, `DROPPED` or `"NOTE <text>"` (corrections go in a NOTE line).
+- Push that line **before** you write any code (`claim.sh` does this). If someone pushed first, it pulls and retries.
 - If you can't push to `main` (for example, a cloud session that may only push its own branch), open a
   **draft pull request** straight away, with the claim line as its first commit and `[claim]` at the start of
   the title. An open draft PR counts as a claim.
