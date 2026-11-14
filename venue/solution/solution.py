@@ -86,6 +86,7 @@ SETTINGS = {
     "warm_rule": "",         # round 3: "" (off), "ratio" = (c+warm_a)/(s+warm_b), "missdecay" = (c-warm_m*miss)/
                              # (1+warm_d*since); ranks the user's valid past clicks (round-2 labels, #123)
     "warm_a": 1.0, "warm_b": 14.0, "warm_m": 0.1, "warm_d": 0.1,
+    "warm_guard": 0.0,       # >0: only switch away from the mode-2 pick if its score is beaten by > this (insurance)
     "new_user_item": "",     # round 3: "prev_round" = users with no event get the last round's most-clicked
                              # item valid at the row time, falling back down its ranking (#133)
     "nu_window_days": 5.0,
@@ -947,6 +948,7 @@ class Solver:
             wr = str(self.s.get("warm_rule") or "")
             a, b = float(self.s.get("warm_a", 1.0)), float(self.s.get("warm_b", 14.0))
             m_, d_ = float(self.s.get("warm_m", 0.1)), float(self.s.get("warm_d", 0.1))
+            guard = float(self.s.get("warm_guard", 0.0) or 0.0)
             lk = self.cat.lookup
             ev_u = {}
             for u, tt, disp, c in zip(evs["user"], evs["t"].tolist(), evs["displayed"], evs["clicked"]):
@@ -994,9 +996,21 @@ class Solver:
                             if wr == "ratio":
                                 sc = ((c + a) / (s_ + b), c, lastc[ci])
                             else:
-                                sc = ((c - m_ * (s_ - c)) / (1.0 + d_ * since.get(ci, 0)), lastc[ci])
+                                num = c - m_ * (s_ - c)          # shootout rule B: numerator alone when <= 0
+                                sc = ((num / (1.0 + d_ * since.get(ci, 0))) if num > 0 else num, lastc[ci])
                             if bs is None or sc > bs:
                                 best, bs = ci, sc
+                        if best is not None and guard > 0 and out[r] is not None:
+                            cm = lk(out[r])                       # warm_guard: keep the mode-2 pick unless clearly beaten
+                            if cm >= 0 and cm in cnt and cm != best:
+                                c0 = cnt[cm]; s0 = shw.get(cm, c0)
+                                if wr == "ratio":
+                                    sm = (c0 + a) / (s0 + b)
+                                else:
+                                    n0 = c0 - m_ * (s0 - c0)
+                                    sm = (n0 / (1.0 + d_ * since.get(cm, 0))) if n0 > 0 else n0
+                                if bs[0] - sm <= guard:
+                                    best = None
                         if best is not None:
                             if new[r] != keys[best]:
                                 n_w += 1
@@ -1012,8 +1026,8 @@ class Solver:
                                 pc[cc] = pc.get(cc, 0) + 1
                     rank = sorted(pc, key=lambda i: pc[i], reverse=True)[:50]
                     for u, R in rows_u.items():
-                        if u in ev_u:
-                            continue                                  # only users with no event at all
+                        if u is None or u in ev_u:
+                            continue                                  # only (known-id) users with no event at all
                         for tt, r in R:
                             for ci in rank:
                                 if self.cat.valid1(ci, tt):
