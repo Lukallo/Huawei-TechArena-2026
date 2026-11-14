@@ -27,3 +27,10 @@ given click beats the others by > 2 SE.
 All top sets hold up at ~3x the average; differences between rules are noise; K=1 is a coin toss.
 **Picked: CTR a300, K=20, round-robin by crc32(user) % K over the top-20 items valid at the row's time.**
 Switch `cold_k` in solution.py (0 = off, today's behaviour). Confirm on round-1 labels per the rule above.
+
+## Extra held-out check, 14:20 UTC (exploratory, not the pre-registered confirm)
+Same setup as round 1, shifted back a day: lane A trained on 6-7 Jan gives all 14,040 never-seen-user rows ONE item
+(77d82a). Held-out 8 Jan CTR: that item 0.263 (5/19 impressions); top-20 CTR a300 set 0.152 (468 impressions); global
+0.050. top-20 minus current: -0.115 +- 0.105 (z -1.1). **No evidence that spreading beats the single pick**; both are
+3-5x the average. Under full credit, the consensus top item may be the better offer anyway. cold_k stays OFF unless
+the labels confirm (> 2 SE).
