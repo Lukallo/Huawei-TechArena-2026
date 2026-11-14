@@ -120,10 +120,13 @@ def main():
     clk = np.bincount(h["item_id"].to_numpy(), weights=h["clicked"].to_numpy().astype(np.float64), minlength=len(keys))
     m = float(clk.sum() / max(imp.sum(), 1.0))
     ctr = (clk + 20.0 * m) / (imp + 20.0)
-    # league (cold_score "league"): appearances on CLICKED slates and clicks there = share given click, the score's unit
+    # league (cold_score "league"): clicks on CLICKED slates / sum of 1/|slate| there = adjusted share given click
     ev_clk = h.group_by("event_id").agg(pl.col("clicked").max().alias("any"))
     hc = h.join(ev_clk, on="event_id").filter(pl.col("any") == 1)
-    lon = np.bincount(hc["item_id"].to_numpy(), minlength=len(keys)).astype(np.float64)
+    # #112: each appearance weighted by 1/|slate| (distinct items of that event) -> adjusted share, as phase2/pooled/league.py
+    hc = hc.join(hc.group_by("event_id").agg(pl.len().alias("nslate")), on="event_id")
+    lon = np.bincount(hc["item_id"].to_numpy(), weights=1.0 / hc["nslate"].to_numpy().astype(np.float64),
+                      minlength=len(keys))
     lclk = np.bincount(hc["item_id"].to_numpy(), weights=hc["clicked"].to_numpy().astype(np.float64), minlength=len(keys))
     json.dump({"a": 20.0, "m": m, "prior_logit": float(np.log(m / (1 - m))),
                "logit": [round(float(x), 5) for x in np.log(ctr / (1 - ctr))],
