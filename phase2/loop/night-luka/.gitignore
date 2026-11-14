@@ -10,3 +10,4 @@
 *.npz
 *.txt.gz
 model_gbdt_*.txt
+*/work/

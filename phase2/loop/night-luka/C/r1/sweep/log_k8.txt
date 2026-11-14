@@ -1,0 +1,9 @@
+[solution    0.1s] predict('C:/Users/luka/Documents/Huawei/phase-2-round-1-input', batch_size=256) settings {'budget_s': 200.0, 'margin_s': 20.0, 'early_s': 60.0, 'early_every_s': 2.0, 'k_model': 50, 'k_pop': 10, 'top_m': 256, 'model_chunk': 2048, 'recent_days': 7.0, 'hist_len': 50, 'reoffer_recent': 2, 'br_mode': 'model', 'br_delta': 0.1, 'br_rival_thr': 0.5, 'tie_decay': 0, 'warm_rule': 'ratio', 'warm_a': 0.0, 'warm_b': 8.0, 'warm_m': 0.1, 'warm_d': 0.1, 'warm_guard': 0.0, 'new_user_item': 'prev_round', 'nu_window_days': 5.0, 'alt_hits': [], 'cold_k': 0, 'cold_prior': 300.0, 'appeal_alpha': 0.0, 'id_output': 'str', 'rowid_output': 'str'}
+[solution    0.4s] catalog 7819 items, 7819 rows -> 7819 merged windows, ids as str; x_pred 75000 rows, rowids as str (0.2s)
+[solution    0.4s] fallback for 75000 rows, 893 window edges, 0 rows at a time with no valid item (0.03s)
+[solution    1.3s] events: 99998 (0 duplicate event_ids dropped, 0 bad lines) from ['feedback.jsonl'] cols {'event': 'event_id', 'user': 'user_id', 'ts': 'timestamp', 'displayed': 'displayed_items', 'clicked': 'clicked_item'} (0.9s)
+[solution    2.3s] r3 new_user_item: top previous-round items ['itm_26ec3536f5917e5e62dce7312387e0d5', 'itm_c3cccd873a08aaa66149ec12de77d82a', 'itm_7403b322f86b2f200b19832c34a6caf9'] (clicks [25, 23, 21]); 14040 new-user rows
+[solution    2.3s] r3 rules: warm_rule 'ratio' changed 366 rows, new_user_item rows 14040 (0.6s)
+[solution    2.4s] reoffer precompute: mode 2, tie_decay 0: 60084 of 75000 rows have a valid past click (0.9s)
+[solution    3.4s] model loaded in 1.0s (8395 items) from C:\Users\luka\AppData\Local\Temp\sw_2fmsq813
+[solution    3.4s] rows left 75000 (warm 60180); deadline in 177s

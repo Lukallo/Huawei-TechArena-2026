@@ -24,6 +24,22 @@ Day split (select -> confirm), winner of the select part:
   Adding "both early/late sub-splits of the select data positive" cuts the loss to -0.05 .. -0.31, still negative.
 - Only altA/altB (+0.15, SE 0.05; d01 +0.20 / d234 +0.12; d012 +0.20 / d34 +0.07) is positive everywhere.
 
+### Q1c noise-only analogue (random 50/50 user split, all days, B=1000; C/r2/userhalf_boot.txt)
+| rule (select on A, confirm on B) | switch | P(conf<0 given switch) | E[gain] pts |
+|---|---|---|---|
+| argmax (no rule) | 100 % | 11 % | **+0.27** |
+| 2SE + halves | 71 % | 14 % | +0.07 |
+| 2.5SE + halves | 28-32 % | 14-18 % | +0.02 |
+| 3SE + halves | 4-5 % | 27-34 % | 0.00 |
+| 2SE + halves + gain >= 0.3 | 25 % | 40 % | +0.01 |
+- With pure user noise and no drift, the round-2 knobs (k6, m0.2) are real and "just take the argmax" wins. With drift
+  across days (Q1a/b) the same argmax loses 0.2-0.4. **Which regime round 3 -> 4 is in depends on drift, not on noise.**
+
+### Horizon view (per-day diff vs ref, round 2, days 0..4)
+k6 +1.26 +0.46 +0.34 +0.16 -0.17 | m0.2_d0.1 +1.70 +0.29 +0.03 -0.24 -0.40 | m0.3_d0.1 +1.78 -0.47 -1.44 -1.67 -1.43 |
+k4 +1.87 +0.13 -0.17 -0.49 -0.85 | altA +0.13 +0.28 +0.20 +0.15 +0.00. All the "aggressive recency/miss" knobs win day 0 and
+decline monotonically with days since cutoff. The full-round winner is set by the day-0 share (day 0 = 25 % of clicked rows).
+
 ### Q2 null calibration (sign-flip per user of all candidates' diffs, full round 2, B=2000)
 | rule | family false PASS, 13 r4 cands | 19 wide cands | single cand |
 |---|---|---|---|
