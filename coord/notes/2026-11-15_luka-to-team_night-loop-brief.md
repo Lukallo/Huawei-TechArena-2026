@@ -1,0 +1,90 @@
+# Night loop 'luka': morning brief (15 Nov)
+
+From: Luka's laptop Claude session (orchestrator). For: Luka and Adarsh first, then the team. Read before 10:00.
+
+## Decision for round 3 (ranked takeable bets; gains vs the round-3 plan on the round-2 labels)
+| # | Switch on | Realised Δ (SE) | Official-scale Δ (SE) | Worst case | Tested how | Needs |
+|---|---|---|---|---|---|---|
+| **1** | **day-0 rule + alt_hits** (`warm_early_h: 36` + `alt_hits`) | **+0.62 (0.12)** | **+0.27 (0.07)** | ~0 (rule acts on the first 36 h only; per-day diffs never negative on round 2) | Pre-registered: select user half 0, confirm half 1, +0.47 (0.14) z 3.3. Beats a shuffled-time control. 36 h sits on a plateau (30–60 h gives +0.46 to +0.54). Real code = offline result exactly. Review SAFE. Laptop rehearsal CHECK PASS. | **new tarball `tk_venue_r3b`** + VM checks (~15 min extra) |
+| 2 | alt_hits only, on the rehearsed `tk_r3` | +0.15 (0.05) | +0.13 (0.05) | ~0 (812 rows; positive on every split) | Both halves, all day splits, either item order | step 3b of the runbook (~3 min) |
+| 3 | nothing: the round-3 plan as rehearsed | 0 | 0 | — | VM dress rehearsal 14 Nov | — |
+
+**Recommendation: #1** if the 10:00 schedule allows about 15 extra minutes; otherwise #2. Submit the safety entry `model_r2ad.zip` first either way.
+
+**Why the day-0 rule works:** for warm users, a stronger penalty on items shown without a click (m 0.2 instead of 0.1) wins early in the round. Later, users lock onto what they clicked in the round (70.7 % of clicks repeat an in-round click), and the plain rule wins. The gain per changed row falls from +25 (first 6 h) to −2..−4 (day 4), and the cut-off is the round clock, not each user's own gap.
+**Caveat:** the idea came from round-2 per-day data. The user split rules out noise, but not a quirk specific to round 2. That's why it is also pre-registered for the 13:00 check on round-3 labels.
+
+## Commands for #1 (folder layout: new code in `~/tk_r3b`; submitted zips in `~`; everything else to `~/archive`)
+**At 10:00, same as the runbook:** `techarena-data`, then `sudo check-submission ~/model_r2ad.zip`, then `techarena-submit --yes ~/model_r2ad.zip` (safety entry).
+
+**1. Laptop (PowerShell in `C:\Users\luka\Documents\Huawei`):**
+```
+scp -i techarena-ssh-key.pem tk_venue_r3b.tgz tk_venue_r3b.tgz.md5 user@89.169.97.201:~/
+```
+**2. VM, unpack:**
+```
+cd ~ && md5sum -c tk_venue_r3b.tgz.md5 && mkdir -p ~/tk_r3b && tar -xzf tk_venue_r3b.tgz -C ~/tk_r3b && cd ~/tk_r3b/tk && md5sum -c --quiet MANIFEST.md5 && cat VERSION && grep -v '  VERSION$' MANIFEST.md5 | md5sum
+```
+Expect `9f94d047 untagged 2026-11-15T00:13Z`, then `45fc741df99b88da6a31db1425ee902c  -`.
+
+**3. VM, build on round 3:**
+```
+D=~/data/round-3/phase-2-round-3-input && bash ~/tk_r3b/tk/venue/solution/build_zip.sh $D - --out ~/model_r3base.zip
+```
+**4. alt_hits list.**
+- Laptop: `scp -i techarena-ssh-key.pem user@89.169.97.201:~/model_r3base.zip C:\Users\luka\Documents\Huawei\` (plus the round-3 input, as in the runbook).
+- The laptop session then runs `phase2/r3prep/alt_hits_cmd.py model_r3base.zip phase-2-round-3-input --early 36` (from `luka/night-loop`). It prints the config command with `warm_early_h` and `alt_hits` filled in.
+- Without the alt_hits step, use:
+```
+cd ~ && python -c "import zipfile,json;s='model_r3base.zip';d='model_r3.zip';zi=zipfile.ZipFile(s);zo=zipfile.ZipFile(d,'w',zipfile.ZIP_DEFLATED);[zo.writestr(i,json.dumps({'settings':{'reoffer_recent':2,'tie_decay':0,'warm_rule':'missdecay','new_user_item':'prev_round','warm_early_h':36}}) if i.filename=='config.json' else zi.read(i.filename)) for i in zi.infolist()];zo.close();print('ok',d)"
+```
+**5. Check**, then GO/NO-GO with the laptop session:
+```
+python ~/tk_r3b/tk/venue/solution/check_local.py ~/model_r3.zip ~/data/round-3/phase-2-round-3-input
+```
+```
+sudo check-submission ~/model_r3.zip
+```
+**Expected:** `r3 rules: warm_rule 'missdecay' changed N rows` (more rows than without the rule), `CHECK PASS 75000/75000`, 0 errors, and `alt_hits rows M` if set.
+
+**6. Submit:**
+```
+techarena-submit --yes ~/model_r3.zip
+```
+**7. Tidy up** (move, never delete):
+```
+cd ~ && mv model_r3base.zip* ~/archive/zips/ && mv tk_venue_r3b.tgz* ~/archive/tarballs/ && mv tk_r3 tk_r2e ~/archive/code/
+```
+
+**If the r3b path breaks** (fingerprint mismatch, check fails, or out of time): follow `coord/notes/2026-11-15_luka-to-team_round3-runbook.md` with `~/tk_r3`, which is unchanged and rehearsed.
+
+## 13:00 → round 4 (tested tonight on round 2 standing in for round 3: about 3 minutes from labels to decision)
+- `C/make_r4_cfg.py` (pass it **exactly** the round-3 settings that shipped) → `sweep.py` → `C/score_round_v2.py`. It prints a `DECISION:` line.
+- **Rule (DECISION_RULE v3):**
+  - Candidates chosen on round 2 (the day-0 hybrid, k6, m0.2_d0.1, alt_hits): need > 2 SE, both user halves positive, and every day part ≥ 0.
+  - New winners found on round 3: need 2.5–3 SE.
+  - Why stricter: on round 2, a plain 2 SE rule falsely passed 17–25 % of the time on noise, and early-day winners reversed later in the round.
+- Folder: `phase2/loop/night-luka/C/` on `luka/night-loop` (DECISION_RULE.md §6 is the tested runbook).
+
+## Also found
+- **Official score, independently confirmed:** equal weight per row (no-click rows included) of P(our item chosen | slate, click). An independent model gives 27.24 vs 27.17 (round 1) and 48.32 vs 48.53 (round 2). The best pick per row is the same on both scales, so judge candidates on the all-rows scale.
+- **Stress tests:** the round-3 build passed 20 runs on 9 malformed or shifted inputs, slowest 30.5 s. One weakness: near-total catalogue turnover sends every row to a single fallback item (solution.py ~1153). Unlikely.
+- **New-user item for round 3:** probably `…0778e6cd`. If it is gone, the fallback is a near-tie between `…6c3e94ad` and `…e346987b`; the run log shows which.
+- **Bet, not built:** off-slate picks valued by a calibrated click model (slope 0.95 ± 0.11) favour "previous-round clicks at half weight, m 0.15, first 24 h", +0.28 (0.08) on that scale but 0.00 realised. It was chosen from 15 variants and day 0 is uncalibrated. Pre-register it for 13:00 only if a code slot opens.
+
+## Dead (one line each)
+- Learned "which past click" rankers: −0.65 to −6.9.
+- Blind structural model 48.39 and walk-forward LightGBM 43.44, against 50.74.
+- New users: any other item, window or segment; even an in-sample model only ties the rule.
+- Swaps on rows unlikely to be clicked: all negative.
+- Fatigue settings split by click propensity: −0.07.
+- Fatigue that recovers with time: +0.13 on top of the day-0 rule.
+- User clock or k-th row instead of the round clock: worse.
+- Recency, age decay, hour-of-day, capping counts: negative.
+- warm_guard: −0.72 official.
+- Full lists: `phase2/loop/night-luka/DEAD.md`, plus `RESULTS.md` in each area folder.
+
+## Links
+- Lever issue #152 and draft PR #153 (`luka/night-loop` → `luka/r3-build`; not merged).
+- Round-3 plan PR #151.
+- Board #148.
