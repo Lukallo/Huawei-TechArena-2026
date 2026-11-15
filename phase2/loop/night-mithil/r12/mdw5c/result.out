@@ -1,0 +1,18 @@
+rows that differ 14,899, users 748; MDW5C picks {'itm_4b2af1506a714d7f6cb5c197fc4f0d27': 14899}; MDW5 picks {'itm_7c65a119d2a19e465a20aff47788f8e9': 14140, 'itm_e0b80dbba0c2598c769ff50644454a00': 480, 'itm_9ad26efdba24458506f3cec7be704060': 211}
+their game slates 14,920, clicked 500 (3.4%) by 186 users
+what they click (top 8): item | clicks | share | clicking users | in round-4 catalogue
+  itm_860db2b0ac   465  93.0%  165 NO (expired)
+  itm_542a2aa37c    17   3.4%   12 NO (expired)
+  itm_57938e6aa6     4   0.8%    1 yes
+  itm_21c95ac6de     3   0.6%    1 NO (expired)
+  itm_4edf7f0938     1   0.2%    1 yes
+  itm_f3ed84e5cb     1   0.2%    1 yes
+  itm_560d6a9f62     1   0.2%    1 NO (expired)
+  itm_7d725dbfaa     1   0.2%    1 NO (expired)
+clicks on items still valid in round 4: 7 (1.4%) by 3 users
+  of those, top items: [('itm_57938e6aa6', 4, 1), ('itm_4edf7f0938', 1, 1), ('itm_f3ed84e5cb', 1, 1), ('itm_ff027da7ce', 1, 1)]
+  itm_4b2af1506a: on 12,341 of their slates, clicked slates 451, won 0
+  itm_7c65a119d2: on 23 of their slates, clicked slates 0, won 0
+last 2 game days: clicked slates 8; top winners [('itm_57938e6aa6', 2), ('itm_4edf7f0938', 1), ('itm_f3ed84e5cb', 1), ('itm_0de6cbfe3c', 1)]
+by round-3 game day: slates / clicked / click rate: {0: (2896, 302, 0.1043), 1: (2971, 129, 0.0434), 2: (3068, 61, 0.0199), 3: (2968, 4, 0.0013), 4: (3017, 4, 0.0013)}
+itm_860db2b0 valid_to (round-3 catalogue): see r3 catalog
