@@ -20,6 +20,7 @@ import numpy as np
 import pandas as pd
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+_T0 = time.time()
 SETTINGS = {"K": 1, "BURNT_SKIP": 1, "PHASE_MIN": 0, "PRIOR_N": 50.0, "COLD_TOP": 500, "REPEAT_RECLICKED": 1, "COLD_RULE": "lift",
             "WARM_RULE": "", "warm_m": 0.1, "warm_d": 0.1, "warm_early_h": 0.0, "warm_early_m": 0.2, "warm_early_d": 0.1,
             "NU_WINDOW_DAYS": 0.0}
@@ -223,6 +224,46 @@ def _fallback(data_dir, have=None):
     return pd.DataFrame({"rowid": x.rowid.astype(str).values, "itemID": out})
 
 
+BOOSTER_BUDGET_S = 150.0   # wall-clock seconds from import the booster may use; rule picks stand for anything not returned
+
+
+def _apply_booster(data_dir, res, s):
+    """Optional residual booster: if booster.py sits next to this file and defines
+    adjust(data_dir, picks_df, deadline_epoch) -> DataFrame(rowid, itemID) of OVERRIDES, apply the valid ones.
+    Any crash, timeout, unknown rowid or item not valid at the row time -> that row keeps the rule's pick."""
+    if not os.path.exists(os.path.join(HERE, "booster.py")) or int(s.get("BOOSTER_OFF", 0)):
+        return res
+    import threading, importlib.util
+    out = {}
+    deadline = _T0 + float(s.get("BOOSTER_BUDGET_S", BOOSTER_BUDGET_S))
+
+    def run():
+        try:
+            spec = importlib.util.spec_from_file_location("booster", os.path.join(HERE, "booster.py"))
+            m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+            out["df"] = m.adjust(data_dir, res.copy(), deadline)
+        except Exception as e:  # noqa: BLE001
+            out["err"] = repr(e)
+    th = threading.Thread(target=run, daemon=True); th.start()
+    th.join(max(0.0, deadline - time.time()))
+    if th.is_alive() or "df" not in out:
+        print("!! booster ignored (%s)" % ("timeout" if th.is_alive() else out.get("err")), flush=True)
+        return res
+    try:
+        ov = out["df"][["rowid", "itemID"]].astype(str).drop_duplicates("rowid")
+        _, x, cat = _load(data_dir)
+        x = x[["rowid", "timestamp"]].astype({"rowid": str})
+        m = ov.merge(x, on="rowid").merge(cat[["itemID", "valid_from", "valid_to"]].astype({"itemID": str}), on="itemID")
+        m = m[(m.valid_from <= m.timestamp) & (m.timestamp < m.valid_to)]
+        r = res.set_index("rowid"); n0 = (r.loc[m.rowid, "itemID"].values != m.itemID.values).sum()
+        r.loc[m.rowid, "itemID"] = m.itemID.values
+        print("booster: %d overrides returned, %d valid applied, %d changed picks" % (len(ov), len(m), n0), flush=True)
+        return r.reset_index()
+    except Exception as e:  # noqa: BLE001
+        print("!! booster output unusable (%r)" % (e,), flush=True)
+        return res
+
+
 def predict(data_dir, batch_size=256):
     s = _settings()
     try:
@@ -239,6 +280,7 @@ def predict(data_dir, batch_size=256):
     except Exception:
         pass
     res = res.drop_duplicates("rowid")
+    res = _apply_booster(data_dir, res, s)
     for i in range(0, len(res), batch_size):
         ch = res.iloc[i:i + batch_size]
         yield list(zip(ch.rowid.astype(str), ch.itemID.astype(str)))
