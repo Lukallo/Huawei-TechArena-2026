@@ -7,3 +7,6 @@
 [solution    4.4s] reoffer precompute: mode 2, tie_decay 0: 74551 of 75000 rows have a valid past click (1.6s)
 [solution    4.5s] model loaded in 0.0s (7906 items) from C:\ta\night-adarsh\phase2\loop\night-adarsh\r3\zoro\s151f
 [solution    4.5s] rows left 75000 (warm 75000); deadline in 175s
+[solution  180.0s] model stopped: chunk of 256 rows still running at the deadline; fallback for the remaining 75000 rows
+[solution  180.1s] done: 75000 rows, model-scored 0, picks {'model': 74551, 'next_best': 0, 'fallback': 449, 'rescan': 0, 'none_valid': 0, 'dup_skipped': 0}, reoffer_recent rows 0 (model path) + 74551 (fallback path)
+RESULT {"rows": 75000, "dup": 0, "off_cat": 0, "invalid": 0, "missing": 0, "extra": 0, "types": [["str", "str"]], "wall": 180.1, "first_batch": 180.0, "out": "out/151_score_slow_d_r3.csv"}

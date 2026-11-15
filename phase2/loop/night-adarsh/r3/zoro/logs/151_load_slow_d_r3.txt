@@ -1,0 +1,12 @@
+[solution    0.1s] predict('../../r0/franky/d_r3', batch_size=256) settings {'budget_s': 200.0, 'margin_s': 20.0, 'early_s': 60.0, 'early_every_s': 2.0, 'k_model': 50, 'k_pop': 10, 'top_m': 256, 'model_chunk': 2048, 'recent_days': 7.0, 'hist_len': 50, 'reoffer_recent': 2, 'br_mode': 'model', 'br_delta': 0.1, 'br_rival_thr': 0.5, 'tie_decay': 0, 'warm_rule': 'missdecay', 'warm_a': 1.0, 'warm_b': 14.0, 'warm_m': 0.1, 'warm_d': 0.1, 'warm_guard': 0.0, 'new_user_item': 'prev_round', 'nu_window_days': 5.0, 'alt_hits': [], 'cold_k': 0, 'cold_prior': 300.0, 'appeal_alpha': 0.0, 'id_output': 'str', 'rowid_output': 'str'}
+[solution    0.4s] catalog 8006 items, 8006 rows -> 8006 merged windows, ids as str; x_pred 75000 rows, rowids as str (0.2s)
+[solution    0.4s] fallback for 75000 rows, 1186 window edges, 0 rows at a time with no valid item (0.01s)
+[solution    2.6s] events: 249998 (0 duplicate event_ids dropped, 0 bad lines) from ['feedback.jsonl'] cols {'event': 'event_id', 'user': 'user_id', 'ts': 'timestamp', 'displayed': 'displayed_items', 'clicked': 'clicked_item'} (2.2s)
+[solution    4.4s] r3 new_user_item: top previous-round items ['itm_ec1704e050af0e1a5138d716efb34042', 'itm_034de95054a99da3614748f30778e6cd', 'itm_26ec3536f5917e5e62dce7312387e0d5'] (clicks [8712, 7545, 7466]); 0 new-user rows
+[solution    4.4s] r3 rules: warm_rule 'missdecay' changed 4046 rows, new_user_item rows 0 (1.0s)
+[solution    4.5s] reoffer precompute: mode 2, tie_decay 0: 74551 of 75000 rows have a valid past click (1.6s)
+[solution   74.5s] model loaded in 70.0s (7906 items) from C:\ta\night-adarsh\phase2\loop\night-adarsh\r3\zoro\s151f
+[solution   74.6s] 2048 rows yielded with the fallback while events / model were loading
+[solution   74.6s] rows left 72952 (warm 72952); deadline in 105s
+[solution   77.3s] done: 75000 rows, model-scored 72952, picks {'model': 74944, 'next_best': 0, 'fallback': 56, 'rescan': 0, 'none_valid': 0, 'dup_skipped': 0}, reoffer_recent rows 72559 (model path) + 1992 (fallback path)
+RESULT {"rows": 75000, "dup": 0, "off_cat": 0, "invalid": 0, "missing": 0, "extra": 0, "types": [["str", "str"]], "wall": 77.4, "first_batch": 60.0, "out": "out/151_load_slow_d_r3.csv"}

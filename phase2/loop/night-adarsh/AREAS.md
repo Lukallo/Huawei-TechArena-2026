@@ -14,3 +14,4 @@ Rule: work the largest untaken error-map row; done = 2 dry rounds (one Fable) or
 | ties / staleness | released: Mithil holds them on top of the r3 config | - | - |
 | no valid past click, on labels | TAKING (Nami r3) | 3 | - |
 | safety: #151/#153 fallback paths keep r3 rules | TAKING (Zoro r3) | 3 | - |
+| warm 1-click users (17.8 %, 2.14 pts official) | TAKING (Nami r4) | 4 | - |

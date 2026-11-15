@@ -1,10 +1,10 @@
 # STATE — night loop, Adarsh (orchestrator session in the Claude desktop app)
-- Updated: 2026-11-15 02:35 UTC (resumed after usage-limit pause 00:00-02:20; agents resumed via SendMessage)
+- Updated: 2026-11-15 02:55 UTC
 - Round: 3 on the NEW BASE (BRIEF_R3BASE.md: PR #151 config, round-2 labels). dry reset to 0 (new labels). Fable fresh eyes on the new data after Robin re-anchors (§6 new-labels rule).
 - Areas: follow the error map (Adarsh). Board: #148.
-- Running: Robin r3 re-anchor + error map on round-2 labels; Zoro r3 #151/#153 fallback-path check; Nami r3 no-valid-click rows on labels. Daredevil r3 (old base, partial) dropped.
+- Running: Zoro r3 #151/#153 fallback paths; Daredevil r3 Fable fresh eyes on round-2 labels; Nami r4 warm 1-click users (exact replay).
 - Anchor: REPRODUCED (Robin r0): shipped T=4 93.06 / 57.69 / LB 53.69 (6,065 rows); T=3 92.70 / 55.75 / 51.68.
-- Round-3 policy: T=4 LB 54.00 (dLB +0.31 SE 0.26), T=3 LB 52.44 (+0.76 SE 0.26); placebo sd 0.25. Error map top: rival-f 0-0.5 1.81 (LB artefact), ties 1.18, staleness ~1.1, clear fav 0.66, cold 0.
+- NEW anchor (Robin r3, exact replay on round-2 labels): r2ad 42.40 / m2 42.87 / +nu 46.53 / +missdecay 50.74 realised; official r3 vs r2ad +6.18 (0.34). warm_early_h36 +0.14 (0.05) official, +alt_hits +0.29 (0.07); alt_hits alone +0.15. Harness: r3/robin/HARNESS_R2.md (replay_r2.pkl, metrics()). Error map (official): clear fav 4.14, 1-click 2.14, tie 0.92, expired 0.06, seen-never 0.04, new user 0.
 - Round-2 labels: IN (origin/main venue_data/round-2/phase-2-round-2-labels.csv.gz) -> C:/ta/data/r2lab. Old GO base results (r0-r2) are on the old policy; r0 safety F2 (own_prev) still applies to any bestresp build.
 - Infra: worktree C:/ta/night-adarsh (branch adarsh/night-loop @ r3-combined 922ce245); data C:/ta/data; harness copy C:/ta/harness (luka/r3 phase2/r2disc + r3prep, main nihal/); keep-awake PID 6844 (C:/ta/keepawake/keepawake.ps1, ends Sun 17:00) + app keep-awake; heartbeat cron 7,27,47.
 - Free RAM at start 3.4 GB of 15.7; cap 3 agents, < 3 GB each.
