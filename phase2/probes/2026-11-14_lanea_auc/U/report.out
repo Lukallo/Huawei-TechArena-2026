@@ -1,0 +1,26 @@
+== split A seed 0: 14,215 slates, 4,286 users
+  ship  AUC 0.7742+-0.0033 acc 0.5325
+  U     AUC 0.7790+-0.0033 acc 0.5371 | vs ship AUC +0.0048+-0.0009 (z +5.38) acc +0.0046+-0.0022 (z +2.07) | vs ctr +0.1048 (z +25.9) | vs mode2 +0.0078 (z +6.0)
+  Udclk AUC 0.7774+-0.0033 acc 0.5340 | vs ship AUC +0.0032+-0.0008 (z +3.80) acc +0.0015+-0.0019 (z +0.78) | vs ctr +0.1032 (z +25.4) | vs mode2 +0.0062 (z +4.5)
+  ctr   AUC 0.6743+-0.0042 acc 0.3694 | vs ship AUC -0.1000+-0.0041 (z -24.58) acc -0.1631+-0.0070 (z -23.35)
+  mode2 AUC 0.7712+-0.0033 acc 0.5244 | vs ship AUC -0.0030+-0.0014 (z -2.19) acc -0.0082+-0.0031 (z -2.60)
+== split A seed 1: 14,215 slates, 4,286 users
+  ship  AUC 0.7757+-0.0034 acc 0.5339
+  U     AUC 0.7762+-0.0034 acc 0.5331 | vs ship AUC +0.0005+-0.0008 (z +0.64) acc -0.0008+-0.0021 (z -0.36) | vs ctr +0.1020 (z +25.2) | vs mode2 +0.0050 (z +3.9)
+  Udclk AUC 0.7768+-0.0034 acc 0.5343 | vs ship AUC +0.0012+-0.0008 (z +1.49) acc +0.0004+-0.0020 (z +0.21) | vs ctr +0.1026 (z +25.2) | vs mode2 +0.0056 (z +4.5)
+  ctr   AUC 0.6743+-0.0040 acc 0.3694 | vs ship AUC -0.1014+-0.0041 (z -24.66) acc -0.1645+-0.0071 (z -23.07)
+  mode2 AUC 0.7712+-0.0034 acc 0.5243 | vs ship AUC -0.0045+-0.0013 (z -3.37) acc -0.0096+-0.0033 (z -2.90)
+== split B seed 0: 6,202 slates, 3,353 users
+  ship  AUC 0.7565+-0.0046 acc 0.5152
+  U     AUC 0.7573+-0.0047 acc 0.5187 | vs ship AUC +0.0008+-0.0015 (z +0.55) acc +0.0035+-0.0032 (z +1.09) | vs ctr +0.1083 (z +20.3) | vs mode2 +0.0027 (z +1.2)
+  Udclk AUC 0.7568+-0.0046 acc 0.5127 | vs ship AUC +0.0003+-0.0013 (z +0.25) acc -0.0024+-0.0029 (z -0.84) | vs ctr +0.1078 (z +20.5) | vs mode2 +0.0022 (z +1.1)
+  ctr   AUC 0.6491+-0.0055 acc 0.3536 | vs ship AUC -0.1074+-0.0053 (z -20.30) acc -0.1616+-0.0089 (z -18.14)
+  mode2 AUC 0.7546+-0.0047 acc 0.5176 | vs ship AUC -0.0019+-0.0021 (z -0.89) acc +0.0024+-0.0044 (z +0.55)
+== split B seed 1: 6,202 slates, 3,353 users
+  ship  AUC 0.7557+-0.0045 acc 0.5148
+  U     AUC 0.7594+-0.0044 acc 0.5192 | vs ship AUC +0.0037+-0.0015 (z +2.44) acc +0.0044+-0.0034 (z +1.30) | vs ctr +0.1103 (z +20.6) | vs mode2 +0.0048 (z +2.3)
+  Udclk AUC 0.7605+-0.0045 acc 0.5155 | vs ship AUC +0.0048+-0.0016 (z +3.03) acc +0.0006+-0.0031 (z +0.21) | vs ctr +0.1114 (z +20.6) | vs mode2 +0.0058 (z +2.7)
+  ctr   AUC 0.6491+-0.0053 acc 0.3536 | vs ship AUC -0.1066+-0.0054 (z -19.72) acc -0.1612+-0.0087 (z -18.63)
+  mode2 AUC 0.7546+-0.0045 acc 0.5176 | vs ship AUC -0.0010+-0.0022 (z -0.48) acc +0.0027+-0.0040 (z +0.68)
+control U: {'A': 0.5021, 'B': 0.5057}
+RULE U: clause1 (z>=2 on A and B, seed 0) False; clause2 (>0 on both, seed 1) True; clause3 (control<0.52) True -> FAIL

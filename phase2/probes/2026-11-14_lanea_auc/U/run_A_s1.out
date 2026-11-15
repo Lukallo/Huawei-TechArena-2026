@@ -1,0 +1,33 @@
+[catboost_run] 174,998 events (0 duplicate, 0 bad lines), columns {'event': 'event_id', 'user': 'user_id', 'ts': 'timestamp', 'displayed': 'displayed_items', 'clicked': 'clicked_item'}
+seed 1, split A, cut 1736611672, test end None
+test slates 14,215, users 4,286
+ctr    slateAUC 0.6743 slate_acc 0.3694
+mode2  slateAUC 0.7712 slate_acc 0.5243
+[offer] window regime: standard; state from 23,397 clicks (mean per fold in the short regime)
+[offer] GBDT rows 209,110 (train 138,603 / early-stop 70,507), positive 0.090, classes ['skip', 'play'], features 15 (2s)
+/usr/local/lib/python3.13/site-packages/lightgbm/basic.py:2515: UserWarning: Overriding the parameters from Reference Dataset.
+  _log_warning("Overriding the parameters from Reference Dataset.")
+[200]	valid_0's auc: 0.779574
+[gbdt] lgb on cpu: best_iter 204 in 4s
+[offer] new-item scorer weights new_pop=+1.88 new_ctr=-0.29 new_aff=+0.27 new_coplay=+0.19 new_support=-1.66 bias=-2.38
+[offer] fit done in 7s; lgb best_iter 204
+ship   slateAUC 0.7757 slate_acc 0.5339 best_iter 204 (8s); 15 features: aff_mean,aff_max,aff_last,aff_recent3,aff_rank,in_hist,clicks_ago,hist_len,hist_uniq,cooc_sum,cooc_norm,item_clk_share,item_imp_share,item_ctr,item_has_vec
+       gain top8: clicks_ago 41818, item_ctr 11328, in_hist 9260, aff_recent3 8808, item_clk_share 5462, item_imp_share 5353, aff_mean 3744, aff_last 3632 | new: 
+[offer] window regime: standard; state from 23,397 clicks (mean per fold in the short regime)
+[offer] GBDT rows 209,110 (train 138,603 / early-stop 70,507), positive 0.090, classes ['skip', 'play'], features 17 (2s)
+[200]	valid_0's auc: 0.783072
+[gbdt] lgb on cpu: best_iter 218 in 4s
+[offer] new-item scorer weights new_pop=+1.88 new_ctr=-0.29 new_aff=+0.27 new_coplay=+0.19 new_support=-1.66 bias=-2.38
+[offer] fit done in 7s; lgb best_iter 218
+U      slateAUC 0.7762 slate_acc 0.5331 best_iter 218 (9s); 17 features: aff_mean,aff_max,aff_last,aff_recent3,aff_rank,in_hist,clicks_ago,hist_len,hist_uniq,cooc_sum,cooc_norm,item_clk_share,item_imp_share,item_ctr,item_has_vec,uxi_dclk,uxi_top
+       gain top8: uxi_dclk 31094, uxi_top 16848, item_ctr 11042, clicks_ago 10565, aff_recent3 6833, item_imp_share 5457, item_clk_share 5201, aff_last 3779 | new: uxi_dclk rank 1 gain 31094 (28.0%), uxi_top rank 2 gain 16848 (15.2%)
+       test-slate cells: uxi_dclk>0 0.483 (mean|>0 1.534), uxi_top=1 0.204; clicked item: dclk>0 0.812, top 0.562
+[offer] window regime: standard; state from 23,397 clicks (mean per fold in the short regime)
+[offer] GBDT rows 209,110 (train 138,603 / early-stop 70,507), positive 0.090, classes ['skip', 'play'], features 16 (2s)
+[200]	valid_0's auc: 0.783174
+[gbdt] lgb on cpu: best_iter 178 in 3s
+[offer] new-item scorer weights new_pop=+1.88 new_ctr=-0.29 new_aff=+0.27 new_coplay=+0.19 new_support=-1.66 bias=-2.38
+[offer] fit done in 6s; lgb best_iter 178
+Udclk  slateAUC 0.7768 slate_acc 0.5343 best_iter 178 (7s); 16 features: aff_mean,aff_max,aff_last,aff_recent3,aff_rank,in_hist,clicks_ago,hist_len,hist_uniq,cooc_sum,cooc_norm,item_clk_share,item_imp_share,item_ctr,item_has_vec,uxi_dclk
+       gain top8: uxi_dclk 38054, clicks_ago 18242, item_ctr 10544, aff_recent3 6833, item_clk_share 5046, item_imp_share 4622, aff_max 3006, aff_mean 2941 | new: uxi_dclk rank 1 gain 38054 (36.1%)
+       test-slate cells: uxi_dclk>0 0.483 (mean|>0 1.534), uxi_top=1 0.204; clicked item: dclk>0 0.812, top 0.562
