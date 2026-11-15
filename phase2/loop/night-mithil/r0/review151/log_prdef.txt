@@ -1,0 +1,8 @@
+[solution    0.1s] predict('/home/user/ta/data/r2in', batch_size=4096) settings {'budget_s': 200.0, 'margin_s': 20.0, 'early_s': 60.0, 'early_every_s': 2.0, 'k_model': 50, 'k_pop': 10, 'top_m': 256, 'model_chunk': 2048, 'recent_days': 7.0, 'hist_len': 50, 'reoffer_recent': 0, 'br_mode': 'model', 'br_delta': 0.1, 'br_rival_thr': 0.5, 'tie_decay': 0.95, 'warm_rule': '', 'warm_a': 1.0, 'warm_b': 14.0, 'warm_m': 0.1, 'warm_d': 0.1, 'warm_guard': 0.0, 'new_user_item': '', 'nu_window_days': 5.0, 'alt_hits': [], 'cold_k': 0, 'cold_prior': 300.0, 'appeal_alpha': 0.0, 'id_output': 'str', 'rowid_output': 'str'}
+[solution    0.4s] catalog 8006 items, 8006 rows -> 8006 merged windows, ids as str; x_pred 75000 rows, rowids as str (0.4s)
+[solution    0.5s] fallback for 75000 rows, 1186 window edges, 0 rows at a time with no valid item (0.03s)
+[solution    3.5s] events: 174998 (0 duplicate event_ids dropped, 0 bad lines) from ['feedback.jsonl'] cols {'event': 'event_id', 'user': 'user_id', 'ts': 'timestamp', 'displayed': 'displayed_items', 'clicked': 'clicked_item'} (3.1s)
+[solution   12.5s] model loaded in 8.6s (8395 items) from /home/user/ta/night-mithil/phase2/loop/night-mithil/r0/review151/st_prdef
+[solution   12.6s] rows left 75000 (warm 62910); deadline in 167s
+[solution   43.3s] done: 75000 rows, model-scored 75000, picks {'model': 75000, 'next_best': 0, 'fallback': 0, 'rescan': 0, 'none_valid': 0, 'dup_skipped': 0}
+rows 75000 wall 43.3

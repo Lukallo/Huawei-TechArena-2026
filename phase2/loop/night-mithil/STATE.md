@@ -3,7 +3,7 @@
 - Usage limit stopped every agent ~23:35-04:10; nothing restarted until 07:55 (session-only cron gone after a worker restart). ~8 h lost.
 - Heartbeat cron 70ab189d (7,27,47; session-only, re-created 07:56).
 - Morning brief: coord/notes/2026-11-15_mithil-to-team_night-loop-brief.md on main (2853970 + timestamp fix). Board #148 updated 07:57.
-- Running: #151 reviewer (Fable, resumed 07:58, deadline 09:30 UTC, r0/review151).
+- Running (2/3): #151 reviewer (Fable, resumed 07:58, deadline 09:30, r0/review151); Q6 executor (Opus, 08:00, r2/q6: R1 lambdarank -> points on the round-2 replay).
 - Queue: Q1 (pooled-only window for lane A), Q6 (R1 lambdarank -> points on lane A rows). Areas not run: staleness/ties on r3 config,
   in-round state (posted as open on the board).
 - Hard rules unchanged (no VM, no submissions, no round-3 config changes, no merges, subagents no git writes, cap 3, Fable on triggers).
