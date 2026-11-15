@@ -1,0 +1,42 @@
+clicked rows 33,930 (cold 13.0%)
+== A. lower bound (off-slate = 0) and on-slate share
+  shipped  0.3634 (0.0059)  on-slate 0.742
+  L1       0.4234 (0.0061)  on-slate 0.892
+  MD       0.5073 (0.0061)  on-slate 0.990
+  MDE      0.5120 (0.0061)  on-slate 0.987
+  MDW5     0.5120 (0.0061)  on-slate 0.988
+  MDW5-MDE      lower bound  +0.00 (0.00) z  +1.0 n 33,930  halves +0.01/+0.00 | both-on h2h   +nan (nan) z  +nan n 0
+  MDW5-MD       lower bound  +0.47 (0.10) z  +4.6 n 33,930  halves +0.33/+0.61 | both-on h2h +18.18 (3.13) z  +5.8 n 1,012
+  MDW5-L1       lower bound  +8.86 (0.48) z +18.5 n 33,930  halves +8.65/+9.07 | both-on h2h +17.45 (1.63) z +10.7 n 7,393
+  MDW5-shipped  lower bound +14.86 (0.57) z +26.0 n 33,930  halves +15.71/+14.01 | both-on h2h  +8.47 (1.89) z  +4.5 n 6,975
+  MDW5-MDE on cold rows: lower bound  +0.02 (0.02) z  +1.0 n 4,395; picks differ on 1.4% of cold rows, 0.2% of warm
+== B. shuffled history: MDW5 - shipped  +5.79 (0.32) z +17.8 n 33,930  (real +14.86 (0.57) z +26.0 n 33,930)
+== C. per day: MDW5 - L1
+  day 0: lower bound  +9.41 (0.60) z +15.7 n 8,524 | h2h +22.87 (2.18) z +10.5 n 1,823
+  day 1: lower bound  +8.54 (0.65) z +13.2 n 6,813 | h2h +16.51 (2.36) z  +7.0 n 1,496
+  day 2: lower bound  +7.94 (0.70) z +11.3 n 6,410 | h2h +12.25 (2.69) z  +4.6 n 1,380
+  day 3: lower bound  +9.04 (0.72) z +12.6 n 6,164 | h2h +17.31 (2.58) z  +6.7 n 1,352
+  day 4: lower bound  +9.24 (0.84) z +11.0 n 6,019 | h2h +16.62 (2.99) z  +5.6 n 1,342
+== D. m/d grid, lower bound per user half (pick on one half, score the other)
+  g_m0.05_d0     half0 0.5017  half1 0.4881  all 0.4949
+  g_m0.05_d0.1   half0 0.5111  half1 0.5000  all 0.5056
+  g_m0.05_d0.3   half0 0.5159  half1 0.5020  all 0.5089
+  g_m0.1_d0      half0 0.5197  half1 0.5041  all 0.5119
+  g_m0.1_d0.1    half0 0.5174  half1 0.5066  all 0.5120
+  g_m0.1_d0.3    half0 0.5177  half1 0.5042  all 0.5110
+  g_m0.2_d0      half0 0.5196  half1 0.5027  all 0.5112
+  g_m0.2_d0.1    half0 0.5195  half1 0.5027  all 0.5111
+  g_m0.2_d0.3    half0 0.5154  half1 0.4973  all 0.5064
+  g_m0.35_d0     half0 0.5115  half1 0.4945  all 0.5030
+  g_m0.35_d0.1   half0 0.5086  half1 0.4921  all 0.5004
+  g_m0.35_d0.3   half0 0.5049  half1 0.4892  all 0.4971
+  select on half 0: best g_m0.1_d0; on half 1: best 0.5041 vs MDW5 0.5066, diff  -0.25 (0.17) z  -1.5 n 16,965
+  select on half 1: best g_m0.1_d0.1; on half 0: best 0.5174 vs MDW5 0.5174, diff  +0.00 (0.00) z  +0.0 n 16,965
+== B' (post hoc, not pre-registered): shuffled history, same cold rule
+  shuffled MDW5 - shuffled L1 lower bound  -0.19 (0.09) z  -2.1 n 33,930 | h2h +16.67 (7.86) z  +2.1 n 6
+  real     MDW5 - L1          lower bound  +8.86 (0.48) z +18.5 n 33,930
+  shuffled L1 - shuffled shipped (cold rule + burnt skip, history-free part)  +5.98 (0.32) z +18.8 n 33,930
+== E. Luka's 13:00 rule rehearsed: MDW5 - L1 on round-2 cuts without round-1 game (switch away fires if z <= -2)
+r2ngc1  clicked rows 25,406  differ 13.5%  lower-bound MDE-L1 -2.23 (0.34) z  -6.5  | both-on h2h +13.0 (3.4) z  +3.8 n 1,813
+r2ngc2  clicked rows 18,593  differ 18.0%  lower-bound MDE-L1 -0.54 (0.42) z  -1.3  | both-on h2h +18.1 (2.8) z  +6.4 n 2,242
+r2ngc3  clicked rows 12,183  differ 20.8%  lower-bound MDE-L1 -1.58 (0.48) z  -3.3  | both-on h2h  +9.8 (3.1) z  +3.2 n 1,731
