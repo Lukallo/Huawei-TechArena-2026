@@ -25,5 +25,11 @@ switch: shipping needs a numpy port into r4fast (default off) and Luka's call.
 **Caveat:** round 3's input has no game history (round 4's will), so the blind test checks transfer to a new world without
 the game-exposure features; round 2 had game history.
 
+## Amendment 1 (2026-11-15 12:10 UTC, after the round-2 selection run, before any round-3 label exists here)
+The tau rule above picks tau = 0 (largest summed gain), but tau 0 overrides 43-52 % of rows and so can never meet the PASS
+cap (<= 10 % of warm rows): the rule contradicted the bar. Fixed: tau is chosen among taus whose override share is <= 10 %
+in both directions, by the same summed-gain rule -> **tau = 0.2** (overrides 5.56 % / 2.53 %; h2h +0.173 (0.030) /
++0.273 (0.041), n 1,089 / 439). Everything else unchanged. Round-2 output: `select_r2.out`.
+
 ## Result
 (filled after the runs)

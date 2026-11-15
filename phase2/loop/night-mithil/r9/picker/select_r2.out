@@ -1,0 +1,11 @@
+  train half 0 -> half 1  tau 0.0   overrides 52.41%  h2h {"n": 10287, "diff": 0.066, "se": 0.0104, "z": 6.3297, "hA": NaN, "hB": 0.066, "gain_rows": 679.0}
+  train half 0 -> half 1  tau 0.02  overrides 44.40%  h2h {"n": 8831, "diff": 0.0799, "se": 0.0111, "z": 7.2335, "hA": NaN, "hB": 0.0799, "gain_rows": 706.0}
+  train half 0 -> half 1  tau 0.05  overrides 33.78%  h2h {"n": 6843, "diff": 0.0979, "se": 0.0136, "z": 7.1921, "hA": NaN, "hB": 0.0979, "gain_rows": 670.0}
+  train half 0 -> half 1  tau 0.1   overrides 19.64%  h2h {"n": 4019, "diff": 0.1324, "se": 0.017, "z": 7.8061, "hA": NaN, "hB": 0.1324, "gain_rows": 532.0}
+  train half 0 -> half 1  tau 0.2   overrides  5.56%  h2h {"n": 1089, "diff": 0.1726, "se": 0.0297, "z": 5.809, "hA": NaN, "hB": 0.1726, "gain_rows": 188.0}
+  train half 1 -> half 0  tau 0.0   overrides 43.37%  h2h {"n": 8509, "diff": 0.1007, "se": 0.0115, "z": 8.7223, "hA": 0.1007, "hB": NaN, "gain_rows": 857.0}
+  train half 1 -> half 0  tau 0.02  overrides 36.38%  h2h {"n": 7321, "diff": 0.1089, "se": 0.0125, "z": 8.686, "hA": 0.1089, "hB": NaN, "gain_rows": 797.0}
+  train half 1 -> half 0  tau 0.05  overrides 26.09%  h2h {"n": 5357, "diff": 0.1387, "se": 0.015, "z": 9.218, "hA": 0.1387, "hB": NaN, "gain_rows": 743.0}
+  train half 1 -> half 0  tau 0.1   overrides 12.23%  h2h {"n": 2700, "diff": 0.1707, "se": 0.0222, "z": 7.695, "hA": 0.1707, "hB": NaN, "gain_rows": 461.0}
+  train half 1 -> half 0  tau 0.2   overrides  2.53%  h2h {"n": 439, "diff": 0.2733, "se": 0.0411, "z": 6.6446, "hA": 0.2733, "hB": NaN, "gain_rows": 120.0}
+tau rule (PREREG): the tau with the largest summed gain_rows over both directions, among taus with diff > 0 in both
