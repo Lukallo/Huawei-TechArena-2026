@@ -1,0 +1,50 @@
+  reproduction check SVD12_drop0_s0.0: acc 0.3982 (Adarsh: drop0 0.422, keep0 0.436)
+  reproduction check SVD12_keep0_s0.0: acc 0.3974 (Adarsh: drop0 0.422, keep0 0.436)
+  reproduction check SVD12_drop0_s0.5: acc 0.3977 (Adarsh: drop0 0.422, keep0 0.436)
+  reproduction check SVD12_keep0_s0.5: acc 0.3977 (Adarsh: drop0 0.422, keep0 0.436)
+  reproduction check SVD12_drop0_s1.0: acc 0.3975 (Adarsh: drop0 0.422, keep0 0.436)
+  reproduction check SVD12_keep0_s1.0: acc 0.3981 (Adarsh: drop0 0.422, keep0 0.436)
+  blend laneA+SVD12_drop0_s0.0: beta fitted on half 1 = 0.0
+  blend laneA+SVD12_drop0_s0.0: beta fitted on half 0 = 0.0
+  blend laneA+SVD12_keep0_s0.0: beta fitted on half 1 = 0.0
+  blend laneA+SVD12_keep0_s0.0: beta fitted on half 0 = 0.0
+  blend laneA+SVD12_drop0_s0.5: beta fitted on half 1 = 0.0
+  blend laneA+SVD12_drop0_s0.5: beta fitted on half 0 = 0.0
+  blend laneA+SVD12_keep0_s0.5: beta fitted on half 1 = 0.0
+  blend laneA+SVD12_keep0_s0.5: beta fitted on half 0 = 0.0
+  blend laneA+SVD12_drop0_s1.0: beta fitted on half 1 = 0.0
+  blend laneA+SVD12_drop0_s1.0: beta fitted on half 0 = 0.0
+  blend laneA+SVD12_keep0_s1.0: beta fitted on half 1 = 0.0
+  blend laneA+SVD12_keep0_s1.0: beta fitted on half 0 = 0.0
+
+13,616 day-2 clicked 3-item slates, 8,839 users
+scorer                    accuracy  log-loss
+CTR                         0.4120    1.0866
+laneA                       0.4194    1.0767
+SVD12_drop0_s0.0            0.3982    1.0986
+SVD12_keep0_s0.0            0.3974    1.0986
+SVD12_drop0_s0.5            0.3977    1.0986
+SVD12_keep0_s0.5            0.3977    1.0986
+SVD12_drop0_s1.0            0.3975    1.0986
+SVD12_keep0_s1.0            0.3981    1.0986
+laneA+SVD12_drop0_s0.0      0.4194    1.0767
+laneA+SVD12_keep0_s0.0      0.4194    1.0767
+laneA+SVD12_drop0_s0.5      0.4194    1.0767
+laneA+SVD12_keep0_s0.5      0.4194    1.0767
+laneA+SVD12_drop0_s1.0      0.4194    1.0767
+laneA+SVD12_keep0_s1.0      0.4194    1.0767
+
+paired vs lane A (accuracy in points; log-loss: negative = better):
+  CTR                    all acc -0.73±0.32 ll +0.0099±0.0021 | half0 acc -1.88±0.48 ll +0.0112±0.0028 | half1 acc +0.47±0.46 ll +0.0085±0.0031
+  SVD12_drop0_s0.0       all acc -2.12±0.41 ll +0.0219±0.0036 | half0 acc -3.46±0.59 ll +0.0275±0.0048 | half1 acc -0.71±0.58 ll +0.0160±0.0052
+  SVD12_keep0_s0.0       all acc -2.20±0.42 ll +0.0219±0.0036 | half0 acc -3.70±0.60 ll +0.0275±0.0048 | half1 acc -0.62±0.57 ll +0.0160±0.0052
+  SVD12_drop0_s0.5       all acc -2.17±0.42 ll +0.0219±0.0036 | half0 acc -3.53±0.60 ll +0.0275±0.0048 | half1 acc -0.74±0.58 ll +0.0160±0.0052
+  SVD12_keep0_s0.5       all acc -2.17±0.42 ll +0.0219±0.0036 | half0 acc -3.66±0.60 ll +0.0275±0.0048 | half1 acc -0.60±0.57 ll +0.0160±0.0052
+  SVD12_drop0_s1.0       all acc -2.18±0.42 ll +0.0219±0.0036 | half0 acc -3.56±0.59 ll +0.0275±0.0048 | half1 acc -0.74±0.58 ll +0.0160±0.0052
+  SVD12_keep0_s1.0       all acc -2.13±0.42 ll +0.0219±0.0036 | half0 acc -3.59±0.60 ll +0.0275±0.0048 | half1 acc -0.60±0.57 ll +0.0160±0.0052
+  laneA+SVD12_drop0_s0.0 all acc +0.00±0.00 ll +0.0000±0.0000 | half0 acc +0.00±0.00 ll +0.0000±0.0000 | half1 acc +0.00±0.00 ll +0.0000±0.0000
+  laneA+SVD12_keep0_s0.0 all acc +0.00±0.00 ll +0.0000±0.0000 | half0 acc +0.00±0.00 ll +0.0000±0.0000 | half1 acc +0.00±0.00 ll +0.0000±0.0000
+  laneA+SVD12_drop0_s0.5 all acc +0.00±0.00 ll +0.0000±0.0000 | half0 acc +0.00±0.00 ll +0.0000±0.0000 | half1 acc +0.00±0.00 ll +0.0000±0.0000
+  laneA+SVD12_keep0_s0.5 all acc +0.00±0.00 ll +0.0000±0.0000 | half0 acc +0.00±0.00 ll +0.0000±0.0000 | half1 acc +0.00±0.00 ll +0.0000±0.0000
+  laneA+SVD12_drop0_s1.0 all acc +0.00±0.00 ll +0.0000±0.0000 | half0 acc +0.00±0.00 ll +0.0000±0.0000 | half1 acc +0.00±0.00 ll +0.0000±0.0000
+  laneA+SVD12_keep0_s1.0 all acc +0.00±0.00 ll +0.0000±0.0000 | half0 acc +0.00±0.00 ll +0.0000±0.0000 | half1 acc +0.00±0.00 ll +0.0000±0.0000
