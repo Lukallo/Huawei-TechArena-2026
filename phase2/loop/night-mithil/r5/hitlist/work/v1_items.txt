@@ -1,0 +1,10 @@
+v1
+                                      rows  clicked  new_win  old_win
+itemID                                                               
+itm_5898aee1a4420b1e0ea19732ee801b94    26        4        0        1
+itm_fd22a603001dde3095fbdbdde8761766   406      130       30       11
+v2
+                                      rows  clicked  new_win  old_win
+itemID                                                               
+itm_49df5f32204ea3046d315c29abc9aa6b   123       24        0        5
+itm_fd22a603001dde3095fbdbdde8761766   406      130       30       11

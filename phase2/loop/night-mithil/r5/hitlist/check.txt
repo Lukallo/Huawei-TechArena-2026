@@ -1,0 +1,8 @@
+c152.csv     rows 75000 dup 0 invalid 0 | changed 0 clicked-changed 0 new-wins 0 old-wins 0
+base.csv     rows 75000 dup 0 invalid 0 | changed 0 clicked-changed 0 new-wins 0 old-wins 0
+v1.csv       rows 75000 dup 0 invalid 0 | changed 432 clicked-changed 134 new-wins 30 old-wins 12
+v2.csv       rows 75000 dup 0 invalid 0 | changed 529 clicked-changed 154 new-wins 30 old-wins 16
+v3.csv       rows 75000 dup 0 invalid 0 | changed 66 clicked-changed 14 new-wins 0 old-wins 2
+ctrl1.csv    rows 75000 dup 0 invalid 0 | changed 434 clicked-changed 123 new-wins 0 old-wins 12
+ctrl2.csv    rows 75000 dup 0 invalid 0 | changed 373 clicked-changed 108 new-wins 0 old-wins 9
+ctrl3.csv    rows 75000 dup 0 invalid 0 | changed 143 clicked-changed 38 new-wins 0 old-wins 1

@@ -1,0 +1,10 @@
+x_pred rows matched 75002 / 75000, clicked 33934, new-user clicked rows 3899
+c152.csv                     all  51.36  new  48.70  known  51.71  diff +0.00 (SE 0.00) halves +0.00/+0.00
+base.csv                     all  51.36  new  48.70  known  51.71  diff +0.00 (SE 0.00) halves +0.00/+0.00
+v1.csv                       all  51.41  new  48.70  known  51.77  diff +0.05 (SE 0.03) halves +0.05/+0.06
+v2.csv                       all  51.40  new  48.70  known  51.75  diff +0.04 (SE 0.03) halves +0.03/+0.05
+v3.csv                       all  51.36  new  48.70  known  51.70  diff -0.01 (SE 0.00) halves -0.01/-0.01
+ctrl1.csv                    all  51.33  new  48.70  known  51.67  diff -0.04 (SE 0.01) halves -0.05/-0.02
+ctrl2.csv                    all  51.33  new  48.70  known  51.68  diff -0.03 (SE 0.01) halves -0.03/-0.02
+ctrl3.csv                    all  51.36  new  48.70  known  51.70  diff -0.00 (SE 0.00) halves +0.00/-0.01
+orig_c152b.csv               all  51.21  new  48.70  known  51.53  diff -0.15 (SE 0.05) halves -0.12/-0.19

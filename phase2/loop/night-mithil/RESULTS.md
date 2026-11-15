@@ -38,3 +38,10 @@
   clicked rows, mostly 4 blanket items (80aa 1,909, 7ad0 1,728, ec17 809, 034d 391); 7ad0 offered by rivals on 32.8k rows, never by C152.
   4,544 in-round re-clicks (staleness pool, unreachable from x_pred). Any-click rate 0.69 (row 1) -> 0.39 (row 15).
 - For round 4 (needs round-3 labels): look for items with rising last-day shows and >= 15 % first-exposure win rate (as 80aa: 752 shows day -1, 15 %).
+## Round 5: alt_hits list from pre-round data only (r5/hitlist): no lever; a reusable tool
+- Rule "top 2 live items by first-exposure win rate" (live = valid at round start + shown to >= 100 new users on the last day,
+  fe_shows >= 200) reproduces #152's list exactly ([ec17, 80aa]) -> byte-equal offers, 51.36. Gate: 9f94d04 + C152 config = q6b offers.
+- Tail variants vs #152's list (paired, score_round): v1 first-exposure win rate +0.053 +- 0.030 (P>0 0.96, worst -0.006; all from
+  item fd22a); v2 rising shows +0.041 +- 0.031; v3 rival blanket offers -0.006; random-tail controls -0.035 / -0.027 / -0.003 (not clean).
+- Deliverable: r5/hitlist/derive_hits_r4.py ROUND_INPUT --variant base|v1 (~10 s, prints the "alt_hits": [...] fragment; NOT OK ->
+  ship without alt_hits). Recommend base for round 4; v1 is an optional +0.05 bet. 75,000 / 0 dup / 0 invalid on every offer file.
