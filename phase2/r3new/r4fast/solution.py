@@ -93,11 +93,13 @@ def _picks(data_dir, s):
         last["burnt"] = 0
     last = last.sort_values(["user_id", "lt"], ascending=[True, False])
     last["vf"] = last.itemID.map(vf).values; last["vt"] = last.itemID.map(vt).values
-    U = {} if wr == "missdecay" else {u: (gg.itemID.values, gg.vf.values, gg.vt.values, gg.burnt.values.astype(bool), (gg.li.values >= s["PHASE_MIN"]), gg.nc.values)
+    U = {} if wr in ("missdecay", "eb") else {u: (gg.itemID.values, gg.vf.values, gg.vt.values, gg.burnt.values.astype(bool), (gg.li.values >= s["PHASE_MIN"]), gg.nc.values)
          for u, gg in last.groupby("user_id", sort=False)}
     W = We = None
     if wr == "missdecay":
         We, W, n_e = _missdecay(fb, vf, vt, s, x)
+    elif wr == "eb":   # Adarsh #160/#164: smoothed re-click rate after the first click, beta-binomial prior; ties -> most recent
+        W = _eb(fb, cl, last, vf, vt); We = W; n_e = -1
     # shown-not-clicked per user (for cold users who have feedback)
     shown = fb[fb.clicked == 0].groupby("user_id").itemID.agg(set).to_dict() if len(fb) else {}
     # ---- rows ----
@@ -149,6 +151,31 @@ def _picks(data_dir, s):
                     pick = cat_items[np.argmax(ok2)] if ok2.any() else cat_items[0]
         out[r] = pick
     return pd.DataFrame({"rowid": x.rowid.values, "itemID": out})
+
+
+def _eb(fb, cl, last, vf, vt):
+    from math import lgamma
+    fc = cl.groupby(["user_id", "itemID"]).timestamp.min().rename("ft").reset_index()
+    rs = fb[["user_id", "itemID", "timestamp", "clicked"]].merge(fc, on=["user_id", "itemID"])
+    rs = rs[rs["timestamp"] > rs["ft"]]
+    nk = rs.groupby(["user_id", "itemID"]).clicked.agg(n="size", k="sum").reset_index()
+    mu = float(nk.k.sum()) / max(float(nk.n.sum()), 1.0) if len(nk) else 0.07
+    mu = min(max(mu, 1e-3), 0.999)
+    pr = nk.groupby(["n", "k"]).size().reset_index(name="w")
+    lg = np.vectorize(lgamma)
+
+    def _ll(kap):
+        A, B = kap * mu, kap * (1 - mu); n_, k_ = pr.n.values.astype(float), pr.k.values.astype(float)
+        return float((pr.w.values * (lg(A + k_) + lg(B + n_ - k_) - lg(A + B + n_) - lg(A) - lg(B) + lg(A + B))).sum())
+    kap = max(range(1, 301), key=_ll) if len(pr) else 50
+    L = last.merge(nk, on=["user_id", "itemID"], how="left")
+    L["n"] = L["n"].fillna(0); L["k"] = L["k"].fillna(0)
+    L["p"] = (L["k"] + kap * mu) / (L["n"] + kap)
+    L = L.sort_values(["user_id", "p", "lt"], ascending=[True, False, False])
+    print("[eb] mu %.4f kappa %d user-items with re-shows %d" % (mu, kap, len(nk)), flush=True)
+    if "vf" not in L.columns:
+        L["vf"] = L.itemID.map(vf).values; L["vt"] = L.itemID.map(vt).values
+    return {u: (gg.itemID.values, gg.vf.values, gg.vt.values) for u, gg in L.groupby("user_id", sort=False)}
 
 
 def _missdecay(fb, vf, vt, s, x):
