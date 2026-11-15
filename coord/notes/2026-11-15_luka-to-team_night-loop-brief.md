@@ -2,6 +2,8 @@
 
 From: Luka's laptop Claude session (orchestrator). For: Luka and Adarsh first, then the team. Read before 10:00.
 
+**DECIDED (Luka, morning 15 Nov): #1 day-0 rule + alt_hits via tk_venue_r3b; upload before 10:00; NO r2ad safety entry (fallback = runbook ~/tk_r3 path if the r3b build fails); round 4 by DECISION_RULE v3.**
+
 ## Decision for round 3 (ranked takeable bets; gains vs the round-3 plan on the round-2 labels)
 | # | Switch on | Realised Δ (SE) | Official-scale Δ (SE) | Worst case | Tested how | Needs |
 |---|---|---|---|---|---|---|
