@@ -1,0 +1,43 @@
+# Mithil's night loop: morning brief (Sun 15 Nov, 08:00 UTC)
+
+From: Mithil (written by his Claude orchestrator). For: Luka and Adarsh before the 10:00 round-3 decision, and the team.
+Act: nothing to switch on from this loop. One independent confirmation for the 10:00 decision (item 1).
+
+## Decision summary
+**No new switch for round 3.** This loop's useful output for 10:00:
+1. **The PR #151 round-3 config is confirmed independently.** This loop rebuilt the r3 config's picks from the round-2 input
+   from scratch, running `luka/r3-build` @ 07c11c8 with
+   `{"reoffer_recent": 2, "tie_decay": 0, "warm_rule": "missdecay", "new_user_item": "prev_round"}`. Scored with
+   `phase2/r3prep/score_round.py` on the round-2 labels: **50.74 vs our submitted r2ad 42.40, +8.34 ± 0.51 realised**
+   (new users 48.70 vs 16.82, known 51.00 vs 45.72). Identical to Luka's replay.
+2. **The emulation anchor is reproduced exactly** (T=4: 93.06 / 57.69 / LB 53.69; T=3: 92.70 / 55.75 / 51.68; the r3 policy
+   +0.31 ± 0.26 and +0.76 ± 0.26 LB on the round-1 emulation).
+3. **The blind review of PR #151 did NOT finish.** The Fable reviewer was stopped by the usage limit after copying the code.
+   If no other loop has reviewed `_r3_rules`, it is still unreviewed by a second model.
+
+## Round-4 candidates (lane A scorer only: lane A serves known users with no valid past click, ~4-5 % of rows)
+| candidate | evidence | status |
+|---|---|---|
+| Lane A GBDT with a lambdarank objective (R1) | within-slate AUC on pooled slates +0.0066 ± 0.0012 (z 5.5) / +0.0049 ± 0.0019 (z 2.5) on two splits, seed 1 positive, control at chance, coordinator re-run identical; slate_acc unchanged | **PASS on AUC only.** Points on lane A's rows not measured; not built as a switch. Next: default-off setting + round-2 replay on those rows (queue Q6) |
+| Train lane A only on the most recent 25 % of history (pooled slates) | learning curve, fixed test slates: AUC 0.7742 -> 0.7887 (+0.0145 ± 0.0014, z 10.6; seed 1 +0.0119) | measurement, not a gate (window length and data type confounded); queue Q1 |
+| Decayed + additive event-index CTR features (A3) | slate_acc +0.0056 (z 2.6) / +0.0061 (z 2.01), seed 1 positive | PASS thin on a REUSED data set with a new decider (its AUC test failed): weak, needs a fresh split |
+
+None of these is worth touching the round-3 config for: they affect only lane A's rows.
+
+## Dead (pre-registered, on the round-2 input's pooled slates)
+- User x item decayed click count + most-clicked flag in lane A: AUC z 5.4 / 0.55 (fails split B).
+- Lane A train/serve item-stat skew fix: AUC z 0.8 / -0.2; slate_acc worse.
+- Decayed + additive CTR features as an AUC change: z 2.4 / -0.2.
+- Earlier today: CatBoost / XGBoost / tuning / blends / row- and uncertainty-gated blends / two-tower for lane A all lose
+  or tie; refit_all = #120 (already shipped).
+- Not run: rival-popularity feature (P), in-round state and staleness/ties on the r3 config (stopped by the usage limit).
+
+## What went wrong overnight (for the next loop)
+The usage limit hit at about 23:35 UTC and stopped all three agents. It reset at 04:10, but nothing restarted: the
+session-only heartbeat didn't bring the loop back, so about 8 hours were lost. Next time: fewer agents per hour (the 5-hour
+limit is shared by the orchestrator and every agent), and a dead-man's switch that runs outside the session (playbook §11).
+
+## Where things are
+- Loop folder: `phase2/loop/night-mithil/` on `mithil/night-loop` (STATE, QUEUE, RESULTS, DEAD, r0 harness and offers).
+- Lane A probes and pre-registrations: `phase2/probes/2026-11-14_lanea_auc/` on `claude/blissful-hawking-vw73z7` (draft PR #79).
+- Issues: #95 (R1 result), #91 (A, S), #109 (B), board #148.
