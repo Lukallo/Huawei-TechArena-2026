@@ -1,0 +1,70 @@
+{
+  "format_version": 3,
+  "round_id": 4,
+  "n_rows": 400000,
+  "window": [
+    1736812800,
+    1737244800
+  ],
+  "x_pred_file": "x_pred.csv",
+  "catalog_file": "catalog.csv",
+  "catalog_policy": "available_in_round_window",
+  "files": {
+    "x_pred": [
+      {
+        "file": "x_pred.csv",
+        "format": "csv",
+        "rows": 400000,
+        "sha256": "93b594eb208d3fe21be16306c12c998e7dc83ba785b035671c40a0fcd33a4c1a",
+        "canonical": true
+      },
+      {
+        "file": "x_pred.parquet",
+        "format": "parquet",
+        "rows": 400000,
+        "sha256": "fa90574dff5273b3c2ef56d63a6997d7dc59ddf0377ee99b8682eb581775236f",
+        "canonical": false
+      }
+    ],
+    "catalog": [
+      {
+        "file": "catalog.csv",
+        "format": "csv",
+        "rows": 7960,
+        "sha256": "43e29921cde6acddc0dc042594396916f4a8e2242bfc42e41e09e8fb706fee57",
+        "canonical": true
+      },
+      {
+        "file": "catalog.parquet",
+        "format": "parquet",
+        "rows": 7960,
+        "sha256": "972f3acd465afbeb2bd1b0d1ba5a51e6430ec55c191a1c6cde7d694a06f8366a",
+        "canonical": false
+      }
+    ],
+    "feedback": [
+      {
+        "file": "feedback.jsonl",
+        "format": "jsonl",
+        "rows": 2399900,
+        "sha256": "c9f1bb5aa15459b62294a1bc2f8c514db40fb278fb1aa1cfcd8cb00604b2ff00",
+        "canonical": true
+      },
+      {
+        "file": "feedback_long.csv",
+        "format": "csv-long",
+        "rows": 6996965,
+        "sha256": "9a20252984185fa496d3a18b7909aef9af3ab08a1167aa00d5cff05c39d16069",
+        "canonical": false
+      },
+      {
+        "file": "feedback_long.parquet",
+        "format": "parquet-long",
+        "rows": 6996965,
+        "sha256": "521c5435042f5b158b0ce916ce07512dbdc791d57e9ecad9382c046c7337ba20",
+        "canonical": false
+      }
+    ]
+  },
+  "canonical_rule": "every dataset ships in redundant encodings of one canonical source; if encodings ever disagree, the canonical file wins"
+}
