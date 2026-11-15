@@ -1,9 +1,10 @@
 # STATE (loop 'luka')
-- round: A DONE, B DONE, C PASS (day-0 rule built on luka/night-loop, review pending), D DONE
-- dry counters: A 2 | B 2 | C 0 | D 0   (Fable fresh eyes at dry=2 per area; reframe at 4; one Fable round every 4th round)
-- running (agent ids for SendMessage): A ad1d2f711f3abffff | B aae00165319123bc6 | C a39ab00461be718c3 | D a71f43f0e7078a5c9
-- anchor: r3 policy 50.74 realised on r2 labels (official-scale 55.19); r2ad 42.40
-- crons: heartbeat 7,27,47 * * * *; brief reminder 08:05
-- keep-awake: BLOCKED by the auto-mode classifier; Luka sets sleep off himself
-- last heartbeat: 2026-11-15 01:25
-- brief due 08:30: coord/notes/2026-11-15_luka-to-team_night-loop-brief.md
+- round 2 of areas (~02:30): A DONE, B DONE, D DONE; C PASS (day-0 rule) -> C round 3 (cliff check X/m, ratio/alt_hits day-0, timed 13:00 dry run)
+- new: R = Fable reframe agent (folder R/) proposing new areas (all 4 seed areas finished)
+- dry counters: A done | B done | C 0 | D done
+- built: warm_early_h (c1597128), Fable review SAFE, issue #152, draft PR #153, tarball tk_venue_r3b (9f94d047, fingerprint 45fc741df99b88da6a31db1425ee902c); VM rehearsal pending (Luka)
+- running (agent ids for SendMessage): C a39ab00461be718c3 | R (reframe, Fable)
+- anchor: r3 policy 50.74 realised / 55.19 official-scale (r2 labels)
+- keep-awake: BLOCKED (classifier); Luka asked to run powercfg himself
+- last heartbeat: 2026-11-15 02:30
+- brief due 08:30: coord/notes/2026-11-15_luka-to-team_night-loop-brief.md (cron reminder 08:05)
