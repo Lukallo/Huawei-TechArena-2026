@@ -31,5 +31,15 @@ cap (<= 10 % of warm rows): the rule contradicted the bar. Fixed: tau is chosen 
 in both directions, by the same summed-gain rule -> **tau = 0.2** (overrides 5.56 % / 2.53 %; h2h +0.173 (0.030) /
 +0.273 (0.041), n 1,089 / 439). Everything else unchanged. Round-2 output: `select_r2.out`.
 
-## Result
-(filled after the runs)
+## Result (2026-11-15 12:14 UTC; before the round-3 labels)
+Fit on all round 2, applied to round 3 at tau 0.2 (base = submitted r3c picks): **43 overrides of 400,000 rows (0.01 %)**.
+The PASS bar needs n >= 300 h2h rows, and the h2h n can be at most 43, so **DEAD by the pre-registered rule, whatever the
+labels say.** No label was used.
+
+Why (feature ranges, round 2 vs round 3, median / p90): item clicks 281 / 4,107 vs 64 / 69 (round 3's logging is
+near-uniform); user events 35 vs 100; events since the click 17 / 34 vs 93 / 100; unclicked shows since the click
+1 / 14 vs 0 / 0 (round-3 users are never re-shown an item). The model learned round-2 ranges that round 3 doesn't have.
+For the record (not a decision): tau 0 / 0.05 / 0.1 would override 44 % / 18 % / 3 % of round-3 rows.
+
+Lesson for round 4: a picker trained on round 2 (old world) does not transfer; one for round 4 would have to be trained
+on round-3 labels (cut replays, as in Luka's go13), with scale-free features (ranks / shares, not raw counts).
