@@ -16,3 +16,15 @@ settings with no warm rule.
 Code: `shuf162b.py`. The picks come from r4fast `solution.py` at e523da8 (md5 1d378a53…, the code in
 model_r4_MDW5.zip) run on the round-2 input. Labels sha256 6720a8c6…. Scoring is the same as my #162 replication:
 the lower bound (off-slate = 0) on matched clicked rows, with a 300-draw user bootstrap. Any failure gets reported as is.
+
+## Result (`result.out`, run after the pre-registration commit e6e319e)
+| check | seed 101 | seed 202 | real | rule | verdict |
+|---|---|---|---|---|---|
+| B2a. shuffled MDW5 − shuffled L1 | −0.33 (0.11) | −0.24 (0.10) | +8.86 | within ±1 pt | OK |
+| B2b. shuffled L1 − shuffled shipped | +6.05 (0.35) | +6.09 (0.35) | +6.00 | within 1 pt of real | OK |
+
+The warm-rule gain disappears when users get someone else's history, so it comes from each user's own history. The
+cold-rule part is the same with real or shuffled histories, so the real +14.86 splits as about 6.0 (cold rule,
+history-free) + 8.9 (warm rule, history-driven). This matches Mithil's post-hoc B' (−0.19). With shuffled histories every
+config collapses (lower bound: shipped 0.009, MDW5 0.07, against 0.36 and 0.51 real), so nearly all of the score comes from
+history.
