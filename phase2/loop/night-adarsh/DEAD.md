@@ -101,3 +101,8 @@ research2 #1 (hit schedule), #2 (free-ride exploration), #4 last-click 3 h overr
 ## Night loop r2 (Luffy, warm clear favourites; 3,710 binned cells + 7 hand rules, select T=2, confirm T=3/T=4)
 - Fragile-favourite switches (to runner-up or most recent): every bin with n >= 40 on all splits keeps the favourite ahead; misses spread (runner-up 13.7 %, other past 12.8 %, shown-never 5.9 %, never-seen 9.8 %).
 - A margin-1 + newer runner-up + fav skipped: -1.98 / -1.43 / -1.34; B near-tie c2/c1 > 0.67 + newer runner-up: -0.18 / -0.02 / -0.18 (h2h +5.0, 218 rows); C most recent after 2+ clicks + 2+ fav skips: -0.42 / -1.51 / -2.00; D-G trend/entropy/share/solo-familiar <= +0.01. 141 positive T=2 cells sum -257 / -741 rows on T=3 / T=4. (r2/luffy/RESULT.md)
+
+## Night loop r3 (Nami, NO valid past click, exact replay on round-2 labels; 764 clicked rows / 3,370 rows / 221 users)
+- #151 serves these rows from lane A only (2 items: b34042 71 %, 3e94ad 29 %): 15.84 vs best item/day in hindsight 27.49.
+- alt_hits (already built; = "swap to the other lane-A item if the user already saw the pick"): +6.81 (2.19) on the segment, halves +5.41 (3.05) / +8.12 (2.67), shuffled +1.70 -> ~+0.15 realised. INDEPENDENT REPLICATION of Luka's +0.15 +- 0.05. Not new.
+- On top of alt_hits: seen>=2 -> next unseen top-5 hit +0.26 on 40 rows (noise). Always best unseen hit +3.40 (2.32) (weaker than alt_hits). Expired-fav co-click/successor/co-click x hit -3.9..-4.2 (SE ~0.9). Consensus hits (1-day, 5-day, all-history) and most-shown item -15.8. (r3/nami/RESULT.md)
