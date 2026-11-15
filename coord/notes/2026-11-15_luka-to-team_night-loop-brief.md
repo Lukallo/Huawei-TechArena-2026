@@ -64,6 +64,13 @@ sudo check-submission ~/model_r3.zip
 ```
 **Expected:** `r3 rules: warm_rule 'missdecay' changed N rows` (more rows than without the rule), `CHECK PASS 75000/75000`, 0 errors, and `alt_hits rows M` if set.
 
+**GO/NO-GO extra checks for r3b** (marsellus' independent review of 9f94d047: SAFE; fingerprint rebuilt, 28/28, check_local PASS
+30.9 s, a re-implementation from the spec matches 71,630 rows; full text on #152). Check all three in the check_local log:
+1. **No `events unusable` line.** A malformed `alt_hits` silently disables missdecay and new_user_item (solution.py:1076).
+2. **`alt_hits rows M` with M > 0.** Only the list printed by `alt_hits_cmd.py` counts; a guessed list changes 0 rows.
+3. **The settings line shows the intended values:** warm_rule 'missdecay', warm_early_h 36, tie_decay 0, new_user_item 'prev_round'.
+   A typo in a key or value, or a missing `settings` wrapper, falls back to the defaults silently.
+
 **6. Submit:**
 ```
 techarena-submit --yes ~/model_r3.zip
