@@ -36,6 +36,8 @@ def main():
     print(f"split {split}: fit days < {cut}, test day {cut}")
     print(f"rows {fb.height:,}; fit rows {fit.height:,}; test rows {te.height:,}; click rate per row "
           f"{fb['clicked'].mean():.4f}")
+    fit = fit.select("event_id", "user_id", "item", "timestamp", "clicked")   # memory: lane A OOM'd at 15 GB
+    del fb
 
     it = fit.group_by("item").agg(pl.col("clicked").sum().alias("clk"), pl.len().alias("imp"))
     g = it["clk"].sum() / it["imp"].sum()
