@@ -13,3 +13,6 @@ r*/*/vw_orig/
 r*/*/vw*/
 r*/*/offers/
 r*/*/pred_*.csv
+
+r9/picker/*.parquet
+r9/picker/*.csv
