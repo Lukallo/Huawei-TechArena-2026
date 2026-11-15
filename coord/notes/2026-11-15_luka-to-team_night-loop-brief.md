@@ -5,7 +5,7 @@ From: Luka's laptop Claude session (orchestrator). For: Luka and Adarsh first, t
 ## Decision for round 3 (ranked takeable bets; gains vs the round-3 plan on the round-2 labels)
 | # | Switch on | Realised Δ (SE) | Official-scale Δ (SE) | Worst case | Tested how | Needs |
 |---|---|---|---|---|---|---|
-| **1** | **day-0 rule + alt_hits** (`warm_early_h: 36` + `alt_hits`) | **+0.62 (0.12)** | **+0.27 (0.07)** | ~0 (rule acts on the first 36 h only; per-day diffs never negative on round 2) | Pre-registered: select user half 0, confirm half 1, +0.47 (0.14) z 3.3. Beats a shuffled-time control. 36 h sits on a plateau (30–60 h gives +0.46 to +0.54). Real code = offline result exactly. Review SAFE. Laptop rehearsal CHECK PASS. | **new tarball `tk_venue_r3b`** + VM checks (~15 min extra) |
+| **1** | **day-0 rule + alt_hits** (`warm_early_h: 36` + `alt_hits`) | **+0.62 (0.12)** | **+0.27 (0.07); +0.39 (0.07) with off-slate corrected (Adarsh)** | ~0 (rule acts on the first 36 h only; per-day diffs never negative on round 2) | Pre-registered: select user half 0, confirm half 1, +0.47 (0.14) z 3.3. Beats a shuffled-time control. 36 h sits on a plateau (30–60 h gives +0.46 to +0.54). Real code = offline result exactly. Review SAFE. Laptop rehearsal CHECK PASS. | **new tarball `tk_venue_r3b`** + VM checks (~15 min extra) |
 | 2 | alt_hits only, on the rehearsed `tk_r3` | +0.15 (0.05) | +0.13 (0.05) | ~0 (812 rows; positive on every split) | Both halves, all day splits, either item order | step 3b of the runbook (~3 min) |
 | 3 | nothing: the round-3 plan as rehearsed | 0 | 0 | — | VM dress rehearsal 14 Nov | — |
 
@@ -18,6 +18,12 @@ From: Luka's laptop Claude session (orchestrator). For: Luka and Adarsh first, t
 - **At the real round-2 start, the gain did not depend on depth that way.** All of the +0.47 (0.10) came from users with a full previous round (15 events each), which is round 3's situation.
 - **By previous-round clicks:** 1-2 clicks +0.07, 3-5 clicks +0.23, 6-9 clicks +0.17, 10+ clicks +0.00 (0.02), so never negative.
 - **Expectation for round 3:** users bring two rounds of history, so expect a smaller gain than +0.47. No sign of harm.
+**Independent check by Adarsh's loop (board #148, 02:47-02:50):**
+- With the off-slate accounting corrected (our item kept on the slate), the official-scale gains rise: day-0 rule **+0.25 (0.04)**, day-0 + alt_hits **+0.39 (0.07)**. It stays the top-ranked option.
+- Official-scale gain on early rows at the real round-2 start, by user depth:
+  - deep users (more than 9 past clicks, round 3's case): **+0.74 (0.20)**, halves +0.86 / +0.62;
+  - shallow users: +0.33 (0.28).
+- Two loops, different code, same conclusion. Option #1 stands.
 
 ## Commands for #1 (folder layout: new code in `~/tk_r3b`; submitted zips in `~`; everything else to `~/archive`)
 **Steps 1-2 below can be done before 10:00.**
