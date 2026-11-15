@@ -34,15 +34,21 @@ def main():
     it = fit.group_by("item").agg(pl.col("clicked").sum().alias("clk"), pl.len().alias("imp"))
     g = it["clk"].sum() / it["imp"].sum()
     it = it.with_columns(((pl.col("clk") + PRIOR * g) / (pl.col("imp") + PRIOR)).alias("ctr"))
+    # #89 decayed CTR: w = exp(-(t_end - t) / 48 h), same prior 20 * g (phase2/dctr/PREREG.md)
+    t_end = int(fit["timestamp"].max()) + 1
+    dw = fit.with_columns((-(t_end - pl.col("timestamp")) / (48.0 * 3600)).exp().alias("w"))
+    dc = dw.group_by("item").agg((pl.col("w") * pl.col("clicked")).sum().alias("wc"), pl.col("w").sum().alias("wi"))
+    it = it.join(dc.with_columns(((pl.col("wc") + PRIOR * g) / (pl.col("wi") + PRIOR)).alias("dctr"))
+                 .select("item", "dctr"), on="item", how="left")
     pc = fit.filter(pl.col("clicked") == 1).select("user_id", "item").unique().with_columns(pl.lit(1).alias("pastclick"))
     sk = (fit.group_by("user_id", "item").agg(pl.col("clicked").max().alias("c"))
           .filter(pl.col("c") == 0).select("user_id", "item").with_columns(pl.lit(1).alias("skipped")))
 
     ev = te.group_by("event_id").agg(pl.col("clicked").sum().alias("nc"), pl.len().alias("n"))
     keep = ev.filter((pl.col("nc") == 1) & (pl.col("n") >= 2)).select("event_id")
-    t = (te.join(keep, on="event_id").join(it.select("item", "clk", "ctr"), on="item", how="left")
+    t = (te.join(keep, on="event_id").join(it.select("item", "clk", "ctr", "dctr"), on="item", how="left")
          .join(pc, on=["user_id", "item"], how="left").join(sk, on=["user_id", "item"], how="left")
-         .with_columns(pl.col("clk").fill_null(0), pl.col("ctr").fill_null(g),
+         .with_columns(pl.col("clk").fill_null(0), pl.col("ctr").fill_null(g), pl.col("dctr").fill_null(g),
                        pl.col("pastclick").fill_null(0), pl.col("skipped").fill_null(0)))
     rng = np.random.default_rng(0)
     t = t.with_columns(pl.Series("u", rng.random(t.height)))
@@ -54,11 +60,15 @@ def main():
         "uniform": pl.lit(0.0),
         "popularity": pl.col("clk").cast(pl.Float64),
         "ctr": pl.col("ctr"),
+        "decayed ctr (#89, 48 h)": pl.col("dctr"),
         "past-click flag": pl.col("pastclick") + 1e-6 * pl.col("ctr"),
         "ctr x fatigue": pl.col("ctr") * pl.when(pl.col("skipped") == 1).then(0.35).otherwise(1.0),
         "past-click, else ctr x fatigue": pl.col("pastclick") * 10
         + pl.col("ctr") * pl.when(pl.col("skipped") == 1).then(0.35).otherwise(1.0),
     }
+    if "--laneA" in sys.argv:
+        t = t.with_columns(pl.Series("laneA", lane_a_scores(fit, t)))
+        scores["lane A (venue_offer.fit_model)"] = pl.col("laneA")
     res = {}
     for name, s in scores.items():
         x = t.with_columns((s + 1e-9 * pl.col("u")).alias("s"))
@@ -80,6 +90,41 @@ def main():
         da, du = a - base_acc, u - base_auc
         print(f"| {name} | {a.mean():.4f} ± {se(a):.4f} | {u.mean():.4f} ± {se(u):.4f} | "
               f"{da.mean():+.4f} ± {se(da):.4f} | {du.mean():+.4f} ± {se(du):.4f} |")
+
+
+def lane_a_scores(fit, t):
+    """Lane A as the submission trains it (venue_offer.fit_model) on the fit period; p(click) for each test row.
+    Test histories = the user's last 20 fit-period clicks (oldest first), as at x_pred time."""
+    import os
+    import time
+    root = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
+    sys.path[:0] = [os.path.join(root, "venue", "agents"), os.path.join(root, "phase2", "offer"), root]
+    import venue_offer                                         # noqa: E402
+    t0 = time.time()
+    items = pl.concat([fit["item"], t["item"]]).unique().to_list()
+    users = pl.concat([fit["user_id"], t["user_id"]]).unique().to_list()
+    imap, umap = {s: i for i, s in enumerate(items)}, {s: i for i, s in enumerate(users)}
+    hist = fit.select(pl.col("event_id"), pl.col("user_id").replace_strict(umap).alias("user_id"),
+                      pl.col("item").replace_strict(imap).alias("item_id"), "timestamp", "clicked")
+    m = venue_offer.fit_model(hist, [], len(items))
+    print(f"lane A fitted in {time.time() - t0:.0f}s", flush=True)
+    c = hist.filter(pl.col("clicked") == 1).sort("timestamp")
+    hs = {}
+    for u, i, ts in zip(c["user_id"].to_list(), c["item_id"].to_list(), c["timestamp"].to_list()):
+        hs.setdefault(u, []).append((i, ts, 1))
+    tt = t.with_columns(pl.col("user_id").replace_strict(umap).alias("u_d"),
+                        pl.col("item").replace_strict(imap).alias("i_d"))
+    ev = tt.group_by("event_id", maintain_order=True).agg(pl.col("u_d").first(), pl.col("i_d"))
+    S = max(len(x) for x in ev["i_d"].to_list())
+    cand = np.full((ev.height, S), -1, np.int64)
+    for r, its in enumerate(ev["i_d"].to_list()):
+        cand[r, :len(its)] = its
+    sc = m.score([hs.get(u, [])[-20:] for u in ev["u_d"].to_list()], cand)
+    look = {(e, int(i)): float(s) for e, row_i, row_s in zip(ev["event_id"].to_list(), cand, sc)
+            for i, s in zip(row_i, row_s) if i >= 0}
+    out = [look[(e, i)] for e, i in zip(tt["event_id"].to_list(), tt["i_d"].to_list())]
+    print(f"lane A scored in {time.time() - t0:.0f}s", flush=True)
+    return out
 
 
 if __name__ == "__main__":
