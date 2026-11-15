@@ -44,3 +44,8 @@
 - `git show origin/luka/r3:phase2/r2disc/rollout/IDEAS.md`
 - `git show origin/luka/r3:phase2/r2disc/switch/IDEAS.md`
 - `git show origin/luka/r3:phase2/r2disc/upgrade/IDEAS.md`
+
+## This loop (night-shaurya)
+- r0 L1 "due now" / overdue score (time since last click ÷ the user's usual gap; Kapoor et al. 2015): dLB −0.11 ± 0.10 to −2.65 ± 0.36 vs missdecay (round-2 days 1–3), head-to-head below in every setting. Clock adds nothing once the exposure count is fixed (agrees with research2).
+- r0 L1 item re-click curve (share of OTHER users who re-click the item): −1.57 ± 0.41 to −3.51 ± 0.50, head-to-head 30.4 vs 31.5 at best. Also weakens Q1's item term.
+- r0 L1 "still offered by rivals" (share of the user's last-round events showing the item): −1.68 ± 0.26 to −5.83 ± 0.46, head-to-head ~20 vs 40. The most-shown items are the ones the user keeps ignoring.

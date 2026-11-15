@@ -3,7 +3,7 @@
 Bars are the ones in BRIEF_COMMON.md. Every item: mechanism, evidence, pre-registered bar, where it goes in the code
 (a `warm_rule` value in `_r3_rules`, default off), and a leak note.
 
-## Q1 [OPEN] Quality × recency repeat consumption (Benson, Kumar & Tomkins, WWW 2016; Anderson et al., WWW 2014)
+## Q1 [RUNNING: E1] Quality × recency repeat consumption (Benson, Kumar & Tomkins, WWW 2016; Anderson et al., WWW 2014)
 - **Mechanism:** P(re-pick i) ∝ q(i) · f(k_i).
   - q = item re-pickability: the Beta-smoothed share of wins when the item was a re-consumption candidate, estimated
     from other users.
@@ -14,21 +14,32 @@ Bars are the ones in BRIEF_COMMON.md. Every item: mechanism, evidence, pre-regis
 - **Bar:** lever PASS. **Code:** `warm_rule: "repeatq"`.
 - **Leak:** q and f are fitted on events strictly before the held-out time.
 
-## Q2 [OPEN] First-order Markov next item (item-to-item transitions; the Markov half of FPMC, Rendle et al. WWW 2010)
+## Q2 [RUNNING: E1] First-order Markov next item (item-to-item transitions; the Markov half of FPMC, Rendle et al. WWW 2010)
 - **Mechanism:** T[a][b] counts how often a user's next click after a was b. Candidates = the user's valid past
   clicks plus the valid successors of their last click; pick argmax P(b | last click). It can offer never-clicked
   items. research2's Markov chain models user state, not item transitions.
 - **Bar:** lever PASS. Also report the share of non-past picks and their on-slate rate (an off-slate risk).
 - **Code:** `warm_rule: "markov"`. **Leak:** transitions from clicks before the held-out time only.
 
-## Q3 [OPEN] Borda rank aggregation (Dwork, Kumar, Naor & Sivakumar, WWW 2001)
+## Q3 [RUNNING: E1] Borda rank aggregation (Dwork, Kumar, Naor & Sivakumar, WWW 2001)
 - **Mechanism:** the rank sum over four rankings of the valid past clicks: clicks c, missdecay's score, recency, and
   item q (Q1). Unsupervised, with no hand-weighted formula.
 - **Bar:** lever PASS. **Code:** `warm_rule: "borda"`. **Leak:** as Q1.
 
-## Q4 [OPEN] Boredom / item lifetime (Benson et al. 2016: re-consumption ends when an item "dies" for the user; Kapoor et al. 2015, boredom)
+## Q4 [RUNNING: E2] Boredom / item lifetime (Benson et al. 2016: re-consumption ends when an item "dies" for the user; Kapoor et al. 2015, boredom)
 - **Mechanism:** per item, a hazard of abandonment as a function of how many times the user has already consumed it.
   An item past its typical lifetime (count of clicks relative to its population re-click curve) is down-weighted.
   Explicitly NOT probed by the papers agent.
 - **Bar:** lever PASS. **Code:** `warm_rule` variant, or a multiplier on missdecay.
 - **Leak:** the lifetime curve is fitted before the held-out time.
+
+## Q5 [RUNNING: E2, bet-check, below the LB probe bar] Gap growth: lifetime by time (Benson et al. 2016)
+- **Mechanism:** for items with ≥ 3 user clicks, down-weight the item when the user's latest gap between clicks on it
+  is longer than their earlier gaps (the item is "dying" for them). A multiplier on missdecay's score.
+- **Probe (L1, r0/lever/IDEAS.md, round-2 days 1–3):** best setting dLB +0.22 ± 0.18, 3.3 % of picks changed.
+  Head-to-head where both picks are on the slate: **39.1 vs 27.2 (n 552, diff SE 5.5)**, +7 to +12 in every
+  variant. Other settings give −0.28 to +0.09 dLB.
+- **Why queued anyway:** the round-2 LB favours the status quo (74.4 % of missdecay's picks = our submitted round-2
+  item, always on the slate), so a head-to-head-only gain may be real. Test it as a BET (EV, SE, P > 0, worst case)
+  on the emulation T=3 / T=4, which has no own-offer bias, plus the head-to-head on round-2 days 4–5.
+- **Code:** default-off multiplier on missdecay in `_r3_rules`. **Leak:** gaps from history before the row only.
