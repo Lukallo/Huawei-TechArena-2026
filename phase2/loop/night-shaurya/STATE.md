@@ -1,6 +1,6 @@
 # STATE: night loop shaurya (the orchestrator rewrites this every round and re-reads it at every heartbeat)
 
-- **Last update:** 2026-11-15 06:56 UTC (round 1 done: 0 passes; round 2 running)
+- **Last update:** 2026-11-15 07:05 UTC (E3 done: Q6 FAIL, #152 replicated; Fable fresh eyes running)
 - **Round:** 2 (Fable fresh eyes on warm rows + E3 on Q6)
 - **Dry counter:** 2 (rounds 0 and 1: nothing new at the lever bar; Q6 = #152 overlap). Fable fresh eyes running now (§6 trigger).
 - **Fable:** allowed on the §6 triggers (Shaurya said yes). Fresh-eyes rounds due at 4 and 8, or after 2 dry rounds.
@@ -8,7 +8,7 @@
 - **Anchors (r0, exact):** emulation T=4 93.06 / 53.69; round-3 config 50.74 on round-2 labels (warm 44.79 / new 5.60 / no-valid 0.36). Harness: r0/analyst/score_warm.py. The emulation ranks warm rules backwards: decide on round 2.
   - Emulation T=4: on-slate 93.06 / LB 53.69.
   - Round-3 config (missdecay) on the round-2 labels: 50.74 realised / 55.19 official.
-- **Agents running (round 2, 06:50):** Fable fresh eyes on warm rows (r2/fresh), E3 on Q6 (r2/exec3, Opus). One slot free.
+- **Agents running:** Fable fresh eyes on warm rows (r2/fresh). Brief draft in C:/ta/main-shaurya/coord/notes/ (unpushed).
 - **Queue:** Q1–Q3 RUNNING (E1), Q4+Q5 RUNNING (E2). Note the round-2 LB status-quo bias (74.4 % of missdecay picks = our submitted r2 item).
 - **Heartbeat cron:** 7,27,47 * * * * (session job 6d13b263).
 - **Keep-awake:** PID 57828 (hidden powershell, SetThreadExecutionState every 50 s); laptop on AC since ~01:44

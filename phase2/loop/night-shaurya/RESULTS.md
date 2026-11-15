@@ -19,3 +19,6 @@ Row position, first session, top-two rotation, decayed favourites all lose (dLB 
 
 ## r1 E2: Q4 and Q5 FAIL on the confirm split (Q5 bet did not hold: P>0 = 0.30)
 ## r1 L2: 3 choice-model ideas FAIL; the probe bar is cleared only by missdecay warm_m 0.15 (+0.74 ± 0.23 on days 1-3) -> Q6
+
+## r2 E3: Q6 FAIL; independent replication of #152
+Global warm_m 0.15: days 1-3 +0.74 ± 0.23, days 4-5 +0.10 ± 0.29 (confirm FAIL), pooled +0.51 ± 0.22. Diagnostic: m 0.2 0-36 h +1.57 ± 0.34, after -0.16 ± 0.33. #152 rule vs r3 config +0.54 ± 0.11 (4.8 SE), realised 51.21. Global m vs #152 -0.04 ± 0.19. Posted on #152 and the board.

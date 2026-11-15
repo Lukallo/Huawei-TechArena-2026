@@ -1,0 +1,30 @@
+== repro m0.10
+                 rows  differ  onslate  onslate_ref      LB  LB_ref  dLB  seLB    z  h2h_n  h2h_d  se_h2h
+select d1-3   18521.0     0.0   99.725       99.725  50.786  50.786  0.0   0.0  0.0    0.0    0.0     0.0
+confirm d4-5  10750.0     0.0   99.926       99.926  53.879  53.879  0.0   0.0  0.0    0.0    0.0     0.0
+pooled        29271.0     0.0   99.798       99.798  51.922  51.922  0.0   0.0  0.0    0.0    0.0     0.0
+== PRIMARY m0.15
+                 rows  differ  onslate  onslate_ref      LB  LB_ref    dLB   seLB      z   h2h_n   h2h_d  se_h2h
+select d1-3   18521.0   5.264   99.250       99.725  51.525  50.786  0.740  0.227  3.253   887.0  19.166   4.270
+confirm d4-5  10750.0   5.488   99.488       99.926  53.981  53.879  0.102  0.293  0.349   543.0   6.077   5.509
+pooled        29271.0   5.347   99.337       99.798  52.427  51.922  0.506  0.219  2.310  1430.0  14.196   4.149
+== secondary m0.20
+                 rows  differ  onslate  onslate_ref      LB  LB_ref    dLB   seLB      z   h2h_n   h2h_d  se_h2h
+select d1-3   18521.0  10.788   98.753       99.725  51.687  50.786  0.902  0.309  2.918  1818.0  13.201   2.919
+confirm d4-5  10750.0  10.558   98.949       99.926  53.516  53.879 -0.363  0.398 -0.911  1030.0   1.456   3.888
+pooled        29271.0  10.703   98.825       99.798  52.359  51.922  0.437  0.283  1.547  2848.0   8.954   2.707
+== CONTROL m0.15 shuffled-miss
+                 rows  differ  onslate  onslate_ref      LB  LB_ref    dLB   seLB       z   h2h_n   h2h_d  se_h2h
+select d1-3   18521.0  21.522   94.725       99.725  46.455  50.786 -4.330  0.348 -12.451  2986.0 -12.291   1.851
+confirm d4-5  10750.0  22.140   94.912       99.926  48.307  53.879 -5.572  0.469 -11.875  1825.0 -17.479   2.359
+pooled        29271.0  21.748   94.793       99.798  47.135  51.922 -4.786  0.340 -14.096  4811.0 -14.259   1.698
+total_realised m0.10 {'total': np.float64(50.74), 'n': 33934, 'warm_n': 29271, 'warm_hit': np.float64(51.922), 'warm_pts': np.float64(44.787), 'new_n': 3899, 'new_hit': np.float64(48.705), 'new_pts': np.float64(5.596), 'known_cold_n': 764, 'known_cold_hit': np.float64(15.838), 'known_cold_pts': np.float64(0.357)}
+total_realised m0.15 {'total': np.float64(51.176), 'n': 33934, 'warm_n': 29271, 'warm_hit': np.float64(52.427), 'warm_pts': np.float64(45.223), 'new_n': 3899, 'new_hit': np.float64(48.705), 'new_pts': np.float64(5.596), 'known_cold_n': 764, 'known_cold_hit': np.float64(15.838), 'known_cold_pts': np.float64(0.357)}
+total_realised m0.20 {'total': np.float64(51.117), 'n': 33934, 'warm_n': 29271, 'warm_hit': np.float64(52.359), 'warm_pts': np.float64(45.164), 'new_n': 3899, 'new_hit': np.float64(48.705), 'new_pts': np.float64(5.596), 'known_cold_n': 764, 'known_cold_hit': np.float64(15.838), 'known_cold_pts': np.float64(0.357)}
+EMU T=4 (ref = missdecay m0.1)
+               rows  differ  onslate  onslate_ref      LB  LB_ref    dLB   seLB       z  h2h_n   h2h_d  se_h2h
+mostclicked  6065.0  12.778   93.059       81.946  53.685  49.481  4.204  0.344  12.213   78.0 -26.923  10.857
+m0.10        6065.0   0.000   81.946       81.946  49.481  49.481  0.000  0.000   0.000    0.0   0.000   0.000
+m0.15        6065.0   3.941   78.318       81.946  48.211  49.481 -1.270  0.181  -7.023   19.0  10.526  17.843
+m0.20        6065.0   8.557   74.147       81.946  46.068  49.481 -3.413  0.309 -11.058   36.0  19.444  12.711
+DONE

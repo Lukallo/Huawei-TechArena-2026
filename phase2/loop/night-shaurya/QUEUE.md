@@ -44,7 +44,7 @@ Bars are the ones in BRIEF_COMMON.md. Every item: mechanism, evidence, pre-regis
   on the emulation T=3 / T=4, which has no own-offer bias, plus the head-to-head on round-2 days 4–5.
 - **Code:** default-off multiplier on missdecay in `_r3_rules`. **Leak:** gaps from history before the row only.
 
-## Q6 [RUNNING: E3; overlaps #152 day-0 rule, so this is an independent check of its time dependence] missdecay miss weight warm_m 0.15
+## Q6 [FAIL: confirm +0.10 ± 0.29; = #152 day-0 effect, independent replication +0.54 ± 0.11] missdecay miss weight warm_m 0.15
 - **Mechanism:** a heavier penalty for times the item was shown to the user and not clicked. This is a parameter of
   the round-3 rule, not a new signal.
 - **Probe (L2, r1/lever/IDEAS.md, round-2 days 1–3 only, 18,521 warm rows):**

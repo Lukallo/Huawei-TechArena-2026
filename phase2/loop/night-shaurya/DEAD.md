@@ -60,3 +60,4 @@
 - r1 E2 Q4 boredom / re-click hazard by count ((r_i(c)/g(c))^b, b = 0.25): round-2 confirm (days 4–5) dLB −1.44 ± 0.46, head-to-head −3.7 ± 3.3; select −1.35 ± 0.39.
 - r1 E2 Q5 gap growth (a = 0.3): confirm −0.20 ± 0.23, head-to-head −4.0 ± 8.1, P(gain > 0) = 0.30; the shuffled control matched it (−0.16 ± 0.16). L1's select head-to-head +12 was selection noise. Not a bet.
 - r1 L2 inertia vs variety-seeking (per-user re-click propensity): −0.11 to −2.12; loyalty-entropy gate: −7.3 to −21.3; "miss only when another favourite won": −2.5 to −3.8.
+- r2 E3 Q6 global missdecay warm_m 0.15 (all rows): pre-registered confirm (round-2 days 4–5) +0.10 ± 0.29, FAIL. Its select gain was #152's day-0 effect (0–36 h +0.93 ± 0.24; after +0.28 ± 0.25). vs #152's rule −0.04 ± 0.19: nothing beyond #152.
