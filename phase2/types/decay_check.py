@@ -43,3 +43,52 @@ print("\nr1 logging at its last indices (15-19):", round(lgc[lgc.k.between(15, 1
 new = gm[gm.user_id.map(nlog).isna()]
 print(f"\nusers new in the game (no logging events): {new.user_id.nunique()}; their any-click by game index:")
 if len(new): print(boot(new, "k_game", [0, 1, 2, 4, 6, 11, 21, 40]).round(4).to_string())
+
+# ---- selectivity in the game: per-impression click rate by item appeal (r1 logging CTR) x game index
+print("\n== selectivity: round-1 game impressions, click rate by item appeal tercile (appeal = item CTR in r1 logging, >=30 shows) x game index")
+st = r1.groupby("itemID").clicked.agg(["sum", "size"]); st = st[st["size"] >= 30]; app = (st["sum"] / st["size"])
+gi = r2[r2.timestamp >= G0].merge(gm[["event_id", "k_game", "n"]], on="event_id")
+gi = gi[gi.itemID.isin(app.index)].copy(); gi["app"] = pd.qcut(gi.itemID.map(app), 3, labels=["low", "mid", "high"])
+gi["kb"] = pd.cut(gi.k_game, [0, 1, 3, 6, 11, 40], right=False)
+t = gi.groupby(["kb", "app"], observed=True).clicked.mean().unstack(); t["high/low"] = t["high"] / t["low"]
+print(t.round(4).to_string()); print("impressions per cell min", gi.groupby(["kb", "app"], observed=True).size().min())
+lg1 = r1.merge(ev_table(r1)[["event_id", "k"]], on="event_id"); lg1 = lg1[lg1.itemID.isin(app.index)].copy()
+lg1["app"] = pd.qcut(lg1.itemID.map(app), 3, labels=["low", "mid", "high"]); lg1["kb"] = pd.cut(lg1.k, [0, 1, 3, 6, 11, 40], right=False)
+t2 = lg1.groupby(["kb", "app"], observed=True).clicked.mean().unstack(); t2["high/low"] = t2["high"] / t2["low"]
+print("same table, r1 LOGGING (appeal in-sample, so ratios are inflated; compare shape only):"); print(t2.round(4).to_string())
+# bootstrap SE of the high/low ratio at game index 0 vs 11+
+users = gi.user_id.unique(); gix = gi.groupby("user_id").indices; rng = np.random.default_rng(0); R0, R1 = [], []
+for _ in range(200):
+    d = gi.iloc[np.concatenate([gix[u] for u in rng.choice(users, len(users))])]
+    m = d.groupby(["kb", "app"], observed=True).clicked.mean().unstack(); r = m["high"] / m["low"]
+    R0.append(r.iloc[0]); R1.append(r.iloc[-1])
+print(f"game high/low ratio at index 0: {t['high/low'].iloc[0]:.2f} +- {np.std(R0):.2f}; at index 11+: {t['high/low'].iloc[-1]:.2f} +- {np.std(R1):.2f}; diff SE {np.std(np.array(R1) - np.array(R0)):.2f}")
+
+# ---- same, split by whether the item is the user's own past click (clicked in r1 logging) -> removes the teams' selection
+pc = set(zip(r1[r1.clicked == 1].user_id, r1[r1.clicked == 1].itemID))
+gi["own"] = [(u, i) in pc for u, i in zip(gi.user_id, gi.itemID)]
+print(f"\n== game impressions that are the user's own logging click: {gi.own.mean():.1%} of impressions, {gi[gi.clicked == 1].own.mean():.1%} of game clicks")
+for own in (False, True):
+    s = gi[gi.own == own]; t = s.groupby(["kb", "app"], observed=True).clicked.mean().unstack(); t["high/low"] = t["high"] / t["low"]
+    t["n_min"] = s.groupby(["kb", "app"], observed=True).size().unstack().min(1)
+    print(f"-- {'OWN past click (re-offer)' if own else 'FRESH item (not a past click of this user)'}"); print(t.round(4).to_string())
+s = gi[~gi.own]; users = s.user_id.unique(); six = s.groupby("user_id").indices; R0, R1 = [], []
+for _ in range(200):
+    d = s.iloc[np.concatenate([six[u] for u in rng.choice(users, len(users))])]
+    m = d.groupby(["kb", "app"], observed=True).clicked.mean().unstack(); r = m["high"] / m["low"]; R0.append(r.iloc[0]); R1.append(r.iloc[-1])
+t = s.groupby(["kb", "app"], observed=True).clicked.mean().unstack(); r = t["high"] / t["low"]
+print(f"fresh-item high/low ratio: game index 0 {r.iloc[0]:.2f} +- {np.std(R0):.2f}, index 11+ {r.iloc[-1]:.2f} +- {np.std(R1):.2f}, change SE {np.std(np.array(R1) - np.array(R0)):.2f}")
+# fresh-item any-click scale by game index (the reset, without re-offers)
+print("fresh-item per-impression click rate by game index:", s.groupby("kb", observed=True).clicked.mean().round(4).to_dict())
+print("own-past-click per-impression click rate by game index:", gi[gi.own].groupby("kb", observed=True).clicked.mean().round(4).to_dict())
+
+# ---- user-bootstrap SEs: per-impression click rate, own past click vs fresh, game index 0-2 vs 11+
+def ub(s, nb=300, seed=1):
+    g = s.groupby("user_id").clicked.agg(["sum", "size"]).to_numpy(); r = np.random.default_rng(seed); b = []
+    for _ in range(nb):
+        ix = r.integers(0, len(g), len(g)); b.append(g[ix, 0].sum() / g[ix, 1].sum())
+    return g[:, 0].sum() / g[:, 1].sum(), np.std(b), int(g[:, 1].sum())
+for own in (True, False):
+    for lo, hi in ((0, 3), (11, 40)):
+        v, e, n = ub(gi[(gi.own == own) & gi.k_game.between(lo, hi - 1)])
+        print(f"SE  {'own past click' if own else 'fresh item    '} game index {lo}-{hi - 1}: {100 * v:.2f}% +- {100 * e:.2f} (n {n})")
