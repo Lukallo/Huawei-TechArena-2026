@@ -12,3 +12,8 @@
 - SASRec's good picks are only past clicks plus the popular item for new users. Its other picks for known users win about 5 % when on a slate.
 - Hybrid H1 (anchor if a valid past click, else SASRec): +0.07 (0.03) R1, −0.36..+0.05 R2. Level; not worth it.
 - The starter as shipped crashes on slates shorter than 3 items. Round 3 has 18,647 of them.
+
+## Agent B (round-3 only): SASRec + re-offer/context features: no gain
+- Replay: anchor 5.56 % (396 matches) vs SASRec past-click-only 6.10 % (+0.55, SE 0.97); full-catalogue picks ~random.
+- Picking which past click: recency AUC 0.629, click count 0.633, model 0.553. Recency is fine.
+- Context: no gain (training Mon-Wed, prediction Thu-Mon).
