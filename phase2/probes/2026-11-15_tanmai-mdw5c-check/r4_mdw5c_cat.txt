@@ -1,0 +1,9 @@
+catalog cols ['itemID', 'valid_from', 'valid_to'] 7960
+itm_860db2b0ac NOT in round-4 catalog []
+itm_4b2af1506a in catalog [{'valid_from': 1736812800, 'valid_to': 1737244800}]
+itm_7c65a119d2 in catalog [{'valid_from': 1736812800, 'valid_to': 1737244800}]
+860db2b0 in round-3 catalog: True
+748 users: game events 14920 clicked 500 = 3.4% slate click rate (all users 27.6%)
+users with >=1 game click 186 of 748
+all users: 4b2af clicked when on slate 0.063 n 55661
+their slates with 4b2af: 12341 of which clicked (another item): 451
