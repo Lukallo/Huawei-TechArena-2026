@@ -83,9 +83,11 @@ def chain_for(lib="auto", device="gpu", task="binary"):
 
 
 def fit(Xtr, ytr, Xva=None, yva=None, task="binary", lib="lgb", device="gpu", params=None, rounds=5000,
-        early_stop=200, gtr=None, gva=None, seed=0, init_tr=None, init_va=None, cat_cols=None, num_class=None):
+        early_stop=200, gtr=None, gva=None, seed=0, init_tr=None, init_va=None, cat_cols=None, num_class=None,
+        w_tr=None, w_va=None):
     """Train one model. Returns (lib, booster, best_iter) for binary / regression / rank and
-    (lib, booster, best_iter, num_class) for multiclass (labels 0..num_class-1). See the module docstring for `lib`."""
+    (lib, booster, best_iter, num_class) for multiclass (labels 0..num_class-1). See the module docstring for `lib`.
+    w_tr / w_va: optional per-row sample weights (None = every row weight 1, as before)."""
     params = {**PARAMS, **(params or {})}
     if task == "multiclass" and num_class is None:
         num_class = int(np.max(ytr)) + 1
@@ -97,12 +99,13 @@ def fit(Xtr, ytr, Xva=None, yva=None, task="binary", lib="lgb", device="gpu", pa
         try:
             if lb == "lgb":
                 m = _fit_lgb(Xtr, ytr, Xva, yva, task, dev, params, rounds, early_stop, gtr, gva, seed, init_tr, init_va,
-                             cat_cols, num_class)
+                             cat_cols, num_class, w_tr, w_va)
             elif lb == "xgb":
                 m = _fit_xgb(Xtr, ytr, Xva, yva, task, dev, params, rounds, early_stop, gtr, gva, seed, init_tr, init_va,
-                             num_class)
+                             num_class, w_tr, w_va)
             elif lb == "cat":
-                m = _fit_cat(Xtr, ytr, Xva, yva, task, dev, params, rounds, early_stop, seed, init_tr, init_va, num_class)
+                m = _fit_cat(Xtr, ytr, Xva, yva, task, dev, params, rounds, early_stop, seed, init_tr, init_va, num_class,
+                             w_tr, w_va)
             else:
                 raise ValueError(f"unknown lib {lb!r}")
             _log(f"{lb} on {dev}: best_iter {m[2]} in {time.monotonic() - t:.0f}s")
@@ -113,7 +116,8 @@ def fit(Xtr, ytr, Xva=None, yva=None, task="binary", lib="lgb", device="gpu", pa
             _log(f"{lb} {dev} failed ({type(e).__name__}: {str(e)[:120]}); trying {chain[k + 1]}")
 
 
-def _fit_lgb(Xtr, ytr, Xva, yva, task, dev, p, rounds, es, gtr, gva, seed, itr, iva, cat_cols, num_class=None):
+def _fit_lgb(Xtr, ytr, Xva, yva, task, dev, p, rounds, es, gtr, gva, seed, itr, iva, cat_cols, num_class=None,
+             wtr=None, wva=None):
     import lightgbm as lgb
     obj, met, _, _ = OBJ[task]
     prm = dict({k: v for k, v in p.items() if k not in ("n", "depth")}, objective=obj, metric=met, seed=seed,
@@ -123,16 +127,17 @@ def _fit_lgb(Xtr, ytr, Xva, yva, task, dev, p, rounds, es, gtr, gva, seed, itr, 
     if dev != "cpu":
         prm["device_type"] = "cuda" if dev in ("gpu", "cuda") else dev
     kw = dict(categorical_feature=cat_cols or "auto", params={"feature_pre_filter": False})
-    dtr = lgb.Dataset(Xtr, ytr, group=_group_sizes(gtr) if task == "rank" else None, init_score=itr, **kw)
+    dtr = lgb.Dataset(Xtr, ytr, group=_group_sizes(gtr) if task == "rank" else None, init_score=itr, weight=wtr, **kw)
     vs, cb = [], [lgb.log_evaluation(200)]
     if Xva is not None:
-        vs = [lgb.Dataset(Xva, yva, group=_group_sizes(gva) if task == "rank" else None, init_score=iva, reference=dtr)]
+        vs = [lgb.Dataset(Xva, yva, group=_group_sizes(gva) if task == "rank" else None, init_score=iva, weight=wva,
+                          reference=dtr)]
         cb.append(lgb.early_stopping(es, verbose=False))
     b = lgb.train(prm, dtr, rounds if vs else p.get("n", 1500), valid_sets=vs, callbacks=cb)
     return ("lgb", b, b.best_iteration or b.current_iteration())
 
 
-def _fit_xgb(Xtr, ytr, Xva, yva, task, dev, p, rounds, es, gtr, gva, seed, itr, iva, num_class=None):
+def _fit_xgb(Xtr, ytr, Xva, yva, task, dev, p, rounds, es, gtr, gva, seed, itr, iva, num_class=None, wtr=None, wva=None):
     import xgboost as xgb
     if dev != "cpu" and not xgb.build_info().get("USE_CUDA", False):
         raise RuntimeError("this xgboost build has no CUDA (it would silently train on the CPU)")
@@ -143,12 +148,12 @@ def _fit_xgb(Xtr, ytr, Xva, yva, task, dev, p, rounds, es, gtr, gva, seed, itr, 
                nthread=_threads(), device="cuda" if dev != "cpu" else "cpu", max_bin=255)
     if task == "multiclass":
         prm["num_class"] = num_class
-    dtr = xgb.DMatrix(Xtr, ytr, base_margin=itr)
+    dtr = xgb.DMatrix(Xtr, ytr, base_margin=itr, weight=wtr)
     if task == "rank":
         dtr.set_group(_group_sizes(gtr))
     ev = []
     if Xva is not None:
-        dva = xgb.DMatrix(Xva, yva, base_margin=iva)
+        dva = xgb.DMatrix(Xva, yva, base_margin=iva, weight=wva)
         if task == "rank":
             dva.set_group(_group_sizes(gva))
         ev = [(dva, "va")]
@@ -174,15 +179,15 @@ def cat_params(p, task, dev, seed):
     return prm
 
 
-def _fit_cat(Xtr, ytr, Xva, yva, task, dev, p, rounds, es, seed, itr, iva, num_class=None):
+def _fit_cat(Xtr, ytr, Xva, yva, task, dev, p, rounds, es, seed, itr, iva, num_class=None, wtr=None, wva=None):
     import catboost as cb
     if task == "rank":
         raise ValueError("rank task: use lib='lgb' or 'xgb'")
     prm = cat_params(p, task, dev, seed)
     if task == "multiclass":
         prm["classes_count"] = num_class
-    dtr = cb.Pool(Xtr, ytr, baseline=itr)
-    dva = cb.Pool(Xva, yva, baseline=iva) if Xva is not None else None
+    dtr = cb.Pool(Xtr, ytr, baseline=itr, weight=wtr)
+    dva = cb.Pool(Xva, yva, baseline=iva, weight=wva) if Xva is not None else None
     b = cb.CatBoost(dict(prm, iterations=rounds if dva is not None else p.get("n", 1500)))
     b.fit(dtr, eval_set=dva, early_stopping_rounds=es if dva is not None else None, use_best_model=False)
     best = b.get_best_iteration() if dva is not None else None

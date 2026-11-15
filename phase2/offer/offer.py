@@ -315,6 +315,53 @@ def asof_count(key_ev, t_ev, key_q, t_q):
     return np.searchsorted(ke, key_q * scale + (t_q - tmin), side="left") - lo
 
 
+def w_rank(r):
+    """#91 weight of an impression shown at user rank r (the user's earlier events): low-rank clicks are mostly
+    item-agnostic, so they count less. min(1, (r + 0.5) / 6)."""
+    return np.minimum(1.0, (np.asarray(r, np.float64) + 0.5) / 6.0)
+
+
+def event_ranks(rows, perm_seed=None):
+    """(n_ev,) rank of each event = the user's earlier events in rows (by timestamp, then event index).
+    perm_seed: permute the ranks across events (the #91 control)."""
+    o = np.lexsort((np.arange(len(rows.ev_ts)), rows.ev_ts, rows.ev_user))
+    u = rows.ev_user[o]
+    start = np.r_[0, np.flatnonzero(u[1:] != u[:-1]) + 1]
+    r = np.empty(len(o), np.int64)
+    r[o] = np.arange(len(o)) - np.repeat(start, np.diff(np.r_[start, len(o)]))
+    return np.random.default_rng(perm_seed).permutation(r) if perm_seed is not None else r
+
+
+def asof_sum(key_ev, t_ev, w_ev, key_q, t_q):
+    """For each query (key, t): sum of w over events with the same key and timestamp strictly < t."""
+    key_ev = np.asarray(key_ev, np.int64); key_q = np.asarray(key_q, np.int64)
+    t_ev = np.asarray(t_ev, np.int64); t_q = np.asarray(t_q, np.int64)
+    if len(key_ev) == 0:
+        return np.zeros(len(key_q))
+    tmin = min(t_ev.min(), t_q.min())
+    scale = int(max(t_ev.max(), t_q.max()) - tmin + 2)
+    assert (max(key_ev.max(), key_q.max()) + 1) * scale < 2 ** 62, "asof_sum: key x time range overflows int64"
+    ke = key_ev * scale + (t_ev - tmin)
+    o = np.argsort(ke, kind="stable")
+    ke, cs = ke[o], np.r_[0.0, np.cumsum(np.asarray(w_ev, np.float64)[o])]
+    lo = np.searchsorted(ke, key_q * scale, side="left")
+    hi = np.searchsorted(ke, key_q * scale + (t_q - tmin), side="left")
+    return cs[hi] - cs[lo]
+
+
+def _total_before(t_ev, w_ev, t_q):
+    """Sum of w over events with timestamp strictly < t_q."""
+    o = np.argsort(t_ev, kind="stable")
+    cs = np.r_[0.0, np.cumsum(np.asarray(w_ev, np.float64)[o])]
+    return cs[np.searchsorted(np.asarray(t_ev)[o], t_q, side="left")]
+
+
+def ctr_rw(imp_w, iclk_w, tot_imp_w, tot_iclk_w, k=5.0):
+    """Rank-weighted smoothed item CTR (#91: k 5, prior = the weighted global rate)."""
+    g = (tot_iclk_w + 1.0) / (tot_imp_w + 10.0)
+    return ((iclk_w + k * g) / (imp_w + k)).astype(F32)
+
+
 def item_vectors(u, i, n_users, n_items, dim=12, row_pow=0.5, col_pow=0.5, seed=0):
     """Truncated SVD of the binary user x item click matrix, rows damped by n_u^-row_pow and columns by
     n_i^-col_pow -> (n_items, dim) unit vectors (zero rows for items without clicks)."""
@@ -541,6 +588,7 @@ GROUPS = {
     "skip": ["user_skip_rate", "user_noclick_rate", "cand_neg_cnt", "aff_neg_all"],
     "session": ["sess_len", "cand_in_sess"],
     "replay": ["user_replay_share", "item_replay_share"],
+    "rank": ["item_ctr_rw"],      # #91: item CTR with impressions weighted by the user rank w(r)
 }
 # Default = the v1 feature set. "whole" and "skip" passed the AUC gates but not a decision-metric check (README
 # section 4/6); they are opt-in (extra=("whole", "skip")) until a seed-bagged paired chosen-rate gate passes.
@@ -552,9 +600,11 @@ class OfferModel:
                  gbdt_params=None, k_recent=10, k_cooc=10, prior_n=20.0, seed=0, device="gpu", max_rounds=3000,
                  lib="auto", extra=EXTRA_DEFAULT, heads="binary", replay_mode="strict", new_items=True,
                  new_window_days=2.0, k_new=5, meta=None, early_stop=100, shuffle_groups=(), n_seeds=1,
-                 short_fixed_rounds=0):
+                 short_fixed_rounds=0, rank_sw=False, rank_perm=None):
         """n_seeds: seed bag of the GBDT (seeds seed .. seed+n_seeds-1, same rows); scores average the raw margins.
-        short_fixed_rounds: >0 = in the SHORT regime only, no early stopping and the GBDT sees every row (0 = off)."""
+        short_fixed_rounds: >0 = in the SHORT regime only, no early stopping and the GBDT sees every row (0 = off).
+        rank_sw: #91 GBDT sample weight w(rank) per row (default off). extra=("rank",) adds item_ctr_rw.
+        rank_perm: seed to permute the user ranks across events (the #91 control; None = real ranks)."""
         self.cfg = dict(dim=dim, row_pow=row_pow, col_pow=col_pow, train_days=train_days, val_days=val_days,
                         use_neg=use_neg, k_recent=k_recent, k_cooc=k_cooc, prior_n=prior_n, seed=seed, n_seeds=n_seeds,
                         extra=tuple(extra), heads=heads, replay_mode=replay_mode, new_items=new_items,
@@ -562,6 +612,10 @@ class OfferModel:
                         shuffle_groups=tuple(shuffle_groups))
         if short_fixed_rounds:                      # only stored when on, so the default model is byte-identical
             self.cfg["short_fixed_rounds"] = int(short_fixed_rounds)
+        if rank_sw:                                 # #91; same rule: stored only when on
+            self.cfg["rank_sw"] = True
+        if rank_perm is not None:
+            self.cfg["rank_perm"] = int(rank_perm)
         assert heads in ("binary", "typed") and replay_mode in ("strict", "history")
         assert all(g in GROUPS for g in extra), f"unknown feature group in {extra}"
         self.gbdt_params = gbdt_params or dict(num_leaves=31, min_data_in_leaf=200, learning_rate=0.05,
@@ -588,7 +642,7 @@ class OfferModel:
         self.__dict__.setdefault("task", "binary")
 
     # ---------------------------------------------------------------- state (vectors + stats) from a window
-    def _state(self, cu, ci, ct, imp_item, imp_ts, imp_clk, n_users, n_items, t_end):
+    def _state(self, cu, ci, ct, imp_item, imp_ts, imp_clk, n_users, n_items, t_end, imp_w=None):
         """All model state from clicks / impressions with ts < t_end."""
         c = ct < t_end
         m = imp_ts < t_end
@@ -599,6 +653,9 @@ class OfferModel:
         st["clk"] = np.bincount(ci[c], minlength=n_items).astype(F32)
         st["imp"] = np.bincount(imp_item[m], minlength=n_items).astype(F32)
         st["iclk"] = np.bincount(imp_item[m], weights=imp_clk[m], minlength=n_items).astype(F32)
+        if imp_w is not None:                # #91: rank-weighted impression / click counts
+            st["imp_w"] = np.bincount(imp_item[m], weights=imp_w[m], minlength=n_items).astype(F32)
+            st["iclk_w"] = np.bincount(imp_item[m], weights=imp_w[m] * imp_clk[m], minlength=n_items).astype(F32)
         st["pop_order"] = np.argsort(-st["clk"], kind="stable")
         st["n_items"] = n_items
         # item replay share: clicks on an item by a user who had clicked it before
@@ -613,14 +670,19 @@ class OfferModel:
     def _item_stat_feats(self, st, items, clk=None, imp=None, iclk=None, tot_clk=None, tot_imp=None, tot_iclk=None):
         """Item-level stats; per-pair as-of arrays override the state's (end-of-window) counts."""
         ni = st["n_items"]
+        override = clk
         if clk is None:
             clk, imp, iclk = st["clk"][items], st["imp"][items], st["iclk"][items]
             tot_clk, tot_imp, tot_iclk = st["clk"].sum(), st["imp"].sum(), st["iclk"].sum()
         g = (tot_iclk + 1.0) / (tot_imp + 10.0)
         pn = self.cfg["prior_n"]
-        return {"item_clk_share": np.log((clk + 1.0) / (tot_clk + ni)).astype(F32),
-                "item_imp_share": np.log((imp + 1.0) / (tot_imp + ni)).astype(F32),
-                "item_ctr": ((iclk + pn * g) / (imp + pn)).astype(F32)}
+        out = {"item_clk_share": np.log((clk + 1.0) / (tot_clk + ni)).astype(F32),
+               "item_imp_share": np.log((imp + 1.0) / (tot_imp + ni)).astype(F32),
+               "item_ctr": ((iclk + pn * g) / (imp + pn)).astype(F32)}
+        if "item_ctr_rw" in self.features and "imp_w" in st and override is None:
+            out["item_ctr_rw"] = ctr_rw(st["imp_w"][items], st["iclk_w"][items], float(st["imp_w"].sum()),
+                                        float(st["iclk_w"].sum()))
+        return out
 
     def _features(self, st, hb, cand, item_stats=None):
         """hb HistBatch, cand (n, k) -> dict of (n*k,) feature arrays. item_stats overrides (as-of)."""
@@ -804,16 +866,22 @@ class OfferModel:
         t_lo, t_va, regime = self._windows(int(r_ts[lab].min()) if lab.any() else t_end - DAY, t_end)
         imp_item, imp_ts, imp_clk = rows.item[lab], r_ts[lab], rows.clicked[lab].astype(F32)
         n_users, n_items = rows.n_users, rows.n_items
+        want_rw = "item_ctr_rw" in self.features
+        ev_w = None
+        if want_rw or self.cfg.get("rank_sw"):    # #91: user rank of every event -> impression weight
+            ev_w = w_rank(event_ranks(rows, self.cfg.get("rank_perm")))
+        imp_w = ev_w[rows.event[lab]] if want_rw else None
         # 1) state from data before the GBDT window (standard), or per user fold from the other fold (short)
         fold_mode = regime != "standard"
         if fold_mode:
             imp_user = rows.ev_user[rows.event[lab]]
             sts = [self._state(cu[cu % 2 != f], ci[cu % 2 != f], ct[cu % 2 != f], imp_item[imp_user % 2 != f],
-                               imp_ts[imp_user % 2 != f], imp_clk[imp_user % 2 != f], n_users, n_items, t_end)
+                               imp_ts[imp_user % 2 != f], imp_clk[imp_user % 2 != f], n_users, n_items, t_end,
+                               None if imp_w is None else imp_w[imp_user % 2 != f])
                    for f in (0, 1)]
             st0 = sts[0]
         else:
-            st0 = self._state(cu, ci, ct, imp_item, imp_ts, imp_clk, n_users, n_items, t_lo)
+            st0 = self._state(cu, ci, ct, imp_item, imp_ts, imp_clk, n_users, n_items, t_lo, imp_w)
             sts = [st0, st0]
         # 2) GBDT rows: events in [t_lo, t_end) with labels; as-of item counts and as-of histories
         ev = np.flatnonzero((rows.ev_ts >= t_lo) & (rows.ev_ts < t_end))
@@ -842,6 +910,10 @@ class OfferModel:
                 tot_clk=np.searchsorted(np.sort(ct), tq).astype(F32),
                 tot_imp=np.searchsorted(np.sort(imp_ts), tq).astype(F32),
                 tot_iclk=np.searchsorted(np.sort(imp_ts[imp_clk > 0]), tq).astype(F32))
+            if want_rw:                                             # #91, as-of like the counts above
+                its["item_ctr_rw"] = ctr_rw(asof_sum(imp_item, imp_ts, imp_w, sub.item[oo], tq),
+                                            asof_sum(imp_item, imp_ts, imp_w * imp_clk, sub.item[oo], tq),
+                                            _total_before(imp_ts, imp_w, tq), _total_before(imp_ts, imp_w * imp_clk, tq))
             X_list.append(self._X(st_g, hb_all.take(evs), cand, its))
             y_list.append(self._labels(sub, oo, hb_all.C, np.repeat(evs, sz), cand.ravel()))
             ts_list.append(tq); it_list.append(cand.ravel()); ev_list.append(np.repeat(evs, sz))
@@ -871,6 +943,10 @@ class OfferModel:
         if typed and len(self.classes) == 2:
             yk = (yk == 1).astype(F32)                               # binary on the second class
         self.task = task
+        sw = None
+        if self.cfg.get("rank_sw"):                                 # #91: w(rank) of the row's event
+            sw = ev_w[ev][np.concatenate(ev_list)]
+            _log(f"rank sample weights: mean {sw.mean():.3f}, share of rows at full weight {np.mean(sw >= 1):.2f}")
         nfix = int(self.cfg.get("short_fixed_rounds", 0) or 0)
         if fold_mode and nfix > 0:
             # short regime + short_fixed_rounds (discovery run 3, r2ready lever): no early stopping, train on EVERY GBDT
@@ -879,13 +955,14 @@ class OfferModel:
             _log(f"short_fixed_rounds={nfix}: no early stopping, GBDT trained on all {len(y):,} rows")
             self.gbdt_bag = [gbdt.fit(X, yk, None, None, task=task, lib=self.lib, device=self.device,
                                       params={**self.gbdt_params, "n": nfix}, seed=self.cfg["seed"] + j,
-                                      num_class=len(self.classes) if task == "multiclass" else None)
+                                      num_class=len(self.classes) if task == "multiclass" else None, w_tr=sw)
                              for j in range(max(1, int(self.cfg.get("n_seeds", 1))))]
         else:
             self.gbdt_bag = [gbdt.fit(X[~va], yk[~va], X[va], yk[va], task=task, lib=self.lib, device=self.device,
                                       params=self.gbdt_params, rounds=self.max_rounds, early_stop=self.cfg["early_stop"],
                                       seed=self.cfg["seed"] + j,
-                                      num_class=len(self.classes) if task == "multiclass" else None)
+                                      num_class=len(self.classes) if task == "multiclass" else None,
+                                      w_tr=None if sw is None else sw[~va], w_va=None if sw is None else sw[va])
                              for j in range(max(1, int(self.cfg.get("n_seeds", 1))))]
         self.gbdt = self.gbdt_bag[0]
         # 3) new-item scorer weights: every GBDT row's item treated as new, recent window before t_lo
@@ -893,7 +970,7 @@ class OfferModel:
             self._fit_new(st0, cu, ci, ct, cr, rows, t_lo, np.concatenate(ev_list), sub, hb_all,
                           np.concatenate(it_list), _is_pos(y))
         # 4) refit state on the whole window for inference
-        self.st = self._state(cu, ci, ct, imp_item, imp_ts, imp_clk, n_users, n_items, t_end)
+        self.st = self._state(cu, ci, ct, imp_item, imp_ts, imp_clk, n_users, n_items, t_end, imp_w)
         self.n_items, self.n_users, self.t_end = n_items, n_users, t_end
         if self.new is not None:
             c = ct < t_end
