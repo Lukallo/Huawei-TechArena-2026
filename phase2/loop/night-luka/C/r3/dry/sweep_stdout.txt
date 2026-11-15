@@ -1,0 +1,57 @@
+ref                      ok  21.1s
+miss_m0.1_d0.2           ok  20.8s
+miss_m0.2_d0.1           ok  21.4s
+k4                       ok  20.1s
+k6                       ok  21.3s
+k8                       ok  21.0s
+mode2_only_warm          ok  20.7s
+no_new_user_rule         ok  20.6s
+altA                     ok  21.1s
+altB                     ok  22.3s
+miss_m0.2_d0.05          ok  21.5s
+k6_altA                  ok  22.0s
+hyb36_altA               ok  21.5s
+k6_altB                  ok  21.2s
+hyb36_altB               ok  20.9s
+miss_m0.2_d0.1_altA      ok  21.7s
+hyb36                    ok  21.5s
+hyb24                    ok  21.3s
+x_pred rows matched 75002 / 75000, clicked 33934, new-user clicked rows 3899
+p_ref.csv                    all  50.74  new  48.70  known  51.00  diff +0.00 (SE 0.00) halves +0.00/+0.00
+p_miss_m0.1_d0.2.csv         all  50.96  new  48.70  known  51.25  diff +0.22 (SE 0.15) halves -0.01/+0.45
+p_miss_m0.2_d0.1.csv         all  51.12  new  48.70  known  51.43  diff +0.38 (SE 0.25) halves +0.19/+0.56
+p_k4.csv                     all  50.96  new  48.70  known  51.26  diff +0.22 (SE 0.30) halves +0.05/+0.40
+p_k6.csv                     all  51.21  new  48.70  known  51.54  diff +0.47 (SE 0.25) halves +0.29/+0.66
+p_k8.csv                     all  50.65  new  48.70  known  50.90  diff -0.09 (SE 0.17) halves -0.09/-0.08
+p_mode2_only_warm.csv        all  46.53  new  48.70  known  46.25  diff -4.21 (SE 0.36) halves -4.48/-3.93
+p_no_new_user_rule.csv       all  47.08  new  16.82  known  51.00  diff -3.66 (SE 0.34) halves -4.08/-3.24
+p_altA.csv                   all  50.89  new  48.70  known  51.18  diff +0.15 (SE 0.05) halves +0.12/+0.19  <-- PASSES (>2 SE, both halves +)
+p_altB.csv                   all  50.89  new  48.70  known  51.18  diff +0.15 (SE 0.05) halves +0.12/+0.19  <-- PASSES (>2 SE, both halves +)
+p_miss_m0.2_d0.05.csv        all  51.05  new  48.70  known  51.35  diff +0.31 (SE 0.23) halves +0.00/+0.62
+p_k6_altA.csv                all  51.36  new  48.70  known  51.71  diff +0.62 (SE 0.26) halves +0.40/+0.85  <-- PASSES (>2 SE, both halves +)
+p_hyb36_altA.csv             all  51.36  new  48.70  known  51.71  diff +0.62 (SE 0.12) halves +0.59/+0.66  <-- PASSES (>2 SE, both halves +)
+p_k6_altB.csv                all  51.36  new  48.70  known  51.71  diff +0.62 (SE 0.26) halves +0.40/+0.85  <-- PASSES (>2 SE, both halves +)
+p_hyb36_altB.csv             all  51.36  new  48.70  known  51.71  diff +0.62 (SE 0.12) halves +0.59/+0.66  <-- PASSES (>2 SE, both halves +)
+p_miss_m0.2_d0.1_altA.csv    all  51.27  new  48.70  known  51.60  diff +0.53 (SE 0.26) halves +0.31/+0.75  <-- PASSES (>2 SE, both halves +)
+p_hyb36.csv                  all  51.21  new  48.70  known  51.53  diff +0.47 (SE 0.11) halves +0.47/+0.47  <-- PASSES (>2 SE, both halves +)
+p_hyb24.csv                  all  51.17  new  48.70  known  51.49  diff +0.43 (SE 0.08) halves +0.42/+0.43  <-- PASSES (>2 SE, both halves +)
+
+configs:
+  ref: {"reoffer_recent": 2, "tie_decay": 0, "warm_rule": "missdecay", "new_user_item": "prev_round"}
+  miss_m0.1_d0.2: {"reoffer_recent": 2, "tie_decay": 0, "new_user_item": "prev_round", "warm_rule": "missdecay", "warm_m": 0.1, "warm_d": 0.2}
+  miss_m0.2_d0.1: {"reoffer_recent": 2, "tie_decay": 0, "new_user_item": "prev_round", "warm_rule": "missdecay", "warm_m": 0.2, "warm_d": 0.1}
+  k4: {"reoffer_recent": 2, "tie_decay": 0, "new_user_item": "prev_round", "warm_rule": "ratio", "warm_a": 0.0, "warm_b": 4.0}
+  k6: {"reoffer_recent": 2, "tie_decay": 0, "new_user_item": "prev_round", "warm_rule": "ratio", "warm_a": 0.0, "warm_b": 6.0}
+  k8: {"reoffer_recent": 2, "tie_decay": 0, "new_user_item": "prev_round", "warm_rule": "ratio", "warm_a": 0.0, "warm_b": 8.0}
+  mode2_only_warm: {"reoffer_recent": 2, "tie_decay": 0, "new_user_item": "prev_round"}
+  no_new_user_rule: {"reoffer_recent": 2, "tie_decay": 0, "warm_rule": "missdecay"}
+  altA: {"reoffer_recent": 2, "tie_decay": 0, "warm_rule": "missdecay", "new_user_item": "prev_round", "alt_hits": ["itm_ec1704e050af0e1a5138d716efb34042", "itm_80aaf0d0c7b07f6e4f37baa26c3e94ad"]}
+  altB: {"reoffer_recent": 2, "tie_decay": 0, "warm_rule": "missdecay", "new_user_item": "prev_round", "alt_hits": ["itm_80aaf0d0c7b07f6e4f37baa26c3e94ad", "itm_ec1704e050af0e1a5138d716efb34042"]}
+  miss_m0.2_d0.05: {"reoffer_recent": 2, "tie_decay": 0, "new_user_item": "prev_round", "warm_rule": "missdecay", "warm_m": 0.2, "warm_d": 0.05}
+  k6_altA: {"reoffer_recent": 2, "tie_decay": 0, "new_user_item": "prev_round", "warm_rule": "ratio", "warm_a": 0.0, "warm_b": 6.0, "alt_hits": ["itm_ec1704e050af0e1a5138d716efb34042", "itm_80aaf0d0c7b07f6e4f37baa26c3e94ad"]}
+  hyb36_altA: {"reoffer_recent": 2, "tie_decay": 0, "warm_rule": "missdecay", "new_user_item": "prev_round", "warm_early_h": 36.0, "warm_early_m": 0.2, "warm_early_d": 0.1, "alt_hits": ["itm_ec1704e050af0e1a5138d716efb34042", "itm_80aaf0d0c7b07f6e4f37baa26c3e94ad"]}
+  k6_altB: {"reoffer_recent": 2, "tie_decay": 0, "new_user_item": "prev_round", "warm_rule": "ratio", "warm_a": 0.0, "warm_b": 6.0, "alt_hits": ["itm_80aaf0d0c7b07f6e4f37baa26c3e94ad", "itm_ec1704e050af0e1a5138d716efb34042"]}
+  hyb36_altB: {"reoffer_recent": 2, "tie_decay": 0, "warm_rule": "missdecay", "new_user_item": "prev_round", "warm_early_h": 36.0, "warm_early_m": 0.2, "warm_early_d": 0.1, "alt_hits": ["itm_80aaf0d0c7b07f6e4f37baa26c3e94ad", "itm_ec1704e050af0e1a5138d716efb34042"]}
+  miss_m0.2_d0.1_altA: {"reoffer_recent": 2, "tie_decay": 0, "new_user_item": "prev_round", "warm_rule": "missdecay", "warm_m": 0.2, "warm_d": 0.1, "alt_hits": ["itm_ec1704e050af0e1a5138d716efb34042", "itm_80aaf0d0c7b07f6e4f37baa26c3e94ad"]}
+  hyb36: {"reoffer_recent": 2, "tie_decay": 0, "warm_rule": "missdecay", "new_user_item": "prev_round", "warm_early_h": 36.0, "warm_early_m": 0.2, "warm_early_d": 0.1}
+  hyb24: {"reoffer_recent": 2, "tie_decay": 0, "warm_rule": "missdecay", "new_user_item": "prev_round", "warm_early_h": 24.0, "warm_early_m": 0.2, "warm_early_d": 0.1}

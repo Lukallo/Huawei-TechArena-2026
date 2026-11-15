@@ -1,0 +1,2 @@
+round 1: x_pred users 5000, with any event 4064, clicks>=1 4012, >=2 distinct clicked items 3771, >=3 3389, median events/user 60.0
+round 2: x_pred users 5000, with any event 4332, clicks>=1 4194, >=2 distinct clicked items 3926, >=3 3491, median events/user 133.0

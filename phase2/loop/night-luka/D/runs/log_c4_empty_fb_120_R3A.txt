@@ -1,0 +1,8 @@
+[solution    0.1s] predict('C:/ta/night-luka/phase2/loop/night-luka/D/inputs/c4_empty_fb_120', batch_size=256) settings {'budget_s': 200.0, 'margin_s': 20.0, 'early_s': 60.0, 'early_every_s': 2.0, 'k_model': 50, 'k_pop': 10, 'top_m': 256, 'model_chunk': 2048, 'recent_days': 7.0, 'hist_len': 50, 'reoffer_recent': 2, 'br_mode': 'model', 'br_delta': 0.1, 'br_rival_thr': 0.5, 'tie_decay': 0, 'warm_rule': 'missdecay', 'warm_a': 1.0, 'warm_b': 14.0, 'warm_m': 0.1, 'warm_d': 0.1, 'warm_guard': 0.0, 'new_user_item': 'prev_round', 'nu_window_days': 5.0, 'alt_hits': ['itm_ec1704e050af0e1a5138d716efb34042', 'itm_80aaf0d0c7b07f6e4f37baa26c3e94ad'], 'cold_k': 0, 'cold_prior': 300.0, 'appeal_alpha': 0.0, 'id_output': 'str', 'rowid_output': 'str'}
+[solution    0.2s] catalog 8006 items, 8006 rows -> 8006 merged windows, ids as str; x_pred 120 rows, rowids as str (0.0s)
+[solution    0.2s] fallback for 120 rows, 1186 window edges, 0 rows at a time with no valid item (0.02s)
+[solution    0.2s] events: 0 (0 duplicate event_ids dropped, 0 bad lines) from ['feedback.jsonl'] cols None (0.0s)
+[solution    1.2s] model loaded in 1.0s (8395 items) from C:\ta\night-luka\phase2\loop\night-luka\D\work\tmp\sw_jnnan4jj
+[solution    1.2s] rows left 120 (warm 0); deadline in 179s
+[solution    1.3s] done: 120 rows, model-scored 120, picks {'model': 120, 'next_best': 0, 'fallback': 0, 'rescan': 0, 'none_valid': 0, 'dup_skipped': 0}, reoffer_recent rows 0 (model path) + 0 (fallback path), alt_hits rows 0
+ROWS 120 WALL 1.4

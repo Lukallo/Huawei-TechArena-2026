@@ -87,6 +87,8 @@ SETTINGS = {
                              # (1+warm_d*since); ranks the user's valid past clicks (round-2 labels, #123)
     "warm_a": 1.0, "warm_b": 14.0, "warm_m": 0.1, "warm_d": 0.1,
     "warm_guard": 0.0,       # >0: only switch away from the mode-2 pick if its score is beaten by > this (insurance)
+    "warm_early_h": 0.0,     # >0: rows before (first x_pred time + this many hours) use warm_early_m/_d in 'missdecay'
+    "warm_early_m": 0.2, "warm_early_d": 0.1,   # (night loop area C, round-2 labels: X=36, m0.2 d0.1, +0.47 +- 0.14)
     "new_user_item": "",     # round 3: "prev_round" = users with no event get the last round's most-clicked
                              # item valid at the row time, falling back down its ranking (#133)
     "nu_window_days": 5.0,
@@ -949,6 +951,10 @@ class Solver:
             a, b = float(self.s.get("warm_a", 1.0)), float(self.s.get("warm_b", 14.0))
             m_, d_ = float(self.s.get("warm_m", 0.1)), float(self.s.get("warm_d", 0.1))
             guard = float(self.s.get("warm_guard", 0.0) or 0.0)
+            eh = float(self.s.get("warm_early_h", 0.0) or 0.0)
+            em, ed = float(self.s.get("warm_early_m", m_)), float(self.s.get("warm_early_d", d_))
+            xt = self.x["t"].tolist()
+            t_early = (min(xt) + eh * 3600.0) if (eh > 0 and xt) else None
             lk = self.cat.lookup
             ev_u = {}
             for u, tt, disp, c in zip(evs["user"], evs["t"].tolist(), evs["displayed"], evs["clicked"]):
@@ -977,6 +983,7 @@ class Solver:
                     R.sort()
                     cnt, shw, lastc, since, j = {}, {}, {}, {}, 0
                     for tt, r in R:
+                        mm, dd = (em, ed) if (t_early is not None and tt < t_early) else (m_, d_)
                         while j < len(E) and E[j][0] < tt:          # events strictly before the row time
                             _, ds, cc = E[j]
                             for ci in ds:
@@ -996,8 +1003,8 @@ class Solver:
                             if wr == "ratio":
                                 sc = ((c + a) / (s_ + b), c, lastc[ci])
                             else:
-                                num = c - m_ * (s_ - c)          # shootout rule B: numerator alone when <= 0
-                                sc = ((num / (1.0 + d_ * since.get(ci, 0))) if num > 0 else num, lastc[ci])
+                                num = c - mm * (s_ - c)          # shootout rule B: numerator alone when <= 0
+                                sc = ((num / (1.0 + dd * since.get(ci, 0))) if num > 0 else num, lastc[ci])
                             if bs is None or sc > bs:
                                 best, bs = ci, sc
                         if best is not None and guard > 0 and out[r] is not None:
@@ -1007,8 +1014,8 @@ class Solver:
                                 if wr == "ratio":
                                     sm = (c0 + a) / (s0 + b)
                                 else:
-                                    n0 = c0 - m_ * (s0 - c0)
-                                    sm = (n0 / (1.0 + d_ * since.get(cm, 0))) if n0 > 0 else n0
+                                    n0 = c0 - mm * (s0 - c0)
+                                    sm = (n0 / (1.0 + dd * since.get(cm, 0))) if n0 > 0 else n0
                                 if bs[0] - sm <= guard:
                                     best = None
                         if best is not None:

@@ -1,0 +1,39 @@
+{
+ "rows_x_pred": 75000,
+ "null_rowids_in_x_pred": 0,
+ "null_ts_in_x_pred": 0,
+ "unique_rowids": 75000,
+ "rows_yielded": 75000,
+ "batches": 293,
+ "duplicate_rowids": 0,
+ "missing_rows": 0,
+ "unknown_rowids": 0,
+ "not_in_catalogue": 0,
+ "not_in_raw_text": 0,
+ "not_in_pandas_typed": 0,
+ "x_pred_rows_repeating_a_rowid_value": 0,
+ "membership": "str (exact)",
+ "writes_outside_tmp": [],
+ "n_writes_outside_tmp": 0,
+ "tolerated_pyc": 1,
+ "invalid_at_time": 0,
+ "invalid_no_item_valid": 0,
+ "unchecked_no_time": 0,
+ "bad_shape": 0,
+ "item_types": [
+  "str"
+ ],
+ "rowid_types": [
+  "str"
+ ],
+ "catalog_parquet_type": "large_string",
+ "crashed": false,
+ "timed_out": false,
+ "finished": true,
+ "wall_s": 22.5,
+ "first_batch_s": 4.4,
+ "last_batch_s": 22.3,
+ "import_s": 0.19,
+ "ok": true,
+ "log_tail": "[solution    0.2s] predict('C:\\\\ta\\\\night-luka\\\\phase2\\\\loop\\\\night-luka\\\\D\\\\inputs\\\\c8_alt_offcat', batch_size=256) settings {'budget_s': 200.0, 'margin_s': 20.0, 'early_s': 60.0, 'early_every_s': 2.0, 'k_model': 50, 'k_pop': 10, 'top_m': 256, 'model_chunk': 2048, 'recent_days': 7.0, 'hist_len': 50, 'reoffer_recent': 2, 'br_mode': 'model', 'br_delta': 0.1, 'br_rival_thr': 0.5, 'tie_decay': 0, 'warm_rule': 'missdecay', 'warm_a': 1.0, 'warm_b': 14.0, 'warm_m': 0.1, 'warm_d': 0.1, 'warm_guard': 0.0, 'new_user_item': 'prev_round', 'nu_window_days': 5.0, 'alt_hits': ['itm_ec1704e050af0e1a5138d716efb34042', 'itm_80aaf0d0c7b07f6e4f37baa26c3e94ad'], 'cold_k': 0, 'cold_prior': 300.0, 'appeal_alpha': 0.0, 'id_output': 'str', 'rowid_output': 'str'}\n[solution    0.4s] catalog 8004 items, 8004 rows -> 8004 merged windows, ids as str; x_pred 75000 rows, rowids as str (0.2s)\n[solution    0.4s] fallback for 75000 rows, 1185 window edges, 0 rows at a time with no valid item (0.03s)\n[solution    1.8s] events: 174998 (0 duplicate event_ids dropped, 0 bad lines) from ['feedback.jsonl'] cols {'event': 'event_id', 'user': 'user_id', 'ts': 'timestamp', 'displayed': 'displayed_items', 'clicked': 'clicked_item'} (1.4s)\n[solution    3.4s] r3 new_user_item: top previous-round items ['itm_26ec3536f5917e5e62dce7312387e0d5', 'itm_034de95054a99da3614748f30778e6cd', 'itm_c3cccd873a08aaa66149ec12de77d82a'] (clicks [4749, 4086, 656]); 10020 new-user rows\n[solution    3.4s] r3 rules: warm_rule 'missdecay' changed 12750 rows, new_user_item rows 10020 (0.9s)\n[solution    3.4s] reoffer precompute: mode 2, tie_decay 0: 61170 of 75000 rows have a valid past click (1.4s)\n[solution    4.2s] model loaded in 0.8s (8395 items) from C:\\ta\\night-luka\\phase2\\loop\\night-luka\\D\\work\\check\\check_sub_4qujhz3t\\sub\n[solution    4.3s] rows left 75000 (warm 62910); deadline in 176s\n[solution   22.2s] done: 75000 rows, model-scored 75000, picks {'model': 75000, 'next_best': 0, 'fallback': 0, 'rescan': 0, 'none_valid': 0, 'dup_skipped': 0}, reoffer_recent rows 71190 (model path) + 0 (fallback path), alt_hits rows 0\n"
+}

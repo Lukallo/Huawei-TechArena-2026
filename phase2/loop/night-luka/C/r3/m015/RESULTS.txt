@@ -1,0 +1,7 @@
+x_pred rows matched 75002 / 75000, clicked 33934, new-user clicked rows 3899
+p_ref.csv                    all  50.74  new  48.70  known  51.00  diff +0.00 (SE 0.00) halves +0.00/+0.00
+p_miss_m0.15_d0.1.csv        all  51.18  new  48.70  known  51.50  diff +0.44 (SE 0.18) halves +0.33/+0.54  <-- PASSES (>2 SE, both halves +)
+
+configs:
+  ref: {"reoffer_recent": 2, "tie_decay": 0, "warm_rule": "missdecay", "new_user_item": "prev_round"}
+  miss_m0.15_d0.1: {"reoffer_recent": 2, "tie_decay": 0, "warm_rule": "missdecay", "new_user_item": "prev_round", "warm_m": 0.15, "warm_d": 0.1}

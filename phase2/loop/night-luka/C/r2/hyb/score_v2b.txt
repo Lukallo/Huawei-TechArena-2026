@@ -1,0 +1,9 @@
+x_pred rows matched 75002 / 75000, clicked 33934, new-user c
+candidates 6; rule: diff > 2.5 SE, diff >= 0.1, halves +, d0
+p_ref.csv                    all  50.74  new  48.70  known  
+p_k6.csv                     all  51.21  new  48.70  known  
+p_miss_m0.2_d0.1.csv         all  51.12  new  48.70  known  
+p_k6_altA.csv                all  51.36  new  48.70  known    <-- PASS
+p_hyb_m02d01_X24.csv         all  51.17  new  48.70  known    <-- PASS
+p_hyb_m02d01_X36.csv         all  51.21  new  48.70  known    <-- PASS
+p_hyb_m02d01_X36_altA.csv    all  51.36  new  48.70  known    <-- PASS

@@ -1,0 +1,49 @@
+===== ROUND 1: new-user rows 14040, clicked 3976; feedback 1736121600..1736380797 (3.0 d)
+  clicks  1d top3 134e97be 9, e1b5e95c 9, d309af25 8 | valid@start #1/#2 134e97be 9 / e1b5e95c 9 | picks {'134e97be': 3976} | new-user hit 1.43 vs clicks-1d +0.00 (0.00)
+  clicks  2d top3 2387e0d5 19, c4d3c9c2 15, 26ab280a 14 | valid@start #1/#2 2387e0d5 19 / c4d3c9c2 15 | picks {'2387e0d5': 3976} | new-user hit 41.55 vs clicks-1d +40.12 (1.98)
+  clicks  5d top3 2387e0d5 25, de77d82a 23, c4d3c9c2 21 | valid@start #1/#2 2387e0d5 25 / de77d82a 23 | picks {'2387e0d5': 3976} | new-user hit 41.55 vs clicks-1d +40.12 (1.98)
+  clicks 10d top3 2387e0d5 25, de77d82a 23, c4d3c9c2 21 | valid@start #1/#2 2387e0d5 25 / de77d82a 23 | picks {'2387e0d5': 3976} | new-user hit 41.55 vs clicks-1d +40.12 (1.98)
+  users   1d top3 e1b5e95c 9, 134e97be 9, efb34042 8 | valid@start #1/#2 e1b5e95c 9 / 134e97be 9 | picks {'e1b5e95c': 3976} | new-user hit 0.00 vs clicks-1d -1.43 (0.19)
+  users   2d top3 2387e0d5 19, c4d3c9c2 15, e13e0e37 14 | valid@start #1/#2 2387e0d5 19 / c4d3c9c2 15 | picks {'2387e0d5': 3976} | new-user hit 41.55 vs clicks-1d +40.12 (1.98)
+  users   5d top3 2387e0d5 25, de77d82a 23, 0778e6cd 21 | valid@start #1/#2 2387e0d5 25 / de77d82a 23 | picks {'2387e0d5': 3976} | new-user hit 41.55 vs clicks-1d +40.12 (1.98)
+  users  10d top3 2387e0d5 25, de77d82a 23, 0778e6cd 21 | valid@start #1/#2 2387e0d5 25 / de77d82a 23 | picks {'2387e0d5': 3976} | new-user hit 41.55 vs clicks-1d +40.12 (1.98)
+  hindsight per row-day (new users, clicked rows): rule pick hit vs best valid candidate hit [on-slate %]
+    day 0 n 1323: rule {'2387e0d5': 1323} hit 45.3 | best 2387e0d5 45.3 [on 100%] | runner-up 0778e6cd 42.7[100%], de77d82a 4.3[13%]
+    day 1 n 900: rule {'2387e0d5': 900} hit 39.3 | best 2387e0d5 39.3 [on 100%] | runner-up 0778e6cd 39.2[100%], 34a6caf9 4.6[18%]
+    day 2 n 695: rule {'2387e0d5': 695} hit 38.8 | best 2387e0d5 38.8 [on 100%] | runner-up 0778e6cd 35.1[100%], efb34042 4.5[7%]
+    day 3 n 538: rule {'2387e0d5': 538} hit 45.4 | best 2387e0d5 45.4 [on 100%] | runner-up 0778e6cd 28.8[100%], efb34042 6.5[12%]
+    day 4 n 520: rule {'2387e0d5': 520} hit 35.6 | best 2387e0d5 35.6 [on 100%] | runner-up 0778e6cd 34.8[100%], efb34042 9.0[12%]
+  expiry of 49d5779b (valid_to 1736622702, 67 h into round): next-24h new-user clicked rows 570; fallback {'2387e0d5': 570} hit 41.9; best valid 2387e0d5 41.9
+  expiry of 5efdd66e (valid_to 1736546047, 46 h into round): next-24h new-user clicked rows 692; fallback {'2387e0d5': 692} hit 40.0; best valid 2387e0d5 40.0
+===== ROUND 2: new-user rows 10020, clicked 3899; feedback 1736121600..1736812799 (8.0 d)
+  clicks  1d top3 2387e0d5 654, 0778e6cd 601, efb34042 200 | valid@start #1/#2 2387e0d5 654 / 0778e6cd 601 | picks {'0778e6cd': 2493, '2387e0d5': 1406} | new-user hit 48.70 vs clicks-1d +0.00 (0.00)
+  clicks  2d top3 2387e0d5 1490, 0778e6cd 1239, efb34042 495 | valid@start #1/#2 2387e0d5 1490 / 0778e6cd 1239 | picks {'0778e6cd': 2493, '2387e0d5': 1406} | new-user hit 48.70 vs clicks-1d +0.00 (0.00)
+  clicks  5d top3 2387e0d5 4749, 0778e6cd 4086, efb34042 827 | valid@start #1/#2 2387e0d5 4749 / 0778e6cd 4086 | picks {'0778e6cd': 2493, '2387e0d5': 1406} | new-user hit 48.70 vs clicks-1d +0.00 (0.00)
+  clicks 10d top3 2387e0d5 4774, 0778e6cd 4107, efb34042 847 | valid@start #1/#2 2387e0d5 4774 / 0778e6cd 4107 | picks {'0778e6cd': 2493, '2387e0d5': 1406} | new-user hit 48.70 vs clicks-1d +0.00 (0.00)
+  users   1d top3 2387e0d5 493, 0778e6cd 464, efb34042 193 | valid@start #1/#2 2387e0d5 493 / 0778e6cd 464 | picks {'0778e6cd': 2493, '2387e0d5': 1406} | new-user hit 48.70 vs clicks-1d +0.00 (0.00)
+  users   2d top3 2387e0d5 905, 0778e6cd 792, efb34042 467 | valid@start #1/#2 2387e0d5 905 / 0778e6cd 792 | picks {'0778e6cd': 2493, '2387e0d5': 1406} | new-user hit 48.70 vs clicks-1d +0.00 (0.00)
+  users   5d top3 2387e0d5 1745, 0778e6cd 1575, efb34042 738 | valid@start #1/#2 2387e0d5 1745 / 0778e6cd 1575 | picks {'0778e6cd': 2493, '2387e0d5': 1406} | new-user hit 48.70 vs clicks-1d +0.00 (0.00)
+  users  10d top3 2387e0d5 1758, 0778e6cd 1586, efb34042 747 | valid@start #1/#2 2387e0d5 1758 / 0778e6cd 1586 | picks {'0778e6cd': 2493, '2387e0d5': 1406} | new-user hit 48.70 vs clicks-1d +0.00 (0.00)
+  hindsight per row-day (new users, clicked rows): rule pick hit vs best valid candidate hit [on-slate %]
+    day 0 n 1256: rule {'2387e0d5': 1256} hit 30.0 | best 2387e0d5 30.0 [on 100%] | runner-up 0778e6cd 27.1[100%], 6c3e94ad 23.0[100%]
+    day 1 n 839: rule {'0778e6cd': 689, '2387e0d5': 150} hit 46.7 | best 0778e6cd 47.8 [on 99%] | runner-up 6c3e94ad 25.9[100%], efb34042 19.0[100%]
+    day 2 n 684: rule {'0778e6cd': 684} hit 56.3 | best 0778e6cd 56.3 [on 100%] | runner-up 6c3e94ad 21.2[100%], efb34042 12.7[100%]
+    day 3 n 588: rule {'0778e6cd': 588} hit 62.6 | best 0778e6cd 62.6 [on 100%] | runner-up 6c3e94ad 17.7[100%], de77d82a 0.0[0%]
+    day 4 n 532: rule {'0778e6cd': 532} hit 70.9 | best 0778e6cd 70.9 [on 100%] | runner-up 6c3e94ad 17.1[100%], de77d82a 0.0[0%]
+  expiry of 2387e0d5 (valid_to 1736910800, 27 h into round): next-24h new-user clicked rows 792; fallback {'0778e6cd': 792} hit 52.1; best valid 0778e6cd 52.1
+  expiry of efb34042 (valid_to 1737148114, 93 h into round): next-24h new-user clicked rows 519; fallback {'0778e6cd': 519} hit 69.7; best valid 0778e6cd 69.7
+  expiry of 653dfc14 (valid_to 1737129752, 88 h into round): next-24h new-user clicked rows 533; fallback {'0778e6cd': 533} hit 67.9; best valid 0778e6cd 67.9
+===== ROUND 3 projection (r2 feedback + r2 labels; validity unknown: r2 catalog clips valid_to at the r2 end)
+  clicks  1d: 0778e6cd 781 (r2 valid_to end), 6c3e94ad 297 (r2 valid_to end), e346987b 295 (r2 valid_to end), 34a6caf9 172 (r2 valid_to end), de77d82a 148 (r2 valid_to end) | #2/#1 0.38
+  clicks  2d: 0778e6cd 1575 (r2 valid_to end), 6c3e94ad 611 (r2 valid_to end), e346987b 576 (r2 valid_to end), de77d82a 275 (r2 valid_to end), 34a6caf9 274 (r2 valid_to end) | #2/#1 0.39
+  clicks  5d: 0778e6cd 3674 (r2 valid_to end), 6c3e94ad 2313 (r2 valid_to end), e346987b 1764 (r2 valid_to end), efb34042 1650 (r2 valid_to 1737148114), 2387e0d5 812 (r2 valid_to 1736910800) | #2/#1 0.63
+  clicks 10d: 0778e6cd 7760 (r2 valid_to end), 2387e0d5 5561 (r2 valid_to 1736910800), 6c3e94ad 2510 (r2 valid_to end), efb34042 2477 (r2 valid_to 1737148114), e346987b 1809 (r2 valid_to end) | #2/#1 0.72
+  users   1d: 0778e6cd 468 (r2 valid_to end), e346987b 217 (r2 valid_to end), 6c3e94ad 209 (r2 valid_to end), 34a6caf9 98 (r2 valid_to end), de77d82a 80 (r2 valid_to end) | #2/#1 0.46
+  users   2d: 0778e6cd 649 (r2 valid_to end), 6c3e94ad 347 (r2 valid_to end), e346987b 340 (r2 valid_to end), efb34042 183 (r2 valid_to 1737148114), 34a6caf9 126 (r2 valid_to end) | #2/#1 0.53
+  users   5d: 0778e6cd 838 (r2 valid_to end), efb34042 790 (r2 valid_to 1737148114), 6c3e94ad 736 (r2 valid_to end), e346987b 676 (r2 valid_to end), 2387e0d5 469 (r2 valid_to 1736910800) | #2/#1 0.94
+  users  10d: 2387e0d5 1959 (r2 valid_to 1736910800), 0778e6cd 1941 (r2 valid_to end), efb34042 1185 (r2 valid_to 1737148114), 6c3e94ad 812 (r2 valid_to end), e346987b 676 (r2 valid_to end) | #2/#1 0.99
+  r2 clicks per day for the projected top 4 (all users):
+    0778e6cd 592 741 766 794 781
+    6c3e94ad 765 521 416 314 297
+    e346987b 473 367 348 281 295
+    efb34042 746 419 275 210 0

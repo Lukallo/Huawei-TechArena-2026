@@ -1,0 +1,93 @@
+clicked rows 33934 rows/day [8524, 6813, 6410, 6164, 6023] configs 20
+
+== full round 2, diff vs ref (pts, SE) ==
+  miss_m0.1_d0.2       +0.22 (0.16)
+  miss_m0.2_d0.1       +0.38 (0.25)
+  miss_m0.2_d0.2       +0.13 (0.28)
+  miss_m0.05_d0.2      -0.46 (0.16)
+  miss_m0.3_d0.1       -0.47 (0.32)
+  k4                   +0.22 (0.28)
+  k6                   +0.47 (0.24)
+  k8                   -0.09 (0.18)
+  k12                  -0.23 (0.18)
+  mode2_only_warm      -4.21 (0.38)
+  no_new_user_rule     -3.66 (0.34)
+  altA                 +0.15 (0.05)
+  altB                 +0.15 (0.05)
+  miss_m0.05_d0.05     -1.47 (0.24)
+  miss_m0.05_d0.1      -1.09 (0.19)
+  miss_m0.1_d0.05      -0.28 (0.14)
+  miss_m0.2_d0.05      +0.31 (0.23)
+  miss_m0_d0.1         -2.48 (0.29)
+  miss_m0.1_d0         -0.19 (0.16)
+
+== Q1a: select on first part, confirm on second (diff vs ref, pts (SE)) ==
+  d01|d234   r4   sel-winner miss_m0.2_d0.2   sel +1.10(0.28) conf -0.67(0.35) conf-rank 10/13 | conf-best k6 +0.12 | rule: SWITCH miss_m0.2_d0.2 sel +1.10(0.28) conf -0.67(0.35)
+  d01|d234   wide sel-winner miss_m0.2_d0.2   sel +1.10(0.28) conf -0.67(0.35) conf-rank 13/19 | conf-best k6 +0.12 | rule: SWITCH miss_m0.2_d0.2 sel +1.10(0.28) conf -0.67(0.35)
+  d234|d01   r4   sel-winner k6               sel +0.12(0.30) conf +0.90(0.26) conf-rank 4/13 | conf-best miss_m0.2_d0.2 +1.10 | rule: SWITCH altA sel +0.12(0.04) conf +0.20(0.07)
+  d234|d01   wide sel-winner k6               sel +0.12(0.30) conf +0.90(0.26) conf-rank 4/19 | conf-best miss_m0.2_d0.2 +1.10 | rule: SWITCH altA sel +0.12(0.04) conf +0.20(0.07)
+  d012|d34   r4   sel-winner miss_m0.2_d0.1   sel +0.77(0.26) conf -0.32(0.34) conf-rank 7/13 | conf-best miss_m0.1_d0.2 +0.11 | rule: SWITCH miss_m0.2_d0.1 sel +0.77(0.26) conf -0.32(0.34)
+  d012|d34   wide sel-winner miss_m0.2_d0.1   sel +0.77(0.26) conf -0.32(0.34) conf-rank 10/19 | conf-best miss_m0.1_d0.2 +0.11 | rule: SWITCH miss_m0.2_d0.1 sel +0.77(0.26) conf -0.32(0.34)
+  d34|d012   r4   sel-winner miss_m0.1_d0.2   sel +0.11(0.20) conf +0.28(0.16) conf-rank 5/13 | conf-best miss_m0.2_d0.1 +0.77 | rule: SWITCH altA sel +0.07(0.03) conf +0.20(0.07)
+  d34|d012   wide sel-winner miss_m0.1_d0.2   sel +0.11(0.20) conf +0.28(0.16) conf-rank 6/19 | conf-best miss_m0.2_d0.1 +0.77 | rule: SWITCH altA sel +0.07(0.03) conf +0.20(0.07)
+  h0|h1      r4   sel-winner k6               sel +0.29(0.34) conf +0.66(0.34) conf-rank 1/13 | conf-best k6 +0.66 | rule: keep ref
+  h0|h1      wide sel-winner k6               sel +0.29(0.34) conf +0.66(0.34) conf-rank 1/19 | conf-best k6 +0.66 | rule: keep ref
+  h1|h0      r4   sel-winner k6               sel +0.66(0.34) conf +0.29(0.34) conf-rank 1/13 | conf-best k6 +0.29 | rule: keep ref
+  h1|h0      wide sel-winner k6               sel +0.66(0.34) conf +0.29(0.34) conf-rank 1/19 | conf-best k6 +0.29 | rule: keep ref
+
+  per-config select/confirm table for d01|d234 and d012|d34:
+    d01|d234 miss_m0.1_d0.2:+0.40/+0.07 miss_m0.2_d0.1:+1.08/-0.20 miss_m0.2_d0.2:+1.10/-0.67 miss_m0.05_d0.2:-0.53/-0.40 miss_m0.3_d0.1:+0.78/-1.51 k4:+1.10/-0.49 k6:+0.90/+0.12 k8:-0.10/-0.08 k12:-0.40/-0.09 mode2_only_warm:-4.42/-4.03 no_new_user_rule:-2.35/-4.74 altA:+0.20/+0.12 altB:+0.20/+0.12 miss_m0.05_d0.05:-1.70/-1.29 miss_m0.05_d0.1:-1.17/-1.03 miss_m0.1_d0.05:-0.42/-0.17 miss_m0.2_d0.05:+0.85/-0.14 miss_m0_d0.1:-2.65/-2.34 miss_m0.1_d0:-0.41/-0.01
+    d012|d34 miss_m0.1_d0.2:+0.28/+0.11 miss_m0.2_d0.1:+0.77/-0.32 miss_m0.2_d0.2:+0.66/-0.81 miss_m0.05_d0.2:-0.54/-0.32 miss_m0.3_d0.1:+0.13/-1.55 k4:+0.72/-0.66 k6:+0.74/+0.00 k8:-0.02/-0.21 k12:-0.26/-0.17 mode2_only_warm:-4.16/-4.29 no_new_user_rule:-3.03/-4.79 altA:+0.20/+0.07 altB:+0.20/+0.07 miss_m0.05_d0.05:-1.48/-1.47 miss_m0.05_d0.1:-1.04/-1.19 miss_m0.1_d0.05:-0.29/-0.26 miss_m0.2_d0.05:+0.65/-0.30 miss_m0_d0.1:-2.46/-2.54 miss_m0.1_d0:-0.29/-0.02
+  select-vs-confirm correlation of diffs across configs (wide set incl. ablations): {'d01|d234': np.float64(0.786), 'd012|d34': np.float64(0.886), 'h0|h1': np.float64(0.955)}
+  corr among near-ref configs (|d|<1, n=14) d01|d234: -0.322
+  corr among near-ref configs (|d|<1, n=14) d012|d34: -0.142
+  corr among near-ref configs (|d|<1, n=14) h0|h1: 0.556
+
+== Q1b: user bootstrap (B=400): select on early days, apply rule, outcome on late days ==
+  d01|d234  r4   2SE+halves               switch 100.0%  P(conf<0|switch)  84.8%  mean conf gain|switch -0.428  E[gain] -0.428
+  d01|d234  r4   2.5SE+halves             switch  99.2%  P(conf<0|switch)  84.6%  mean conf gain|switch -0.416  E[gain] -0.413
+  d01|d234  r4   2SE+halves+days          switch  99.8%  P(conf<0|switch)  74.9%  mean conf gain|switch -0.324  E[gain] -0.323
+  d01|d234  r4   2.5SE+halves+days+0.3    switch  95.0%  P(conf<0|switch)  77.6%  mean conf gain|switch -0.336  E[gain] -0.320
+  d01|d234  r4   argmax(no rule)          switch 100.0%  P(conf<0|switch)  85.5%  mean conf gain|switch -0.434  E[gain] -0.434
+  d01|d234  wide 2SE+halves               switch  99.8%  P(conf<0|switch)  85.5%  mean conf gain|switch -0.415  E[gain] -0.414
+  d01|d234  wide 2.5SE+halves             switch  98.8%  P(conf<0|switch)  84.8%  mean conf gain|switch -0.408  E[gain] -0.403
+  d01|d234  wide 2SE+halves+days          switch  98.0%  P(conf<0|switch)  77.6%  mean conf gain|switch -0.312  E[gain] -0.305
+  d01|d234  wide 2.5SE+halves+days+0.3    switch  94.5%  P(conf<0|switch)  79.6%  mean conf gain|switch -0.322  E[gain] -0.305
+  d01|d234  wide argmax(no rule)          switch 100.0%  P(conf<0|switch)  85.5%  mean conf gain|switch -0.415  E[gain] -0.415
+  d012|d34  r4   2SE+halves               switch  99.0%  P(conf<0|switch)  63.4%  mean conf gain|switch -0.189  E[gain] -0.187
+  d012|d34  r4   2.5SE+halves             switch  94.0%  P(conf<0|switch)  55.6%  mean conf gain|switch -0.140  E[gain] -0.132
+  d012|d34  r4   2SE+halves+days          switch  96.8%  P(conf<0|switch)  48.1%  mean conf gain|switch -0.047  E[gain] -0.046
+  d012|d34  r4   2.5SE+halves+days+0.3    switch  78.0%  P(conf<0|switch)  52.2%  mean conf gain|switch -0.046  E[gain] -0.036
+  d012|d34  r4   argmax(no rule)          switch 100.0%  P(conf<0|switch)  68.5%  mean conf gain|switch -0.225  E[gain] -0.225
+  d012|d34  wide 2SE+halves               switch  98.2%  P(conf<0|switch)  66.4%  mean conf gain|switch -0.211  E[gain] -0.207
+  d012|d34  wide 2.5SE+halves             switch  93.8%  P(conf<0|switch)  60.3%  mean conf gain|switch -0.170  E[gain] -0.159
+  d012|d34  wide 2SE+halves+days          switch  96.8%  P(conf<0|switch)  54.3%  mean conf gain|switch -0.106  E[gain] -0.102
+  d012|d34  wide 2.5SE+halves+days+0.3    switch  77.8%  P(conf<0|switch)  61.1%  mean conf gain|switch -0.125  E[gain] -0.098
+  d012|d34  wide argmax(no rule)          switch 100.0%  P(conf<0|switch)  72.8%  mean conf gain|switch -0.260  E[gain] -0.260
+
+== Q2: sign-flip null (per-user sign flip of all diffs, B=2000): false PASS rate of the rule on full round 2 ==
+  set r4 (13 candidates):
+    2SE+halves (current)           family false-PASS 17.00%   single-candidate  2.70%
+    2.5SE+halves                   family false-PASS  4.45%   single-candidate  0.55%
+    3SE+halves                     family false-PASS  0.80%   single-candidate  0.10%
+    2SE+halves+both daysplits      family false-PASS 17.00%   single-candidate  2.70%
+    2.5SE+halves+both daysplits    family false-PASS  4.45%   single-candidate  0.55%
+    2.5SE+halves+daysplits+0.3     family false-PASS  4.25%   single-candidate  0.55%
+    2SE+halves+daysplits+0.2       family false-PASS 15.80%   single-candidate  2.70%
+  set wide (19 candidates):
+    2SE+halves (current)           family false-PASS 20.35%   single-candidate  1.45%
+    2.5SE+halves                   family false-PASS  6.05%   single-candidate  0.10%
+    3SE+halves                     family false-PASS  1.25%   single-candidate  0.05%
+    2SE+halves+both daysplits      family false-PASS 20.30%   single-candidate  1.45%
+    2.5SE+halves+both daysplits    family false-PASS  6.05%   single-candidate  0.10%
+    2.5SE+halves+daysplits+0.3     family false-PASS  5.85%   single-candidate  0.10%
+    2SE+halves+daysplits+0.2       family false-PASS 18.30%   single-candidate  1.45%
+
+  actual full-round-2 verdicts under each rule (wide set):
+    2SE+halves (current)           pass: ['altA', 'altB']
+    2.5SE+halves                   pass: ['altA', 'altB']
+    3SE+halves                     pass: ['altA', 'altB']
+    2SE+halves+both daysplits      pass: ['altA', 'altB']
+    2.5SE+halves+both daysplits    pass: ['altA', 'altB']
+    2.5SE+halves+daysplits+0.3     pass: []
+    2SE+halves+daysplits+0.2       pass: []

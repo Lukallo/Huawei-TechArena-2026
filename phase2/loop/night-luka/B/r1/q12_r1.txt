@@ -1,0 +1,45 @@
+R1 new-user clicked rows 3976 (of 14040 new rows; click rate 0.283)
+ALL
+  all                          n  3976 | #1 hit  41.5 on 100.0 | #2 hit   2.8 on   9.8 | #3   0.3 | #2-#1 -38.71 (2.03) | both-on #2-#1  -8.97 n390 | top clicked 2387e0d5 41.5
+by row index k
+  k=0-0                        n   547 | #1 hit  50.5 on 100.0 | #2 hit   0.9 on   2.2 | #3   0.0 | #2-#1 -49.54 (2.18) | both-on #2-#1 +16.67 n12 | top clicked 2387e0d5 50.5
+  k=1-1                        n   496 | #1 hit  43.8 on 100.0 | #2 hit   3.4 on  13.1 | #3   0.2 | #2-#1 -40.32 (2.51) | both-on #2-#1 -15.38 n65 | top clicked 0778e6cd 45.2
+  k=2-2                        n   440 | #1 hit  37.5 on 100.0 | #2 hit   8.2 on  24.5 | #3   0.0 | #2-#1 -29.32 (2.93) | both-on #2-#1  -3.70 n108 | top clicked 0778e6cd 40.7
+  k=3-4                        n   650 | #1 hit  40.3 on 100.0 | #2 hit   6.8 on  25.5 | #3   0.0 | #2-#1 -33.54 (2.69) | both-on #2-#1 -12.05 n166 | top clicked 2387e0d5 40.3
+  k=5-8                        n   830 | #1 hit  38.9 on 100.0 | #2 hit   1.2 on   4.5 | #3   0.7 | #2-#1 -37.71 (2.42) | both-on #2-#1  -8.11 n37 | top clicked 2387e0d5 38.9
+  k=9-14                       n  1013 | #1 hit  40.4 on 100.0 | #2 hit   0.1 on   0.2 | #3   0.5 | #2-#1 -40.28 (2.70) | both-on #2-#1  +0.00 n2 | top clicked 2387e0d5 40.4
+by day of row
+  day 0                        n  1323 | #1 hit  45.3 on 100.0 | #2 hit   4.3 on  12.8 | #3   0.1 | #2-#1 -40.97 (2.26) | both-on #2-#1  -7.69 n169 | top clicked 2387e0d5 45.3
+  day 1                        n   900 | #1 hit  39.3 on 100.0 | #2 hit   4.2 on  17.3 | #3   0.3 | #2-#1 -35.11 (2.44) | both-on #2-#1  -8.33 n156 | top clicked 2387e0d5 39.3
+  day 2                        n   695 | #1 hit  38.8 on 100.0 | #2 hit   2.3 on   8.2 | #3   0.1 | #2-#1 -36.55 (2.89) | both-on #2-#1 -12.28 n57 | top clicked 2387e0d5 38.8
+  day 3                        n   538 | #1 hit  45.4 on 100.0 | #2 hit   0.2 on   1.3 | #3   0.9 | #2-#1 -45.17 (3.13) | both-on #2-#1 -42.86 n7 | top clicked 2387e0d5 45.4
+  day 4                        n   520 | #1 hit  35.6 on 100.0 | #2 hit   0.2 on   0.2 | #3   0.4 | #2-#1 -35.38 (2.70) | both-on #2-#1 +100.00 n1 | top clicked 2387e0d5 35.6
+by first-row day
+  fday 0                       n  3850 | #1 hit  41.7 on 100.0 | #2 hit   2.8 on   9.8 | #3   0.3 | #2-#1 -38.86 (2.15) | both-on #2-#1  -9.55 n377 | top clicked 2387e0d5 41.7
+  fday 1                       n   120 | #1 hit  39.2 on 100.0 | #2 hit   3.3 on  10.0 | #3   0.0 | #2-#1 -35.83 (6.05) | both-on #2-#1  +8.33 n12 | top clicked 0778e6cd 40.0
+by first-row hour
+  fhour 0-5                    n  2236 | #1 hit  40.9 on 100.0 | #2 hit   3.1 on  10.2 | #3   0.5 | #2-#1 -37.79 (2.78) | both-on #2-#1  -6.14 n228 | top clicked 2387e0d5 40.9
+  fhour 6-11                   n  1049 | #1 hit  43.6 on 100.0 | #2 hit   2.4 on   9.2 | #3   0.0 | #2-#1 -41.18 (4.32) | both-on #2-#1 -16.49 n97 | top clicked 2387e0d5 43.6
+  fhour 12-17                  n   481 | #1 hit  38.3 on 100.0 | #2 hit   2.7 on   9.4 | #3   0.0 | #2-#1 -35.55 (4.42) | both-on #2-#1  -6.67 n45 | top clicked 0778e6cd 41.0
+  fhour 18-23                  n   210 | #1 hit  45.7 on 100.0 | #2 hit   2.4 on   9.5 | #3   0.0 | #2-#1 -43.33 (8.10) | both-on #2-#1 -10.00 n20 | top clicked 2387e0d5 45.7
+by row hour
+  hour 0-5                     n  1117 | #1 hit  42.4 on 100.0 | #2 hit   2.3 on   8.7 | #3   0.1 | #2-#1 -40.11 (2.43) | both-on #2-#1 -12.37 n97 | top clicked 2387e0d5 42.4
+  hour 6-11                    n   986 | #1 hit  41.0 on 100.0 | #2 hit   3.4 on   9.5 | #3   0.2 | #2-#1 -37.53 (2.58) | both-on #2-#1  +3.19 n94 | top clicked 2387e0d5 41.0
+  hour 12-17                   n   922 | #1 hit  42.4 on 100.0 | #2 hit   2.6 on  10.7 | #3   0.1 | #2-#1 -39.80 (2.44) | both-on #2-#1 -15.15 n99 | top clicked 2387e0d5 42.4
+  hour 18-23                   n   951 | #1 hit  40.3 on 100.0 | #2 hit   3.0 on  10.5 | #3   0.8 | #2-#1 -37.22 (2.80) | both-on #2-#1 -11.00 n100 | top clicked 2387e0d5 40.3
+by span (days first->last row)
+  span 2-3                     n    36 | #1 hit  38.9 on 100.0 | #2 hit   0.0 on  11.1 | #3   0.0 | #2-#1 -38.89 (15.36) | both-on #2-#1 -50.00 n4 | top clicked 0778e6cd 47.2
+  span 3-4                     n   526 | #1 hit  46.4 on 100.0 | #2 hit   2.9 on   9.7 | #3   0.0 | #2-#1 -43.54 (5.39) | both-on #2-#1  -7.84 n51 | top clicked 2387e0d5 46.4
+  span 4-5                     n  3414 | #1 hit  40.8 on 100.0 | #2 hit   2.9 on   9.8 | #3   0.4 | #2-#1 -37.96 (2.14) | both-on #2-#1  -8.66 n335 | top clicked 2387e0d5 40.8
+by #1 changes within user (expiry)
+  c1 constant                  n  3976 | #1 hit  41.5 on 100.0 | #2 hit   2.8 on   9.8 | #3   0.3 | #2-#1 -38.71 (2.03) | both-on #2-#1  -8.97 n390 | top clicked 2387e0d5 41.5
+  c1=2387e0d5                  n  3976 | #1 hit  41.5 on 100.0 | #2 hit   2.8 on   9.8 | #3   0.3 | #2-#1 -38.71 (2.03) | both-on #2-#1  -8.97 n390 | top clicked 2387e0d5 41.5
+halves
+  half 0                       n  2039 | #1 hit  39.8 on 100.0 | #2 hit   2.7 on   9.7 | #3   0.3 | #2-#1 -37.08 (2.56) | both-on #2-#1 -11.62 n198 | top clicked 0778e6cd 40.0
+  half 1                       n  1937 | #1 hit  43.4 on 100.0 | #2 hit   3.0 on   9.9 | #3   0.3 | #2-#1 -40.42 (2.93) | both-on #2-#1  -6.25 n192 | top clicked 2387e0d5 43.4
+most-clicked items for new users, by day (share of clicked rows; c1 share)
+  day 0 n 1323: 2387e0d5 45.3, 0778e6cd 42.7, de77d82a 4.3, 34a6caf9 4.2 | c1 45.3
+  day 1 n 900: 2387e0d5 39.3, 0778e6cd 39.2, 34a6caf9 4.6, de77d82a 4.2 | c1 39.3
+  day 2 n 695: 2387e0d5 38.8, 0778e6cd 35.1, efb34042 4.5, 134e97be 2.6 | c1 38.8
+  day 3 n 538: 2387e0d5 45.4, 0778e6cd 28.8, efb34042 6.5, 134e97be 3.0 | c1 45.4
+  day 4 n 520: 2387e0d5 35.6, 0778e6cd 34.8, efb34042 9.0, 81d0c80c 2.1 | c1 35.6

@@ -1,0 +1,11 @@
+[solution    0.1s] predict('C:/Users/luka/Documents/Huawei/phase-2-round-2-input', batch_size=256) settings {'budget_s': 200.0, 'margin_s': 20.0, 'early_s': 60.0, 'early_every_s': 2.0, 'k_model': 50, 'k_pop': 10, 'top_m': 256, 'model_chunk': 2048, 'recent_days': 7.0, 'hist_len': 50, 'reoffer_recent': 2, 'br_mode': 'model', 'br_delta': 0.1, 'br_rival_thr': 0.5, 'tie_decay': 0, 'warm_rule': 'ratio', 'warm_a': 0.0, 'warm_b': 6.0, 'warm_m': 0.1, 'warm_d': 0.1, 'warm_guard': 0.0, 'new_user_item': 'prev_round', 'nu_window_days': 5.0, 'alt_hits': ['itm_ec1704e050af0e1a5138d716efb34042', 'itm_80aaf0d0c7b07f6e4f37baa26c3e94ad'], 'cold_k': 0, 'cold_prior': 300.0, 'appeal_alpha': 0.0, 'id_output': 'str', 'rowid_output': 'str'}
+[solution    0.4s] catalog 8006 items, 8006 rows -> 8006 merged windows, ids as str; x_pred 75000 rows, rowids as str (0.2s)
+[solution    0.4s] fallback for 75000 rows, 1186 window edges, 0 rows at a time with no valid item (0.03s)
+[solution    2.1s] events: 174998 (0 duplicate event_ids dropped, 0 bad lines) from ['feedback.jsonl'] cols {'event': 'event_id', 'user': 'user_id', 'ts': 'timestamp', 'displayed': 'displayed_items', 'clicked': 'clicked_item'} (1.7s)
+[solution    4.0s] r3 new_user_item: top previous-round items ['itm_26ec3536f5917e5e62dce7312387e0d5', 'itm_034de95054a99da3614748f30778e6cd', 'itm_ec1704e050af0e1a5138d716efb34042'] (clicks [4749, 4086, 827]); 10020 new-user rows
+[solution    4.0s] r3 rules: warm_rule 'ratio' changed 16691 rows, new_user_item rows 10020 (1.1s)
+[solution    4.1s] reoffer precompute: mode 2, tie_decay 0: 61610 of 75000 rows have a valid past click (1.6s)
+[solution    5.1s] model loaded in 1.0s (8395 items) from C:\Users\luka\AppData\Local\Temp\sw_c0ao1sf_
+[solution    5.1s] rows left 75000 (warm 62910); deadline in 175s
+[solution   25.6s] done: 75000 rows, model-scored 75000, picks {'model': 75000, 'next_best': 0, 'fallback': 0, 'rescan': 0, 'none_valid': 0, 'dup_skipped': 0}, reoffer_recent rows 71630 (model path) + 0 (fallback path), alt_hits rows 812
+ROWS 75000

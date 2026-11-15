@@ -1,0 +1,33 @@
+(a) r3 minus r2ad per click-propensity quintile: per-row mean q-diff on clicked rows vs realised diff on clicked rows; q-diff on no-click rows
+  q0: click rate 0.296 | clicked: q-diff +0.2472 vs realised +0.2630 (SE 0.0193) | no-click: q-diff +0.0936
+  q1: click rate 0.377 | clicked: q-diff +0.0841 vs realised +0.0867 (SE 0.0096) | no-click: q-diff +0.0251
+  q2: click rate 0.444 | clicked: q-diff +0.0715 vs realised +0.0600 (SE 0.0077) | no-click: q-diff +0.0277
+  q3: click rate 0.512 | clicked: q-diff +0.0535 vs realised +0.0466 (SE 0.0064) | no-click: q-diff +0.0283
+  q4: click rate 0.632 | clicked: q-diff +0.0425 vs realised +0.0436 (SE 0.0053) | no-click: q-diff +0.0230
+  all: clicked q-diff +0.0844 realised +0.0834 | no-click q-diff +0.0435
+
+(b) alternatives where alt != r3 and alt ON slate (selected): mean q_alt - q_r3 per row; clicked rows realised diff
+  CONS: 3137 rows
+    q0: n   337 (clicked   131) | q diff -0.1326 (SE 0.0373) | clicked q diff -0.2433 realised -0.2672 (SE 0.0660) | no-click q diff -0.0623
+    q1: n   828 (clicked   369) | q diff -0.1535 (SE 0.0270) | clicked q diff -0.2312 realised -0.2168 (SE 0.0525) | no-click q diff -0.0910
+    q2: n   759 (clicked   381) | q diff -0.1617 (SE 0.0240) | clicked q diff -0.2172 realised -0.1496 (SE 0.0479) | no-click q diff -0.1057
+    q3: n   618 (clicked   372) | q diff -0.1396 (SE 0.0291) | clicked q diff -0.1684 realised -0.1156 (SE 0.0534) | no-click q diff -0.0961
+    q4: n   595 (clicked   425) | q diff -0.0878 (SE 0.0271) | clicked q diff -0.0986 realised -0.1059 (SE 0.0472) | no-click q diff -0.0606
+  SHOWCONS: 5487 rows
+    q0: n   797 (clicked   331) | q diff -0.0559 (SE 0.0244) | clicked q diff -0.0976 realised -0.1118 (SE 0.0474) | no-click q diff -0.0262
+    q1: n  1639 (clicked   853) | q diff -0.0933 (SE 0.0185) | clicked q diff -0.1134 realised -0.1360 (SE 0.0330) | no-click q diff -0.0714
+    q2: n  1734 (clicked  1059) | q diff -0.0836 (SE 0.0160) | clicked q diff -0.0701 realised -0.0595 (SE 0.0273) | no-click q diff -0.1047
+    q3: n   734 (clicked   456) | q diff -0.1397 (SE 0.0281) | clicked q diff -0.1552 realised -0.1140 (SE 0.0497) | no-click q diff -0.1144
+    q4: n   583 (clicked   420) | q diff -0.0946 (SE 0.0331) | clicked q diff -0.1023 realised -0.1143 (SE 0.0484) | no-click q diff -0.0748
+  USHOW: 9846 rows
+    q0: n  1221 (clicked   429) | q diff -0.1835 (SE 0.0275) | clicked q diff -0.2841 realised -0.2914 (SE 0.0480) | no-click q diff -0.1290
+    q1: n  2423 (clicked  1021) | q diff -0.1798 (SE 0.0163) | clicked q diff -0.2498 realised -0.2449 (SE 0.0323) | no-click q diff -0.1289
+    q2: n  2328 (clicked  1164) | q diff -0.1903 (SE 0.0146) | clicked q diff -0.2426 realised -0.2311 (SE 0.0266) | no-click q diff -0.1381
+    q3: n  2089 (clicked  1212) | q diff -0.1936 (SE 0.0150) | clicked q diff -0.2224 realised -0.2104 (SE 0.0296) | no-click q diff -0.1537
+    q4: n  1785 (clicked  1233) | q diff -0.1765 (SE 0.0178) | clicked q diff -0.1904 realised -0.1638 (SE 0.0295) | no-click q diff -0.1454
+  URIV: 3254 rows
+    q0: n   337 (clicked   123) | q diff -0.1172 (SE 0.0354) | clicked q diff -0.2410 realised -0.2602 (SE 0.0720) | no-click q diff -0.0460
+    q1: n   872 (clicked   385) | q diff -0.1467 (SE 0.0275) | clicked q diff -0.2235 realised -0.2416 (SE 0.0517) | no-click q diff -0.0861
+    q2: n   816 (clicked   418) | q diff -0.1628 (SE 0.0256) | clicked q diff -0.2123 realised -0.1699 (SE 0.0464) | no-click q diff -0.1109
+    q3: n   652 (clicked   402) | q diff -0.1516 (SE 0.0306) | clicked q diff -0.1780 realised -0.1219 (SE 0.0513) | no-click q diff -0.1092
+    q4: n   577 (clicked   410) | q diff -0.0914 (SE 0.0327) | clicked q diff -0.0973 realised -0.1073 (SE 0.0496) | no-click q diff -0.0768

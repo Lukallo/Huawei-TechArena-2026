@@ -1,0 +1,5 @@
+2SE+halves                   family(13) false-PASS  25.2%   single   2.1%
+2.5SE+halves                 family(13) false-PASS   6.7%   single   0.7%
+3SE+halves                   family(13) false-PASS   1.5%   single   0.2%
+2SE+halves+dayparts>=0       family(13) false-PASS  25.1%   single   2.1%
+2.5SE+halves+dayparts>=0     family(13) false-PASS   6.7%   single   0.7%

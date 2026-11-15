@@ -1,0 +1,60 @@
+reimplementation agrees with p_miss on 100.00% of warm rows (61610); rate_t 0.294 p_t 0.552; group rows rate40 25620 p40 25992
+{
+"select": {
+"off": 0.04,
+"off_se": 0.052,
+"real": 0.078,
+"real_se": 0.106,
+"changed": 127,
+"onslate": 0.969
+},
+"confirm": {
+"off": -0.15,
+"off_se": 0.064,
+"real": -0.205,
+"real_se": 0.099,
+"changed": 218,
+"onslate": 0.959
+},
+"h0": {
+"off": -0.023,
+"off_se": 0.048,
+"real": 0.041,
+"real_se": 0.074,
+"changed": 281,
+"onslate": 0.936
+},
+"h1": {
+"off": -0.127,
+"off_se": 0.056,
+"real": -0.154,
+"real_se": 0.079,
+"changed": 345,
+"onslate": 0.968
+},
+"d01": {
+"off": -0.025,
+"off_se": 0.041,
+"real": -0.007,
+"real_se": 0.073,
+"changed": 254,
+"onslate": 0.976
+},
+"d24": {
+"off": -0.108,
+"off_se": 0.044,
+"real": -0.097,
+"real_se": 0.063,
+"changed": 372,
+"onslate": 0.938
+},
+"all": {
+"off": -0.074,
+"off_se": 0.037,
+"real": -0.056,
+"real_se": 0.055,
+"changed": 626,
+"onslate": 0.954
+}
+}
+SHUFFLED CONTROL {"confirm": {"off": -0.547, "off_se": 0.139, "real": -0.733, "real_se": 0.248, "changed": 564, "onslate": 0.915}, "all": {"off": -0.311, "off_se": 0.082, "real": -0.321, "real_se": 0.137, "changed": 1925, "onslate": 0.916}}

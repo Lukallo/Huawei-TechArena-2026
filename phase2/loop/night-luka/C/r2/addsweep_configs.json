@@ -1,0 +1,32 @@
+{
+"ref": {
+"reoffer_recent": 2,
+"tie_decay": 0,
+"warm_rule": "missdecay",
+"new_user_item": "prev_round"
+},
+"k6_altA": {
+"reoffer_recent": 2,
+"tie_decay": 0,
+"new_user_item": "prev_round",
+"warm_rule": "ratio",
+"warm_a": 0.0,
+"warm_b": 6.0,
+"alt_hits": [
+"itm_ec1704e050af0e1a5138d716efb34042",
+"itm_80aaf0d0c7b07f6e4f37baa26c3e94ad"
+]
+},
+"m0.2_d0.1_altA": {
+"reoffer_recent": 2,
+"tie_decay": 0,
+"new_user_item": "prev_round",
+"warm_rule": "missdecay",
+"warm_m": 0.2,
+"warm_d": 0.1,
+"alt_hits": [
+"itm_ec1704e050af0e1a5138d716efb34042",
+"itm_80aaf0d0c7b07f6e4f37baa26c3e94ad"
+]
+}
+}

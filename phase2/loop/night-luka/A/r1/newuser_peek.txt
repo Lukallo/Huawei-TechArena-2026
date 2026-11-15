@@ -1,0 +1,5 @@
+new-user rows 10020 r3 is argmax 0.46 mean q_r3 0.434 mean qbest 0.701 on-slate r3 1.0
+distinct argmax items among losing new-user rows: 4 top-5 share 1.0
+argmax item rank in last-5-day clicks (quantiles): {0.1: 1.0, 0.25: 2.0, 0.5: 6.0, 0.75: 6.0, 0.9: 29.0} NaN(not clicked) share 0.0
+argmax item age days median 2.08 vs r3 pick age 2.08
+argmax on slate is r2ad-ours?
