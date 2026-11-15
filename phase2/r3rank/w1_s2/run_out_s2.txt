@@ -1,0 +1,24 @@
+rows 5,979,103; fit rows 1,990,173; test rows 1,993,460; click rate per row 0.0182
+test slates (one click, >=2 items): 15,841; users 9,596; slates with a past-clicked item 0.007; clicked item was a past click 0.005
+[offer] window regime: short (span 1.00 d < 4 d): user-fold state, GBDT rows after the first 10%, early-stop = last 25%; state from 39,758 clicks (mean per fold in the short regime)
+[offer] GBDT rows 1,791,274 (train 1,294,016 / early-stop 497,258), positive 0.027, classes ['skip', 'play'], features 15 (46s)
+C:\Users\shaur\AppData\Roaming\Python\Python314\site-packages\lightgbm\basic.py:2515: UserWarning: Overriding the parameters from Reference Dataset.
+  _log_warning("Overriding the parameters from Reference Dataset.")
+[200]	valid_0's auc: 0.65676
+[400]	valid_0's auc: 0.658775
+[gbdt] lgb on cpu: best_iter 391 in 21s
+[offer] new-item scorer weights new_pop=-0.08 new_ctr=+0.22 new_aff=+0.19 new_coplay=+0.01 new_support=+0.05 bias=-3.62
+[offer] fit done in 72s; lgb best_iter 391
+lane A fitted in 74s
+lane A scored in 76s
+
+| scorer | slate_acc | within-slate AUC | d acc vs ctr | d AUC vs ctr |
+|---|---|---|---|---|
+| uniform | 0.3310 ± 0.0039 | 0.4979 ± 0.0033 | -0.0895 ± 0.0057 | -0.0962 ± 0.0047 |
+| popularity | 0.4129 ± 0.0041 | 0.5795 ± 0.0033 | -0.0076 ± 0.0034 | -0.0146 ± 0.0026 |
+| ctr | 0.4206 ± 0.0041 | 0.5940 ± 0.0033 | +0.0000 ± 0.0000 | +0.0000 ± 0.0000 |
+| decayed ctr (#89, 48 h) | 0.4211 ± 0.0042 | 0.5940 ± 0.0032 | +0.0005 ± 0.0012 | -0.0000 ± 0.0008 |
+| past-click flag | 0.4226 ± 0.0042 | 0.5946 ± 0.0033 | +0.0021 ± 0.0006 | +0.0006 ± 0.0004 |
+| ctr x fatigue | 0.4206 ± 0.0041 | 0.5935 ± 0.0034 | +0.0001 ± 0.0010 | -0.0006 ± 0.0008 |
+| past-click, else ctr x fatigue | 0.4227 ± 0.0041 | 0.5948 ± 0.0034 | +0.0021 ± 0.0011 | +0.0008 ± 0.0008 |
+| lane A (venue_offer.fit_model) | 0.4176 ± 0.0044 | 0.5890 ± 0.0035 | -0.0030 ± 0.0025 | -0.0050 ± 0.0019 |
