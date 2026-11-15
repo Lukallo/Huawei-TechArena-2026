@@ -13,5 +13,5 @@ Rule: work the largest untaken error-map row; done = 2 dry rounds (one Fable) or
 | -- 02:30 new base (round-2 labels, PR #151); areas above were on the old GO base -- | | | |
 | ties / staleness | released: Mithil holds them on top of the r3 config | - | - |
 | no valid past click, on labels | TAKING (Nami r3) | 3 | - |
-| safety: #151/#153 fallback paths keep r3 rules | TAKING (Zoro r3) | 3 | - |
+| safety: #151/#153 fallback paths keep r3 rules | PASS (Zoro r3: 0 dropped picks on every path, both builds) | 3 | - |
 | warm 1-click users (17.8 %, 2.14 pts official) | dry (Nami r4: 97 variants all negative; ceiling is hindsight among look-alike items) | 4 | 0 |
