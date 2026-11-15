@@ -1,0 +1,12 @@
+x_pred rows matched 75002 / 75000, clicked 33934, new-user clicked rows 3899, clicked rows per day [8524, 6813, 6410, 6164, 6023]
+candidates 9; rule: diff > 2.5 SE, diff >= 0.1, halves +, d01/d234 +, d012/d34 + (sign-flip null on round 2: 2SE+halves false-PASS 17-20 % over 13-19 cands; 2.5SE 4-6 %; 3SE ~1 %)
+p_ref.csv                    all  50.74  new  48.70  known  51.00  diff +0.00 (SE 0.00, z +0.0) halves +0.00/+0.00  d01|d234 +0.00/+0.00  d012|d34 +0.00/+0.00  per-day [+0.00 +0.00 +0.00 +0.00 +0.00]
+p_altA.csv                   all  50.89  new  48.70  known  51.18  diff +0.15 (SE 0.05, z +3.1) halves +0.12/+0.19  d01|d234 +0.20/+0.12  d012|d34 +0.20/+0.07  per-day [+0.13 +0.28 +0.20 +0.15 +0.00]  <-- PASS
+p_k6.csv                     all  51.21  new  48.70  known  51.54  diff +0.47 (SE 0.24, z +2.0) halves +0.29/+0.66  d01|d234 +0.90/+0.12  d012|d34 +0.74/+0.00  per-day [+1.26 +0.46 +0.34 +0.16 -0.17]
+p_miss_m0.2_d0.1.csv         all  51.12  new  48.70  known  51.43  diff +0.38 (SE 0.25, z +1.5) halves +0.19/+0.56  d01|d234 +1.08/-0.20  d012|d34 +0.77/-0.32  per-day [+1.70 +0.29 +0.03 -0.24 -0.40]
+p_k6_altA.csv                all  51.36  new  48.70  known  51.71  diff +0.62 (SE 0.24, z +2.6) halves +0.40/+0.85  d01|d234 +1.10/+0.24  d012|d34 +0.93/+0.07  per-day [+1.38 +0.73 +0.55 +0.31 -0.17]  <-- PASS
+p_m0.2_d0.1_altA.csv         all  51.27  new  48.70  known  51.60  diff +0.53 (SE 0.25, z +2.1) halves +0.31/+0.75  d01|d234 +1.27/-0.08  d012|d34 +0.97/-0.25  per-day [+1.83 +0.57 +0.23 -0.10 -0.40]  (pass2 only: old rule)
+p_hyb_m02d01_X24.csv         all  51.17  new  48.70  known  51.49  diff +0.43 (SE 0.08, z +5.3) halves +0.42/+0.43  d01|d234 +0.95/+0.00  d012|d34 +0.67/+0.00  per-day [+1.70 +0.00 +0.00 +0.00 +0.00]  (pass2 only: old rule)
+p_hyb_m02d01_X36.csv         all  51.21  new  48.70  known  51.53  diff +0.47 (SE 0.10, z +4.6) halves +0.47/+0.47  d01|d234 +1.04/+0.00  d012|d34 +0.73/+0.00  per-day [+1.70 +0.21 +0.00 +0.00 +0.00]  (pass2 only: old rule)
+p_hyb_m02d01_X36_altA.csv    all  51.36  new  48.70  known  51.71  diff +0.62 (SE 0.11, z +5.5) halves +0.59/+0.66  d01|d234 +1.23/+0.12  d012|d34 +0.93/+0.07  per-day [+1.83 +0.48 +0.20 +0.15 +0.00]  <-- PASS
+p_hyb_m02d01_X36_thenk6.csv  all  51.35  new  48.70  known  51.69  diff +0.61 (SE 0.24, z +2.6) halves +0.38/+0.83  d01|d234 +1.20/+0.12  d012|d34 +0.95/+0.00  per-day [+1.70 +0.57 +0.34 +0.16 -0.17]  (pass2 only: old rule)

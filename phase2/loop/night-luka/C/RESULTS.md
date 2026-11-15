@@ -66,3 +66,31 @@ decline monotonically with days since cutoff. The full-round winner is set by th
 ### Deliverables
 - C/DECISION_RULE.md (v1).
 - C/score_round_v2.py, tested on round 2: C/r2/score_v2_test.txt. Only altA PASSes; k6 z 2.0, m0.2_d0.1 fails on d234/d34.
+
+## Round 2 (15 Nov 00:00-)
+### (1) Day-0-only aggressive warm rule. PREREG C/r2/PREREG.md, written before scoring; C/r2/day0.txt; summary and patch in C/DAY0_RULE.md
+- Family: 18 hybrids (6 configs x X in {12, 24, 36} h). Each uses config C before T0 + X and ref after.
+- **PRIMARY (select md5 half 0 -> confirm half 1): PASS.**
+  - Selected m0.2_d0.1 at X = 36 h: select +0.47 (0.14), confirm **+0.47 (0.14), z 3.3**. Confirm sub-halves +0.51 / +0.42.
+  - Shuffled control (500 permutations): mean +0.20, 97.5 % quantile +0.37, so the hybrid beats it.
+- Reverse direction (report only): selected m0.2_d0.2 at X = 36 h, confirm +0.43 (0.15), z 2.9, PASS. Shuffled control mean -0.01, 97.5 % quantile +0.18.
+- Full round 2: hybrid m0.2_d0.1 X36 +0.47 (0.10), against the same config all round +0.38 (0.25).
+  All 18 hybrids are between +0.21 and +0.50, each with z >= 3.4.
+- Mechanism: the round clock, not the user's gap or the slates.
+  - At the same 1-2 days since the user's last event: day 0 +13 to +15 per changed row, later +1 to +5.
+  - Slate size and on-slate share are flat across days.
+  - Click rate falls 0.56 -> 0.40 over the 5 days.
+  - Gain per changed row decays smoothly from +25 (0-6 h) to -2 to -4 (day 4).
+  - This fits an in-round state or lock-in that resets each round. Caveat: the idea itself came from round-2 per-day data,
+    so round 3 is the real test (pre-registered under rule A).
+### (2) Additivity check (C/r2/addsweep/RESULTS.txt, C/r2/hyb/score_v2.txt)
+- k6 + altA: +0.62 (0.24), against +0.47 + 0.15, so exactly additive. m0.2_d0.1 + altA: +0.53 (0.25), also additive.
+- Hybrid X36 + altA (built from CSVs): **+0.62 (0.11), z 5.5**, per day [+1.83 +0.48 +0.20 +0.15 0]. PASSes v2.
+### (3) Q2b realistic null (C/r2/null_mix.txt)
+- Two independent per-user coin mixtures of (ref, C_j), expected diff 0, B = 1000.
+- False PASS: 2SE+halves 25.2 % family (13 candidates) and 2.1 % single; 2.5SE 6.7 % / 0.7 %; 3SE 1.5 % / 0.2 %.
+- This confirms the sign-flip calibration (17-20 / 4.5-6 / 0.8-1.3 %). The day-parts check adds nothing under the null.
+### Changes
+- score_round_v2.py: day parts must be >= 0 (not > 0), so day-0-only rules can pass.
+- DECISION_RULE.md is now v2: adds the hybrid to the pre-registered rule-A list and an order of preference.
+- New tool: C/r2/make_hybrid.py.

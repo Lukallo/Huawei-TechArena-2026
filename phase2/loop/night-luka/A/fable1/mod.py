@@ -9,9 +9,8 @@ for r in (1,2):
     d["s"]=0.0
     for f in range(5):
         tr=d[(h!=f)&(d.c==1)]
-        m=lgb.LGBMClassifier(n_estimators=300,learning_rate=0.05,num_leaves=31,min_child_samples=100,subsample=0.8,subsample_freq=1,colsample_bytree=0.8,verbose=-1,n_jobs=4)
-        m.fit(tr[F],tr.clicked)
-        d.loc[h==f,"s"]=m.predict_proba(d.loc[h==f,F])[:,1]
+        m=lgb.train(dict(objective="binary",learning_rate=0.05,num_leaves=31,min_data_in_leaf=100,bagging_fraction=0.8,bagging_freq=1,feature_fraction=0.8,verbose=-1,num_threads=4),lgb.Dataset(tr[F],tr.clicked),300)
+        d.loc[h==f,"s"]=m.predict(d.loc[h==f,F])
     d["pn"]=d.s/d.groupby("rowid").s.transform("sum")
     # also a click model P(any click) per row for alt weighting
     d.to_pickle(f"dp{r}.pkl")

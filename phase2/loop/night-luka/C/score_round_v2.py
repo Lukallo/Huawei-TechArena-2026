@@ -2,7 +2,7 @@
   - early/late day splits (days 0-1 | 2-4 and 0-2 | 3-4 of the round, UTC days from the first x_pred day)
   - per-day diff vector (horizon view: knobs that win day 0 and lose days 3-4 are horizon-fragile)
   - the PASS flag uses the calibrated rule (see C/DECISION_RULE.md):
-      diff > Z*SE (default Z 2.5), both md5 user halves > 0, both day splits (01|234 AND 012|34) all four parts > 0,
+      diff > Z*SE (default Z 2.5), both md5 user halves > 0, both day splits (01|234 AND 012|34) all four parts >= 0 (not negative; a day-0-only rule is exactly 0 late),
       diff >= --min-gain (default 0.1)
   - 'pass2' marks the old rule (>2 SE + halves) for comparison.
 Usage: score_round_v2.py ROUND_INPUT_DIR LABELS_CSV REF.csv CAND1.csv [CAND2.csv ...] [--z 2.5] [--min-gain 0.1]
@@ -26,7 +26,7 @@ u = pd.factorize(c.user_id)[0]; U = u.max() + 1; nw = c.new.to_numpy()
 print(f"x_pred rows matched {len(ev)} / {len(x)}, clicked {len(c)}, new-user clicked rows {int(nw.sum())}, "
       f"clicked rows per day {np.bincount(day).tolist()}")
 K = len(a.preds) - 1
-print(f"candidates {K}; rule: diff > {a.z} SE, diff >= {a.min_gain}, halves +, d01/d234 +, d012/d34 + "
+print(f"candidates {K}; rule: diff > {a.z} SE, diff >= {a.min_gain}, halves +, d01/d234 >=0, d012/d34 >=0 "
       f"(sign-flip null on round 2: 2SE+halves false-PASS 17-20 % over 13-19 cands; 2.5SE 4-6 %; 3SE ~1 %)")
 def dm(d, m): return d[m].mean() * 100 if m.any() else float("nan")
 ref = None
@@ -41,7 +41,7 @@ for f in a.preds:
     e1, l1, e2, l2 = dm(d, day <= 1), dm(d, day >= 2), dm(d, day <= 2), dm(d, day >= 3)
     pd_ = " ".join(f"{dm(d, day == k):+.2f}" for k in range(day.max() + 1))
     old = dd > 2 * se and h0 > 0 and h1 > 0 and se > 0
-    new = (dd > a.z * se and dd >= a.min_gain and se > 0 and min(h0, h1, e1, l1, e2, l2) > 0)
+    new = (dd > a.z * se and dd >= a.min_gain and se > 0 and min(h0, h1) > 0 and min(e1, l1, e2, l2) >= -1e-9)
     flag = "  <-- PASS" if new else ("  (pass2 only: old rule)" if old else "")
     nm = f.replace(chr(92), "/").split("/")[-1]
     print(f"{nm:28s} all {h.mean()*100:6.2f}  new {dm(h, nw):6.2f}  known {dm(h, ~nw):6.2f}  diff {dd:+.2f} (SE {se:.2f}, z {dd/se if se>0 else 0:+.1f})"

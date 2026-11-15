@@ -1,0 +1,492 @@
+[
+ {
+  "case": "c0_base",
+  "cfg": "R3",
+  "rows": 75000,
+  "exp": 75000,
+  "dup": 0,
+  "missing": 0,
+  "offcat": 0,
+  "invalid": 0,
+  "invalid_novalid": 0,
+  "wall": 24.4,
+  "chk_wall": 27.2,
+  "chk_ok": true,
+  "bang": [],
+  "tb": false,
+  "r3": [
+   "r3 new_user_item: top previous-round items ['itm_26ec3536f5917e5e62dce7312387e0d5', 'itm_034de95054a99da3614748f30778e6cd', 'itm_ec1704e050af0e1a5138d716efb3404",
+   "r3 rules: warm_rule 'missdecay' changed 12660 rows, new_user_item rows 10020 (1.0s)"
+  ],
+  "alt": [
+   "predict('C:/ta/night-luka/phase2/loop/night-luka/D/inputs/c0_base', batch_size=256) settings {'budget_s': 200.0, 'margin_s': 20.0, 'early_s': 60.0, 'early_every_s': 2.0, 'k_model': 50, 'k_pop': 10, 't"
+  ],
+  "n_alt_items": 6261,
+  "diff_vs_base": 0,
+  "new_rows": 10020
+ },
+ {
+  "case": "c0_base",
+  "cfg": "R3A",
+  "rows": 75000,
+  "exp": 75000,
+  "dup": 0,
+  "missing": 0,
+  "offcat": 0,
+  "invalid": 0,
+  "invalid_novalid": 0,
+  "wall": 25.4,
+  "chk_wall": 28.2,
+  "chk_ok": true,
+  "bang": [],
+  "tb": false,
+  "r3": [
+   "r3 new_user_item: top previous-round items ['itm_26ec3536f5917e5e62dce7312387e0d5', 'itm_034de95054a99da3614748f30778e6cd', 'itm_ec1704e050af0e1a5138d716efb3404",
+   "r3 rules: warm_rule 'missdecay' changed 12660 rows, new_user_item rows 10020 (1.1s)"
+  ],
+  "alt": [
+   "done: 75000 rows, model-scored 75000, picks {'model': 75000, 'next_best': 0, 'fallback': 0, 'rescan': 0, 'none_valid': 0, 'dup_skipped': 0}, reoffer_recent rows 71630 (model path) + 0 (fallback path),"
+  ],
+  "n_alt_items": 6261,
+  "diff_vs_base": 0,
+  "new_rows": 10020
+ },
+ {
+  "case": "c1_clicked_expired",
+  "cfg": "R3",
+  "rows": 75000,
+  "exp": 75000,
+  "dup": 0,
+  "missing": 0,
+  "offcat": 0,
+  "invalid": 0,
+  "invalid_novalid": 0,
+  "wall": 26.9,
+  "chk_wall": 27.7,
+  "chk_ok": true,
+  "bang": [],
+  "tb": false,
+  "r3": [
+   "r3 new_user_item: top previous-round items ['itm_26ec3536f5917e5e62dce7312387e0d5', 'itm_034de95054a99da3614748f30778e6cd', 'itm_ec1704e050af0e1a5138d716efb3404",
+   "r3 rules: warm_rule 'missdecay' changed 0 rows, new_user_item rows 0 (1.3s)"
+  ],
+  "alt": [
+   "predict('C:/ta/night-luka/phase2/loop/night-luka/D/inputs/c1_clicked_expired', batch_size=256) settings {'budget_s': 200.0, 'margin_s': 20.0, 'early_s': 60.0, 'early_every_s': 2.0, 'k_model': 50, 'k_p"
+  ],
+  "n_alt_items": 0,
+  "diff_vs_base": 75000,
+  "new_rows": 10020
+ },
+ {
+  "case": "c1_clicked_expired",
+  "cfg": "R3A",
+  "rows": 75000,
+  "exp": 75000,
+  "dup": 0,
+  "missing": 0,
+  "offcat": 0,
+  "invalid": 0,
+  "invalid_novalid": 0,
+  "wall": 25.4,
+  "chk_wall": 25.7,
+  "chk_ok": true,
+  "bang": [],
+  "tb": false,
+  "r3": [
+   "r3 new_user_item: top previous-round items ['itm_26ec3536f5917e5e62dce7312387e0d5', 'itm_034de95054a99da3614748f30778e6cd', 'itm_ec1704e050af0e1a5138d716efb3404",
+   "r3 rules: warm_rule 'missdecay' changed 0 rows, new_user_item rows 0 (1.2s)"
+  ],
+  "alt": [
+   "done: 75000 rows, model-scored 75000, picks {'model': 0, 'next_best': 0, 'fallback': 75000, 'rescan': 0, 'none_valid': 0, 'dup_skipped': 0}, reoffer_recent rows 0 (model path) + 0 (fallback path), alt"
+  ],
+  "n_alt_items": 0,
+  "diff_vs_base": 75000,
+  "new_rows": 10020
+ },
+ {
+  "case": "c2_top_expire",
+  "cfg": "R3",
+  "rows": 75000,
+  "exp": 75000,
+  "dup": 0,
+  "missing": 0,
+  "offcat": 0,
+  "invalid": 0,
+  "invalid_novalid": 0,
+  "wall": 25.8,
+  "chk_wall": 26.4,
+  "chk_ok": true,
+  "bang": [],
+  "tb": false,
+  "r3": [
+   "r3 new_user_item: top previous-round items ['itm_26ec3536f5917e5e62dce7312387e0d5', 'itm_034de95054a99da3614748f30778e6cd', 'itm_ec1704e050af0e1a5138d716efb3404",
+   "r3 rules: warm_rule 'missdecay' changed 12314 rows, new_user_item rows 10020 (1.1s)"
+  ],
+  "alt": [
+   "predict('C:/ta/night-luka/phase2/loop/night-luka/D/inputs/c2_top_expire', batch_size=256) settings {'budget_s': 200.0, 'margin_s': 20.0, 'early_s': 60.0, 'early_every_s': 2.0, 'k_model': 50, 'k_pop': "
+  ],
+  "n_alt_items": 13309,
+  "diff_vs_base": 13563,
+  "new_rows": 10020,
+  "c2": {
+   "new<12h top1": 100,
+   "top1 after 12h (all rows)": 0,
+   "top2 after 36h (all rows)": 0,
+   "new 12-36h top2 %": 100.0,
+   "new >=36h modal item": {
+    "itm_ec1704e050af0e1a5138d716efb34042": 4774
+   }
+  }
+ },
+ {
+  "case": "c2_top_expire",
+  "cfg": "R3A",
+  "rows": 75000,
+  "exp": 75000,
+  "dup": 0,
+  "missing": 0,
+  "offcat": 0,
+  "invalid": 0,
+  "invalid_novalid": 0,
+  "wall": 24.7,
+  "chk_wall": 26.1,
+  "chk_ok": true,
+  "bang": [],
+  "tb": false,
+  "r3": [
+   "r3 new_user_item: top previous-round items ['itm_26ec3536f5917e5e62dce7312387e0d5', 'itm_034de95054a99da3614748f30778e6cd', 'itm_ec1704e050af0e1a5138d716efb3404",
+   "r3 rules: warm_rule 'missdecay' changed 12314 rows, new_user_item rows 10020 (1.1s)"
+  ],
+  "alt": [
+   "done: 75000 rows, model-scored 75000, picks {'model': 75000, 'next_best': 0, 'fallback': 0, 'rescan': 0, 'none_valid': 0, 'dup_skipped': 0}, reoffer_recent rows 69667 (model path) + 0 (fallback path),"
+  ],
+  "n_alt_items": 13309,
+  "diff_vs_base": 13563,
+  "new_rows": 10020,
+  "c2": {
+   "new<12h top1": 100,
+   "top1 after 12h (all rows)": 0,
+   "top2 after 36h (all rows)": 0,
+   "new 12-36h top2 %": 100.0,
+   "new >=36h modal item": {
+    "itm_ec1704e050af0e1a5138d716efb34042": 4774
+   }
+  }
+ },
+ {
+  "case": "c3_half_new",
+  "cfg": "R3",
+  "rows": 75000,
+  "exp": 75000,
+  "dup": 0,
+  "missing": 0,
+  "offcat": 0,
+  "invalid": 0,
+  "invalid_novalid": 0,
+  "wall": 22.9,
+  "chk_wall": 24.5,
+  "chk_ok": true,
+  "bang": [],
+  "tb": false,
+  "r3": [
+   "r3 new_user_item: top previous-round items ['itm_26ec3536f5917e5e62dce7312387e0d5', 'itm_034de95054a99da3614748f30778e6cd', 'itm_ec1704e050af0e1a5138d716efb3404",
+   "r3 rules: warm_rule 'missdecay' changed 6474 rows, new_user_item rows 42255 (1.1s)"
+  ],
+  "alt": [
+   "predict('C:/ta/night-luka/phase2/loop/night-luka/D/inputs/c3_half_new', batch_size=256) settings {'budget_s': 200.0, 'margin_s': 20.0, 'early_s': 60.0, 'early_every_s': 2.0, 'k_model': 50, 'k_pop': 10"
+  ],
+  "n_alt_items": 3161,
+  "diff_vs_base": 28890,
+  "new_rows": 42255,
+  "c3": {
+   "new rows top items": {
+    "itm_034de95054a99da3614748f30778e6cd": 32638,
+    "itm_26ec3536f5917e5e62dce7312387e0d5": 9617
+   }
+  }
+ },
+ {
+  "case": "c3_half_new",
+  "cfg": "R3A",
+  "rows": 75000,
+  "exp": 75000,
+  "dup": 0,
+  "missing": 0,
+  "offcat": 0,
+  "invalid": 0,
+  "invalid_novalid": 0,
+  "wall": 20.7,
+  "chk_wall": 20.4,
+  "chk_ok": true,
+  "bang": [],
+  "tb": false,
+  "r3": [
+   "r3 new_user_item: top previous-round items ['itm_26ec3536f5917e5e62dce7312387e0d5', 'itm_034de95054a99da3614748f30778e6cd', 'itm_ec1704e050af0e1a5138d716efb3404",
+   "r3 rules: warm_rule 'missdecay' changed 6474 rows, new_user_item rows 42255 (0.9s)"
+  ],
+  "alt": [
+   "done: 75000 rows, model-scored 75000, picks {'model': 75000, 'next_best': 0, 'fallback': 0, 'rescan': 0, 'none_valid': 0, 'dup_skipped': 0}, reoffer_recent rows 73252 (model path) + 0 (fallback path),"
+  ],
+  "n_alt_items": 3161,
+  "diff_vs_base": 28890,
+  "new_rows": 42255,
+  "c3": {
+   "new rows top items": {
+    "itm_034de95054a99da3614748f30778e6cd": 32638,
+    "itm_26ec3536f5917e5e62dce7312387e0d5": 9617
+   }
+  }
+ },
+ {
+  "case": "c4_empty_fb_120",
+  "cfg": "R3",
+  "rows": 120,
+  "exp": 120,
+  "dup": 0,
+  "missing": 0,
+  "offcat": 0,
+  "invalid": 0,
+  "invalid_novalid": 0,
+  "wall": 1.0,
+  "chk_wall": 1.1,
+  "chk_ok": true,
+  "bang": [],
+  "tb": false,
+  "r3": [],
+  "alt": [
+   "predict('C:/ta/night-luka/phase2/loop/night-luka/D/inputs/c4_empty_fb_120', batch_size=256) settings {'budget_s': 200.0, 'margin_s': 20.0, 'early_s': 60.0, 'early_every_s': 2.0, 'k_model': 50, 'k_pop'"
+  ],
+  "n_alt_items": 120,
+  "new_rows": 120
+ },
+ {
+  "case": "c4_empty_fb_120",
+  "cfg": "R3A",
+  "rows": 120,
+  "exp": 120,
+  "dup": 0,
+  "missing": 0,
+  "offcat": 0,
+  "invalid": 0,
+  "invalid_novalid": 0,
+  "wall": 1.4,
+  "chk_wall": 1.2,
+  "chk_ok": true,
+  "bang": [],
+  "tb": false,
+  "r3": [],
+  "alt": [
+   "done: 120 rows, model-scored 120, picks {'model': 120, 'next_best': 0, 'fallback': 0, 'rescan': 0, 'none_valid': 0, 'dup_skipped': 0}, reoffer_recent rows 0 (model path) + 0 (fallback path), alt_hits "
+  ],
+  "n_alt_items": 120,
+  "new_rows": 120
+ },
+ {
+  "case": "c5_beyond_validto",
+  "cfg": "R3",
+  "rows": 75000,
+  "exp": 75000,
+  "dup": 0,
+  "missing": 0,
+  "offcat": 0,
+  "invalid": 0,
+  "invalid_novalid": 3750,
+  "wall": 21.3,
+  "chk_wall": 23.8,
+  "chk_ok": true,
+  "bang": [],
+  "tb": false,
+  "r3": [
+   "r3 new_user_item: top previous-round items ['itm_26ec3536f5917e5e62dce7312387e0d5', 'itm_034de95054a99da3614748f30778e6cd', 'itm_ec1704e050af0e1a5138d716efb3404",
+   "r3 rules: warm_rule 'missdecay' changed 12019 rows, new_user_item rows 9530 (0.9s)"
+  ],
+  "alt": [
+   "predict('C:/ta/night-luka/phase2/loop/night-luka/D/inputs/c5_beyond_validto', batch_size=256) settings {'budget_s': 200.0, 'margin_s': 20.0, 'early_s': 60.0, 'early_every_s': 2.0, 'k_model': 50, 'k_po"
+  ],
+  "n_alt_items": 5940,
+  "diff_vs_base": 3569,
+  "new_rows": 10020
+ },
+ {
+  "case": "c5_beyond_validto",
+  "cfg": "R3A",
+  "rows": 75000,
+  "exp": 75000,
+  "dup": 0,
+  "missing": 0,
+  "offcat": 0,
+  "invalid": 0,
+  "invalid_novalid": 3750,
+  "wall": 22.1,
+  "chk_wall": 23.3,
+  "chk_ok": true,
+  "bang": [],
+  "tb": false,
+  "r3": [
+   "r3 new_user_item: top previous-round items ['itm_26ec3536f5917e5e62dce7312387e0d5', 'itm_034de95054a99da3614748f30778e6cd', 'itm_ec1704e050af0e1a5138d716efb3404",
+   "r3 rules: warm_rule 'missdecay' changed 12019 rows, new_user_item rows 9530 (0.9s)"
+  ],
+  "alt": [
+   "done: 75000 rows, model-scored 75000, picks {'model': 71250, 'next_best': 0, 'fallback': 0, 'rescan': 0, 'none_valid': 3750, 'dup_skipped': 0}, reoffer_recent rows 68053 (model path) + 0 (fallback pat"
+  ],
+  "n_alt_items": 5940,
+  "diff_vs_base": 3569,
+  "new_rows": 10020
+ },
+ {
+  "case": "c6_offcat_items",
+  "cfg": "R3",
+  "rows": 75000,
+  "exp": 75000,
+  "dup": 0,
+  "missing": 0,
+  "offcat": 0,
+  "invalid": 0,
+  "invalid_novalid": 0,
+  "wall": 21.3,
+  "chk_wall": 22.4,
+  "chk_ok": true,
+  "bang": [],
+  "tb": false,
+  "r3": [
+   "r3 new_user_item: top previous-round items ['itm_26ec3536f5917e5e62dce7312387e0d5', 'itm_034de95054a99da3614748f30778e6cd', 'itm_ec1704e050af0e1a5138d716efb3404",
+   "r3 rules: warm_rule 'missdecay' changed 13000 rows, new_user_item rows 10020 (0.9s)"
+  ],
+  "alt": [
+   "predict('C:/ta/night-luka/phase2/loop/night-luka/D/inputs/c6_offcat_items', batch_size=256) settings {'budget_s': 200.0, 'margin_s': 20.0, 'early_s': 60.0, 'early_every_s': 2.0, 'k_model': 50, 'k_pop'"
+  ],
+  "n_alt_items": 6896,
+  "diff_vs_base": 11830,
+  "new_rows": 10020
+ },
+ {
+  "case": "c6_offcat_items",
+  "cfg": "R3A",
+  "rows": 75000,
+  "exp": 75000,
+  "dup": 0,
+  "missing": 0,
+  "offcat": 0,
+  "invalid": 0,
+  "invalid_novalid": 0,
+  "wall": 21.4,
+  "chk_wall": 22.6,
+  "chk_ok": true,
+  "bang": [],
+  "tb": false,
+  "r3": [
+   "r3 new_user_item: top previous-round items ['itm_26ec3536f5917e5e62dce7312387e0d5', 'itm_034de95054a99da3614748f30778e6cd', 'itm_ec1704e050af0e1a5138d716efb3404",
+   "r3 rules: warm_rule 'missdecay' changed 13000 rows, new_user_item rows 10020 (0.9s)"
+  ],
+  "alt": [
+   "done: 75000 rows, model-scored 75000, picks {'model': 75000, 'next_best': 0, 'fallback': 0, 'rescan': 0, 'none_valid': 0, 'dup_skipped': 0}, reoffer_recent rows 70276 (model path) + 0 (fallback path),"
+  ],
+  "n_alt_items": 6896,
+  "diff_vs_base": 12077,
+  "new_rows": 10020
+ },
+ {
+  "case": "c7_r3scale",
+  "cfg": "R3",
+  "rows": 75000,
+  "exp": 75000,
+  "dup": 0,
+  "missing": 0,
+  "offcat": 0,
+  "invalid": 0,
+  "invalid_novalid": 0,
+  "wall": 30.1,
+  "chk_wall": 30.5,
+  "chk_ok": true,
+  "bang": [],
+  "tb": false,
+  "r3": [
+   "r3 new_user_item: top previous-round items ['itm_26ec3536f5917e5e62dce7312387e0d5', 'itm_034de95054a99da3614748f30778e6cd', 'itm_ec1704e050af0e1a5138d716efb3404",
+   "r3 rules: warm_rule 'missdecay' changed 12660 rows, new_user_item rows 10020 (2.2s)"
+  ],
+  "alt": [
+   "predict('C:/ta/night-luka/phase2/loop/night-luka/D/inputs/c7_r3scale', batch_size=256) settings {'budget_s': 200.0, 'margin_s': 20.0, 'early_s': 60.0, 'early_every_s': 2.0, 'k_model': 50, 'k_pop': 10,"
+  ],
+  "n_alt_items": 6261,
+  "diff_vs_base": 0,
+  "new_rows": 10020
+ },
+ {
+  "case": "c7_r3scale",
+  "cfg": "R3A",
+  "rows": 75000,
+  "exp": 75000,
+  "dup": 0,
+  "missing": 0,
+  "offcat": 0,
+  "invalid": 0,
+  "invalid_novalid": 0,
+  "wall": 27.2,
+  "chk_wall": 26.1,
+  "chk_ok": true,
+  "bang": [],
+  "tb": false,
+  "r3": [
+   "r3 new_user_item: top previous-round items ['itm_26ec3536f5917e5e62dce7312387e0d5', 'itm_034de95054a99da3614748f30778e6cd', 'itm_ec1704e050af0e1a5138d716efb3404",
+   "r3 rules: warm_rule 'missdecay' changed 12660 rows, new_user_item rows 10020 (2.0s)"
+  ],
+  "alt": [
+   "done: 75000 rows, model-scored 75000, picks {'model': 75000, 'next_best': 0, 'fallback': 0, 'rescan': 0, 'none_valid': 0, 'dup_skipped': 0}, reoffer_recent rows 71630 (model path) + 0 (fallback path),"
+  ],
+  "n_alt_items": 6261,
+  "diff_vs_base": 0,
+  "new_rows": 10020
+ },
+ {
+  "case": "c8_alt_offcat",
+  "cfg": "R3",
+  "rows": 75000,
+  "exp": 75000,
+  "dup": 0,
+  "missing": 0,
+  "offcat": 0,
+  "invalid": 0,
+  "invalid_novalid": 0,
+  "wall": 22.6,
+  "chk_wall": 21.6,
+  "chk_ok": true,
+  "bang": [],
+  "tb": false,
+  "r3": [
+   "r3 new_user_item: top previous-round items ['itm_26ec3536f5917e5e62dce7312387e0d5', 'itm_034de95054a99da3614748f30778e6cd', 'itm_c3cccd873a08aaa66149ec12de77d82",
+   "r3 rules: warm_rule 'missdecay' changed 12750 rows, new_user_item rows 10020 (0.9s)"
+  ],
+  "alt": [
+   "predict('C:/ta/night-luka/phase2/loop/night-luka/D/inputs/c8_alt_offcat', batch_size=256) settings {'budget_s': 200.0, 'margin_s': 20.0, 'early_s': 60.0, 'early_every_s': 2.0, 'k_model': 50, 'k_pop': "
+  ],
+  "n_alt_items": 0,
+  "diff_vs_base": 6261,
+  "new_rows": 10020
+ },
+ {
+  "case": "c8_alt_offcat",
+  "cfg": "R3A",
+  "rows": 75000,
+  "exp": 75000,
+  "dup": 0,
+  "missing": 0,
+  "offcat": 0,
+  "invalid": 0,
+  "invalid_novalid": 0,
+  "wall": 21.5,
+  "chk_wall": 22.5,
+  "chk_ok": true,
+  "bang": [],
+  "tb": false,
+  "r3": [
+   "r3 new_user_item: top previous-round items ['itm_26ec3536f5917e5e62dce7312387e0d5', 'itm_034de95054a99da3614748f30778e6cd', 'itm_c3cccd873a08aaa66149ec12de77d82",
+   "r3 rules: warm_rule 'missdecay' changed 12750 rows, new_user_item rows 10020 (0.8s)"
+  ],
+  "alt": [
+   "done: 75000 rows, model-scored 75000, picks {'model': 75000, 'next_best': 0, 'fallback': 0, 'rescan': 0, 'none_valid': 0, 'dup_skipped': 0}, reoffer_recent rows 71190 (model path) + 0 (fallback path),"
+  ],
+  "n_alt_items": 0,
+  "diff_vs_base": 6261,
+  "new_rows": 10020
+ }
+]

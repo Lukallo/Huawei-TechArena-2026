@@ -1,0 +1,9 @@
+x_pred rows matched 75002 / 75000, clicked 33934, new-user clicked rows 3899
+p_ref.csv                    all  50.74  new  48.70  known  51.00  diff +0.00 (SE 0.00) halves +0.00/+0.00
+p_k6_altA.csv                all  51.36  new  48.70  known  51.71  diff +0.62 (SE 0.26) halves +0.40/+0.85  <-- PASSES (>2 SE, both halves +)
+p_m0.2_d0.1_altA.csv         all  51.27  new  48.70  known  51.60  diff +0.53 (SE 0.26) halves +0.31/+0.75  <-- PASSES (>2 SE, both halves +)
+
+configs:
+  ref: {"reoffer_recent": 2, "tie_decay": 0, "warm_rule": "missdecay", "new_user_item": "prev_round"}
+  k6_altA: {"reoffer_recent": 2, "tie_decay": 0, "new_user_item": "prev_round", "warm_rule": "ratio", "warm_a": 0.0, "warm_b": 6.0, "alt_hits": ["itm_ec1704e050af0e1a5138d716efb34042", "itm_80aaf0d0c7b07f6e4f37baa26c3e94ad"]}
+  m0.2_d0.1_altA: {"reoffer_recent": 2, "tie_decay": 0, "new_user_item": "prev_round", "warm_rule": "missdecay", "warm_m": 0.2, "warm_d": 0.1, "alt_hits": ["itm_ec1704e050af0e1a5138d716efb34042", "itm_80aaf0d0c7b07f6e4f37baa26c3e94ad"]}

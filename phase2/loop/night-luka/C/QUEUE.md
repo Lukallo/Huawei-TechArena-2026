@@ -1,10 +1,7 @@
 # Area C queue
-- [done r1] Q1 day/user splits, Q1c random user split, Q2 sign-flip null, Q3 round-1 sweep, DECISION_RULE v1, score_round_v2.
-- [next] Q2b: real tie-break null. Build a config whose picks differ from ref only by a random choice among
-  equal missdecay scores (needs a scoring re-implementation; otherwise user-level mixture of two random ref/k6 mixtures).
-  Confirms the sign-flip calibration on the real correlation structure.
-- [next] Check that the combined k6+altA config is additive on round 2 (it needs a sweep run: 1 config, ~45 s).
-- [next] Horizon-aware warm rule idea (k4/m0.2 on day 0 only, ref later): oracle upper bound on round 2 is about
-  +0.45 (day-0 gains x 25 % share). This needs a solution.py change (forbidden for us), so hand it to the orchestrator
-  as an idea with a round-2-only post-hoc caveat. Don't build it.
-- [later] Dry-run the 13:00 procedure end to end on round 2 with v2 (timing).
+- [done r1] Q1/Q2/Q3, DECISION_RULE v1, score_round_v2.
+- [done r2] day-0 hybrid prereg PASS (DAY0_RULE.md), k6+altA additive, Q2b mixture null.
+- [next] Robustness of the day-0 hybrid: X as a continuous curve (6..48 h) on half 1 only, to check that 36 is not a cliff;
+  try the early-config switch on k6 with the hybrid (k6 early, ref late) vs m0.2 (already in the family, fine).
+- [next] Dry-run the 13:00 procedure on round 2 end to end (sweep cfg -> make_hybrid -> v2), with timing.
+- [idea] A smooth decay instead of a step: early m, d interpolated by hours since T0. New family; prereg needed. Low priority.

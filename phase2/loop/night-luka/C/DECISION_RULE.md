@@ -1,4 +1,4 @@
-# Round-4 config decision at ~13:00-14:00 (area C, draft v1, night 15 Nov)
+# Round-4 config decision at ~13:00-14:00 (area C, draft v2, night 15 Nov)
 
 Evidence: C/RESULTS.md (round-2 day/user splits, sign-flip null, round-1 sweep). All diffs are realised pts vs the
 config we ran in round 3 ("ref"); official-scale is about 0.75x.
@@ -24,18 +24,19 @@ config we ran in round 3 ("ref"); official-scale is about 0.75x.
 ## 2. The rule
 Keep the round-3 config unless one of these holds (check A first):
 
-**A. Pre-registered candidates (k6, miss_m0.2_d0.1, alt_hits, and their combinations).**
+**A. Pre-registered candidates (k6, miss_m0.2_d0.1, alt_hits, and their combinations; plus the day-0 hybrid
+   hyb36 = m0.2_d0.1 for rows < T0+36 h, else ref, with and without altA; see C/DAY0_RULE.md).**
 Switch if, on round-3 labels:
 - diff > **2.0 SE**,
 - both md5 user halves > 0,
-- all four day parts > 0 (d01, d234, d012, d34).
+- all four day parts >= 0, i.e. none negative (d01, d234, d012, d34). A day-0-only rule is exactly 0 on the late parts.
 
 If several pass, take the highest pooled (round-2 + round-3) diff.
 Reason: this is a single pre-registered test, not a max over the family. The single-candidate false PASS is 1.5-2.7 % (sign-flip null).
 
 **B. Anything else (a fresh round-3 winner).** Switch only if:
 - diff > **2.5 SE** (family false PASS 4-6 % over 13-19 candidates, against 17-20 % at 2 SE),
-- both halves > 0 and all four day parts > 0,
+- both halves > 0 and no day part negative,
 - **and** the same knob was not negative on round 2 (C/r2/stability.txt full-round table).
 - Prefer 3 SE (about 1 % false PASS) when the gain is < 0.3.
 
@@ -63,3 +64,15 @@ diff passes. That shape (k4, m0.2_d0.2, m0.3_d0.1 on round 2) reversed in every 
 ref; k4, k6, k8; miss m0.1_d0.2, m0.2_d0.1, m0.2_d0.05; altA, altB (recomputed from round 3); k6_altA, k6_altB;
 m0.2_d0.1_altA; plus the two sanity ablations. Not worth it (dead on round 2, no reason to move): m <= 0.05, m = 0, m0.3,
 k12, tie_decay, nu_window_days.
+
+## 5. v2 additions (area C round 2)
+- **k6 + altA is additive on round 2**: +0.62 (0.24), against k6 +0.47 and altA +0.15. m0.2_d0.1 + altA gives +0.53 (0.25).
+  This is the best config-only option (no code change).
+- **The day-0 hybrid passed its user-split prereg test**: confirm +0.47 (0.14), z 3.3, beats the shuffled control.
+  - With altA it gives +0.62 (SE 0.11, z 5.5) and no day is negative.
+  - It needs a small code change (C/DAY0_RULE.md). Build it at 13:00 from the sweep CSVs with C/r2/make_hybrid.py.
+- Order of preference if several pass on round 3:
+  1. hyb36_altA, if a code change is acceptable before 14:00;
+  2. otherwise k6_altA;
+  3. otherwise altA alone;
+  4. otherwise keep.

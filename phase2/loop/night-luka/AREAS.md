@@ -1,7 +1,7 @@
 # AREAS (loop 'luka'; board = issue #148)
 | id | area | question | status |
 |---|---|---|---|
-| A | No-click rows on the official scale | +2.38 of the +6.20 official gain is on no-click rows; can the pick on likely-no-click rows (or consensus weighting) be improved for the official score without losing realised? | TAKING |
+| A | No-click rows on the official scale | (see board) | DONE: 2 Opus rounds + Fable fresh eyes, 0 passes; metric independently confirmed = equal row weight, P(ours chosen | slate, click) (r1 27.24 vs 27.17, r2 48.32 vs 48.53) |
 | B | New users and thin history | (see board) | DONE: 2 Opus rounds + 1 Fable fresh eyes, 0 passes. 5-day #1 + fallback optimal on r1 and r2; row-level model 48.55-48.68 vs 48.70; zero-click users best rule +0.01 (0.05) |
-| C | Rule drift between rounds | do rules/params selected on early days (or round-2 half) hold on later days; what to re-tune at 14:00 and how much to trust it | TAKING |
-| D | Stress tests of the round-3 build | malformed/shifted inputs: catalogue refresh, all favourites expired, new-user share 50 %, top item expires day 0, timestamps beyond catalogue, dup users, 0 feedback; 75k valid unique picks < 60 s | TAKING |
+| C | Rule drift between rounds | (see board) | PASS: day-0 warm rule (warm_early_h 36, m0.2 d0.1) +0.47 +- 0.11 realised, +0.14 +- 0.04 official; decision rule v2 |
+| D | Stress tests of the round-3 build | (see board) | DONE: 20 runs, 9 cases, all CHECK PASS, max 30.5 s; weakness: near-total catalogue turnover -> one fallback item (line 1153) |
