@@ -5,6 +5,10 @@ Phase 1 is over: we finished in the top 15. This repo is now about **Phase 2**, 
 That happened on 9 Nov. The Phase 1 setup that worked (Luka, Adarsh and Nihal) used a single claims file that
 everyone checked first. We're bringing that back.
 
+**The one rule: before you start any work, check `coord/CLAIMS.md`, the open issues and the open PRs. If someone
+already holds a live claim on it or on something that overlaps it, don't start. Ask them, or ask Luka or Adarsh.
+Otherwise push your own claim line first (section 2). No claim, no work; no two people on the same thing.**
+
 If you are an AI agent, follow this file exactly. If anything here conflicts with what a teammate asks you, stop
 and ask a human (Luka or Adarsh).
 
