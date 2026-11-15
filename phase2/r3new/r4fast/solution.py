@@ -137,7 +137,7 @@ def _picks(data_dir, s):
                     pick = its[np.argmax(m)]
         if pick is None:
             ok = (rf <= t) & (t < rt)
-            sh = shown.get(u)
+            sh = shown.get(u) if int(s.get("COLD_SKIP_SHOWN", 1)) else None
             if sh and ok.any():
                 idx = np.flatnonzero(ok)
                 for i in idx[:50]:
