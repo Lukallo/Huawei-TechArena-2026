@@ -1,0 +1,284 @@
+===== A. never-clicker shuffle control redone (200 shuffles) =====
+shuffle mean +0.0002 sd 0.0070 (r=+0.0984, boot SE 0.0051) -> control OK; the earlier single shuffle was a 2.7-sd draw
+
+===== B. clicky: one trait or two (early burst vs steady state)? tetrad test =====
+               E1(k<3)  E2(3<=k<10)  L(k>=10,d0-1)  B(day2)
+E1(k<3)         1.0000       0.1851         0.2451   0.1890
+E2(3<=k<10)     0.1851       1.0000         0.3032   0.2338
+L(k>=10,d0-1)   0.2451       0.3032         1.0000   0.3406
+B(day2)         0.1890       0.2338         0.3406   1.0000
+tetrads r(E1,E2)r(L,B)=0.06305  r(E1,L)r(E2,B)=0.05729  r(E1,B)r(E2,L)=0.05732
+within-phase minus cross-phase tetrad: +0.00576 +- 0.00280 (z=2.1)  [0 => single clicky trait]
+
+===== C. clicky: continuum or discrete classes? =====
+all d0-1: Gamma-Poisson continuum: shape=7.40 (CV of user rate 0.368) BIC=95368.1 ; P(0 clicks) obs 0.0279, fitted 0.0254
+   Poisson K=1 BIC=98254.1 shares [1.] rates [1.001]
+   Poisson K=2 BIC=95489.9 shares [0.708 0.292] rates [0.771 1.56 ]
+   Poisson K=3 BIC=95393.5 shares [0.225 0.658 0.117] rates [0.531 1.009 1.87 ]
+   Poisson K=4 BIC=95410.4 shares [0.159 0.349 0.363 0.128] rates [0.474 0.905 1.03  1.839]
+   Poisson K=5 BIC=95424.9 shares [0.113 0.238 0.274 0.26  0.114] rates [0.428 0.819 0.908 1.138 1.867]
+   2-way (above/below median rate): users classified at >=80% posterior: 5235 (26.2%); mean max-posterior 0.713
+   3-way (terciles): users at >=80%: 1712 (8.6%)
+     conf-high users= 3103 day-2 O/E=2.002 +- 0.032 ; frac above-median-by-day2-posterior n/a
+     conf-low  users= 2132 day-2 O/E=0.416 +- 0.018 ; frac above-median-by-day2-posterior n/a
+     unsure    users=14765 day-2 O/E=0.866 +- 0.010 ; frac above-median-by-day2-posterior n/a
+late k>=10 d0-1: Gamma-Poisson continuum: shape=2.34 (CV of user rate 0.653) BIC=71377.6 ; P(0 clicks) obs 0.2612, fitted 0.2645
+   Poisson K=1 BIC=74979.9 shares [1.] rates [1.002]
+   Poisson K=2 BIC=71542.6 shares [0.732 0.268] rates [0.619 2.051]
+   Poisson K=3 BIC=71432.9 shares [0.152 0.71  0.137] rates [0.15  0.896 2.506]
+   Poisson K=4 BIC=71426.8 shares [0.084 0.404 0.438 0.073] rates [0.143 0.553 1.267 2.895]
+   Poisson K=5 BIC=71444.1 shares [0.072 0.261 0.264 0.346 0.058] rates [0.092 0.556 0.69  1.43  3.035]
+   2-way (above/below median rate): users classified at >=80% posterior: 7679 (38.4%); mean max-posterior 0.729
+   3-way (terciles): users at >=80%: 1574 (7.9%)
+     conf-high users= 3032 day-2 O/E=1.888 +- 0.035 ; frac above-median-by-day2-posterior n/a
+     conf-low  users= 4647 day-2 O/E=0.558 +- 0.015 ; frac above-median-by-day2-posterior n/a
+     unsure    users=12321 day-2 O/E=0.935 +- 0.011 ; frac above-median-by-day2-posterior n/a
+all 3 days: Gamma-Poisson continuum: shape=5.69 (CV of user rate 0.419) BIC=101045.3 ; P(0 clicks) obs 0.0235, fitted 0.0219
+   Poisson K=1 BIC=106692.3 shares [1.] rates [1.]
+   Poisson K=2 BIC=101374.6 shares [0.715 0.285] rates [0.745 1.642]
+   Poisson K=3 BIC=101084.4 shares [0.326 0.576 0.098] rates [0.55  1.075 2.066]
+   Poisson K=4 BIC=101073.2 shares [0.164 0.413 0.367 0.056] rates [0.476 0.788 1.28  2.268]
+   Poisson K=5 BIC=101063.6 shares [0.094 0.276 0.311 0.286 0.033] rates [0.372 0.775 0.835 1.438 2.46 ]
+   2-way (above/below median rate): users classified at >=80% posterior: 7399 (37.0%); mean max-posterior 0.742
+   3-way (terciles): users at >=80%: 2449 (12.2%)
+K=3 Poisson classes on d0-1 (shares [0.225 0.658 0.117], rates [0.531 1.009 1.87 ]): users with max posterior>=0.8: 5978 (29.9%)
+   class 0 users= 2306 day-2 O/E 0.427 +- 0.020
+   class 1 users=16419 day-2 O/E 0.958 +- 0.010
+   class 2 users= 1275 day-2 O/E 2.466 +- 0.064
+
+===== D. popularity-follower: robustness =====
+log m, A=all d0-1                  n= 8779 r=+0.0981+-0.0104 partial(clickyA,clickyB,nclicksA)=+0.0991+-0.0099 halves +0.0923/+0.1041
+log m, A=late only k>=10           n= 7325 r=+0.0755+-0.0122 partial(clickyA,clickyB,nclicksA)=+0.0745+-0.0134 halves +0.0564/+0.0944
+log m, A=early only k<5            n= 8391 r=+0.0586+-0.0117 partial(clickyA,clickyB,nclicksA)=+0.0587+-0.0109 halves +0.0667/+0.0511
+rank of m in slate (0-2), A=all    n= 8779 r=+0.0700+-0.0115 partial(clickyA,clickyB,nclicksA)=+0.0701+-0.0120 halves +0.0625/+0.0778
+exposure check: per-user mean slate sd(log m), d0-1 vs d2: r=+0.0926+-0.0067 ; per-user mean log m shown: r=+0.0061+-0.0071
+homogeneous extra-exponent beta (d0-1) = 0.50 ; day 2 = 0.00  (0 = baseline p0 already right)
+2-class beta mixture: beta_lo=-1.25 (share 0.224) beta_hi=1.00 (share 0.776) ; dLL=194.1 ; BIC(2)-BIC(1)=-368.5 (negative favours 2 classes)
+users classified at >=80% posterior on d0-1: 11038 (55.2%) [hi: 10838, lo: 200]; mean max posterior 0.799
+   post_hi>=0.5           users=18483  day-2 beta=+0.25+-0.06  day-2 mean dev=+0.0079+-0.0017 (clicks 12409)
+   post_hi<0.5            users= 1517  day-2 beta=-1.00+-0.15  day-2 mean dev=-0.0404+-0.0057 (clicks 1268)
+   post_hi>=0.8           users=10838  day-2 beta=+0.25+-0.12  day-2 mean dev=+0.0144+-0.0023 (clicks 7840)
+   post_hi<=0.2           users=  200  day-2 beta=-1.50+-0.32  day-2 mean dev=-0.0686+-0.0159 (clicks 235)
+   A-stat top tercile     users= 6481  day-2 beta=+0.50+-0.09  day-2 mean dev=+0.0195+-0.0027 (clicks 4127)
+   A-stat mid tercile     users= 6480  day-2 beta=+0.25+-0.08  day-2 mean dev=+0.0079+-0.0028 (clicks 5160)
+   A-stat bottom tercile  users= 6481  day-2 beta=-0.50+-0.11  day-2 mean dev=-0.0175+-0.0033 (clicks 4285)
+
+===== E. generator features that are NOT per-user (population, within-user O/E) =====
+   event right after a clicked event  O/E(user-scaled)=0.852 +- 0.015 (events 51210)
+   gap<5min                           O/E(user-scaled)=0.931 +- 0.013 (events 196340)
+   gap 5-60min                        O/E(user-scaled)=0.963 +- 0.003 (events 1158698)
+   gap 1-2h                           O/E(user-scaled)=1.101 +- 0.010 (events 337142)
+   gap>=2h                            O/E(user-scaled)=1.210 +- 0.019 (events 107720)
+   slate n=1                          O/E(user-scaled)=1.075 +- 0.251 (events 1696)
+   slate n=2                          O/E(user-scaled)=1.032 +- 0.058 (events 14571)
+
+===== F. PICK-FLIP replay on day 2 (history = days 0-1) =====
+warm users 19442 cold 558 ; top1(by clicks)=2495 clicks d0-1=63 ; top1(by late rate) est mult 2.39
+ group ALL                            users=20000
+     cur policy pick              rate=0.0556 +- 0.0125 (shows 396)
+     R1 most-recent past click    rate=0.0576 +- 0.0111 (shows 382)
+     R-old other past clicks      rate=0.0482 +- 0.0058 (shows 1433)
+     top1 by clicks               rate=0.0153 +- 0.0061 (shows 524)
+     top20 by clicks              rate=0.0107 +- 0.0010 (shows 10351)
+     top20 by late rate           rate=0.0122 +- 0.0013 (shows 7266)
+     top1%% by other-half m       rate=0.0099 +- 0.0007 (shows 19988)
+     any never-clicked item       rate=0.0068 +- 0.0001 (shows 1993655)
+ group warm                           users=19442
+     cur policy pick              rate=0.0576 +- 0.0112 (shows 382)
+     R1 most-recent past click    rate=0.0576 +- 0.0120 (shows 382)
+     R-old other past clicks      rate=0.0482 +- 0.0054 (shows 1433)
+     top1 by clicks               rate=0.0157 +- 0.0053 (shows 510)
+     top20 by clicks              rate=0.0109 +- 0.0012 (shows 10067)
+     top20 by late rate           rate=0.0126 +- 0.0014 (shows 7061)
+     top1%% by other-half m       rate=0.0101 +- 0.0007 (shows 19436)
+     any never-clicked item       rate=0.0070 +- 0.0001 (shows 1937914)
+ group cold                           users=  558
+     cur policy pick              rate=0.0000 +- 0.0000 (shows 14)
+     top1 by clicks               rate=0.0000 +- 0.0000 (shows 14)
+     top20 by clicks              rate=0.0035 +- 0.0038 (shows 284)
+     top20 by late rate           rate=0.0000 +- 0.0000 (shows 205)
+     top1%% by other-half m       rate=0.0000 +- 0.0000 (shows 552)
+     any never-clicked item       rate=0.0019 +- 0.0002 (shows 55741)
+ group cold(0 clk)                    users=  558
+     cur policy pick              rate=0.0000 +- 0.0000 (shows 14)
+     top1 by clicks               rate=0.0000 +- 0.0000 (shows 14)
+     top20 by clicks              rate=0.0035 +- 0.0037 (shows 284)
+     top20 by late rate           rate=0.0000 +- 0.0000 (shows 205)
+     top1%% by other-half m       rate=0.0000 +- 0.0000 (shows 552)
+     any never-clicked item       rate=0.0019 +- 0.0002 (shows 55741)
+ group clicky<50%                     users= 9721
+     cur policy pick              rate=0.0341 +- 0.0131 (shows 205)
+     R1 most-recent past click    rate=0.0341 +- 0.0123 (shows 205)
+     R-old other past clicks      rate=0.0252 +- 0.0088 (shows 317)
+     top1 by clicks               rate=0.0127 +- 0.0064 (shows 237)
+     top20 by clicks              rate=0.0063 +- 0.0011 (shows 4913)
+     top20 by late rate           rate=0.0065 +- 0.0013 (shows 3389)
+     top1%% by other-half m       rate=0.0055 +- 0.0007 (shows 9566)
+     any never-clicked item       rate=0.0044 +- 0.0001 (shows 966416)
+ group clicky 50-80%                  users= 5832
+     cur policy pick              rate=0.0505 +- 0.0237 (shows 99)
+     R1 most-recent past click    rate=0.0505 +- 0.0224 (shows 99)
+     R-old other past clicks      rate=0.0462 +- 0.0089 (shows 498)
+     top1 by clicks               rate=0.0125 +- 0.0088 (shows 160)
+     top20 by clicks              rate=0.0122 +- 0.0020 (shows 3035)
+     top20 by late rate           rate=0.0145 +- 0.0025 (shows 2200)
+     top1%% by other-half m       rate=0.0107 +- 0.0013 (shows 5902)
+     any never-clicked item       rate=0.0073 +- 0.0001 (shows 582418)
+ group clicky 80-95%                  users= 2916
+     cur policy pick              rate=0.1273 +- 0.0454 (shows 55)
+     R1 most-recent past click    rate=0.1273 +- 0.0484 (shows 55)
+     R-old other past clicks      rate=0.0644 +- 0.0121 (shows 404)
+     top1 by clicks               rate=0.0241 +- 0.0168 (shows 83)
+     top20 by clicks              rate=0.0161 +- 0.0035 (shows 1616)
+     top20 by late rate           rate=0.0215 +- 0.0041 (shows 1116)
+     top1%% by other-half m       rate=0.0171 +- 0.0025 (shows 2988)
+     any never-clicked item       rate=0.0111 +- 0.0002 (shows 291008)
+ group clicky top5%                   users=  973
+     cur policy pick              rate=0.1304 +- 0.0749 (shows 23)
+     R1 most-recent past click    rate=0.1304 +- 0.0771 (shows 23)
+     R-old other past clicks      rate=0.0561 +- 0.0148 (shows 214)
+     top1 by clicks               rate=0.0333 +- 0.0352 (shows 30)
+     top20 by clicks              rate=0.0318 +- 0.0084 (shows 503)
+     top20 by late rate           rate=0.0309 +- 0.0090 (shows 356)
+     top1%% by other-half m       rate=0.0306 +- 0.0057 (shows 980)
+     any never-clicked item       rate=0.0179 +- 0.0005 (shows 98072)
+ group popfollow top tercile          users= 6481
+     cur policy pick              rate=0.0583 +- 0.0211 (shows 120)
+     R1 most-recent past click    rate=0.0583 +- 0.0222 (shows 120)
+     R-old other past clicks      rate=0.0472 +- 0.0102 (shows 424)
+     top1 by clicks               rate=0.0056 +- 0.0057 (shows 178)
+     top20 by clicks              rate=0.0099 +- 0.0018 (shows 3451)
+     top20 by late rate           rate=0.0154 +- 0.0026 (shows 2344)
+     top1%% by other-half m       rate=0.0118 +- 0.0013 (shows 6445)
+     any never-clicked item       rate=0.0063 +- 0.0001 (shows 647824)
+ group popfollow bottom tercile       users= 6481
+     cur policy pick              rate=0.0690 +- 0.0208 (shows 145)
+     R1 most-recent past click    rate=0.0690 +- 0.0212 (shows 145)
+     R-old other past clicks      rate=0.0417 +- 0.0100 (shows 432)
+     top1 by clicks               rate=0.0200 +- 0.0129 (shows 150)
+     top20 by clicks              rate=0.0099 +- 0.0017 (shows 3326)
+     top20 by late rate           rate=0.0081 +- 0.0018 (shows 2352)
+     top1%% by other-half m       rate=0.0076 +- 0.0011 (shows 6568)
+     any never-clicked item       rate=0.0066 +- 0.0001 (shows 644649)
+ group popfollow post_hi>=0.8         users=10838
+     cur policy pick              rate=0.0490 +- 0.0164 (shows 204)
+     R1 most-recent past click    rate=0.0490 +- 0.0144 (shows 204)
+     R-old other past clicks      rate=0.0494 +- 0.0074 (shows 871)
+     top1 by clicks               rate=0.0135 +- 0.0065 (shows 296)
+     top20 by clicks              rate=0.0114 +- 0.0014 (shows 5680)
+     top20 by late rate           rate=0.0150 +- 0.0019 (shows 3926)
+     top1%% by other-half m       rate=0.0116 +- 0.0010 (shows 10732)
+     any never-clicked item       rate=0.0072 +- 0.0001 (shows 1081395)
+ group popfollow-top & clicky top20%  users= 1111
+     cur policy pick              rate=0.0769 +- 0.0794 (shows 13)
+     R1 most-recent past click    rate=0.0769 +- 0.0715 (shows 13)
+     R-old other past clicks      rate=0.0698 +- 0.0210 (shows 172)
+     top1 by clicks               rate=0.0000 +- 0.0000 (shows 31)
+     top20 by clicks              rate=0.0199 +- 0.0053 (shows 603)
+     top20 by late rate           rate=0.0336 +- 0.0088 (shows 417)
+     top1%% by other-half m       rate=0.0289 +- 0.0049 (shows 1140)
+     any never-clicked item       rate=0.0121 +- 0.0004 (shows 111805)
+ group halfA(md5%2=0)                 users=10198
+     cur policy pick              rate=0.0753 +- 0.0190 (shows 186)
+     R1 most-recent past click    rate=0.0773 +- 0.0195 (shows 181)
+     R-old other past clicks      rate=0.0420 +- 0.0064 (shows 738)
+     top1 by clicks               rate=0.0112 +- 0.0061 (shows 269)
+     top20 by clicks              rate=0.0094 +- 0.0013 (shows 5202)
+     top20 by late rate           rate=0.0120 +- 0.0021 (shows 3739)
+     top1%% by other-half m       rate=0.0102 +- 0.0009 (shows 10851)
+     any never-clicked item       rate=0.0068 +- 0.0001 (shows 1016618)
+ group halfB(md5%2=1)                 users= 9802
+     cur policy pick              rate=0.0381 +- 0.0153 (shows 210)
+     R1 most-recent past click    rate=0.0398 +- 0.0136 (shows 201)
+     R-old other past clicks      rate=0.0547 +- 0.0081 (shows 695)
+     top1 by clicks               rate=0.0196 +- 0.0086 (shows 255)
+     top20 by clicks              rate=0.0120 +- 0.0014 (shows 5149)
+     top20 by late rate           rate=0.0125 +- 0.0018 (shows 3527)
+     top1%% by other-half m       rate=0.0094 +- 0.0011 (shows 9137)
+     any never-clicked item       rate=0.0068 +- 0.0001 (shows 977037)
+ --- differences vs current policy (user bootstrap) ---
+   alt=top1 by clicks         group=ALL                            all: alt-cur = -0.0403 +- 0.0121  (alt shows 524, cur shows 396)
+   alt=top1 by clicks         group=ALL                            h0: alt-cur = -0.0641 +- 0.0203  (alt shows 269, cur shows 186)
+   alt=top1 by clicks         group=ALL                            h1: alt-cur = -0.0185 +- 0.0155  (alt shows 255, cur shows 210)
+   alt=top1 by clicks         group=warm                           all: alt-cur = -0.0419 +- 0.0132  (alt shows 510, cur shows 382)
+   alt=top1 by clicks         group=warm                           h0: alt-cur = -0.0660 +- 0.0225  (alt shows 264, cur shows 181)
+   alt=top1 by clicks         group=warm                           h1: alt-cur = -0.0195 +- 0.0189  (alt shows 246, cur shows 201)
+   alt=top1 by clicks         group=cold                           all: alt-cur = +0.0000 +- 0.0000  (alt shows 14, cur shows 14)
+   alt=top1 by clicks         group=cold                           h0: alt-cur = +0.0000 +- 0.0000  (alt shows 5, cur shows 5)
+   alt=top1 by clicks         group=cold                           h1: alt-cur = +0.0000 +- 0.0000  (alt shows 9, cur shows 9)
+   alt=top1 by clicks         group=clicky top5%                   all: alt-cur = -0.0971 +- 0.0807  (alt shows 30, cur shows 23)
+   alt=top1 by clicks         group=clicky top5%                   h0: alt-cur = -0.0952 +- 0.1462  (alt shows 14, cur shows 12)
+   alt=top1 by clicks         group=clicky top5%                   h1: alt-cur = -0.0909 +- 0.0873  (alt shows 16, cur shows 11)
+   alt=top1 by clicks         group=popfollow top tercile          all: alt-cur = -0.0527 +- 0.0206  (alt shows 178, cur shows 120)
+   alt=top1 by clicks         group=popfollow top tercile          h0: alt-cur = -0.0727 +- 0.0339  (alt shows 96, cur shows 55)
+   alt=top1 by clicks         group=popfollow top tercile          h1: alt-cur = -0.0340 +- 0.0268  (alt shows 82, cur shows 65)
+   alt=top1 by clicks         group=popfollow post_hi>=0.8         all: alt-cur = -0.0355 +- 0.0182  (alt shows 296, cur shows 204)
+   alt=top1 by clicks         group=popfollow post_hi>=0.8         h0: alt-cur = -0.0518 +- 0.0256  (alt shows 143, cur shows 102)
+   alt=top1 by clicks         group=popfollow post_hi>=0.8         h1: alt-cur = -0.0196 +- 0.0230  (alt shows 153, cur shows 102)
+   alt=top1 by clicks         group=popfollow-top & clicky top20%  all: alt-cur = -0.0769 +- 0.0701  (alt shows 31, cur shows 13)
+   alt=top1 by clicks         group=popfollow-top & clicky top20%  h0: alt-cur = +0.0000 +- 0.0000  (alt shows 17, cur shows 6)
+   alt=top1 by clicks         group=popfollow-top & clicky top20%  h1: alt-cur = -0.1429 +- 0.1429  (alt shows 14, cur shows 7)
+   alt=top20 by clicks        group=ALL                            all: alt-cur = -0.0448 +- 0.0120  (alt shows 10351, cur shows 396)
+   alt=top20 by clicks        group=ALL                            h0: alt-cur = -0.0658 +- 0.0204  (alt shows 5202, cur shows 186)
+   alt=top20 by clicks        group=ALL                            h1: alt-cur = -0.0261 +- 0.0140  (alt shows 5149, cur shows 210)
+   alt=top20 by clicks        group=warm                           all: alt-cur = -0.0467 +- 0.0126  (alt shows 10067, cur shows 382)
+   alt=top20 by clicks        group=warm                           h0: alt-cur = -0.0676 +- 0.0213  (alt shows 5051, cur shows 181)
+   alt=top20 by clicks        group=warm                           h1: alt-cur = -0.0276 +- 0.0139  (alt shows 5016, cur shows 201)
+   alt=top20 by clicks        group=cold                           all: alt-cur = +0.0035 +- 0.0035  (alt shows 284, cur shows 14)
+   alt=top20 by clicks        group=cold                           h0: alt-cur = +0.0000 +- 0.0000  (alt shows 151, cur shows 5)
+   alt=top20 by clicks        group=cold                           h1: alt-cur = +0.0075 +- 0.0078  (alt shows 133, cur shows 9)
+   alt=top20 by clicks        group=clicky top5%                   all: alt-cur = -0.0986 +- 0.0784  (alt shows 503, cur shows 23)
+   alt=top20 by clicks        group=clicky top5%                   h0: alt-cur = -0.1468 +- 0.1114  (alt shows 252, cur shows 12)
+   alt=top20 by clicks        group=clicky top5%                   h1: alt-cur = -0.0471 +- 0.1012  (alt shows 251, cur shows 11)
+   alt=top20 by clicks        group=popfollow top tercile          all: alt-cur = -0.0485 +- 0.0226  (alt shows 3451, cur shows 120)
+   alt=top20 by clicks        group=popfollow top tercile          h0: alt-cur = -0.0646 +- 0.0360  (alt shows 1732, cur shows 55)
+   alt=top20 by clicks        group=popfollow top tercile          h1: alt-cur = -0.0345 +- 0.0245  (alt shows 1719, cur shows 65)
+   alt=top20 by clicks        group=popfollow post_hi>=0.8         all: alt-cur = -0.0376 +- 0.0165  (alt shows 5680, cur shows 204)
+   alt=top20 by clicks        group=popfollow post_hi>=0.8         h0: alt-cur = -0.0500 +- 0.0233  (alt shows 2842, cur shows 102)
+   alt=top20 by clicks        group=popfollow post_hi>=0.8         h1: alt-cur = -0.0251 +- 0.0204  (alt shows 2838, cur shows 102)
+   alt=top20 by clicks        group=popfollow-top & clicky top20%  all: alt-cur = -0.0570 +- 0.0708  (alt shows 603, cur shows 13)
+   alt=top20 by clicks        group=popfollow-top & clicky top20%  h0: alt-cur = +0.0159 +- 0.0079  (alt shows 314, cur shows 6)
+   alt=top20 by clicks        group=popfollow-top & clicky top20%  h1: alt-cur = -0.1186 +- 0.1436  (alt shows 289, cur shows 7)
+   alt=top20 by late rate     group=ALL                            all: alt-cur = -0.0433 +- 0.0118  (alt shows 7266, cur shows 396)
+   alt=top20 by late rate     group=ALL                            h0: alt-cur = -0.0632 +- 0.0188  (alt shows 3739, cur shows 186)
+   alt=top20 by late rate     group=ALL                            h1: alt-cur = -0.0256 +- 0.0127  (alt shows 3527, cur shows 210)
+   alt=top20 by late rate     group=warm                           all: alt-cur = -0.0450 +- 0.0112  (alt shows 7061, cur shows 382)
+   alt=top20 by late rate     group=warm                           h0: alt-cur = -0.0649 +- 0.0199  (alt shows 3617, cur shows 181)
+   alt=top20 by late rate     group=warm                           h1: alt-cur = -0.0270 +- 0.0134  (alt shows 3444, cur shows 201)
+   alt=top20 by late rate     group=cold                           all: alt-cur = +0.0000 +- 0.0000  (alt shows 205, cur shows 14)
+   alt=top20 by late rate     group=cold                           h0: alt-cur = +0.0000 +- 0.0000  (alt shows 122, cur shows 5)
+   alt=top20 by late rate     group=cold                           h1: alt-cur = +0.0000 +- 0.0000  (alt shows 83, cur shows 9)
+   alt=top20 by late rate     group=clicky top5%                   all: alt-cur = -0.0995 +- 0.0682  (alt shows 356, cur shows 23)
+   alt=top20 by late rate     group=clicky top5%                   h0: alt-cur = -0.1455 +- 0.1210  (alt shows 189, cur shows 12)
+   alt=top20 by late rate     group=clicky top5%                   h1: alt-cur = -0.0490 +- 0.0922  (alt shows 167, cur shows 11)
+   alt=top20 by late rate     group=popfollow top tercile          all: alt-cur = -0.0430 +- 0.0209  (alt shows 2344, cur shows 120)
+   alt=top20 by late rate     group=popfollow top tercile          h0: alt-cur = -0.0591 +- 0.0366  (alt shows 1247, cur shows 55)
+   alt=top20 by late rate     group=popfollow top tercile          h1: alt-cur = -0.0288 +- 0.0246  (alt shows 1097, cur shows 65)
+   alt=top20 by late rate     group=popfollow post_hi>=0.8         all: alt-cur = -0.0340 +- 0.0151  (alt shows 3926, cur shows 204)
+   alt=top20 by late rate     group=popfollow post_hi>=0.8         h0: alt-cur = -0.0456 +- 0.0210  (alt shows 2038, cur shows 102)
+   alt=top20 by late rate     group=popfollow post_hi>=0.8         h1: alt-cur = -0.0223 +- 0.0186  (alt shows 1888, cur shows 102)
+   alt=top20 by late rate     group=popfollow-top & clicky top20%  all: alt-cur = -0.0433 +- 0.0747  (alt shows 417, cur shows 13)
+   alt=top20 by late rate     group=popfollow-top & clicky top20%  h0: alt-cur = +0.0249 +- 0.0108  (alt shows 241, cur shows 6)
+   alt=top20 by late rate     group=popfollow-top & clicky top20%  h1: alt-cur = -0.0974 +- 0.1596  (alt shows 176, cur shows 7)
+   alt=top1%% by other-half m group=ALL                            all: alt-cur = -0.0457 +- 0.0120  (alt shows 19988, cur shows 396)
+   alt=top1%% by other-half m group=ALL                            h0: alt-cur = -0.0650 +- 0.0190  (alt shows 10851, cur shows 186)
+   alt=top1%% by other-half m group=ALL                            h1: alt-cur = -0.0287 +- 0.0127  (alt shows 9137, cur shows 210)
+   alt=top1%% by other-half m group=warm                           all: alt-cur = -0.0475 +- 0.0113  (alt shows 19436, cur shows 382)
+   alt=top1%% by other-half m group=warm                           h0: alt-cur = -0.0668 +- 0.0198  (alt shows 10527, cur shows 181)
+   alt=top1%% by other-half m group=warm                           h1: alt-cur = -0.0301 +- 0.0140  (alt shows 8909, cur shows 201)
+   alt=top1%% by other-half m group=cold                           all: alt-cur = +0.0000 +- 0.0000  (alt shows 552, cur shows 14)
+   alt=top1%% by other-half m group=cold                           h0: alt-cur = +0.0000 +- 0.0000  (alt shows 324, cur shows 5)
+   alt=top1%% by other-half m group=cold                           h1: alt-cur = +0.0000 +- 0.0000  (alt shows 228, cur shows 9)
+   alt=top1%% by other-half m group=clicky top5%                   all: alt-cur = -0.0998 +- 0.0696  (alt shows 980, cur shows 23)
+   alt=top1%% by other-half m group=clicky top5%                   h0: alt-cur = -0.1368 +- 0.1212  (alt shows 535, cur shows 12)
+   alt=top1%% by other-half m group=clicky top5%                   h1: alt-cur = -0.0594 +- 0.0942  (alt shows 445, cur shows 11)
+   alt=top1%% by other-half m group=popfollow top tercile          all: alt-cur = -0.0465 +- 0.0218  (alt shows 6445, cur shows 120)
+   alt=top1%% by other-half m group=popfollow top tercile          h0: alt-cur = -0.0605 +- 0.0342  (alt shows 3524, cur shows 55)
+   alt=top1%% by other-half m group=popfollow top tercile          h1: alt-cur = -0.0349 +- 0.0267  (alt shows 2921, cur shows 65)
+   alt=top1%% by other-half m group=popfollow post_hi>=0.8         all: alt-cur = -0.0375 +- 0.0148  (alt shows 10732, cur shows 204)
+   alt=top1%% by other-half m group=popfollow post_hi>=0.8         h0: alt-cur = -0.0477 +- 0.0258  (alt shows 5864, cur shows 102)
+   alt=top1%% by other-half m group=popfollow post_hi>=0.8         h1: alt-cur = -0.0271 +- 0.0195  (alt shows 4868, cur shows 102)
+   alt=top1%% by other-half m group=popfollow-top & clicky top20%  all: alt-cur = -0.0480 +- 0.0769  (alt shows 1140, cur shows 13)
+   alt=top1%% by other-half m group=popfollow-top & clicky top20%  h0: alt-cur = +0.0295 +- 0.0067  (alt shows 644, cur shows 6)
+   alt=top1%% by other-half m group=popfollow-top & clicky top20%  h1: alt-cur = -0.1146 +- 0.1362  (alt shows 496, cur shows 7)
+elapsed 47s

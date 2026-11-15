@@ -1,0 +1,16 @@
+pop-follower r (again)            +0.0981 +- 0.0101
+  partial on user mean slate-sd (A,B)            +0.0981 +- 0.0099
+  partial on sd of the clicked slates (A,B)      +0.1007 +- 0.0124
+corr(popfollow A-stat, user slate-sd A) +0.0143 ; corr(B-stat, slate-sd B) +0.0194
+user mean slate-sd(log m) A vs B          r=+0.0926 +- 0.0069
+   half 0 r=-0.0115
+   half 1 r=-0.0001
+exposure: share shown in top m decile      A vs B r=+0.0036 +- 0.0071
+exposure: share shown in bottom m decile   A vs B r=+0.0878 +- 0.0064
+exposure: mean |log m|                     A vs B r=+0.1681 +- 0.0064
+exposure: mean log m                       A vs B r=+0.0061 +- 0.0067
+exposure: mean log(item total shows)        A vs B r=-0.0004 +- 0.0067
+corr(item log shows, |log m| other half) = 0.455 ; items with <800 shows: 3654 of 7266 ; quantiles of shows [   2.   37.   95.  793. 1570. 1706.]
+repeat item shows per user: observed 8.73, expected under frequency-proportional independent sampling 8.97
+A-and-B shown-item overlap per user: observed 3.822 +- 0.014 ; expected (freq-proportional) 3.847
+P(item re-shown on day 2 | clicked on d0-1) = 0.0189 ; P(re-shown | shown not clicked) = 0.0196
