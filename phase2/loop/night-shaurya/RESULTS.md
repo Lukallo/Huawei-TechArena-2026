@@ -22,3 +22,8 @@ Row position, first session, top-two rotation, decayed favourites all lose (dLB 
 
 ## r2 E3: Q6 FAIL; independent replication of #152
 Global warm_m 0.15: days 1-3 +0.74 ± 0.23, days 4-5 +0.10 ± 0.29 (confirm FAIL), pooled +0.51 ± 0.22. Diagnostic: m 0.2 0-36 h +1.57 ± 0.34, after -0.16 ± 0.33. #152 rule vs r3 config +0.54 ± 0.11 (4.8 SE), realised 51.21. Global m vs #152 -0.04 ± 0.19. Posted on #152 and the board.
+
+## r2 Fable fresh eyes: no bomb; the calibrated table clears the probe bar (+0.89 ± 0.38, days 1-3) -> Q7 (E4 confirming on days 4-5)
+Replay bias noted again: missdecay is 99.7 % on-slate, so off-slate = loss penalises every challenger.
+
+## r2 E4: Q7 FAIL (confirm −1.43 ± 0.52); third time the day split = round clock

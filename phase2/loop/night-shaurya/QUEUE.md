@@ -57,7 +57,7 @@ Bars are the ones in BRIEF_COMMON.md. Every item: mechanism, evidence, pre-regis
 - **Code:** none needed. The config line is `"warm_m": 0.15` (the setting already exists in `luka/r3-build`).
 - **Leak:** history before the round only.
 
-## Q7 [RUNNING: E4] Calibrated table instead of missdecay's formula (Fable fresh eyes, r2/fresh/IDEAS.md)
+## Q7 [FAIL: confirm -1.43 ± 0.52; round-clock confound, nothing beyond #152] Calibrated table instead of missdecay's formula (Fable fresh eyes, r2/fresh/IDEAS.md)
 - **Mechanism:** estimate P(click | shown, c, misses, since) by counting over binned states in the history's round-1
   events, then offer the valid past click with the highest calibrated rate. This is an empirical replacement for the
   hand-set formula.

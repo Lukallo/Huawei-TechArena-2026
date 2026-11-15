@@ -100,3 +100,13 @@ folder.
   - 8.5 % of clicked rows are won by an item that is not a valid past click.
 - **Already dead in this loop:** quality × recency (−11.2), Markov next item (−11.2), Borda (−2.3), "due now" timing,
   item re-click curve, "still offered by rivals". See DEAD.md.
+
+## UPDATE after round 2 (07:45 UTC): new yardstick and split rules (override the lines above)
+- **Yardstick = #152's day-0 rule**, not the plain round-3 config: missdecay m 0.2 for warm rows with t < T0 + 36 h
+  (T0 = the min x_pred timestamp of the round), m 0.1 after. It beats the round-3 config by +0.54 ± 0.11 on round 2
+  (realised 51.21). Every candidate is compared paired against it.
+- **Splits:** do NOT select on days 1–3 and confirm on days 4–5. That split is confounded with the round clock:
+  three candidates passed days 1–3 and died on days 4–5, all through the first-36-h effect. Use **user halves**
+  (hash of user_id: half 0 = select, half 1 = confirm) over all days, and also report the 0–36 h and 36 h+ splits.
+- Morning brief already published: `coord/notes/2026-11-15_shaurya-to-team_night-loop-brief.md`. 17 ideas are dead
+  (DEAD.md).

@@ -61,3 +61,6 @@
 - r1 E2 Q5 gap growth (a = 0.3): confirm −0.20 ± 0.23, head-to-head −4.0 ± 8.1, P(gain > 0) = 0.30; the shuffled control matched it (−0.16 ± 0.16). L1's select head-to-head +12 was selection noise. Not a bet.
 - r1 L2 inertia vs variety-seeking (per-user re-click propensity): −0.11 to −2.12; loyalty-entropy gate: −7.3 to −21.3; "miss only when another favourite won": −2.5 to −3.8.
 - r2 E3 Q6 global missdecay warm_m 0.15 (all rows): pre-registered confirm (round-2 days 4–5) +0.10 ± 0.29, FAIL. Its select gain was #152's day-0 effect (0–36 h +0.93 ± 0.24; after +0.28 ± 0.25). vs #152's rule −0.04 ± 0.19: nothing beyond #152.
+- r2 Fable per-user choice model (one utility per item, no-click option, ridge prior, fitted on the user's own slates): +0.67 ± 0.33 at best, but the sign flips with the prior mean (−0.27, −0.47). Noise.
+- r2 Fable weak warm rows → last round's most-clicked item: −0.11 ± 0.06 (threshold 1.0) to −5.67 ± 0.33 (1.3).
+- r2 E4 Q7 calibrated table (Fable): confirm (days 4–5) −1.43 ± 0.52, pooled +0.04 ± 0.36; realised 50.77. All gain in the first 36 h (+2.19 ± 0.42; after −1.10 ± 0.45): the round-clock confound again; vs #152's rule −0.51 ± 0.33. Lesson: on round 2, select on days 1–3 / confirm on 4–5 is confounded with the round clock; use user halves.
