@@ -8,7 +8,7 @@
 - **Anchors (r0, exact):** emulation T=4 93.06 / 53.69; round-3 config 50.74 on round-2 labels (warm 44.79 / new 5.60 / no-valid 0.36). Harness: r0/analyst/score_warm.py. The emulation ranks warm rules backwards: decide on round 2.
   - Emulation T=4: on-slate 93.06 / LB 53.69.
   - Round-3 config (missdecay) on the round-2 labels: 50.74 realised / 55.19 official.
-- **Agents running:** analyst R0 (Opus), E1 on Q1–Q3 (Opus), E2 on Q4+Q5 (Opus). Next free slot: a bomb finder (Opus).
+- **Agents running (round 1, 02:08):** E2 on Q4+Q5 (Opus), L2 lever finder: choosing among on-slate favourites (Opus), B1 bomb finder: big structural gain on warm rows (Opus).
 - **Queue:** Q1–Q3 RUNNING (E1), Q4+Q5 RUNNING (E2). Note the round-2 LB status-quo bias (74.4 % of missdecay picks = our submitted r2 item).
 - **Heartbeat cron:** 7,27,47 * * * * (session job 6d13b263).
 - **Keep-awake:** PID 57828 (hidden powershell, SetThreadExecutionState every 50 s); laptop on AC since ~01:44
