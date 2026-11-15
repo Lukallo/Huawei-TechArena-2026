@@ -8,6 +8,7 @@ rows of days >= d+1 (cut-(d+1) input: history < day d+1). Base = L1 picks (r4fas
 import sys, os, json
 import numpy as np, pandas as pd
 import picker as P
+BASE = os.environ.get("PICKER_BASE", "L1")   # base rule: L1 (default) or MDE (amendment 1)
 
 FEATS = ["is_past", "is_base", "n_clk", "h_since_clk", "reclicked", "shows_since", "ui_shows", "n_valid_past",
          "h_since_u_event", "h_valid_left", "h_round", "row_j", "pop_rank",
@@ -33,11 +34,11 @@ def path(root, pre, d):
 
 def tables(root, pre, days, lab):
     for d in map(int, days.split(",")):
-        p = path(root, pre, d); P.table(p, os.path.join(p, "L1.csv"), os.path.join(p, "t.parquet"), lab)
+        p = path(root, pre, d); P.table(p, os.path.join(p, f"{BASE}.csv"), os.path.join(p, "t.parquet" if BASE == "L1" else f"t_{BASE}.parquet"), lab)
 
 
 def load(root, pre, d, train):
-    T = scale_free(pd.read_parquet(os.path.join(path(root, pre, d), "t.parquet")))
+    T = scale_free(pd.read_parquet(os.path.join(path(root, pre, d), "t.parquet" if BASE == "L1" else f"t_{BASE}.parquet")))
     W0 = json.load(open(os.path.join(path(root, pre, d), "round_config.json")))["window"][0]
     return T[T.timestamp < W0 + 86400] if train else T
 

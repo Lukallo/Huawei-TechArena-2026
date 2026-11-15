@@ -15,5 +15,15 @@ bootstrap, `picker.h2h`).
 **PASS iff** (Luka's D1a adapted to pairs): z >= 2 on >= 2 of the 3 round-3 pairs, both user halves > 0 there, n >= 300,
 no pair with z <= -1, and warm overrides <= 10 % on every pair. Otherwise DEAD. PASS is a report to Luka, not a switch.
 
+## Amendment 1 (2026-11-15 12:24 UTC, after the round-2 runs, before any round-3 label exists here)
+Round 2, base L1 (`select_r2.out`): tau 0.2 → +0.467 (z 10.3) / +0.285 (z 7.1) / +0.241 (z 5.0), overrides 1-4 %.
+But that picker LOSES to Luka's MDE rule on every round-2 pair (`vs_mde_r2.out`): −0.070 (z −5.7) / −0.028 (−2.0) /
+−0.060 (−3.5). So a picker over L1 is only useful if Luka ships L1. Added a second variant, **base = MDE** (`PICKER_BASE=MDE`,
+same code, the base pick swapped; r4fast with Luka's MDE config from cands.json): selection by the same rule gives
+**tau 0.1** (`select_r2_mde.out`): +0.132 (z 3.2) / +0.176 (z 4.0) / +0.090 (z 1.7), overrides 3.4-6.3 %, n 537 / 380 / 201.
+
+**Blind round-3 run (frozen):** both variants, L1 base at tau 0.2 and MDE base at tau 0.1, each judged by the PASS rule
+above against its own base. The one that matters is the variant whose base Luka's decide.py selects; I report both.
+
 ## Result
 (filled after the runs)

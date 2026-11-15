@@ -1,0 +1,13 @@
+  r2 pair 1->2 tau 0.02 overrides 26.42% (warm 24.82%)  {"n": 4015, "diff": 0.1489, "se": 0.0144, "z": 10.3688, "hA": 0.1939, "hB": 0.1065, "gain_rows": 598.0}
+  r2 pair 1->2 tau 0.05 overrides 14.67% (warm 15.52%)  {"n": 2676, "diff": 0.1809, "se": 0.0175, "z": 10.3398, "hA": 0.2308, "hB": 0.1309, "gain_rows": 484.0}
+  r2 pair 1->2 tau 0.1  overrides  6.64% (warm  7.04%)  {"n": 1295, "diff": 0.2556, "se": 0.024, "z": 10.6647, "hA": 0.3043, "hB": 0.2038, "gain_rows": 331.0}
+  r2 pair 1->2 tau 0.2  overrides  1.07% (warm  1.13%)  {"n": 274, "diff": 0.4672, "se": 0.0453, "z": 10.3086, "hA": 0.5177, "hB": 0.4135, "gain_rows": 128.0}
+  r2 pair 2->3 tau 0.02 overrides 23.61% (warm 24.51%)  {"n": 2508, "diff": 0.1471, "se": 0.0162, "z": 9.0583, "hA": 0.1719, "hB": 0.1227, "gain_rows": 369.0}
+  r2 pair 2->3 tau 0.05 overrides 16.43% (warm 17.27%)  {"n": 1792, "diff": 0.1769, "se": 0.0196, "z": 9.0406, "hA": 0.1973, "hB": 0.1567, "gain_rows": 317.0}
+  r2 pair 2->3 tau 0.1  overrides  9.15% (warm  9.61%)  {"n": 1071, "diff": 0.2232, "se": 0.0253, "z": 8.8215, "hA": 0.256, "hB": 0.1898, "gain_rows": 239.0}
+  r2 pair 2->3 tau 0.2  overrides  2.40% (warm  2.52%)  {"n": 410, "diff": 0.2854, "se": 0.0401, "z": 7.1178, "hA": 0.3137, "hB": 0.2573, "gain_rows": 117.0}
+  r2 pair 3->4 tau 0.02 overrides 26.41% (warm 27.74%)  {"n": 1318, "diff": 0.1282, "se": 0.0206, "z": 6.2187, "hA": 0.1803, "hB": 0.0777, "gain_rows": 169.0}
+  r2 pair 3->4 tau 0.05 overrides 19.79% (warm 20.92%)  {"n": 983, "diff": 0.1516, "se": 0.0248, "z": 6.1219, "hA": 0.2087, "hB": 0.0905, "gain_rows": 149.0}
+  r2 pair 3->4 tau 0.1  overrides 12.86% (warm 13.59%)  {"n": 629, "diff": 0.1717, "se": 0.0318, "z": 5.404, "hA": 0.244, "hB": 0.0909, "gain_rows": 108.0}
+  r2 pair 3->4 tau 0.2  overrides  3.92% (warm  4.14%)  {"n": 253, "diff": 0.2411, "se": 0.0483, "z": 4.9901, "hA": 0.3356, "hB": 0.1121, "gain_rows": 61.0}
+tau (PREREG: max summed gain among taus with diff > 0 and warm overrides <= 10 % on every pair): 0.2
