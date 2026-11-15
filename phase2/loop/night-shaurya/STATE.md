@@ -1,11 +1,11 @@
 # STATE: night loop shaurya (the orchestrator rewrites this every round and re-reads it at every heartbeat)
 
-- **Last update:** 2026-11-15 01:55 UTC (L1 done: 0 at the probe bar; Q5 queued as a bet check; E2 spawned)
-- **Round:** 0 (anchor + warm-row error map)
-- **Dry counter:** 0
+- **Last update:** 2026-11-15 02:05 UTC (round 0 done; round 1 spawning)
+- **Round:** 1 (area: warm rows. Question = choosing among several on-slate favourites, the 21.65-pt error-map row)
+- **Dry counter:** 1 (round 0: nothing at the probe bar; Q5 bet check only)
 - **Fable:** allowed on the §6 triggers (Shaurya said yes). Fresh-eyes rounds due at 4 and 8, or after 2 dry rounds.
 - **Area:** warm rows, literature angle (TAKING posted on board #148)
-- **Anchors:** to be reproduced in round 0.
+- **Anchors (r0, exact):** emulation T=4 93.06 / 53.69; round-3 config 50.74 on round-2 labels (warm 44.79 / new 5.60 / no-valid 0.36). Harness: r0/analyst/score_warm.py. The emulation ranks warm rules backwards: decide on round 2.
   - Emulation T=4: on-slate 93.06 / LB 53.69.
   - Round-3 config (missdecay) on the round-2 labels: 50.74 realised / 55.19 official.
 - **Agents running:** analyst R0 (Opus), E1 on Q1–Q3 (Opus), E2 on Q4+Q5 (Opus). Next free slot: a bomb finder (Opus).

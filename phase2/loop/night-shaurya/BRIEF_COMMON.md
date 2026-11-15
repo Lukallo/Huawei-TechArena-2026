@@ -78,3 +78,25 @@
 ## Report (to the orchestrator)
 At most 15 lines: what you did, numbers with SEs, PASS/FAIL against the bar, and file paths. Details stay in your
 folder.
+
+## UPDATE after round 0 (02:05 UTC): read this; it overrides the harness/metric lines above
+- **Use the validated scorer:** `import sys; sys.path.insert(0, r"C:/ta/night-shaurya/phase2/loop/night-shaurya/r0/analyst"); import score_warm as sw`.
+  - `sw.score(pick)` with `pick(h, ts, valid) -> item or None`; None keeps missdecay's pick.
+  - `h.stats`: per item, clicks, displays, displays since the last click, last-click time and event index.
+  - `h.events`: the raw history.
+  - Returns LB, on-slate, dLB ± SE and head-to-head ± SE for days 1–3 / 4–5 / pooled. It loads in about 10 s, then
+    takes about 1 s per call.
+  - `sw.total_realised(pick)` gives the whole-round score. It reproduces the round-3 config's **50.74 exactly** (warm
+    44.79, new users 5.60, known users without a valid past click 0.36).
+- **Decide warm rules on the round-2 labels.** The emulation ranks them BACKWARDS: missdecay is −4.2 vs most-clicked
+  there but +4.88 ± 0.44 LB on round 2. Round-1 slates rarely hold picks the field doesn't share. Report the
+  emulation, but don't decide on it.
+- **Status-quo bias on round 2:** 74.4 % of missdecay's picks equal our submitted round-2 item, which is on every
+  labelled slate. Always report the head-to-head on rows where both picks are on the slate.
+- **Error map** (`ERRORMAP.md` in the loop folder): warm hit 51.92 vs an oracle (a valid past click won) of 90.11.
+  - The biggest loss: rows with **≥ 3 of the user's valid past clicks on the slate**, 36.4 % of clicked rows, hit
+    32.4 vs 91.9. A uniform pick among them gets 27.2. This row is worth 21.65 points.
+  - Ties at the top score lose 10.47 (another loop holds ties).
+  - 8.5 % of clicked rows are won by an item that is not a valid past click.
+- **Already dead in this loop:** quality × recency (−11.2), Markov next item (−11.2), Borda (−2.3), "due now" timing,
+  item re-click curve, "still offered by rivals". See DEAD.md.

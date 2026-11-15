@@ -49,3 +49,7 @@
 - r0 L1 "due now" / overdue score (time since last click ÷ the user's usual gap; Kapoor et al. 2015): dLB −0.11 ± 0.10 to −2.65 ± 0.36 vs missdecay (round-2 days 1–3), head-to-head below in every setting. Clock adds nothing once the exposure count is fixed (agrees with research2).
 - r0 L1 item re-click curve (share of OTHER users who re-click the item): −1.57 ± 0.41 to −3.51 ± 0.50, head-to-head 30.4 vs 31.5 at best. Also weakens Q1's item term.
 - r0 L1 "still offered by rivals" (share of the user's last-round events showing the item): −1.68 ± 0.26 to −5.83 ± 0.46, head-to-head ~20 vs 40. The most-shown items are the ones the user keeps ignoring.
+- r0 E1 Q1 quality × recency repeat consumption (Benson/Anderson; q Beta-smoothed, f(k) estimated): dLB −11.24 ± 0.58 vs missdecay on round 2 (select −10.49, confirm −12.52), head-to-head 1896/3181. Real q beats shuffled q by +2.4 (item quality has a little signal) but recency × q loses badly to missdecay's counts.
+- r0 E1 Q2 first-order Markov next item: −11.21 ± 0.54; never-clicked successors (19.8 % of picks) are on the slate 0.48 % of the time. Dead for warm rows.
+- r0 E1 Q3 Borda aggregation (c, missdecay score, recency): −2.32 ± 0.30, head-to-head 710/1396.
+- Method (r0 analyst + E1): the emulation (T=3/T=4) ranks warm rules BACKWARDS vs round 2 (missdecay −4.2 there, +4.88 ± 0.44 on round 2): round-1 slates rarely hold picks the field doesn't share. Decide warm rules on round 2.

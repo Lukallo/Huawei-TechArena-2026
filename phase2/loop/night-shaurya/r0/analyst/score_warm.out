@@ -1,0 +1,13 @@
+x_pred rows matched 75002 clicked 33934 warm 29271
+missdecay total reproduction: {'total': np.float64(50.74), 'n': 33934, 'warm_n': 29271, 'warm_hit': np.float64(51.922), 'warm_pts': np.float64(44.787), 'new_n': 3899, 'new_hit': np.float64(48.705), 'new_pts': np.float64(5.596), 'known_cold_n': 764, 'known_cold_hit': np.float64(15.838), 'known_cold_pts': np.float64(0.357)}
+mostclicked total: {'total': np.float64(46.534), 'n': 33934, 'warm_n': 29271, 'warm_hit': np.float64(47.047), 'warm_pts': np.float64(40.582), 'new_n': 3899, 'new_hit': np.float64(48.705), 'new_pts': np.float64(5.596), 'known_cold_n': 764, 'known_cold_hit': np.float64(15.838), 'known_cold_pts': np.float64(0.357)}
+mostclicked vs missdecay (warm rows):
+                 rows   users  differ  onslate  onslate_ref  os_score      LB  LB_ref    dLB   seLB       z   h2h_n   h2h_d  se_h2h
+select d1-3   18521.0  3990.0  22.115    100.0       99.725    45.905  45.905  50.786 -4.881  0.433 -11.268  4045.0 -22.621   1.782
+confirm d4-5  10750.0  3450.0  24.205    100.0       99.926    49.014  49.014  53.879 -4.865  0.606  -8.031  2594.0 -20.200   2.403
+pooled        29271.0  4086.0  22.883    100.0       99.798    47.047  47.047  51.922 -4.875  0.442 -11.026  6639.0 -21.675   1.768
+missdecay vs itself:
+                 rows   users  differ  onslate  onslate_ref  os_score      LB  LB_ref  dLB  seLB    z  h2h_n  h2h_d  se_h2h
+select d1-3   18521.0  3990.0     0.0   99.725       99.725    50.926  50.786  50.786  0.0   0.0  0.0    0.0    0.0     0.0
+confirm d4-5  10750.0  3450.0     0.0   99.926       99.926    53.919  53.879  53.879  0.0   0.0  0.0    0.0    0.0     0.0
+pooled        29271.0  4086.0     0.0   99.798       99.798    52.027  51.922  51.922  0.0   0.0  0.0    0.0    0.0     0.0

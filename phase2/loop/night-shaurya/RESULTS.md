@@ -4,3 +4,9 @@
 
 ## r0 lever finder (L1), 01:5x UTC: 0 of 3 hypotheses reach the probe bar
 Baseline reproduced: missdecay LB 50.79 on 18,521 warm rows (on-slate 99.72 %); 74.4 % of its picks = our submitted r2 item (LB bias toward the status quo). Gap growth +0.22 ± 0.18 (head-to-head 39.1 vs 27.2, n 552) -> Q5 as a bet check; due-now, item re-click curve, rival-still-offering DEAD. 19 variants; random control -2.53 ± 0.33. Details: r0/lever/IDEAS.md.
+
+## r0 analyst: anchors exact; warm-row error map
+Emulation T=4: 93.06 / 53.69 (exact). Round-3 config on round-2 labels: **50.74 exact** = warm 44.79 (29,271 rows, hit 51.92) + new users 5.60 (prev_round, hit 48.70) + known users without a valid past click 0.36 (764 rows, r2riv picks). Shared scorer `r0/analyst/score_warm.py`. Error map (ERRORMAP.md): warm hit 51.92 vs oracle 90.11; the biggest row is "≥ 3 of the user's valid past clicks on the slate" (36.4 % of clicked rows, hit 32.4 vs 91.9; a uniform pick gets 27.2) = 21.65 points; ties 10.47 (Mithil's area); 8.5 % of clicked rows are won by a non-past item. The emulation ranks missdecay backwards (−4.2 vs most-clicked; round 2 +4.88): decide warm rules on round 2.
+
+## r0 E1: Q1–Q3 all FAIL on round 2 (head-to-head negative too, so not an off-slate artefact)
+Q1 repeatq −11.24 ± 0.58; Q2 markov −11.21 ± 0.54; Q3 borda −2.32 ± 0.30 (pooled warm-row points; select and confirm agree). Controls all worse still. 6 variants. No code built.
