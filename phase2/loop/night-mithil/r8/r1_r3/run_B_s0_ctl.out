@@ -1,0 +1,14 @@
+user subsample 40% by crc32(user_id): 7,984 of 20,000 users
+split B seed 0 control True: 1,589,151 rows, 531,681 events, built in 6s
+  fit events 265,816, test one-click slates 6,293, users 3,798
+[offer] window regime: short (span 1.00 d < 4 d): user-fold state, GBDT rows after the first 10%, early-stop = last 25%; state from 16,046 clicks (mean per fold in the short regime)
+[offer] GBDT rows 714,483 (train 515,737 / early-stop 198,746), positive 0.028, classes ['skip', 'play'], features 15 (11s)
+[offer] gbdt_objective=lambdarank: rank groups train 17,751 (53,129 rows), early-stop 2,077 (6,219 rows)
+/usr/local/lib/python3.13/site-packages/lightgbm/basic.py:2515: UserWarning: Overriding the parameters from Reference Dataset.
+  _log_warning("Overriding the parameters from Reference Dataset.")
+[gbdt] lgb on cpu: best_iter 57 in 4s
+[offer] new-item scorer weights new_pop=+0.41 new_ctr=+0.23 new_aff=+0.35 new_coplay=+0.02 new_support=-0.62 bias=-3.61
+[offer] fit done in 18s; lgb best_iter 57
+  on       within-slate AUC 0.5015 slate_acc 0.3355 trees 57 (18s) regime short (span 1.00 d < 4 d): user-fold sta
+  total 49s
+MT elapsed 56.2s peak_rss 6.30 GB rc 0

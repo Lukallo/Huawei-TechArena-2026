@@ -1,0 +1,26 @@
+user subsample 40% by crc32(user_id): 7,984 of 20,000 users
+split A seed 0 control False: 2,386,913 rows, 798,362 events, built in 8s
+  fit events 531,681, test one-click slates 5,499, users 3,552
+[offer] window regime: short (span 2.00 d < 4 d): user-fold state, GBDT rows after the first 10%, early-stop = last 25%; state from 19,194 clicks (mean per fold in the short regime)
+[offer] GBDT rows 1,430,044 (train 1,032,709 / early-stop 397,335), positive 0.013, classes ['skip', 'play'], features 15 (38s)
+/usr/local/lib/python3.13/site-packages/lightgbm/basic.py:2515: UserWarning: Overriding the parameters from Reference Dataset.
+  _log_warning("Overriding the parameters from Reference Dataset.")
+[200]	valid_0's auc: 0.660545
+[gbdt] lgb on cpu: best_iter 145 in 25s
+[offer] new-item scorer weights new_pop=+0.02 new_ctr=+0.22 new_aff=+0.54 new_coplay=-0.02 new_support=-0.19 bias=-4.42
+[offer] fit done in 69s; lgb best_iter 145
+  default  within-slate AUC 0.5707 slate_acc 0.4081 trees 145 (70s) regime short (span 2.00 d < 4 d): user-fold sta
+[offer] window regime: short (span 2.00 d < 4 d): user-fold state, GBDT rows after the first 10%, early-stop = last 25%; state from 19,194 clicks (mean per fold in the short regime)
+[offer] GBDT rows 1,430,044 (train 1,032,709 / early-stop 397,335), positive 0.013, classes ['skip', 'play'], features 15 (41s)
+[offer] gbdt_objective=lambdarank: rank groups train 16,136 (48,287 rows), early-stop 3,009 (9,014 rows)
+[gbdt] lgb on cpu: best_iter 50 in 1s
+[offer] new-item scorer weights new_pop=+0.02 new_ctr=+0.22 new_aff=+0.54 new_coplay=-0.02 new_support=-0.19 bias=-4.42
+[offer] fit done in 45s; lgb best_iter 50
+  on       within-slate AUC 0.5722 slate_acc 0.4070 trees 50 (47s) regime short (span 2.00 d < 4 d): user-fold sta
+  ctr      within-slate AUC 0.5740 slate_acc 0.4072
+  on - default AUC       +0.0015 +- 0.0044 (z +0.34)
+  on - ctr     AUC       -0.0018 +- 0.0040 (z -0.45)
+  on - default slate_acc -0.0011 +- 0.0064 (z -0.17)
+  on - ctr     slate_acc -0.0002 +- 0.0057 (z -0.03)
+  total 176s
+MT elapsed 199.4s peak_rss 13.09 GB rc 0

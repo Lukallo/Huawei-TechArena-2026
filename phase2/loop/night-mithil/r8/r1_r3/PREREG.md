@@ -20,4 +20,17 @@ in round 3; it informs round 4 only if lane A comes back.
 both permuted-id controls < 0.52. Otherwise DEAD. If PASS: score on `phase2/r3new/h3/harness3.py` against the rolling anchor.
 
 ## Result
-(filled after the runs)
+Runs 11:27-11:40 UTC, all rc 0 (peak RSS 13.1 GB split A, 6.3 GB split B). Logs `run_*.out`, arrays `res_*.npz`.
+
+| cell | default AUC (trees) | lambdarank AUC (trees) | CTR AUC | lambdarank - default AUC | lambdarank - CTR AUC |
+|---|---|---|---|---|---|
+| A s0 | 0.5707 (145) | 0.5722 (50) | 0.5740 | +0.0015 +- 0.0044 (z +0.34) | -0.0018 +- 0.0040 |
+| B s0 | 0.5573 (262) | 0.5702 (16) | 0.5741 | +0.0129 +- 0.0043 (z +2.98) | -0.0039 +- 0.0032 |
+| A s1 | 0.5711 (95) | 0.5676 (2) | 0.5740 | -0.0035 +- 0.0044 (z -0.79) | -0.0064 +- 0.0040 |
+| B s1 | 0.5632 (190) | 0.5706 (5) | 0.5741 | +0.0074 +- 0.0037 (z +2.00) | -0.0035 +- 0.0031 |
+
+Controls (lambdarank, permuted training ids): A 0.4910, B 0.5015 (both < 0.52, clean).
+
+**DEAD** by the pre-registered rule: split A seed 0 z +0.34 (< 2) and split A seed 1 negative. The B gain repeats the
+short_fixed pattern (r7): on a 1-day fit the binary default is the weak arm. lambdarank early-stops at 2-50 trees, and
+**no arm beats smoothed CTR on any cell** (lambdarank - CTR is -0.002 to -0.006). Harness3 not run (only on PASS).
