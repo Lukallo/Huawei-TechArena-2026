@@ -45,3 +45,5 @@
   item fd22a); v2 rising shows +0.041 +- 0.031; v3 rival blanket offers -0.006; random-tail controls -0.035 / -0.027 / -0.003 (not clean).
 - Deliverable: r5/hitlist/derive_hits_r4.py ROUND_INPUT --variant base|v1 (~10 s, prints the "alt_hits": [...] fragment; NOT OK ->
   ship without alt_hits). Recommend base for round 4; v1 is an optional +0.05 bet. 75,000 / 0 dup / 0 invalid on every offer file.
+## FAIL: round 3, VENUE_SHORT_FIXED=100 vs lane A default (r7/shortfixed, pre-registered 7a6b68b)
+- Split B (1-day fit): +0.0154 (z 4.0) / +0.0106 (z 3.1); split A (2-day fit): -0.0015 / -0.0025. Controls 0.501. Lane A ≈ smoothed CTR on round 3.
