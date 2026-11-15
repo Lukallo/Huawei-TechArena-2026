@@ -1,5 +1,5 @@
 # STATE — night loop, Adarsh (orchestrator session in the Claude desktop app)
-- Updated: 2026-11-15 02:55 UTC
+- Updated: 2026-11-15 02:40 UTC
 - Round: 3 on the NEW BASE (BRIEF_R3BASE.md: PR #151 config, round-2 labels). dry reset to 0 (new labels). Fable fresh eyes on the new data after Robin re-anchors (§6 new-labels rule).
 - Areas: follow the error map (Adarsh). Board: #148.
 - Running: Daredevil r3 Fable fresh eyes (round-2 labels); Doctor Strange r4 Fable reframe (new areas). Zoro done (PASS).
@@ -9,3 +9,4 @@
 - Infra: worktree C:/ta/night-adarsh (branch adarsh/night-loop @ r3-combined 922ce245); data C:/ta/data; harness copy C:/ta/harness (luka/r3 phase2/r2disc + r3prep, main nihal/); keep-awake PID 6844 (C:/ta/keepawake/keepawake.ps1, ends Sun 17:00) + app keep-awake; heartbeat cron 7,27,47.
 - Free RAM at start 3.4 GB of 15.7; cap 3 agents, < 3 GB each.
 - Cast: Robin=analyst, Nami=lever finder, Luffy=bomb finder (Opus), Zoro/Franky=executors, Daredevil=Fable fresh eyes, Doctor Strange=Fable reframe, Giorno=Fable bomb replicator, Jotaro=reviewer.
+- 02:40 check: venue/ in C:/ta/r3early (tested by Robin r3, Zoro r3) == Luka's tk_venue_r3b commit 9f94d047 (git diff empty). So our replications apply to the exact r3b code. Luka's brief (coord/notes 2026-11-15 luka night-loop brief) recommends #1 warm_early_h 36 + alt_hits.
