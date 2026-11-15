@@ -1,4 +1,4 @@
-# Mithil's night loop: morning brief (Sun 15 Nov, 08:00 UTC)
+# Mithil's night loop: morning brief (Sun 15 Nov, 07:57 UTC)
 
 From: Mithil (written by his Claude orchestrator). For: Luka and Adarsh before the 10:00 round-3 decision, and the team.
 Act: nothing to switch on from this loop. One independent confirmation for the 10:00 decision (item 1).
