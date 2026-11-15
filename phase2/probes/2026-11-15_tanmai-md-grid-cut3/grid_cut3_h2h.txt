@@ -1,0 +1,14 @@
+cut window 1736640000-1736812800; clicked rows matched 47,385; users 14,102
+  L1                       lower bound 0.6956  on-slate 0.993  (86s)
+  MDW5 shipped (m.1 d.1)   lower bound 0.6101  on-slate 0.810  (80s)
+  m.05 d.1                 lower bound 0.6172  on-slate 0.821  (106s)
+  m.1 d0                   lower bound 0.6149  on-slate 0.818  (84s)
+
+both-on head-to-head (both picks on the pooled slate and different): mean(win A - win B), pts
+  MDW5 shipped (m.1 d.1)   vs L1: +22.16 ± 2.04 (z +10.8) n 5,383; halves +21.31/+23.00; A wins 53.8 vs B 31.6
+  m.05 d.1                 vs L1: +22.38 ± 2.04 (z +11.0) n 5,343; halves +21.68/+23.07; A wins 53.9 vs B 31.5
+  m.1 d0                   vs L1: +21.35 ± 1.99 (z +10.7) n 5,513; halves +20.58/+22.10; A wins 53.4 vs B 32.0
+  m.05 d.1                 vs shipped: +1.18 ± 13.07 (z +0.1) n 85; halves +13.64/-12.20; A wins 44.7 vs B 43.5
+  m.1 d0                   vs shipped: -17.83 ± 9.27 (z -1.9) n 129; halves -12.90/-22.39; A wins 33.3 vs B 51.2
+
+shipped MDW5 off-slate rows 9,011 (19.0%): on those, L1 wins 58.6% (L1 on-slate there 0.968)
