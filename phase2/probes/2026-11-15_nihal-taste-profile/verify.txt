@@ -1,0 +1,3 @@
+rows with a valid past click: 335519; solution == polars mode2: 0.9660
+mode2 differs from 'last' (R3 rule) on 0.097 of those rows (32674)
+mismatch rows by rowid prefix sample: [{'rowid': 'r4_399745', 'itemID': 'itm_fbdd692ae167266d72f5cb2638d820f7', 'mode2': 'itm_cd26f6fae58064c7bdde3e0621566cbb', 'last': 'itm_cd26f6fae58064c7bdde3e0621566cbb'}, {'rowid': 'r4_399747', 'itemID': 'itm_fbdd692ae167266d72f5cb2638d820f7', 'mode2': 'itm_9df4c217dbe7a70a8abeee9b7f4cd2eb', 'last': 'itm_cab5c45c5e4c2418ba9af16c417560db'}, {'rowid': 'r4_399748', 'itemID': 'itm_fbdd692ae167266d72f5cb2638d820f7', 'mode2': 'itm_eda274352ba6d9db312d48127b925314', 'last': 'itm_eda274352ba6d9db312d48127b925314'}]

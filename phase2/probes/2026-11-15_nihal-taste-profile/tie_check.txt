@@ -1,0 +1,6 @@
+R1: user-item pairs with n>1 = 0.002; mean n = 1.00; events w/ unique top-freq seen item & a seen click = 206; top-freq wins = 0.529; baseline 1/k = 0.322
+   win rate of a seen item when shown, by past clicks n: [(1, 0.152, 127534), (2, 0.251, 462)]
+R2: user-item pairs with n>1 = 0.285; mean n = 1.82; events w/ unique top-freq seen item & a seen click = 13843; top-freq wins = 0.396; baseline 1/k = 0.398
+   win rate of a seen item when shown, by past clicks n: [(1, 0.185, 65032), (2, 0.159, 19765), (3, 0.175, 11861), (4, 0.189, 8748), (5, 0.319, 23376)]
+R3: user-item pairs with n>1 = 0.003; mean n = 1.00; events w/ unique top-freq seen item & a seen click = 2444; top-freq wins = 0.436; baseline 1/k = 0.354
+   win rate of a seen item when shown, by past clicks n: [(1, 0.123, 794839), (2, 0.203, 5839), (3, 0.3, 80)]

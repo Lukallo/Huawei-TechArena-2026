@@ -1,0 +1,942 @@
+{
+ "1": {
+  "window": [
+   1736380800,
+   1736812800
+  ],
+  "x_pred_rows": 75000,
+  "events": 75000,
+  "events_with_click": 31587,
+  "clicks": 31587,
+  "users": 5000,
+  "slate_size": [
+   {
+    "statistic": "count",
+    "value": 75000.0
+   },
+   {
+    "statistic": "null_count",
+    "value": 0.0
+   },
+   {
+    "statistic": "mean",
+    "value": 4.737973333333334
+   },
+   {
+    "statistic": "std",
+    "value": 1.347058358116613
+   },
+   {
+    "statistic": "min",
+    "value": 2.0
+   },
+   {
+    "statistic": "25%",
+    "value": 4.0
+   },
+   {
+    "statistic": "50%",
+    "value": 5.0
+   },
+   {
+    "statistic": "75%",
+    "value": 6.0
+   },
+   {
+    "statistic": "max",
+    "value": 10.0
+   }
+  ],
+  "slate_size_hist": [
+   {
+    "slate": 2,
+    "count": 2261
+   },
+   {
+    "slate": 3,
+    "count": 15245
+   },
+   {
+    "slate": 4,
+    "count": 13050
+   },
+   {
+    "slate": 5,
+    "count": 20996
+   },
+   {
+    "slate": 6,
+    "count": 17056
+   },
+   {
+    "slate": 7,
+    "count": 5600
+   },
+   {
+    "slate": 8,
+    "count": 755
+   },
+   {
+    "slate": 9,
+    "count": 35
+   },
+   {
+    "slate": 10,
+    "count": 2
+   }
+  ],
+  "warm_event_share": 0.8024,
+  "history_clicks_per_warm_user_median": 5.0,
+  "click_pos_by_slate": [
+   {
+    "slate": 2,
+    "pos": 0,
+    "len": 502,
+    "share": 0.502
+   },
+   {
+    "slate": 2,
+    "pos": 1,
+    "len": 498,
+    "share": 0.498
+   },
+   {
+    "slate": 3,
+    "pos": 0,
+    "len": 1435,
+    "share": 0.35705399353072903
+   },
+   {
+    "slate": 3,
+    "pos": 1,
+    "len": 1326,
+    "share": 0.32993281910923117
+   },
+   {
+    "slate": 3,
+    "pos": 2,
+    "len": 1258,
+    "share": 0.3130131873600398
+   },
+   {
+    "slate": 4,
+    "pos": 0,
+    "len": 1710,
+    "share": 0.3306903887062464
+   },
+   {
+    "slate": 4,
+    "pos": 1,
+    "len": 1130,
+    "share": 0.21852639721523884
+   },
+   {
+    "slate": 4,
+    "pos": 2,
+    "len": 937,
+    "share": 0.18120286211564493
+   },
+   {
+    "slate": 4,
+    "pos": 3,
+    "len": 1394,
+    "share": 0.26958035196286984
+   },
+   {
+    "slate": 5,
+    "pos": 0,
+    "len": 2338,
+    "share": 0.25300292176171413
+   },
+   {
+    "slate": 5,
+    "pos": 1,
+    "len": 1803,
+    "share": 0.19510875446380263
+   },
+   {
+    "slate": 5,
+    "pos": 2,
+    "len": 1434,
+    "share": 0.1551780110377665
+   },
+   {
+    "slate": 5,
+    "pos": 3,
+    "len": 1430,
+    "share": 0.15474515745049236
+   },
+   {
+    "slate": 5,
+    "pos": 4,
+    "len": 2236,
+    "share": 0.24196515528622445
+   },
+   {
+    "slate": 6,
+    "pos": 0,
+    "len": 1726,
+    "share": 0.2014942797104833
+   },
+   {
+    "slate": 6,
+    "pos": 1,
+    "len": 1494,
+    "share": 0.17441045995797338
+   },
+   {
+    "slate": 6,
+    "pos": 2,
+    "len": 1120,
+    "share": 0.13074947466728928
+   },
+   {
+    "slate": 6,
+    "pos": 3,
+    "len": 1036,
+    "share": 0.12094326406724258
+   },
+   {
+    "slate": 6,
+    "pos": 4,
+    "len": 1181,
+    "share": 0.1378706514125613
+   },
+   {
+    "slate": 6,
+    "pos": 5,
+    "len": 2009,
+    "share": 0.23453187018445015
+   }
+  ],
+  "distinct_items_clicked": 2431,
+  "catalog_items": 7819,
+  "top10_share": 0.3720834520530598,
+  "top100_share": 0.48811219805616235,
+  "top1pct_items_share": 0.4031088739038212,
+  "gini_clicks": 0.6948269792738571,
+  "entropy_bits": 8.415159738237204,
+  "mean_item_winrate_shown200": 0.08701951781335288,
+  "top_winners": [
+   {
+    "itemID": "itm_80aaf0d0c7b07f6e4f37baa26c3e94ad",
+    "shown": 1318,
+    "won": 197,
+    "winrate": 0.14946889226100152
+   },
+   {
+    "itemID": "itm_ec1704e050af0e1a5138d716efb34042",
+    "shown": 5783,
+    "won": 827,
+    "winrate": 0.14300536053951238
+   },
+   {
+    "itemID": "itm_fd22a603001dde3095fbdbdde8761766",
+    "shown": 729,
+    "won": 57,
+    "winrate": 0.07818930041152264
+   },
+   {
+    "itemID": "itm_47d30755f1550d3234e47805e1d9a3f8",
+    "shown": 1130,
+    "won": 80,
+    "winrate": 0.07079646017699115
+   },
+   {
+    "itemID": "itm_1e40eac5b80185b2986609da052feecd",
+    "shown": 932,
+    "won": 61,
+    "winrate": 0.06545064377682404
+   }
+  ],
+  "in_catalog_share_shown": 1.0,
+  "freshness_by_clicked": [
+   {
+    "clicked": 0,
+    "age_h_med": 65.16305555555556,
+    "left_h_med": 53.86416666666667,
+    "launched_in_window_share": 0.0
+   },
+   {
+    "clicked": 1,
+    "age_h_med": 57.87722222222222,
+    "left_h_med": 60.82694444444444,
+    "launched_in_window_share": 0.0
+   }
+  ],
+  "clicked_never_seen_in_history_share": 0.0,
+  "clicked_hist_rank_quantiles": {
+   "0.25": 4.0,
+   "0.5": 180.0,
+   "0.75": 914.0,
+   "0.9": 2046.0
+  },
+  "clicked_in_hist_top100_share": 0.45398423402032484,
+  "repeat_click_share_warm": 0.7090235396687009,
+  "events_with_seen_item_on_slate": 59099,
+  "pick_seen_item_when_available": 0.33025939525203474,
+  "clicks_by_hour": [
+   1431,
+   1327,
+   1319,
+   1311,
+   1436,
+   1351,
+   1283,
+   1350,
+   1308,
+   1299,
+   1289,
+   1240,
+   1368,
+   1260,
+   1314,
+   1295,
+   1342,
+   1304,
+   1292,
+   1261,
+   1308,
+   1323,
+   1245,
+   1331
+  ],
+  "clicks_by_day": [
+   6665,
+   6539,
+   6202,
+   6098,
+   6083
+  ],
+  "top100_jaccard_first_vs_last_day": 0.2578616352201258,
+  "top100_jaccard_vs_r2": 0.41843971631205673,
+  "top100_jaccard_vs_r3": 0.015228426395939087
+ },
+ "2": {
+  "window": [
+   1736812800,
+   1737244800
+  ],
+  "x_pred_rows": 75000,
+  "events": 75000,
+  "events_with_click": 33932,
+  "clicks": 33932,
+  "users": 5000,
+  "slate_size": [
+   {
+    "statistic": "count",
+    "value": 75000.0
+   },
+   {
+    "statistic": "null_count",
+    "value": 0.0
+   },
+   {
+    "statistic": "mean",
+    "value": 3.04076
+   },
+   {
+    "statistic": "std",
+    "value": 1.4841140983749956
+   },
+   {
+    "statistic": "min",
+    "value": 1.0
+   },
+   {
+    "statistic": "25%",
+    "value": 2.0
+   },
+   {
+    "statistic": "50%",
+    "value": 3.0
+   },
+   {
+    "statistic": "75%",
+    "value": 4.0
+   },
+   {
+    "statistic": "max",
+    "value": 9.0
+   }
+  ],
+  "slate_size_hist": [
+   {
+    "slate": 1,
+    "count": 14651
+   },
+   {
+    "slate": 2,
+    "count": 13832
+   },
+   {
+    "slate": 3,
+    "count": 16751
+   },
+   {
+    "slate": 4,
+    "count": 18523
+   },
+   {
+    "slate": 5,
+    "count": 7497
+   },
+   {
+    "slate": 6,
+    "count": 2587
+   },
+   {
+    "slate": 7,
+    "count": 907
+   },
+   {
+    "slate": 8,
+    "count": 227
+   },
+   {
+    "slate": 9,
+    "count": 25
+   }
+  ],
+  "warm_event_share": 0.8388,
+  "history_clicks_per_warm_user_median": 9.0,
+  "click_pos_by_slate": [
+   {
+    "slate": 1,
+    "pos": 0,
+    "len": 4668,
+    "share": 1.0
+   },
+   {
+    "slate": 2,
+    "pos": 0,
+    "len": 2942,
+    "share": 0.48064041823231496
+   },
+   {
+    "slate": 2,
+    "pos": 1,
+    "len": 3179,
+    "share": 0.519359581767685
+   },
+   {
+    "slate": 3,
+    "pos": 0,
+    "len": 2198,
+    "share": 0.284899546338302
+   },
+   {
+    "slate": 3,
+    "pos": 1,
+    "len": 2251,
+    "share": 0.2917692806221646
+   },
+   {
+    "slate": 3,
+    "pos": 2,
+    "len": 3266,
+    "share": 0.4233311730395334
+   },
+   {
+    "slate": 4,
+    "pos": 0,
+    "len": 1839,
+    "share": 0.20916742493175614
+   },
+   {
+    "slate": 4,
+    "pos": 1,
+    "len": 1877,
+    "share": 0.21348953594176523
+   },
+   {
+    "slate": 4,
+    "pos": 2,
+    "len": 2056,
+    "share": 0.2338489535941765
+   },
+   {
+    "slate": 4,
+    "pos": 3,
+    "len": 3020,
+    "share": 0.3434940855323021
+   },
+   {
+    "slate": 5,
+    "pos": 0,
+    "len": 771,
+    "share": 0.17930232558139536
+   },
+   {
+    "slate": 5,
+    "pos": 1,
+    "len": 772,
+    "share": 0.17953488372093024
+   },
+   {
+    "slate": 5,
+    "pos": 2,
+    "len": 834,
+    "share": 0.19395348837209303
+   },
+   {
+    "slate": 5,
+    "pos": 3,
+    "len": 940,
+    "share": 0.2186046511627907
+   },
+   {
+    "slate": 5,
+    "pos": 4,
+    "len": 983,
+    "share": 0.2286046511627907
+   },
+   {
+    "slate": 6,
+    "pos": 0,
+    "len": 241,
+    "share": 0.14650455927051673
+   },
+   {
+    "slate": 6,
+    "pos": 1,
+    "len": 217,
+    "share": 0.13191489361702127
+   },
+   {
+    "slate": 6,
+    "pos": 2,
+    "len": 259,
+    "share": 0.1574468085106383
+   },
+   {
+    "slate": 6,
+    "pos": 3,
+    "len": 304,
+    "share": 0.18480243161094226
+   },
+   {
+    "slate": 6,
+    "pos": 4,
+    "len": 316,
+    "share": 0.19209726443768996
+   },
+   {
+    "slate": 6,
+    "pos": 5,
+    "len": 308,
+    "share": 0.18723404255319148
+   }
+  ],
+  "distinct_items_clicked": 3077,
+  "catalog_items": 8006,
+  "top10_share": 0.3574501945066604,
+  "top100_share": 0.46218908405045384,
+  "top1pct_items_share": 0.4027466698102087,
+  "gini_clicks": 0.6690444108695703,
+  "entropy_bits": 8.977625510686906,
+  "mean_item_winrate_shown200": 0.16701122258519355,
+  "top_winners": [
+   {
+    "itemID": "itm_5f38ed887643a0302f88c77f134e97be",
+    "shown": 1034,
+    "won": 315,
+    "winrate": 0.30464216634429403
+   },
+   {
+    "itemID": "itm_c87aed5e9ffbd7cadb3f7ec749bf74db",
+    "shown": 678,
+    "won": 179,
+    "winrate": 0.2640117994100295
+   },
+   {
+    "itemID": "itm_0ecd2a0dfa3ee06d4f06af7d26ab280a",
+    "shown": 1252,
+    "won": 314,
+    "winrate": 0.2507987220447284
+   },
+   {
+    "itemID": "itm_fdf0ef5848651f38ae702882c4d3c9c2",
+    "shown": 911,
+    "won": 213,
+    "winrate": 0.23380900109769484
+   },
+   {
+    "itemID": "itm_c3cccd873a08aaa66149ec12de77d82a",
+    "shown": 2732,
+    "won": 574,
+    "winrate": 0.21010248901903367
+   }
+  ],
+  "in_catalog_share_shown": 1.0,
+  "freshness_by_clicked": [
+   {
+    "clicked": 0,
+    "age_h_med": 60.93611111111111,
+    "left_h_med": 52.485,
+    "launched_in_window_share": 0.0
+   },
+   {
+    "clicked": 1,
+    "age_h_med": 53.935833333333335,
+    "left_h_med": 59.70583333333333,
+    "launched_in_window_share": 0.0
+   }
+  ],
+  "clicked_never_seen_in_history_share": 0.0030649534362843333,
+  "clicked_hist_rank_quantiles": {
+   "0.25": 7.0,
+   "0.5": 236.0,
+   "0.75": 1496.0,
+   "0.9": 3347.0
+  },
+  "clicked_in_hist_top100_share": 0.4423847695390782,
+  "repeat_click_share_warm": 0.8928801164640959,
+  "events_with_seen_item_on_slate": 61610,
+  "pick_seen_item_when_available": 0.42806362603473463,
+  "clicks_by_hour": [
+   1548,
+   1512,
+   1478,
+   1467,
+   1396,
+   1497,
+   1493,
+   1388,
+   1471,
+   1441,
+   1416,
+   1422,
+   1461,
+   1375,
+   1367,
+   1354,
+   1358,
+   1451,
+   1399,
+   1379,
+   1358,
+   1266,
+   1345,
+   1290
+  ],
+  "clicks_by_day": [
+   8524,
+   6813,
+   6410,
+   6164,
+   6021
+  ],
+  "top100_jaccard_first_vs_last_day": 0.22699386503067484,
+  "top100_jaccard_vs_r3": 0.015228426395939087
+ },
+ "3": {
+  "window": [
+   1736380800,
+   1736812800
+  ],
+  "x_pred_rows": 400000,
+  "events": 400000,
+  "events_with_click": 110201,
+  "clicks": 110201,
+  "users": 20000,
+  "slate_size": [
+   {
+    "statistic": "count",
+    "value": 400000.0
+   },
+   {
+    "statistic": "null_count",
+    "value": 0.0
+   },
+   {
+    "statistic": "mean",
+    "value": 2.544655
+   },
+   {
+    "statistic": "std",
+    "value": 0.9972078103552653
+   },
+   {
+    "statistic": "min",
+    "value": 1.0
+   },
+   {
+    "statistic": "25%",
+    "value": 2.0
+   },
+   {
+    "statistic": "50%",
+    "value": 2.0
+   },
+   {
+    "statistic": "75%",
+    "value": 3.0
+   },
+   {
+    "statistic": "max",
+    "value": 7.0
+   }
+  ],
+  "slate_size_hist": [
+   {
+    "slate": 1,
+    "count": 59527
+   },
+   {
+    "slate": 2,
+    "count": 144236
+   },
+   {
+    "slate": 3,
+    "count": 123179
+   },
+   {
+    "slate": 4,
+    "count": 65444
+   },
+   {
+    "slate": 5,
+    "count": 7164
+   },
+   {
+    "slate": 6,
+    "count": 420
+   },
+   {
+    "slate": 7,
+    "count": 30
+   }
+  ],
+  "warm_event_share": 0.8543,
+  "history_clicks_per_warm_user_median": 5.0,
+  "click_pos_by_slate": [
+   {
+    "slate": 1,
+    "pos": 0,
+    "len": 6038,
+    "share": 1.0
+   },
+   {
+    "slate": 2,
+    "pos": 0,
+    "len": 19237,
+    "share": 0.5790440069833243
+   },
+   {
+    "slate": 2,
+    "pos": 1,
+    "len": 13985,
+    "share": 0.4209559930166757
+   },
+   {
+    "slate": 3,
+    "pos": 0,
+    "len": 15498,
+    "share": 0.3753360296432637
+   },
+   {
+    "slate": 3,
+    "pos": 1,
+    "len": 14524,
+    "share": 0.35174735414497105
+   },
+   {
+    "slate": 3,
+    "pos": 2,
+    "len": 11269,
+    "share": 0.2729166162117653
+   },
+   {
+    "slate": 4,
+    "pos": 0,
+    "len": 6928,
+    "share": 0.27306767569272006
+   },
+   {
+    "slate": 4,
+    "pos": 1,
+    "len": 7081,
+    "share": 0.2790981829648023
+   },
+   {
+    "slate": 4,
+    "pos": 2,
+    "len": 6283,
+    "share": 0.24764494895747113
+   },
+   {
+    "slate": 4,
+    "pos": 3,
+    "len": 5079,
+    "share": 0.20018919238500651
+   },
+   {
+    "slate": 5,
+    "pos": 0,
+    "len": 796,
+    "share": 0.20055429579239104
+   },
+   {
+    "slate": 5,
+    "pos": 1,
+    "len": 907,
+    "share": 0.22852103804484758
+   },
+   {
+    "slate": 5,
+    "pos": 2,
+    "len": 905,
+    "share": 0.22801713277903754
+   },
+   {
+    "slate": 5,
+    "pos": 3,
+    "len": 799,
+    "share": 0.20131015369110608
+   },
+   {
+    "slate": 5,
+    "pos": 4,
+    "len": 562,
+    "share": 0.1415973796926178
+   },
+   {
+    "slate": 6,
+    "pos": 0,
+    "len": 65,
+    "share": 0.22491349480968859
+   },
+   {
+    "slate": 6,
+    "pos": 1,
+    "len": 52,
+    "share": 0.17993079584775087
+   },
+   {
+    "slate": 6,
+    "pos": 2,
+    "len": 37,
+    "share": 0.12802768166089964
+   },
+   {
+    "slate": 6,
+    "pos": 3,
+    "len": 45,
+    "share": 0.15570934256055363
+   },
+   {
+    "slate": 6,
+    "pos": 4,
+    "len": 55,
+    "share": 0.1903114186851211
+   },
+   {
+    "slate": 6,
+    "pos": 5,
+    "len": 35,
+    "share": 0.12110726643598616
+   }
+  ],
+  "distinct_items_clicked": 6095,
+  "catalog_items": 7783,
+  "top10_share": 0.1098356639231949,
+  "top100_share": 0.19563343345341694,
+  "top1pct_items_share": 0.16231250170143646,
+  "gini_clicks": 0.5705106157017776,
+  "entropy_bits": 11.347209219269953,
+  "mean_item_winrate_shown200": 0.13014711900926088,
+  "top_winners": [
+   {
+    "itemID": "itm_67990c8c557db4b8799fab616849de26",
+    "shown": 584,
+    "won": 150,
+    "winrate": 0.2568493150684932
+   },
+   {
+    "itemID": "itm_4debbbfb421b797b9564f87fc52e0787",
+    "shown": 508,
+    "won": 124,
+    "winrate": 0.2440944881889764
+   },
+   {
+    "itemID": "itm_a1d0e4d194cecb5d5d50cbacadb1ccf3",
+    "shown": 516,
+    "won": 121,
+    "winrate": 0.23449612403100775
+   },
+   {
+    "itemID": "itm_07c5e2d45ac8d2a48e48c7c659c86e48",
+    "shown": 500,
+    "won": 112,
+    "winrate": 0.224
+   },
+   {
+    "itemID": "itm_25e113f3a3daa574dbb11e5152e8cec3",
+    "shown": 645,
+    "won": 142,
+    "winrate": 0.22015503875968992
+   }
+  ],
+  "in_catalog_share_shown": 1.0,
+  "freshness_by_clicked": [
+   {
+    "clicked": 0,
+    "age_h_med": 58.283055555555556,
+    "left_h_med": 56.53666666666667,
+    "launched_in_window_share": 0.0
+   },
+   {
+    "clicked": 1,
+    "age_h_med": 63.650555555555556,
+    "left_h_med": 53.47527777777778,
+    "launched_in_window_share": 0.0
+   }
+  ],
+  "clicked_never_seen_in_history_share": 0.0,
+  "clicked_hist_rank_quantiles": {
+   "0.25": 272.0,
+   "0.5": 1135.0,
+   "0.75": 3093.0,
+   "0.9": 4695.0
+  },
+  "clicked_in_hist_top100_share": 0.15750310795727807,
+  "repeat_click_share_warm": 0.9977159071470976,
+  "events_with_seen_item_on_slate": 341374,
+  "pick_seen_item_when_available": 0.29046148798678284,
+  "clicks_by_hour": [
+   4266,
+   4285,
+   4393,
+   4387,
+   4365,
+   4447,
+   4447,
+   4589,
+   4684,
+   4557,
+   4696,
+   4637,
+   4519,
+   4780,
+   4754,
+   4668,
+   4699,
+   4702,
+   4600,
+   4706,
+   4739,
+   4733,
+   4736,
+   4812
+  ],
+  "clicks_by_day": [
+   19301,
+   21864,
+   21650,
+   22778,
+   24608
+  ],
+  "top100_jaccard_first_vs_last_day": 0.4084507042253521
+ }
+}

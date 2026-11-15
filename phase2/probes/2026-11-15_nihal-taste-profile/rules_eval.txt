@@ -1,0 +1,19 @@
+R4 history: user-item pairs with c>1: 0.248, mean c 1.95
+R2: history user-item pairs with c>1: 0.285, mean c 1.82
+   rows with click and a valid past click: 29269
+   last                     hit 0.4219   vs last +0.0000 +- 0.0000
+   mode2                    hit 0.4704   vs last +0.0485 +- 0.0023
+   ratio_a1_b14             hit 0.5185   vs last +0.0966 +- 0.0027
+   missdecay_m0.1_d0.1      hit 0.5185   vs last +0.0967 +- 0.0026
+   missdecay_m0.2_d0.1      hit 0.5241   vs last +0.1022 +- 0.0028
+   missdecay_m0.05_d0.3     hit 0.5142   vs last +0.0924 +- 0.0025
+   mode2_unless_since2      hit 0.4610   vs last +0.0391 +- 0.0024
+R3: history user-item pairs with c>1: 0.003, mean c 1.00
+   rows with click and a valid past click: 99325
+   last                     hit 0.4802   vs last +0.0000 +- 0.0000
+   mode2                    hit 0.4818   vs last +0.0017 +- 0.0004
+   ratio_a1_b14             hit 0.4806   vs last +0.0005 +- 0.0007
+   missdecay_m0.1_d0.1      hit 0.4806   vs last +0.0005 +- 0.0007
+   missdecay_m0.2_d0.1      hit 0.4806   vs last +0.0005 +- 0.0007
+   missdecay_m0.05_d0.3     hit 0.4806   vs last +0.0005 +- 0.0007
+   mode2_unless_since2      hit 0.4818   vs last +0.0016 +- 0.0004

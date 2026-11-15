@@ -1,0 +1,399 @@
+{
+ "1": {
+  "click_rate_all": 0.42116,
+  "click_rate_by_warm": [
+   {
+    "warm": false,
+    "any": 0.2738866396761134,
+    "len": 14820
+   },
+   {
+    "warm": true,
+    "any": 0.45742771684945166,
+    "len": 60180
+   }
+  ],
+  "click_rate_by_slate": [
+   {
+    "slate": 2,
+    "any": 0.44228217602830605,
+    "len": 2261
+   },
+   {
+    "slate": 3,
+    "any": 0.26362741882584456,
+    "len": 15245
+   },
+   {
+    "slate": 4,
+    "any": 0.39624521072796937,
+    "len": 13050
+   },
+   {
+    "slate": 5,
+    "any": 0.44013145361021144,
+    "len": 20996
+   },
+   {
+    "slate": 6,
+    "any": 0.5022279549718575,
+    "len": 17056
+   },
+   {
+    "slate": 7,
+    "any": 0.5498214285714286,
+    "len": 5600
+   },
+   {
+    "slate": 8,
+    "any": 0.6490066225165563,
+    "len": 755
+   },
+   {
+    "slate": 9,
+    "any": 0.5714285714285714,
+    "len": 35
+   }
+  ],
+  "click_rate_by_has_seen_item": [
+   {
+    "has_seen": false,
+    "any": 0.16281221091581868,
+    "len": 1081
+   },
+   {
+    "has_seen": true,
+    "any": 0.46281662972300713,
+    "len": 59099
+   }
+  ],
+  "P(pick seen | click, seen on slate)": 0.7135858438139807,
+  "seen_share_of_slate_items_when_has_seen": 0.41612806741485364,
+  "click_rate_by_history_depth": [
+   {
+    "hb": "0 cold",
+    "any": 0.2738866396761134,
+    "len": 14820
+   },
+   {
+    "hb": "1-2",
+    "any": 0.3345104333868379,
+    "len": 9345
+   },
+   {
+    "hb": "11+",
+    "any": 0.6776470588235294,
+    "len": 1275
+   },
+   {
+    "hb": "3-10",
+    "any": 0.47493946731234865,
+    "len": 49560
+   }
+  ],
+  "repick_recency_rank_dist": [
+   {
+    "rec_rank": 1,
+    "count": 9359,
+    "share": 0.4795060969361615
+   },
+   {
+    "rec_rank": 2,
+    "count": 3952,
+    "share": 0.20247976227072445
+   },
+   {
+    "rec_rank": 3,
+    "count": 2382,
+    "share": 0.1220411927451583
+   },
+   {
+    "rec_rank": 4,
+    "count": 1516,
+    "share": 0.07767189261194794
+   },
+   {
+    "rec_rank": 5,
+    "count": 961,
+    "share": 0.04923660211087201
+   },
+   {
+    "rec_rank": 6,
+    "count": 1348,
+    "share": 0.06906445332513576
+   }
+  ],
+  "repick_freq_rank1_share": 0.9929808382006353,
+  "multi_seen_events_clicked_seen": 16461,
+  "win_most_recent_seen": 0.44748192697891986,
+  "win_most_frequent_seen": 0.9940465342324282,
+  "cold_pick_pop_rank_median": 5.0,
+  "warm_new_item_pick_pop_rank_median": 5.0,
+  "cold_pick_in_top100": 0.9790588814979059,
+  "no_seen_events: most_popular_on_slate_wins": 0.4101534828807556,
+  "no_seen_events: random_baseline": 0.36615112160566704
+ },
+ "2": {
+  "click_rate_all": 0.45242666666666664,
+  "click_rate_by_warm": [
+   {
+    "warm": false,
+    "any": 0.36352357320099254,
+    "len": 12090
+   },
+   {
+    "warm": true,
+    "any": 0.46951200127165793,
+    "len": 62910
+   }
+  ],
+  "click_rate_by_slate": [
+   {
+    "slate": 1,
+    "any": 0.31861306395467887,
+    "len": 14651
+   },
+   {
+    "slate": 2,
+    "any": 0.4425245806824754,
+    "len": 13832
+   },
+   {
+    "slate": 3,
+    "any": 0.46056951823771713,
+    "len": 16751
+   },
+   {
+    "slate": 4,
+    "any": 0.47465313394158615,
+    "len": 18523
+   },
+   {
+    "slate": 5,
+    "any": 0.573562758436708,
+    "len": 7497
+   },
+   {
+    "slate": 6,
+    "any": 0.6358716660224198,
+    "len": 2587
+   },
+   {
+    "slate": 7,
+    "any": 0.6185226019845645,
+    "len": 907
+   },
+   {
+    "slate": 8,
+    "any": 0.5286343612334802,
+    "len": 227
+   }
+  ],
+  "click_rate_by_has_seen_item": [
+   {
+    "has_seen": false,
+    "any": 0.20615384615384616,
+    "len": 1300
+   },
+   {
+    "has_seen": true,
+    "any": 0.4750689823080669,
+    "len": 61610
+   }
+  ],
+  "P(pick seen | click, seen on slate)": 0.9010557244866583,
+  "seen_share_of_slate_items_when_has_seen": 0.7284502995095848,
+  "click_rate_by_history_depth": [
+   {
+    "hb": "0 cold",
+    "any": 0.36352357320099254,
+    "len": 12090
+   },
+   {
+    "hb": "1-2",
+    "any": 0.3691542288557214,
+    "len": 4020
+   },
+   {
+    "hb": "11+",
+    "any": 0.5225158562367864,
+    "len": 28380
+   },
+   {
+    "hb": "3-10",
+    "any": 0.43343166175024583,
+    "len": 30510
+   }
+  ],
+  "repick_recency_rank_dist": [
+   {
+    "rec_rank": 1,
+    "count": 10808,
+    "share": 0.4098130663936602
+   },
+   {
+    "rec_rank": 2,
+    "count": 5760,
+    "share": 0.21840518712319418
+   },
+   {
+    "rec_rank": 3,
+    "count": 3274,
+    "share": 0.12414211504189893
+   },
+   {
+    "rec_rank": 4,
+    "count": 2137,
+    "share": 0.0810298411253934
+   },
+   {
+    "rec_rank": 5,
+    "count": 1704,
+    "share": 0.06461153452394494
+   },
+   {
+    "rec_rank": 6,
+    "count": 2690,
+    "share": 0.1019982557919084
+   }
+  ],
+  "repick_freq_rank1_share": 0.5864710120198688,
+  "multi_seen_events_clicked_seen": 20155,
+  "win_most_recent_seen": 0.38461920119077153,
+  "win_most_frequent_seen": 0.5513768295708261,
+  "cold_pick_pop_rank_median": 2.0,
+  "warm_new_item_pick_pop_rank_median": 43.0,
+  "cold_pick_in_top100": 0.9844890510948905,
+  "no_seen_events: most_popular_on_slate_wins": 0.44506678155967255,
+  "no_seen_events: random_baseline": 0.2703685548849606
+ },
+ "3": {
+  "click_rate_all": 0.2755025,
+  "click_rate_by_warm": [
+   {
+    "warm": false,
+    "any": 0.18562113932738503,
+    "len": 58280
+   },
+   {
+    "warm": true,
+    "any": 0.2908316750556011,
+    "len": 341720
+   }
+  ],
+  "click_rate_by_slate": [
+   {
+    "slate": 1,
+    "any": 0.10143296319317284,
+    "len": 59527
+   },
+   {
+    "slate": 2,
+    "any": 0.23033084666796083,
+    "len": 144236
+   },
+   {
+    "slate": 3,
+    "any": 0.3352113590790638,
+    "len": 123179
+   },
+   {
+    "slate": 4,
+    "any": 0.3876749587433531,
+    "len": 65444
+   },
+   {
+    "slate": 5,
+    "any": 0.5540201005025126,
+    "len": 7164
+   },
+   {
+    "slate": 6,
+    "any": 0.6880952380952381,
+    "len": 420
+   },
+   {
+    "slate": 7,
+    "any": 0.7,
+    "len": 30
+   }
+  ],
+  "click_rate_by_has_seen_item": [
+   {
+    "has_seen": false,
+    "any": 0.1676300578034682,
+    "len": 346
+   },
+   {
+    "has_seen": true,
+    "any": 0.29095654619273875,
+    "len": 341374
+   }
+  ],
+  "P(pick seen | click, seen on slate)": 0.9982985149760886,
+  "seen_share_of_slate_items_when_has_seen": 0.9926157317020261,
+  "click_rate_by_history_depth": [
+   {
+    "hb": "0 cold",
+    "any": 0.18562113932738503,
+    "len": 58280
+   },
+   {
+    "hb": "1-2",
+    "any": 0.11691542288557213,
+    "len": 52260
+   },
+   {
+    "hb": "11+",
+    "any": 0.561558734939759,
+    "len": 26560
+   },
+   {
+    "hb": "3-10",
+    "any": 0.2980524914416128,
+    "len": 262900
+   }
+  ],
+  "repick_recency_rank_dist": [
+   {
+    "rec_rank": 1,
+    "count": 46709,
+    "share": 0.4710657953124369
+   },
+   {
+    "rec_rank": 2,
+    "count": 20669,
+    "share": 0.20844931219492516
+   },
+   {
+    "rec_rank": 3,
+    "count": 11829,
+    "share": 0.1192968655452015
+   },
+   {
+    "rec_rank": 4,
+    "count": 7951,
+    "share": 0.08018677639275484
+   },
+   {
+    "rec_rank": 5,
+    "count": 4680,
+    "share": 0.04719835410867723
+   },
+   {
+    "rec_rank": 6,
+    "count": 7318,
+    "share": 0.07380289644600427
+   }
+  ],
+  "repick_freq_rank1_share": 0.9858304086489975,
+  "multi_seen_events_clicked_seen": 92723,
+  "win_most_recent_seen": 0.4449705035428103,
+  "win_most_frequent_seen": 0.9851061764610722,
+  "cold_pick_pop_rank_median": 76.0,
+  "warm_new_item_pick_pop_rank_median": 1668.0,
+  "cold_pick_in_top100": 0.7567017933074506,
+  "no_seen_events: most_popular_on_slate_wins": 0.283376241265171,
+  "no_seen_events: random_baseline": 0.27018971435576805
+ }
+}
