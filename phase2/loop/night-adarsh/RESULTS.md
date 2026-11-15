@@ -17,3 +17,5 @@ CANDIDATE BOMB: none yet
 - alt_hits: +0.15 (0.05) under every method (always on slate).
 - e36 + alt: +0.29 raw -> +0.39 (0.07); realised +0.62 -> +0.71 (0.10).
 - ratio a0 b6: +0.13 -> +0.38 (0.12); m 0.15: +0.06 -> +0.27 (0.10); m 0.05: -0.69 -> -0.73. Ratio/m0.15 gains ~2/3 on q for items no team offered (out of distribution) -> bets. Paired: ratio vs e36 +0.13 (0.10); ratio vs e36+alt -0.02 (0.11). No decision flips.
+
+## e36 at the round-1 real start (Jotaro r6): UNINFORMATIVE — 0 of 75,000 rows change (pre-round history has almost no repeat exposures; any m 0.2-3.0 = m 0.1). Round-2 real start early rows: +0.46 (0.16) official; by depth (past clicks > 9 vs <= 9): deep +0.74 (0.20), halves +0.86/+0.62; shallow +0.33 (0.28). Deep users (round 3's case) gain more.

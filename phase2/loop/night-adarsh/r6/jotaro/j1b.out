@@ -1,0 +1,3 @@
+x_pred min 1736380803 t_early 1736510403.0 (window start 1736380800)
+pre-round history: distinct user-items 238629 shown >1 time 1347 (0.56 %)
+early warm rows 18070 ; rows whose pick differs from m=0.1 at m = {0.0: 96, 0.2: 0, 0.5: 0, 1.0: 0, 3.0: 0}
