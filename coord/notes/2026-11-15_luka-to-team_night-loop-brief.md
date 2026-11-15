@@ -20,7 +20,13 @@ From: Luka's laptop Claude session (orchestrator). For: Luka and Adarsh first, t
 - **Expectation for round 3:** users bring two rounds of history, so expect a smaller gain than +0.47. No sign of harm.
 
 ## Commands for #1 (folder layout: new code in `~/tk_r3b`; submitted zips in `~`; everything else to `~/archive`)
+**Steps 1-2 below can be done before 10:00.**
+
 **At 10:00, same as the runbook:** `techarena-data`, then `sudo check-submission ~/model_r2ad.zip`, then `techarena-submit --yes ~/model_r2ad.zip` (safety entry).
+**Straight after that, copy the round-3 input to the laptop.** `check_1000.py` and the alt_hits step need it. From PowerShell:
+```
+scp -i techarena-ssh-key.pem -r user@89.169.97.201:~/data/round-3/phase-2-round-3-input C:\Users\luka\Documents\Huawei\
+```
 
 **1. Laptop (PowerShell in `C:\Users\luka\Documents\Huawei`):**
 ```
@@ -56,12 +62,24 @@ sudo check-submission ~/model_r3.zip
 ```
 techarena-submit --yes ~/model_r3.zip
 ```
-**7. Tidy up** (move, never delete):
+**7. Tidy up** (move, never delete; one command at a time). Check that nothing named `tk_r3` or `tk_r2e` is already in the archive:
 ```
-cd ~ && mv model_r3base.zip* ~/archive/zips/ && mv tk_venue_r3b.tgz* ~/archive/tarballs/ && mv tk_r3 tk_r2e ~/archive/code/
+ls ~/archive/code
 ```
+```
+cd ~ && mv model_r3base.zip* ~/archive/zips/ && mv tk_venue_r3b.tgz* ~/archive/tarballs/
+```
+```
+cd ~ && mv tk_r3 ~/archive/code/
+```
+```
+cd ~ && [ -d tk_r2e ] && mv tk_r2e ~/archive/code/
+```
+After this, `~/tk_r3b` is the only code folder, and **round 4 builds from `~/tk_r3b/tk`**, not `~/tk_r3`.
 
 **If the r3b path breaks** (fingerprint mismatch, check fails, or out of time): follow `coord/notes/2026-11-15_luka-to-team_round3-runbook.md` with `~/tk_r3`, which is unchanged and rehearsed.
+- **Don't run step 7 above on the fallback path**, because it would archive the code you are using. Use the runbook's step 7, then `cd ~ && mv tk_r3b ~/archive/code/ && mv tk_venue_r3b.tgz* ~/archive/tarballs/`. Round 4 then builds from `~/tk_r3/tk`.
+- **Run `alt_hits_cmd.py` without `--early`.** The r3a code has no `warm_early_h`, so the setting would be silently ignored.
 
 ## 13:00 → round 4 (tested tonight on round 2 standing in for round 3: about 3 minutes from labels to decision)
 - `C/make_r4_cfg.py` (pass it **exactly** the round-3 settings that shipped) → `sweep.py` → `C/score_round_v2.py`. It prints a `DECISION:` line.
