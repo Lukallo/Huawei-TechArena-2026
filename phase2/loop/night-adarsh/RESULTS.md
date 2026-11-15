@@ -11,3 +11,9 @@ CANDIDATE BOMB: none yet
 
 ## Q2 (Zoro r5): KEEP warm_m 0.1. Real r2 start (official vs #151+e36): m 0.05 -0.47 (0.08), 0.075 -0.13, 0.15 -0.06; era splits -0.48..+0.01; age decay -0.41..-0.69. Low-m gain in pseudo-rounds comes only from same-round misses; round 3's recent misses are from a previous round (= real-start situation). Risk band of keeping 0.1: 0 .. -0.14.
 ## FLAG (Zoro r5): warm_early_h 36 tail. Pseudo-rounds inside r2: e36 OFF beats ON by +1.33 (0.14) / +1.55 (0.14); stale control +0.41 (0.13); real r2 start ON +0.14 (0.05). -> Jotaro r6 tests e36 at the round-1 real start.
+
+## Off-slate accounting (Robin r5): raw replay charges off-slate switched picks 0. Corrected (q model, our item kept on slate; official, SE):
+- e36: +0.14 raw -> +0.25 (0.04), halves +0.23/+0.26 (simple +0.21, swap +0.28); realised +0.47 -> +0.56 (0.09). 190/1,938 switched rows off-slate.
+- alt_hits: +0.15 (0.05) under every method (always on slate).
+- e36 + alt: +0.29 raw -> +0.39 (0.07); realised +0.62 -> +0.71 (0.10).
+- ratio a0 b6: +0.13 -> +0.38 (0.12); m 0.15: +0.06 -> +0.27 (0.10); m 0.05: -0.69 -> -0.73. Ratio/m0.15 gains ~2/3 on q for items no team offered (out of distribution) -> bets. Paired: ratio vs e36 +0.13 (0.10); ratio vs e36+alt -0.02 (0.11). No decision flips.
