@@ -29,3 +29,5 @@ Replay bias noted again: missdecay is 99.7 % on-slate, so off-slate = loss penal
 ## r2 E4: Q7 FAIL (confirm −1.43 ± 0.52); third time the day split = round clock
 
 ## r3 L3: post-36 h warm rule, 0 at the probe bar (26 variants; random top-2 control -13.6 ± 0.84). User-half hash for confirmers: int(md5(user_id),16) % 2.
+
+## r3 B2: no bomb; round 4: keep #152. #1 favourite wins at every k (88 / 53.7 / 36.7 / 27.3 %); #2 loses. Crowding may cut everyone's warm hit ~53 -> ~47 (extrapolated).

@@ -69,3 +69,5 @@
   - Copeland among the top K by co-display wins: −0.07 to −7.0.
   - Shrunk per-item CTR with since-decay: −7.7 to −13.5.
   - missdecay is at a local optimum on pre-round history; the remaining gain needs in-round information.
+- r3 B2 offering the user's #2 / #3 favourite (round-4 crowding scenario; user half 0, vs #152's rule): −29.93 ± 1.28 / −37.98 ± 1.14; even on crowded rows (k ≥ 3, descriptive) −8.45 ± 1.78. With full credit for duplicates, a rival's #2 is on the slate anyway and #1 beats it head-to-head.
+- r3 B2 a different rule on crowded slates (missdecay m 0.3, plain m 0.1, most-clicked, most recent): −0.68 to −5.92 on the rows where all three rival picks are on the slate; same ordering as on all rows.

@@ -1,6 +1,6 @@
 # STATE: night loop shaurya (the orchestrator rewrites this every round and re-reads it at every heartbeat)
 
-- **Last update:** 2026-11-15 07:55 UTC (L3 done: 0 at the bar; B2 running)
+- **Last update:** 2026-11-15 10:23 UTC: LOOP STOPPED by Shaurya (back to issue #91). Cron deleted, keep-awake stopped. The Fable reframe (r4) died on the usage limit and was not resumed.
 - **Round:** 3 (yardstick = #152 rule; user-half splits). L3: rule after 36 h. B2: round-4 implications of round-3 feedback.
 - **Dry counter:** 0 (reset: Fable Q7 cleared the probe bar)
 - **Fable:** allowed on the §6 triggers (Shaurya said yes). Fresh-eyes rounds due at 4 and 8, or after 2 dry rounds.
