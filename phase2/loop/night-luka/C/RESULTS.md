@@ -94,3 +94,25 @@ decline monotonically with days since cutoff. The full-round winner is set by th
 - score_round_v2.py: day parts must be >= 0 (not > 0), so day-0-only rules can pass.
 - DECISION_RULE.md is now v2: adds the hybrid to the pre-registered rule-A list and an order of preference.
 - New tool: C/r2/make_hybrid.py.
+
+## Round 3 (15 Nov)
+### (1) Cliff check (C/r3/cliff.py -> C/r3/cliff.txt)
+- p_miss_m0.15_d0.1 was generated with day0/base.zip. That code's ref output is byte-identical to r4dry/p_ref.csv.
+- Hybrid diff vs ref, pts (SE), for X = 6/12/18/24/30/36/42/48/60/72 h and the same config all round:
+
+  | config | all rows | confirm half 1 |
+  |---|---|---|
+  | m0.15 | +0.09, +0.13, +0.18, +0.23, +0.28, +0.28, +0.31, +0.33, +0.38, +0.40; all round +0.44 (0.19) | +0.07 ... +0.28 at X36 ... +0.54 all round |
+  | **m0.2** | +0.17, +0.25, +0.36, +0.43, +0.47, **+0.47 (0.10)**, +0.46, +0.49, +0.54, +0.49; all round +0.38 (0.25) | X24-48: +0.43, +0.47, +0.47, +0.50, +0.53 (SE 0.11-0.17) |
+  | m0.3 | +0.19, +0.26, +0.38, +0.45, +0.47, +0.44, +0.37, +0.35, +0.26, +0.08; all round -0.47 | peaks at X30 +0.54 (0.17), X36 +0.52 |
+  | m0.2_d0.2 | X24-60 between +0.47 and +0.52 | X30 +0.59 |
+
+- **X = 36 h with m0.2 sits on a plateau.**
+  - Every X from 30 to 60 h gives +0.46 to +0.54. m0.2's per-window gain is about 0 at 30-42 h (+0.06, -0.18), so moving X inside 30-48 changes almost nothing.
+  - The risk direction is X < 24 (gain falls to +0.25 at 12 h) and a heavier m (m0.3 decays beyond 30 h). m0.2 is the robust middle: m0.15 is too weak early, m0.3 too costly late.
+### (2) ratio rule and alt_hits by time (report only)
+- k6-early hybrid: +0.22 (X12), +0.32 (X24), +0.33 (X36), +0.41 (X48), +0.47 (all round).
+  k6 has a day-0 boost (+2.3 per row at 0-6 h) but no late penalty (days 2-4 +0.34, +0.16, -0.17), so restricting it to day 0 gains nothing.
+  The warm_early code is missdecay-only, and that is fine.
+- altA by window: 0-12 h +0.33 (0.14), 12-24 h -0.10, 24-36 h +0.39, 36-48 h +0.15, 48-72 h +0.20, 72+ h +0.07.
+  No day-0 structure: keep it all round.

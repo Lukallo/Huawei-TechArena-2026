@@ -1,0 +1,2 @@
+{"ref": {"reoffer_recent": 2, "tie_decay": 0, "warm_rule": "missdecay", "new_user_item": "prev_round"},
+ "miss_m0.15_d0.1": {"reoffer_recent": 2, "tie_decay": 0, "warm_rule": "missdecay", "new_user_item": "prev_round", "warm_m": 0.15, "warm_d": 0.1}}

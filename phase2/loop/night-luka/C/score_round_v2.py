@@ -10,6 +10,8 @@ The first file is the reference (= the config we run now). SE = user-cluster (eq
 import sys, hashlib, argparse, numpy as np, pandas as pd
 ap = argparse.ArgumentParser(); ap.add_argument("inp"); ap.add_argument("labels"); ap.add_argument("preds", nargs="+")
 ap.add_argument("--z", type=float, default=2.5); ap.add_argument("--min-gain", type=float, default=0.1)
+ap.add_argument("--prereg", default="k6,miss_m0.2_d0.1,altA,altB,hyb36", help="comma list of config names (p_<name>.csv) pre-registered from round 2: judged at --z-prereg")
+ap.add_argument("--z-prereg", type=float, default=2.0)
 a = ap.parse_args()
 lab = pd.read_csv(a.labels, dtype={"timestamp": np.int64})
 x = pd.read_csv(f"{a.inp}/x_pred.csv", dtype={"timestamp": np.int64})
@@ -29,7 +31,11 @@ K = len(a.preds) - 1
 print(f"candidates {K}; rule: diff > {a.z} SE, diff >= {a.min_gain}, halves +, d01/d234 >=0, d012/d34 >=0 "
       f"(sign-flip null on round 2: 2SE+halves false-PASS 17-20 % over 13-19 cands; 2.5SE 4-6 %; 3SE ~1 %)")
 def dm(d, m): return d[m].mean() * 100 if m.any() else float("nan")
-ref = None
+ref = None; passers = []
+pre = set(a.prereg.split(",")) if a.prereg else set()
+def _isprereg(nm):
+    b = nm[2:-4] if nm.startswith("p_") else nm[:-4]
+    return b in pre or any(b == f"{x}_{y}" for x in pre for y in pre)   # combos of pre-registered parts count too
 for f in a.preds:
     p = pd.read_csv(f, dtype=str).set_index("rowid").itemID
     h = (c.rowid.map(p) == c.ci).to_numpy(float)
@@ -41,8 +47,18 @@ for f in a.preds:
     e1, l1, e2, l2 = dm(d, day <= 1), dm(d, day >= 2), dm(d, day <= 2), dm(d, day >= 3)
     pd_ = " ".join(f"{dm(d, day == k):+.2f}" for k in range(day.max() + 1))
     old = dd > 2 * se and h0 > 0 and h1 > 0 and se > 0
-    new = (dd > a.z * se and dd >= a.min_gain and se > 0 and min(h0, h1) > 0 and min(e1, l1, e2, l2) >= -1e-9)
-    flag = "  <-- PASS" if new else ("  (pass2 only: old rule)" if old else "")
     nm = f.replace(chr(92), "/").split("/")[-1]
+    z_ = a.z_prereg if _isprereg(nm) else a.z
+    new = (dd > z_ * se and dd >= a.min_gain and se > 0 and min(h0, h1) > 0 and min(e1, l1, e2, l2) >= -1e-9)
+    if new and f != a.preds[0]: passers.append((_isprereg(nm), dd, se, nm))
+    flag = (f"  <-- PASS ({'prereg' if _isprereg(nm) else 'fresh'} z>{z_})") if new else ("  (pass2 only: old rule)" if old else "")
     print(f"{nm:28s} all {h.mean()*100:6.2f}  new {dm(h, nw):6.2f}  known {dm(h, ~nw):6.2f}  diff {dd:+.2f} (SE {se:.2f}, z {dd/se if se>0 else 0:+.1f})"
           f" halves {h0:+.2f}/{h1:+.2f}  d01|d234 {e1:+.2f}/{l1:+.2f}  d012|d34 {e2:+.2f}/{l2:+.2f}  per-day [{pd_}]{flag}")
+if passers:
+    pa = [p for p in passers if p[0]] or passers
+    b = max(pa, key=lambda p: p[1])
+    print(f"DECISION: SWITCH to {b[3]}  diff {b[1]:+.2f} (SE {b[2]:.2f}) [{'pre-registered rule A' if b[0] else 'fresh rule B'}]; "
+          f"all passers: {[p[3] for p in sorted(passers, key=lambda p: -p[1])]}")
+    print("  (DECISION_RULE.md order: hyb36_alt* needs the warm_early_h code; else k6_alt*; else alt*; check per-day vector is not day-0-only for non-hybrids)")
+else:
+    print("DECISION: KEEP the reference config (no candidate passes)")

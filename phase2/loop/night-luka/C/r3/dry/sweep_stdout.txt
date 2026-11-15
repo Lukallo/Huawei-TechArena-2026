@@ -1,0 +1,9 @@
+ref                      ok  21.1s
+miss_m0.1_d0.2           ok  20.8s
+miss_m0.2_d0.1           ok  21.4s
+k4                       ok  20.1s
+k6                       ok  21.3s
+k8                       ok  21.0s
+mode2_only_warm          ok  20.7s
+no_new_user_rule         ok  20.6s
+altA                     ok  21.1s

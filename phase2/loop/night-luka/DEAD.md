@@ -11,3 +11,4 @@
 - run 10: 171 override heuristics; run 11: valid_to tie-break, expiry demotion, second-hit swap (sign-unstable)
 - Mithil/Adarsh/Anish loops hold: PR #151 code review, ties/staleness on r3, in-round state + round-4 bet sizing,
   lane-A scorer, no-valid-click 'what to offer', the game / rival offers. Don't duplicate; check board #148.
+- (reframe R, 02:30-03:20) fatigue recovering with time since miss (tau 2 d): +0.13 (0.06) over the 36 h hybrid; penalise only lost-to-other misses: -1.24..-1.82; k-th row or user-clock instead of round clock: worse than clock<36 h; last click -8.40; age decay -0.28..-1.56; game-click weight >1 -0.69..-1.94; hour-of-day match -0.46; capping game counts -0.34/-7.23
