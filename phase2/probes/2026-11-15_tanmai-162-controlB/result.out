@@ -1,0 +1,13 @@
+clicked round-2 rows matched: 33,932; feedback users shuffled: 5,936
+== seed 101: 0.02% of users keep their own history
+   shipped  lower bound 0.0088 (6s)
+   L1       lower bound 0.0693 (5s)
+   MDW5     lower bound 0.0660 (6s)
+   MDW5-L1: -0.33 +- 0.11 pts (real +8.86)  B2a within +-1 pt: OK
+   L1-shipped: +6.05 +- 0.35 pts (real +6.00)  B2b within 1 pt of real: OK
+== seed 202: 0.05% of users keep their own history
+   shipped  lower bound 0.0091 (6s)
+   L1       lower bound 0.0700 (8s)
+   MDW5     lower bound 0.0677 (8s)
+   MDW5-L1: -0.24 +- 0.10 pts (real +8.86)  B2a within +-1 pt: OK
+   L1-shipped: +6.09 +- 0.35 pts (real +6.00)  B2b within 1 pt of real: OK
