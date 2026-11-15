@@ -55,3 +55,15 @@ The Fable reviewer found **no defect in `_r3_rules` / `warm_rule` / `new_user_it
    nothing errors.
 
 Full review: comment on PR #151; `phase2/loop/night-mithil/r0/review151/REVIEW.md` on `mithil/night-loop`.
+
+## Addendum (08:08 UTC): lambdarank in lane A, measured in points (Q6)
+**A small round-4 BET, not a lever.** Round-2 replay, paired against the PR #151 config's offers:
+- **Overall:** 50.82 vs 50.74, **+0.08 ± 0.07** (z 1.1), P(gain > 0) 0.87, worst case −0.06.
+- **Lane A rows:** all of it comes from lane A's 3,370 rows (known users, no valid past click): +3.7 ± 3.2 there. 1,776 picks
+  change, none elsewhere.
+- **Build checks:** identical at the default (model files and offers byte-identical); `check_local` PASS 57.5 s.
+- Config if anyone takes it: build-time env `VENUE_GBDT_OBJECTIVE=lambdarank`. The patch is in
+  `phase2/loop/night-mithil/r2/q6/setting.diff` on `mithil/night-loop`, and it is NOT on a branch yet.
+- **Needs first:** `venue/build.py`'s checkpoint key must include the new env var. Without that, a build silently reuses
+  the default model; this happened here. Plus a review.
+- One split, no permuted control. Not for round 3.
