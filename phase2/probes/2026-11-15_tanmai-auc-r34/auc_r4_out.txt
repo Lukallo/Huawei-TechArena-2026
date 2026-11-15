@@ -1,0 +1,25 @@
+[   19s] round-4 feedback: A = days 0-3, B = game days 1-2, TEST = game days 3-4 | rows A 6184952 B 413394 TEST 398619
+[   46s] train slates 41059 rows 123416 | test slates 44804 rows 131893 | test: share of slates with a past-clicked item 0.996, clicked item was a past click 0.990
+[   50s] LightGBM best iteration 173; gain share: {'is_last_click': 0.509, 'ui_clicks': 0.131, 'size': 0.071, 'u_clicks': 0.068, 'ctr': 0.061, 'h_since_click': 0.043}
+
+== r4: round-4 feedback: A = days 0-3, B = game days 1-2, TEST = game days 3-4
+test slates 44,804 (one click, >=2 items), users 12,877
+| scorer | within-slate AUC | slate_acc | d AUC vs ctr | d acc vs ctr |
+|---|---|---|---|---|
+| uniform | 0.5014 ± 0.0020 | 0.3697 ± 0.0025 | -0.0627 ± 0.0041 | -0.0783 ± 0.0046 |
+| popularity | 0.5666 ± 0.0039 | 0.4394 ± 0.0043 | +0.0025 ± 0.0032 | -0.0086 ± 0.0036 |
+| ctr | 0.5641 ± 0.0037 | 0.4480 ± 0.0042 | +0.0000 ± 0.0000 | +0.0000 ± 0.0000 |
+| past-click flag (else ctr) | 0.5852 ± 0.0036 | 0.4734 ± 0.0042 | +0.0211 ± 0.0012 | +0.0254 ± 0.0015 |
+| last-click flag (else ctr) | 0.7520 ± 0.0030 | 0.6777 ± 0.0037 | +0.1879 ± 0.0040 | +0.2296 ± 0.0047 |
+| history score (MD-style) | 0.7960 ± 0.0026 | 0.7092 ± 0.0035 | +0.2319 ± 0.0042 | +0.2612 ± 0.0047 |
+| LightGBM (all features) | 0.7891 ± 0.0028 | 0.6996 ± 0.0035 | +0.2250 ± 0.0044 | +0.2515 ± 0.0048 |
+
+by segment (AUC): warm slates (a past-clicked item on the slate) n=44,620, cold n=184
+  uniform                      warm 0.5014 / acc 0.3700 | cold 0.5015 / acc 0.2880
+  popularity                   warm 0.5670 / acc 0.4398 | cold 0.4896 / acc 0.3587
+  ctr                          warm 0.5644 / acc 0.4484 | cold 0.4887 / acc 0.3587
+  past-click flag (else ctr)   warm 0.5856 / acc 0.4738 | cold 0.4887 / acc 0.3587
+  last-click flag (else ctr)   warm 0.7530 / acc 0.6790 | cold 0.4887 / acc 0.3587
+  history score (MD-style)     warm 0.7972 / acc 0.7107 | cold 0.4887 / acc 0.3587
+  LightGBM (all features)      warm 0.7898 / acc 0.7007 | cold 0.6080 / acc 0.4257
+[   59s] done
