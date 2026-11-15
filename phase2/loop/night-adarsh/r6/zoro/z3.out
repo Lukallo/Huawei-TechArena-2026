@@ -1,0 +1,136 @@
+A sanity OFF==p_r3 100.0 % ; ON==p_e36 100.0 %
+
+==== A real r2 start: rows 75000, ON changed 1938, PREV changed 1938, PREV!=ON 0
+                rows   off    se    h0    h1  real  se_r
+ON vs OFF    75000.0  0.14  0.05  0.12  0.16  0.47  0.09
+PREV vs OFF  75000.0  0.14  0.05  0.12  0.16  0.47  0.09
+-- ON vs OFF by demoted era
+              rows   off    se    h0    h1  real  se_r
+dem:r1      1921.0  0.14  0.05  0.12  0.16  0.47  0.09
+dem:pre+r1    17.0 -0.00  0.00 -0.00 -0.01 -0.00  0.00
+-- ON vs OFF by promoted era
+            rows   off    se    h0    h1  real  se_r
+pro:none  1370.0  0.17  0.04  0.17  0.17  0.48  0.08
+pro:r1     563.0 -0.03  0.03 -0.05 -0.01 -0.01  0.05
+pro:pre      5.0 -0.00  0.00 -0.00  0.00  0.00  0.00
+-- ON vs OFF by pro clicked r1
+                  rows   off    se    h0    h1  real  se_r
+proclick_r1     1135.0  0.11  0.03  0.11  0.10  0.23  0.07
+pro_no_r1click   803.0  0.03  0.03  0.01  0.06  0.24  0.07
+-- ON vs OFF by dem has same-round r2 miss
+      rows   off    se    h0    h1  real  se_r
+no  1938.0  0.14  0.05  0.12  0.16  0.47  0.09
+-- ON vs OFF by full class
+                                 rows   off    se    h0    h1  real  se_r
+dem:r1 pro:none proclick_r1     694.0  0.09  0.03  0.10  0.08  0.23  0.06
+dem:r1 pro:none pro_no_r1click  659.0  0.08  0.03  0.07  0.09  0.25  0.06
+dem:r1 pro:r1 proclick_r1       436.0  0.01  0.02  0.01  0.02  0.00  0.04
+dem:r1 pro:r1 pro_no_r1click    127.0 -0.04  0.01 -0.06 -0.03 -0.01  0.02
+
+==== B1 cut d2: rows 29809, ON changed 1632, PREV changed 1227, PREV!=ON 674
+                rows   off    se    h0    h1  real  se_r
+ON vs OFF    29809.0 -1.33  0.14 -1.54 -1.12 -0.50  0.21
+PREV vs OFF  29809.0 -0.50  0.10 -0.74 -0.26 -0.22  0.19
+-- ON vs OFF by demoted era
+                 rows   off    se    h0    h1  real  se_r
+dem:r1+r2      1369.0 -1.00  0.12 -1.18 -0.82 -0.33  0.19
+dem:r2          223.0 -0.33  0.06 -0.34 -0.32 -0.17  0.06
+dem:r1           31.0  0.02  0.01  0.01  0.03  0.02  0.01
+dem:pre+r1+r2     9.0 -0.01  0.01 -0.02 -0.00 -0.02  0.02
+-- ON vs OFF by promoted era
+             rows   off    se    h0    h1  real  se_r
+pro:r2      677.0 -0.09  0.06 -0.22  0.04  0.06  0.15
+pro:none    423.0 -0.62  0.09 -0.68 -0.56 -0.19  0.11
+pro:r1      301.0 -0.57  0.08 -0.60 -0.53 -0.29  0.06
+pro:r1+r2   225.0 -0.05  0.03 -0.03 -0.07 -0.10  0.07
+pro:pre+r2    6.0 -0.00  0.00  0.00 -0.00  0.02  0.02
+-- ON vs OFF by pro clicked r1
+                  rows   off    se    h0    h1  real  se_r
+pro_no_r1click  1076.0 -0.83  0.11 -0.93 -0.73 -0.33  0.18
+proclick_r1      556.0 -0.50  0.08 -0.61 -0.39 -0.17  0.10
+-- ON vs OFF by dem has same-round r2 miss
+       rows   off    se    h0    h1  real  se_r
+yes  1601.0 -1.35  0.13 -1.54 -1.15 -0.52  0.20
+no     31.0  0.02  0.01  0.01  0.03  0.02  0.01
+-- ON vs OFF by full class
+                                     rows   off    se    h0    h1  real  se_r
+dem:r1+r2 pro:r2 pro_no_r1click     456.0 -0.07  0.05 -0.17  0.04  0.06  0.12
+dem:r1+r2 pro:none pro_no_r1click   208.0 -0.22  0.06 -0.25 -0.20  0.01  0.10
+dem:r1+r2 pro:r2 proclick_r1        158.0 -0.01  0.03 -0.02 -0.01  0.02  0.07
+dem:r1+r2 pro:r1 pro_no_r1click     143.0 -0.26  0.06 -0.25 -0.28 -0.14  0.04
+dem:r1+r2 pro:r1+r2 proclick_r1     119.0  0.03  0.02  0.03  0.02  0.06  0.05
+dem:r1+r2 pro:r1 proclick_r1        119.0 -0.25  0.05 -0.30 -0.21 -0.11  0.04
+dem:r2 pro:none pro_no_r1click       96.0 -0.16  0.04 -0.14 -0.18 -0.07  0.03
+dem:r1+r2 pro:r1+r2 pro_no_r1click   94.0 -0.08  0.02 -0.08 -0.09 -0.15  0.05
+dem:r1+r2 pro:none proclick_r1       66.0 -0.13  0.03 -0.16 -0.10 -0.10  0.04
+dem:r2 pro:none proclick_r1          53.0 -0.11  0.04 -0.14 -0.08 -0.03  0.03
+dem:r2 pro:r2 pro_no_r1click         35.0 -0.01  0.01 -0.01 -0.01 -0.02  0.03
+
+==== B2 cut d3: rows 29840, ON changed 1581, PREV changed 1001, PREV!=ON 836
+                rows   off    se    h0    h1  real  se_r
+ON vs OFF    29840.0 -1.55  0.14 -1.74 -1.37 -0.68  0.20
+PREV vs OFF  29840.0 -0.40  0.09 -0.47 -0.32 -0.22  0.15
+-- ON vs OFF by demoted era
+                 rows   off    se    h0    h1  real  se_r
+dem:r1+r2      1254.0 -1.17  0.13 -1.35 -0.98 -0.57  0.19
+dem:r2          293.0 -0.38  0.06 -0.36 -0.39 -0.07  0.05
+dem:r1           24.0 -0.00  0.01 -0.02  0.01 -0.02  0.02
+dem:pre+r1+r2     7.0 -0.00  0.00  0.00 -0.01 -0.01  0.01
+dem:pre+r2        3.0 -0.00  0.00 -0.01  0.00 -0.01  0.01
+-- ON vs OFF by promoted era
+             rows   off    se    h0    h1  real  se_r
+pro:r2      617.0 -0.12  0.05 -0.19 -0.06  0.02  0.12
+pro:none    417.0 -0.67  0.08 -0.60 -0.74 -0.25  0.08
+pro:r1      333.0 -0.65  0.09 -0.81 -0.49 -0.30  0.08
+pro:r1+r2   206.0 -0.10  0.03 -0.12 -0.08 -0.14  0.09
+pro:pre+r2    8.0 -0.01  0.01 -0.02  0.00 -0.01  0.01
+-- ON vs OFF by pro clicked r1
+                  rows   off    se    h0    h1  real  se_r
+pro_no_r1click  1101.0 -1.08  0.11 -1.02 -1.14 -0.46  0.17
+proclick_r1      480.0 -0.47  0.08 -0.71 -0.22 -0.22  0.11
+-- ON vs OFF by dem has same-round r2 miss
+       rows   off    se    h0    h1  real  se_r
+yes  1557.0 -1.55  0.14 -1.72 -1.38 -0.66  0.20
+no     24.0 -0.00  0.01 -0.02  0.01 -0.02  0.02
+-- ON vs OFF by full class
+                                     rows   off    se    h0    h1  real  se_r
+dem:r1+r2 pro:r2 pro_no_r1click     395.0 -0.07  0.04 -0.09 -0.06  0.17  0.11
+dem:r1+r2 pro:none pro_no_r1click   174.0 -0.29  0.05 -0.28 -0.31 -0.13  0.06
+dem:r1+r2 pro:r1 pro_no_r1click     167.0 -0.30  0.05 -0.23 -0.38 -0.17  0.06
+dem:r1+r2 pro:r2 proclick_r1        145.0 -0.01  0.02 -0.04  0.03 -0.13  0.05
+dem:r2 pro:none pro_no_r1click      144.0 -0.21  0.05 -0.17 -0.26 -0.03  0.04
+dem:r1+r2 pro:r1 proclick_r1        120.0 -0.28  0.07 -0.49 -0.08 -0.09  0.05
+dem:r1+r2 pro:r1+r2 proclick_r1      99.0  0.00  0.02 -0.00  0.01  0.09  0.06
+dem:r1+r2 pro:r1+r2 pro_no_r1click   97.0 -0.10  0.03 -0.11 -0.08 -0.23  0.07
+dem:r2 pro:r2 pro_no_r1click         60.0 -0.05  0.02 -0.05 -0.04 -0.02  0.03
+dem:r1+r2 pro:none proclick_r1       53.0 -0.11  0.04 -0.11 -0.12 -0.08  0.04
+dem:r2 pro:r1 pro_no_r1click         31.0 -0.04  0.01 -0.06 -0.02 -0.01  0.01
+dem:r2 pro:none proclick_r1          30.0 -0.05  0.02 -0.05 -0.05  0.01  0.01
+
+==== C stale: rows 29840, ON changed 1579, PREV changed 1579, PREV!=ON 0
+                rows   off    se    h0    h1  real  se_r
+ON vs OFF    29840.0 -0.41  0.13 -0.55 -0.26 -0.16  0.26
+PREV vs OFF  29840.0 -0.41  0.13 -0.55 -0.26 -0.16  0.26
+-- ON vs OFF by demoted era
+              rows   off    se    h0    h1  real  se_r
+dem:r1      1574.0 -0.40  0.13 -0.54 -0.26 -0.15  0.26
+dem:pre+r1     5.0 -0.01  0.01 -0.01 -0.00 -0.02  0.01
+-- ON vs OFF by promoted era
+            rows   off    se    h0    h1  real  se_r
+pro:none  1115.0 -0.17  0.11 -0.22 -0.13 -0.04  0.22
+pro:r1     461.0 -0.23  0.06 -0.34 -0.13 -0.11  0.12
+pro:pre      3.0 -0.00  0.00 -0.00  0.00 -0.01  0.01
+-- ON vs OFF by pro clicked r1
+                 rows   off    se    h0    h1  real  se_r
+proclick_r1     846.0 -0.18  0.08 -0.29 -0.06 -0.13  0.18
+pro_no_r1click  733.0 -0.23  0.10 -0.26 -0.20 -0.03  0.18
+-- ON vs OFF by dem has same-round r2 miss
+      rows   off    se    h0    h1  real  se_r
+no  1579.0 -0.41  0.13 -0.55 -0.26 -0.16  0.26
+-- ON vs OFF by full class
+                                 rows   off    se    h0    h1  real  se_r
+dem:r1 pro:none pro_no_r1click  627.0 -0.09  0.09 -0.10 -0.08  0.07  0.18
+dem:r1 pro:none proclick_r1     483.0 -0.08  0.06 -0.11 -0.05 -0.10  0.13
+dem:r1 pro:r1 proclick_r1       363.0 -0.10  0.05 -0.18 -0.01 -0.03  0.11
+dem:r1 pro:r1 pro_no_r1click     98.0 -0.14  0.04 -0.15 -0.13 -0.08  0.05
+done 13 s

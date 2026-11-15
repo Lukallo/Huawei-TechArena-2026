@@ -19,3 +19,5 @@ CANDIDATE BOMB: none yet
 - ratio a0 b6: +0.13 -> +0.38 (0.12); m 0.15: +0.06 -> +0.27 (0.10); m 0.05: -0.69 -> -0.73. Ratio/m0.15 gains ~2/3 on q for items no team offered (out of distribution) -> bets. Paired: ratio vs e36 +0.13 (0.10); ratio vs e36+alt -0.02 (0.11). No decision flips.
 
 ## e36 at the round-1 real start (Jotaro r6): UNINFORMATIVE — 0 of 75,000 rows change (pre-round history has almost no repeat exposures; any m 0.2-3.0 = m 0.1). Round-2 real start early rows: +0.46 (0.16) official; by depth (past clicks > 9 vs <= 9): deep +0.74 (0.20), halves +0.86/+0.62; shallow +0.33 (0.28). Deep users (round 3's case) gain more.
+
+## e36 by miss era (Zoro r6): every real-start switch demotes a round-1-missed item; gain on rows whose promoted item has no misses +0.17 (0.04). Pseudo-round losses = same-round misses (-1.35 of -1.33; -1.55 of -1.55) -> can't occur in round 3. Previous-round-only variant: real start +0.14 = e36; pseudo -0.40/-0.50, stale -0.41 -> remaining downside ~-0.45. Break-even P(real-start behaviour) ~64-75 %.
