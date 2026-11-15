@@ -1,0 +1,23 @@
+Traceback (most recent call last):
+  File "<string>", line 16, in <module>
+    rep(f'D first game click only after >= {k} unclicked game slates', set(fc[fc>=k].index))
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<string>", line 8, in rep
+    print(f'{name}: users {len(users):,}; game clicks {len(g):,}; share on 4b2af {(g.itemID==top).mean():.1%}; top item {vc.index[0][:14] if len(vc) else None} {vc.iloc[0]/max(len(g),1):.1%}')
+                                                                                                                                                                 ~~~~~~~^^^
+  File "C:\Users\hjsri\AppData\Local\Programs\Python\Python313\Lib\site-packages\pandas\core\indexing.py", line 1342, in __getitem__
+    return self._getitem_axis(maybe_callable, axis=axis)
+           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hjsri\AppData\Local\Programs\Python\Python313\Lib\site-packages\pandas\core\indexing.py", line 2432, in _getitem_axis
+    self._validate_integer(key, axis)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "C:\Users\hjsri\AppData\Local\Programs\Python\Python313\Lib\site-packages\pandas\core\indexing.py", line 2365, in _validate_integer
+    raise IndexError("single positional indexer is out-of-bounds")
+IndexError: single positional indexer is out-of-bounds
+A no click in logging: users 2,961; game clicks 10,818; share on 4b2af 31.3%; top item itm_4b2af1506a 31.3%
+B no VALID (r4-catalog) click in logging: users 3,006; game clicks 10,910; share on 4b2af 31.1%; top item itm_4b2af1506a 31.1%
+C no valid click in whole feedback: users 922; game clicks 577; share on 4b2af 0.0%; top item itm_860db2b0ac 94.1%
+A all no-click-in-logging: users 2,961, game clicks 10,818, on 4b2af 31.3%; after first 4b2af exposure 8,867 clicks, 32.6%; by game day {0: 0.29, 1: 0.29, 2: 0.32, 3: 0.38, 4: 0.38}
+A1 in logging, no click: users 470, game clicks 396, on 4b2af 12.6%; after first 4b2af exposure 203 clicks, 23.6%; by game day {0: 0.0, 1: 0.03, 2: 0.03, 3: 0.24, 4: 0.26}
+A2 not in logging at all: users 2,491, game clicks 10,422, on 4b2af 32.0%; after first 4b2af exposure 8,664 clicks, 32.8%; by game day {0: 0.29, 1: 0.3, 2: 0.34, 3: 0.4, 4: 0.39}
+G users whose first game click was 4b2af: 642; all their game clicks 3,003, on 4b2af 91.3%

@@ -1,0 +1,25 @@
+[   21s] round-3: A = logging days 0-1, B = logging day 2, TEST = the round-3 GAME labels | rows A 3983633 B 1995470 TEST 1017862
+[   49s] train slates 13677 rows 40970 | test slates 104163 rows 313527 | test: share of slates with a past-clicked item 0.896, clicked item was a past click 0.894
+[   50s] LightGBM best iteration 60; gain share: {'ctr': 0.615, 'pop': 0.157, 'u_clicks': 0.128, 'ui_clicks': 0.03, 'h_since_show': 0.026, 'h_since_click': 0.014}
+
+== r3: round-3: A = logging days 0-1, B = logging day 2, TEST = the round-3 GAME labels
+test slates 104,163 (one click, >=2 items), users 15,423
+| scorer | within-slate AUC | slate_acc | d AUC vs ctr | d acc vs ctr |
+|---|---|---|---|---|
+| uniform | 0.4974 ± 0.0012 | 0.3585 ± 0.0016 | -0.0226 ± 0.0036 | -0.0359 ± 0.0040 |
+| popularity | 0.5542 ± 0.0032 | 0.4135 ± 0.0035 | +0.0342 ± 0.0030 | +0.0190 ± 0.0034 |
+| ctr | 0.5200 ± 0.0034 | 0.3944 ± 0.0038 | +0.0000 ± 0.0000 | +0.0000 ± 0.0000 |
+| past-click flag (else ctr) | 0.5240 ± 0.0034 | 0.3983 ± 0.0038 | +0.0040 ± 0.0005 | +0.0038 ± 0.0005 |
+| last-click flag (else ctr) | 0.5688 ± 0.0029 | 0.4263 ± 0.0037 | +0.0488 ± 0.0042 | +0.0319 ± 0.0053 |
+| history score (MD-style) | 0.5728 ± 0.0029 | 0.4281 ± 0.0038 | +0.0528 ± 0.0044 | +0.0337 ± 0.0053 |
+| LightGBM (all features) | 0.5197 ± 0.0031 | 0.3875 ± 0.0033 | -0.0003 ± 0.0020 | -0.0069 ± 0.0026 |
+
+by segment (AUC): warm slates (a past-clicked item on the slate) n=93,287, cold n=10,876
+  uniform                      warm 0.4986 / acc 0.3698 | cold 0.4872 / acc 0.2621
+  popularity                   warm 0.5572 / acc 0.4287 | cold 0.5284 / acc 0.2834
+  ctr                          warm 0.5252 / acc 0.4103 | cold 0.4754 / acc 0.2586
+  past-click flag (else ctr)   warm 0.5296 / acc 0.4146 | cold 0.4754 / acc 0.2586
+  last-click flag (else ctr)   warm 0.5797 / acc 0.4459 | cold 0.4754 / acc 0.2586
+  history score (MD-style)     warm 0.5841 / acc 0.4479 | cold 0.4754 / acc 0.2586
+  LightGBM (all features)      warm 0.5213 / acc 0.4024 | cold 0.5060 / acc 0.2598
+[   69s] done

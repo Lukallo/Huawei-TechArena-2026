@@ -1,0 +1,23 @@
+== 1. SCORE  (rows 399982, clicked rows 110196 = 27.6%)   value (bootSE) [halfA halfB] n
+OURS realised (share of clicked rows won): 0.4607 (0.0036) [0.4608 0.4607] n=110196
+OURS on-slate share: all rows 100.0%, clicked rows 100.0%
+P0       has-pick 85.4% | on-slate (clicked rows) 88.3% | WOS 0.4806 (0.0038) [0.4815 0.4797] n=97275 | agree-with-OURS 83.8%
+L1_C     has-pick 100.0% | on-slate (clicked rows) 100.0% | WOS 0.4607 (0.0036) [0.4607 0.4607] n=110196 | agree-with-OURS 99.8%
+
+== 2. RIVAL STRUCTURE
+== 5. ROUND-4 CHOICE  WOS = win | pick on slate & row clicked;  floor = wins / all clicked rows (off-slate=0)
+OURS     WOS 0.4607 (0.0036) [0.4608 0.4607] n=110196 | floor 0.4607 (0.0036) [0.4608 0.4607] n=110196
+         warm WOS 0.4799 (0.0037) [0.4811 0.4788] n=99376 | cold WOS 0.2845 (0.0074) [0.2726 0.2959] n=10820
+         by day WOS d0:0.435 d1:0.458 d2:0.465 d3:0.467 d4:0.474
+P0       WOS 0.4806 (0.0038) [0.4815 0.4797] n=97275 | floor 0.4243 (0.0038) [0.4246 0.4239] n=110196
+         warm WOS 0.4806 (0.0038) [0.4815 0.4797] n=97275 | cold WOS n=0
+         by day WOS d0:0.497 d1:0.482 d2:0.478 d3:0.472 d4:0.480
+L1_C     WOS 0.4607 (0.0036) [0.4607 0.4607] n=110196 | floor 0.4607 (0.0036) [0.4607 0.4607] n=110196
+         warm WOS 0.4799 (0.0037) [0.4811 0.4788] n=99376 | cold WOS 0.2844 (0.0074) [0.2724 0.2959] n=10820
+         by day WOS d0:0.435 d1:0.458 d2:0.465 d3:0.467 d4:0.474
+head-to-head on clicked rows where BOTH picks on slate and DIFFER: mean(winA - winB) (SE) [halves] n
+   OURS - P0: n=0   (both-on-slate share of clicked rows 88.3%)
+   OURS - L1_C: 0.0323 (0.1160) [0.1000 0.0000] n=31   (both-on-slate share of clicked rows 100.0%)
+   P0 - L1_C: n=0   (both-on-slate share of clicked rows 88.3%)
+
+[done] 34s

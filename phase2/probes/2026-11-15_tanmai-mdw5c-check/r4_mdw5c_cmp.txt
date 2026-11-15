@@ -1,0 +1,13 @@
+MDW5 400000 unique rowid True items 5054 81s
+MDW5C 400000 unique rowid True items 5054 133s
+rows that differ: 14899
+MDW5C item on differing rows: {'itm_4b2af1506a714d7f6cb5c197fc4f0d27': 14899}
+MDW5 item on differing rows (top 5): {'itm_7c65a119d2a19e465a20aff47788f8e9': 14140, 'itm_e0b80dbba0c2598c769ff50644454a00': 480, 'itm_9ad26efdba24458506f3cec7be704060': 211, 'itm_f9154de0a9987a36879ee9eb0c2eaf39': 48, 'itm_028727bd242c8cde70947728a22bf0e2': 20}
+users behind the differing rows: 748 ; rows per such user: {'min': 3.0, '50%': 20.0, 'max': 20.0}
+their feedback: events 135102 clicks 525 clicks on round-4 catalog items 12
+their GAME clicks 500 by 186 users; share on top item 0.0 ; top-3 {'itm_860db2b0ac36df3a04f5876c99cf0ba4': 0.93, 'itm_542a2aa37ca46819d18a24029e657680': 0.034, 'itm_57938e6aa63690a87c67986684500a4c': 0.008}
+their LOGGING clicks 25 ; on round-4 catalog 5
+MDW5 fresh items on these rows: {'itm_7c65a119d2a19e465a20aff47788f8e9': 14140, 'itm_e0b80dbba0c2598c769ff50644454a00': 480, 'itm_9ad26efdba24458506f3cec7be704060': 211}
+  itm_7c65a119d2 on 23 of their game slates, clicked 0.000 when on slate
+  itm_e0b80dbba0 on 10 of their game slates, clicked 0.000 when on slate
+  itm_4b2af1506a on 12341 of their game slates, clicked 0.000 when on slate
