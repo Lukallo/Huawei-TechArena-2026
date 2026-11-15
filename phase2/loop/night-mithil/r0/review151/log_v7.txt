@@ -1,0 +1,11 @@
+[solution    0.1s] predict('/home/user/ta/night-mithil/phase2/loop/night-mithil/r0/review151/v7', batch_size=4096) settings {'budget_s': 200.0, 'margin_s': 20.0, 'early_s': 60.0, 'early_every_s': 2.0, 'k_model': 50, 'k_pop': 10, 'top_m': 256, 'model_chunk': 2048, 'recent_days': 7.0, 'hist_len': 50, 'reoffer_recent': 2, 'br_mode': 'model', 'br_delta': 0.1, 'br_rival_thr': 0.5, 'tie_decay': 0, 'warm_rule': 'missdecay', 'warm_a': 1.0, 'warm_b': 14.0, 'warm_m': 0.1, 'warm_d': 0.1, 'warm_guard': 0.0, 'new_user_item': 'prev_round', 'nu_window_days': 5.0, 'alt_hits': [], 'cold_k': 0, 'cold_prior': 300.0, 'appeal_alpha': 0.0, 'id_output': 'str', 'rowid_output': 'str'}
+[solution    0.4s] catalog 8006 items, 8006 rows -> 8006 merged windows, ids as str; x_pred 75000 rows, rowids as str (0.3s)
+[solution    0.4s] fallback for 75000 rows, 1186 window edges, 0 rows at a time with no valid item (0.02s)
+[solution    3.6s] events: 249998 (0 duplicate event_ids dropped, 0 bad lines) from ['feedback.jsonl'] cols {'event': 'event_id', 'user': 'user_id', 'ts': 'timestamp', 'displayed': 'displayed_items', 'clicked': None} (3.2s)
+[solution    5.8s] r3 new_user_item: top previous-round items [] (clicks []); 0 new-user rows
+[solution    5.8s] r3 rules: warm_rule 'missdecay' changed 36355 rows, new_user_item rows 0 (1.7s)
+[solution    5.9s] reoffer precompute: mode 2, tie_decay 0: 44969 of 75000 rows have a valid past click (2.2s)
+[solution    6.0s] MODEL UNAVAILABLE (FileNotFoundError: no model_meta.json next to solution.py, in a sub-folder or one level up); fallback for every row
+[solution    6.0s] rows left 75000 (warm 0); deadline in 174s
+[solution    6.3s] done: 75000 rows, model-scored 0, picks {'model': 44969, 'next_best': 0, 'fallback': 30031, 'rescan': 0, 'none_valid': 0, 'dup_skipped': 0}, reoffer_recent rows 0 (model path) + 44969 (fallback path)
+rows 75000 wall 6.3

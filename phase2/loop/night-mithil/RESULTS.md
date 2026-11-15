@@ -16,3 +16,4 @@
 ## DEAD: U (decayed user x item click count + is-most-clicked), AUC z 5.4 / 0.55 (split B fails). PREREG2.
 ## PASS thin (weak): S (A3 slate_acc decider) z 2.6 / 2.01, reused data; coordinator re-run identical.
 ## Measurement: L learning curve, window 25 % (pooled only) +0.0145 AUC z 10.6.
+## DONE: blind review of PR #151 (Fable): no point/validity defect; 2 GO checks (events cols, r3 rules N/M); posted on #151 and #148.

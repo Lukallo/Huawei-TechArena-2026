@@ -1,0 +1,8 @@
+[solution    0.1s] predict('/home/user/ta/night-mithil/phase2/loop/night-mithil/r0/review151/v6', batch_size=4096) settings {'budget_s': 200.0, 'margin_s': 20.0, 'early_s': 60.0, 'early_every_s': 2.0, 'k_model': 50, 'k_pop': 10, 'top_m': 256, 'model_chunk': 2048, 'recent_days': 7.0, 'hist_len': 50, 'reoffer_recent': 2, 'br_mode': 'model', 'br_delta': 0.1, 'br_rival_thr': 0.5, 'tie_decay': 0, 'warm_rule': 'missdecay', 'warm_a': 1.0, 'warm_b': 14.0, 'warm_m': 0.1, 'warm_d': 0.1, 'warm_guard': 0.0, 'new_user_item': 'prev_round', 'nu_window_days': 5.0, 'alt_hits': [], 'cold_k': 0, 'cold_prior': 300.0, 'appeal_alpha': 0.0, 'id_output': 'str', 'rowid_output': 'str'}
+[solution    0.4s] catalog 8006 items, 8006 rows -> 8006 merged windows, ids as str; x_pred 75000 rows, rowids as str (0.3s)
+[solution    0.4s] fallback for 75000 rows, 1186 window edges, 0 rows at a time with no valid item (0.02s)
+[solution    0.4s] events: 0 (0 duplicate event_ids dropped, 0 bad lines) from ['feedback.jsonl'] cols None (0.0s)
+[solution    0.4s] MODEL UNAVAILABLE (FileNotFoundError: no model_meta.json next to solution.py, in a sub-folder or one level up); fallback for every row
+[solution    0.4s] rows left 75000 (warm 0); deadline in 180s
+[solution    0.5s] done: 75000 rows, model-scored 0, picks {'model': 0, 'next_best': 0, 'fallback': 75000, 'rescan': 0, 'none_valid': 0, 'dup_skipped': 0}, reoffer_recent rows 0 (model path) + 0 (fallback path)
+rows 75000 wall 0.4

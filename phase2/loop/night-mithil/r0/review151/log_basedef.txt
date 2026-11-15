@@ -4,3 +4,5 @@
 [solution    2.3s] events: 174998 (0 duplicate event_ids dropped, 0 bad lines) from ['feedback.jsonl'] cols {'event': 'event_id', 'user': 'user_id', 'ts': 'timestamp', 'displayed': 'displayed_items', 'clicked': 'clicked_item'} (1.9s)
 [solution    4.1s] model loaded in 1.4s (8395 items) from /home/user/ta/night-mithil/phase2/loop/night-mithil/r0/review151/st_basedef
 [solution    4.2s] rows left 75000 (warm 62910); deadline in 176s
+[solution   35.5s] done: 75000 rows, model-scored 75000, picks {'model': 75000, 'next_best': 0, 'fallback': 0, 'rescan': 0, 'none_valid': 0, 'dup_skipped': 0}
+rows 75000 wall 35.6
