@@ -1,0 +1,11 @@
+R2 (1) SASRec picks, all rows: =anchor 0.174; a past click 0.045; either 0.178 | known users only: =anchor 0.048, past click 0.053
+   past-click picks clicked rows   1707 on-slate 0.959 win|on 0.651 (n_on 1637)
+   non-past picks   clicked rows  32225 on-slate 0.121 win|on 0.487 (n_on 3899)
+   fresh on-slate items: P(chosen|clicked row) 0.181 (slate size 3.29); past-click on-slate items 0.377
+R2 (2) anchor on 0.996 off-q 0.004 extrap 0.000 | value ext=0  51.31  ext=fresh  51.31  +q.046  51.33
+R2 (2) sas    on 0.163 off-q 0.002 extrap 0.835 | value ext=0   8.79  ext=fresh  23.93  +q.046  23.94
+R2 (2) H1     on 0.973 off-q 0.004 extrap 0.023 | value ext=0  50.95  ext=fresh  51.36  +q.046  51.38
+R2 (2) H3     on 0.517 off-q 0.032 extrap 0.451 | value ext=0  29.12  ext=fresh  37.29  +q.046  37.44
+   sas - anchor: ext=0 -42.52 (SE 0.66) halves -42.76/-42.27 | ext=fresh -27.38 (SE 0.58) halves -27.75/-27.00 | +q.046 -27.39 (SE 0.58) halves -27.77/-27.01
+   H1 - anchor: ext=0  -0.36 (SE 0.05) halves -0.39/-0.33 | ext=fresh  +0.05 (SE 0.04) halves +0.01/+0.10 | +q.046  +0.05 (SE 0.04) halves +0.01/+0.10
+   H3 - anchor: ext=0 -22.19 (SE 0.58) halves -23.47/-20.90 | ext=fresh -14.02 (SE 0.50) halves -15.02/-13.02 | +q.046 -13.89 (SE 0.49) halves -14.91/-12.87

@@ -1,0 +1,4 @@
+R1 (1) SASRec picks, all rows: =anchor 0.365; a past click 0.184; either 0.371 | known users only: =anchor 0.221, past click 0.229
+   past-click picks clicked rows   6291 on-slate 0.969 win|on 0.388 (n_on 6096)
+   non-past picks   clicked rows  25296 on-slate 0.171 win|on 0.392 (n_on 4324)
+   fresh on-slate items: P(chosen|clicked row) 0.130 (slate size 5.00); past-click on-slate items 0.299
