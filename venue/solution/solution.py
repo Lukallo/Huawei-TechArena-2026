@@ -88,6 +88,11 @@ SETTINGS = {
     "tie_consensus": 0.0,    # reoffer_recent 4 (bestresp default pick): >0 breaks a tie on click count first in favour of
                              # a tied item rivals offered on > this share of the user's earlier pooled slates (#147;
                              # 0.7 measured +0.44 +- 0.09 in the round-2 emulation). 0 = off.
+    "warm_ratio_k": 0.0,     # >0 with reoffer_recent >= 2 (rule H1): rows whose user has a past click valid at the row's
+                             # time offer the valid past-clicked item with the highest clicks / (shows + k), k = this;
+                             # clicks / shows = the user's clicks on / events showing the item over ALL loaded events.
+                             # Tie -> more clicks -> more recent click. Overrides mode 2 AND bestresp (mode 4) on those
+                             # rows, model and fallback paths. Round-2 labels: k 6 = +5.16 +- 0.45 vs our offer. 0 = off.
     "alt_hits": [],          # item keys of 'hit' items, best first. Rows with NO valid past click whose pick is a hit the
                              # user was already shown (never clicked) get the first listed hit they were never shown,
                              # valid at the row's time. [] = off. (round-2 labels: never-clicked items lose share with
@@ -96,6 +101,11 @@ SETTINGS = {
     "cold_prior": 300.0,     # (prior cold_prior) valid at the row's time, spread by crc32(user) % cold_k. cold_k 0 =
                              # off (lane A on an empty history). Users absent from the events only; no events -> off.
                              # phase2/appeal/COLD_R2.md
+    "cold_items": [],        # item keys, best first. Rows whose user is absent from the events (same test as cold_k: not
+                             # in seen_users) get the first listed item in the catalogue and valid at the row's time; none
+                             # valid -> today's pick. Applies on the model path AND the fallback / early / rescue paths
+                             # (precomputed per row in the worker right after the events load). [] = off. Pick the list
+                             # with cold_pick.py (previous round's labels; round 2: itm_..0778e6cd won 48 % of cold slates)
     "appeal_alpha": 0.0,     # >0: rank by logit(lane A p) + alpha * logit(smoothed item CTR) (item_ctr.json). OFF:
                              # the independent review found the top-CTR picks do not hold out (winner's curse); see
                              # phase2/appeal/PREREG.md. Only switch on after a check on held-out argmax picks.
@@ -122,7 +132,16 @@ def _settings():
     for k, v in list(s.items()):
         ev = os.environ.get("SOLUTION_" + k.upper())
         if ev is not None:
-            s[k] = type(v)(ev) if isinstance(v, (int, float)) else ev
+            try:
+                if isinstance(v, list):
+                    pv = json.loads(ev)
+                    if not isinstance(pv, list):
+                        raise ValueError("not a JSON list")
+                    s[k] = pv
+                else:
+                    s[k] = type(v)(ev) if isinstance(v, (int, float)) else ev
+            except Exception as e:  # noqa: BLE001  (a bad env value must never stop the run: keep the setting)
+                log(f"env SOLUTION_{k.upper()} ignored ({type(e).__name__}: {e}); keeping {v!r}")
     return s
 
 
@@ -809,6 +828,7 @@ class Solver:
             self.cold_rank = None
         self.hu = {}
         self.seen_users = set()                                 # every user in the events (cold_k: never-seen only)
+        self.cold_key = None                                    # cold_items: per x_pred row, catalogue key or None
         t = time.time()
         self._set_popularity(None)
         log(f"fallback for {len(self.state[1])} rows, {len(self.state[2])} window edges, "
@@ -927,13 +947,100 @@ class Solver:
             self.ro_key = None
             log(f"!! reoffer precompute failed ({type(e).__name__}: {e}); model path only, as before")
 
+    def _precompute_h1(self, evs):
+        """warm_ratio_k > 0 and reoffer_recent >= 2 (rule H1): self.h1_key[r] = the catalogue key of the user's
+        past-clicked item valid at row r's time with the highest clicks / (shows + k), else None. clicks = the user's
+        clicks on the item, shows = events (each once) whose displayed_items held it, over all loaded events. Tie ->
+        more clicks -> more recent click -> catalogue order. Never raises (failure: self.h1_key = None, today's picks)."""
+        self.h1_key = None
+        k = float(self.s.get("warm_ratio_k", 0) or 0)
+        if k <= 0 or int(self.s.get("reoffer_recent", 0) or 0) < 2:
+            return
+        try:
+            t0 = time.time()
+            clk, last = {}, {}                                  # user -> {ci: clicks}, {ci: latest click time}
+            for u, c, tt in zip(evs["user"], evs["clicked"], evs["t"].tolist()):
+                if u is None or c is None:
+                    continue
+                ci = self.cat.lookup(c)
+                if ci < 0:
+                    continue
+                d = clk.setdefault(u, {})
+                d[ci] = d.get(ci, 0) + 1
+                lt = last.setdefault(u, {})
+                tv = tt if tt == tt else float("-inf")
+                lt[ci] = max(lt.get(ci, float("-inf")), tv)
+            shows = {u: dict.fromkeys(d, 0) for u, d in clk.items()}
+            for u, disp in zip(evs["user"], evs["displayed"]):
+                su = shows.get(u)
+                if su is None or not disp:
+                    continue
+                for ci in {self.cat.lookup(x) for x in disp}:
+                    if ci in su:
+                        su[ci] += 1
+            order = {u: sorted(d, key=lambda i, d=d, s=shows[u], lt=last[u]: (-d[i] / (s[i] + k), -d[i], -lt[i], i))
+                     for u, d in clk.items()}
+            keys, out, n = self.cat.keys, [None] * len(self.x["rowout"]), 0
+            for r, (u, tt) in enumerate(zip(self.x["user"], self.x["t"].tolist())):
+                for ci in order.get(u, ()):
+                    if self.cat.valid1(ci, tt):
+                        out[r] = keys[ci]
+                        n += 1
+                        break
+            self.h1_key = out
+            log(f"warm_ratio H1 (k {k:g}): {n} of {len(out)} rows have a valid past click ({time.time() - t0:.1f}s)")
+        except Exception as e:  # noqa: BLE001
+            self.h1_key = None
+            log(f"!! warm_ratio H1 precompute failed ({type(e).__name__}: {e}); off")
+
+    def _precompute_cold(self, seen):
+        """cold_items: self.cold_key[r] = the first cold_items key in the catalogue and valid at row r's time, for rows
+        whose user is not in `seen` (users with any event); else None. Never raises (failure: off, as before)."""
+        try:
+            t0 = time.time()
+            ck = None
+            if seen:                                            # no events at all -> off (as cold_k)
+                n = len(self.x["rowout"])
+                cold = np.array([u not in seen for u in self.x["user"]], bool)
+                ck = [None] * n
+                todo = cold.copy()
+                for key in self.s.get("cold_items") or []:
+                    c = self.cat.lookup(key)
+                    if c < 0 or not todo.any():
+                        continue
+                    v = todo & self.cat.valid(np.full(n, c, np.int64), self.x["t"])
+                    for r in np.flatnonzero(v).tolist():
+                        ck[r] = self.cat.keys[c]
+                    todo &= ~v
+                log(f"cold_items: {int(cold.sum())} cold rows, {int(cold.sum() - todo.sum())} get a listed item "
+                    f"({time.time() - t0:.2f}s)")
+            self.cold_key = ck
+        except Exception as e:  # noqa: BLE001
+            self.cold_key = None
+            log(f"!! cold_items precompute failed ({type(e).__name__}: {e}); off")
+
+    def _cold(self, r):
+        ck = self.cold_key
+        return None if ck is None or r >= len(ck) else ck[r]
+
     def _ro_ranked(self, r):
-        """Fallback paths: [re-offer key] for x_pred row r, else None (the Guard re-checks catalogue + validity)."""
+        """Fallback paths: [cold_items key] for a cold row, else [re-offer key] for x_pred row r, else None (the Guard
+        re-checks catalogue + validity). warm_ratio_k: the H1 key first, the re-offer key second."""
+        c = self._cold(r)
+        if c is not None:
+            self.n_cold_fb = getattr(self, "n_cold_fb", 0) + 1
+            return [c]
         ro = getattr(self, "ro_key", None)
-        if ro is None or r >= len(ro) or ro[r] is None:
+        h1 = getattr(self, "h1_key", None)
+        h = h1[r] if h1 is not None and r < len(h1) else None
+        o = ro[r] if ro is not None and r < len(ro) else None
+        if h is None and o is None:
             return None
         self.n_reoffer_fb = getattr(self, "n_reoffer_fb", 0) + 1
-        return [ro[r]]
+        if h is not None:
+            self.n_h1 = getattr(self, "n_h1", 0) + 1
+            return [h] + ([o] if o is not None and o != h else [])
+        return [o]
 
     def _work(self, box):
         """Worker: events -> popularity + histories, then the model. Never raises."""
@@ -946,6 +1053,8 @@ class Solver:
                 f"bad lines) from {[os.path.basename(f) for f in info['files']]} cols {info['cols']} "
                 f"({time.time() - t:.1f}s)")
             if info["events"]:
+                if self.s.get("cold_items"):                    # first: so the early fallback batches use it too
+                    self._precompute_cold({u for u in evs["user"] if u is not None})
                 self._set_popularity(evs)
                 self.hu = self._histories(evs)
                 self.seen_users = {u for u in evs["user"] if u is not None}
@@ -958,6 +1067,7 @@ class Solver:
                                 if it_ in hs_:
                                     shown.setdefault(u_, set()).add(it_)
                     self.hit_shown = shown                      # user -> alt_hits items they were already shown
+                self._precompute_h1(evs)
                 self._precompute_reoffer(evs)
         except Exception as e:  # noqa: BLE001
             log(f"events unusable ({type(e).__name__}: {e}); cold start, build-time popularity")
@@ -1085,6 +1195,14 @@ class Solver:
                 ro = getattr(self, "ro_key", None)
                 if ro is not None and ro[idx[r]] is not None:  # catalogue-keyed pick (same rule; tie_decay if set)
                     best = ro[idx[r]]
+                h1 = getattr(self, "h1_key", None)
+                if h1 is not None and h1[idx[r]] is not None:  # warm_ratio_k (H1) overrides mode 2 and bestresp
+                    h = h1[idx[r]]
+                    head = [h] + ([best] if best is not None and best != h else [])
+                    out[r] = head + [k for k in out[r] if k not in head]
+                    n_ro += 1
+                    self.n_h1 = getattr(self, "n_h1", 0) + 1
+                    continue
                 if mode >= 4 and getattr(self, "br", None):
                     b = self.br.get(self.x["rowout"][idx[r]])
                     if b is not None and b != best:      # Guard re-checks catalogue + validity; mode-2 pick stays 2nd
@@ -1109,6 +1227,14 @@ class Solver:
                     if len(ok):
                         pick = self.model_keys[int(ok[zlib.crc32(str(users[r]).encode()) % len(ok)])]
                         out[r] = [pick] + [k for k in out[r] if k != pick]
+        if self.cold_key is not None:                         # cold_items (after cold_k: it wins on a cold row)
+            n_c = 0
+            for r in range(len(idx)):
+                c = self._cold(int(idx[r]))
+                if c is not None:
+                    out[r] = [c] + [k for k in out[r] if k != c]
+                    n_c += 1
+            self.n_cold = getattr(self, "n_cold", 0) + n_c
         alt = list(self.s.get("alt_hits") or [])
         if alt and getattr(self, "hit_shown", None) is not None:
             n_alt = 0
@@ -1254,7 +1380,10 @@ class Solver:
         log(f"done: {len(guard.seen)} rows, model-scored {n_model_rows}, picks {guard.n}"
             + (f", reoffer_recent rows {getattr(self, 'n_reoffer', 0)} (model path) + "
                f"{getattr(self, 'n_reoffer_fb', 0)} (fallback path)" if int(self.s.get("reoffer_recent", 0) or 0) else "")
-            + (f", alt_hits rows {getattr(self, 'n_alt', 0)}" if self.s.get("alt_hits") else ""))
+            + (f", warm_ratio H1 rows {getattr(self, 'n_h1', 0)}" if float(self.s.get("warm_ratio_k", 0) or 0) else "")
+            + (f", alt_hits rows {getattr(self, 'n_alt', 0)}" if self.s.get("alt_hits") else "")
+            + (f", cold_items rows {getattr(self, 'n_cold', 0)} (model path) + {getattr(self, 'n_cold_fb', 0)} "
+               f"(fallback path)" if self.s.get("cold_items") else ""))
 
     def _timed(self, model, idx, left):
         """Score in a worker thread; give up (keep the fallback) if it would run past the deadline."""
