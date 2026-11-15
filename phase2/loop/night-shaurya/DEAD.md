@@ -64,3 +64,8 @@
 - r2 Fable per-user choice model (one utility per item, no-click option, ridge prior, fitted on the user's own slates): +0.67 ± 0.33 at best, but the sign flips with the prior mean (−0.27, −0.47). Noise.
 - r2 Fable weak warm rows → last round's most-clicked item: −0.11 ± 0.06 (threshold 1.0) to −5.67 ± 0.33 (1.3).
 - r2 E4 Q7 calibrated table (Fable): confirm (days 4–5) −1.43 ± 0.52, pooled +0.04 ± 0.36; realised 50.77. All gain in the first 36 h (+2.19 ± 0.42; after −1.10 ± 0.45): the round-clock confound again; vs #152's rule −0.51 ± 0.33. Lesson: on round 2, select on days 1–3 / confirm on 4–5 is confounded with the round clock; use user halves.
+- r3 L3, warm rows after 36 h (user half 0 = md5(user_id) % 2 == 0; 9,537 rows; vs missdecay m 0.1 d 0.1):
+  - m×d grid (16 settings): best m 0.1 d 0 +0.16 ± 0.36; a larger d or smaller m hurts.
+  - Copeland among the top K by co-display wins: −0.07 to −7.0.
+  - Shrunk per-item CTR with since-decay: −7.7 to −13.5.
+  - missdecay is at a local optimum on pre-round history; the remaining gain needs in-round information.

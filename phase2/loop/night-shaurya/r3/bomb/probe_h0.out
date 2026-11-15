@@ -1,0 +1,45 @@
+half 0: warm rows 14608, users 2047
+
+A. by k = # of the user's valid past clicks on the realised slate (all half-0 warm clicked rows)
+    share%  ref_on%  ref_hit%  win_is_pastclick_on%  win=onslate#1%  win=onslate#2%  win=onslate#3%  uniform_onslate%
+kc                                                                                                                   
+1    24.73    99.75     87.90                 88.10           88.10            0.00            0.00             88.10
+2    32.00    99.66     53.48                 89.73           53.71           36.02            0.00             44.87
+3    26.54    99.23     36.55                 91.88           36.70           31.42           23.76             30.63
+4    16.73    99.02     27.05                 92.10           27.33           25.08           20.17             21.90
+ k=2 ref on slate: n=4659 ref wins 53.66%  (rank1 overall = onslate#1 here)
+ k=3 ref on slate: n=3847 ref wins 36.83%  (rank1 overall = onslate#1 here)
+ k=4 ref on slate: n=2420 ref wins 27.31%  (rank1 overall = onslate#1 here)
+
+B1. all half rows, vs #152 rule
+                            rows  differ  onslate      LB  LB_ref     dLB   seLB       z   h2h_n   h2h_d  se_h2h
+rank#2 of m152           14608.0  93.586   64.684  23.145  53.074 -29.929  1.278 -23.423  8443.0  -7.497   1.644
+rank#3 of m152           14608.0  93.586   47.460  15.094  53.074 -37.979  1.142 -33.258  5947.0 -11.636   1.889
+mostclicked              14608.0  27.923  100.000  47.303  53.074  -5.771  0.669  -8.628  4000.0 -21.625   2.183
+most recent click        14608.0  37.938   88.746  42.141  53.074 -10.932  0.783 -13.968  3851.0 -20.151   2.316
+r3 rule m0.1 everywhere  14608.0   4.032   99.740  52.526  53.074  -0.548  0.165  -3.314   548.0 -17.153   4.197
+m0.3                     14608.0  14.526   96.961  51.684  53.074  -1.390  0.427  -3.258  1753.0  -0.456   3.110
+m0.0 (c only, decay)     14608.0  18.141   99.452  49.562  53.074  -3.512  0.510  -6.890  2507.0 -20.064   2.699
+
+B2. crowded rows only (k>=3, uses the realised slate to SELECT rows; descriptive), vs #152 rule
+                           rows   differ  onslate      LB  LB_ref     dLB   seLB       z   h2h_n   h2h_d  se_h2h
+rank#2 of m152           6321.0  100.000   83.056  24.427  32.875  -8.448  1.778  -4.752  5200.0  -2.038   1.973
+rank#3 of m152           6321.0  100.000   68.502  16.232  32.875 -16.643  1.635 -10.180  4291.0  -8.390   2.089
+mostclicked              6321.0   41.987  100.000  25.597  32.875  -7.277  1.088  -6.688  2600.0 -18.192   2.428
+most recent click        6321.0   52.840   87.644  22.829  32.875 -10.046  1.219  -8.238  2526.0 -15.677   2.601
+r3 rule m0.1 everywhere  6321.0    5.980   99.541  32.352  32.875  -0.522  0.272  -1.923   353.0 -11.331   4.575
+m0.3                     6321.0   21.183   96.614  31.372  32.875  -1.503  0.721  -2.084  1179.0  -2.460   3.618
+m0.0 (c only, decay)     6321.0   27.132   99.304  28.714  32.875  -4.161  0.832  -4.999  1633.0 -15.983   2.937
+
+C. round-4-like rows (mostclicked, r3 rule, most-recent all on slate): 12933 rows = 88.5%
+                            rows  differ  onslate      LB  LB_ref     dLB   seLB       z   h2h_n   h2h_d  se_h2h
+rank#2 of m152           12933.0  92.755   65.692  23.699  53.468 -29.769  1.356 -21.946  7537.0  -7.974   1.719
+rank#3 of m152           12933.0  92.755   48.419  15.743  53.468 -37.725  1.310 -28.787  5307.0 -11.852   2.096
+mostclicked              12933.0  27.936  100.000  47.553  53.468  -5.915  0.711  -8.319  3584.0 -21.680   2.348
+most recent click        12933.0  30.001  100.000  47.561  53.468  -5.907  0.740  -7.984  3851.0 -20.151   2.313
+r3 rule m0.1 everywhere  12933.0   3.804  100.000  52.787  53.468  -0.680  0.177  -3.844   463.0 -21.598   4.416
+m0.3                     12933.0  13.222   97.711  52.501  53.468  -0.967  0.438  -2.207  1443.0   1.317   3.536
+m0.0 (c only, decay)     12933.0  17.799   99.830  49.903  53.468  -3.565  0.542  -6.571  2251.0 -20.569   2.848
+ distinct rival picks per row (all rows):  {1: 0.586, 2: 0.37, 3: 0.044}
+ ref hit on round-4-like rows 53.47 vs all rows 53.07
+DONE

@@ -1,6 +1,6 @@
 # STATE: night loop shaurya (the orchestrator rewrites this every round and re-reads it at every heartbeat)
 
-- **Last update:** 2026-11-15 07:46 UTC (brief published 5529b03f; round 3 spawning)
+- **Last update:** 2026-11-15 07:55 UTC (L3 done: 0 at the bar; B2 running)
 - **Round:** 3 (yardstick = #152 rule; user-half splits). L3: rule after 36 h. B2: round-4 implications of round-3 feedback.
 - **Dry counter:** 0 (reset: Fable Q7 cleared the probe bar)
 - **Fable:** allowed on the §6 triggers (Shaurya said yes). Fresh-eyes rounds due at 4 and 8, or after 2 dry rounds.
@@ -8,7 +8,7 @@
 - **Anchors (r0, exact):** emulation T=4 93.06 / 53.69; round-3 config 50.74 on round-2 labels (warm 44.79 / new 5.60 / no-valid 0.36). Harness: r0/analyst/score_warm.py. The emulation ranks warm rules backwards: decide on round 2.
   - Emulation T=4: on-slate 93.06 / LB 53.69.
   - Round-3 config (missdecay) on the round-2 labels: 50.74 realised / 55.19 official.
-- **Agents running (round 3, 07:46):** L3 lever finder (Opus), B2 bomb finder (Opus). Two agents only (usage-limit risk during the venue day).
+- **Agents running:** B2 bomb finder (round-4 implications, Opus).
 - **Queue:** Q1–Q3 RUNNING (E1), Q4+Q5 RUNNING (E2). Note the round-2 LB status-quo bias (74.4 % of missdecay picks = our submitted r2 item).
 - **Heartbeat cron:** 7,27,47 * * * * (session job 6d13b263).
 - **Keep-awake:** PID 57828 (hidden powershell, SetThreadExecutionState every 50 s); laptop on AC since ~01:44

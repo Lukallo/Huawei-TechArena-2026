@@ -1,0 +1,24 @@
+T0 1736812807 rows 9537 users 1901 all warm 29271
+H2 copeland K2 margin1 {'dLB': np.float64(-5.064), 'seLB': np.float64(0.676), 'h2h_d': np.float64(-9.941), 'se_h2h': np.float64(4.172), 'onslate': np.float64(94.841)}
+H2 copeland K2 margin2 {'dLB': np.float64(-0.073), 'seLB': np.float64(0.191), 'h2h_d': np.float64(2.762), 'se_h2h': np.float64(9.573), 'onslate': np.float64(99.706)}
+H2 copeland K3 margin1 {'dLB': np.float64(-7.046), 'seLB': np.float64(0.746), 'h2h_d': np.float64(-12.148), 'se_h2h': np.float64(3.82), 'onslate': np.float64(92.45)}
+H2 copeland K3 margin2 {'dLB': np.float64(-0.073), 'seLB': np.float64(0.191), 'h2h_d': np.float64(2.762), 'se_h2h': np.float64(9.573), 'onslate': np.float64(99.706)}
+H2 copeland K5 margin2 {'dLB': np.float64(-0.073), 'seLB': np.float64(0.191), 'h2h_d': np.float64(2.762), 'se_h2h': np.float64(9.573), 'onslate': np.float64(99.706)}
+H3 ctr a2 d0.1 {'dLB': np.float64(-13.505), 'seLB': np.float64(1.014), 'h2h_d': np.float64(-7.162), 'se_h2h': np.float64(2.881), 'onslate': np.float64(83.674)}
+H3 ctr a5 d0.1 {'dLB': np.float64(-9.678), 'seLB': np.float64(0.909), 'h2h_d': np.float64(-5.885), 'se_h2h': np.float64(2.907), 'onslate': np.float64(87.805)}
+H3 ctr a10 d0.1 {'dLB': np.float64(-8.116), 'seLB': np.float64(0.859), 'h2h_d': np.float64(-5.323), 'se_h2h': np.float64(2.893), 'onslate': np.float64(89.378)}
+H3 ctr a20 d0.1 {'dLB': np.float64(-7.99), 'seLB': np.float64(0.837), 'h2h_d': np.float64(-6.997), 'se_h2h': np.float64(2.913), 'onslate': np.float64(90.081)}
+H3 ctr a5 d0.0 {'dLB': np.float64(-7.717), 'seLB': np.float64(0.853), 'h2h_d': np.float64(-3.451), 'se_h2h': np.float64(2.862), 'onslate': np.float64(89.494)}
+CTRL random top2 {'dLB': np.float64(-13.589), 'seLB': np.float64(0.839), 'h2h_d': np.float64(-6.469), 'se_h2h': np.float64(2.211), 'onslate': np.float64(83.517)}
+                          rows  differ  onslate  onslate_ref      LB  LB_ref     dLB   seLB       z   h2h_n   h2h_d  se_h2h
+H2 copeland K2 margin1  9537.0  17.458   94.841       99.853  48.695  53.759  -5.064  0.676  -7.495  1187.0  -9.941   4.172
+H2 copeland K2 margin2  9537.0   2.045   99.706       99.853  53.686  53.759  -0.073  0.191  -0.384   181.0   2.762   9.573
+H2 copeland K3 margin1  9537.0  21.558   92.450       99.853  46.713  53.759  -7.046  0.746  -9.447  1350.0 -12.148   3.820
+H2 copeland K3 margin2  9537.0   2.045   99.706       99.853  53.686  53.759  -0.073  0.191  -0.384   181.0   2.762   9.573
+H2 copeland K5 margin2  9537.0   2.045   99.706       99.853  53.686  53.759  -0.073  0.191  -0.384   181.0   2.762   9.573
+H3 ctr a2 d0.1          9537.0  43.536   83.674       99.853  40.254  53.759 -13.505  1.014 -13.324  2597.0  -7.162   2.881
+H3 ctr a5 d0.1          9537.0  37.297   87.805       99.853  44.081  53.759  -9.678  0.909 -10.652  2396.0  -5.885   2.907
+H3 ctr a10 d0.1         9537.0  34.434   89.378       99.853  45.643  53.759  -8.116  0.859  -9.443  2273.0  -5.323   2.893
+H3 ctr a20 d0.1         9537.0  33.574   90.081       99.853  45.769  53.759  -7.990  0.837  -9.542  2258.0  -6.997   2.913
+H3 ctr a5 d0.0          9537.0  34.099   89.494       99.853  46.042  53.759  -7.717  0.853  -9.045  2260.0  -3.451   2.862
+CTRL random top2        9537.0  46.493   83.517       99.853  40.170  53.759 -13.589  0.839 -16.189  2860.0  -6.469   2.211
