@@ -8,6 +8,8 @@ LABELS is any of (the organisers' labels format was not published in advance, so
   - long CSV: event_id,user_id,timestamp,itemID,clicked (one row per displayed item), optionally with rowid
   - JSONL: event_id,user_id,timestamp,displayed_items,clicked_item (null = no click), optionally with rowid
   - the NEXT round's input directory: its cumulative feedback, cut to this round's window from round_config.json
+A labels FILE is cut to that window too (the round-1 file also held the input history); --no-window-cut keeps all.
+The JSON reports the cut as labels_window_cut.
 --ours is a CSV rowid,itemID of what our model.zip yielded on that round's x_pred (make it with nihal/dump_preds.py).
 
 Reports:
@@ -61,8 +63,11 @@ def round_window(data_dir):
     return None
 
 
-def load_labels(labels, data_dir):
+def load_labels(labels, data_dir, window_cut=True):
+    """Labels in long form. A labels FILE is cut to this round's round_config window too (window_cut, default on):
+    the round-1 organiser file also carried the 99,998 input-history events, which skew the slate and league stats."""
     p = Path(labels)
+    cut = None
     if p.is_dir():
         lab = _read_feedback_dir(p)
         w = round_window(data_dir)
@@ -76,11 +81,26 @@ def load_labels(labels, data_dir):
                                              dtype={"event_id": str, "user_id": str, "rowid": str}))
     else:
         lab = pd.read_csv(p, dtype={"event_id": str, "user_id": str, "itemID": str, "rowid": str})
+    w = round_window(data_dir)
+    if not p.is_dir() and window_cut and w is not None and "timestamp" in lab.columns:
+        ts = pd.to_numeric(lab["timestamp"], errors="coerce")
+        inside = (ts >= w[0]) & (ts < w[1])
+        n_before = int(lab["event_id"].nunique())
+        lab = lab[inside]
+        if lab.empty:
+            raise SystemExit(f"no events in {p} fall inside this round's window {w} (wrong round? --no-window-cut "
+                             "keeps every event)")
+        cut = {"window": list(w), "events_before": n_before, "events_kept": int(lab["event_id"].nunique())}
+        if cut["events_kept"] < n_before:
+            import sys
+            print(f"[review_round] labels cut to round window {w}: kept {cut['events_kept']:,} of {n_before:,} "
+                  "events (the rest are earlier history)", file=sys.stderr)
     for c in ("event_id", "user_id", "itemID"):
         lab[c] = lab[c].astype(str)
     if "rowid" in lab.columns:
         lab["rowid"] = lab["rowid"].astype(str)
     lab["clicked"] = lab["clicked"].fillna(0).astype(int)
+    lab.attrs["window_cut"] = cut
     return lab
 
 
@@ -129,9 +149,11 @@ def _share_stats(j, clicked_events):
     }
 
 
-def review(data_dir, labels_path, ours_path=None, top=20):
-    lab = load_labels(labels_path, data_dir)
+def review(data_dir, labels_path, ours_path=None, top=20, window_cut=True):
+    lab = load_labels(labels_path, data_dir, window_cut)
     out = {}
+    if lab.attrs.get("window_cut"):
+        out["labels_window_cut"] = lab.attrs["window_cut"]
     ev_click = lab.groupby("event_id")["clicked"].max()
     out["events"] = int(len(ev_click))
     out["click_rate"] = round(float(ev_click.mean()), 4)
@@ -242,8 +264,10 @@ def main(argv=None):
     ap.add_argument("--ours")
     ap.add_argument("--top", type=int, default=20)
     ap.add_argument("--json")
+    ap.add_argument("--no-window-cut", action="store_true",
+                    help="keep label-file events outside ROUND_INPUT_DIR/round_config.json's window")
     a = ap.parse_args(argv)
-    out = review(a.data_dir, a.labels, a.ours, a.top)
+    out = review(a.data_dir, a.labels, a.ours, a.top, window_cut=not a.no_window_cut)
     print(json.dumps(out, indent=2))
     if a.json:
         Path(a.json).write_text(json.dumps(out, indent=2))

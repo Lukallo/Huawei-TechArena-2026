@@ -21,6 +21,9 @@ If the labels file is missing or in an unexpected shape, the next round's input 
 cumulative, and `review_round.py` cuts it to round N's window from `$D/round_config.json`:
 `python nihal/review_round.py $D venue_data/round-$((N+1))/phase-2-round-$((N+1))-input --ours preds_r$N.csv`.
 
+A labels file is cut to `$D/round_config.json`'s window automatically (the round-1 file also held the 99,998 input
+history events); the JSON's `labels_window_cut` says how many events were kept. `--no-window-cut` turns it off.
+
 Sanity checks before trusting the numbers:
 - `ours_matched_to_events` should be close to `ours_rows` (75,000). If it's far lower, the match key is wrong.
 - `ours_on_slate_share` should be ~1.0: every team's offer is pooled into the slate. If not, our item was dropped

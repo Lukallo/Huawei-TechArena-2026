@@ -134,6 +134,24 @@ def main():
         check("next-round dir labels: old events cut, same numbers",
               rd["events"] == 200 and rd["ours_realised_share_given_click"] == 0.5 and rd["by_history"] == bh)
 
+        # a labels FILE with the input history mixed in (the round-1 organiser file's shape): cut to the window
+        pd.concat([fb.astype(str), labdf]).to_csv(t / "mixed.csv", index=False)
+        rm = review_round.review(t / "r1", t / "mixed.csv", t / "ours.csv")
+        check("mixed labels file: history cut, same numbers as clean labels",
+              rm["events"] == 200 and rm["slates"] == rv["slates"] and rm["league_top"] == rv["league_top"]
+              and rm["ours_realised_share_given_click"] == 0.5 and rm["by_history"] == bh)
+        check("mixed labels file: cut reported",
+              rm["labels_window_cut"] == {"window": [2000, 7000], "events_before": 600, "events_kept": 200})
+        rn = review_round.review(t / "r1", t / "mixed.csv", t / "ours.csv", window_cut=False)
+        check("--no-window-cut keeps every event", rn["events"] == 600 and "labels_window_cut" not in rn)
+        (t / "r1" / "round_config.json").write_text('{"window": [9000, 9999]}')
+        try:
+            review_round.review(t / "r1", t / "mixed.csv", t / "ours.csv")
+            check("labels outside the window stop with a message", False)
+        except SystemExit as e:
+            check("labels outside the window stop with a message", "wrong round" in str(e))
+        (t / "r1" / "round_config.json").write_text('{"window": [2000, 7000]}')
+
         # #95 L4/L2: the first labels have no duplicates -> overlap can't be seen, and the tool says so
         check("no duplicates: overlap None + note", rv["rivals"]["overlap_share"] is None and "note" in rv["rivals"]
               and rv["rivals"]["duplicates_visible"] is False)
