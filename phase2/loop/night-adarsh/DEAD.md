@@ -111,3 +111,7 @@ research2 #1 (hit schedule), #2 (free-ride exploration), #4 last-click 3 h overr
 - Segment = users with 15-20 events whose favourites expired (not thin users). 1 once-item 3,008 rows (pick q 0.64 = hindsight best); 2 once-items 2,736 (0.55 vs 0.64); 3+ 7,591 (0.38 vs 0.59).
 - Which once-item: missdecay = fewest shows, tie -> most recent. Alternatives: most recent -0.68 (0.10), prev-round popularity -2.40, distinct clickers -2.92, co-click -1.34, oldest -3.24, most shown -2.58, latest expiry -1.27. Tie-break only: popularity -0.52 (0.14), co-click -0.33 (0.09), expiry -0.20/-0.36, oldest -1.86.
 - Leave once-items after >= 2/3/5/8 skips for prev-round hit (-0.08..-0.18), hit #2 (-0.04..-0.38), co-click top (-0.04..-0.41), unseen top-5 hit (~0). Unmeasurable upper bound for 1-item 2+ skips -> hit: ~+0.03. (r4/nami/RESULT.md)
+
+## Night loop r3 (Daredevil, Fable fresh eyes, exact replay on round-2 labels, paired vs #151; realised + IPW official estimate)
+- H2 game-born weak-favourite users day 0 -> fresh never-shown hit -0.10 (0.07), wider gates -0.47..-3.38. H1 new users skip mid-round-expiring item -0.08 (0.13); other hit throughout -3.10. H3 plain most-clicked for low-activity users -0.17..-2.69. H4 pre-only users: ratio/missdecay/tie_decay pick the same item (0.00). H5 missdecay re-tune on IPW: -0.19..-2.48.
+- Facts: pooled slate 3.04 items; 19.5 % rows single-item (#151 matches 99.98 %); #151 on-slate 99.8 % of warm rows -> no hidden official-scale loss.

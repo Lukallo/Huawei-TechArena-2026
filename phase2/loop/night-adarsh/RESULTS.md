@@ -1,3 +1,10 @@
 # RESULTS (newest last)
 PASS: none yet
 CANDIDATE BOMB: none yet
+
+## Replications of the round-3 candidates (independent of Luka's loop; exact replay on round-2 labels)
+- warm_early_h 36: Robin r3 +0.47 (0.09) realised / +0.14 (0.05) official (Luka's q model); Daredevil r3 +0.47 (0.11), halves +0.47/+0.47, IPW official +0.36 (0.10), halves +0.29/+0.42.
+- warm_early_h 36 + alt_hits: Robin r3 +0.62 (0.10) realised / +0.29 (0.07) official, halves +0.26/+0.32.
+- alt_hits alone: Robin +0.15 (0.05) / +0.15; Nami r3 on its 764 clicked rows +6.81 (2.19), halves +5.41/+8.12, shuffled +1.70; Daredevil: these rows carry 4.3 % of IPW weight vs 2.25 % of clicked rows -> ~1.9x on official.
+- Fallback paths: Zoro r3 PASS on #151 and #153 (0 dropped picks). Tested code == tk_venue_r3b (9f94d047).
+## Round-4-only BET (Daredevil): fresh never-shown item rotation for game-born users with no valid past click (~3.5 % rows; first exposures took 36 %/32 % of day-0 clicks vs 13 % by day 4 for a repeated item); plausible +0.1..+0.3 official, downside ~-0.1; untested whether a non-hit unseen item pulls like the hits.

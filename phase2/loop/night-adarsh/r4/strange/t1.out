@@ -1,0 +1,65 @@
+C:\ta\night-adarsh\phase2\loop\night-adarsh\r4\strange\t1.py:25: FutureWarning: The default of observed=False is deprecated and will be changed to True in a future version of pandas. Pass observed=False to retain current behavior or observed=True to adopt the future default and silence this warning.
+  b=pd.cut(q[ck],[-.01,.01,.2,.4,.6,.8,.999,1.0]); print(pd.DataFrame({'b':b,'w':w[ck],'q':q[ck]}).groupby('b').agg(['mean','size']).round(3).to_string())
+C:\ta\night-adarsh\phase2\loop\night-adarsh\r4\strange\t1.py:25: FutureWarning: The default of observed=False is deprecated and will be changed to True in a future version of pandas. Pass observed=False to retain current behavior or observed=True to adopt the future default and silence this warning.
+  b=pd.cut(q[ck],[-.01,.01,.2,.4,.6,.8,.999,1.0]); print(pd.DataFrame({'b':b,'w':w[ck],'q':q[ck]}).groupby('b').agg(['mean','size']).round(3).to_string())
+['rowid', 'user', 'ts', 'event_id', 'slate', 'click', 'clicked', 'n_slate', 'seg', 'topcnt', 'ntop', 'day', 'early36', 'q', 'p_r3', 'p_r2ad', 'p_m2', 'p_nu', 'p_e36', 'p_r3_alt', 'p_e36_alt', 'half'] 75000
+click rate by n_slate
+           mean   size
+n_slate              
+1        0.319  14651
+2        0.443  13832
+3        0.461  16751
+4        0.475  18523
+5        0.574   7497
+6        0.636   2587
+7        0.619    907
+8        0.529    227
+9        0.400     25
+click rate by seg
+                       mean   size
+seg                              
+all clicks expired   0.206   1300
+new user             0.389  10020
+seen, never clicked  0.240   2070
+warm 1-click         0.488  13335
+warm clear fav       0.461  42772
+warm tie             0.549   5503
+<class 'pandas.core.frame.DataFrame'>
+       rowid       qfu  qfd      qrow      qmax
+0  r2_000001  0.724571  NaN  0.724571  0.724571
+1  r2_000002  0.520107  NaN  0.520107  0.520107
+                                   0                 1             2             3               4               5
+pair                   p_e36 vs p_r3  p_r3_alt vs p_r3  p_r3 vs p_nu  p_nu vs p_m2  p_m2 vs p_r2ad  p_r3 vs p_r2ad
+differ                          1938               936         12660         10020            3860           25874
+differ_clicked                  1094               154          6698          3899            1920           12129
+ckrate_differ                  0.564             0.165         0.529         0.389           0.497           0.469
+ckrate_same                    0.449             0.456         0.437         0.462            0.45           0.444
+real_d_on_differ              14.534            33.117        21.305         31.88           8.385          23.341
+q_d_on_differ_clicked         12.924             23.46        22.423        30.476           8.989          23.602
+q_d_on_differ_all              5.386            12.057        18.025        20.878           6.812          17.921
+onslate_a                      0.902               1.0         0.989           1.0           0.997           0.994
+onslate_b                      0.997             0.988           1.0           1.0             1.0             1.0
+p_r2ad clicked rows: real 0.424 q 0.4238 | unclicked q 0.5445 | all q 0.4899
+                   w             q       
+                mean   size   mean   size
+b                                        
+(-0.01, 0.01]  0.009    330  0.007    330
+(0.01, 0.2]    0.084  12552  0.085  12552
+(0.2, 0.4]     0.280   6082  0.291   6082
+(0.4, 0.6]     0.498   4471  0.491   4471
+(0.6, 0.8]     0.701   2802  0.697   2802
+(0.8, 0.999]   0.912   3027  0.898   3027
+(0.999, 1.0]   1.000   4668  1.000   4668
+p_r3 clicked rows: real 0.5074 q 0.5082 | unclicked q 0.5877 | all q 0.5517
+                   w            q      
+                mean  size   mean  size
+b                                      
+(-0.01, 0.01]  0.012    80  0.002    80
+(0.01, 0.2]    0.099  8956  0.098  8956
+(0.2, 0.4]     0.284  6046  0.296  6046
+(0.4, 0.6]     0.483  5175  0.493  5175
+(0.6, 0.8]     0.703  3843  0.699  3843
+(0.8, 0.999]   0.918  5164  0.904  5164
+(0.999, 1.0]   1.000  4668  1.000  4668
+p_r3 on slate 0.99796 {'all clicks expired': 1.0, 'new user': 1.0, 'seen, never clicked': 0.995, 'warm 1-click': 0.999, 'warm clear fav': 0.998, 'warm tie': 0.996}
+r2ad on slate 1.0
