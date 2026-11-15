@@ -6,5 +6,5 @@
 - running: none at 04:00. F DONE: laptop rehearsal of tk_venue_r3b: unpack/fingerprint OK, build OK, CFG1 CHECK PASS 12660, CFG2 (early36+altA) CHECK PASS 14480 + alt 812, 21 s; alt_hits_cmd.py --early flag added. E DONE (bet).
 - anchor: r3 policy 50.74 realised / 55.19 official-scale (r2 labels)
 - keep-awake: BLOCKED (classifier); Luka asked to run powercfg himself
-- last heartbeat: 2026-11-15 01:15 laptop clock (earlier labels 02:10-05:30 in notes were estimates and run ahead; crons use the real clock). Idle: all areas done; brief + runbook red-teamed. Not spawning more: every area dry incl. Fable rounds; remaining areas held by Mithil/Adarsh/Anish loops.
+- last heartbeat: heartbeat after Luka decisions: r3b day-0 + alt_hits; upload before 10:00; no safety entry; rule v3. Waiting for his r3b unpack output.
 - brief due 08:30: coord/notes/2026-11-15_luka-to-team_night-loop-brief.md (cron reminder 08:05)
