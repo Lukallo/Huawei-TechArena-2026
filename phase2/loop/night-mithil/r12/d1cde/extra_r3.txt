@@ -1,0 +1,20 @@
+game lines 1017862, events 400000
+
+== X1 LAST-PICK  clicked rows 110201; LP exists 0.979; LP on slate 0.968; LP from game 0.845
+P(win=LP | LP on slate, clicked) = 0.692 (n 106704); LP from game: 0.717, from feedback: 0.540
+   by k misses since LP click: k=0:0.711(n58002)  k=1:0.672(n18865)  k=2:0.671(n9460)  k=3:0.669(n20377)
+   by slate size: s1:1.000(n5977)  s2:0.765(n32898)  s3:0.651(n40699)  s4:0.617(n22929)  s5:0.498(n3904)  s6:0.411(n297)
+   by game day: d0:0.605  d1:0.671  d2:0.699  d3:0.730  d4:0.732
+== X2 CONSENSUS  slate size share (warm | cold) and P(row clicked) by size
+   warm n=341680 mean 2.37: s1:0.174 s2:0.422 s3:0.289 s4:0.094 s5:0.019 s6:0.001
+   cold n=58320 mean 3.60: s3:0.417 s4:0.569 s5:0.013
+   P(clicked) by size: s1:0.101 s2:0.230 s3:0.335 s4:0.388 s5:0.554 s6:0.689
+== X3 COLD ITEM (cold rows: no valid feedback click)
+   itm_9ad26efdba on 0.999 of cold slates; P(win | on, clicked) 0.233 (n 10818); fb-click rank 513
+   itm_f9154de0a9 on 0.993 of cold slates; P(win | on, clicked) 0.261 (n 10808); fb-click rank 78
+   itm_4b2af1506a on 0.932 of cold slates; P(win | on, clicked) 0.318 (n 10650); fb-click rank 2
+   itm_860db2b0ac on 0.513 of cold slates; P(win | on, clicked) 0.249 (n 7935); fb-click rank 1
+   itm_93cdf99f8b on 0.099 of cold slates; P(win | on, clicked) 0.253 (n 288); fb-click rank 1907
+   itm_542a2aa37c on 0.047 of cold slates; P(win | on, clicked) 0.294 (n 109); fb-click rank 2698
+   itm_0de6cbfe3c on 0.005 of cold slates; P(win | on, clicked) 0.167 (n 6); fb-click rank 3
+   itm_ba3a95e524 on 0.004 of cold slates; P(win | on, clicked) 0.375 (n 8); fb-click rank 1705
