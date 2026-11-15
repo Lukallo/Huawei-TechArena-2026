@@ -4,6 +4,7 @@ user halves md5(user_id) % 2.   python compare_lanea.py DATA_DIR A.npz B.npz   (
 import glob
 import hashlib
 import sys
+sys.stdout.reconfigure(encoding="utf-8")
 
 import numpy as np
 import polars as pl
@@ -27,4 +28,4 @@ for name, j in (("accuracy (pts)", "acc"), ("log-loss", "ll")):
         bt = (Wb @ x) / np.maximum(Wb @ n, 1)
         e, se = dd[m].mean(), bt.std()
         out.append(f"{s} {e:+.4f} ± {se:.4f} (z {e / se if se else 0:+.1f})")
-    print(f"  A − B {name}: " + " | ".join(out))
+    print(f"  A - B {name}: " + " | ".join(out))
