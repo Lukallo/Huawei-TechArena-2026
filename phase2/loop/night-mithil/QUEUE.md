@@ -13,3 +13,4 @@
   click) and overall; picks identical at the default; check_local 75,000 / 0 dup / 0 invalid / < 60 s; independent review.
 - Bar: points on the round-2 replay, paired, user bootstrap; lever PASS needs dLB >= +0.3 pooled at >= 2 SE (playbook 8);
   expected small (lane A serves ~4-5 % of rows), so report it as a bet if under the bar.
+## Q6b [RUNNING r3/q6b] lambdarank on top of #152 (alt_hits acts on the same lane A rows)
