@@ -30,3 +30,11 @@
 - alt_hits overrides 562 of Q6's 1,776 changed picks; Q6's lane A gain came from rows alt_hits now takes. Without alt_hits: +0.083 (= Q6).
 - Sanity: #152 binary vs #151 +0.62 +- 0.12 realised (= Adarsh's raw replay); warm_early_h 36 alone +0.47 +- 0.11.
 - Identical at default: unpatched 9f94d04 vs patched default byte-identical; patched default + #151 config = r0 offers (md5 72719fc9). r3/q6b/.
+## Round 4 (Fable fresh eyes, blind, vs the #152 baseline C152 51.36): no bomb, no lever
+- BET (tiny): warm user's FIRST row, favourite's pre-round win rate <= 0.2 and the user never saw a known hit -> offer the hit:
+  +0.05 +- 0.02 (halves +0.047 / +0.053), 134 rows, alt on slate 98 %; control slate-presence-biased (-0.12), not clean. r4/fresh/pred_freshhit_wr02_k0.csv.
+- Facts: pooled slates 3.04 items avg (not 4.7); 14,651 rows (20 %) have ONE item (click rate 32 %); C152 pick on slate 99.6 %.
+  Hit click share by user exposure: 1st 17-25 %, 2nd 10-14 %, 6th+ ~2 % (80aa/7ad0/ec17/034d alike). Misses: unseen-by-user 6,968
+  clicked rows, mostly 4 blanket items (80aa 1,909, 7ad0 1,728, ec17 809, 034d 391); 7ad0 offered by rivals on 32.8k rows, never by C152.
+  4,544 in-round re-clicks (staleness pool, unreachable from x_pred). Any-click rate 0.69 (row 1) -> 0.39 (row 15).
+- For round 4 (needs round-3 labels): look for items with rising last-day shows and >= 15 % first-exposure win rate (as 80aa: 752 shows day -1, 15 %).

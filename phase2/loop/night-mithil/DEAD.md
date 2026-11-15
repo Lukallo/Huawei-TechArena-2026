@@ -163,3 +163,9 @@
 - Lane A train/serve item-stat skew fix (other-user-fold whole-window counts): AUC z 0.8 / -0.2 on pooled slates, slate_acc worse.
 - Decayed + additive event-index CTR as lane A features (A3), within-slate AUC decider: z 2.4 / -0.2, FAIL (slate_acc decider re-test S: PASS thin, z 2.6/2.0, reused data, unverified).
 - Lane A refit_all (#109): duplicate of #120 (shipped); gain vanishes in the standard regime.
+
+## From Mithil's loop, round 4 (Fable fresh eyes)
+- Item "stickiness" P(re-click | shown after 1 click) as an item prior: pre vs in-round correlation 0.06 (22 items).
+- New-user item choice: C152's 26ec-then-034d is at the ceiling (row-1 clicks split evenly over 4 novel items; 034d 74 % by row 15).
+- User traits (first-exposure click rate, round-1 hit clicker, top share, CTR, n clicks) don't move the favourite-vs-hit crossing.
+- Lambdarank in lane A on top of #152: -0.01 +- 0.06 (alt_hits takes the same rows).
