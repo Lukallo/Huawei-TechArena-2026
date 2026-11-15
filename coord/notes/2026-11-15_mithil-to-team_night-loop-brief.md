@@ -79,3 +79,9 @@ with vs without lambdarank). This note will be updated with the number. Either w
 exactly the rows where Q6's gain came from. Without `alt_hits` the +0.08 reproduces exactly. Sanity check: #152 vs #151
 **+0.62 ± 0.12** realised, the same as Adarsh's raw replay (`warm_early_h` 36 alone +0.47 ± 0.11). **Final for this loop: no
 lane A switch for round 3 or 4.**
+
+## Addendum (08:43 UTC): round-4 tool for the `alt_hits` list
+A rule that uses only the round input reproduces #152's `alt_hits` list exactly ([ec17, 80aa], byte-equal offers). For round 4:
+`python phase2/loop/night-mithil/r5/hitlist/derive_hits_r4.py <round-3 input dir> --variant base` (on `mithil/night-loop`; ~10 s,
+prints the config fragment; NOT OK -> ship without `alt_hits`). The optional `--variant v1` adds tail items: **+0.05 ± 0.03, a bet**.
+Round-4 fresh eyes on the #152 baseline found no bomb or lever (one +0.05 bet). Slates average 3.04 items; 20 % have one item.
