@@ -23,7 +23,7 @@ for u, h in H.items():
 cs = {i: np.sort(np.array(v)) for i, v in cs.items()}
 allc = np.sort(np.concatenate(list(cs.values())))
 ge = lambda arr, k: len(arr) - np.searchsorted(arr, k, "left")
-G = {k: ge(allc, k + 1) / max(ge(allc, k), 1) for k in range(1, KMAX + 1)}
+G = {k: max(ge(allc, k + 1) / max(ge(allc, k), 1), 1e-3) for k in range(1, KMAX + 1)}
 
 def q4raw(i, c):
     k = min(c, KMAX); arr = cs[i]

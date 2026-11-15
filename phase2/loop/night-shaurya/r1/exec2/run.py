@@ -52,7 +52,7 @@ def q4_table(st, kappa=10.0, kmax=20):
     cs = {i: np.sort(np.array(v)) for i, v in cs.items()}
     allc = np.sort(np.concatenate(list(cs.values())))
     ge = lambda arr, k: len(arr) - np.searchsorted(arr, k, "left")
-    g = {k: ge(allc, k + 1) / max(ge(allc, k), 1) for k in range(1, kmax + 1)}
+    g = {k: max(ge(allc, k + 1) / max(ge(allc, k), 1), 1e-3) for k in range(1, kmax + 1)}
     R = {}
     for u, d in st.items():
         for i, r in d.items():

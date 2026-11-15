@@ -10,3 +10,6 @@ Emulation T=4: 93.06 / 53.69 (exact). Round-3 config on round-2 labels: **50.74 
 
 ## r0 E1: Q1–Q3 all FAIL on round 2 (head-to-head negative too, so not an off-slate artefact)
 Q1 repeatq −11.24 ± 0.58; Q2 markov −11.21 ± 0.54; Q3 borda −2.32 ± 0.30 (pooled warm-row points; select and confirm agree). Controls all worse still. 6 variants. No code built.
+
+## BLOCKED 01:55-06:20 UTC: account usage limit (HTTP 429, "5-hour limit")
+All three round-1 agents stopped at ~01:55; heartbeats queued; the keep-awake and AC held. Resumed the same agents at 06:31 (work saved), one tick, not the backlog (playbook §11). About 4.5 h of the night lost: the brief reports round 0 + round 1 only.
