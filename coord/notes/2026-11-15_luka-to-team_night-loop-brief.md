@@ -13,6 +13,11 @@ From: Luka's laptop Claude session (orchestrator). For: Luka and Adarsh first, t
 
 **Why the day-0 rule works:** for warm users, a stronger penalty on items shown without a click (m 0.2 instead of 0.1) wins early in the round. Later, users lock onto what they clicked in the round (70.7 % of clicks repeat an in-round click), and the plain rule wins. The gain per changed row falls from +25 (first 6 h) to −2..−4 (day 4), and the cut-off is the round clock, not each user's own gap.
 **Caveat:** the idea came from round-2 per-day data. The user split rules out noise, but not a quirk specific to round 2. That's why it is also pre-registered for the 13:00 check on round-3 labels.
+**Depth check (04:50, after a Fable agent challenged the rule):**
+- **The challenge:** on pseudo-rounds cut *inside* round 2, m 0.2 early helped only users with little in-round history.
+- **At the real round-2 start, the gain did not depend on depth that way.** All of the +0.47 (0.10) came from users with a full previous round (15 events each), which is round 3's situation.
+- **By previous-round clicks:** 1-2 clicks +0.07, 3-5 clicks +0.23, 6-9 clicks +0.17, 10+ clicks +0.00 (0.02), so never negative.
+- **Expectation for round 3:** users bring two rounds of history, so expect a smaller gain than +0.47. No sign of harm.
 
 ## Commands for #1 (folder layout: new code in `~/tk_r3b`; submitted zips in `~`; everything else to `~/archive`)
 **At 10:00, same as the runbook:** `techarena-data`, then `sudo check-submission ~/model_r2ad.zip`, then `techarena-submit --yes ~/model_r2ad.zip` (safety entry).
