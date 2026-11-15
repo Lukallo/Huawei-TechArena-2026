@@ -67,3 +67,9 @@ Full review: comment on PR #151; `phase2/loop/night-mithil/r0/review151/REVIEW.m
 - **Needs first:** `venue/build.py`'s checkpoint key must include the new env var. Without that, a build silently reuses
   the default model; this happened here. Plus a review.
 - One split, no permuted control. Not for round 3.
+
+## Addendum (08:09 UTC): Q6 vs #152
+The Q6 numbers above are measured against the **#151** config. If round 3 takes **#152** (`warm_early_h` 36 + `alt_hits`, which the
+other loops' briefs recommend), `alt_hits` acts on the same rows as lane A: it replaces lane A's pick when that pick is a hit the
+user has already seen. So Q6's gain on top of #152 is **unmeasured**. It's being measured now (Q6b, round-2 replay, #152 config
+with vs without lambdarank). This note will be updated with the number. Either way, it's a round-4 question only.
