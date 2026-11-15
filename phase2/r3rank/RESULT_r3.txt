@@ -1,0 +1,53 @@
+C:\ta\r3-rank\phase2\r3rank\rank3.py:58: RuntimeWarning: Mean of empty slice
+  print(f"  rank {lo:>3}-{hi if hi < 10**9 else '+':<4} {evc[m].mean():.4f}  (n {m.sum():,})")
+C:\Users\shaur\AppData\Roaming\Python\Python314\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+rows 5,979,103, events 1,999,900, items 7,266, users 20,000
+
+P(click per slate) by user rank:
+  rank   0-0    0.5736  (n 20,000)
+  rank   1-1    0.5123  (n 20,000)
+  rank   2-3    0.3947  (n 40,000)
+  rank   4-9    0.1831  (n 120,000)
+  rank  10-19   0.0599  (n 200,000)
+  rank  20-49   0.0271  (n 600,000)
+  rank  50-99   0.0213  (n 999,900)
+  rank 100-+    nan  (n 0)
+
+cross-fit item-CTR within-slate accuracy on clicked slates (chance ~0.333 for 3-item slates):
+  rank   0-0    acc 0.4060  SE 0.0046  (n 11,471)
+  rank   1-1    acc 0.4018  SE 0.0048  (n 10,246)
+  rank   2-3    acc 0.4178  SE 0.0039  (n 15,788)
+  rank   4-9    acc 0.4637  SE 0.0034  (n 21,974)
+  rank  10-19   acc 0.5164  SE 0.0046  (n 11,970)
+  rank  20-49   acc 0.4438  SE 0.0039  (n 16,275)
+  rank  50-99   acc 0.4156  SE 0.0034  (n 21,323)
+  rank 100-+    acc nan  SE nan  (n 0)
+
+test: 13,616 day-2 clicked 3-item slates, 8,839 users; cold-like (0 fit clicks) slates 104
+
+levels (accuracy / log-loss):
+  R          all 0.4120/1.0852  half0 0.4104/1.0810  half1 0.4137/1.0896  cold 0.4423/1.0695
+  Rd         all 0.4152/1.0835  half0 0.4171/1.0794  half1 0.4131/1.0877  cold 0.4423/1.0813
+  Rsq        all 0.4150/1.1062  half0 0.4163/1.1026  half1 0.4136/1.1100  cold 0.4519/1.1263
+  Rw6        all 0.4129/1.1046  half0 0.4140/1.1004  half1 0.4118/1.1089  cold 0.4327/1.0921
+  Rw20       all 0.4164/1.1167  half0 0.4169/1.1131  half1 0.4160/1.1204  cold 0.4712/1.1298
+  Rw50       all 0.4114/1.1299  half0 0.4095/1.1257  half1 0.4134/1.1342  cold 0.4327/1.1782
+  Rw6_perm   all 0.4116/1.0945  half0 0.4112/1.0905  half1 0.4119/1.0986  cold 0.4385/1.0887
+  Rw20_perm  all 0.4122/1.0963  half0 0.4120/1.0924  half1 0.4123/1.1004  cold 0.4365/1.0916
+  Rw50_perm  all 0.4111/1.0992  half0 0.4100/1.0949  half1 0.4122/1.1036  cold 0.4269/1.0859
+
+paired accuracy differences (points of within-slate accuracy x100):
+         Rw6 - R      acc pts: all +0.09±0.25 (z +0.4) | half0 +0.36±0.35 (z +1.0) | half1 -0.20±0.35 (z -0.6) | cold -0.96±3.23 (z -0.3) 
+        Rw20 - R      acc pts: all +0.44±0.30 (z +1.5) | half0 +0.65±0.42 (z +1.5) | half1 +0.23±0.43 (z +0.5) | cold +2.88±3.28 (z +0.9) 
+        Rw50 - R      acc pts: all -0.06±0.36 (z -0.2) | half0 -0.09±0.51 (z -0.2) | half1 -0.03±0.51 (z -0.1) | cold -0.96±4.28 (z -0.2) 
+
+SELECTED on half 0: Rw20
+        Rw20 - R      acc pts: all +0.44±0.30 (z +1.5) | half0 +0.65±0.42 (z +1.5) | half1 +0.23±0.43 (z +0.5) | cold +2.88±3.28 (z +0.9) <- decision: half1 >= 2.5 SE, half0 > 0
+   Rw20_perm - R      acc pts: all +0.02±0.13 (z +0.1) | half0 +0.16±0.20 (z +0.8) | half1 -0.14±0.18 (z -0.8) | cold -0.58±1.73 (z -0.3) <- control: within 1 SE of 0
+        Rw20 - Rd     acc pts: all +0.12±0.26 (z +0.5) | half0 -0.03±0.35 (z -0.1) | half1 +0.29±0.37 (z +0.8) | cold +2.88±2.92 (z +1.0) 
+        Rw20 - Rsq    acc pts: all +0.15±0.19 (z +0.8) | half0 +0.06±0.26 (z +0.2) | half1 +0.24±0.25 (z +1.0) | cold +1.92±1.89 (z +1.0) 
+          Rd - R      acc pts: all +0.32±0.21 (z +1.5) | half0 +0.67±0.31 (z +2.2) | half1 -0.06±0.28 (z -0.2) | cold +0.00±2.47 (z +0.0) 
+         Rsq - R      acc pts: all +0.29±0.27 (z +1.1) | half0 +0.59±0.38 (z +1.5) | half1 -0.02±0.38 (z -0.0) | cold +0.96±3.03 (z +0.3) 
+
+VERDICT: FAIL (half1 +0.23±0.43, half0 +0.65, control +0.02±0.13)
