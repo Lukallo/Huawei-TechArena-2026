@@ -5,3 +5,4 @@
 | Staleness/ties on top of the r3 config | TAKING 23:23 | does a tie-break / day-aware key add anything once missdecay is the warm rule? | Adarsh did these on mode 2/4 |
 | In-round state + round-4 bets | TAKING 23:23 | in-round clicks -> later rows; round-4-only bets vs the gap to 6th | #132, #127 |
 | Lane A on fallback rows (scorer only) | DONE 08:22 (R1 AUC PASS; points: +0.08 vs #151, -0.01 vs #152) | lane A GBDT for known users with no valid past click | Adarsh holds "what to offer" there |
+| Round-4 hit-list derivation (alt_hits refinement) | TAKING 08:30 | pre-round rule for the hit list, validated r1->r2 | from round-4 fresh eyes |
