@@ -6,5 +6,5 @@
 - running: none at 04:00. F DONE: laptop rehearsal of tk_venue_r3b: unpack/fingerprint OK, build OK, CFG1 CHECK PASS 12660, CFG2 (early36+altA) CHECK PASS 14480 + alt 812, 21 s; alt_hits_cmd.py --early flag added. E DONE (bet).
 - anchor: r3 policy 50.74 realised / 55.19 official-scale (r2 labels)
 - keep-awake: BLOCKED (classifier); Luka asked to run powercfg himself
-- last heartbeat: 2026-11-15 04:55 (G done; depth check at real r2 start supports day-0 rule; brief updated)
+- last heartbeat: 2026-11-15 05:30 (idle: all areas done; brief + runbook red-teamed and pushed)
 - brief due 08:30: coord/notes/2026-11-15_luka-to-team_night-loop-brief.md (cron reminder 08:05)
