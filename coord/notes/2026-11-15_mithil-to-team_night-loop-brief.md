@@ -73,3 +73,9 @@ The Q6 numbers above are measured against the **#151** config. If round 3 takes 
 other loops' briefs recommend), `alt_hits` acts on the same rows as lane A: it replaces lane A's pick when that pick is a hit the
 user has already seen. So Q6's gain on top of #152 is **unmeasured**. It's being measured now (Q6b, round-2 replay, #152 config
 with vs without lambdarank). This note will be updated with the number. Either way, it's a round-4 question only.
+
+## Addendum (08:22 UTC): Q6b, lambdarank on top of #152
+**Dead if #152 ships:** #152 with vs without lambdarank in lane A is **−0.01 ± 0.06** on the round-2 replay. `alt_hits` takes
+exactly the rows where Q6's gain came from. Without `alt_hits` the +0.08 reproduces exactly. Sanity check: #152 vs #151
+**+0.62 ± 0.12** realised, the same as Adarsh's raw replay (`warm_early_h` 36 alone +0.47 ± 0.11). **Final for this loop: no
+lane A switch for round 3 or 4.**
