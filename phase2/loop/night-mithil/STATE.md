@@ -1,5 +1,5 @@
 # STATE: Mithil's night loop (orchestrator: Claude, cloud sandbox, Linux 4 cores 15 GB)
-- Updated: 2026-11-15 07:57 UTC. Round 0 done (anchor + r2 replay reproduced; error map not written). dry = 0.
+- Updated: 2026-11-15 08:11 UTC. Round 0 done (anchor + r2 replay reproduced; error map not written). dry = 0.
 - Usage limit stopped every agent ~23:35-04:10; nothing restarted until 07:55 (session-only cron gone after a worker restart). ~8 h lost.
 - Heartbeat cron 70ab189d (7,27,47; session-only, re-created 07:56).
 - Morning brief: coord/notes/2026-11-15_mithil-to-team_night-loop-brief.md on main (2853970 + timestamp fix). Board #148 updated 07:57.
