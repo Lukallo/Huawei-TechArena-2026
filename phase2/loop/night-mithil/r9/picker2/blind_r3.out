@@ -1,0 +1,12 @@
+== BLIND base L1 tau 0.2
+  r3 pair 1->2 tau 0.2  overrides  0.61% (warm  0.65%)  {"n": 1418, "diff": 0.237, "se": 0.0282, "z": 8.3935, "hA": 0.2412, "hB": 0.2324, "gain_rows": 336.0}
+  r3 pair 2->3 tau 0.2  overrides  1.30% (warm  1.37%)  {"n": 1750, "diff": 0.3286, "se": 0.0222, "z": 14.783, "hA": 0.3375, "hB": 0.3211, "gain_rows": 575.0}
+  r3 pair 3->4 tau 0.2  overrides 17.88% (warm 18.75%)  {"n": 1030, "diff": 0.3437, "se": 0.027, "z": 12.7156, "hA": 0.3436, "hB": 0.3438, "gain_rows": 354.0}
+== BLIND base MDE tau 0.1
+  r3 pair 1->2 tau 0.1  overrides  1.68% (warm  1.78%)  {"n": 238, "diff": -0.1387, "se": 0.0543, "z": -2.5558, "hA": -0.0734, "hB": -0.1938, "gain_rows": -33.0}
+  r3 pair 2->3 tau 0.1  overrides  1.93% (warm  2.03%)  {"n": 87, "diff": 0.2414, "se": 0.1026, "z": 2.3532, "hA": 0.2045, "hB": 0.2791, "gain_rows": 21.0}
+  r3 pair 3->4 tau 0.1  overrides  4.89% (warm  5.13%)  {"n": 242, "diff": 0.0248, "se": 0.066, "z": 0.3757, "hA": -0.0098, "hB": 0.05, "gain_rows": 6.0}
+== secondary: L1-base picker vs MDE
+  r3 pair 1->2 picker vs MDE: agree 63.96%  {"n": 11201, "diff": -0.0615, "se": 0.0109, "z": -5.6449, "hA": -0.0542, "hB": -0.0687, "gain_rows": -689.0}
+  r3 pair 2->3 picker vs MDE: agree 61.61%  {"n": 9505, "diff": -0.0656, "se": 0.009, "z": -7.2562, "hA": -0.0615, "hB": -0.0693, "gain_rows": -624.0}
+  r3 pair 3->4 picker vs MDE: agree 70.38%  {"n": 4257, "diff": -0.0928, "se": 0.0115, "z": -8.0789, "hA": -0.1153, "hB": -0.0721, "gain_rows": -395.0}
