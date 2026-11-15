@@ -1,0 +1,13 @@
+mu 0.15230607651912978 kappa 4 user-items n>0 18093
+users 5753 EB differs 1994
+EB==MC share (all users) 0.7392664696679994 among EB!=L 0.4237713139418255
+MC!=L users 1507
+== EB (A) vs L (B), differing users
+(1) matched: n 6045  A 41.37  B 25.06  A-B +16.31 +- 1.93 (z 8.5)  halves +19.96/+12.57
+(2) fair: n 12271  A 44.11  B 30.80  A-B +13.31 +- 1.05 (z 12.7)  halves +16.03/+10.71
+== MC (A) vs L (B), differing users
+(1) matched: n 3978  A 30.22  B 30.72  A-B -0.50 +- 2.37 (z -0.2)  halves +2.46/-3.47
+(2) fair: n 9491  A 37.24  B 34.50  A-B +2.75 +- 1.25 (z 2.2)  halves +4.20/+1.40
+== EB (A) vs MC (B), differing users
+(1) matched: n 6828  A 41.24  B 23.73  A-B +17.52 +- 1.89 (z 9.3)  halves +18.42/+16.51
+(2) fair: n 9311  A 41.25  B 26.50  A-B +14.74 +- 1.47 (z 10.0)  halves +16.29/+13.14
