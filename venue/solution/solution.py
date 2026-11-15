@@ -85,6 +85,8 @@ SETTINGS = {
     "tie_decay": 0.95,       # tie on click count -> sum(tie_decay ** user events since each click), then most recent.
     "warm_rule": "",         # round 3: "" (off), "ratio" = (c+warm_a)/(s+warm_b), "missdecay" = (c-warm_m*miss)/
                              # (1+warm_d*since); ranks the user's valid past clicks (round-2 labels, #123)
+                             # "last" = the user's MOST RECENT past click valid at the row time (organiser hint for
+                             # round 3: the user's last pick is the one they pick again; nihal/r3-last-click)
     "warm_a": 1.0, "warm_b": 14.0, "warm_m": 0.1, "warm_d": 0.1,
     "warm_guard": 0.0,       # >0: only switch away from the mode-2 pick if its score is beaten by > this (insurance)
     "warm_early_h": 0.0,     # >0: rows before (first x_pred time + this many hours) use warm_early_m/_d in 'missdecay'
@@ -974,6 +976,27 @@ class Solver:
                 rows_u.setdefault(u, []).append((tt, r))
             new, n_w, n_new = list(out), 0, 0
             keys = self.cat.keys
+            if wr == "last":
+                for u, R in rows_u.items():
+                    E = ev_u.get(u)
+                    if not E:
+                        continue
+                    E.sort(key=lambda e: e[0])
+                    R.sort()
+                    lastc, j = {}, 0
+                    for tt, r in R:
+                        while j < len(E) and E[j][0] < tt:          # events strictly before the row time
+                            if E[j][2] >= 0:
+                                lastc[E[j][2]] = j
+                            j += 1
+                        best, bj = None, -1
+                        for ci, k in lastc.items():
+                            if k > bj and self.cat.valid1(ci, tt):
+                                best, bj = ci, k
+                        if best is not None:
+                            if new[r] != keys[best]:
+                                n_w += 1
+                            new[r] = keys[best]
             if wr in ("ratio", "missdecay"):
                 for u, R in rows_u.items():
                     E = ev_u.get(u)
