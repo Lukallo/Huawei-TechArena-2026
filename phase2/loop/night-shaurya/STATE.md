@@ -2,7 +2,7 @@
 
 - **Last update:** 2026-11-15 07:05 UTC (E3 done: Q6 FAIL, #152 replicated; Fable fresh eyes running)
 - **Round:** 2 (Fable fresh eyes on warm rows + E3 on Q6)
-- **Dry counter:** 2 (rounds 0 and 1: nothing new at the lever bar; Q6 = #152 overlap). Fable fresh eyes running now (§6 trigger).
+- **Dry counter:** 0 (reset: Fable Q7 cleared the probe bar)
 - **Fable:** allowed on the §6 triggers (Shaurya said yes). Fresh-eyes rounds due at 4 and 8, or after 2 dry rounds.
 - **Area:** warm rows, literature angle (TAKING posted on board #148)
 - **Anchors (r0, exact):** emulation T=4 93.06 / 53.69; round-3 config 50.74 on round-2 labels (warm 44.79 / new 5.60 / no-valid 0.36). Harness: r0/analyst/score_warm.py. The emulation ranks warm rules backwards: decide on round 2.

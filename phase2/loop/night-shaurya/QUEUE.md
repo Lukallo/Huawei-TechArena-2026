@@ -56,3 +56,19 @@ Bars are the ones in BRIEF_COMMON.md. Every item: mechanism, evidence, pre-regis
   looked at.
 - **Code:** none needed. The config line is `"warm_m": 0.15` (the setting already exists in `luka/r3-build`).
 - **Leak:** history before the round only.
+
+## Q7 [RUNNING: E4] Calibrated table instead of missdecay's formula (Fable fresh eyes, r2/fresh/IDEAS.md)
+- **Mechanism:** estimate P(click | shown, c, misses, since) by counting over binned states in the history's round-1
+  events, then offer the valid past click with the highest calibrated rate. This is an empirical replacement for the
+  hand-set formula.
+- **Probe (round-2 days 1–3):** dLB +0.89 ± 0.38 (z 2.3); restricted to missdecay's top 3, +0.93 ± 0.38.
+  Head-to-head +11.2 ± 2.3 (n 2,818).
+  - It is fragile: counting clicked events only gives +0.06, and caps of 8 instead of 6 give −2.08.
+  - About 30 variants were tried, so discount it.
+  - Mis-ordered band: where missdecay's score is 1.0–1.64 (1,311 rows), its pick hits 27.5 % vs the runner-up's
+    30.7 %.
+- **Pre-registered for the confirm (round-2 days 4–5, unseen):** the table exactly as Fable's best variant is
+  primary; the top-3 restriction is secondary. Report it vs #152's day-0 rule as well, because Q6 showed the day
+  split is confounded with the round clock.
+- **Code:** a new `warm_rule: "table"` in `_r3_rules`, default off (the table is computed from the round's feedback
+  at load time). **Leak:** the table is counted only on events before the round.
