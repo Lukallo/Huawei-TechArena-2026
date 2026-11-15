@@ -1,7 +1,4 @@
 # Area C queue
-- [done r1] Q1/Q2/Q3, DECISION_RULE v1, score_round_v2.
-- [done r2] day-0 hybrid prereg PASS (DAY0_RULE.md), k6+altA additive, Q2b mixture null.
-- [next] Robustness of the day-0 hybrid: X as a continuous curve (6..48 h) on half 1 only, to check that 36 is not a cliff;
-  try the early-config switch on k6 with the hybrid (k6 early, ref late) vs m0.2 (already in the family, fine).
-- [next] Dry-run the 13:00 procedure on round 2 end to end (sweep cfg -> make_hybrid -> v2), with timing.
-- [idea] A smooth decay instead of a step: early m, d interpolated by hours since T0. New family; prereg needed. Low priority.
+- [done r1-r3] stability, null calibration (2 nulls), r1 transfer, day-0 hybrid (prereg PASS, plateau), additivity, timed dry run.
+- [open] At 13:00: run DECISION_RULE.md section 6 on round 3. Make sure the settings json passed to make_r4_cfg = what shipped in round 3.
+- [idea, low] smooth decay of m by hours since T0 (new family, prereg needed); hybrid with k6 late needs a code extension (ratio late).

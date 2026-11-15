@@ -17,4 +17,8 @@ for nm, al in alts.items():
 if "altA" in alts: c["miss_m0.2_d0.1_altA"] = dict(c["miss_m0.2_d0.1"], alt_hits=alts["altA"])
 c["hyb36"] = dict({k: v for k, v in ref.items() if k != "alt_hits"}, warm_rule="missdecay", warm_early_h=36.0, warm_early_m=0.2, warm_early_d=0.1)
 c["hyb24"] = dict(c["hyb36"], warm_early_h=24.0)
+if float(ref.get("warm_early_h", 0) or 0) > 0:      # round 3 shipped the day-0 rule: ref is already a hybrid
+    c["no_early"] = {k: v for k, v in ref.items() if not k.startswith("warm_early")}
+    print("NOTE: ref has warm_early_h =", ref["warm_early_h"], "-> missdecay grid configs inherit it (= hybrid early + that late m/d);"
+          " 'hyb36*' may duplicate ref (diff 0); 'no_early' = ref without the day-0 rule (should LOSE if the rule holds on round 3)")
 json.dump(c, open(out, "w"), indent=0); print(len(c), "configs ->", out, list(c))

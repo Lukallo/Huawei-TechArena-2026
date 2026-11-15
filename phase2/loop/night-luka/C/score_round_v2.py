@@ -12,6 +12,7 @@ ap = argparse.ArgumentParser(); ap.add_argument("inp"); ap.add_argument("labels"
 ap.add_argument("--z", type=float, default=2.5); ap.add_argument("--min-gain", type=float, default=0.1)
 ap.add_argument("--prereg", default="k6,miss_m0.2_d0.1,altA,altB,hyb36", help="comma list of config names (p_<name>.csv) pre-registered from round 2: judged at --z-prereg")
 ap.add_argument("--z-prereg", type=float, default=2.0)
+ap.add_argument("--exclude", default="", help="comma list of name substrings not eligible for the DECISION (e.g. hyb if the warm_early_h code cannot ship)")
 a = ap.parse_args()
 lab = pd.read_csv(a.labels, dtype={"timestamp": np.int64})
 x = pd.read_csv(f"{a.inp}/x_pred.csv", dtype={"timestamp": np.int64})
@@ -54,11 +55,15 @@ for f in a.preds:
     flag = (f"  <-- PASS ({'prereg' if _isprereg(nm) else 'fresh'} z>{z_})") if new else ("  (pass2 only: old rule)" if old else "")
     print(f"{nm:28s} all {h.mean()*100:6.2f}  new {dm(h, nw):6.2f}  known {dm(h, ~nw):6.2f}  diff {dd:+.2f} (SE {se:.2f}, z {dd/se if se>0 else 0:+.1f})"
           f" halves {h0:+.2f}/{h1:+.2f}  d01|d234 {e1:+.2f}/{l1:+.2f}  d012|d34 {e2:+.2f}/{l2:+.2f}  per-day [{pd_}]{flag}")
+b = None
 if passers:
-    pa = [p for p in passers if p[0]] or passers
-    b = max(pa, key=lambda p: p[1])
+    ex = [e for e in a.exclude.split(",") if e]
+    el = [p for p in passers if not any(e in p[3] for e in ex)]
+    pa = [p for p in el if p[0]] or el
+    b = max(pa, key=lambda p: p[1] - 2 * p[2]) if pa else None   # highest lower bound diff - 2 SE
+if passers and b is not None:
     print(f"DECISION: SWITCH to {b[3]}  diff {b[1]:+.2f} (SE {b[2]:.2f}) [{'pre-registered rule A' if b[0] else 'fresh rule B'}]; "
-          f"all passers: {[p[3] for p in sorted(passers, key=lambda p: -p[1])]}")
+          f"chosen by highest diff-2SE; all passers (diff, SE): {[(p[3], round(float(p[1]),2), round(float(p[2]),2)) for p in sorted(passers, key=lambda p: -(p[1]-2*p[2]))]}")
     print("  (DECISION_RULE.md order: hyb36_alt* needs the warm_early_h code; else k6_alt*; else alt*; check per-day vector is not day-0-only for non-hybrids)")
-else:
+if b is None:
     print("DECISION: KEEP the reference config (no candidate passes)")

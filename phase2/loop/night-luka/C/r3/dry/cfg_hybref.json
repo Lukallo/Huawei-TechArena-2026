@@ -1,0 +1,211 @@
+{
+"ref": {
+"reoffer_recent": 2,
+"tie_decay": 0,
+"warm_rule": "missdecay",
+"new_user_item": "prev_round",
+"warm_early_h": 36.0,
+"warm_early_m": 0.2,
+"warm_early_d": 0.1
+},
+"miss_m0.1_d0.2": {
+"reoffer_recent": 2,
+"tie_decay": 0,
+"new_user_item": "prev_round",
+"warm_early_h": 36.0,
+"warm_early_m": 0.2,
+"warm_early_d": 0.1,
+"warm_rule": "missdecay",
+"warm_m": 0.1,
+"warm_d": 0.2
+},
+"miss_m0.2_d0.1": {
+"reoffer_recent": 2,
+"tie_decay": 0,
+"new_user_item": "prev_round",
+"warm_early_h": 36.0,
+"warm_early_m": 0.2,
+"warm_early_d": 0.1,
+"warm_rule": "missdecay",
+"warm_m": 0.2,
+"warm_d": 0.1
+},
+"k4": {
+"reoffer_recent": 2,
+"tie_decay": 0,
+"new_user_item": "prev_round",
+"warm_early_h": 36.0,
+"warm_early_m": 0.2,
+"warm_early_d": 0.1,
+"warm_rule": "ratio",
+"warm_a": 0.0,
+"warm_b": 4.0
+},
+"k6": {
+"reoffer_recent": 2,
+"tie_decay": 0,
+"new_user_item": "prev_round",
+"warm_early_h": 36.0,
+"warm_early_m": 0.2,
+"warm_early_d": 0.1,
+"warm_rule": "ratio",
+"warm_a": 0.0,
+"warm_b": 6.0
+},
+"k8": {
+"reoffer_recent": 2,
+"tie_decay": 0,
+"new_user_item": "prev_round",
+"warm_early_h": 36.0,
+"warm_early_m": 0.2,
+"warm_early_d": 0.1,
+"warm_rule": "ratio",
+"warm_a": 0.0,
+"warm_b": 8.0
+},
+"mode2_only_warm": {
+"reoffer_recent": 2,
+"tie_decay": 0,
+"new_user_item": "prev_round",
+"warm_early_h": 36.0,
+"warm_early_m": 0.2,
+"warm_early_d": 0.1
+},
+"no_new_user_rule": {
+"reoffer_recent": 2,
+"tie_decay": 0,
+"warm_rule": "missdecay",
+"warm_early_h": 36.0,
+"warm_early_m": 0.2,
+"warm_early_d": 0.1
+},
+"altA": {
+"reoffer_recent": 2,
+"tie_decay": 0,
+"warm_rule": "missdecay",
+"new_user_item": "prev_round",
+"warm_early_h": 36.0,
+"warm_early_m": 0.2,
+"warm_early_d": 0.1,
+"alt_hits": [
+"itm_ec1704e050af0e1a5138d716efb34042",
+"itm_80aaf0d0c7b07f6e4f37baa26c3e94ad"
+]
+},
+"altB": {
+"reoffer_recent": 2,
+"tie_decay": 0,
+"warm_rule": "missdecay",
+"new_user_item": "prev_round",
+"warm_early_h": 36.0,
+"warm_early_m": 0.2,
+"warm_early_d": 0.1,
+"alt_hits": [
+"itm_80aaf0d0c7b07f6e4f37baa26c3e94ad",
+"itm_ec1704e050af0e1a5138d716efb34042"
+]
+},
+"miss_m0.2_d0.05": {
+"reoffer_recent": 2,
+"tie_decay": 0,
+"new_user_item": "prev_round",
+"warm_rule": "missdecay",
+"warm_m": 0.2,
+"warm_d": 0.05
+},
+"k6_altA": {
+"reoffer_recent": 2,
+"tie_decay": 0,
+"new_user_item": "prev_round",
+"warm_early_h": 36.0,
+"warm_early_m": 0.2,
+"warm_early_d": 0.1,
+"warm_rule": "ratio",
+"warm_a": 0.0,
+"warm_b": 6.0,
+"alt_hits": [
+"itm_ec1704e050af0e1a5138d716efb34042",
+"itm_80aaf0d0c7b07f6e4f37baa26c3e94ad"
+]
+},
+"hyb36_altA": {
+"reoffer_recent": 2,
+"tie_decay": 0,
+"warm_rule": "missdecay",
+"new_user_item": "prev_round",
+"warm_early_h": 36.0,
+"warm_early_m": 0.2,
+"warm_early_d": 0.1,
+"alt_hits": [
+"itm_ec1704e050af0e1a5138d716efb34042",
+"itm_80aaf0d0c7b07f6e4f37baa26c3e94ad"
+]
+},
+"k6_altB": {
+"reoffer_recent": 2,
+"tie_decay": 0,
+"new_user_item": "prev_round",
+"warm_early_h": 36.0,
+"warm_early_m": 0.2,
+"warm_early_d": 0.1,
+"warm_rule": "ratio",
+"warm_a": 0.0,
+"warm_b": 6.0,
+"alt_hits": [
+"itm_80aaf0d0c7b07f6e4f37baa26c3e94ad",
+"itm_ec1704e050af0e1a5138d716efb34042"
+]
+},
+"hyb36_altB": {
+"reoffer_recent": 2,
+"tie_decay": 0,
+"warm_rule": "missdecay",
+"new_user_item": "prev_round",
+"warm_early_h": 36.0,
+"warm_early_m": 0.2,
+"warm_early_d": 0.1,
+"alt_hits": [
+"itm_80aaf0d0c7b07f6e4f37baa26c3e94ad",
+"itm_ec1704e050af0e1a5138d716efb34042"
+]
+},
+"miss_m0.2_d0.1_altA": {
+"reoffer_recent": 2,
+"tie_decay": 0,
+"new_user_item": "prev_round",
+"warm_early_h": 36.0,
+"warm_early_m": 0.2,
+"warm_early_d": 0.1,
+"warm_rule": "missdecay",
+"warm_m": 0.2,
+"warm_d": 0.1,
+"alt_hits": [
+"itm_ec1704e050af0e1a5138d716efb34042",
+"itm_80aaf0d0c7b07f6e4f37baa26c3e94ad"
+]
+},
+"hyb36": {
+"reoffer_recent": 2,
+"tie_decay": 0,
+"warm_rule": "missdecay",
+"new_user_item": "prev_round",
+"warm_early_h": 36.0,
+"warm_early_m": 0.2,
+"warm_early_d": 0.1
+},
+"hyb24": {
+"reoffer_recent": 2,
+"tie_decay": 0,
+"warm_rule": "missdecay",
+"new_user_item": "prev_round",
+"warm_early_h": 24.0,
+"warm_early_m": 0.2,
+"warm_early_d": 0.1
+},
+"no_early": {
+"reoffer_recent": 2,
+"tie_decay": 0,
+"warm_rule": "missdecay",
+"new_user_item": "prev_round"
+}
+}

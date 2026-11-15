@@ -116,3 +116,10 @@ decline monotonically with days since cutoff. The full-round winner is set by th
   The warm_early code is missdecay-only, and that is fine.
 - altA by window: 0-12 h +0.33 (0.14), 12-24 h -0.10, 24-36 h +0.39, 36-48 h +0.15, 48-72 h +0.20, 72+ h +0.07.
   No day-0 structure: keep it all round.
+### (3) Timed 13:00 dry run on round 2 (C/r3/dry/; procedure in DECISION_RULE.md section 6)
+- Step 1, make_r4_cfg.py (r4_configs plus additions): 6 s, 18 configs.
+- Step 2, sweep.py with day0/base.zip: 391 s at --jobs 1 (about 21 s per config, all 18 ok). About 2.5 min at --jobs 3.
+- Step 3, score_round_v2.py: 2-5 s.
+- Printed decision: `DECISION: SWITCH to p_hyb36_altA.csv diff +0.62 (SE 0.11) [pre-registered rule A]`. With `--exclude hyb`: p_k6_altA, +0.62 (0.24).
+- Real-code hyb36 equals the CSV-built hybrid on all 75000 rows.
+- score_round_v2.py changes: DECISION line, --prereg / --z-prereg / --exclude options, pick by highest diff - 2 SE (a highest-diff pick chose k6_altA on a tie).

@@ -1,4 +1,4 @@
-# Round-4 config decision at ~13:00-14:00 (area C, draft v2, night 15 Nov)
+# Round-4 config decision at ~13:00-14:00 (area C, v3, night 15 Nov)
 
 Evidence: C/RESULTS.md (round-2 day/user splits, sign-flip null, round-1 sweep). All diffs are realised pts vs the
 config we ran in round 3 ("ref"); official-scale is about 0.75x.
@@ -76,3 +76,27 @@ k12, tie_decay, nu_window_days.
   2. otherwise k6_altA;
   3. otherwise altA alone;
   4. otherwise keep.
+
+## 6. v3: tested 13:00 runbook (dry run on round 2 standing in for round 3; C/r3/dry/, timings in C/r3/dry/timing.txt)
+Needs the warm_early_h code (c1597128 / tk_venue_r3b). base zip = the round-3 shipped zip with that code
+(dry run used scratchpad/day0/base.zip). R3_REF = our round-3 offers (reproduced, or p_ref from a first quick run).
+```
+PY=.venv/Scripts/python.exe; C=C:/ta/night-luka/phase2/loop/night-luka/C
+$PY $C/make_r4_cfg.py <R3_INPUT> <R3_REF.csv> cfg.json '<round-3 settings json>'          # 6 s, 18 configs incl. hyb36(_altA/B), hyb24, k6_alt*
+$PY C:/ta/night-luka/phase2/r3prep/sweep.py <BASE_ZIP> <R3_INPUT> <R3_LABELS> out cfg.json --jobs 3   # 391 s at --jobs 1 (21 s/config); ~2.5 min at 3
+$PY $C/score_round_v2.py <R3_INPUT> <R3_LABELS> out/p_ref.csv $(ls out/p_*.csv | grep -v p_ref.csv)   # 2-5 s, prints DECISION
+```
+- The DECISION line applies: pre-registered names (k6, miss_m0.2_d0.1, altA/B, hyb36 and their combos) at z > 2, others at z > 2.5;
+  halves > 0; no day part negative; diff >= 0.1. It picks the pre-registered passer with the highest diff - 2 SE.
+  `--exclude hyb` if the warm_early_h code cannot ship.
+- Dry-run decision on round 2:
+  `DECISION: SWITCH to p_hyb36_altA.csv  diff +0.62 (SE 0.11) [pre-registered rule A]`.
+  With `--exclude hyb` it switches to p_k6_altA.csv, +0.62 (SE 0.24).
+- **IMPORTANT for round 3:** if round 3 ran ref = r3 config WITH alt_hits, the 'ref' in r4_configs already contains alt_hits,
+  and the hyb36 config inherits it. Check the cfg.json printout. The settings json passed to make_r4_cfg.py must be exactly what shipped.
+  If round 3 shipped hyb36 itself (tk_venue_r3b), pass that json. ref is then the hybrid, and 'hyb36' duplicates ref (expect diff 0.00).
+- Real-code replay of hyb36 on round 2 equals the CSV-built hybrid on all 75000 rows (row order differs, content identical).
+- Cliff check: X = 30-60 h with m0.2 is a plateau (+0.46 to +0.54). Don't re-tune X or m on round 3 unless the gap is > 2.5 SE.
+- If the round-3 settings already contain warm_early_h, make_r4_cfg.py prints a NOTE and adds 'no_early' (ref without the day-0 rule).
+  Then the missdecay grid configs are "hybrid early + that m/d late". Tested with a hybrid ref json: C/r3/dry/cfg_hybref.json.
+  A k6 in that set ignores warm_early (the early switch is missdecay-only), so k6 there means "no day-0 rule, k6 all round".
