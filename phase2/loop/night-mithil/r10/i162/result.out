@@ -1,0 +1,6 @@
+r2ngc1  clicked rows 25,406  differ 13.5%  lower-bound MDE-L1 -2.23 (0.34) z  -6.5  | both-on h2h +13.0 (3.4) z  +3.8 n 1,813
+r2ngc2  clicked rows 18,593  differ 18.0%  lower-bound MDE-L1 -0.54 (0.42) z  -1.3  | both-on h2h +18.1 (2.8) z  +6.4 n 2,242
+r2ngc3  clicked rows 12,183  differ 20.8%  lower-bound MDE-L1 -1.58 (0.48) z  -3.3  | both-on h2h  +9.8 (3.1) z  +3.2 n 1,731
+r2c1    clicked rows 25,406  differ 21.0%  lower-bound MDE-L1 +2.86 (0.44) z  +6.5  | both-on h2h +13.6 (2.3) z  +5.9 n 4,344
+r2c2    clicked rows 18,593  differ 20.3%  lower-bound MDE-L1 +2.55 (0.43) z  +5.9  | both-on h2h +16.8 (2.4) z  +6.9 n 3,152
+r2c3    clicked rows 12,183  differ 20.3%  lower-bound MDE-L1 +1.22 (0.47) z  +2.6  | both-on h2h +10.9 (2.6) z  +4.2 n 2,031

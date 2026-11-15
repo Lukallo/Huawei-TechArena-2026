@@ -9,3 +9,15 @@ Also the same on the full round-2 cuts (with round-1 game) for comparison.
 **Reading (fixed now):** if the no-prior-game cuts give MDE − L1 z >= 2 on >= 2 of 3 cuts with no cut z <= -1, then D1a
 on round-3 cuts CAN see the effect: use it as planned. If they tie (|z| < 2 on >= 2 cuts) while the full cuts don't,
 #162 is right: D1a on round 3 can't decide and the prior (round-2 analogue, #162) should. Anything else: report as is.
+
+## Result (2026-11-15 12:29 UTC; `result.out`, `h2h.py`)
+| round-2 cuts | MDE − L1 both-on h2h (D1a's measure) | MDE − L1 lower bound (off-slate = 0) |
+|---|---|---|
+| no round-1 game (round-3 shape) d1 / d2 / d3 | +13.0 (3.4) z 3.8 n 1,813 / +18.1 (2.8) z 6.4 n 2,242 / +9.8 (3.1) z 3.2 n 1,731 | −2.23 (0.34) / −0.54 (0.42) / −1.58 (0.48) |
+| full (with round-1 game) d1 / d2 / d3 | +13.6 (2.3) z 5.9 / +16.8 (2.4) z 6.9 / +10.9 (2.6) z 4.2 | +2.86 / +2.55 / +1.22 |
+
+**Reading (as fixed above): D1a on round-3 cuts CAN see MDE vs L1** (z >= 3.2 on all 3 cuts, none negative). The cut adds
+the earlier in-round game days to history, which is enough. #162's direction (ship MDE) is backed; its "don't let round-3
+labels pick the warm rule" is not needed for the cut h2h. Caveat: the lower bound goes NEGATIVE without prior game (the
+round-2 field had round-1 history, so MDE's picks were off-slate more often) — another reason to read D1a's both-on h2h,
+never a lower-bound share, at 13:20.
