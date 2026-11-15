@@ -1,0 +1,8 @@
+clicked round-2 slates matched to x_pred rows: 33,932; users 4,851
+T0 (= MDW5 as shipped candidate) LB 0.5121 +- 0.0058, on-slate 0.988
+
+| tie-break | x_pred rows changed | clicked rows changed | dLB vs T0 (z) | halves | both-on n | h2h d (z) |
+|---|---|---|---|---|---|---|
+| T1 ctr | 0.0929 | 0.1319 | -0.0106 ± 0.0033 (-3.2) | -0.0065 / -0.0146 | 3810 | -0.037 ± 0.027 (-1.4) |
+| T2 gamepop | 0.0692 | 0.0966 | -0.0088 ± 0.0029 (-3.1) | -0.0081 / -0.0096 | 2472 | -0.008 ± 0.032 (-0.3) |
+| T3 oldest (contrast) | 0.1553 | 0.2054 | -0.0271 ± 0.0041 (-6.5) | -0.0227 / -0.0314 | 4570 | -0.005 ± 0.025 (-0.2) |
