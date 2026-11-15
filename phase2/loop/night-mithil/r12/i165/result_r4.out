@@ -1,0 +1,21 @@
+round-4 input: picks differ on 10,160 of 400,000 rows (2.54%)
+  MDW5 (all game-window clicks)  clicks counted 110,201; top 3 [('itm_4b2af150', 3533), ('itm_f9154de0', 2958), ('itm_9ad26efd', 2613)]; X3-best itm_4b2af150 rank 1
+  fresh-only                     clicks counted 3,651; top 3 [('itm_4b2af150', 963), ('itm_f9154de0', 894), ('itm_9ad26efd', 852)]; X3-best itm_4b2af150 rank 1
+top cold picks MDW5: {'itm_4b2af1506a714d7f6cb5c197fc4f0d27': 63517, 'itm_7c65a119d2a19e465a20aff47788f8e9': 14468}
+top picks fresh: {'itm_4b2af1506a714d7f6cb5c197fc4f0d27': 63517, 'itm_f9154de0a9987a36879ee9eb0c2eaf39': 10897}
+changed rows: 10160 | user has any click in feedback: 0.305 | user in feedback at all: 1.0
+MDW5 -> fresh on changed rows: {('itm_7c65a119', 'itm_93cdf99f'): 9660, ('itm_e0b80dbb', 'itm_f3ed84e5'): 278, ('itm_e0b80dbb', 'itm_a3eb6326'): 195, ('itm_028727bd', 'itm_a3eb6326'): 20}
+changed rows whose user was shown itm_f9154de0 and ignored it: 1.0
+itm_4b2af150 valid 1736812800 -> 1737244800
+itm_f9154de0 valid 1736812800 -> 1737244800
+itm_7c65a119 valid 1736812800 -> 1737244800
+changed rows, time range: 1736812804 1737244778
+descriptive (NOT the pre-registered bar): round-3 game slates in the round-4 feedback
+  itm_4b2af150 all               on 55,661 slates, clicked 11,085, P(win | on slate, clicked) 0.319 (n 11085)
+  itm_4b2af150 cold at the time  on 13,738 slates, clicked 2,184, P(win | on slate, clicked) 0.287 (n 2184)
+  itm_f9154de0 all               on 60,824 slates, clicked 11,437, P(win | on slate, clicked) 0.259 (n 11437)
+  itm_f9154de0 cold at the time  on 16,885 slates, clicked 2,269, P(win | on slate, clicked) 0.252 (n 2269)
+  itm_7c65a119 all               on    925 slates, clicked   321, P(win | on slate, clicked) 0.517 (n 321)
+  itm_7c65a119 cold at the time  on     38 slates, clicked     2, P(win | on slate, clicked) 0.500 (n 2)
+  itm_93cdf99f all               on  6,144 slates, clicked   448, P(win | on slate, clicked) 0.312 (n 448)
+  itm_93cdf99f cold at the time  on  4,107 slates, clicked    93, P(win | on slate, clicked) 0.247 (n 93)

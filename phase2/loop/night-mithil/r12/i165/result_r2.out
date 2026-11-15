@@ -1,0 +1,7 @@
+cold clicked rows 4,395 of 33,930; changed cold rows 74 (1.7%); changed warm rows 69
+cold LB: MDW5 0.4526  fresh 0.4523
+fresh - MDW5 on cold rows:  -0.02 (0.02) z  -1.0 n 4,395  halves -0.04 / +0.00
+both-on h2h on cold rows:   +nan (nan) z  +nan n 0
+all rows:  -0.01 (0.01) z  -0.5 n 33,930
+top cold picks MDW5: {'itm_034de95054a99da3614748f30778e6cd': 2528, 'itm_26ec3536f5917e5e62dce7312387e0d5': 1429, 'itm_ec1704e050af0e1a5138d716efb34042': 194}
+top cold picks fresh: {'itm_034de95054a99da3614748f30778e6cd': 2528, 'itm_26ec3536f5917e5e62dce7312387e0d5': 1429, 'itm_ec1704e050af0e1a5138d716efb34042': 194}
