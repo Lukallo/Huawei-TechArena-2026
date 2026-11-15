@@ -119,7 +119,7 @@ Kit on `luka/r3-build`, `phase2/r3prep/`. It was rehearsed tonight with round 2 
      both user halves AND positive in all four day parts (days 0-1, 2-4, 0-2, 3-4). Round 3 is an out-of-sample test of these.
    - **A new winner found on round 3** is > 2.5 SE (3 SE if the gain is < 0.3), passes the same split checks, and was not
      negative on round 2.
-   Then rebuild on the round-4 input in `~/tk_r3`, set the config with the step-4 command, and run check_local,
+   Then rebuild on the round-4 input in the current code folder (`~/tk_r3b` if the night-loop brief path shipped in round 3, else `~/tk_r3`), set the config with the step-4 command, and run check_local,
    check-submission, GO, submit.
 5. **Safety entry first,** as at 10:00: submit `~/model_r3.zip` the moment round 4 opens.
 - Regenerate `own_prev` only if round 4 uses mode 4. Mode 2 and the rules don't need it.
