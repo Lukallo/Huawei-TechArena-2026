@@ -1,0 +1,11 @@
+round window 1736812800..1737244800: 75,000 pooled slates, 33,932 clicked, mean slate size 3.04
+clicked slates with a valid past click: 29,269; M2 hit by day: d0 0.4330, d1 0.4750, d2 0.4755, d3 0.4969, d4 0.4830
+
+TD: pooled d vs M2 -0.0015 +- 0.0012 (z -1.3); picks differ 0.022; positive on 1/5 days: -0.0017, -0.0036, -0.0013, -0.0017, +0.0009
+  head-to-head, both on slate (n=631): M2 wins 0.326, TD wins 0.257
+
+M3: pooled d vs M2 +0.0002 +- 0.0018 (z +0.1); picks differ 0.040; positive on 3/5 days: -0.0021, -0.0038, +0.0013, +0.0017, +0.0049
+  head-to-head, both on slate (n=1,076): M2 wins 0.276, M3 wins 0.318
+
+M2 random tie: pooled d vs M2 -0.0247 +- 0.0029 (z -8.5); picks differ 0.189; positive on 0/5 days: -0.0173, -0.0292, -0.0277, -0.0299, -0.0210
+  head-to-head, both on slate (n=3,233): M2 wins 0.284, M2 random tie wins 0.313
