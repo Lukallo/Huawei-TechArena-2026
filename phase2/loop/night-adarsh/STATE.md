@@ -1,11 +1,11 @@
 # STATE — night loop, Adarsh (orchestrator session in the Claude desktop app)
-- Updated: 2026-11-14 21:55 UTC (heartbeat; free RAM 2.5 GB, no r2 labels)
-- Round: 2->3. dry = 1 pending Nami r1b (r2 bomb finder Luffy empty). Daredevil = §6 Fable fresh eyes (3 Opus finder rounds empty). Next Fable: reframe (Doctor Strange) if dry hits 4; scheduled fresh eyes round 4.
+- Updated: 2026-11-15 02:35 UTC (resumed after usage-limit pause 00:00-02:20; agents resumed via SendMessage)
+- Round: 3 on the NEW BASE (BRIEF_R3BASE.md: PR #151 config, round-2 labels). dry reset to 0 (new labels). Fable fresh eyes on the new data after Robin re-anchors (§6 new-labels rule).
 - Areas: follow the error map (Adarsh). Board: #148.
-- Running: Nami r1b no-valid-click (Opus); Zoro Q1 br_on_fallback (Opus); Daredevil r3 Fable fresh eyes (blind brief r3/daredevil/BRIEF_FRESH.md).
+- Running: Robin r3 re-anchor + error map on round-2 labels; Zoro r3 #151/#153 fallback-path check; Nami r3 no-valid-click rows on labels. Daredevil r3 (old base, partial) dropped.
 - Anchor: REPRODUCED (Robin r0): shipped T=4 93.06 / 57.69 / LB 53.69 (6,065 rows); T=3 92.70 / 55.75 / 51.68.
 - Round-3 policy: T=4 LB 54.00 (dLB +0.31 SE 0.26), T=3 LB 52.44 (+0.76 SE 0.26); placebo sd 0.25. Error map top: rival-f 0-0.5 1.81 (LB artefact), ties 1.18, staleness ~1.1, clear fav 0.66, cold 0.
-- Round-2 labels: not in repo (checked 21:58). Our r2 offers file is in (r2_ours_submitted_model_r2riv.csv).
+- Round-2 labels: IN (origin/main venue_data/round-2/phase-2-round-2-labels.csv.gz) -> C:/ta/data/r2lab. Old GO base results (r0-r2) are on the old policy; r0 safety F2 (own_prev) still applies to any bestresp build.
 - Infra: worktree C:/ta/night-adarsh (branch adarsh/night-loop @ r3-combined 922ce245); data C:/ta/data; harness copy C:/ta/harness (luka/r3 phase2/r2disc + r3prep, main nihal/); keep-awake PID 6844 (C:/ta/keepawake/keepawake.ps1, ends Sun 17:00) + app keep-awake; heartbeat cron 7,27,47.
 - Free RAM at start 3.4 GB of 15.7; cap 3 agents, < 3 GB each.
 - Cast: Robin=analyst, Nami=lever finder, Luffy=bomb finder (Opus), Zoro/Franky=executors, Daredevil=Fable fresh eyes, Doctor Strange=Fable reframe, Giorno=Fable bomb replicator, Jotaro=reviewer.

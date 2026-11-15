@@ -1,0 +1,3 @@
+# Q1 STATUS (Zoro r2) — SUPERSEDED by the coordinator (round-2 labels: mode 4 rival loses; r3 config drops bestresp). Work stopped, files kept.
+Done: PATCH.diff (+10 lines, br_on_fallback default 0); a PASS (flag 0 byte-identical to unpatched, d_r2 + raw r2in); b PASS (flag 1, no model: 75,000/0 dup/0 invalid, 61,610 br rows all = br, 2,027 changed); c PASS (load/score raise, late raise, hang 180 s, load 70 s, r3 no-model: 0 br mismatches, 1,753-2,711 changed, 0 non-br rows changed).
+Not done: d test_solution.py run (repo copy in repo/ staged, not run); e emu (emu_e.py) gave br vs mode-2 on changed rows +6.5 (SE 4.7) T=3, +2.7 (SE 5.3) T=4 — noise. No RESULT.md written.
