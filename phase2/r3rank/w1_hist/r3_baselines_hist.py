@@ -30,6 +30,10 @@ def main():
     fb = fb.rename({"itemID": "item"}).with_columns(pl.col("timestamp").cast(pl.Int64),
                                                     pl.col("clicked").cast(pl.Int8),
                                                     ((pl.col("timestamp") - T0) // DAY).alias("day"))
+    if "--users" in sys.argv:              # memory: S1 lane A OOMs at 13.5 GB in a 15 GB sandbox -> user subsample
+        frac = float(sys.argv[sys.argv.index("--users") + 1])
+        fb = fb.filter((pl.col("user_id").hash(seed=7) % 1000) < int(frac * 1000))
+        print(f"user subsample {frac:.2f} (hash seed 7): {fb['user_id'].n_unique():,} users")
     split = sys.argv[sys.argv.index("--split") + 1] if "--split" in sys.argv else "S1"
     cut = {"S1": 2, "S2": 1}[split]          # S1: fit d0-1 -> test d2 (Tanmai); S2: fit d0 -> test d1
     fit, te = fb.filter(pl.col("day") < cut), fb.filter(pl.col("day") == cut)
