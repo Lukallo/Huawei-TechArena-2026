@@ -1,0 +1,25 @@
+r3 hist 3983633 rows 667072 rows with slate 667072
+warm frac 0.972  mr_exp(warm) 0.0000  cold rows 18637
+base: win/row 0.003%  onslate 0.1%  CTRshown 5.542%
+a: mrexp->cold         chg      0 ( 0.00%) | win/row +0.000 (SE 0.000) halves +0.000/+0.000 ctl +0.000+-0.000 | CTRshown +0.000 (SE 0.000) | chg rows: onslate base 0.0% alt 0.0% ctr|on base 0.00% alt 0.00%
+a: mrexp->cold(skip)   chg      0 ( 0.00%) | win/row +0.000 (SE 0.000) halves +0.000/+0.000 ctl +0.000+-0.000 | CTRshown +0.000 (SE 0.000) | chg rows: onslate base 0.0% alt 0.0% ctr|on base 0.00% alt 0.00%
+b: gap>24h->cold       chg 463883 (69.54%) | win/row -0.001 (SE 0.001) halves -0.002/+0.000 ctl -0.000+-0.001 | CTRshown -2.079 (SE 1.046) | chg rows: onslate base 0.1% alt 0.1% ctr|on base 4.33% alt 1.89%
+b: gap>48h->cold       chg 196417 (29.44%) | win/row -0.000 (SE 0.000) halves -0.001/+0.000 ctl -0.000+-0.000 | CTRshown -1.006 (SE 0.696) | chg rows: onslate base 0.1% alt 0.1% ctr|on base 4.20% alt 1.84%
+b: gap>72h->cold       chg      0 ( 0.00%) | win/row +0.000 (SE 0.000) halves +0.000/+0.000 ctl +0.000+-0.000 | CTRshown +0.000 (SE 0.000) | chg rows: onslate base 0.0% alt 0.0% ctr|on base 0.00% alt 0.00%
+b: gap>96h->cold       chg      0 ( 0.00%) | win/row +0.000 (SE 0.000) halves +0.000/+0.000 ctl +0.000+-0.000 | CTRshown +0.000 (SE 0.000) | chg rows: onslate base 0.0% alt 0.0% ctr|on base 0.00% alt 0.00%
+b: gap>120h->cold      chg      0 ( 0.00%) | win/row +0.000 (SE 0.000) halves +0.000/+0.000 ctl +0.000+-0.000 | CTRshown +0.000 (SE 0.000) | chg rows: onslate base 0.0% alt 0.0% ctr|on base 0.00% alt 0.00%
+b: gap>48h->A2         chg 165005 (24.74%) | win/row -0.000 (SE 0.000) halves -0.001/+0.000 ctl +0.000+-0.000 | CTRshown -0.426 (SE 0.596) | chg rows: onslate base 0.1% alt 0.1% ctr|on base 4.04% alt 2.15%
+b: gap>72h->A2         chg      0 ( 0.00%) | win/row +0.000 (SE 0.000) halves +0.000/+0.000 ctl +0.000+-0.000 | CTRshown +0.000 (SE 0.000) | chg rows: onslate base 0.0% alt 0.0% ctr|on base 0.00% alt 0.00%
+c: since>=1->A2        chg   9560 ( 1.43%) | win/row -0.000 (SE 0.000) halves -0.000/+0.000 ctl -0.000+-0.000 | CTRshown -0.184 (SE 0.242) | chg rows: onslate base 0.1% alt 0.0% ctr|on base 12.50% alt 0.00%
+c: since>=1->cold      chg  11019 ( 1.65%) | win/row -0.000 (SE 0.000) halves -0.000/+0.000 ctl +0.000+-0.000 | CTRshown -0.198 (SE 0.239) | chg rows: onslate base 0.1% alt 0.0% ctr|on base 12.50% alt 0.00%
+c: since>=3->A2        chg      0 ( 0.00%) | win/row +0.000 (SE 0.000) halves +0.000/+0.000 ctl +0.000+-0.000 | CTRshown +0.000 (SE 0.000) | chg rows: onslate base 0.0% alt 0.0% ctr|on base 0.00% alt 0.00%
+c: since>=3->cold      chg      0 ( 0.00%) | win/row +0.000 (SE 0.000) halves +0.000/+0.000 ctl +0.000+-0.000 | CTRshown +0.000 (SE 0.000) | chg rows: onslate base 0.0% alt 0.0% ctr|on base 0.00% alt 0.00%
+c: since>=5->A2        chg      0 ( 0.00%) | win/row +0.000 (SE 0.000) halves +0.000/+0.000 ctl +0.000+-0.000 | CTRshown +0.000 (SE 0.000) | chg rows: onslate base 0.0% alt 0.0% ctr|on base 0.00% alt 0.00%
+c: since>=5->cold      chg      0 ( 0.00%) | win/row +0.000 (SE 0.000) halves +0.000/+0.000 ctl +0.000+-0.000 | CTRshown +0.000 (SE 0.000) | chg rows: onslate base 0.0% alt 0.0% ctr|on base 0.00% alt 0.00%
+c: since>=10->A2       chg      0 ( 0.00%) | win/row +0.000 (SE 0.000) halves +0.000/+0.000 ctl +0.000+-0.000 | CTRshown +0.000 (SE 0.000) | chg rows: onslate base 0.0% alt 0.0% ctr|on base 0.00% alt 0.00%
+c: since>=10->cold     chg      0 ( 0.00%) | win/row +0.000 (SE 0.000) halves +0.000/+0.000 ctl +0.000+-0.000 | CTRshown +0.000 (SE 0.000) | chg rows: onslate base 0.0% alt 0.0% ctr|on base 0.00% alt 0.00%
+d: cold noskip         chg   1243 ( 0.19%) | win/row +0.000 (SE 0.000) halves +0.000/+0.000 ctl +0.000+-0.000 | CTRshown +0.014 (SE 0.015) | chg rows: onslate base 0.1% alt 0.0% ctr|on base 0.00% alt 0.00%
+d: cold skip>=2        chg   1138 ( 0.17%) | win/row +0.000 (SE 0.000) halves +0.000/+0.000 ctl +0.000+-0.000 | CTRshown +0.014 (SE 0.015) | chg rows: onslate base 0.1% alt 0.0% ctr|on base 0.00% alt 0.00%
+warm {False: {'n': 18637, 'onslate': 0.0008, 'winrow': 0.0}, True: {'n': 648435, 'onslate': 0.0006, 'winrow': 0.0}}
+gapb {'(-1.0, 6.0]': {'n': 14788, 'onslate': 0.0006, 'winrow': 0.0001}, '(24.0, 48.0]': {'n': 267466, 'onslate': 0.0006, 'winrow': 0.0}, '(48.0, 72.0]': {'n': 196417, 'onslate': 0.0006, 'winrow': 0.0}, '(6.0, 24.0]': {'n': 169764, 'onslate': 0.0006, 'winrow': 0.0}}
+s1b {'(-1.0, 0.0]': {'n': 637416, 'onslate': 0.0006, 'winrow': 0.0}, '(0.0, 2.0]': {'n': 11019, 'onslate': 0.0007, 'winrow': 0.0001}}

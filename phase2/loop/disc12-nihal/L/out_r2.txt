@@ -1,0 +1,25 @@
+r2 hist 654443 rows 75000 rows with slate 74999
+warm frac 0.821  mr_exp(warm) 0.1177  cold rows 13390
+base: win/row 19.156%  onslate 89.6%  CTRshown 21.379%
+a: mrexp->cold         chg   7249 ( 9.67%) | win/row -1.781 (SE 0.112) halves -1.940/-1.621 ctl -0.001+-0.112 | CTRshown -0.861 (SE 0.112) | chg rows: onslate base 94.3% alt 43.4% ctr|on base 21.09% alt 3.34%
+a: mrexp->cold(skip)   chg   6654 ( 8.87%) | win/row -1.549 (SE 0.109) halves -1.696/-1.401 ctl -0.013+-0.106 | CTRshown -0.761 (SE 0.108) | chg rows: onslate base 93.8% alt 46.4% ctr|on base 20.67% alt 4.15%
+b: gap>24h->cold       chg  56869 (75.83%) | win/row -13.888 (SE 0.257) halves -13.789/-13.988 ctl +0.006+-0.355 | CTRshown -7.289 (SE 0.391) | chg rows: onslate base 89.6% alt 20.7% ctr|on base 21.84% alt 6.00%
+b: gap>48h->cold       chg  48225 (64.30%) | win/row -11.489 (SE 0.225) halves -11.447/-11.532 ctl +0.014+-0.289 | CTRshown -4.543 (SE 0.317) | chg rows: onslate base 90.4% alt 21.8% ctr|on base 21.08% alt 5.40%
+b: gap>72h->cold       chg  38565 (51.42%) | win/row -8.976 (SE 0.194) halves -8.993/-8.959 ctl +0.003+-0.230 | CTRshown -2.767 (SE 0.252) | chg rows: onslate base 91.3% alt 23.4% ctr|on base 20.42% alt 5.08%
+b: gap>96h->cold       chg  28578 (38.10%) | win/row -6.535 (SE 0.163) halves -6.518/-6.551 ctl -0.011+-0.212 | CTRshown -1.679 (SE 0.199) | chg rows: onslate base 92.7% alt 25.7% ctr|on base 19.75% alt 4.51%
+b: gap>120h->cold      chg  18280 (24.37%) | win/row -4.101 (SE 0.144) halves -4.192/-4.010 ctl -0.012+-0.165 | CTRshown -0.910 (SE 0.156) | chg rows: onslate base 95.0% alt 29.1% ctr|on base 19.01% alt 4.21%
+b: gap>48h->A2         chg  43091 (57.45%) | win/row -5.276 (SE 0.261) halves -5.053/-5.502 ctl -0.012+-0.315 | CTRshown -0.787 (SE 0.298) | chg rows: onslate base 89.2% alt 50.6% ctr|on base 21.08% alt 19.02%
+b: gap>72h->A2         chg  33985 (45.31%) | win/row -3.885 (SE 0.221) halves -3.694/-4.079 ctl -0.001+-0.265 | CTRshown -0.228 (SE 0.247) | chg rows: onslate base 90.2% alt 51.7% ctr|on base 20.38% alt 18.94%
+c: since>=1->A2        chg  21529 (28.71%) | win/row -1.997 (SE 0.194) halves -1.879/-2.118 ctl -0.001+-0.204 | CTRshown +0.462 (SE 0.197) | chg rows: onslate base 87.8% alt 49.3% ctr|on base 18.21% alt 18.31%
+c: since>=1->cold      chg  24565 (32.75%) | win/row -4.639 (SE 0.184) halves -4.701/-4.576 ctl +0.030+-0.208 | CTRshown -0.639 (SE 0.191) | chg rows: onslate base 89.3% alt 29.4% ctr|on base 17.85% alt 6.04%
+c: since>=3->A2        chg   9847 (13.13%) | win/row -0.303 (SE 0.123) halves -0.085/-0.523 ctl +0.005+-0.117 | CTRshown +0.730 (SE 0.134) | chg rows: onslate base 88.2% alt 55.2% ctr|on base 13.47% alt 17.34%
+c: since>=3->cold      chg  12172 (16.23%) | win/row -1.525 (SE 0.116) halves -1.606/-1.444 ctl +0.009+-0.115 | CTRshown +0.094 (SE 0.126) | chg rows: onslate base 90.5% alt 44.3% ctr|on base 13.26% alt 5.86%
+c: since>=5->A2        chg   5999 ( 8.00%) | win/row -0.152 (SE 0.094) halves -0.072/-0.233 ctl -0.005+-0.094 | CTRshown +0.524 (SE 0.104) | chg rows: onslate base 92.5% alt 57.0% ctr|on base 11.95% alt 16.05%
+c: since>=5->cold      chg   7964 (10.62%) | win/row -0.852 (SE 0.094) halves -1.007/-0.695 ctl +0.001+-0.087 | CTRshown +0.061 (SE 0.098) | chg rows: onslate base 94.3% alt 54.5% ctr|on base 11.77% alt 5.65%
+c: since>=10->A2       chg   2653 ( 3.54%) | win/row +0.033 (SE 0.059) halves +0.085/-0.019 ctl +0.002+-0.059 | CTRshown +0.289 (SE 0.068) | chg rows: onslate base 95.9% alt 66.5% ctr|on base 9.71% alt 15.43%
+c: since>=10->cold     chg   3822 ( 5.10%) | win/row -0.293 (SE 0.054) halves -0.313/-0.274 ctl -0.004+-0.053 | CTRshown +0.119 (SE 0.062) | chg rows: onslate base 97.1% alt 60.6% ctr|on base 9.51% alt 5.74%
+d: cold noskip         chg   3079 ( 4.11%) | win/row -0.160 (SE 0.027) halves -0.164/-0.156 ctl +0.001+-0.026 | CTRshown +0.536 (SE 0.051) | chg rows: onslate base 71.1% alt 0.0% ctr|on base 5.48% alt 0.00%
+d: cold skip>=2        chg   2041 ( 2.72%) | win/row -0.023 (SE 0.025) halves -0.029/-0.016 ctl +0.001+-0.025 | CTRshown -0.085 (SE 0.037) | chg rows: onslate base 56.4% alt 65.7% ctr|on base 6.25% alt 4.10%
+warm {False: {'n': 13390, 'onslate': 0.9128, 'winrow': 0.1508}, True: {'n': 61609, 'onslate': 0.8924, 'winrow': 0.2004}}
+gapb {'(-1.0, 6.0]': {'n': 403, 'onslate': 0.8213, 'winrow': 0.2457}, '(120.0, 1000000000.0]': {'n': 18280, 'onslate': 0.9498, 'winrow': 0.1805}, '(24.0, 48.0]': {'n': 8644, 'onslate': 0.8523, 'winrow': 0.2242}, '(48.0, 72.0]': {'n': 9660, 'onslate': 0.8648, 'winrow': 0.2064}, '(6.0, 24.0]': {'n': 4337, 'onslate': 0.8557, 'winrow': 0.2596}, '(72.0, 120.0]': {'n': 20285, 'onslate': 0.8802, 'winrow': 0.1918}}
+s1b {'(-1.0, 0.0]': {'n': 37044, 'onslate': 0.8921, 'winrow': 0.2276}, '(0.0, 2.0]': {'n': 12393, 'onslate': 0.8814, 'winrow': 0.1982}, '(10.0, 1000000000.0]': {'n': 3346, 'onslate': 0.9845, 'winrow': 0.0897}, '(2.0, 5.0]': {'n': 5543, 'onslate': 0.8456, 'winrow': 0.1342}, '(5.0, 10.0]': {'n': 3283, 'onslate': 0.9229, 'winrow': 0.1267}}
