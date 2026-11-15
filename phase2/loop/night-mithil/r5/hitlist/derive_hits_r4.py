@@ -57,4 +57,6 @@ cols = ["shows", "share", "fe_shows", "fe_win", "ld_shows", "pd_shows", "ld_fe",
 print(f"variant {var}; feedback users {nu}; head ok: {head_ok}", file=sys.stderr)
 print(g.loc[out, cols].round(3).to_string(), file=sys.stderr)
 if not head_ok: print("NOT OK: fewer than 2 head items -> ship without alt_hits", file=sys.stderr)
+if not head_ok:
+    out = []                      # NOT OK: never print a usable list (round 3's input gave a 2-item list that must not ship)
 print(json.dumps(out) if "--json" in a else '"alt_hits": ' + json.dumps(out))
