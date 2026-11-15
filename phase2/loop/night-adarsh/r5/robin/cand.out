@@ -1,0 +1,24 @@
+﻿check m0.10 == p_r3 on warm rows: 1.0 | all rows 1.0
+        cand                 seg  switched  new_off  old_off  new_off_clicked
+       p_e36                 ALL      1938      190        5               82
+       p_e36      warm clear fav      1676      170        5               69
+       p_e36            warm tie       262       20        0               13
+    p_r3_alt                 ALL       936        0       11                0
+    p_r3_alt seen, never clicked       551        0       11                0
+    p_r3_alt  all clicks expired       385        0        0                0
+   p_e36_alt                 ALL      2874      190       16               82
+   p_e36_alt      warm clear fav      1676      170        5               69
+   p_e36_alt            warm tie       262       20        0               13
+   p_e36_alt seen, never clicked       551        0       11                0
+   p_e36_alt  all clicks expired       385        0        0                0
+     p_m0.05                 ALL      3650       24       72                8
+     p_m0.05      warm clear fav      3163       22       67                6
+     p_m0.05            warm tie       487        2        5                2
+     p_m0.15                 ALL      2912      334        7              135
+     p_m0.15      warm clear fav      2529      290        7              107
+     p_m0.15            warm tie       383       44        0               28
+p_ratio_a0b6                 ALL      5384      458       22              207
+p_ratio_a0b6      warm clear fav      4659      408       22              182
+p_ratio_a0b6            warm tie       715       50        0               25
+p_ratio_a0b6        warm 1-click        10        0        0                0
+p_r3 off-slate rows overall 153 by seg {'warm clear fav': 105, 'warm tie': 22, 'warm 1-click': 15, 'seen, never clicked': 11}

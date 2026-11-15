@@ -7,7 +7,7 @@
 - Code: venue/solution/solution.py `_ro_ranked` (~:930). Leak: none (same picks as the main path).
   -> Q1 BLOCKED: superseded 02:30 (round-2 labels: mode 4 rival loses; round-3 config PR #151 doesn't use bestresp). Same bug class re-checked on #151 by Zoro r3.
 
-## Q2 [RUNNING] missdecay miss penalty vs history depth (Doctor Strange r4 area 1)
+## Q2 [FAIL: keep warm_m 0.1] missdecay miss penalty vs history depth (Doctor Strange r4 area 1)
 - Mechanism: warm_m 0.1 was tuned with 15 game events per user; round 3 has 30. Pseudo-rounds inside round 2 favour m=0.05 (+0.24 (0.11), +0.51 (0.11)); the real round-2 start disfavours it (-0.85 (0.11)); stale control -0.85.
 - Test: split misses by era (pre-round / round-1 / round-2) and weight them separately; does the optimal m depend on how old the misses are? Decide whether round 3 should change warm_m or keep 0.1.
 - Bar: a change needs > 2.5 SE official on both halves of the REAL round-2 start frame and no sign flip on the pseudo-round frames; otherwise keep 0.1 and report the risk band.

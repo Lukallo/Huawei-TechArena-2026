@@ -8,3 +8,6 @@ CANDIDATE BOMB: none yet
 - alt_hits alone: Robin +0.15 (0.05) / +0.15; Nami r3 on its 764 clicked rows +6.81 (2.19), halves +5.41/+8.12, shuffled +1.70; Daredevil: these rows carry 4.3 % of IPW weight vs 2.25 % of clicked rows -> ~1.9x on official.
 - Fallback paths: Zoro r3 PASS on #151 and #153 (0 dropped picks). Tested code == tk_venue_r3b (9f94d047).
 ## Round-4-only BET (Daredevil): fresh never-shown item rotation for game-born users with no valid past click (~3.5 % rows; first exposures took 36 %/32 % of day-0 clicks vs 13 % by day 4 for a repeated item); plausible +0.1..+0.3 official, downside ~-0.1; untested whether a non-hit unseen item pulls like the hits.
+
+## Q2 (Zoro r5): KEEP warm_m 0.1. Real r2 start (official vs #151+e36): m 0.05 -0.47 (0.08), 0.075 -0.13, 0.15 -0.06; era splits -0.48..+0.01; age decay -0.41..-0.69. Low-m gain in pseudo-rounds comes only from same-round misses; round 3's recent misses are from a previous round (= real-start situation). Risk band of keeping 0.1: 0 .. -0.14.
+## FLAG (Zoro r5): warm_early_h 36 tail. Pseudo-rounds inside r2: e36 OFF beats ON by +1.33 (0.14) / +1.55 (0.14); stale control +0.41 (0.13); real r2 start ON +0.14 (0.05). -> Jotaro r6 tests e36 at the round-1 real start.
