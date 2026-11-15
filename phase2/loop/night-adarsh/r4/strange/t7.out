@@ -1,0 +1,4 @@
+new-user rows 10020 our submitted items: [0.778 0.222] p_nu items 2
+rows covered 2046 | est. share of new-user rows where our submitted item was offered by nobody else: 0.887
+estimated under-credit of the round-3 new-user pick in replay (IIA renormalisation): 0.24 official pts
+new-user mean q: submitted 0.225 r3 pick 0.434 | mean slate size 3.6

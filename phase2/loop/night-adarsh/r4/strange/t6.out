@@ -1,0 +1,21 @@
+== C: official difference split into clicked rows (checkable) and no-click rows (model only); points on the 75,000-row scale
+p_r3 vs p_r2ad: total +6.18 = clicked +3.82 (0.22) + no-click +2.37 (0.18); realised on same scale +3.77 (0.25); no-click halves +2.22/+2.52
+p_r3 vs p_nu: total +3.04 = clicked +2.00 (0.14) + no-click +1.04 (0.09); realised on same scale +1.90 (0.17); no-click halves +0.96/+1.12
+p_nu vs p_m2: total +2.79 = clicked +1.58 (0.15) + no-click +1.20 (0.14); realised on same scale +1.66 (0.16); no-click halves +1.15/+1.27
+p_e36 vs p_r3: total +0.14 = clicked +0.19 (0.03) + no-click -0.05 (0.03); realised on same scale +0.21 (0.04); no-click halves -0.07/-0.03
+p_r3_alt vs p_r3: total +0.15 = clicked +0.05 (0.02) + no-click +0.10 (0.04); realised on same scale +0.07 (0.02); no-click halves +0.09/+0.11
+p_e36_alt vs p_r3: total +0.29 = clicked +0.24 (0.03) + no-click +0.05 (0.05); realised on same scale +0.28 (0.05); no-click halves +0.02/+0.08
+share of official total from no-click rows (p_r3): 0.583 | rows no-click 0.548 | from 1-item slates 0.354
+== F: one-item slates. picks that leave the single item
+p_r3 rows leaving a 1-item slate 2 = replay cost 0.003 pts
+p_e36 rows leaving a 1-item slate 8 = replay cost 0.011 pts
+p_r3_alt rows leaving a 1-item slate 2 = replay cost 0.003 pts
+p_e36_alt rows leaving a 1-item slate 8 = replay cost 0.011 pts
+e36 switched rows 1938 off-slate (scored 0 in replay) 190 mean q of the r3 pick there 0.395
+== E: lone-deviator bound. rows where p_r3 != our submitted pick; if our submitted pick was ours alone, true q = q/(1-q_sub)
+upper bound on under-credit of p_r3 (all such rows alone): 4.79 pts; by seg {'all clicks expired': 0.05, 'new user': 1.55, 'seen, never clicked': 0.07, 'warm 1-click': 0.52, 'warm clear fav': 1.95, 'warm tie': 0.66} | mean q of submitted pick on those rows 0.239
+== D: portfolio / concentration of loss by user (warm users); loss = hindsight constant item - ours
+warm users 4184 | users with zero loss (our constant pick = hindsight best) 0.683 | top 10% of users carry 0.65 of loss; top 20% 0.92
+per-user mean q of our pick: share of users <0.2: 0.137  >0.8: 0.328 | those <0.2: mean hindsight q 0.48 rows share 0.136
+distinct p_r3 items per warm user: 1 item 0.842 2 0.148 3+ 0.01
+== B: catalogue. r1 items 7819 r2 items 8006 r1 items still in r2 catalogue 0.953 | r2 valid_to max - window end 0 | r2 valid_from min - window start 0
