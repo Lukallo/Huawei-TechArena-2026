@@ -41,3 +41,17 @@ limit is shared by the orchestrator and every agent), and a dead-man's switch th
 - Loop folder: `phase2/loop/night-mithil/` on `mithil/night-loop` (STATE, QUEUE, RESULTS, DEAD, r0 harness and offers).
 - Lane A probes and pre-registrations: `phase2/probes/2026-11-14_lanea_auc/` on `claude/blissful-hawking-vw73z7` (draft PR #79).
 - Issues: #95 (R1 result), #91 (A, S), #109 (B), board #148.
+
+## Addendum (08:04 UTC): the PR #151 review finished
+The Fable reviewer found **no defect in `_r3_rules` / `warm_rule` / `new_user_item` that costs points or validity**:
+- independent re-implementation equal on 61,610/61,610 warm and 10,020/10,020 new-user rows;
+- defaults byte-identical to the base;
+- proposed config 75,000 rows / 0 dup / 0 invalid / 37.5 s; round-3 emulation 59.2 s.
+
+**Two checks to keep in the 10:00 GO list:**
+1. The `events:` log line shows five non-None cols. One feedback line missing a key silently drops that column for the
+   whole file; this is a latent base behaviour, and rounds 1–2 are clean.
+2. The `r3 rules:` line has N > 0 and M > 0. If the config isn't applied, the defaults score 34.33 instead of 50.74, and
+   nothing errors.
+
+Full review: comment on PR #151; `phase2/loop/night-mithil/r0/review151/REVIEW.md` on `mithil/night-loop`.
