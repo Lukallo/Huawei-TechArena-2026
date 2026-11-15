@@ -13,3 +13,9 @@ Q1 repeatq −11.24 ± 0.58; Q2 markov −11.21 ± 0.54; Q3 borda −2.32 ± 0.3
 
 ## BLOCKED 01:55-06:20 UTC: account usage limit (HTTP 429, "5-hour limit")
 All three round-1 agents stopped at ~01:55; heartbeats queued; the keep-awake and AC held. Resumed the same agents at 06:31 (work saved), one tick, not the backlog (playbook §11). About 4.5 h of the night lost: the brief reports round 0 + round 1 only.
+
+## r1 B1 bomb finder: no bomb (12 variants)
+Row position, first session, top-two rotation, decayed favourites all lose (dLB −0.09 to −3.99, head-to-head ≤ 0). The in-round repeat (59.1 % vs 50.6 %) is real but needs in-round feedback. Details r1/bomb/IDEAS.md.
+
+## r1 E2: Q4 and Q5 FAIL on the confirm split (Q5 bet did not hold: P>0 = 0.30)
+## r1 L2: 3 choice-model ideas FAIL; the probe bar is cleared only by missdecay warm_m 0.15 (+0.74 ± 0.23 on days 1-3) -> Q6

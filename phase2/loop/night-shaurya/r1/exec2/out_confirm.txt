@@ -1,0 +1,11 @@
+emuT4 md-vs-ship n=6065 LB 49.48 (base 53.69) dLB -4.20±0.34 P>0 0.00 q2.5 -4.90 | on-slate 81.95% vs 93.06% changed 12.8% | h2h n=78 47.4 vs 20.5 d +26.9±10.9 P>0 0.99 | EVlive +0.35±0.14 q2.5 +0.08
+emuT4 Q4=0.25 n=6065 LB 49.66 (base 49.48) dLB +0.18±0.11 P>0 0.95 q2.5 -0.02 | on-slate 82.28% vs 81.95% changed 4.5% | h2h n=5 60.0 vs 20.0 d +40.0±36.8 P>0 0.87 | EVlive +0.03±0.02 q2.5 +0.00
+emuT4 Q5=0.3 n=6065 LB 48.90 (base 49.48) dLB -0.58±0.20 P>0 0.00 q2.5 -0.96 | on-slate 80.51% vs 81.95% changed 3.5% | h2h n=125 37.6 vs 28.8 d +8.8±6.7 P>0 0.90 | EVlive +0.18±0.14 q2.5 -0.10
+emuT4 Q4=0.25sh n=6065 LB 49.40 (base 49.48) dLB -0.08±0.19 P>0 0.31 q2.5 -0.46 | on-slate 81.42% vs 81.95% changed 5.5% | h2h n=33 27.3 vs 48.5 d -21.2±19.6 P>0 0.12 | EVlive -0.12±0.11 q2.5 -0.34
+emuT4 Q5=0.3sh n=6065 LB 49.30 (base 49.48) dLB -0.18±0.13 P>0 0.09 q2.5 -0.43 | on-slate 81.67% vs 81.95% changed 1.3% | h2h n=57 35.1 vs 38.6 d -3.5±11.5 P>0 0.35 | EVlive -0.03±0.10 q2.5 -0.24
+r2d4-5 missdecay warm rows n=10750 LB 53.88 on-slate 99.93
+r2d4-5 Q4=0.25 n=10750 LB 52.44 (base 53.88) dLB -1.44±0.46 P>0 0.00 q2.5 -2.36 | on-slate 97.40% vs 99.93% changed 15.9% | h2h n=1420 30.4 vs 34.0 d -3.7±3.3 P>0 0.13 | EVlive -0.48±0.44 q2.5 -1.33
+r2d4-5 Q5=0.3 n=10750 LB 53.68 (base 53.88) dLB -0.20±0.23 P>0 0.19 q2.5 -0.64 | on-slate 99.60% vs 99.93% changed 3.1% | h2h n=298 32.6 vs 36.6 d -4.0±8.1 P>0 0.30 | EVlive -0.11±0.22 q2.5 -0.55
+r2d4-5 Q4=0.25sh n=10750 LB 51.62 (base 53.88) dLB -2.26±0.48 P>0 0.00 q2.5 -3.22 | on-slate 95.43% vs 99.93% changed 17.5% | h2h n=1392 30.5 vs 35.1 d -4.5±3.3 P>0 0.10 | EVlive -0.59±0.43 q2.5 -1.38
+r2d4-5 Q5=0.3sh n=10750 LB 53.66 (base 53.88) dLB -0.22±0.18 P>0 0.11 q2.5 -0.58 | on-slate 99.70% vs 99.93% changed 1.4% | h2h n=131 35.1 vs 42.0 d -6.9±12.9 P>0 0.31 | EVlive -0.08±0.16 q2.5 -0.40
+done

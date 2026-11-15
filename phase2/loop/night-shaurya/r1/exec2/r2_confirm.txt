@@ -1,0 +1,6 @@
+confirm d4-5: missdecay warm rows 10750 users 3450 LB 53.88 on-slate 99.93
+Q4=0.25   LB 52.44 dLB -1.44±0.46 P>0 0.00 q2.5 -2.36 | on-slate 97.40% differ 15.9% | h2h n=1420 30.4 vs 34.0 d -3.7±3.3 P>0 0.13 | EVlive -0.48±0.44 q2.5 -1.33 P>0 0.13
+Q5=0.3    LB 53.68 dLB -0.20±0.23 P>0 0.19 q2.5 -0.64 | on-slate 99.60% differ 3.1% | h2h n=298 32.6 vs 36.6 d -4.0±8.1 P>0 0.30 | EVlive -0.11±0.22 q2.5 -0.55 P>0 0.30
+Q4=0.25sh LB 51.67 dLB -2.20±0.48 P>0 0.00 q2.5 -3.21 | on-slate 94.86% differ 17.5% | h2h n=1332 31.8 vs 32.3 d -0.5±3.3 P>0 0.43 | EVlive -0.07±0.41 q2.5 -0.90 P>0 0.43
+Q5=0.3sh  LB 53.72 dLB -0.16±0.16 P>0 0.16 q2.5 -0.48 | on-slate 99.70% differ 1.9% | h2h n=179 34.1 vs 36.9 d -2.8±9.5 P>0 0.38 | EVlive -0.05±0.16 q2.5 -0.35 P>0 0.38
+done

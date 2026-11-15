@@ -1,0 +1,21 @@
+H3b lam=0.1 out=0.1 d=0.1(Ls)      all             n= 18521 differ=  4.3% on= 99.85/ 99.72 LB= 50.35 dLB= -0.43±0.18 z= -2.4 h2h n=762 d=-11.55±4.16
+H3b lam=0.1 out=0.1 d=0.1(Ls)      cand>=3         n= 15745 differ=  4.7% on= 99.82/ 99.68 LB= 49.04 dLB= -0.42±0.20 z= -2.1 h2h n=716 d=-10.34±4.30
+H3b lam=0.1 out=0.1 d=0.1(Ls)      slate>=3(diag)  n=  7676 differ=  6.7% on= 99.73/ 99.53 LB= 30.11 dLB= -0.53±0.31 z= -1.7 h2h n=493 d= -9.53±4.61
+H3b lam=0.05 out=0.15 d=0.1(Ls)    all             n= 18521 differ=  4.0% on= 99.86/ 99.72 LB= 50.42 dLB= -0.37±0.19 z= -2.0 h2h n=714 d=-10.50±4.74
+H3b lam=0.05 out=0.15 d=0.1(Ls)    cand>=3         n= 15745 differ=  4.4% on= 99.83/ 99.68 LB= 49.12 dLB= -0.34±0.21 z= -1.7 h2h n=668 d= -9.13±4.74
+H3b lam=0.05 out=0.15 d=0.1(Ls)    slate>=3(diag)  n=  7676 differ=  6.1% on= 99.77/ 99.53 LB= 30.17 dLB= -0.47±0.30 z= -1.6 h2h n=450 d= -9.33±4.89
+H3b lam=0.0 out=0.1 d=0.1(Ls)      all             n= 18521 differ=  7.1% on= 99.75/ 99.72 LB= 49.50 dLB= -1.29±0.25 z= -5.2 h2h n=1268 d=-18.22±3.27
+H3b lam=0.0 out=0.1 d=0.1(Ls)      cand>=3         n= 15745 differ=  8.0% on= 99.70/ 99.68 LB= 48.05 dLB= -1.42±0.28 z= -5.1 h2h n=1203 d=-17.96±3.34
+H3b lam=0.0 out=0.1 d=0.1(Ls)      slate>=3(diag)  n=  7676 differ= 11.0% on= 99.70/ 99.53 LB= 29.19 dLB= -1.45±0.41 z= -3.5 h2h n=820 d=-14.02±3.69
+H3b lam=0.05 out=0.1 d=0.1(Ls)     all             n= 18521 differ=  4.9% on= 99.85/ 99.72 LB= 50.15 dLB= -0.64±0.20 z= -3.2 h2h n=871 d=-14.47±4.02
+H3b lam=0.05 out=0.1 d=0.1(Ls)     cand>=3         n= 15745 differ=  5.4% on= 99.82/ 99.68 LB= 48.80 dLB= -0.66±0.23 z= -2.9 h2h n=822 d=-13.63±4.16
+H3b lam=0.05 out=0.1 d=0.1(Ls)     slate>=3(diag)  n=  7676 differ=  7.6% on= 99.73/ 99.53 LB= 29.85 dLB= -0.79±0.35 z= -2.2 h2h n=559 d=-11.99±4.58
+H3b lam=0.1 out=0.15 d=0.1(Ls)     all             n= 18521 differ=  3.1% on= 99.75/ 99.72 LB= 50.53 dLB= -0.25±0.17 z= -1.5 h2h n=557 d= -8.62±5.55
+H3b lam=0.1 out=0.15 d=0.1(Ls)     cand>=3         n= 15745 differ=  3.3% on= 99.71/ 99.68 LB= 49.25 dLB= -0.21±0.18 z= -1.1 h2h n=511 d= -6.65±5.65
+H3b lam=0.1 out=0.15 d=0.1(Ls)     slate>=3(diag)  n=  7676 differ=  4.6% on= 99.53/ 99.53 LB= 30.18 dLB= -0.46±0.26 z= -1.7 h2h n=350 d=-10.00±5.60
+H3b lam=0.1 out=0.2 d=0.1(Ls)      all             n= 18521 differ=  6.8% on= 99.20/ 99.72 LB= 51.29 dLB= +0.50±0.25 z= +2.0 h2h n=1149 d=+12.53±3.78
+H3b lam=0.1 out=0.2 d=0.1(Ls)      cand>=3         n= 15745 differ=  7.6% on= 99.06/ 99.68 LB= 49.94 dLB= +0.48±0.29 z= +1.7 h2h n=1089 d=+11.57±3.92
+H3b lam=0.1 out=0.2 d=0.1(Ls)      slate>=3(diag)  n=  7676 differ= 10.1% on= 98.88/ 99.53 LB= 31.25 dLB= +0.61±0.40 z= +1.5 h2h n=723 d= +8.85±4.12
+H3b lam=0.0 out=0.2 d=0.1(Ls)      all             n= 18521 differ=  5.8% on= 99.27/ 99.72 LB= 50.87 dLB= +0.09±0.24 z= +0.4 h2h n=973 d= +6.47±4.38
+H3b lam=0.0 out=0.2 d=0.1(Ls)      cand>=3         n= 15745 differ=  6.5% on= 99.15/ 99.68 LB= 49.50 dLB= +0.03±0.27 z= +0.1 h2h n=918 d= +5.66±4.52
+H3b lam=0.0 out=0.2 d=0.1(Ls)      slate>=3(diag)  n=  7676 differ=  8.5% on= 99.06/ 99.53 LB= 30.81 dLB= +0.17±0.38 z= +0.5 h2h n=614 d= +4.40±4.62

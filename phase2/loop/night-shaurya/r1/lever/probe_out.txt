@@ -1,0 +1,2 @@
+select rows 18521; cand>=3 15745; slate>=3 7676
+population P(next click == last click) = 0.266

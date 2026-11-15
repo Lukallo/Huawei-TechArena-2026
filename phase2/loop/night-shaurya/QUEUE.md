@@ -26,14 +26,14 @@ Bars are the ones in BRIEF_COMMON.md. Every item: mechanism, evidence, pre-regis
   item q (Q1). Unsupervised, with no hand-weighted formula.
 - **Bar:** lever PASS. **Code:** `warm_rule: "borda"`. **Leak:** as Q1.
 
-## Q4 [RUNNING: E2] Boredom / item lifetime (Benson et al. 2016: re-consumption ends when an item "dies" for the user; Kapoor et al. 2015, boredom)
+## Q4 [FAIL: confirm -1.44 ± 0.46] Boredom / item lifetime (Benson et al. 2016: re-consumption ends when an item "dies" for the user; Kapoor et al. 2015, boredom)
 - **Mechanism:** per item, a hazard of abandonment as a function of how many times the user has already consumed it.
   An item past its typical lifetime (count of clicks relative to its population re-click curve) is down-weighted.
   Explicitly NOT probed by the papers agent.
 - **Bar:** lever PASS. **Code:** `warm_rule` variant, or a multiplier on missdecay.
 - **Leak:** the lifetime curve is fitted before the held-out time.
 
-## Q5 [RUNNING: E2, bet-check, below the LB probe bar] Gap growth: lifetime by time (Benson et al. 2016)
+## Q5 [FAIL: confirm -0.20 ± 0.23, not a bet; was bet-check, below the LB probe bar] Gap growth: lifetime by time (Benson et al. 2016)
 - **Mechanism:** for items with ≥ 3 user clicks, down-weight the item when the user's latest gap between clicks on it
   is longer than their earlier gaps (the item is "dying" for them). A multiplier on missdecay's score.
 - **Probe (L1, r0/lever/IDEAS.md, round-2 days 1–3):** best setting dLB +0.22 ± 0.18, 3.3 % of picks changed.
@@ -43,3 +43,16 @@ Bars are the ones in BRIEF_COMMON.md. Every item: mechanism, evidence, pre-regis
   item, always on the slate), so a head-to-head-only gain may be real. Test it as a BET (EV, SE, P > 0, worst case)
   on the emulation T=3 / T=4, which has no own-offer bias, plus the head-to-head on round-2 days 4–5.
 - **Code:** default-off multiplier on missdecay in `_r3_rules`. **Leak:** gaps from history before the row only.
+
+## Q6 [RUNNING: E3; overlaps #152 day-0 rule, so this is an independent check of its time dependence] missdecay miss weight warm_m 0.15
+- **Mechanism:** a heavier penalty for times the item was shown to the user and not clicked. This is a parameter of
+  the round-3 rule, not a new signal.
+- **Probe (L2, r1/lever/IDEAS.md, round-2 days 1–3 only, 18,521 warm rows):**
+  - m = 0.15: dLB +0.74 ± 0.23 (3.3 SE); ≥ 3-candidate rows +0.79 ± 0.26; on-slate 99.25 vs 99.72 %;
+    head-to-head +19.2 ± 4.3 (n 887).
+  - m = 0.2: +0.90 ± 0.31.
+  - 31 variants were tried in L2's search, so discount to about 75 %.
+- **Pre-registered:** m = 0.15 is primary, m = 0.2 secondary. The confirm is round-2 days 4–5, which nobody has
+  looked at.
+- **Code:** none needed. The config line is `"warm_m": 0.15` (the setting already exists in `luka/r3-build`).
+- **Leak:** history before the round only.

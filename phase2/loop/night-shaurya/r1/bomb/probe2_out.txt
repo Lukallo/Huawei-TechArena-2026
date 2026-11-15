@@ -1,0 +1,16 @@
+--- decayed missdecay hl=0 d
+                rows  differ  onslate      LB  LB_ref  dLB  seLB    z  h2h_n  h2h_d  se_h2h
+select d1-3  18521.0     0.0   99.725  50.786  50.786  0.0   0.0  0.0    0.0    0.0     0.0
+--- decayed missdecay hl=2 d
+                rows  differ  onslate      LB  LB_ref    dLB   seLB      z   h2h_n  h2h_d  se_h2h
+select d1-3  18521.0  15.874    96.96  49.117  50.786 -1.668  0.341 -4.889  2341.0 -4.101   2.399
+--- decayed missdecay hl=4 d
+                rows  differ  onslate      LB  LB_ref    dLB   seLB      z   h2h_n  h2h_d  se_h2h
+select d1-3  18521.0   9.864   98.715  49.949  50.786 -0.837  0.269 -3.109  1558.0 -6.547   3.096
+--- decayed missdecay hl=8 d
+                rows  differ  onslate      LB  LB_ref    dLB   seLB      z  h2h_n  h2h_d  se_h2h
+select d1-3  18521.0   5.329   99.449  50.537  50.786 -0.248  0.213 -1.165  872.0 -3.784   4.425
+--- decayed missdecay hl=16 d
+                rows  differ  onslate      LB  LB_ref    dLB   seLB      z  h2h_n  h2h_d  se_h2h
+select d1-3  18521.0   3.051   99.611  50.694  50.786 -0.092  0.154 -0.594  524.0 -2.481   5.399
+DONE

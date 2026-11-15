@@ -42,3 +42,10 @@ only: the analyst and E1 found it ranks warm rules backwards (missdecay loses 4.
 emulation, yet beats it by +4.88 (SE 0.44) LB and +21.7 h2h on round 2, because round-1 slates rarely contain picks
 the field doesn't share). The P(gain > 0) >= 0.9 gate for step 3 therefore applies to round-2 days 4-5 (live EV and
 dLB not below -1 SE); emulation T=4 is shown but cannot pass or fail a rule.
+
+## SELECTION (15 Nov, from r2_select.txt / out_select.txt; before the confirm run)
+- Anchor reproduced: emulation T=4 most-clicked = n 6,065, on-slate 93.06, LB 53.69. My round-2 scorer (run.py) and
+  score_warm agree to the digit on days 1-3 (missdecay 50.79 on 18,521 rows; every variant identical).
+- Q4: b = 0.25 (r2 d1-3 dLB -1.35 +- 0.39, the least bad; all three are below the probe bar). Q5: a = 0.3 (dLB
+  +0.22 +- 0.18, h2h +12.0 +- 5.5, live EV +0.36 +- 0.17). Confirm = `python r2sw.py confirm Q4=0.25 Q5=0.3` and
+  `python run.py confirm Q4=0.25 Q5=0.3`, run once.

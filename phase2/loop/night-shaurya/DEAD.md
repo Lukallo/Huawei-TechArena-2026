@@ -53,3 +53,10 @@
 - r0 E1 Q2 first-order Markov next item: −11.21 ± 0.54; never-clicked successors (19.8 % of picks) are on the slate 0.48 % of the time. Dead for warm rows.
 - r0 E1 Q3 Borda aggregation (c, missdecay score, recency): −2.32 ± 0.30, head-to-head 710/1396.
 - Method (r0 analyst + E1): the emulation (T=3/T=4) ranks warm rules BACKWARDS vs round 2 (missdecay −4.2 there, +4.88 ± 0.44 on round 2): round-1 slates rarely hold picks the field doesn't share. Decide warm rules on round 2.
+- r1 B1 row position / first session within the round (first rows → most recent past click): dLB −1.63 ± 0.12 (k≤1) to −3.99 ± 0.24 (k≤3), head-to-head −17 to −23. missdecay's top pick hits 49–52 % at any row position.
+- r1 B1 rotation of the user's own top-two past clicks across their 15 rows: best −1.14 ± 0.24 (head-to-head −1.4 ± 2.4); others −1.59 to −3.44. With no in-round feedback the best item on every row maximises the expected score.
+- r1 B1 "this round's favourite" via time-decayed click counts (half-life 2/4/8/16 d): −1.67/−0.84/−0.25/−0.09, head-to-head ≤ 0.
+- Descriptive (r1 B1, uses labels, not a rule): a user's winner repeats on their next clicked row 59.1 % vs missdecay's pick 50.6 %. That headroom (+10.7 for a once-per-user best-of-top-two) is in-round information we never see; it matches the in-round-state finding of the other loops.
+- r1 E2 Q4 boredom / re-click hazard by count ((r_i(c)/g(c))^b, b = 0.25): round-2 confirm (days 4–5) dLB −1.44 ± 0.46, head-to-head −3.7 ± 3.3; select −1.35 ± 0.39.
+- r1 E2 Q5 gap growth (a = 0.3): confirm −0.20 ± 0.23, head-to-head −4.0 ± 8.1, P(gain > 0) = 0.30; the shuffled control matched it (−0.16 ± 0.16). L1's select head-to-head +12 was selection noise. Not a bet.
+- r1 L2 inertia vs variety-seeking (per-user re-click propensity): −0.11 to −2.12; loyalty-entropy gate: −7.3 to −21.3; "miss only when another favourite won": −2.5 to −3.8.
