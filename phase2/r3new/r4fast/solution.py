@@ -195,9 +195,49 @@ def _missdecay(fb, vf, vt, s, x):
     return late, late, -np.inf
 
 
+def _fallback(data_dir, have=None):
+    """Watchdog answer: the most-clicked feedback item valid at the row time (any valid item if none)."""
+    _, x, cat = _load(data_dir)
+    try:
+        p = os.path.join(data_dir, "feedback_long.parquet")
+        fb = pd.read_parquet(p, columns=["itemID", "clicked"]) if os.path.exists(p) else             pd.read_csv(os.path.join(data_dir, "feedback_long.csv"), usecols=["itemID", "clicked"])
+        rank = fb[fb.clicked == 1].itemID.value_counts().index
+        rank = [i for i in rank[:300] if i in set(cat.itemID)]
+    except Exception:
+        rank = []
+    vf = dict(zip(cat.itemID, cat.valid_from)); vt = dict(zip(cat.itemID, cat.valid_to))
+    rf = np.array([vf[i] for i in rank]); rt = np.array([vt[i] for i in rank])
+    cvf, cvt, cit = cat.valid_from.values, cat.valid_to.values, cat.itemID.values
+    if have is not None:
+        x = x[~x.rowid.isin(have)]
+    out, cache = [], {}
+    for t in x.timestamp.values:
+        if t not in cache:
+            ok = (rf <= t) & (t < rt) if len(rank) else np.zeros(0, bool)
+            if ok.any():
+                cache[t] = rank[int(np.argmax(ok))]
+            else:
+                ok2 = (cvf <= t) & (t < cvt)
+                cache[t] = cit[int(np.argmax(ok2))] if ok2.any() else cit[0]
+        out.append(cache[t])
+    return pd.DataFrame({"rowid": x.rowid.astype(str).values, "itemID": out})
+
+
 def predict(data_dir, batch_size=256):
     s = _settings()
-    res = _picks(data_dir, s)
+    try:
+        res = _picks(data_dir, s)
+    except Exception as e:  # watchdog: every row still gets a valid answer
+        print("!! _picks failed (%r); fallback for all rows" % (e,), flush=True)
+        res = _fallback(data_dir)
+    try:  # any x_pred row missing from res also gets the fallback
+        x = _load(data_dir)[1]
+        miss = set(x.rowid.astype(str)) - set(res.rowid.astype(str))
+        if miss:
+            print("!! %d rows missing; fallback for them" % len(miss), flush=True)
+            res = pd.concat([res, _fallback(data_dir, have=set(res.rowid.astype(str)))])
+    except Exception:
+        pass
     res = res.drop_duplicates("rowid")
     for i in range(0, len(res), batch_size):
         ch = res.iloc[i:i + batch_size]

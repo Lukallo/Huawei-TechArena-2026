@@ -1,0 +1,84 @@
+{
+ "L1": {
+  "K": 1,
+  "BURNT_SKIP": 0,
+  "PHASE_MIN": 0,
+  "REPEAT_RECLICKED": 0,
+  "COLD_RULE": "clicks"
+ },
+ "L1B": {
+  "K": 1,
+  "BURNT_SKIP": 1,
+  "PHASE_MIN": 0,
+  "REPEAT_RECLICKED": 0,
+  "COLD_RULE": "clicks"
+ },
+ "MD": {
+  "K": 1,
+  "BURNT_SKIP": 0,
+  "REPEAT_RECLICKED": 0,
+  "COLD_RULE": "clicks",
+  "WARM_RULE": "missdecay",
+  "warm_m": 0.1,
+  "warm_d": 0.1
+ },
+ "MDE": {
+  "K": 1,
+  "BURNT_SKIP": 0,
+  "REPEAT_RECLICKED": 0,
+  "COLD_RULE": "clicks",
+  "WARM_RULE": "missdecay",
+  "warm_m": 0.1,
+  "warm_d": 0.1,
+  "warm_early_h": 36,
+  "warm_early_m": 0.2,
+  "warm_early_d": 0.1
+ },
+ "MDEW": {
+  "K": 1,
+  "BURNT_SKIP": 0,
+  "REPEAT_RECLICKED": 0,
+  "COLD_RULE": "clicks",
+  "WARM_RULE": "missdecay",
+  "warm_m": 0.1,
+  "warm_d": 0.1,
+  "warm_early_h": 36,
+  "warm_early_m": 0.2,
+  "warm_early_d": 0.1,
+  "NU_WINDOW_DAYS": 2
+ },
+ "MC": {
+  "K": 1,
+  "BURNT_SKIP": 0,
+  "REPEAT_RECLICKED": 0,
+  "COLD_RULE": "clicks",
+  "WARM_RULE": "missdecay",
+  "warm_m": 0.0,
+  "warm_d": 0.0
+ },
+ "MDW5": {
+  "K": 1,
+  "BURNT_SKIP": 0,
+  "REPEAT_RECLICKED": 0,
+  "COLD_RULE": "clicks",
+  "WARM_RULE": "missdecay",
+  "warm_m": 0.1,
+  "warm_d": 0.1,
+  "warm_early_h": 36,
+  "warm_early_m": 0.2,
+  "warm_early_d": 0.1,
+  "NU_WINDOW_DAYS": 5
+ },
+ "MDS": {
+  "K": 1,
+  "BURNT_SKIP": 0,
+  "REPEAT_RECLICKED": 0,
+  "COLD_RULE": "clicks",
+  "WARM_RULE": "missdecay",
+  "warm_m": 0.02,
+  "warm_d": 0.1,
+  "warm_early_h": 36,
+  "warm_early_m": 0.04,
+  "warm_early_d": 0.1
+ }
+}
