@@ -106,3 +106,8 @@ research2 #1 (hit schedule), #2 (free-ride exploration), #4 last-click 3 h overr
 - #151 serves these rows from lane A only (2 items: b34042 71 %, 3e94ad 29 %): 15.84 vs best item/day in hindsight 27.49.
 - alt_hits (already built; = "swap to the other lane-A item if the user already saw the pick"): +6.81 (2.19) on the segment, halves +5.41 (3.05) / +8.12 (2.67), shuffled +1.70 -> ~+0.15 realised. INDEPENDENT REPLICATION of Luka's +0.15 +- 0.05. Not new.
 - On top of alt_hits: seen>=2 -> next unseen top-5 hit +0.26 on 40 rows (noise). Always best unseen hit +3.40 (2.32) (weaker than alt_hits). Expired-fav co-click/successor/co-click x hit -3.9..-4.2 (SE ~0.9). Consensus hits (1-day, 5-day, all-history) and most-shown item -15.8. (r3/nami/RESULT.md)
+
+## Night loop r4 (Nami, warm top-count-1 users, exact replay on round-2 labels; 97 variants, official dScore vs r3 config)
+- Segment = users with 15-20 events whose favourites expired (not thin users). 1 once-item 3,008 rows (pick q 0.64 = hindsight best); 2 once-items 2,736 (0.55 vs 0.64); 3+ 7,591 (0.38 vs 0.59).
+- Which once-item: missdecay = fewest shows, tie -> most recent. Alternatives: most recent -0.68 (0.10), prev-round popularity -2.40, distinct clickers -2.92, co-click -1.34, oldest -3.24, most shown -2.58, latest expiry -1.27. Tie-break only: popularity -0.52 (0.14), co-click -0.33 (0.09), expiry -0.20/-0.36, oldest -1.86.
+- Leave once-items after >= 2/3/5/8 skips for prev-round hit (-0.08..-0.18), hit #2 (-0.04..-0.38), co-click top (-0.04..-0.41), unseen top-5 hit (~0). Unmeasurable upper bound for 1-item 2+ skips -> hit: ~+0.03. (r4/nami/RESULT.md)
