@@ -75,3 +75,18 @@ Warm hit 51.92 vs 90.11 for an oracle that knows which valid past click wins.
   - per-user choice model: sign flips with the prior;
   - popular item on weak rows: −0.11 to −5.67.
 - Full list with sources: `phase2/loop/night-shaurya/DEAD.md`.
+
+## Addendum, 08:05 UTC: round 3 of the loop (after the brief), for the round-4 decision
+- **After the first 36 h, missdecay m 0.1 d 0.1 is at a local optimum.** 26 variants were tried on user half 0
+  (m×d grid, Copeland, shrunk CTR); the best is +0.16 ± 0.36. Nothing to change after 36 h.
+- **Round 4, where every rival re-offers: keep #152's rule.** On round-2 rows that already look like round 4 (all
+  three common re-offer picks on the slate, 88.5 % of rows), the user's #1 favourite wins at every crowding level:
+  - 88 % with one of the user's past clicks on the slate;
+  - 53.7 % vs 36.0 % with two;
+  - 36.7 / 31.4 / 23.8 % with three;
+  - 27.3 / 25.1 / 20.2 % with four or more.
+  Offering the #2 favourite loses −29.9 ± 1.3, because with full credit for duplicates a rival's #2 is on the slate
+  anyway and #1 beats it.
+- **Expect a lower warm hit rate for everyone in round 4** (extrapolated, not measured). More crowded slates
+  (k = 2–4+) could take it from about 53 to about 47. No pick rule avoids this, and it hits all teams equally, so it
+  doesn't change our relative position.
