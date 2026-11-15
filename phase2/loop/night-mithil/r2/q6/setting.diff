@@ -1,0 +1,83 @@
+--- /home/user/ta/night-mithil/venue/agents/venue_offer.py	2026-11-14 23:24:20.456469036 +0000
++++ code/venue/agents/venue_offer.py	2026-11-15 08:00:16.989974629 +0000
+@@ -59,6 +59,11 @@
+     if sf and int(sf) > 0:
+         kw["short_fixed_rounds"] = int(sf)
+         print(f"[venue_offer] VENUE_SHORT_FIXED={kw['short_fixed_rounds']}", flush=True)
++    # VENUE_GBDT_OBJECTIVE (build time only, Q6): "lambdarank" = R1, lane A's GBDT ranked within events. Unset = binary.
++    go = os.environ.get("VENUE_GBDT_OBJECTIVE", "").strip()
++    if go and go != "binary":
++        kw["gbdt_objective"] = go
++        print(f"[venue_offer] VENUE_GBDT_OBJECTIVE={go}", flush=True)
+     return offer.OfferModel(max_rounds=max_rounds, device=device, seed=seed, **kw).fit(rows)
+ 
+ 
+--- /home/user/ta/night-mithil/venue/build.py	2026-11-14 23:24:20.456469036 +0000
++++ code/venue/build.py	2026-11-15 08:03:40.460664481 +0000
+@@ -121,6 +121,8 @@
+     h.update(f"VENUE_TRAIN_DAYS={os.environ.get('VENUE_TRAIN_DAYS', '').strip()};".encode())   # build-time setting
+     if os.environ.get("VENUE_SHORT_FIXED", "").strip() not in ("", "0"):                         # only when on: the
+         h.update(f"VENUE_SHORT_FIXED={os.environ['VENUE_SHORT_FIXED'].strip()};".encode())     # default key is unchanged
++    if os.environ.get("VENUE_GBDT_OBJECTIVE", "").strip() not in ("", "binary"):              # Q6: same, only when on
++        h.update(f"VENUE_GBDT_OBJECTIVE={os.environ['VENUE_GBDT_OBJECTIVE'].strip()};".encode())
+     fp = f"{md5(os.path.join(d, 'history.parquet'))[:12]}-{h.hexdigest()[:12]}-fast{int(a.fast)}"
+     ck = os.path.join(WORK, "ckpt")
+     os.makedirs(ck, exist_ok=True)
+--- /home/user/ta/night-mithil/phase2/offer/offer.py	2026-11-14 23:24:20.439169778 +0000
++++ code/phase2/offer/offer.py	2026-11-15 08:00:16.989755292 +0000
+@@ -547,12 +547,20 @@
+ EXTRA_DEFAULT = ()
+ 
+ 
++def _one_click_groups(ev, y):
++    """Q6: indices of rows whose event has exactly one positive and >= 2 rows, sorted (stably) by event."""
++    u, inv = np.unique(ev, return_inverse=True)
++    npos = np.bincount(inv, weights=y); nrow = np.bincount(inv)
++    keep = np.flatnonzero(((npos == 1) & (nrow >= 2))[inv])
++    return keep[np.argsort(ev[keep], kind="stable")]
++
++
+ class OfferModel:
+     def __init__(self, dim=12, row_pow=0.5, col_pow=0.5, train_days=3.0, val_days=1.0, use_neg=False,
+                  gbdt_params=None, k_recent=10, k_cooc=10, prior_n=20.0, seed=0, device="gpu", max_rounds=3000,
+                  lib="auto", extra=EXTRA_DEFAULT, heads="binary", replay_mode="strict", new_items=True,
+                  new_window_days=2.0, k_new=5, meta=None, early_stop=100, shuffle_groups=(), n_seeds=1,
+-                 short_fixed_rounds=0):
++                 short_fixed_rounds=0, gbdt_objective="binary"):
+         """n_seeds: seed bag of the GBDT (seeds seed .. seed+n_seeds-1, same rows); scores average the raw margins.
+         short_fixed_rounds: >0 = in the SHORT regime only, no early stopping and the GBDT sees every row (0 = off)."""
+         self.cfg = dict(dim=dim, row_pow=row_pow, col_pow=col_pow, train_days=train_days, val_days=val_days,
+@@ -562,6 +570,9 @@
+                         shuffle_groups=tuple(shuffle_groups))
+         if short_fixed_rounds:                      # only stored when on, so the default model is byte-identical
+             self.cfg["short_fixed_rounds"] = int(short_fixed_rounds)
++        assert gbdt_objective in ("binary", "lambdarank")
++        if gbdt_objective != "binary":              # Q6 (R1): only stored when on, so the default is byte-identical
++            self.cfg["gbdt_objective"] = gbdt_objective
+         assert heads in ("binary", "typed") and replay_mode in ("strict", "history")
+         assert all(g in GROUPS for g in extra), f"unknown feature group in {extra}"
+         self.gbdt_params = gbdt_params or dict(num_leaves=31, min_data_in_leaf=200, learning_rate=0.05,
+@@ -881,6 +892,23 @@
+                                       params={**self.gbdt_params, "n": nfix}, seed=self.cfg["seed"] + j,
+                                       num_class=len(self.classes) if task == "multiclass" else None)
+                              for j in range(max(1, int(self.cfg.get("n_seeds", 1))))]
++        elif self.cfg.get("gbdt_objective", "binary") == "lambdarank" and task == "binary":
++            # Q6 = executor R's R1 (laneR_rank.py): same rows / features / split; groups = events with exactly one click
++            # and >= 2 rows (train and early-stop), LightGBM lambdarank, early stop on ndcg@1. Scoring stays
++            # sigmoid(raw) (task "binary" at inference): order-preserving within a row.
++            evr = np.concatenate(ev_list)
++            etr, eva = evr[~va], evr[va]
++            itr = _one_click_groups(etr, yk[~va]); iva = _one_click_groups(eva, yk[va])
++            self.rank_info = dict(tr_rows=int(len(itr)), tr_groups=int(len(np.unique(etr[itr]))), va_rows=int(len(iva)),
++                                  va_groups=int(len(np.unique(eva[iva]))))
++            _log(f"gbdt_objective=lambdarank: rank groups train {self.rank_info['tr_groups']:,} ({len(itr):,} rows), "
++                 f"early-stop {self.rank_info['va_groups']:,} ({len(iva):,} rows)")
++            Xtr_, ytr_, Xva_, yva_ = X[~va], yk[~va], X[va], yk[va]
++            self.gbdt_bag = [gbdt.fit(Xtr_[itr], ytr_[itr], Xva_[iva], yva_[iva], task="rank", lib="lgb",
++                                      device=self.device, params={**self.gbdt_params, "ndcg_eval_at": [1]},
++                                      rounds=self.max_rounds, early_stop=self.cfg["early_stop"], seed=self.cfg["seed"] + j,
++                                      gtr=etr[itr], gva=eva[iva])
++                             for j in range(max(1, int(self.cfg.get("n_seeds", 1))))]
+         else:
+             self.gbdt_bag = [gbdt.fit(X[~va], yk[~va], X[va], yk[va], task=task, lib=self.lib, device=self.device,
+                                       params=self.gbdt_params, rounds=self.max_rounds, early_stop=self.cfg["early_stop"],

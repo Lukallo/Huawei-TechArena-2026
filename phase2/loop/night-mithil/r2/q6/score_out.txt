@@ -1,0 +1,9 @@
+r3_offers_r2.csv: rows 75000, unique rowids 75000, dup 0, missing x_pred rows 0, invalid 0
+offers_rank.csv: rows 75000, unique rowids 75000, dup 0, missing x_pred rows 0, invalid 0
+lane A rows (hook): 3370 of 75000; picks changed: 1776 (on lane A rows 1776, elsewhere 0)
+clicked rows 33934; on lane A rows 764
+REF all 50.74  R1 all 50.82
+OVERALL dLB +0.083 (SE 0.072) z 1.14 P(gain>0) 0.874 worst(g-2SE) -0.062
+LANE A contribution to overall (official scale): +0.083 (SE 0.072)
+LANE A rows hit rate: REF 15.84 R1 19.50 diff +3.66 (SE 3.18) wins 113 losses 85
+non-lane-A clicked rows diff +0.000 (changed hits 0)

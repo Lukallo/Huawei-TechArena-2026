@@ -17,3 +17,11 @@
 ## PASS thin (weak): S (A3 slate_acc decider) z 2.6 / 2.01, reused data; coordinator re-run identical.
 ## Measurement: L learning curve, window 25 % (pooled only) +0.0145 AUC z 10.6.
 ## DONE: blind review of PR #151 (Fable): no point/validity defect; 2 GO checks (events cols, r3 rules N/M); posted on #151 and #148.
+## BET (below the lever bar): Q6, R1 lambdarank in lane A, in points (round-2 replay, paired vs the r3-config offers)
+- Overall 50.82 vs 50.74: +0.083 +- 0.072 (z 1.14), P(gain>0) 0.87, worst case (gain - 2 SE) -0.06. score_round.py agrees (+0.08, SE 0.07).
+- All of it on lane A's 3,370 rows (known users, no valid past click; 764 clicked): 19.50 vs 15.84, +3.66 +- 3.18 (113 wins / 85 losses).
+  1,776 of 75,000 picks change, none outside lane A rows. 75,000 / 0 dup / 0 invalid; check_local PASS 57.5 s (2 threads).
+- Identical at the default: model files and offers byte-identical. Setting OfferModel(gbdt_objective="lambdarank"), env VENUE_GBDT_OBJECTIVE.
+- Bug found: venue/build.py's checkpoint key ignores the new env var -> the first build silently reused the default model
+  (fixed in the copy: key includes the var only when on). Caveat: lambdarank raw score through a sigmoid competes with the
+  new-item scorer's probabilities in the same argmax (untested). One split, no permuted control. r2/q6/.

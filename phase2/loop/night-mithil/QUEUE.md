@@ -7,7 +7,7 @@
 ## Q3 [RUNNING] Executor U: decayed user x item click count + is-most-clicked
 ## Q4 [RUNNING->respawn] Executor P: rival-popularity item feature
 ## Q5 [PASS?, unverified] Executor S: A3 slate_acc decider PASS thin (z 2.6 / 2.0); coordinator re-run interrupted; reused data
-## Q6 [RUNNING r2/q6] R1 lambdarank -> points: default-off setting + round-2 replay on lane A's rows
+## Q6 [BET +0.08 +- 0.07] R1 lambdarank -> points: default-off setting + round-2 replay on lane A's rows
 - Build OfferModel(gbdt_objective="lambdarank") as a default-off setting on a branch off luka/r3-build; build with the r3 config
   + the setting on the round-2 input; score_round.py vs the r3 config on the rows lane A serves (known users, no valid past
   click) and overall; picks identical at the default; check_local 75,000 / 0 dup / 0 invalid / < 60 s; independent review.
