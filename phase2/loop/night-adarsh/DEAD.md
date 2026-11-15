@@ -115,3 +115,6 @@ research2 #1 (hit schedule), #2 (free-ride exploration), #4 last-click 3 h overr
 ## Night loop r3 (Daredevil, Fable fresh eyes, exact replay on round-2 labels, paired vs #151; realised + IPW official estimate)
 - H2 game-born weak-favourite users day 0 -> fresh never-shown hit -0.10 (0.07), wider gates -0.47..-3.38. H1 new users skip mid-round-expiring item -0.08 (0.13); other hit throughout -3.10. H3 plain most-clicked for low-activity users -0.17..-2.69. H4 pre-only users: ratio/missdecay/tie_decay pick the same item (0.00). H5 missdecay re-tune on IPW: -0.19..-2.48.
 - Facts: pooled slate 3.04 items; 19.5 % rows single-item (#151 matches 99.98 %); #151 on-slate 99.8 % of warm rows -> no hidden official-scale loss.
+
+## Night loop r5 (Luffy, round-4 bet: fresh never-shown item rotation for game-born no-valid-click users, 2,645 rows)
+- NOT WORTH IT: novelty premium exists only for hits (NEW hit5 lift 1.86 vs seen 0.74; NEW pop 1.26 vs seen 1.35; NEW rare 0.98 vs 1.00) = what alt_hits already harvests. Top-5 rotation vs alt_hits -0.36 (0.5) realised on segment (exact on 97 %); deeper rotation unmeasurable (8-12 % on slate): whole-game official +0.07 (0.08) best / -0.05 uniform / -0.27 worst. (r5/luffy/RESULT.md)

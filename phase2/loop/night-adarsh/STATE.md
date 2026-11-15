@@ -2,7 +2,7 @@
 - Updated: 2026-11-15 02:40 UTC
 - Round: 3 on the NEW BASE (BRIEF_R3BASE.md: PR #151 config, round-2 labels). dry reset to 0 (new labels). Fable fresh eyes on the new data after Robin re-anchors (§6 new-labels rule).
 - Areas: follow the error map (Adarsh). Board: #148.
-- Running: Daredevil r3 Fable fresh eyes (round-2 labels); Doctor Strange r4 Fable reframe (new areas). Zoro done (PASS).
+- Running: Zoro r5 Q2 miss penalty by era; Robin r5 replay accounting for off-slate switched picks (Strange area 3).
 - Anchor: REPRODUCED (Robin r0): shipped T=4 93.06 / 57.69 / LB 53.69 (6,065 rows); T=3 92.70 / 55.75 / 51.68.
 - NEW anchor (Robin r3, exact replay on round-2 labels): r2ad 42.40 / m2 42.87 / +nu 46.53 / +missdecay 50.74 realised; official r3 vs r2ad +6.18 (0.34). warm_early_h36 +0.14 (0.05) official, +alt_hits +0.29 (0.07); alt_hits alone +0.15. Harness: r3/robin/HARNESS_R2.md (replay_r2.pkl, metrics()). Error map (official): clear fav 4.14, 1-click 2.14, tie 0.92, expired 0.06, seen-never 0.04, new user 0.
 - Round-2 labels: IN (origin/main venue_data/round-2/phase-2-round-2-labels.csv.gz) -> C:/ta/data/r2lab. Old GO base results (r0-r2) are on the old policy; r0 safety F2 (own_prev) still applies to any bestresp build.
