@@ -1,0 +1,5 @@
+Q6 changed picks 1776
+alt overrides among them: binary arm 486 rank arm 76 either 562 both 0
+total alt rows: binary 812 rank 402
+Q6 changed picks still different under C152 1214 ; C152 changed outside Q6 set 0
+rank-arm alt rows where pick ends equal to binary arm 402

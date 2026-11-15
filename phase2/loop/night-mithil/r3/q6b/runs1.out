@@ -1,0 +1,20 @@
+== def_c151
+[solution    0.1s] predict('/home/user/ta/data/r2in', batch_size=4096) settings {'budget_s': 200.0, 'margin_s': 20.0, 'early_s': 60.0, 'early_every_s': 2.0, 'k_model': 50, 'k_pop': 10, 'top_m': 256, 'model_chunk': 2048, 'recent_days': 7.0, 'hist_len': 50, 'reoffer_recent': 2, 'br_mode': 'model', 'br_delta': 0.1, 'br_rival_thr': 0.5, 'tie_decay': 0, 'warm_rule': 'missdecay', 'warm_a': 1.0, 'warm_b': 14.0, 'warm_m': 0.1, 'warm_d': 0.1, 'warm_guard': 0.0, 'warm_early_h': 0.0, 'warm_early_m': 0.2, 'warm_early_d': 0.1, 'new_user_item': 'prev_round', 'nu_window_days': 5.0, 'alt_hits': [], 'cold_k': 0, 'cold_prior': 300.0, 'appeal_alpha': 0.0, 'id_output': 'str', 'rowid_output': 'str'}
+[solution    0.1s] TEST HOOK loaded
+[solution    4.7s] r3 rules: warm_rule 'missdecay' changed 12660 rows, new_user_item rows 10020 (1.4s)
+rows 75000 wall 62.3
+== def_c152b
+[solution    0.1s] predict('/home/user/ta/data/r2in', batch_size=4096) settings {'budget_s': 200.0, 'margin_s': 20.0, 'early_s': 60.0, 'early_every_s': 2.0, 'k_model': 50, 'k_pop': 10, 'top_m': 256, 'model_chunk': 2048, 'recent_days': 7.0, 'hist_len': 50, 'reoffer_recent': 2, 'br_mode': 'model', 'br_delta': 0.1, 'br_rival_thr': 0.5, 'tie_decay': 0, 'warm_rule': 'missdecay', 'warm_a': 1.0, 'warm_b': 14.0, 'warm_m': 0.1, 'warm_d': 0.1, 'warm_guard': 0.0, 'warm_early_h': 36, 'warm_early_m': 0.2, 'warm_early_d': 0.1, 'new_user_item': 'prev_round', 'nu_window_days': 5.0, 'alt_hits': [], 'cold_k': 0, 'cold_prior': 300.0, 'appeal_alpha': 0.0, 'id_output': 'str', 'rowid_output': 'str'}
+[solution    0.1s] TEST HOOK loaded
+[solution    4.8s] r3 rules: warm_rule 'missdecay' changed 14480 rows, new_user_item rows 10020 (1.2s)
+rows 75000 wall 64.1
+== rank_c152b
+[solution    0.1s] predict('/home/user/ta/data/r2in', batch_size=4096) settings {'budget_s': 200.0, 'margin_s': 20.0, 'early_s': 60.0, 'early_every_s': 2.0, 'k_model': 50, 'k_pop': 10, 'top_m': 256, 'model_chunk': 2048, 'recent_days': 7.0, 'hist_len': 50, 'reoffer_recent': 2, 'br_mode': 'model', 'br_delta': 0.1, 'br_rival_thr': 0.5, 'tie_decay': 0, 'warm_rule': 'missdecay', 'warm_a': 1.0, 'warm_b': 14.0, 'warm_m': 0.1, 'warm_d': 0.1, 'warm_guard': 0.0, 'warm_early_h': 36, 'warm_early_m': 0.2, 'warm_early_d': 0.1, 'new_user_item': 'prev_round', 'nu_window_days': 5.0, 'alt_hits': [], 'cold_k': 0, 'cold_prior': 300.0, 'appeal_alpha': 0.0, 'id_output': 'str', 'rowid_output': 'str'}
+[solution    0.1s] TEST HOOK loaded
+[solution    4.6s] r3 rules: warm_rule 'missdecay' changed 14480 rows, new_user_item rows 10020 (1.2s)
+rows 75000 wall 62.2
+== orig_c152b
+[solution    0.1s] predict('/home/user/ta/data/r2in', batch_size=4096) settings {'budget_s': 200.0, 'margin_s': 20.0, 'early_s': 60.0, 'early_every_s': 2.0, 'k_model': 50, 'k_pop': 10, 'top_m': 256, 'model_chunk': 2048, 'recent_days': 7.0, 'hist_len': 50, 'reoffer_recent': 2, 'br_mode': 'model', 'br_delta': 0.1, 'br_rival_thr': 0.5, 'tie_decay': 0, 'warm_rule': 'missdecay', 'warm_a': 1.0, 'warm_b': 14.0, 'warm_m': 0.1, 'warm_d': 0.1, 'warm_guard': 0.0, 'warm_early_h': 36, 'warm_early_m': 0.2, 'warm_early_d': 0.1, 'new_user_item': 'prev_round', 'nu_window_days': 5.0, 'alt_hits': [], 'cold_k': 0, 'cold_prior': 300.0, 'appeal_alpha': 0.0, 'id_output': 'str', 'rowid_output': 'str'}
+[solution    0.1s] TEST HOOK loaded
+[solution    4.9s] r3 rules: warm_rule 'missdecay' changed 14480 rows, new_user_item rows 10020 (1.3s)
+rows 75000 wall 57.7

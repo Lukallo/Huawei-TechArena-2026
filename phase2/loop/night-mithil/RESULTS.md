@@ -25,3 +25,8 @@
 - Bug found: venue/build.py's checkpoint key ignores the new env var -> the first build silently reused the default model
   (fixed in the copy: key includes the var only when on). Caveat: lambdarank raw score through a sigmoid competes with the
   new-item scorer's probabilities in the same argmax (untested). One split, no permuted control. r2/q6/.
+## DEAD with #152: Q6b, lambdarank in lane A on top of #152 (warm_early_h 36 + alt_hits)
+- #152 rank vs #152 binary: 51.36 vs 51.36, -0.006 +- 0.062 (z -0.1); score_round -0.01 (0.06). Lane A rows (764 clicked) -0.26 +- 2.73.
+- alt_hits overrides 562 of Q6's 1,776 changed picks; Q6's lane A gain came from rows alt_hits now takes. Without alt_hits: +0.083 (= Q6).
+- Sanity: #152 binary vs #151 +0.62 +- 0.12 realised (= Adarsh's raw replay); warm_early_h 36 alone +0.47 +- 0.11.
+- Identical at default: unpatched 9f94d04 vs patched default byte-identical; patched default + #151 config = r0 offers (md5 72719fc9). r3/q6b/.

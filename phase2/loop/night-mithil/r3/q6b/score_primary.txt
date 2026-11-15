@@ -1,0 +1,9 @@
+def_c152.csv: rows 75000, dup 0, missing 0, invalid 0
+rank_c152.csv: rows 75000, dup 0, missing 0, invalid 0
+lane A rows (hook): 3370; picks changed 1214 (lane A 1214, elsewhere 0)
+clicked rows 33934; lane A clicked 764; REF 51.36  NEW 51.36
+OVERALL dLB -0.006 (SE 0.062) z -0.10 P>0 0.462 worst -0.129
+LANE A: clicked 764, contrib -0.006 (SE 0.062); hit REF 22.64 NEW 22.38 diff -0.26 (SE 2.73) wins 64 losses 66
+LANE A, alt-touched (either arm): clicked 149, contrib +0.000 (SE 0.000); hit REF 51.01 NEW 51.01 diff +0.00 (SE 0.00) wins 0 losses 0
+LANE A, not alt-touched: clicked 615, contrib -0.006 (SE 0.062); hit REF 15.77 NEW 15.45 diff -0.33 (SE 3.40) wins 64 losses 66
+non-lane-A: clicked 33170, contrib +0.000 (SE 0.000); hit REF 52.02 NEW 52.02 diff +0.00 (SE 0.00) wins 0 losses 0

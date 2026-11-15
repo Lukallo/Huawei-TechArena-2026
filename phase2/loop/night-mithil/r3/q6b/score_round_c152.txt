@@ -1,0 +1,6 @@
+x_pred rows matched 75002 / 75000, clicked 33934, new-user clicked rows 3899
+def_c152.csv                 all  51.36  new  48.70  known  51.71  diff +0.00 (SE 0.00)
+rank_c152.csv                all  51.36  new  48.70  known  51.70  diff -0.01 (SE 0.06)
+rank_c152x.csv               all  51.36  new  48.70  known  51.70  diff -0.01 (SE 0.06)
+def_c152b.csv                all  51.21  new  48.70  known  51.53  diff -0.15 (SE 0.05)
+rank_c152b.csv               all  51.29  new  48.70  known  51.63  diff -0.07 (SE 0.07)
