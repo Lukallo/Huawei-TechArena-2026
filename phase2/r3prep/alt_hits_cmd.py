@@ -1,12 +1,17 @@
 """Round-3 morning helper (laptop): derive alt_hits from the VM-built zip on the round's input, print the VM config command.
-  python alt_hits_cmd.py MODEL_BASE_ZIP ROUND_INPUT [BASE_ZIP_NAME_ON_VM] [OUT_ZIP_NAME_ON_VM]
+  python alt_hits_cmd.py MODEL_BASE_ZIP ROUND_INPUT [BASE_ZIP_NAME_ON_VM] [OUT_ZIP_NAME_ON_VM] [--early H]
+  --early H: also put "warm_early_h": H in the printed config (day-0 rule; needs the tk_venue_r3b code)
 Runs the zip with the round-3 config (no alt_hits), finds known users with no valid past click, takes the 2 items most
 often offered to them, checks both are in the catalogue, and prints the one-line VM command that writes the config
 WITH alt_hits. Round-2 check: +0.15 +- 0.05 (both halves +, either order). If anything looks off, ship without it."""
 import sys, os, json, zipfile, tempfile, subprocess, pandas as pd
-zp, inp = sys.argv[1], sys.argv[2]
-src = sys.argv[3] if len(sys.argv) > 3 else "model_r3base.zip"; dst = sys.argv[4] if len(sys.argv) > 4 else "model_r3.zip"
+args = sys.argv[1:]; early = None
+if "--early" in args:
+    i = args.index("--early"); early = float(args[i + 1]); del args[i:i + 2]
+zp, inp = args[0], args[1]
+src = args[2] if len(args) > 2 else "model_r3base.zip"; dst = args[3] if len(args) > 3 else "model_r3.zip"
 CFG = {"reoffer_recent": 2, "tie_decay": 0, "warm_rule": "missdecay", "new_user_item": "prev_round"}
+if early: CFG["warm_early_h"] = int(early) if early == int(early) else early
 d = tempfile.mkdtemp(prefix="alt_"); z2 = os.path.join(d, "m.zip")
 zi = zipfile.ZipFile(zp); zo = zipfile.ZipFile(z2, "w", zipfile.ZIP_DEFLATED)
 for n in zi.namelist(): zo.writestr(n, json.dumps({"settings": CFG}) if n == "config.json" else zi.read(n))
