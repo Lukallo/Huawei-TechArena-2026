@@ -178,6 +178,7 @@ matching `COLS` list, and every file name in `FILES`.** Matching is case-insensi
 - **Why first:** a wrong x_pred column does **not** crash. With `timestamp` renamed the run finished but printed
   `!! 10000 x_pred rows without a usable timestamp: using round_config reference 1737936000.0`, then `warm 0`, and
   ended `CHECK FAIL  10000/10000 rows, invalid 7196, …` (verified). Any `!!` line = a schema bug → **D1**.
+- **Switches (`SETTINGS`, e.g. `cold_k`, `appeal_alpha`): don't edit them, pass them at build time:** `build_zip.sh $D - --out ~/model.zip --set cold_k=20` (repeatable; unknown key = `!!` + stop) → check the `== build_zip:` line ends `settings {"cold_k": 20}` (no `--set` = defaults, no `settings`).
 
 ### Part 3 — build, check, submit round 1 (S12–S16)
 
